@@ -425,8 +425,8 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
   def update_task_assignees(multi, person_ids) do
     run_step(multi, :task_assignments, fn %{template: template, task: task} ->
       person_ids = Enum.uniq(person_ids)
-      company_people = Enum.map(person_ids, &active_company_person!(template, &1))
-      template_people = Enum.map(company_people, &find_or_create_contributor!(template, &1))
+      company_people = active_company_people!(template, person_ids)
+      template_people = find_or_create_contributors!(template, company_people)
       desired_ids = MapSet.new(template_people, & &1.id)
 
       Repo.all(from a in TaskAssignment, where: a.project_template_id == ^template.id and a.project_template_task_id == ^task.id)
@@ -808,6 +808,17 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
     end
   end
 
+  defp active_company_people!(template, person_ids) do
+    people_by_id =
+      Repo.all(from p in CompanyPerson, where: p.company_id == ^template.company_id and p.id in ^person_ids)
+      |> Map.new(&{&1.id, &1})
+
+    Enum.map(person_ids, fn person_id ->
+      person = Map.get(people_by_id, person_id)
+      if CompanyPerson.active?(person), do: person, else: fail!(:not_found)
+    end)
+  end
+
   defp validate_blob!(blob_id, company_id) do
     case Repo.get(Operately.Blobs.Blob, blob_id) do
       %{company_id: ^company_id, status: :uploaded} -> :ok
@@ -866,16 +877,32 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
   defp normalize_role_access(attrs, role) when role in [:champion, :reviewer], do: Map.put(attrs, :access_level, Binding.full_access())
   defp normalize_role_access(attrs, _role), do: attrs
 
-  defp find_or_create_contributor!(template, company_person) do
-    case Repo.get_by(Person, project_template_id: template.id, person_id: company_person.id) do
-      nil ->
-        %{project_template_id: template.id, person_id: company_person.id, role: :contributor, access_level: Binding.edit_access()}
-        |> Person.changeset()
-        |> persist!()
+  defp find_or_create_contributors!(template, company_people) do
+    person_ids = Enum.map(company_people, & &1.id)
 
-      template_person ->
-        template_person
-    end
+    existing_people =
+      Repo.all(from p in Person, where: p.project_template_id == ^template.id and p.person_id in ^person_ids)
+      |> Map.new(&{&1.person_id, &1})
+
+    {template_people, _people_by_id} =
+      Enum.map_reduce(company_people, existing_people, fn company_person, people_by_id ->
+        case Map.fetch(people_by_id, company_person.id) do
+          {:ok, template_person} ->
+            {template_person, people_by_id}
+
+          :error ->
+            template_person = create_contributor!(template, company_person)
+            {template_person, Map.put(people_by_id, company_person.id, template_person)}
+        end
+      end)
+
+    template_people
+  end
+
+  defp create_contributor!(template, company_person) do
+    %{project_template_id: template.id, person_id: company_person.id, role: :contributor, access_level: Binding.edit_access()}
+    |> Person.changeset()
+    |> persist!()
   end
 
   defp preload_template_person(template_person) do
