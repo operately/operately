@@ -424,7 +424,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
 
   def update_task_assignees(multi, person_ids) do
     run_step(multi, :task_assignments, fn %{template: template, task: task} ->
-      person_ids = Enum.uniq(person_ids)
+      person_ids = person_ids |> Enum.map(&Ecto.UUID.cast!/1) |> Enum.uniq()
       company_people = active_company_people!(template, person_ids)
       template_people = find_or_create_contributors!(template, company_people)
       desired_ids = MapSet.new(template_people, & &1.id)

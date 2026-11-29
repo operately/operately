@@ -53,6 +53,29 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert assignment_count(ctx) == 1
   end
 
+  test "accepts uppercase UUIDs and deduplicates assignees regardless of case", ctx do
+    ctx = Factory.add_project_template_person(ctx, :template_person, :template, :second_member)
+
+    assert {200, %{assignments: assignments}} =
+             request(ctx,
+               assignee_ids: [
+                 String.upcase(ctx.first_member.id),
+                 ctx.first_member.id,
+                 String.upcase(ctx.second_member.id)
+               ]
+             )
+
+    contributor = Repo.get_by!(Person, project_template_id: ctx.template.id, person_id: ctx.first_member.id)
+
+    assert MapSet.new(assignments, & &1.project_template_person_id) ==
+             MapSet.new([
+               Paths.project_template_person_id(contributor),
+               Paths.project_template_person_id(ctx.template_person)
+             ])
+
+    assert assignment_count(ctx) == 2
+  end
+
   test "uses a bounded number of assignee lookup queries", ctx do
     ctx = Factory.add_project_template_task(ctx, :single_task, :template)
     member_keys = [:first_member | Enum.map(1..19, &String.to_atom("assignee_#{&1}"))]
