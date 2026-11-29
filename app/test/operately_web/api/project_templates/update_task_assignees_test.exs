@@ -216,6 +216,21 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert assignment_count(ctx) == 0
   end
 
+  for empty_id <- [nil, ""] do
+    test "rejects #{inspect(empty_id)} assignee IDs without changing assignments", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project_template_person(:template_person, :template, :first_member)
+        |> Factory.add_project_template_task_assignment(:assignment, :template, :task, :template_person)
+
+      assert {404, _} = request(ctx, assignee_ids: [Paths.person_id(ctx.second_member), unquote(empty_id)])
+
+      assert Repo.get(TaskAssignment, ctx.assignment.id)
+      assert assignment_count(ctx) == 1
+      refute Repo.get_by(Person, project_template_id: ctx.template.id, person_id: ctx.second_member.id)
+    end
+  end
+
   test "does not accept assignees from another company", ctx do
     other_company = Operately.CompaniesFixtures.company_fixture(%{company_name: "Other company"})
     other_person = Operately.PeopleFixtures.person_fixture(%{company_id: other_company.id})
