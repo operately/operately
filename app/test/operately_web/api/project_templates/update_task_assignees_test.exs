@@ -4,6 +4,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
   import Ecto.Query, only: [from: 2]
 
   alias Operately.Access.Binding
+  alias Operately.People.Person, as: CompanyPerson
   alias Operately.ProjectTemplates.{Person, ProjectTemplate, TaskAssignment}
   alias OperatelyWeb.Paths
 
@@ -30,6 +31,11 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
   end
 
   test "creates missing contributors and normalizes duplicate assignee IDs", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_template(:other_template, :space)
+      |> Factory.add_project_template_person(:other_template_person, :other_template, :first_member)
+
     assert {200, %{assignments: [assignment]}} =
              request(ctx,
                assignee_ids: [
@@ -45,6 +51,66 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert assignment.project_template_task_id == Paths.project_template_task_id(ctx.task)
     assert assignment.project_template_person_id == Paths.project_template_person_id(template_person)
     assert assignment_count(ctx) == 1
+  end
+
+  test "accepts uppercase UUIDs and deduplicates assignees regardless of case", ctx do
+    ctx = Factory.add_project_template_person(ctx, :template_person, :template, :second_member)
+
+    assert {200, %{assignments: assignments}} =
+             request(ctx,
+               assignee_ids: [
+                 String.upcase(ctx.first_member.id),
+                 ctx.first_member.id,
+                 String.upcase(ctx.second_member.id)
+               ]
+             )
+
+    contributor = Repo.get_by!(Person, project_template_id: ctx.template.id, person_id: ctx.first_member.id)
+
+    assert MapSet.new(assignments, & &1.project_template_person_id) ==
+             MapSet.new([
+               Paths.project_template_person_id(contributor),
+               Paths.project_template_person_id(ctx.template_person)
+             ])
+
+    assert assignment_count(ctx) == 2
+  end
+
+  test "uses a bounded number of assignee lookup queries", ctx do
+    ctx = Factory.add_project_template_task(ctx, :single_task, :template)
+    member_keys = [:first_member | Enum.map(1..19, &String.to_atom("assignee_#{&1}"))]
+
+    ctx =
+      Enum.reduce(member_keys, ctx, fn member_key, ctx ->
+        ctx = if member_key == :first_member, do: ctx, else: Factory.add_company_member(ctx, member_key)
+        template_person_key = :"template_person_#{member_key}"
+        assignment_key = :"assignment_#{member_key}"
+
+        ctx
+        |> Factory.add_project_template_person(template_person_key, :template, member_key)
+        |> Factory.add_project_template_task_assignment(assignment_key, :template, :task, template_person_key)
+      end)
+      |> Factory.add_project_template_task_assignment(:single_assignment, :template, :single_task, :template_person_first_member)
+
+    assignee_ids = Enum.map(member_keys, &Paths.person_id(ctx[&1]))
+    expected_person_ids = MapSet.new(member_keys, &Paths.project_template_person_id(ctx[:"template_person_#{&1}"]))
+
+    {single_response, single_counts} =
+      count_assignee_selects(fn ->
+        request(ctx, task_id: Paths.project_template_task_id(ctx.single_task), assignee_ids: [Paths.person_id(ctx.first_member)])
+      end)
+
+    {many_response, many_counts} = count_assignee_selects(fn -> request(ctx, assignee_ids: assignee_ids) end)
+
+    assert {200, %{assignments: single_assignments}} = single_response
+    assert MapSet.new(single_assignments, & &1.project_template_person_id) == MapSet.new([Paths.project_template_person_id(ctx.template_person_first_member)])
+    assert {200, %{assignments: many_assignments}} = many_response
+    assert MapSet.new(many_assignments, & &1.project_template_person_id) == expected_person_ids
+
+    for source <- ["people", "project_template_people", "project_template_task_assignments"] do
+      assert Map.fetch!(single_counts, source) > 0
+      assert Map.fetch!(many_counts, source) == Map.fetch!(single_counts, source)
+    end
   end
 
   test "replaces the complete assignee list while retaining contributor records", ctx do
@@ -109,24 +175,45 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert champion.access_level == Binding.full_access()
   end
 
-  test "rejects suspended assignees and rolls back the complete replacement", ctx do
+  test "rejects suspended assignees before creating contributors or replacing assignments", ctx do
     ctx =
       ctx
       |> Factory.add_project_template_person(:template_person, :template, :first_member)
       |> Factory.add_project_template_task_assignment(:assignment, :template, :task, :template_person)
-      |> Factory.suspend_company_member(:second_member)
+      |> Factory.add_company_member(:third_member)
+
+    ctx.second_member
+    |> CompanyPerson.changeset(%{suspended: true})
+    |> Repo.update!()
 
     assert {404, _} =
              request(ctx,
                assignee_ids: [
-                 Paths.person_id(ctx.first_member),
+                 Paths.person_id(ctx.third_member),
                  Paths.person_id(ctx.second_member)
                ]
              )
 
     assert Repo.get(TaskAssignment, ctx.assignment.id)
+    refute Repo.get_by(Person, project_template_id: ctx.template.id, person_id: ctx.third_member.id)
     refute Repo.get_by(Person, project_template_id: ctx.template.id, person_id: ctx.second_member.id)
     assert assignment_count(ctx) == 1
+  end
+
+  test "rejects assignees with a suspension timestamp", ctx do
+    ctx.second_member
+    |> CompanyPerson.changeset(%{suspended_at: DateTime.utc_now()})
+    |> Repo.update!()
+
+    assert {404, _} = request(ctx, assignee_ids: [Paths.person_id(ctx.second_member)])
+    assert assignment_count(ctx) == 0
+  end
+
+  test "rejects nonexistent assignees", ctx do
+    missing_person_id = Paths.person_id(%{id: Ecto.UUID.generate(), full_name: "Missing"})
+
+    assert {404, _} = request(ctx, assignee_ids: [missing_person_id])
+    assert assignment_count(ctx) == 0
   end
 
   test "does not accept assignees from another company", ctx do
@@ -203,5 +290,37 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
       ),
       :count
     )
+  end
+
+  defp count_assignee_selects(fun) do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+    sources = ["people", "project_template_people", "project_template_task_assignments"]
+
+    :telemetry.attach(
+      handler_id,
+      [:operately, :repo, :query],
+      fn _, _, metadata, _ ->
+        if self() == caller and metadata.source in sources and String.starts_with?(metadata.query, "SELECT") do
+          send(caller, {:assignee_select, handler_id, metadata.source})
+        end
+      end,
+      nil
+    )
+
+    try do
+      result = fun.()
+      {result, collect_assignee_selects(handler_id) |> Enum.frequencies()}
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  defp collect_assignee_selects(handler_id) do
+    receive do
+      {:assignee_select, ^handler_id, source} -> [source | collect_assignee_selects(handler_id)]
+    after
+      0 -> []
+    end
   end
 end
