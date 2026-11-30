@@ -136,12 +136,25 @@ export const ExpandedCatalog: Story = {
     const dialog = await page.findByRole("dialog", { name: "Create a new milestone for the project" });
     const controls = within(dialog);
     await expect(controls.getByRole("button", { name: "Close the milestone creation dialog" })).toBeVisible();
-    await userEvent.type(
-      controls.getByPlaceholderText("Enter a descriptive name for this milestone"),
-      "Release readiness",
-    );
-    await userEvent.tab();
-    await expect(controls.getByRole("button", { name: "Create this new project milestone" })).toBeEnabled();
+    const nameField = controls.getByPlaceholderText("Enter a descriptive name for this milestone");
+    const createButton = controls.getByRole("button", { name: "Create this new project milestone" });
+
+    await expect(createButton).toBeDisabled();
+    await userEvent.type(nameField, "Release readiness");
+    await expect(nameField).toHaveFocus();
+    await expect(createButton).toBeEnabled();
+
+    await userEvent.clear(nameField);
+    await expect(nameField).toHaveFocus();
+    await expect(createButton).toBeDisabled();
+
+    await userEvent.type(nameField, "   ");
+    await expect(nameField).toHaveFocus();
+    await expect(createButton).toBeDisabled();
+
+    await userEvent.type(nameField, "Release readiness");
+    await expect(nameField).toHaveFocus();
+    await expect(createButton).toBeEnabled();
     await expect(dialog.scrollWidth).toBeLessThanOrEqual(dialog.clientWidth);
   },
 };
