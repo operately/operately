@@ -12,6 +12,30 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
     assert :ok = Validator.validate(build_package())
   end
 
+  test "validate/1 rejects project discussion activities without a matching project message" do
+    project_id = Ecto.UUID.generate()
+    discussion_id = Ecto.UUID.generate()
+
+    package =
+      build_package(%{
+        tables: [
+          company_table([company_row()]),
+          %{
+            "name" => "activities",
+            "rows" => [
+              %{
+                "id" => Ecto.UUID.generate(),
+                "action" => "project_discussion_submitted",
+                "content" => %{"project_id" => project_id, "discussion_id" => discussion_id}
+              }
+            ]
+          }
+        ]
+      })
+
+    assert {:error, [%{"code" => "unsupported_project_discussions"}]} = Validator.validate(package)
+  end
+
   test "validate/1 rejects packages without exactly one company row" do
     package =
       build_package(%{

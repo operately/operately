@@ -11,6 +11,7 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     |> validate_package_limits(package)
     |> validate_company_row(package)
     |> validate_account_emails(package)
+    |> validate_project_discussions(package)
     |> validate_message_authors(package)
     |> validate_goal_update_authors(package)
     |> validate_files(package)
@@ -77,6 +78,41 @@ defmodule Operately.CompanyTransfers.Import.Validator do
          "emails" => duplicate_emails
        }) | errors]
     end
+  end
+
+  defp validate_project_discussions(errors, package) do
+    if legacy_project_threads?(package) or unresolved_project_discussion_activities?(package) do
+      [error("unsupported_project_discussions", "Package contains legacy project discussions or unresolved discussion references", %{}) | errors]
+    else
+      errors
+    end
+  end
+
+  defp legacy_project_threads?(package) do
+    package
+    |> Package.table_rows("comment_threads")
+    |> Enum.any?(&(&1["parent_type"] == "project"))
+  end
+
+  defp unresolved_project_discussion_activities?(package) do
+    discussions =
+      for %{"id" => discussion_id, "project_id" => project_id} <- Package.table_rows(package, "messages"),
+          is_binary(discussion_id) and is_binary(project_id),
+          into: MapSet.new(),
+          do: {project_id, discussion_id}
+
+    package
+    |> Package.table_rows("activities")
+    |> Enum.any?(fn
+      %{"action" => "project_discussion_submitted", "content" => %{"project_id" => project_id, "discussion_id" => discussion_id}} ->
+        not MapSet.member?(discussions, {project_id, discussion_id})
+
+      %{"action" => "project_discussion_submitted"} ->
+        true
+
+      _ ->
+        false
+    end)
   end
 
   defp validate_message_authors(errors, %Package{} = package) do
