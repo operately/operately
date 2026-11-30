@@ -96,6 +96,25 @@ defmodule Operately.Messages.MessageTest do
     end
   end
 
+  test "an author is required for a new project discussion and cannot be cleared on edit", ctx do
+    ctx = Factory.add_project(ctx, :project, :product_space)
+    discussion = MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id)
+
+    attrs = %{
+      project_id: ctx.project.id,
+      subscription_list_id: discussion.subscription_list_id,
+      title: discussion.title,
+      body: discussion.body,
+      state: :published
+    }
+
+    new_discussion = Message.changeset(%Message{id: Ecto.UUID.generate()}, attrs)
+    clear_author = Message.changeset(discussion, %{author_id: nil})
+
+    assert Keyword.has_key?(new_discussion.errors, :author_id)
+    assert Keyword.has_key?(clear_author.errors, :author_id)
+  end
+
   describe "creating a draft message" do
     setup ctx do
       list = Operately.NotificationsFixtures.subscriptions_list_fixture()

@@ -59,7 +59,8 @@ defmodule Operately.Messages.Message do
         %{name: :published, allow_transition_to: [], on_enter: &set_published_at/1}
       ]
     })
-    |> validate_required([:author_id, :title, :body, :subscription_list_id, :state])
+    |> validate_required([:title, :body, :subscription_list_id, :state])
+    |> validate_author()
     |> validate_owner()
     |> check_constraint(:messages_board_id, name: :messages_exactly_one_owner)
     |> foreign_key_constraint(:project_id)
@@ -84,6 +85,13 @@ defmodule Operately.Messages.Message do
   end
 
   defp board_owned(query), do: from(m in query, where: not is_nil(m.messages_board_id))
+
+  # Deleting a member can clear the author of a published project discussion.
+  defp validate_author(%{data: %{__meta__: %{state: :loaded}, state: :published, author_id: nil, project_id: project_id}, changes: changes} = changeset)
+       when is_binary(project_id) and not is_map_key(changes, :project_id),
+       do: changeset
+
+  defp validate_author(changeset), do: validate_required(changeset, [:author_id])
 
   defp validate_owner(changeset) do
     if Enum.count(@owners, &(!is_nil(get_field(changeset, &1)))) == 1 do

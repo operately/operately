@@ -323,6 +323,18 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert discussion.title == "Updated Discussion Title"
       assert discussion.body == RichText.rich_text("Updated content")
     end
+
+    test "it updates a published discussion after its author is removed", ctx do
+      ctx = ctx |> Factory.add_company_member(:author, has_open_invitation: true) |> Factory.log_in_person(:creator)
+      discussion = Operately.MessagesFixtures.message_fixture(ctx.author.id, nil, project_id: ctx.project.id)
+      assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, ctx.author)
+
+      new_body = RichText.rich_text("Updated content")
+      inputs = %{id: Paths.comment_thread_id(discussion), title: "Updated title", message: Jason.encode!(new_body)}
+
+      assert {200, _} = mutation(ctx.conn, [:projects, :update_discussion], inputs)
+      assert %{author_id: nil, title: "Updated title", body: ^new_body} = Repo.reload!(discussion)
+    end
   end
 
   import Ecto.Query, only: [from: 2]
