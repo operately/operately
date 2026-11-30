@@ -324,6 +324,10 @@ export const ManagePins: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Manage pins" }));
     const panel = within(await body.findByRole("dialog"));
+    await expect(panel.queryByRole("heading", { name: product.name })).not.toBeInTheDocument();
+    await expect(panel.getAllByText(product.name)).toHaveLength(3);
+    await expect(panel.getAllByText(growth.name)).toHaveLength(2);
+    await expect(panel.queryAllByText(/Nov 16|^(Weekly|128 teams|42 s)$/)).toHaveLength(0);
     await expect(panel.getByRole("button", { name: "Pin Median run time" })).toBeDisabled();
     panel.getByRole("button", { name: "Unpin Successful runs" }).focus();
     await userEvent.keyboard("{Enter}");
@@ -338,6 +342,24 @@ export const ManagePins: Story = {
     await expect(within(canvasElement).getByRole("region", { name: "KPIs" }).querySelector("a")).toHaveTextContent(
       "Design partners",
     );
+  },
+};
+
+export const PinningFirstKpis: Story = {
+  render: (args) => <StoryWithNavigation {...args} kpiState="unpinned" />,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Pin KPIs" }));
+    const panel = within(await body.findByRole("dialog"));
+    const reorderHint = /drag .*order/i;
+
+    await expect(panel.queryByText(reorderHint)).not.toBeInTheDocument();
+    await userEvent.click(panel.getByRole("button", { name: "Pin Weekly active teams" }));
+    await expect(panel.queryByText(reorderHint)).not.toBeInTheDocument();
+    await userEvent.click(panel.getByRole("button", { name: "Pin Design partners" }));
+    await expect(panel.getByText(reorderHint)).toBeVisible();
+    await userEvent.click(panel.getByRole("button", { name: "Unpin Design partners" }));
+    await expect(panel.queryByText(reorderHint)).not.toBeInTheDocument();
   },
 };
 
