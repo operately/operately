@@ -8,6 +8,8 @@ defmodule OperatelyWeb.Api.Comments.Create do
 
   alias Operately.{
     Activities,
+    Comments,
+    Messages,
     Projects,
     Goals,
     Groups,
@@ -15,7 +17,6 @@ defmodule OperatelyWeb.Api.Comments.Create do
   }
 
   alias Operately.Goals.Update
-  alias Operately.Messages.Message
   alias Operately.ResourceHubs.{Document, File, Link}
   alias Operately.Projects.{CheckIn, Retrospective, Milestone}
   alias Operately.Tasks.Task
@@ -57,10 +58,10 @@ defmodule OperatelyWeb.Api.Comments.Create do
     case type do
       :project_check_in -> CheckIn.get(person, id: id, opts: [preload: :project])
       :project_retrospective -> Retrospective.get(person, id: id, opts: [preload: :project])
-      :project_discussion -> CommentThread.get(person, id: id, opts: [preload: :activity])
+      type when type in [:message, :project_discussion, :space_discussion] -> Comments.get_parent(person, id, type, [:project, :space])
+      :comment_thread -> Comments.get_parent(person, id, :comment_thread)
       :goal_update -> Update.get(person, id: id, opts: [preload: :goal])
       :goal_discussion -> CommentThread.get(person, id: id, opts: [preload: :activity])
-      :message -> Message.get(person, id: id, opts: [getter_profile: :space_discussion, preload: :space])
       :resource_hub_document -> Document.get(person, id: id, opts: [preload: [:resource_hub, :node]])
       :resource_hub_file -> File.get(person, id: id, opts: [preload: [:resource_hub, :node]])
       :resource_hub_link -> Link.get(person, id: id, opts: [preload: [:resource_hub, :node]])
@@ -75,10 +76,9 @@ defmodule OperatelyWeb.Api.Comments.Create do
     case type do
       :project_check_in -> Projects.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
       :project_retrospective -> Projects.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
-      :project_discussion -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
+      type when type in [:message, :project_discussion, :space_discussion] -> Messages.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
       :goal_update -> Goals.Update.Permissions.check(parent.request_info.access_level, parent, parent.request_info.requester.id, :can_comment, company_read_only: company_read_only)
-      :goal_discussion -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
-      :message -> Groups.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
+      type when type in [:comment_thread, :goal_discussion] -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
       :resource_hub_document -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_document, company_read_only: company_read_only)
       :resource_hub_file -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_file, company_read_only: company_read_only)
       :resource_hub_link -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_link, company_read_only: company_read_only)
@@ -100,11 +100,7 @@ defmodule OperatelyWeb.Api.Comments.Create do
         })
 
       _ ->
-        CommentAdding.run(ctx.me, ctx.parent, normalize_entity_type(inputs.entity_type), inputs.content)
+        CommentAdding.run(ctx.me, ctx.parent, Comments.entity_type(inputs.entity_type), inputs.content)
     end
   end
-
-  defp normalize_entity_type(:project_discussion), do: :comment_thread
-  defp normalize_entity_type(:goal_discussion), do: :comment_thread
-  defp normalize_entity_type(entity_type), do: entity_type
 end

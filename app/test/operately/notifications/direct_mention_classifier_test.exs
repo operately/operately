@@ -108,6 +108,15 @@ defmodule Operately.Notifications.DirectMentionClassifierTest do
     refute mentions_recipient?(non_mentioned_notification)
   end
 
+  test "project discussion notifications detect mentions in the migrated message", ctx do
+    project = project_fixture(%{company_id: ctx.company.id, creator_id: ctx.author.id, group_id: ctx.company.company_space_id})
+    body = RichText.rich_text(mentioned_people: [ctx.recipient]) |> Jason.decode!()
+    discussion = message_fixture(ctx.author.id, nil, project_id: project.id, body: body)
+    notification = notification_struct(ctx.recipient, "project_discussion_submitted", %{"discussion_id" => discussion.id})
+
+    assert mentions_recipient?(notification)
+  end
+
   test "goal_check_in checks mentions from goal update message", ctx do
     goal = goal_fixture(ctx.author, %{space_id: ctx.company.company_space_id})
 

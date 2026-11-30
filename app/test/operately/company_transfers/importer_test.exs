@@ -811,6 +811,40 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert imported_activity.content["new_champion_id"] == missing_champion_id
   end
 
+  test "rejects a legacy project discussion export before importing a company", ctx do
+    alias Operately.Comments.CommentThread
+    alias Operately.CompanyTransfers.ImportWorker
+
+    ctx = ctx |> Factory.add_space(:space) |> Factory.add_project(:project, :space)
+    thread_id = Ecto.UUID.generate()
+    list = Repo.insert!(%SubscriptionList{parent_id: thread_id, parent_type: :comment_thread})
+
+    Repo.insert!(%CommentThread{
+      id: thread_id,
+      parent_id: ctx.project.id,
+      parent_type: :project,
+      author_id: ctx.creator.id,
+      subscription_list_id: list.id,
+      title: "Project discussion",
+      message: Operately.Support.RichText.rich_text("Legacy discussion")
+    })
+
+    assert {:ok, import_run} =
+             export_and_stage_import(ctx, fn package ->
+               put_in(package, ["manifest", "operately_version"], "1.0.0")
+             end)
+
+    company_count = Repo.aggregate(Company, :count)
+
+    assert :ok = ImportWorker.perform(%Oban.Job{args: %{"import_run_id" => import_run.id}})
+
+    failed = Repo.reload!(import_run)
+    assert failed.status == :failed
+    assert failed.manifest_summary["operately_version"] == "1.0.0"
+    assert [%{"code" => "unsupported_project_discussions"}] = failed.validation_errors
+    assert Repo.aggregate(Company, :count) == company_count
+  end
+
   test "run/1 imports messages with their translated board, project, and goal owners", ctx do
     alias Operately.Messages.{Message, MessagesBoard}
     alias Operately.MessagesFixtures
@@ -821,9 +855,9 @@ defmodule Operately.CompanyTransfers.ImporterTest do
       |> Factory.add_messages_board(:board, :space, name: "Team discussions")
       |> Factory.add_message(:space_message, :board)
       |> Factory.add_project(:project, :space)
+      |> Factory.add_project_discussion(:project_discussion, :project)
       |> Factory.add_goal(:goal, :space)
 
-    project_message = MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, title: "Project discussion")
     goal_message = MessagesFixtures.message_fixture(ctx.creator.id, nil, goal_id: ctx.goal.id, title: "Goal discussion")
 
     assert {:ok, import_run} = export_and_stage_import(ctx)
@@ -835,8 +869,35 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     goal = Repo.get_by!(Goal, company_id: imported.company_id, name: ctx.goal.name)
 
     assert Repo.get_by!(Message, messages_board_id: board.id).title == ctx.space_message.title
-    assert Repo.get_by!(Message, project_id: project.id).title == project_message.title
+    discussion = Repo.get_by!(Message, project_id: project.id)
+    assert discussion.title == ctx.project_discussion.title
     assert Repo.get_by!(Message, goal_id: goal.id).title == goal_message.title
+
+    activity = Repo.one!(from a in Activity, where: a.action == "project_discussion_submitted" and a.content["project_id"] == ^project.id)
+    assert activity.content["discussion_id"] == discussion.id
+  end
+
+  test "run/1 restores a published project discussion after its author is removed", ctx do
+    alias Operately.Messages.Message
+
+    ctx =
+      ctx
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_company_member(:author, has_open_invitation: true)
+
+    discussion = Operately.MessagesFixtures.message_fixture(ctx.author.id, nil, project_id: ctx.project.id)
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, ctx.author)
+    assert Repo.reload!(discussion).author_id == nil
+
+    assert {:ok, import_run} = export_and_stage_import(ctx)
+    assert {:ok, imported} = Importer.run(import_run)
+
+    project = Repo.get_by!(Project, company_id: imported.company_id, name: ctx.project.name)
+    restored = Repo.get_by!(Message, project_id: project.id)
+    assert %{author_id: nil, state: :published} = restored
+    assert restored.title == discussion.title
+    assert restored.body == discussion.body
   end
 
   test "run/1 fails when a message author_id cannot be translated", ctx do

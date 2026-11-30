@@ -3,35 +3,41 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
 
   import Ecto.Query
 
-  alias Operately.Messages.Message
   alias Operately.Repo
   alias Operately.RichContent
-  alias Operately.Search.Source
+  alias Operately.Search.{DiscussionScope, Source}
 
   @impl true
   def source_type, do: "discussion"
 
   @impl true
   def fetch_batch(cursor, limit) do
-    base_query()
-    |> after_cursor(cursor)
-    |> order_by([message], asc: message.id)
-    |> limit(^limit)
-    |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
-    |> then(&{:ok, &1})
+    records =
+      fetch_scopes(fn query ->
+        query
+        |> after_cursor(cursor)
+        |> limit(^limit)
+      end)
+
+    {:ok, records |> Enum.sort_by(& &1.id) |> Enum.take(limit)}
   end
 
   @impl true
   def fetch_by_ids([]), do: {:ok, []}
 
   def fetch_by_ids(ids) do
-    base_query()
-    |> where([message], message.id in ^ids)
-    |> order_by([message], asc: message.id)
-    |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
-    |> then(&{:ok, &1})
+    {:ok, fetch_scopes(fn query -> where(query, [discussion: message], message.id in ^ids) end)}
+  end
+
+  defp fetch_scopes(build_query) do
+    Enum.flat_map([:space, :project], fn owner ->
+      owner
+      |> base_query()
+      |> build_query.()
+      |> order_by([discussion: message], asc: message.id)
+      |> lock_owner(owner)
+      |> Repo.all(with_deleted: true)
+    end)
   end
 
   @impl true
@@ -61,25 +67,30 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
      }}
   end
 
-  defp base_query do
-    from(message in Message,
-      join: board in assoc(message, :messages_board),
-      join: space in assoc(board, :space),
-      join: context in assoc(space, :access_context),
-      where: is_nil(space.deleted_at),
+  defp base_query(owner) do
+    from([discussion: message, board: board, project: project, space: space, context: context] in DiscussionScope.query(owner),
       select: %{
         id: message.id,
         resource: message,
-        company_id: space.company_id,
+        company_id: coalesce(project.company_id, space.company_id),
         access_context_id: context.id,
         space_id: space.id,
-        project_id: type(^nil, :binary_id),
-        goal_id: type(^nil, :binary_id),
+        project_id: project.id,
+        goal_id: project.goal_id,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at,
-        scope_updated_at: board.updated_at
+        scope_updated_at: coalesce(project.updated_at, board.updated_at)
       }
     )
+  end
+
+  # Use an inner join for the owner so PostgreSQL can lock the row supplying the search scope.
+  defp lock_owner(query, :space) do
+    lock(query, [discussion: message, board: board, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", message, board, space, context))
+  end
+
+  defp lock_owner(query, :project) do
+    lock(query, [discussion: message, project: project, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", message, project, space, context))
   end
 
   defp after_cursor(query, nil), do: query

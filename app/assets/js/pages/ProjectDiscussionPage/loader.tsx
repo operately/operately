@@ -1,5 +1,5 @@
 import { invalidateProjectDiscussionPageQueries } from "@/models/projects/projectPageQueries";
-import Api, { CommentThread } from "@/api";
+import Api, { Discussion } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { useQueryClient } from "@tanstack/react-query";
@@ -17,7 +17,7 @@ export async function loader({ params }) {
 
   const subscriptionInput = {
     resourceId: params.id,
-    resourceType: "comment_thread" as const,
+    resourceType: "message" as const,
   };
 
   await Promise.all([
@@ -30,7 +30,7 @@ export async function loader({ params }) {
 
 type LoaderResult = Awaited<ReturnType<typeof loader>>;
 
-export function useLoadedData(): { discussion: CommentThread; isCurrentUserSubscribed: boolean } {
+export function useLoadedData(): { discussion: Discussion; isCurrentUserSubscribed: boolean } {
   const { queryInput, subscriptionInput } = Pages.useLoadedData<LoaderResult>();
   const { data } = useLoadedQuery(Api.projects.getDiscussionQueryOptions(queryInput));
   const { data: subscription } = useLoadedQuery(Api.notifications.isSubscribedQueryOptions(subscriptionInput));

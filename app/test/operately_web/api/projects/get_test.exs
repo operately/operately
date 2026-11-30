@@ -12,29 +12,6 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
   alias Operately.Access.Binding
   alias Operately.Billing
 
-  test "web and external responses include accessible titles in rich text", ctx do
-    ctx =
-      ctx
-      |> Factory.setup()
-      |> Factory.add_space(:space)
-      |> Factory.add_project(:project, :space)
-      |> Factory.add_api_token(:token, :creator)
-      |> Factory.log_in_person(:creator)
-
-    source = Operately.Support.RichText.resource_link(Paths.project_path(ctx.company, ctx.project))
-    ctx.project |> Ecto.Changeset.change(description: source) |> Repo.update!()
-
-    assert {200, %{project: web}} = query(ctx.conn, [:projects, :get], %{id: Paths.project_id(ctx.project)})
-    assert {200, %{project: external}} = external_query(Phoenix.ConnTest.build_conn(), ctx.token, "projects/get", %{id: Paths.project_id(ctx.project)})
-    assert web.description == external.description
-
-    doc = Jason.decode!(web.description)
-
-    assert get_in(doc, ["content", Access.at(0), "content", Access.at(0), "text"]) == ctx.project.name
-    assert Operately.RichContent.LinkEnrichment.restore_source(doc) == source
-    assert Repo.reload!(ctx.project).description == source
-  end
-
   describe "security" do
     test "it requires authentication", ctx do
       assert {401, _} = query(ctx.conn, [:projects, :get], %{})
@@ -563,6 +540,49 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
       assert milestone1.comments_count == 3
       assert milestone2.comments_count == 0
     end
+  end
+
+  test "web and external responses include accessible titles in rich text", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_api_token(:token, :creator)
+      |> Factory.log_in_person(:creator)
+
+    source = Operately.Support.RichText.resource_link(Paths.project_path(ctx.company, ctx.project))
+    ctx.project |> Ecto.Changeset.change(description: source) |> Repo.update!()
+
+    assert {200, %{project: web}} = query(ctx.conn, [:projects, :get], %{id: Paths.project_id(ctx.project)})
+    assert {200, %{project: external}} = external_query(Phoenix.ConnTest.build_conn(), ctx.token, "projects/get", %{id: Paths.project_id(ctx.project)})
+    assert web.description == external.description
+
+    doc = Jason.decode!(web.description)
+
+    assert get_in(doc, ["content", Access.at(0), "content", Access.at(0), "text"]) == ctx.project.name
+    assert Operately.RichContent.LinkEnrichment.restore_source(doc) == source
+    assert Repo.reload!(ctx.project).description == source
+  end
+
+  test "Markdown includes project discussion content only for readers with project access", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_space_member(:reader, :space)
+      |> Factory.add_project(:project, :space, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+      |> Factory.add_project_discussion(:discussion, :project, message: "Private discussion body")
+      |> Factory.log_in_person(:reader)
+
+    inputs = %{id: Paths.project_id(ctx.project), include_markdown: true}
+    assert {404, _} = query(ctx.conn, [:projects, :get], inputs)
+
+    context = Operately.Access.get_context!(project_id: ctx.project.id)
+    assert {:ok, _} = Operately.Access.bind(context, person_id: ctx.reader.id, level: Binding.view_access())
+
+    assert {200, %{markdown: markdown}} = query(ctx.conn, [:projects, :get], inputs)
+    assert markdown =~ "Private discussion body"
   end
 
   #

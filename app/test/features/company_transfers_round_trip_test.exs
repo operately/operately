@@ -52,7 +52,7 @@ defmodule Operately.Features.CompanyTransfersRoundTripTest do
     |> Steps.then_activity_content_ids_are_rewritten_and_missing_ids_preserved()
   end
 
-  test "comment threads, comments, and reactions survive a round trip", ctx do
+  test "project and goal discussions, comments, and reactions survive a round trip", ctx do
     ctx
     |> Steps.given_company_with_polymorphic_threads_comments_and_reactions()
     |> Steps.when_company_round_trips()

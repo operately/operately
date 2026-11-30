@@ -28,6 +28,30 @@ defmodule OperatelyWeb.Api.Companies.SearchTest do
     end
   end
 
+  test "project discussion search checks the project even when its space is visible", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space_member(:viewer, :space)
+      |> Factory.add_project(:project, :space, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+      |> Factory.add_project_discussion(:discussion, :project, message: "Migration evidence")
+      |> Factory.log_in_person(:viewer)
+
+    {:ok, _} = SourceIndexer.sync("discussion", ctx.discussion.id)
+    assert {200, %{results: []}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
+
+    context = Access.get_context!(project_id: ctx.project.id)
+    assert {:ok, _} = Access.bind(context, person_id: ctx.viewer.id, level: Binding.view_access())
+
+    assert {200, %{results: [result]}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
+    assert result.type == "discussion"
+    assert result.navigation_target.project_id == Operately.ShortUuid.encode!(ctx.project.id)
+    assert result.navigation_target.discussion_id == Operately.ShortUuid.encode!(ctx.discussion.id)
+    assert result.url == Paths.to_url(Paths.project_discussion_path(ctx.company, ctx.discussion))
+
+    assert {:ok, _} = Access.unbind(context, person_id: ctx.viewer.id)
+    assert {200, %{results: []}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
+  end
+
   test "returns ordered title and body matches with full metadata", ctx do
     ctx =
       ctx

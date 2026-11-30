@@ -15,6 +15,14 @@ defmodule OperatelyWeb.Mcp.Tools.Notifications.UnsubscribeTest do
              OperatelyWeb.Api.Notifications.IsSubscribed.call(conn, %{resource_id: ctx.document.id, resource_type: :resource_hub_document})
   end
 
+  test "unsubscribes from a project discussion using its legacy type" do
+    ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_project(:project, :space) |> Factory.add_project_discussion(:discussion, :project)
+    conn = ToolConnHelper.conn(ctx)
+
+    assert {:ok, _} = Tool.call(conn, %{"resource_id" => OperatelyWeb.Paths.comment_thread_id(ctx.discussion), "resource_type" => "comment_thread"})
+    assert {:ok, %{subscribed: false}} = OperatelyWeb.Api.Notifications.IsSubscribed.call(conn, %{resource_id: ctx.discussion.id, resource_type: :message})
+  end
+
   test "rejects malformed identifiers and unsupported resource types" do
     conn = ToolConnHelper.conn(Factory.setup(%{}))
     assert {:error, :invalid_arguments} = Tool.call(conn, %{"resource_id" => "invalid-%%", "resource_type" => "project"})

@@ -39,6 +39,7 @@ defmodule Operately.Features.ProjectDiscussionTest do
     |> Steps.edit_comment("Updated comment")
     |> Steps.return_to_discussion_through_list()
     |> Steps.assert_comment_submitted("Updated comment")
+    |> Steps.open_comment_link()
   end
 
   feature "reactions survive navigation through the cached discussion list", ctx do

@@ -1,4 +1,4 @@
-import Api, { CommentThread } from "@/api";
+import Api, { Discussion } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 
@@ -20,7 +20,7 @@ export async function loader({ params }) {
 
 type LoaderResult = Awaited<ReturnType<typeof loader>>;
 
-export function useLoadedData(): { discussion: CommentThread } {
+export function useLoadedData(): { discussion: Discussion } {
   const { queryInput } = Pages.useLoadedData<LoaderResult>();
   const { data } = useLoadedQuery(Api.projects.getDiscussionQueryOptions(queryInput));
 
