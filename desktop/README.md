@@ -4,7 +4,7 @@ Operately Desktop uses Tauri and the operating system’s webview to display the
 
 ## Install a development build
 
-Sign in to GitHub, open a successful **Desktop builds** run for the branch you want to test, and scroll to **Artifacts**. Download the ZIP for your platform and extract it. [Desktop builds on GitHub Actions](https://github.com/operately/operately/actions/workflows/desktop.yml).
+Sign in to GitHub, open a successful **Desktop builds** run for the branch you want to test, and scroll to **Artifacts**. Test artifacts are retained for 14 days. Download the ZIP for your platform and extract it. [Desktop builds on GitHub Actions](https://github.com/operately/operately/actions/workflows/desktop.yml).
 
 | Platform | Artifact | Installation |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 npm run build
 ```
 
-Local bundles appear under `src-tauri/target/release/bundle/` by default. The [desktop workflow](../.github/workflows/desktop.yml) builds installers on native runners and packages the Arch archive.
+Local bundles appear under `src-tauri/target/release/bundle/` by default. To request installers for testing, open **Actions → Desktop builds → Run workflow**, select the branch, and click **Run workflow**. This requires repository write access and the workflow on the default branch. The [desktop workflow](../.github/workflows/desktop.yml) runs the Rust tests on native runners and packages all three platforms, including the Arch archive.
 
 ## Smoke test
 

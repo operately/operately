@@ -2,13 +2,6 @@ name: Desktop builds
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["**"]
-    paths:
-      - "desktop/**"
-      - "!desktop/**/*.md"
-      - ".github/workflows/desktop.yml"
-      - "app/assets/static/favicon.svg"
 
 concurrency:
   group: desktop-builds-${{ github.ref }}
@@ -70,6 +63,7 @@ jobs:
           name: Operately-launcher-preview
           path: ${{ runner.temp }}/launcher.png
           if-no-files-found: error
+          retention-days: 14
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: npm run build -- --bundles ${{ matrix.bundles }} ${{ matrix.target }}
       - name: Package the Arch Linux installer
@@ -87,3 +81,4 @@ jobs:
           name: Operately-${{ matrix.name }}
           path: ${{ matrix.artifact }}
           if-no-files-found: error
+          retention-days: 14
