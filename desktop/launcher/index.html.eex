@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Operately</title>
+    <link rel="stylesheet" href="launcher.css">
+    <script src="launcher.js" defer></script>
+  </head>
+  <body>
+    <main hidden>
+      <img src="logo.svg" alt="" width="40" height="40">
+      <h1>Operately</h1>
+      <button id="cloud" type="button"><%= gettext("Continue with Operately Cloud") %></button>
+      <details>
+        <summary><%= gettext("Use a custom URL") %></summary>
+        <form>
+          <label for="address"><%= gettext("URL") %></label>
+          <input id="address" type="url" required spellcheck="false" autocapitalize="none">
+          <button type="submit"><%= gettext("Continue") %></button>
+        </form>
+      </details>
+      <p role="alert" hidden data-invalid="<%= gettext("Invalid link") %>" data-error="<%= gettext("Something went wrong. Please try again.") %>"></p>
+    </main>
+  </body>
+</html>
