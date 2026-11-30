@@ -4,7 +4,7 @@ import React from "react";
 import { setDevData } from "@/features/DevBar/useDevBarData";
 import { isUnauthorizedError, loginPath } from "@/utils/unauthorized";
 import nprogress from "nprogress";
-import { redirect } from "react-router";
+import { redirect, redirectDocument } from "react-router";
 import { PageModule } from "./types";
 
 interface Options {
@@ -56,7 +56,7 @@ function pageLoader(path: string, page: PageModule, options: Options) {
     } catch (error) {
       reportQueryError(error);
       stopProgressIndicator();
-      redirectToLoginIfUnauthorized(error);
+      if (isUnauthorizedError(error)) throw loginRedirect();
 
       if (hasHttpStatus(error, 500)) {
         console.log("Error loading page", path, error);
@@ -79,10 +79,8 @@ function stopProgressIndicator() {
   }
 }
 
-function redirectToLoginIfUnauthorized(error: unknown) {
-  if (isUnauthorizedError(error)) {
-    throw redirect(loginPath());
-  }
+function loginRedirect() {
+  return window.appConfig.desktop ? redirectDocument("/desktop") : redirect(loginPath());
 }
 
 function hasHttpStatus(error: unknown, status: number): boolean {
@@ -97,6 +95,6 @@ export function checkAuth() {
 
   if (!window.appConfig.account?.id) {
     stopProgressIndicator();
-    throw redirect(loginPath());
+    throw loginRedirect();
   }
 }

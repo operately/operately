@@ -312,7 +312,8 @@ export { ErrorPage } from "./ErrorPage";
 export { BillingPickCompanyPage } from "./BillingPickCompanyPage";
 export { CompanyPickerPage } from "./CompanyPickerPage";
 
-export { formatDate } from "./utils/formatting";
+export { browserLocale, formatDate, formatNumber, formatTime } from "./utils/formatting";
+export type { TimeFormat } from "./utils/formatting";
 
 export { useSelectLocalization } from "./SelectLocalization";
 

@@ -1,6 +1,11 @@
 defmodule OperatelyWeb.PageController do
   use OperatelyWeb, :controller
 
+  # The desktop webview returns to the browser handoff after logout or session expiry.
+  def index(%{assigns: %{current_account: nil}, cookies: %{"_operately_desktop" => "1"}, request_path: path} = conn, _) when path in ["/", "/log_in"] do
+    redirect(conn, to: "/desktop")
+  end
+
   def index(conn, _params) do
     config = app_config(conn)
 
@@ -30,6 +35,7 @@ defmodule OperatelyWeb.PageController do
       demoBuilder: Application.get_env(:operately, :demo_builder_allowed),
       showDevBar: Application.get_env(:operately, :app_env) == :dev,
       configured: Operately.Setup.configured?(),
+      desktop: conn.cookies["_operately_desktop"] == "1",
       allowLoginWithGoogle: Application.get_env(:operately, :allow_login_with_google),
       allowSignupWithGoogle: Application.get_env(:operately, :allow_signup_with_google),
       allowLoginWithEmail: Application.get_env(:operately, :allow_login_with_email),
