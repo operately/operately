@@ -1,6 +1,15 @@
 import { browserLocale, formatNumber, formatTime } from "@/utils/formatting";
 
 describe("browserLocale", () => {
+  test("uses the runtime locale when a Linux webview reports a POSIX language name", () => {
+    const languages = jest.spyOn(navigator, "languages", "get").mockReturnValue(["C"]);
+    try {
+      expect(formatNumber(1000.5)).toBe(new Intl.NumberFormat().format(1000.5));
+    } finally {
+      languages.mockRestore();
+    }
+  });
+
   test("falls back to en-US when navigator is unavailable", () => {
     const originalNavigator = global.navigator;
 

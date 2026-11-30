@@ -26,6 +26,11 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     assert signed_in.resp_cookies["_operately_web_account_remember_me"].max_age > 0
     assert redirected_to(get(recycle(signed_in), "/desktop")) == "/"
     assert get(recycle(desktop), "/desktop/finish", grant).status == 403
+
+    signed_out = delete(recycle(signed_in), "/accounts/log_out")
+    landing = get(recycle(signed_out), "/")
+    assert redirected_to(landing) == "/desktop"
+    assert html_response(get(recycle(landing), "/desktop"), 200) =~ "/desktop/browser?"
   end
 
   test "rejects invalid callback ports and expired grants", %{conn: browser} do
