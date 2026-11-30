@@ -95,8 +95,8 @@ export function TemplateTaskList({
       {placeholderIndex !== null && placeholderIndex === projectedTasks.length ? (
         <SubtleDropPlaceholder containerId={dropContainerId} index={projectedTasks.length} height={placeholderHeight} />
       ) : null}
-      {tasks.length === 0 && placeholderIndex === null && emptyState}
-      {tasks.length > 0 ? inlineCreateRow : null}
+      {inlineCreateRow}
+      {!inlineCreateRow && tasks.length === 0 && placeholderIndex === null && emptyState}
     </div>
   );
 }

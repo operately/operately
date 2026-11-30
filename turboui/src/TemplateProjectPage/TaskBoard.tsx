@@ -7,7 +7,7 @@ import { IconPlus } from "../icons";
 import { BlackLink } from "../Link";
 import { isContentEmpty } from "../RichContent";
 import { DescriptionIndicator } from "../TaskBoard/components/DescriptionIndicator";
-import { TaskSectionEmptyState } from "../MilestonePage/components/TaskSectionEmptyState";
+import { TaskListEmptyState } from "../TaskBoard/components/TaskListEmptyState";
 import {
   TasksBoardView,
   TasksMenu,
@@ -537,11 +537,11 @@ function TaskSection({
         {canEdit && props.onTaskCreate ? (
           <SecondaryButton
             size="xs"
-            icon={IconPlus}
+            ariaLabel={t("Add task")}
             onClick={openCreator}
             testId={`template-task-section-add-${containerId}`}
           >
-            <span className="sr-only">{t("Add task")}</span>
+            <IconPlus size={14} aria-hidden="true" />
           </SecondaryButton>
         ) : null}
       </div>
@@ -553,7 +553,7 @@ function TaskSection({
         taskRowProps={props}
         onTaskOpen={onTaskOpen}
         inlineCreateRow={inlineCreator}
-        emptyState={<TaskSectionEmptyState inlineCreator={inlineCreator} showCreationPrompt={canEdit} />}
+        emptyState={<TaskListEmptyState showCreationPrompt={canEdit} />}
         dragState={{ draggedItemId, destination, placeholderHeight }}
         highlighted={isRootDropTarget}
         selectedTaskId={selectedTaskId}
