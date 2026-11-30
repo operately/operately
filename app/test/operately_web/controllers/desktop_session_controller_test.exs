@@ -29,6 +29,7 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     relaunched = Enum.reduce(persisted, build_conn(), fn {name, cookie}, conn -> put_req_cookie(conn, name, cookie.value) end)
     restarted = get(relaunched, "/desktop")
     assert redirected_to(restarted) == "/"
+    assert html_response(get(recycle(restarted), "/"), 200) =~ ~s("desktop":true)
     assert get(recycle(desktop), "/desktop/finish", grant).status == 403
 
     signed_out = delete(recycle(restarted), "/accounts/log_out")
