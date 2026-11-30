@@ -10,11 +10,10 @@ beforeEach(() => {
   Api.default.setHeaders({ "x-company-id": "company1" });
 });
 
-it.each(["project_check_in", "project_discussion", "project_retrospective"] as const)(
+it.each(["project_check_in", "message", "project_retrospective"] as const)(
   "invalidates %s variants and related project data, leaving other resources intact",
   async (resourceType) => {
     const client = new QueryClient();
-    const subscriptionType = resourceType === "project_discussion" ? "message" : resourceType;
     const resourceKeys =
       resourceType === "project_check_in"
         ? [
@@ -22,7 +21,7 @@ it.each(["project_check_in", "project_discussion", "project_retrospective"] as c
             Api.projects.getCheckInQueryKey({ id: "resource1", includeProject: true }),
             Api.projects.listCheckInsQueryKey({ projectId: "old-project1" }),
           ]
-        : resourceType === "project_discussion"
+        : resourceType === "message"
           ? [
               Api.projects.getDiscussionQueryKey({ id: "old-resource1" }),
               Api.projects.getDiscussionQueryKey({ id: "resource1", includeProject: true }),
@@ -35,7 +34,7 @@ it.each(["project_check_in", "project_discussion", "project_retrospective"] as c
     const affected = [
       ...resourceKeys,
       Api.comments.listQueryKey({ entityId: "old-resource1", entityType: resourceType }),
-      Api.notifications.isSubscribedQueryKey({ resourceId: "old-resource1", resourceType: subscriptionType }),
+      Api.notifications.isSubscribedQueryKey({ resourceId: "old-resource1", resourceType }),
       Api.projects.getQueryKey({ id: "old-project1" }),
       Api.companies.listActivitiesQueryKey({ actions: [], scopeType: "space", scopeId: "space1" }),
       Api.companies.getActivityQueryKey({ id: "old-activity1" }),
@@ -45,7 +44,7 @@ it.each(["project_check_in", "project_discussion", "project_retrospective"] as c
     const unrelated = [
       Api.comments.listQueryKey({ entityId: "resource2", entityType: resourceType }),
       Api.comments.listQueryKey({ entityId: "resource1", entityType: "project_task" }),
-      Api.notifications.isSubscribedQueryKey({ resourceId: "resource2", resourceType: subscriptionType }),
+      Api.notifications.isSubscribedQueryKey({ resourceId: "resource2", resourceType }),
       Api.projects.getQueryKey({ id: "project2" }),
       Api.projects.getCheckInQueryKey({ id: "resource2" }),
       Api.projects.getDiscussionQueryKey({ id: "resource2" }),
@@ -78,7 +77,7 @@ it.each([
   ["project_check_in", { checkIn: { id: "old-resource1" } }],
   ["project_check_in", { checkInId: "resource1" }],
   ["project_check_in", { activity: { content: { checkInId: "resource1" } } }],
-  ["project_discussion", { discussion: { id: "resource1" } }],
+  ["message", { discussion: { id: "resource1" } }],
   ["project_retrospective", { retrospectiveId: "resource1" }],
   ["project_retrospective", { __typename: "activity_content_project_closed", project: { id: "project1" } }],
 ] as const)("finds related %s activities and invalidates all their cached variants", async (resourceType, content) => {
@@ -154,11 +153,14 @@ it("matches activity threads and honors none versus active refetch modes", async
     resourceId: "resource1",
     resourceType: "comment_thread",
   });
+  const comments = Api.comments.listQueryKey({ entityId: "resource1", entityType: "comment_thread" });
+  client.setQueryData(comments, { comments: [] });
   client.setQueryData(subscription, { subscribed: true });
 
   await invalidateProjectInteractionQueries(client, context, "none");
   expect(queryFn).not.toHaveBeenCalled();
   expect(client.getQueryState(subscription)?.isInvalidated).toBe(true);
+  expect(client.getQueryState(comments)?.isInvalidated).toBe(true);
   await invalidateProjectInteractionQueries(client, context, "active");
   expect(queryFn).toHaveBeenCalledTimes(1);
 

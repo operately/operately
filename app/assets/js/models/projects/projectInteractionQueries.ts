@@ -5,7 +5,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 type ProjectInteractionContext = {
   projectId: string;
   resourceId: string;
-  resourceType: "project_check_in" | "project_discussion" | "project_retrospective" | "comment_thread";
+  resourceType: "project_check_in" | "message" | "project_retrospective" | "comment_thread";
   activityId?: string;
   spaceId?: string;
 };
@@ -19,8 +19,6 @@ export async function invalidateProjectInteractionQueries(
   const { resourceId, resourceType, projectId } = context;
   const commentsPrefix = Api.comments.listQueryKeyPrefix();
   const subscriptionPrefix = Api.notifications.isSubscribedQueryKeyPrefix();
-  const subscriptionType = resourceType === "project_discussion" ? "message" : resourceType;
-  const commentType = resourceType === "comment_thread" ? "project_discussion" : resourceType;
 
   function invalidateResource(queryKey: QueryKey, field: string, id: string) {
     return client.invalidateQueries({
@@ -39,7 +37,7 @@ export async function invalidateProjectInteractionQueries(
       refetchType,
       predicate: (query) => {
         const input = query.queryKey[commentsPrefix.length] as { entityId?: string; entityType?: string } | undefined;
-        return input?.entityType === commentType && compareIds(input.entityId, resourceId);
+        return input?.entityType === resourceType && compareIds(input.entityId, resourceId);
       },
     }),
     client.invalidateQueries({
@@ -49,7 +47,7 @@ export async function invalidateProjectInteractionQueries(
         const input = query.queryKey[subscriptionPrefix.length] as
           | { resourceId?: string; resourceType?: string }
           | undefined;
-        return input?.resourceType === subscriptionType && compareIds(input.resourceId, resourceId);
+        return input?.resourceType === resourceType && compareIds(input.resourceId, resourceId);
       },
     }),
     invalidateResource(Api.projects.getQueryKeyPrefix(), "id", projectId),
@@ -64,7 +62,7 @@ export async function invalidateProjectInteractionQueries(
           invalidateResource(Api.projects.getCheckInQueryKeyPrefix(), "id", resourceId),
           invalidateResource(Api.projects.listCheckInsQueryKeyPrefix(), "projectId", projectId),
         ];
-      case "project_discussion":
+      case "message":
         return [
           invalidateResource(Api.projects.getDiscussionQueryKeyPrefix(), "id", resourceId),
           invalidateResource(Api.projects.listDiscussionsQueryKeyPrefix(), "projectId", projectId),
@@ -128,7 +126,7 @@ function isRelatedActivity(activity: Activity, context: ProjectInteractionContex
   switch (resourceType) {
     case "comment_thread":
       return false;
-    case "project_discussion":
+    case "message":
       return "discussion" in content && compareIds(content.discussion?.id, resourceId);
     case "project_check_in":
       return (

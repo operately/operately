@@ -26,7 +26,7 @@ function ThreadReactions({
 }) {
   const client = useQueryClient();
   const form = useOptimisticReactions({
-    entity: { id: thread.id, type: "project_discussion" },
+    entity: { id: thread.id, type: "comment_thread" },
     initialReactions: thread.reactions ?? undefined,
     onRefresh: () =>
       invalidateProjectInteractionQueries(client, {

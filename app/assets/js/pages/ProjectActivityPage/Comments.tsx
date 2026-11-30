@@ -36,7 +36,8 @@ function ActivityComments({
   }
 
   const props = useCommentSection({
-    entity: { id: thread.id, type: "project_discussion" },
+    entity: { id: thread.id, type: "comment_thread" },
+    draftKeyPrefix: "project_discussion",
     mentionSearchScope: { type: "project", id: project.id },
     invalidateQueries,
     canComment: activity.permissions?.canCommentOnThread ?? false,

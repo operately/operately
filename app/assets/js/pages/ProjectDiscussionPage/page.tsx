@@ -34,7 +34,7 @@ export function Page() {
               projectId: project.id,
               spaceId: discussion.space?.id,
               resourceId: discussion.id,
-              resourceType: "project_discussion",
+              resourceType: "message",
             },
             "none",
           )
@@ -86,7 +86,7 @@ function Content() {
   const taskList = useTaskList({
     resourceType: "project_discussion",
     resourceId: discussion.id,
-    field: "message",
+    field: "body",
     canEdit: canEditDiscussion(discussion),
   });
 

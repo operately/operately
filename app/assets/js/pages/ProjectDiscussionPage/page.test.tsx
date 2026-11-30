@@ -57,7 +57,7 @@ it.each([true, false])(
       ),
     });
 
-    expect(mockTaskList).toHaveBeenCalledWith(expect.objectContaining({ canEdit }));
+    expect(mockTaskList).toHaveBeenCalledWith(expect.objectContaining({ resourceType: "project_discussion", field: "body", canEdit }));
     expect(mockEditLink).toHaveBeenCalledTimes(canEdit ? 1 : 0);
   },
 );
