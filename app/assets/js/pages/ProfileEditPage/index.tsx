@@ -33,9 +33,8 @@ function Page() {
     if (!person.description) return emptyContent();
     return parseContent(person.description);
   });
-  const [manager, setManager] = React.useState<ProfileEditPage.Person | null>(
-    person.manager ? People.parsePersonForTurboUi(paths, person.manager) : null,
-  );
+  const [selectedManager, setManager] = React.useState<ProfileEditPage.Person | null>();
+  const manager = selectedManager === undefined ? People.parsePersonForTurboUi(paths, person.manager) : selectedManager;
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const richTextHandlers = useRichEditorHandlers({ scope: People.CompanyWideSearchScope });
 
@@ -67,8 +66,11 @@ function Page() {
         id: person.id,
         fullName: fullName.trim(),
         title: title.trim(),
-        managerId: manager?.id || null,
       };
+
+      if (selectedManager !== undefined && selectedManager?.id !== person.manager?.id) {
+        updateParams.managerId = selectedManager?.id ?? null;
+      }
 
       if (isCurrentUser) {
         updateParams.description = JSON.stringify(aboutMe);
@@ -86,7 +88,18 @@ function Page() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [fullName, title, aboutMe, manager, person.id, isCurrentUser, navigate, paths, updateProfile]);
+  }, [
+    fullName,
+    title,
+    aboutMe,
+    selectedManager,
+    person.id,
+    person.manager?.id,
+    isCurrentUser,
+    navigate,
+    paths,
+    updateProfile,
+  ]);
 
   const displayPerson: ProfileEditPage.Person = {
     id: person.id,

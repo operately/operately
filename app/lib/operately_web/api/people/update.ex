@@ -54,6 +54,7 @@ defmodule OperatelyWeb.Api.People.Update do
     |> run(:me, fn -> find_me(conn) end)
     |> run(:person, fn ctx -> Operately.People.get_person_with_access_level(inputs.id, ctx.me.id) end)
     |> run(:check_permissions, fn ctx -> Operately.People.Permissions.check(ctx.person.requester_access_level, :can_edit_profile, company_read_only: company_read_only(conn)) end)
+    |> run(:manager, fn ctx -> validate_optional_company_member(ctx.person.company_id, inputs[:manager_id]) end)
     |> run(:updated_person, fn ctx -> update_profile(ctx.person, inputs, ctx.me.id) end)
     |> respond()
   end
@@ -65,6 +66,7 @@ defmodule OperatelyWeb.Api.People.Update do
       {:error, :inputs, _} -> {:error, :bad_request}
       {:error, :person, _} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :forbidden}
+      {:error, :manager, _} -> {:error, :bad_request}
       {:error, :updated_person, %{error: %Ecto.Changeset{} = changeset}} ->
         {:error, :bad_request, changeset_error_message(changeset)}
 

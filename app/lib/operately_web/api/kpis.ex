@@ -115,6 +115,7 @@ defmodule OperatelyWeb.Api.Kpis do
       |> run(:me, fn -> find_me(conn) end)
       |> run(:space, fn ctx -> Group.get(ctx.me, id: inputs.space_id) end)
       |> run(:check_permissions, fn ctx -> Permissions.check(ctx.space.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
+      |> run(:champion, fn ctx -> validate_optional_company_member(ctx.space.company_id, inputs[:champion_id]) end)
       |> run(:operation, fn ctx ->
         Kpis.create_kpi(ctx.me, %{
           space_id: ctx.space.id,
@@ -134,6 +135,7 @@ defmodule OperatelyWeb.Api.Kpis do
         {:ok, ctx} -> {:ok, ctx.serialized}
         {:error, :space, _} -> {:error, :not_found}
         {:error, :check_permissions, _} -> {:error, :forbidden}
+        {:error, :champion, _} -> {:error, :bad_request}
         {:error, :operation, _} -> {:error, :bad_request}
         _ -> {:error, :internal_server_error}
       end
@@ -165,6 +167,7 @@ defmodule OperatelyWeb.Api.Kpis do
       |> run(:kpi, fn -> load_kpi(inputs.kpi_id) end)
       |> run(:space, fn ctx -> Group.get(ctx.me, id: ctx.kpi.space_id) end)
       |> run(:check_permissions, fn ctx -> Permissions.check(ctx.space.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
+      |> run(:champion, fn ctx -> validate_optional_company_member(ctx.space.company_id, inputs[:champion_id]) end)
       |> run(:operation, fn ctx -> Kpis.edit_kpi(ctx.me, ctx.kpi, edit_attrs(inputs)) end)
       |> run(:serialized, fn ctx -> {:ok, %{kpi: Serializer.serialize(Repo.preload(ctx.operation, :champion), level: :essential)}} end)
       |> respond()
@@ -189,6 +192,7 @@ defmodule OperatelyWeb.Api.Kpis do
         {:error, :kpi, _} -> {:error, :not_found}
         {:error, :space, _} -> {:error, :not_found}
         {:error, :check_permissions, _} -> {:error, :forbidden}
+        {:error, :champion, _} -> {:error, :bad_request}
         {:error, :operation, _} -> {:error, :bad_request}
         _ -> {:error, :internal_server_error}
       end

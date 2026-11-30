@@ -42,7 +42,13 @@ jest.mock("@/routes/paths", () => ({
   }),
 }));
 
-const person = { id: "person1", fullName: "Original", title: "Engineer", avatarUrl: "/old.png" };
+const person = {
+  id: "person1",
+  fullName: "Original",
+  title: "Engineer",
+  avatarUrl: "/old.png",
+  manager: { id: "manager1", fullName: "Manager" },
+};
 const Page = pageModule.Page;
 const wrapper = ({ children }: React.PropsWithChildren) => (
   <QueryClientProvider client={queryClient}>
@@ -97,15 +103,25 @@ it.each([true, false])("saves the profile and returns to the correct page (self:
   expect(props().isSubmitting).toBe(false);
 });
 
-it.each([true, false])("does not overwrite preferences when saving a profile (self: %s)", async (self) => {
-  if (!self) jest.mocked(useMe).mockReturnValue({ ...person, id: "admin1" } as ReturnType<typeof useMe>);
+it.each([true, false])(
+  "preserves the manager and preferences when saving other profile fields (self: %s)",
+  async (self) => {
+    if (!self) jest.mocked(useMe).mockReturnValue({ ...person, id: "admin1" } as ReturnType<typeof useMe>);
+    await mountPage();
+    await act(() => props().onSubmit());
+    const payload = jest.mocked(axios.post).mock.calls[0]?.[1];
+    for (const field of ["manager_id", "language", "timezone", "time_format", "theme"]) {
+      expect(payload).not.toHaveProperty(field);
+    }
+    expect(applyLanguage).not.toHaveBeenCalled();
+  },
+);
+
+it("clears the manager when the user removes the selection", async () => {
   await mountPage();
+  act(() => props().onManagerChange(null));
   await act(() => props().onSubmit());
-  const payload = jest.mocked(axios.post).mock.calls[0]?.[1];
-  for (const field of ["language", "timezone", "time_format", "theme"]) {
-    expect(payload).not.toHaveProperty(field);
-  }
-  expect(applyLanguage).not.toHaveBeenCalled();
+  expect(jest.mocked(axios.post).mock.calls[0]?.[1]).toHaveProperty("manager_id", null);
 });
 
 it("keeps the draft and stays on the form after a failed save", async () => {
