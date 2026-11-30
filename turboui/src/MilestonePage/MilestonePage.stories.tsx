@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import React, { useState } from "react";
 import { MilestonePage } from "./index";
 import * as Types from "../TaskBoard/types";
@@ -393,6 +394,16 @@ export const EmptyMilestone: Story = {
 /**
  * Completed milestone with all tasks finished
  */
+export const AddingFirstTask: Story = {
+  ...EmptyMilestone,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "Add task" }));
+    await expect(canvas.getByRole("textbox", { name: "Add task" })).toHaveFocus();
+    await expect(canvas.getByRole("button", { name: "Add" })).toBeDisabled();
+  },
+};
+
 export const CompletedMilestone: Story = {
   render: () => {
     const assigneePersonSearch = usePersonFieldSearch(mockPeople);

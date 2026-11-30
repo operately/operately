@@ -298,7 +298,7 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
   step :add_task, ctx, name: name do
     ctx
     |> UI.click(testid: "tasks-section-add-task")
-    |> UI.fill(Wallaby.Query.css("[data-test-id^=\"inline-task-creator-milestonepage\"]"), with: name)
+    |> UI.fill(testid: "inline-task-creator-milestonepage", with: name)
     |> UI.press_enter()
     |> UI.click_button("Cancel")
   end
@@ -308,7 +308,7 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
 
     Enum.reduce(names, ctx, fn name, ctx ->
       ctx
-      |> UI.fill(Wallaby.Query.css("[data-test-id^=\"inline-task-creator-milestonepage\"]"), with: name)
+      |> UI.fill(testid: "inline-task-creator-milestonepage", with: name)
       |> UI.press_enter()
     end)
     |> UI.click_button("Cancel")
@@ -527,7 +527,6 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
   step :assert_add_task_form_closed, ctx do
     ctx
     |> UI.refute_has(testid: "inline-task-creator-milestonepage")
-    |> UI.refute_has(testid: "inline-task-creator-milestonepage-empty")
   end
 
   step :assert_comment_deleted, ctx do

@@ -4509,14 +4509,14 @@ msgstr[0] "1 abgeschlossener Meilenstein"
 msgstr[1] "%{count} abgeschlossene Meilensteine"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskList.tsx:208
+#: ../turboui/src/TaskBoard/components/TaskList.tsx:203
 msgid "1 completed task"
 msgid_plural "%{count} completed tasks"
 msgstr[0] "1 erledigte Aufgabe"
 msgstr[1] "%{count} erledigte Aufgaben"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskList.tsx:198
+#: ../turboui/src/TaskBoard/components/TaskList.tsx:193
 msgid "1 completed task (click to collapse)"
 msgid_plural "%{count} completed tasks (click to collapse)"
 msgstr[0] "1 erledigte Aufgabe (zum Einklappen klicken)"
@@ -5706,7 +5706,7 @@ msgstr "Aktivitäten aus deinen Arbeitsbereichen, Zielen und Projekten erscheine
 #: ../turboui/src/ResourceHub/AddFilesButton.tsx:38
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:129
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:266
-#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:90
+#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:91
 #: ../turboui/src/WorkMap/components/TableRow/ActionButtons.tsx:31
 #: ../turboui/src/WorkMap/components/TableRow/ItemNameCell.tsx:216
 #: ../turboui/src/WorkMapV2/AddWork.tsx:76
@@ -6064,13 +6064,13 @@ msgstr "Füge Messgrößen hinzu, um den Fortschritt anhand von Zahlen zu verfol
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:141
-#: ../turboui/src/MilestonePage/components/ProjectTasksSection.tsx:108
-#: ../turboui/src/MilestonePage/components/TemplateTasksSection.tsx:107
+#: ../turboui/src/MilestonePage/components/ProjectTasksSection.tsx:105
+#: ../turboui/src/MilestonePage/components/TemplateTasksSection.tsx:108
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:293
-#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:83
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:249
-#: ../turboui/src/TaskBoard/components/index.tsx:382
-#: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:544
+#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:85
+#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:242
+#: ../turboui/src/TaskBoard/components/index.tsx:377
+#: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:540
 msgid "Add task"
 msgstr "Aufgabe hinzufügen"
 
@@ -7421,7 +7421,7 @@ msgstr "Darf nicht dieselbe Person wie der Champion sein"
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:135
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:276
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:92
-#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:100
+#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:104
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:109
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:596
 #: ../turboui/src/TaskCreationModal/index.tsx:387
@@ -8137,15 +8137,13 @@ msgstr "Fälligkeitsdatum für „%{projectName}“ entfernt"
 msgid "Cleared due date for %{taskName}"
 msgstr "Fälligkeitsdatum für „%{taskName}“ entfernt"
 
-#.frontend
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:314
-msgid "Click + or press 'c' to add a task, or drag a task here."
-msgstr "Klicke auf + oder drücke „c“, um eine Aufgabe hinzuzufügen, oder ziehe eine Aufgabe hierher."
+#~ #.frontend
+#~ #: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:314
+#~ msgid "Click + or press 'c' to add a task, or drag a task here."
+#~ msgstr "Klicke auf + oder drücke „c“, um eine Aufgabe hinzuzufügen, oder ziehe eine Aufgabe hierher."
 
 #.frontend
-#: ../turboui/src/MilestonePage/components/TaskSectionEmptyState.tsx:18
-#: ../turboui/src/TaskBoard/components/EmptyMilestoneDropZone.tsx:59
-#: ../turboui/src/TaskBoard/components/TaskList.tsx:179
+#: ../turboui/src/TaskBoard/components/TaskListEmptyState.tsx:12
 msgid "Click + or press c to add a task, or drag a task here."
 msgstr "Klicke auf + oder drücke c, um eine Aufgabe hinzuzufügen, oder ziehe eine Aufgabe hierher."
 
@@ -12692,7 +12690,7 @@ msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this li
 msgstr "Hallo %{name}, ich habe dich zu %{company} auf Operately eingeladen. Schließe über diesen Link die Einrichtung deines Kontos ab: %{link}"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskList.tsx:196
+#: ../turboui/src/TaskBoard/components/TaskList.tsx:191
 msgid "Hide completed"
 msgstr "Abgeschlossene ausblenden"
 
@@ -14237,7 +14235,7 @@ msgstr "Als gelesen markieren"
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:159
 #: ../turboui/src/MilestonePage/index.tsx:380
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:237
+#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:236
 msgid "Mark complete"
 msgstr "Als abgeschlossen markieren"
 
@@ -14418,7 +14416,7 @@ msgid "Milestone ordering contains IDs from another template"
 msgstr "Die Meilensteinreihenfolge enthält IDs aus einer anderen Vorlage"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:89
+#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:88
 msgid "Milestone progress: %{progress} complete"
 msgstr "Meilensteinfortschritt: %{progress} abgeschlossen"
 
@@ -15620,9 +15618,7 @@ msgstr "Keine Messgrößen oder Checkliste"
 
 #.elixir
 #.frontend
-#: ../turboui/src/MilestonePage/components/TaskSectionEmptyState.tsx:21
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:287
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:318
+#: ../turboui/src/TaskBoard/components/TaskListEmptyState.tsx:15
 #: ../turboui/src/TaskBoard/components/index.tsx:331
 #: lib/operately/md/milestone.ex:59
 msgid "No tasks yet."
@@ -16982,11 +16978,11 @@ msgstr "Einstellungen gespeichert"
 msgid "Preparing Workspace"
 msgstr "Arbeitsumgebung wird vorbereitet"
 
-#.frontend
-#: ../turboui/src/MilestonePage/components/TaskSectionEmptyState.tsx:12
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:307
-msgid "Press Enter to add. You can also drag tasks here."
-msgstr "Drücke die Eingabetaste zum Hinzufügen. Du kannst Aufgaben auch hierher ziehen."
+#~ #.frontend
+#~ #: ../turboui/src/MilestonePage/components/TaskSectionEmptyState.tsx:12
+#~ #: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:307
+#~ msgid "Press Enter to add. You can also drag tasks here."
+#~ msgstr "Drücke die Eingabetaste zum Hinzufügen. Du kannst Aufgaben auch hierher ziehen."
 
 #.frontend
 #: ../turboui/src/SelectLocalization/index.ts:14
@@ -19605,8 +19601,8 @@ msgstr "Als Standardansicht für %{name} festlegen"
 #: ../turboui/src/MilestonePage/index.tsx:350
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:151
 #: ../turboui/src/TaskBoard/KanbanView/Card.tsx:263
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:206
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:218
+#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:205
+#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:217
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:98
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:272
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:277
@@ -19776,7 +19772,7 @@ msgstr[0] "%{count} weitere Aufgabe anzeigen"
 msgstr[1] "%{count} weitere Aufgaben anzeigen"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskList.tsx:211
+#: ../turboui/src/TaskBoard/components/TaskList.tsx:206
 msgid "Show 1 completed task"
 msgid_plural "Show %{count} completed tasks"
 msgstr[0] "1 erledigte Aufgabe anzeigen"
@@ -20698,10 +20694,7 @@ msgid "Tables: %{count}"
 msgstr "Tabellen: %{count}"
 
 #.frontend
-#: ../turboui/src/MilestonePage/components/TaskSectionEmptyState.tsx:17
-#: ../turboui/src/TaskBoard/components/EmptyMilestoneDropZone.tsx:58
-#: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:312
-#: ../turboui/src/TaskBoard/components/TaskList.tsx:178
+#: ../turboui/src/TaskBoard/components/TaskListEmptyState.tsx:11
 msgid "Tap + to add a task."
 msgstr "Tippe auf +, um eine Aufgabe hinzuzufügen."
 
@@ -20834,7 +20827,7 @@ msgid "Task milestone was updated"
 msgstr "Der Meilenstein der Aufgabe wurde aktualisiert"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:24
+#: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:26
 msgid "Task name"
 msgstr "Aufgabenname"
 
@@ -23890,8 +23883,8 @@ msgid "View milestone"
 msgstr "Meilenstein ansehen"
 
 #.frontend
-#: ../turboui/src/MilestonePage/components/ProjectTasksSection.tsx:96
-#: ../turboui/src/MilestonePage/components/ProjectTasksSection.tsx:103
+#: ../turboui/src/MilestonePage/components/ProjectTasksSection.tsx:94
+#: ../turboui/src/MilestonePage/components/ProjectTasksSection.tsx:101
 msgid "View on board"
 msgstr "Auf dem Board ansehen"
 
