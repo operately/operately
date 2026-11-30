@@ -348,18 +348,7 @@ defmodule Operately.Support.Features.UI do
   end
 
   def wait_until_text(state, text, testid: id) do
-    execute("wait_until_text", state, fn session ->
-      case Wallaby.Browser.retry(fn ->
-             if Browser.has_text?(session, query(testid: id), text) do
-               {:ok, session}
-             else
-               {:error, :not_yet}
-             end
-           end) do
-        {:ok, session} -> session
-        {:error, _} -> raise "Timed out waiting for text '#{text}' in [data-test-id=\"#{id}\"]"
-      end
-    end)
+    assert_has(state, Query.text(query(testid: id), text))
   end
 
   def assert_text(state, text, testid: id) do
