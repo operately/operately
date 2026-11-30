@@ -39,7 +39,7 @@ defmodule Operately.MixProject do
       {:phoenix_ecto, "~> 4.7.0"},
       {:ecto, "~> 3.13", override: true},
       {:ecto_sql, "~> 3.13"},
-      {:postgrex, "~> 0.22.4"},
+      {:postgrex, "~> 0.23.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_view, "~> 2.0"},
       {:phoenix_live_view, "~> 1.2.14"},
