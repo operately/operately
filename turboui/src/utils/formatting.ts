@@ -7,7 +7,15 @@ export function browserLocale(): string {
     return "en-US";
   }
 
-  return navigator.languages?.[0] || navigator.language || "en-US";
+  const preferred = navigator.languages?.[0] || navigator.language;
+  try {
+    const [locale] = Intl.getCanonicalLocales(preferred);
+    if (locale) return locale;
+  } catch (error) {
+    // WebKitGTK can report a POSIX locale such as "C", which Intl rejects.
+    if (!(error instanceof RangeError)) throw error;
+  }
+  return new Intl.DateTimeFormat().resolvedOptions().locale;
 }
 
 export function formatNumber(

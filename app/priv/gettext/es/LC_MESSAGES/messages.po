@@ -6,6 +6,21 @@ msgstr "Language: es\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:26
+msgid "Return to the Operately desktop app."
+msgstr "Vuelve a la aplicación de escritorio de Operately."
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+msgid "Sign in to the desktop app as %{email}?"
+msgstr "¿Quieres iniciar sesión en la aplicación de escritorio como %{email}?"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:18
+msgid "Sign in with your browser"
+msgstr "Iniciar sesión en el navegador"
+
 #.frontend
 #: assets/js/layouts/CompanyLayout/contactUsLink.ts:6
 msgid "\n\norg name: %{companyName}\norg id: %{companyId}\n\n"
@@ -6867,6 +6882,7 @@ msgstr "Autenticación completada. Vuelve a la CLI para terminar la configuraci�
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:28
 msgid "Authentication failed"
 msgstr "Falló la autenticación"
 
@@ -19860,6 +19876,7 @@ msgstr "Registrarse y unirse a %{companyName}"
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:24
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -22751,6 +22768,7 @@ msgstr "Solo dominios de correo de confianza"
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:29
 msgid "Try again"
 msgstr "Inténtalo de nuevo."
 
