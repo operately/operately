@@ -51,7 +51,7 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribed do
         Operately.Projects.Retrospective.get(ctx.me, id: resource_id)
 
       :message ->
-        Operately.Notifications.get_message_for_subscription(ctx.me, id: resource_id)
+        Operately.Messages.get_discussion(ctx.me, id: resource_id)
 
       :resource_hub_document ->
         Operately.ResourceHubs.Document.get(ctx.me, id: resource_id)

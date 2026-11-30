@@ -24,6 +24,7 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussionsTest do
     reply = Repo.insert!(%Comment{entity_type: :comment_thread, entity_id: thread.id, author_id: ctx.creator.id, content: %{"text" => "Reply"}})
     reaction = insert_reaction(ctx, :comment_thread, thread.id)
     reply_reaction = insert_reaction(ctx, :comment, reply.id)
+    original_link = OperatelyWeb.Paths.project_discussion_path(ctx.company, thread, reply)
     counts = notification_counts()
 
     for _run <- 1..2 do
@@ -39,6 +40,7 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussionsTest do
       assert message.published_at == DateTime.from_naive!(activity.inserted_at, "Etc/UTC")
       assert {message.inserted_at, message.updated_at} == {thread.inserted_at, thread.updated_at}
 
+      assert OperatelyWeb.Paths.project_discussion_path(ctx.company, message, Repo.reload!(reply)) == original_link
       assert Repo.reload!(reply) == %{reply | entity_type: :message}
       assert Repo.reload!(reaction) == %{reaction | entity_type: :message}
       assert Repo.reload!(reply_reaction) == reply_reaction

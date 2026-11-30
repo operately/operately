@@ -314,7 +314,7 @@ defmodule Operately.Support.Factory.Projects do
     contributors = Operately.Repo.preload(project, :contributors).contributors
     attrs = %{title: title, content: message, send_to_everyone: true, subscriber_ids: Enum.map(contributors, & &1.person_id)}
     {:ok, discussion} = Operately.Operations.DiscussionPosting.run(author, project, attrs)
-    Map.put(ctx, testid, discussion)
+    Map.put(ctx, testid, %{discussion | project: project})
   end
 
   def add_project_task(ctx, testid, milestone_name, opts \\ []) do

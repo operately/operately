@@ -29,7 +29,7 @@ defmodule OperatelyWeb.Api.Wrappers.Notifications.ResourceSubscription do
   end
 
   defp load_resource(me, id, :message) do
-    Operately.Notifications.get_message_for_subscription(me, id: id, opts: [preload: :subscription_list])
+    Operately.Messages.get_discussion(me, id: id, opts: [preload: :subscription_list])
   end
 
   defp load_resource(me, id, type) do

@@ -103,21 +103,11 @@ defmodule Operately.Notifications do
     EmailBatch.changeset(email_batch, attrs)
   end
 
-  alias Operately.Messages.Message
+  alias Operately.Messages
   alias Operately.Notifications.SubscriptionList
 
-  def get_message_for_subscription(requester, filters) do
-    with {:ok, message} <- Message.get(requester, filters) do
-      case message do
-        %{messages_board_id: board_id} when not is_nil(board_id) -> {:ok, message}
-        %{project_id: project_id, state: :published} when not is_nil(project_id) -> {:ok, message}
-        _ -> {:error, :not_found}
-      end
-    end
-  end
-
   def get_subscription_list_with_access_level(id, :message, person_id) do
-    with {:ok, message} <- get_message_for_subscription(person_id, subscription_list_id: id, opts: [preload: :subscription_list]) do
+    with {:ok, message} <- Messages.get_discussion(person_id, subscription_list_id: id, opts: [preload: :subscription_list]) do
       {:ok, SubscriptionList.set_requester_access_level(message.subscription_list, message.request_info.access_level)}
     end
   end
@@ -195,7 +185,7 @@ defmodule Operately.Notifications do
   end
 
   def get_subscription_list_access_level(id, :message, person_id) do
-    with {:ok, message} <- get_message_for_subscription(person_id, subscription_list_id: id) do
+    with {:ok, message} <- Messages.get_discussion(person_id, subscription_list_id: id) do
       {:ok, message.request_info.access_level}
     end
   end

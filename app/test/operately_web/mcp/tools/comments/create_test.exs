@@ -28,7 +28,9 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.CreateTest do
 
       conn = ToolConnHelper.conn_with_assigns(ctx.account, ctx.company, ctx.creator, ["mcp:read", "mcp:write"])
 
-      assert_created_comment(conn, Paths.comment_thread_id(ctx.discussion), "project_discussion", "Comment on project discussion")
+      discussion_id = Paths.message_id(ctx.discussion)
+      assert_created_comment(conn, discussion_id, "project_discussion", "Comment on project discussion")
+      assert {:error, :not_found} = Create.call(conn, %{"resource_id" => discussion_id, "parent_type" => "space_discussion", "content" => "Reply"})
       assert_created_comment(conn, Paths.project_check_in_id(ctx.check_in), "project_check_in", "Comment on project check-in")
       assert_created_comment(conn, Paths.milestone_id(ctx.milestone), "milestone", "Comment on milestone")
       assert_created_comment(conn, Paths.task_id(ctx.task), "project_task", "Comment on project task")
