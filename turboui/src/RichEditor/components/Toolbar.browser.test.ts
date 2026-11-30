@@ -9,6 +9,73 @@ describe("Rich editor toolbar in a browser", () => {
     await page.addInitScript(() => window.localStorage.clear());
   });
 
+  test("identifies formatting tools on hover and dismisses the tooltip after leaving", async () => {
+    await openEditorStory("components-richeditor--default", 1280);
+    const editor = page.locator('[contenteditable="true"]');
+    const explain = async (name: string) => {
+      await page.getByRole("button", { name, exact: true }).hover();
+      await visibleTooltip(name).waitFor({ state: "visible", timeout: 3000 });
+      assert.equal(await page.locator('[data-radix-popper-content-wrapper] [data-state$="-open"]').count(), 1);
+      await page.mouse.move(0, 0);
+      await visibleTooltip(name).waitFor({ state: "hidden", timeout: 3000 });
+    };
+
+    for (const name of ["Undo", "Redo"]) {
+      assert.equal(await page.getByRole("button", { name, exact: true }).isDisabled(), true);
+      await explain(name);
+    }
+
+    await editor.fill("Selected text");
+    await editor.press("ControlOrMeta+a");
+    const initialContent = await editor.innerHTML();
+    const initialSelection = await page.evaluate(() => window.getSelection()?.toString());
+
+    for (const name of ["Code Block", "Table", "Insert diagram", "Highlight", "Markdown shortcuts"])
+      await explain(name);
+
+    assert.equal(await editor.innerHTML(), initialContent, "Hovering must not edit the document");
+    assert.equal(
+      await page.evaluate(() => window.getSelection()?.toString()),
+      initialSelection,
+      "Hovering must not change the selection",
+    );
+  });
+
+  test("keeps popover tooltips hidden while their popovers are open", async () => {
+    await openEditorStory("components-richeditor--default", 1280);
+
+    for (const name of ["Highlight", "Markdown shortcuts"]) {
+      const trigger = page.getByRole("button", { name, exact: true });
+      await trigger.hover();
+      await visibleTooltip(name).waitFor({ state: "visible", timeout: 3000 });
+      await trigger.click();
+      await visibleTooltip(name).waitFor({ state: "hidden", timeout: 3000 });
+      await page.keyboard.press("Escape");
+    }
+  });
+
+  test("explains compact overflow without interfering with its controls", async () => {
+    await openEditorStory("components-richeditor--compact-headings", 1280);
+    const overflow = page.getByRole("button", { name: "More formatting options" });
+    await overflow.hover();
+    await visibleTooltip("More formatting options").waitFor({ state: "visible", timeout: 3000 });
+    await overflow.click();
+    await visibleTooltip("More formatting options").waitFor({ state: "hidden", timeout: 3000 });
+    await page.getByRole("dialog").getByRole("button", { name: "Highlight" }).hover();
+    await visibleTooltip("Highlight").waitFor({ state: "visible", timeout: 3000 });
+  });
+
+  test("shows comment composer tooltips outside its clipped border", async () => {
+    await openStory("components-commentsection--empty", 1280);
+    await page.locator('[data-test-id="add-comment"]').click();
+    const composer = page.locator('[data-test-id="new-comment-form"]');
+    const code = composer.getByRole("button", { name: "Code Block" });
+    await code.hover();
+    const tooltip = visibleTooltip("Code Block");
+    await tooltip.waitFor({ state: "visible", timeout: 3000 });
+    assert.equal(await tooltip.evaluate((element) => element.closest('[data-test-id="new-comment-form"]')), null);
+  });
+
   test("continues typing in a new paragraph after uploading an image with the paperclip", async () => {
     await openEditorStory("components-richeditor--default", 1280);
     const editor = page.locator('[contenteditable="true"]');
@@ -102,13 +169,13 @@ describe("Rich editor toolbar in a browser", () => {
     await editor.locator("h2").filter({ hasText: "Mobile check-in" }).waitFor();
     await editor.click();
     await editor.press("ControlOrMeta+a");
-    await popup.waitFor({ state: "hidden" });
+    await popup.waitFor({ state: "hidden", timeout: 3000 });
     await overflow.click();
     await popup.locator('[data-test-id="toolbar-button-highlight"]').click();
     await page.locator('[data-test-id="textYellow"]').click();
     await editor.locator('mark[data-highlight="textYellow"]').filter({ hasText: "Mobile check-in" }).waitFor();
     await editor.click();
-    await popup.waitFor({ state: "hidden" });
+    await popup.waitFor({ state: "hidden", timeout: 3000 });
     await overflow.click();
     await popup.locator('[data-test-id="toolbar-button-task-list"]').click();
     await editor.locator('[data-type="taskList"]').waitFor();
@@ -234,4 +301,8 @@ async function assertControlsFit(
       assert.ok(overlapWidth <= 0 || overlapHeight <= 0, "Controls must not overlap");
     }
   }
+}
+
+function visibleTooltip(name: string) {
+  return page.locator('[data-radix-popper-content-wrapper] [data-state$="-open"]').filter({ hasText: name });
 }

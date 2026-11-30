@@ -134,6 +134,7 @@ export function TableControls() {
               <ToolbarButton
                 testId="toolbar-button-table-settings"
                 title={t("Table settings")}
+                tooltipDisabled={menu?.kind === "settings"}
                 aria-label={t("Table settings")}
                 tabIndex={0}
                 className="!p-2 !text-content-dimmed"
