@@ -7,6 +7,9 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussions do
   import Ecto.Query
   alias Operately.Repo
 
+  # Unicode White_Space characters, independent of the database locale.
+  @whitespace "\t\n\v\f\r \u0085\u00A0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u2028\u2029\u202F\u205F\u3000"
+
   defmodule Thread do
     use Operately.Schema
 
@@ -107,7 +110,7 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussions do
           project_id: t.parent_id,
           author_id: t.author_id,
           subscription_list_id: t.subscription_list_id,
-          title: t.title,
+          title: fragment("CASE WHEN btrim(?, ?) <> '' THEN ? ELSE to_char(?, 'YYYY-MM-DD') END", t.title, ^@whitespace, t.title, t.inserted_at),
           body: t.message,
           state: "published",
           published_at: coalesce(a.inserted_at, t.inserted_at),

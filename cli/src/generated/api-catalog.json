@@ -419,10 +419,10 @@
         "milestone",
         "document",
         "kpi",
-        "space_discussion",
+        "project_discussion",
         "project_check_in",
         "project_retrospective",
-        "project_discussion",
+        "space_discussion",
         "goal_discussion",
         "goal_check_in",
         "comment",
@@ -3409,6 +3409,17 @@
             "name": "body",
             "type": {
               "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "project",
+            "type": {
+              "name": "project",
               "kind": "named"
             },
             "optional": true,
@@ -37511,7 +37522,7 @@
           "default": null,
           "name": "discussion",
           "type": {
-            "name": "comment_thread",
+            "name": "discussion",
             "kind": "named"
           },
           "optional": false,
@@ -38292,7 +38303,7 @@
           "default": null,
           "name": "discussion",
           "type": {
-            "name": "comment_thread",
+            "name": "discussion",
             "kind": "named"
           },
           "optional": false,
@@ -38983,7 +38994,7 @@
           "name": "discussions",
           "type": {
             "item": {
-              "name": "comment_thread",
+              "name": "discussion",
               "kind": "named"
             },
             "kind": "list"
@@ -39743,7 +39754,7 @@
           "default": null,
           "name": "discussion",
           "type": {
-            "name": "comment_thread",
+            "name": "discussion",
             "kind": "named"
           },
           "optional": false,

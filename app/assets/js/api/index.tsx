@@ -1701,6 +1701,7 @@ export interface Discussion {
   author?: Person | null;
   title: string;
   body?: string | null;
+  project?: Project | null;
   space?: Space | null;
   reactions?: Reaction[] | null;
   comments?: Comment[] | null;
@@ -4332,7 +4333,7 @@ export interface ProjectsGetDiscussionInput {
 }
 
 export interface ProjectsGetDiscussionResult {
-  discussion: CommentThread;
+  discussion: Discussion;
 }
 
 export interface ProjectsGetMilestoneInput {
@@ -4415,7 +4416,7 @@ export interface ProjectsListDiscussionsInput {
 }
 
 export interface ProjectsListDiscussionsResult {
-  discussions: CommentThread[];
+  discussions: Discussion[];
 }
 
 export interface ProjectsListMilestoneTasksInput {
@@ -6570,7 +6571,7 @@ export interface ProjectsCreateDiscussionInput {
 }
 
 export interface ProjectsCreateDiscussionResult {
-  discussion: CommentThread;
+  discussion: Discussion;
 }
 
 export interface ProjectsCreateMilestoneInput {
@@ -6707,7 +6708,7 @@ export interface ProjectsUpdateDiscussionInput {
 }
 
 export interface ProjectsUpdateDiscussionResult {
-  discussion: CommentThread;
+  discussion: Discussion;
 }
 
 export interface ProjectsUpdateDueDateInput {

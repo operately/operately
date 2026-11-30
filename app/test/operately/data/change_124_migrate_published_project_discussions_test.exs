@@ -64,6 +64,19 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussionsTest do
     assert Repo.reload!(other_reaction) == other_reaction
   end
 
+  test "uses the thread creation date as the title for untitled project discussions", ctx do
+    untitled = insert_thread(ctx) |> change(title: nil) |> Repo.update!()
+    blank = insert_thread(ctx) |> change(title: " \t\u00A0") |> Repo.update!()
+
+    assert :ok = Change.run()
+
+    message = Repo.get!(Message, untitled.id)
+    assert message.title == "2025-01-01"
+    assert OperatelyWeb.Paths.message_id(message) == OperatelyWeb.Paths.comment_thread_id(untitled)
+    assert Repo.get!(Message, blank.id).title == "2025-01-01"
+    assert OperatelyWeb.Api.Types.Id.decode(OperatelyWeb.Paths.comment_thread_id(blank)) == {:ok, blank.id}
+  end
+
   test "skips threads without a project ID and migrates threads with a project", ctx do
     unowned = insert_thread(ctx) |> change(parent_id: nil) |> Repo.update!()
     owned = insert_thread(ctx)

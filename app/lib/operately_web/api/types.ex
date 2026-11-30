@@ -1112,6 +1112,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :author, :person, null: true
     field :title, :string, null: false
     field? :body, :string, null: true
+    field? :project, :project, null: true
     field? :space, :space, null: true
     field? :reactions, list_of(:reaction), null: true
     field? :comments, list_of(:comment), null: true

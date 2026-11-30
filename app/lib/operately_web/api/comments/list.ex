@@ -11,6 +11,7 @@ defmodule OperatelyWeb.Api.Comments.List do
   alias Operately.Access.{Binding, Context}
   alias Operately.Updates.Comment
   alias Operately.Projects.CheckIn
+  alias Operately.Messages.Message
   alias Operately.Comments.CommentThread
   alias Operately.Activities.Activity
 
@@ -101,7 +102,28 @@ defmodule OperatelyWeb.Api.Comments.List do
     |> load_notifications(person, action: "discussion_comment_submitted")
   end
 
-  defp load(id, :project_discussion, person), do: load_comment_thread(id, person)
+  defp load(id, :project_discussion, person) do
+    # Project pause and resume pages also use this public entity type for their activity threads.
+    activity_thread =
+      from t in CommentThread,
+        join: a in assoc(t, :activity),
+        where: t.id == ^id and t.parent_type == :activity and t.parent_id == a.id and not is_nil(a.content["project_id"])
+
+    if Repo.exists?(activity_thread) do
+      load_comment_thread(id, person)
+    else
+      from(c in Comment,
+        join: m in Message, on: m.id == c.entity_id,
+        join: project in assoc(m, :project), as: :project,
+        where: c.entity_id == ^id and c.entity_type == :message and m.state == :published and is_nil(m.deleted_at)
+      )
+      |> preload_resources()
+      |> filter_by_view_access(person.id, named_binding: :project)
+      |> Repo.all()
+      |> load_notifications(person, actions: ["comment_added", "discussion_comment_submitted"])
+    end
+  end
+
   defp load(id, :goal_discussion, person), do: load_comment_thread(id, person)
 
   defp load(id, :resource_hub_document, person) do

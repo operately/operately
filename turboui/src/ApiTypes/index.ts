@@ -1605,6 +1605,7 @@ export interface Discussion {
   author?: Person | null;
   title: string;
   body?: string | null;
+  project?: Project | null;
   space?: Space | null;
   reactions?: Reaction[] | null;
   comments?: Comment[] | null;

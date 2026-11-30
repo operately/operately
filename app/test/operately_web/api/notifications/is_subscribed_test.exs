@@ -58,6 +58,16 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribedTest do
       |> Factory.log_in_person(:person)
     end
 
+    test "a project discussion can be subscribed to as a message", ctx do
+      ctx = Factory.add_project_discussion(ctx, :discussion, :project1)
+      resource = %{resource_type: "message", resource_id: Paths.message_id(ctx.discussion)}
+      list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.discussion.subscription_list_id)
+
+      assert {200, %{subscribed: false}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
+      assert {200, _} = mutation(ctx.conn, [:notifications, :subscribe], %{type: "message", subscription_list_id: Paths.subscription_list_id(list)})
+      assert {200, %{subscribed: true}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
+    end
+
     test "returns false when user is not subscribed to goal update", ctx do
       assert {200, res} = query(ctx.conn, [:notifications, :is_subscribed], %{
         resource_id: Paths.goal_update_id(ctx.update1),
