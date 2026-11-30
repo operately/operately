@@ -13,7 +13,7 @@ import type { TemplateProjectPage } from "../../TemplateProjectPage";
 import { compareIds } from "../../utils/ids";
 import { orderByIds } from "../../utils/orderByIds";
 import type { MilestonePage } from "../types";
-import { TaskSectionEmptyState } from "./TaskSectionEmptyState";
+import { TaskListEmptyState } from "../../TaskBoard/components/TaskListEmptyState";
 import { TaskSectionLayout } from "./TaskSectionLayout";
 
 export function TemplateTasksSection({
@@ -103,8 +103,13 @@ export function TemplateTasksSection({
       completionPercentage={completionPercentage}
       headerActions={
         canEdit && onTaskCreate ? (
-          <SecondaryButton size="xs" icon={IconPlus} onClick={openCreator} testId="template-tasks-section-add-task">
-            <span className="sr-only">{t("Add task")}</span>
+          <SecondaryButton
+            size="xs"
+            ariaLabel={t("Add task")}
+            onClick={openCreator}
+            testId="template-tasks-section-add-task"
+          >
+            <IconPlus size={14} aria-hidden="true" />
           </SecondaryButton>
         ) : null
       }
@@ -119,7 +124,7 @@ export function TemplateTasksSection({
           onTaskOpen={onTaskOpen}
           selectedTaskId={keyboardSelectedTaskId}
           inlineCreateRow={inlineCreator}
-          emptyState={<TaskSectionEmptyState inlineCreator={inlineCreator} showCreationPrompt={canEdit} />}
+          emptyState={<TaskListEmptyState showCreationPrompt={canEdit} />}
         />
       </div>
     </TaskSectionLayout>

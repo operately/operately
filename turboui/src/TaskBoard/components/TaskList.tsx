@@ -4,6 +4,7 @@ import React, { useMemo, useState, useEffect, useRef } from "react";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { projectItemsWithPlaceholder, SubtleDropPlaceholder } from "../../utils/PragmaticDragAndDrop";
 import type { BoardLocation } from "../../utils/PragmaticDragAndDrop";
+import { TaskListEmptyState } from "./TaskListEmptyState";
 import { TaskItem } from "./TaskItem";
 import { IconChevronDown, IconChevronRight } from "../../icons";
 import { PersonField } from "../../PersonField";
@@ -27,6 +28,7 @@ export interface TaskListProps {
   showHiddenTasksToggle?: boolean;
   /** Optional inline row to render below active tasks (e.g., inline creator) */
   inlineCreateRow?: React.ReactNode;
+  emptyState?: React.ReactNode;
   /** Hide the generic empty-task prompt when only completed tasks are present */
   suppressEmptyStateWhenOnlyHiddenTasks?: boolean;
   draggedItemId?: string | null;
@@ -53,6 +55,7 @@ export function TaskList({
   assigneePersonSearch,
   statusOptions,
   inlineCreateRow,
+  emptyState,
   suppressEmptyStateWhenOnlyHiddenTasks = false,
   draggedItemId = null,
   targetLocation = null,
@@ -166,19 +169,11 @@ export function TaskList({
           )}
         </ul>
 
-        {/* Inline create row (e.g., add task) */}
         {inlineCreateRow}
-
-        {/* Empty state message when no visible tasks but there are hidden tasks */}
-        {visibleTasks.length === 0 &&
-          totalHiddenCount > 0 &&
-          showHiddenTasksToggle &&
-          !suppressEmptyStateWhenOnlyHiddenTasks && (
-            <div className="py-3 px-4 text-left text-content-subtle text-sm bg-surface-base sm:text-center">
-              <span className="sm:hidden">{t("Tap + to add a task.")}</span>
-              <span className="hidden sm:inline">{t("Click + or press c to add a task, or drag a task here.")}</span>
-            </div>
-          )}
+        {!inlineCreateRow && tasks.length === 0 && placeholderIndex === null && emptyState}
+        {!inlineCreateRow && visibleTasks.length === 0 && showGhostRow && !suppressEmptyStateWhenOnlyHiddenTasks && (
+          <TaskListEmptyState showCreationPrompt />
+        )}
       </div>
 
       {/* Ghost row for hidden tasks */}

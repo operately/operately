@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import React, { useState } from "react";
 
 import { DateField } from "../DateField";
@@ -20,6 +21,7 @@ import {
 } from "./ProjectPageWithDocsAndFilesStory";
 import { useMockSubscriptions } from "../utils/storybook/subscriptions";
 import { usePersonFieldSearch } from "../utils/storybook/usePersonFieldSearch";
+import { assertPresent } from "../utils/assertions";
 import { generatePermissions } from "../utils/storybook/permissions";
 
 const DEFAULT_STATUSES: TaskBoardTypes.Status[] = [
@@ -572,6 +574,22 @@ export const OverdueCheckIn: Story = {
         subscriptions={subscriptions}
       />
     );
+  },
+};
+
+export const AddingMilestoneTask: Story = {
+  render: OverdueCheckIn.render,
+  parameters: {
+    reactRouter: { path: "/projects/project-1?tab=tasks", routePath: "/projects/:id" },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [addTask] = await canvas.findAllByRole("button", { name: "Add task" });
+    assertPresent(addTask, "Expected an editable milestone");
+    await userEvent.click(addTask);
+    const input = canvas.getByRole("textbox", { name: "Add task" });
+    await userEvent.type(input, "Prepare release notes");
+    await expect(canvas.getByRole("button", { name: "Add" })).toBeEnabled();
   },
 };
 

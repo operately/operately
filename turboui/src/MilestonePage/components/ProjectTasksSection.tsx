@@ -18,7 +18,7 @@ import { useBoardDnD } from "../../utils/PragmaticDragAndDrop";
 import type { BoardMove } from "../../utils/PragmaticDragAndDrop";
 import type { MilestonePage } from "../types";
 import { variantFeatures } from "../variantFeatures";
-import { TaskSectionEmptyState } from "./TaskSectionEmptyState";
+import { TaskListEmptyState } from "../../TaskBoard/components/TaskListEmptyState";
 import { TaskSectionLayout } from "./TaskSectionLayout";
 
 export function ProjectTasksSection({
@@ -71,18 +71,16 @@ export function ProjectTasksSection({
     [onTaskReorder],
   );
   const { draggedItemId, destination, draggedItemDimensions } = useBoardDnD(handleTaskMove);
-  const renderInlineCreator = (testId: string) =>
-    creatorOpen ? (
-      <InlineTaskCreator
-        ref={creatorRef}
-        onCreate={(title) => onTaskCreate?.({ title, milestone, dueDate: null, assignees: [] })}
-        onRequestAdvanced={() => setIsTaskModalOpen(true)}
-        onCancel={closeCreator}
-        autoFocus
-        testId={testId}
-      />
-    ) : null;
-  const inlineCreator = renderInlineCreator("inline-task-creator-milestonepage");
+  const inlineCreator = creatorOpen ? (
+    <InlineTaskCreator
+      ref={creatorRef}
+      onCreate={(title) => onTaskCreate?.({ title, milestone, dueDate: null, assignees: [] })}
+      onRequestAdvanced={() => setIsTaskModalOpen(true)}
+      onCancel={closeCreator}
+      autoFocus
+      testId="inline-task-creator-milestonepage"
+    />
+  ) : null;
 
   return (
     <TaskSectionLayout
@@ -104,8 +102,8 @@ export function ProjectTasksSection({
               </BlackLink>
             </Tooltip>
           )}
-          <SecondaryButton size="xs" icon={IconPlus} onClick={openCreator} testId="tasks-section-add-task">
-            <span className="sr-only">{t("Add task")}</span>
+          <SecondaryButton size="xs" ariaLabel={t("Add task")} onClick={openCreator} testId="tasks-section-add-task">
+            <IconPlus size={14} aria-hidden="true" />
           </SecondaryButton>
         </>
       }
@@ -123,31 +121,25 @@ export function ProjectTasksSection({
         {...keyboardNavigationScopeBind}
         className="overflow-hidden rounded-b-lg bg-surface-base"
       >
-        {filteredTasks.length === 0 ? (
-          <TaskSectionEmptyState
-            inlineCreator={renderInlineCreator("inline-task-creator-milestonepage-empty")}
-            showCreationPrompt
-          />
-        ) : (
-          <TaskList
-            tasks={orderedTasks}
-            showHiddenTasksToggle={hasHiddenTasks}
-            milestoneId={milestone.id}
-            onTaskMilestoneChange={onTaskReorder}
-            onTaskAssigneeChange={onTaskAssigneeChange}
-            onTaskDueDateChange={onTaskDueDateChange}
-            onTaskStatusChange={onTaskStatusChange}
-            assigneePersonSearch={assigneePersonSearch}
-            statusOptions={statusOptions}
-            draggedItemId={draggedItemId}
-            targetLocation={destination}
-            placeholderHeight={draggedItemDimensions?.height ?? null}
-            selectedTaskId={keyboardSelectedTaskId}
-            onTaskClick={getTaskPageProps ? onTaskOpen : undefined}
-            onTaskOpen={getTaskPageProps ? onTaskOpen : undefined}
-            inlineCreateRow={inlineCreator}
-          />
-        )}
+        <TaskList
+          tasks={orderedTasks}
+          emptyState={<TaskListEmptyState showCreationPrompt />}
+          showHiddenTasksToggle={hasHiddenTasks}
+          milestoneId={milestone.id}
+          onTaskMilestoneChange={onTaskReorder}
+          onTaskAssigneeChange={onTaskAssigneeChange}
+          onTaskDueDateChange={onTaskDueDateChange}
+          onTaskStatusChange={onTaskStatusChange}
+          assigneePersonSearch={assigneePersonSearch}
+          statusOptions={statusOptions}
+          draggedItemId={draggedItemId}
+          targetLocation={destination}
+          placeholderHeight={draggedItemDimensions?.height ?? null}
+          selectedTaskId={keyboardSelectedTaskId}
+          onTaskClick={getTaskPageProps ? onTaskOpen : undefined}
+          onTaskOpen={getTaskPageProps ? onTaskOpen : undefined}
+          inlineCreateRow={inlineCreator}
+        />
       </div>
     </TaskSectionLayout>
   );
