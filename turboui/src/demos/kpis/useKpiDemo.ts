@@ -139,7 +139,10 @@ export function useKpiDemo(initialFixtures: KpiDemoFixtures, options: KpiDemoOpt
             name: input.name,
             unit: input.unit,
             cadence: input.cadence,
-            champion: fixtures.people.find((person) => person.id === input.championId) ?? null,
+            champion:
+              input.championId === undefined
+                ? kpi.champion
+                : (fixtures.people.find((person) => person.id === input.championId) ?? null),
           })),
         input.id,
       ),

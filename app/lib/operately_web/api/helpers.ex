@@ -53,6 +53,15 @@ defmodule OperatelyWeb.Api.Helpers do
     end
   end
 
+  def validate_optional_company_member(_company_id, nil), do: {:ok, :valid}
+
+  def validate_optional_company_member(company_id, person_id) do
+    case Operately.People.validate_active_company_members(company_id, [person_id]) do
+      :ok -> {:ok, :valid}
+      error -> error
+    end
+  end
+
   def company_read_only(conn) do
     case conn.assigns[:current_company] do
       %{billing_read_only: value} when is_boolean(value) -> value

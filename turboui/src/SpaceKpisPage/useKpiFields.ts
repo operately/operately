@@ -17,12 +17,8 @@ function valuesOf(kpi: SpaceKpisPage.Kpi): Values {
   return { name: kpi.name, unit: kpi.unit, cadence: kpi.cadence, champion: kpi.champion };
 }
 
-// A KPI's editable fields are spread across its page: the name is the page
-// title, the unit, cadence and champion are in the sidebar. The update mutation
-// takes all of them at once, so they share one copy of the values here instead
-// of each field building a payload from props that a neighbouring edit may have
-// already made stale. Edits show immediately and roll back if the mutation
-// fails. Returns null while no KPI is open, so the list view can call this too.
+// The page title and sidebar share optimistic values so each edit sees the
+// latest fields and can roll back if the mutation fails.
 export function useKpiFields(
   kpi: SpaceKpisPage.Kpi | null,
   onEditKpi: (input: SpaceKpisPage.EditKpiInput) => Promise<SpaceKpisPage.MutationResult>,
@@ -40,14 +36,15 @@ export function useKpiFields(
     const next = { ...values, ...changes };
     setValues(next);
 
-    const result = await onEditKpi({
+    const input: SpaceKpisPage.EditKpiInput = {
       id: kpi.id,
       name: next.name,
       unit: next.unit,
       cadence: next.cadence,
-      championId: next.champion?.id ?? null,
-    });
+    };
+    if (changes.champion !== undefined) input.championId = changes.champion?.id ?? null;
 
+    const result = await onEditKpi(input);
     if (!result.success) setValues(previous);
   };
 
