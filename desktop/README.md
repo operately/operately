@@ -1,6 +1,6 @@
 # Operately desktop
 
-The Tauri desktop client connects to an Operately server that includes the desktop sign-in routes from this change. On first launch, choose **Continue with Operately Cloud** or **Use a custom URL**. Later launches open the saved instance automatically. Start the executable with `--choose-instance` to switch servers. Custom addresses accept HTTPS, or HTTP on loopback for local development.
+The Tauri desktop client connects to an Operately server that includes the desktop sign-in routes from this change. On first launch, choose **Continue with Operately Cloud** or **Use a custom URL**. Later launches open the saved instance automatically. Open **Operately → Switch server…** to choose another server. Closing the chooser keeps the current workspace open. You can also start the executable with `--choose-instance`. Custom addresses accept HTTPS, or HTTP on loopback for local development.
 
 ## Run locally
 

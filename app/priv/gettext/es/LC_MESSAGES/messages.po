@@ -20682,6 +20682,11 @@ msgstr "Las cuentas suspendidas no se pueden convertir a colaboradores externos"
 msgid "Switch Company"
 msgstr "Cambiar de empresa"
 
+#.elixir
+#: ../desktop/launcher/switch-server.txt.eex:1
+msgid "Switch server…"
+msgstr "Cambiar de servidor…"
+
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:232
 msgid "Sync from Polar"

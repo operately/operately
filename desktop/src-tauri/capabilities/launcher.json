@@ -5,6 +5,7 @@
     "launcher"
   ],
   "permissions": [
-    "allow-connect"
+    "allow-connect",
+    "core:window:allow-close"
   ]
 }

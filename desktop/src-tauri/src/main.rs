@@ -1,8 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod browser_login;
+mod menu;
 
-use std::sync::{atomic::AtomicUsize, Arc};
+use std::sync::{
+    atomic::{AtomicUsize, Ordering},
+    Arc,
+};
 use tauri::{
     webview::NewWindowResponse, AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder,
 };
@@ -41,7 +45,18 @@ async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
     let navigation_app = app.clone();
     let attempts = Arc::new(AtomicUsize::new(0));
 
-    let window = WebviewWindowBuilder::new(&app, "workspace", WebviewUrl::External(start.clone()))
+    static NEXT_WORKSPACE: AtomicUsize = AtomicUsize::new(0);
+    let previous = app
+        .webview_windows()
+        .into_values()
+        .find(|w| w.label().starts_with("workspace-"));
+    let label = format!(
+        "workspace-{}",
+        NEXT_WORKSPACE.fetch_add(1, Ordering::Relaxed)
+    );
+    let navigation_label = label.clone();
+    let login_attempts = attempts.clone();
+    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::External(start.clone()))
         .title("Operately")
         .inner_size(1200.0, 850.0)
         .disable_drag_drop_handler()
@@ -52,13 +67,13 @@ async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
             }
             match url.path() {
                 "/desktop/browser" => {
-                    if let Some(window) = navigation_app.get_webview_window("workspace") {
+                    if let Some(window) = navigation_app.get_webview_window(&navigation_label) {
                         browser_login::start(window, url.clone(), attempts.clone());
                     }
                     false
                 }
                 "/log_in" | "/accounts/auth/google" => {
-                    if let Some(window) = navigation_app.get_webview_window("workspace") {
+                    if let Some(window) = navigation_app.get_webview_window(&navigation_label) {
                         let target = start.clone();
                         tauri::async_runtime::spawn(async move {
                             let _ = window.navigate(target);
@@ -75,13 +90,14 @@ async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
         })
         .build()
         .map_err(|_| "window_failed")?;
-    let launcher = app.get_webview_window("launcher").ok_or("window_failed")?;
-    launcher.hide().map_err(|_| "window_failed")?;
     window.on_window_event(move |event| {
         if matches!(event, tauri::WindowEvent::Destroyed) {
-            app.exit(0);
+            login_attempts.fetch_add(1, Ordering::SeqCst);
         }
     });
+    if let Some(previous) = previous {
+        previous.destroy().map_err(|_| "window_failed")?;
+    }
     Ok(())
 }
 
@@ -95,11 +111,23 @@ fn main() {
             .iter_mut()
             .find(|window| window.label == "launcher")
         {
-            launcher.url = WebviewUrl::App("index.html?choose-instance".into());
+            launcher.url = WebviewUrl::App(menu::CHOOSER_PAGE.into());
         }
     }
 
     tauri::Builder::default()
+        .menu(menu::build)
+        .on_menu_event(|app, event| {
+            if event.id() == menu::SWITCH_SERVER {
+                // WebView2 window creation must run outside its UI event handler.
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(error) = menu::show_chooser(&app) {
+                        eprintln!("Could not open the server chooser: {error}");
+                    }
+                });
+            }
+        })
         .invoke_handler(tauri::generate_handler![connect])
         .run(context)
         .expect("desktop runtime failed");

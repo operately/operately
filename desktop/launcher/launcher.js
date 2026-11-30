@@ -15,6 +15,7 @@ async function connect(instance) {
   try {
     await window.__TAURI__.core.invoke("connect", { address: instance });
     localStorage.setItem("instance", instance);
+    await window.__TAURI__.window.getCurrentWindow().close();
   } catch (reason) {
     picker.hidden = false;
     custom.open = instance !== cloudAddress;
