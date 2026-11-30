@@ -1,5 +1,5 @@
 defmodule Operately.Demo.Spaces do
-  alias Operately.Demo.{Resources, Tasks}
+  alias Operately.Demo.{Kpis, Resources, Tasks}
 
   def create_spaces(resources, data) do
     Resources.create(resources, data, fn {resources, data, _index} ->
@@ -21,6 +21,7 @@ defmodule Operately.Demo.Spaces do
 
     space = maybe_enable_tasks(space, data[:tasks])
     create_space_tasks(resources, owner, space, data[:tasks])
+    Kpis.create_kpis(resources, space, data[:kpis] || [])
 
     space
   end
