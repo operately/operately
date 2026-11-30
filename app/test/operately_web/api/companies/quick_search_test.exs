@@ -126,6 +126,25 @@ defmodule OperatelyWeb.Api.Companies.QuickSearchTest do
     assert body_results.documents == []
   end
 
+  test "quick search links only published project discussions the reader can access", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space_member(:viewer, :space)
+      |> Factory.add_project(:project, :space, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+      |> Factory.add_project_discussion(:published, :project, title: "Discussion marker")
+      |> Factory.log_in_person(:viewer)
+
+    Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft, title: "Discussion marker draft")
+    assert {200, %{discussions: []}} = query(ctx.conn, [:companies, :quick_search], query: "Discussion marker")
+
+    context = Access.get_context!(project_id: ctx.project.id)
+    assert {:ok, _} = Access.bind(context, person_id: ctx.viewer.id, level: Binding.view_access())
+
+    assert {200, %{discussions: [result]}} = query(ctx.conn, [:companies, :quick_search], query: "Discussion marker")
+    assert result.id == Paths.message_id(ctx.published)
+    assert result.url == Paths.to_url(Paths.project_discussion_path(ctx.company, ctx.published))
+  end
+
   test "applies live space permissions to discussions and resource hub items", ctx do
     ctx =
       ctx

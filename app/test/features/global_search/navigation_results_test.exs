@@ -81,6 +81,15 @@ defmodule Operately.Features.GlobalSearch.NavigationResultsTest do
     |> Steps.assert_navigated_to_discussion()
   end
 
+  feature "opening a project discussion from quick search", ctx do
+    ctx
+    |> Steps.given_project_discussion_exists("Project discussion search marker")
+    |> Steps.open_global_search()
+    |> Steps.search_for("Project discussion search marker")
+    |> Steps.click_discussion_result("Project discussion search marker")
+    |> Steps.assert_navigated_to_project_discussion()
+  end
+
   feature "searching for folders", ctx do
     ctx
     |> Steps.given_new_search_resources_exist()

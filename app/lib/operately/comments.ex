@@ -9,6 +9,26 @@ defmodule Operately.Comments do
   alias Operately.Activities.Activity
   alias Operately.Access.{Binding, Fetch}
 
+  def get_parent(person, id, type, preload \\ [])
+  def get_parent(person, id, :message, preload), do: Operately.Messages.get_discussion(person, id: id, opts: [preload: preload])
+
+  def get_parent(person, id, type, preload) when type in [:space_discussion, :project_discussion] do
+    Operately.Messages.Message.get(person, id: id, opts: [getter_profile: type, preload: preload])
+  end
+
+  def get_parent(person, id, :comment_thread, []) do
+    with %CommentThread{parent_id: activity_id} = thread when not is_nil(activity_id) <- Repo.get_by(CommentThread, id: id, parent_type: :activity),
+         {:ok, activity} <- Activity.get(person, id: activity_id, comment_thread_id: thread.id) do
+      {:ok, Map.merge(thread, %{activity: activity, request_info: activity.request_info})}
+    else
+      _ -> {:error, :not_found}
+    end
+  end
+
+  def entity_type(type) when type in [:space_discussion, :project_discussion], do: :message
+  def entity_type(:goal_discussion), do: :comment_thread
+  def entity_type(type), do: type
+
   def get_thread!(id), do: Repo.get!(CommentThread, id)
 
   def get_thread_with_activity_and_access_level(id, person_id) do

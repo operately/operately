@@ -13,16 +13,16 @@ export function DiscussionReactions() {
   assertPresent(project, "Project must be present for reactions");
 
   const form = useOptimisticReactions({
-    entity: { id: discussion.id, type: "project_discussion" },
+    entity: { id: discussion.id, type: "message" },
     initialReactions: discussion.reactions ?? undefined,
     onRefresh: () =>
       invalidateProjectInteractionQueries(client, {
         projectId: project.id,
         spaceId: discussion.space?.id ?? project.space?.id,
         resourceId: discussion.id,
-        resourceType: "project_discussion",
+        resourceType: "message",
       }),
   });
 
-  return <Reactions {...form} size={24} canAddReaction={discussion.projectPermissions?.canComment ?? false} />;
+  return <Reactions {...form} size={24} canAddReaction={discussion.permissions?.canComment ?? false} />;
 }

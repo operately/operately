@@ -30,14 +30,28 @@ defmodule Operately.MD.ProjectTest do
     assert result =~ "**2024-01-15** - #{ctx.creator.full_name} updated the project timeline"
   end
 
-  test "it renders discussions in the markdown", ctx do
-    ctx = Factory.add_project_discussion(ctx, :discussion, :project)
+  test "renders published discussion titles and bodies in the markdown", ctx do
+    ctx = Factory.add_project_discussion(ctx, :discussion, :project, message: "Published discussion body")
+    Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft, title: "Unpublished discussion")
 
     rendered = render_project(ctx.project)
 
     assert rendered =~ "## Discussions"
     assert rendered =~ ctx.discussion.title
-    assert rendered =~ ctx.creator.full_name
+    assert rendered =~ "Published discussion body"
+    assert rendered =~ "Author: #{ctx.creator.full_name}"
+    refute rendered =~ "Unpublished discussion"
+  end
+
+  test "renders a published discussion whose author was removed", ctx do
+    ctx = Factory.add_project_discussion(ctx, :discussion, :project, message: "Discussion body")
+    ctx.discussion |> change(author_id: nil) |> Repo.update!()
+
+    rendered = render_project(ctx.project)
+
+    assert rendered =~ ctx.discussion.title
+    assert rendered =~ "Discussion body"
+    refute rendered =~ "Author:"
   end
 
   test "it includes timestamps for discussion messages", ctx do

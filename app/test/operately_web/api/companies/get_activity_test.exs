@@ -208,6 +208,53 @@ defmodule OperatelyWeb.Api.Companies.GetActivityTest do
     end
   end
 
+  test "loads project discussion messages for creation events and historical reply notifications", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_project_discussion(:discussion, :project)
+      |> Factory.add_comment(:reply, :discussion)
+      |> Factory.log_in_person(:creator)
+
+    discussion_id = ctx.discussion.id
+    creation = Repo.one!(from a in Operately.Activities.Activity, where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^discussion_id)
+
+    legacy_reply =
+      Operately.ActivitiesFixtures.activity_fixture(
+        action: "comment_added",
+        author_id: ctx.creator.id,
+        access_context_id: creation.access_context_id,
+        content: %{
+          "company_id" => ctx.company.id,
+          "project_id" => ctx.project.id,
+          "space_id" => ctx.space.id,
+          "activity_id" => creation.id,
+          "comment_thread_id" => discussion_id,
+          "comment_id" => ctx.reply.id
+        }
+      )
+
+    notification = Operately.NotificationsFixtures.notification_fixture(activity_id: legacy_reply.id, person_id: ctx.creator.id, read: false)
+    public_id = Paths.message_id(ctx.discussion)
+    reply_id = Paths.comment_id(ctx.reply)
+
+    assert {200, %{activity: activity}} = query(ctx.conn, [:companies, :get_activity], %{id: creation.id})
+    assert activity.comment_thread == nil
+    assert activity.content.discussion.id == public_id
+
+    assert {200, %{notifications: notifications}} = query(ctx.conn, [:notifications, :list], %{})
+    assert %{activity: %{content: content}, read: false} = Enum.find(notifications, &(&1.id == notification.id))
+    assert content.activity.content.discussion.id == public_id
+    assert content.comment.id == reply_id
+
+    assert {200, %{activities: activities}} =
+             query(ctx.conn, [:companies, :list_activities], %{scope_type: "project", scope_id: Paths.project_id(ctx.project), actions: ["discussion_comment_submitted"]})
+    assert [%{content: %{project: project, discussion: %{id: ^public_id}, comment: %{id: ^reply_id}}}] = activities
+    assert project.id == Paths.project_id(ctx.project)
+  end
+
   #
   # Helpers
   #

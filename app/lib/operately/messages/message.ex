@@ -59,7 +59,8 @@ defmodule Operately.Messages.Message do
         %{name: :published, allow_transition_to: [], on_enter: &set_published_at/1}
       ]
     })
-    |> validate_required([:author_id, :title, :body, :subscription_list_id, :state])
+    |> validate_required([:title, :body, :subscription_list_id, :state])
+    |> validate_author()
     |> validate_owner()
     |> check_constraint(:messages_board_id, name: :messages_exactly_one_owner)
     |> foreign_key_constraint(:project_id)
@@ -68,6 +69,7 @@ defmodule Operately.Messages.Message do
 
   def getter_profile(:default), do: %Profile{access_contexts: [:access_context, :project_access_context, :goal_access_context]}
   def getter_profile(:space_discussion), do: %Profile{scope: &board_owned/1}
+  def getter_profile(:project_discussion), do: %Profile{scope: &published_project_discussions/1, access_contexts: [:project_access_context]}
   def getter_profile(_), do: nil
 
   @doc "Filters discussions by publication state and authorship. Callers must also check access to the owning resource."
@@ -78,7 +80,18 @@ defmodule Operately.Messages.Message do
     from(m in query, where: not is_nil(m.messages_board_id) or m.state == :published or m.author_id == ^person_id)
   end
 
+  def published_project_discussions(query \\ __MODULE__) do
+    from(m in query, where: not is_nil(m.project_id) and m.state == :published)
+  end
+
   defp board_owned(query), do: from(m in query, where: not is_nil(m.messages_board_id))
+
+  # Deleting a member can clear the author of a published project discussion.
+  defp validate_author(%{data: %{__meta__: %{state: :loaded}, state: :published, author_id: nil, project_id: project_id}, changes: changes} = changeset)
+       when is_binary(project_id) and not is_map_key(changes, :project_id),
+       do: changeset
+
+  defp validate_author(changeset), do: validate_required(changeset, [:author_id])
 
   defp validate_owner(changeset) do
     if Enum.count(@owners, &(!is_nil(get_field(changeset, &1)))) == 1 do

@@ -1,5 +1,7 @@
 defmodule Operately.Activities.Notifications.CommentAdded do
+  alias Operately.Activities.Activity
   alias Operately.Goals.Notifications
+  alias Operately.Repo
 
   def dispatch(activity) do
     get_subscribers(activity)
@@ -29,9 +31,14 @@ defmodule Operately.Activities.Notifications.CommentAdded do
   end
 
   defp get_project_subscribers(activity) do
-    Operately.Projects.Notifications.get_discussion_subscribers(
-      activity.content["comment_thread_id"],
-      ignore: [activity.author_id]
-    )
+    ignore = [activity.author_id]
+
+    case Repo.get(Activity, activity.content["activity_id"]) do
+      %Activity{action: "project_discussion_submitted", content: %{"discussion_id" => discussion_id}} ->
+        Operately.Messages.Notifications.get_subscribers(discussion_id, ignore: ignore)
+
+      _ ->
+        Operately.Projects.Notifications.get_discussion_subscribers(activity.content["comment_thread_id"], ignore: ignore)
+    end
   end
 end

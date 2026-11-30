@@ -3,6 +3,7 @@ defmodule Operately.Projects.Project do
   use Operately.Repo.Getter
 
   alias Operately.Repo
+  alias Operately.Messages.Message
   alias Operately.Access.AccessLevels
   alias Operately.WorkMaps.WorkMapItem
   alias Operately.ContextualDates.Timeframe
@@ -414,9 +415,12 @@ defmodule Operately.Projects.Project do
   end
 
   def list_discussions(project_id) do
-    project_id
-    |> Operately.Comments.CommentThread.list_for_project()
-    |> Operately.Repo.preload([:author])
-    |> Operately.Updates.Comment.load_comments_count()
+    from(m in Message.published_project_discussions(),
+      where: m.project_id == ^project_id,
+      order_by: [desc: m.inserted_at, desc: m.id],
+      preload: [:author]
+    )
+    |> Repo.all()
+    |> Message.load_comments_count()
   end
 end

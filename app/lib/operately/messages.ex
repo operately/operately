@@ -4,6 +4,16 @@ defmodule Operately.Messages do
   alias Operately.Repo
   alias Operately.Messages.Message
 
+  def get_discussion(requester, filters) do
+    with {:ok, message} <- Message.get(requester, filters) do
+      case message do
+        %{messages_board_id: board_id} when not is_nil(board_id) -> {:ok, message}
+        %{project_id: project_id, state: :published} when not is_nil(project_id) -> {:ok, message}
+        _ -> {:error, :not_found}
+      end
+    end
+  end
+
   def list_messages(space_id) do
     from(m in Message, join: s in assoc(m, :space), where: s.id == ^space_id)
     |> Repo.all()

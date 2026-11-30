@@ -133,6 +133,7 @@ export interface ActivityContentDiscussionCommentSubmitted {
   discussion: Discussion | null;
   comment: Comment | null;
   space: Space;
+  project?: Project | null;
 }
 
 export interface ActivityContentDiscussionEditing {
@@ -632,7 +633,7 @@ export interface ActivityContentProjectDiscussionSubmitted {
   __typename: "activity_content_project_discussion_submitted";
   title: string | null;
   project: Project;
-  discussion: CommentThread | null;
+  discussion: Discussion | null;
 }
 
 export interface ActivityContentProjectDueDateUpdating {
@@ -1605,6 +1606,7 @@ export interface Discussion {
   author?: Person | null;
   title: string;
   body?: string | null;
+  project?: Project | null;
   space?: Space | null;
   reactions?: Reaction[] | null;
   comments?: Comment[] | null;
@@ -2400,6 +2402,7 @@ export interface QuickSearchDiscussion {
   title: string;
   context: string;
   url?: string;
+  projectId?: string | null;
 }
 
 export interface QuickSearchResource {
@@ -3199,6 +3202,7 @@ export type CommentListEntityType =
   | "project_check_in"
   | "project_retrospective"
   | "project_discussion"
+  | "comment_thread"
   | "goal_update"
   | "goal_discussion"
   | "message"
@@ -3213,6 +3217,7 @@ export type CommentParentType =
   | "project_check_in"
   | "project_retrospective"
   | "project_discussion"
+  | "comment_thread"
   | "goal_update"
   | "goal_discussion"
   | "message"
@@ -3300,6 +3305,7 @@ export type ReactionEntityType =
   | "project_check_in"
   | "project_retrospective"
   | "project_discussion"
+  | "comment_thread"
   | "goal_update"
   | "goal_discussion"
   | "message"
@@ -3312,6 +3318,7 @@ export type ReactionParentType =
   | "project_check_in"
   | "project_retrospective"
   | "project_discussion"
+  | "comment_thread"
   | "goal_update"
   | "goal_discussion"
   | "message"
