@@ -4,12 +4,11 @@ defmodule Operately.Operations.CommentAdding.Activity do
 
   def insert(multi, creator, action = :discussion_comment_submitted, entity) do
     Activities.insert_sync(multi, creator.id, action, fn changes ->
-      %{
+      Map.merge(discussion_location(entity), %{
         company_id: creator.company_id,
-        space_id: entity.space.id,
         discussion_id: entity.id,
         comment_id: changes.comment.id
-      }
+      })
     end)
   end
 
@@ -161,4 +160,10 @@ defmodule Operately.Operations.CommentAdding.Activity do
       fields
     end)
   end
+
+  defp discussion_location(%{project_id: project_id} = message) when not is_nil(project_id) do
+    %{space_id: message.project.group_id, project_id: project_id}
+  end
+
+  defp discussion_location(message), do: %{space_id: message.space.id}
 end

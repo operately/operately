@@ -72,6 +72,23 @@ defmodule OperatelyWeb.Api.Notifications.UpdateSubscriptionsListTest do
     end
   end
 
+  test "editing a project discussion's subscribers requires edit access", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+      |> Factory.add_project_contributor(:editor, :project, permissions: :edit_access)
+      |> Factory.add_project_contributor(:commenter, :project, permissions: :comment_access)
+      |> Factory.add_project_discussion(:discussion, :project)
+
+    inputs = %{type: "message", subscription_list_id: Operately.ShortUuid.encode!(ctx.discussion.subscription_list_id), subscriber_ids: []}
+
+    assert {403, _} = mutation(Factory.log_in_contributor(ctx, :commenter).conn, [:notifications, :update_subscriptions_list], inputs)
+    assert {200, _} = mutation(Factory.log_in_contributor(ctx, :editor).conn, [:notifications, :update_subscriptions_list], inputs)
+    assert {404, _} = mutation(Factory.log_in_person(ctx, :creator).conn, [:notifications, :update_subscriptions_list], %{inputs | type: "comment_thread"})
+  end
+
   describe "edit_subscriptions_list functionality" do
     setup ctx do
       ctx = register_and_log_in_account(ctx)

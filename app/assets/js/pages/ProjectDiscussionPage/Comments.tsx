@@ -17,17 +17,18 @@ export function Comments() {
     projectId: project.id,
     spaceId: discussion.space?.id ?? project.space?.id,
     resourceId: discussion.id,
-    resourceType: "project_discussion" as const,
+    resourceType: "message" as const,
   };
   function invalidateQueries(client: QueryClient, refetchType: "active" | "none") {
     return invalidateProjectInteractionQueries(client, context, refetchType);
   }
 
   const props = useCommentSection({
-    entity: { id: discussion.id, type: "project_discussion" },
+    entity: { id: discussion.id, type: "message" },
+    draftKeyPrefix: "project_discussion",
     mentionSearchScope: { type: "project", id: project.id },
     invalidateQueries,
-    canComment: discussion.projectPermissions?.canComment ?? false,
+    canComment: discussion.permissions?.canComment ?? false,
   });
 
   if (isEditMode || !props) return null;

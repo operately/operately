@@ -1,4 +1,4 @@
-import type { CommentThread } from "@/api";
+import type { Discussion } from "@/api";
 import { useTaskList } from "@/models/richContent/taskListLifecycle";
 import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
@@ -34,7 +34,7 @@ export function Page() {
               projectId: project.id,
               spaceId: discussion.space?.id,
               resourceId: discussion.id,
-              resourceType: "project_discussion",
+              resourceType: "message",
             },
             "none",
           )
@@ -81,12 +81,12 @@ function Options() {
 
 function Content() {
   const { discussion } = useLoadedData();
-  const message = JSON.parse(discussion.message || "{}");
+  const message = JSON.parse(discussion.body || "{}");
   const { mentionedPersonLookup } = useRichEditorHandlers();
   const taskList = useTaskList({
     resourceType: "project_discussion",
     resourceId: discussion.id,
-    field: "message",
+    field: "body",
     canEdit: canEditDiscussion(discussion),
   });
 
@@ -151,7 +151,7 @@ function Subscriptions() {
     potentialSubscribers: discussion.potentialSubscribers ?? [],
     subscriptionList: discussion.subscriptionList,
     resourceName: "discussion",
-    type: "comment_thread",
+    type: "message",
     onRefresh: refresh,
   });
 
@@ -164,12 +164,12 @@ function Subscriptions() {
       <CurrentSubscriptions
         {...subscriptionsState}
         isCurrentUserSubscribed={isCurrentUserSubscribed}
-        canEditSubscribers={discussion.projectPermissions?.canEdit || false}
+        canEditSubscribers={canEditDiscussion(discussion)}
       />
     </div>
   );
 }
 
-function canEditDiscussion(discussion: CommentThread): boolean {
-  return discussion.projectPermissions?.canEdit ?? false;
+function canEditDiscussion(discussion: Discussion): boolean {
+  return discussion.permissions?.canEdit ?? false;
 }

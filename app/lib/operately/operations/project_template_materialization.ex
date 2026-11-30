@@ -12,6 +12,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
   alias Operately.Operations.ProjectCreation
   alias Operately.ProjectTemplates.ProjectTemplate
   alias Operately.Repo
+  alias Operately.Search.IndexUpdates
   alias __MODULE__.{ChildrenCreator, CopyPlanner, PeopleCreator, ProjectCreator, Validator}
 
   defstruct [:template_id, :start_date, :project]
@@ -26,12 +27,23 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
     |> Multi.run(:materialized_people, fn repo, %{copy_plan: plan, project: project} ->
       PeopleCreator.insert(repo, plan, project)
     end)
+    |> enqueue_discussion_index()
     |> track_workspace_activation(params)
     |> Repo.transaction()
     |> extract_result()
   end
 
   def run(%__MODULE__{}), do: {:error, :start_date_required}
+
+  defp enqueue_discussion_index(multi) do
+    Multi.merge(multi, fn
+      %{materialized_children: %{discussion_ids: []}} ->
+        Multi.new()
+
+      %{materialized_children: %{discussion_ids: discussion_ids}} ->
+        IndexUpdates.enqueue(Multi.new(), :search_project_discussions, "discussion", discussion_ids)
+    end)
+  end
 
   defp track_workspace_activation(multi, params) do
     Operately.Analytics.enqueue_step(multi, :analytics_activation, fn %{project: project} ->
@@ -528,6 +540,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
 
   defmodule ChildrenCreator do
     alias Operately.ContextualDates.ContextualDate
+    alias Operately.Messages.Message
     alias Operately.Notifications
     alias Operately.Notifications.SubscriptionList
     alias Operately.ProjectTemplates.Graph.Copy
@@ -538,7 +551,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
     def insert(repo, plan, project, resource_hub) do
       with {:ok, milestones} <- insert_milestones(repo, plan.milestones, project),
            {:ok, tasks} <- insert_tasks(repo, plan.tasks, project, plan.task_statuses),
-           {:ok, discussions} <- insert_discussions(repo, plan.discussions, project),
+           {:ok, discussion_ids} <- insert_discussions(repo, plan.discussions, project),
            {:ok, resources} <-
              Operately.ProjectTemplates.Resources.materialize(
                repo,
@@ -546,8 +559,8 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
                %{project | resource_hub: resource_hub},
                project.creator_id
              ),
-           {:ok, comments} <- insert_comments(repo, plan, project, discussions, resources) do
-        {:ok, %{milestones: milestones, tasks: tasks, discussions: discussions, resources: resources.nodes, comments: comments}}
+           {:ok, comments} <- insert_comments(repo, plan, project, discussion_ids, resources) do
+        {:ok, %{milestones: milestones, tasks: tasks, discussion_ids: Map.values(discussion_ids), resources: resources.nodes, comments: comments}}
       end
     end
 
@@ -627,38 +640,39 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
       discussions
       |> Enum.reverse()
       |> Enum.with_index()
-      |> Enum.reduce_while({:ok, []}, fn {planned, position}, {:ok, inserted} ->
-        discussion = %Operately.Comments.CommentThread{
+      |> Enum.reduce_while({:ok, %{}}, fn {planned, position}, {:ok, discussion_ids} ->
+        timestamp = NaiveDateTime.add(inserted_at, position, :second)
+
+        discussion = %Message{
           id: Ecto.UUID.generate(),
-          inserted_at: NaiveDateTime.add(inserted_at, position, :second),
-          updated_at: NaiveDateTime.add(inserted_at, position, :second)
+          inserted_at: timestamp,
+          updated_at: timestamp
         }
 
-        with {:ok, subscription_list} <- insert_subscription_list(repo, discussion.id, :comment_thread),
+        with {:ok, subscription_list} <- insert_subscription_list(repo, discussion.id, :message),
              changeset <-
-               Operately.Comments.CommentThread.changeset(discussion, %{
+               Message.changeset(discussion, %{
                  author_id: planned.author_id,
-                 parent_id: project.id,
-                 parent_type: :project,
+                 project_id: project.id,
                  title: planned.source.title,
-                 has_title: true,
-                 message: planned.source.body,
+                 body: planned.source.body,
+                 state: :published,
                  subscription_list_id: subscription_list.id
                }),
              {:ok, inserted_discussion} <- insert_child(repo, changeset, :discussion) do
-          {:cont, {:ok, inserted ++ [inserted_discussion]}}
+          {:cont, {:ok, Map.put(discussion_ids, planned.source.id, inserted_discussion.id)}}
         else
           error -> {:halt, error}
         end
       end)
     end
 
-    defp insert_comments(repo, plan, project, discussions, resources) do
+    defp insert_comments(repo, plan, project, discussion_ids, resources) do
       Operately.ProjectTemplates.Comment.materialize(
         repo,
         plan.comments,
         %{
-          discussion: Map.new(Enum.zip(Enum.reverse(plan.discussions), discussions), fn {planned, discussion} -> {planned.source.id, discussion.id} end),
+          discussion: discussion_ids,
           document: resources.parent_ids.document,
           file: resources.parent_ids.file,
           link: resources.parent_ids.link

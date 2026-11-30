@@ -10,15 +10,16 @@ import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
 
 const ProjectDiscussionSubmitted: ActivityHandler = {
   pageHtmlTitle(activity: Activity) {
-    return activity.commentThread!.title as string;
+    return discussionTitle(activity);
   },
 
   pagePath(paths, activity: Activity): string {
-    return paths.projectDiscussionPath(activity.commentThread!.id!);
+    const { discussion, project } = content(activity);
+    return discussion ? paths.projectDiscussionPath(discussion.id) : paths.projectPath(project.id);
   },
 
   PageTitle({ activity }: { activity: Activity }) {
-    return <>{activity.commentThread!.title}</>;
+    return <>{discussionTitle(activity)}</>;
   },
 
   PageContent(_props: { activity: Activity }) {
@@ -32,28 +33,25 @@ const ProjectDiscussionSubmitted: ActivityHandler = {
   FeedItemContent({ activity }: { activity: Activity }) {
     const { mentionedPersonLookup } = useRichEditorHandlers();
 
+    const body = content(activity).discussion?.body;
+
     return (
       <div>
-        {activity.commentThread && !isContentEmpty(activity.commentThread.message) && (
-          <Summary
-            content={activity.commentThread.message}
-            characterCount={300}
-            mentionedPersonLookup={mentionedPersonLookup}
-          />
+        {body && !isContentEmpty(body) && (
+          <Summary content={body} characterCount={300} mentionedPersonLookup={mentionedPersonLookup} />
         )}
       </div>
     );
   },
 
   FeedItemTitle({ activity, page, paths }: FeedItemProps) {
-    const path = paths.projectDiscussionPath(activity.commentThread!.id!);
-    const link = <Link to={path}>{activity.commentThread!.title}</Link>;
+    const link = <Link to={ProjectDiscussionSubmitted.pagePath(paths, activity)}>{discussionTitle(activity)}</Link>;
 
     if (page === "project") {
       return (
         <Trans
           i18nKey="{{author}} posted <discussion>{{title}}</discussion>"
-          values={{ author: activityAuthorName(activity), title: activity.commentThread?.title }}
+          values={{ author: activityAuthorName(activity), title: discussionTitle(activity) }}
           components={{ discussion: link }}
         />
       );
@@ -64,7 +62,7 @@ const ProjectDiscussionSubmitted: ActivityHandler = {
           i18nKey="{{author}} posted <discussion>{{title}}</discussion> on the <project>{{projectName}}</project> project"
           values={{
             author: activityAuthorName(activity),
-            title: activity.commentThread?.title,
+            title: discussionTitle(activity),
             projectName: project?.name,
           }}
           components={{ discussion: link, project: project ? projectLink(paths, project) : <React.Fragment /> }}
@@ -78,24 +76,29 @@ const ProjectDiscussionSubmitted: ActivityHandler = {
   },
 
   commentCount(activity: Activity): number {
-    return activity.commentThread?.commentsCount || 0;
+    return content(activity).discussion?.commentsCount ?? 0;
   },
 
   hasComments(activity: Activity): boolean {
-    return !!activity.commentThread;
+    return !!content(activity).discussion;
   },
 
   NotificationTitle({ activity }: { activity: Activity }) {
-    return i18n.t("Posted: {{title}}", { title: activity.commentThread?.title });
+    return i18n.t("Posted: {{title}}", { title: discussionTitle(activity) });
   },
 
   NotificationLocation({ activity }: { activity: Activity }) {
-    return content(activity).project!.name!;
+    return content(activity).project.name;
   },
 };
 
 function content(activity: Activity): ActivityContentProjectDiscussionSubmitted {
   return activity.content as ActivityContentProjectDiscussionSubmitted;
+}
+
+function discussionTitle(activity: Activity): string {
+  const { discussion, title } = content(activity);
+  return discussion?.title ?? title ?? i18n.t("a discussion");
 }
 
 export default ProjectDiscussionSubmitted;

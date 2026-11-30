@@ -10,6 +10,7 @@ defmodule Operately.Search.CoreWorkIndexUpdates do
 
   alias Ecto.Multi
   alias Operately.Goals.Update
+  alias Operately.Messages.Message
   alias Operately.Projects.{CheckIn, Milestone, Retrospective}
   alias Operately.Search.IndexUpdates
   alias Operately.Tasks.Task
@@ -24,7 +25,8 @@ defmodule Operately.Search.CoreWorkIndexUpdates do
          check_ins: ids_for(repo, CheckIn, :project_id, project_id),
          retrospectives: ids_for(repo, Retrospective, :project_id, project_id),
          milestones: ids_for(repo, Milestone, :project_id, project_id),
-         tasks: ids_for(repo, Task, :project_id, project_id)
+         tasks: ids_for(repo, Task, :project_id, project_id),
+         discussions: ids_for(repo, Message, :project_id, project_id)
        }}
     end)
     |> IndexUpdates.enqueue(:search_project_check_ins, "project_check_in", fn changes ->
@@ -39,6 +41,7 @@ defmodule Operately.Search.CoreWorkIndexUpdates do
     |> IndexUpdates.enqueue(:search_project_tasks, "task", fn changes ->
       changes.project_child_search_ids.tasks
     end)
+    |> IndexUpdates.enqueue(:search_project_discussions, "discussion", fn changes -> changes.project_child_search_ids.discussions end)
   end
 
   def enqueue_goal(%Multi{} = multi, goal_id_or_builder) do

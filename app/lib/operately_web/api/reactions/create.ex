@@ -8,6 +8,8 @@ defmodule OperatelyWeb.Api.Reactions.Create do
 
   alias Operately.{
     Activities,
+    Comments,
+    Messages,
     Projects,
     Updates,
     Goals,
@@ -16,7 +18,6 @@ defmodule OperatelyWeb.Api.Reactions.Create do
   }
 
   alias Operately.Goals.Update
-  alias Operately.Messages.Message
   alias Operately.Projects.Retrospective
   alias Operately.ResourceHubs.{Document, File, Link}
   alias Operately.Operations.ReactionAdding
@@ -58,10 +59,9 @@ defmodule OperatelyWeb.Api.Reactions.Create do
     case type do
       :project_check_in -> Projects.get_check_in_with_access_level(id, person.id)
       :project_retrospective -> Retrospective.get(person, id: id)
-      :project_discussion -> CommentThread.get(person, id: id, opts: [preload: :activity])
+      type when type in [:message, :project_discussion, :space_discussion, :comment_thread] -> Comments.get_parent(person, id, type)
       :goal_update -> Update.get(person, id: id)
       :goal_discussion -> CommentThread.get(person, id: id, opts: [preload: :activity])
-      :message -> Message.get(person, id: id, opts: [getter_profile: :space_discussion])
       :comment -> Updates.get_comment_with_access_level(id, person.id, parent_type)
       :resource_hub_document -> Document.get(person, id: id)
       :resource_hub_file -> File.get(person, id: id)
@@ -73,10 +73,9 @@ defmodule OperatelyWeb.Api.Reactions.Create do
     case type do
       :project_check_in -> Projects.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
       :project_retrospective -> Projects.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
-      :project_discussion -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
+      type when type in [:message, :project_discussion, :space_discussion] -> Messages.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
       :goal_update -> Goals.Update.Permissions.check(parent.request_info.access_level, parent, parent.request_info.requester.id, :can_comment, company_read_only: company_read_only)
-      :goal_discussion -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
-      :message -> Groups.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
+      type when type in [:comment_thread, :goal_discussion] -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
       :comment -> check_comment_permissions(parent, parent_type, me, company_read_only)
       :resource_hub_document -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_document, company_read_only: company_read_only)
       :resource_hub_file -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_file, company_read_only: company_read_only)
@@ -88,10 +87,9 @@ defmodule OperatelyWeb.Api.Reactions.Create do
     case type do
       :project_check_in -> Projects.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
       :project_retrospective -> Projects.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
-      :project_discussion -> Activities.Permissions.check(parent.requester_access_level, :can_comment_on_thread, company_read_only: company_read_only)
+      type when type in [:message, :project_discussion, :space_discussion] -> Messages.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
       :goal_update -> Goals.Update.Permissions.check(parent.requester_access_level, parent.entity_id, me.id, :can_comment, company_read_only: company_read_only)
-      :goal_discussion -> Activities.Permissions.check(parent.requester_access_level, :can_comment_on_thread, company_read_only: company_read_only)
-      :message -> Groups.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
+      type when type in [:comment_thread, :goal_discussion] -> Activities.Permissions.check(parent.requester_access_level, :can_comment_on_thread, company_read_only: company_read_only)
       :milestone -> Projects.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
       :project_task -> Projects.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
       :space_task -> Groups.Permissions.check(parent.requester_access_level, :can_comment, company_read_only: company_read_only)
@@ -103,11 +101,7 @@ defmodule OperatelyWeb.Api.Reactions.Create do
   end
 
   defp execute(ctx, inputs) do
-    entity_type =  normalize_entity_type(inputs.entity_type)
+    entity_type = Comments.entity_type(inputs.entity_type)
     ReactionAdding.run(ctx.me, inputs.entity_id, entity_type, inputs.emoji)
   end
-
-  defp normalize_entity_type(:project_discussion), do: :comment_thread
-  defp normalize_entity_type(:goal_discussion), do: :comment_thread
-  defp normalize_entity_type(entity_type), do: entity_type
 end
