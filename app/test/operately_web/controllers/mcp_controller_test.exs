@@ -180,6 +180,7 @@ defmodule OperatelyWeb.McpControllerTest do
              "goal_discussion",
              "project_discussion",
              "space_discussion",
+             "comment_thread",
              "milestone",
              "document",
              "file",

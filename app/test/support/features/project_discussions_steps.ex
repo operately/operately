@@ -3,8 +3,6 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
   alias Operately.Support.RichText
   alias Operately.Access.Binding
 
-  import Ecto.Query, only: [from: 2]
-
   alias Operately.Support.Features.FeedSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.EmailSteps
@@ -101,8 +99,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
 
   step :assert_discussion_created, ctx, title do
     attempts(ctx, 5, fn ->
-      record = Operately.Repo.one(from d in Operately.Comments.CommentThread, where: d.title == ^title)
-      assert record != nil
+      assert Operately.Repo.get_by(Operately.Messages.Message, project_id: ctx.project.id, title: title)
 
       ctx
     end)
@@ -119,9 +116,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
 
   step :assert_discussion_updated, ctx, content do
     attempts(ctx, 5, fn ->
-      record = Operately.Repo.get(Operately.Comments.CommentThread, ctx.discussion.id)
-      assert record != nil
-      assert record.message == RichText.rich_text(content)
+      assert Operately.Repo.reload!(ctx.discussion).body == RichText.rich_text(content)
 
       ctx
     end)
@@ -176,6 +171,12 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
     |> UI.click(testid: "post-comment")
     |> UI.refute_has(testid: "edit-comment-form")
     |> UI.assert_text(content)
+  end
+
+  step :open_comment_link, ctx do
+    ctx
+    |> UI.visit(Paths.project_discussion_path(ctx.company, ctx.discussion, ctx.comment))
+    |> UI.assert_has(css: "[id='#{Paths.comment_id(ctx.comment)}']:target")
   end
 
   step :return_to_discussion_through_list, ctx do
@@ -265,7 +266,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
 
   step :assert_comment_deleted, ctx do
     ctx
-    |> UI.refute_has(testid: "comment-#{ctx.comment.id}")
+    |> UI.refute_has(testid: "comment-#{Paths.comment_id(ctx.comment)}")
   end
 
   step :assert_comment_feed_posted_after_deletion, ctx do
@@ -320,8 +321,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
   #
 
   defp last_comment(ctx) do
-    record = Operately.Repo.get(Operately.Comments.CommentThread, ctx.discussion.id)
-    Operately.Updates.list_comments(record.id, :comment_thread) |> Enum.at(-1)
+    Operately.Updates.list_comments(ctx.discussion.id, :message) |> List.last()
   end
 
   def login_as_reviewer(ctx) do

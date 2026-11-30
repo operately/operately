@@ -1,3 +1,4 @@
+import ProjectDiscussionSubmitted from "./ProjectDiscussionSubmitted";
 import CommentAdded from "./CommentAdded";
 import DiscussionCommentSubmitted from "./DiscussionCommentSubmitted";
 import GoalCheckInCommented from "./GoalCheckInCommented";
@@ -108,6 +109,16 @@ describe("comment activity paths", () => {
         },
       } as any),
     ).toEqual("/spaces/space-1/boards/board-1?taskId=task-1#comment-1");
+  });
+
+  it("links project discussion posts and replies using their message IDs", () => {
+    const discussion = { id: "discussion-1" };
+    const project = { id: "project-1" };
+    const post = { content: { discussion, project } } as any;
+    const reply = { content: { discussion, project, comment: { id: "comment-1" } } } as any;
+
+    expect(ProjectDiscussionSubmitted.pagePath(paths, post)).toBe("/project-discussions/discussion-1");
+    expect(DiscussionCommentSubmitted.pagePath(paths, reply)).toBe("/project-discussions/discussion-1#comment-1");
   });
 
   it("falls back from resource-hub comment targets to hub, project, space, then home", () => {

@@ -1,7 +1,8 @@
 defmodule OperatelyWeb.Api.Projects.Discussions do
-  alias OperatelyWeb.Api.Projects.Discussions.SharedMultiSteps, as: Steps
-
+  alias Operately.Messages.Message
+  alias Operately.Operations.{DiscussionEditing, DiscussionPosting}
   alias Operately.Projects.Project
+  alias __MODULE__, as: Discussions
   alias OperatelyWeb.Api.Serializer
 
   defmodule Get do
@@ -11,7 +12,6 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
 
     use TurboConnect.Query
     use OperatelyWeb.Api.Helpers
-    alias Operately.Comments.CommentThread
 
     inputs do
       field :id, :id
@@ -26,63 +26,41 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     outputs do
-      field :discussion, :comment_thread
+      field :discussion, :discussion
     end
 
     def call(conn, inputs) do
-      conn
-      |> Steps.start_transaction()
-      |> Steps.find_discussion(inputs.id, find_opts(conn, inputs))
-      |> Steps.check_discussion_permissions(:can_view)
-      |> Steps.respond(fn changes ->
-        %{discussion: Serializer.serialize(changes.discussion, level: :essential)}
-      end)
-    end
+      opts = [preload: preload(inputs), after_load: after_load(conn, inputs)]
 
-    defp find_opts(conn, inputs) do
-      [
-        preload: preload(inputs),
-        after_load: after_load(conn, inputs)
-      ]
+      with {:ok, message} <- Discussions.find_discussion(conn, inputs.id, :can_view, opts) do
+        {:ok, %{discussion: Serializer.serialize(message, level: :full)}}
+      end
     end
 
     defp preload(inputs) do
       Inputs.parse_includes(inputs,
         always_include: [:author, reactions: :person],
-        include_subscriptions_list: :subscription_list
+        include_subscriptions_list: :subscription_list,
+        include_project: :project,
+        include_space: :project,
+        include_potential_subscribers: [project: [:access_context, contributors: :person]]
       )
     end
 
     defp after_load(conn, inputs) do
-      {:ok, person} = find_me(conn)
-      company_read_only = company_read_only(conn)
+      person = me(conn)
 
       Inputs.parse_includes(inputs,
-        include_unread_notifications: fn ct -> CommentThread.load_unread_notifications(ct, person) end,
-        include_project: &CommentThread.load_project/1,
-        include_space: fn ct -> load_space(person, ct) end,
-        include_potential_subscribers: &CommentThread.set_potential_subscribers/1,
-        include_permissions: &CommentThread.load_permissions(&1, company_read_only)
+        include_unread_notifications: Operately.Notifications.UnreadNotificationsLoader.load(person),
+        include_space: fn message ->
+          case Operately.Groups.Group.get(person, id: message.project.group_id) do
+            {:ok, space} -> %{message | space: space}
+            {:error, :not_found} -> %{message | space: nil}
+          end
+        end,
+        include_potential_subscribers: &Message.set_potential_subscribers/1,
+        include_permissions: &Message.set_permissions(&1, company_read_only(conn))
       )
-    end
-
-
-    def load_space(person, thread) do
-      thread = ensure_project_loaded(thread)
-
-      case Operately.Groups.Group.get(person, id: thread.project.group_id) do
-        {:ok, space} -> Map.put(thread, :space, space)
-        {:error, _} -> Map.put(thread, :space, nil)
-      end
-    end
-
-    defp ensure_project_loaded(thread) do
-      if thread.project do
-        thread
-      else
-        thread = CommentThread.load_project(thread)
-        if thread.project, do: thread, else: raise(ArgumentError, "Project could not be loaded")
-      end
     end
   end
 
@@ -98,18 +76,14 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     outputs do
-      field :discussions, list_of(:comment_thread)
+      field :discussions, list_of(:discussion)
     end
 
     def call(conn, inputs) do
-      conn
-      |> Steps.start_transaction()
-      |> Steps.find_project(inputs.project_id)
-      |> Steps.check_project_permissions(:can_view)
-      |> Steps.list_discussions()
-      |> Steps.respond(fn changes ->
-        %{discussions: Serializer.serialize(changes.discussions, level: :essential)}
-      end)
+      with {:ok, project} <- Discussions.find_project(conn, inputs.project_id, :can_view) do
+        messages = Project.list_discussions(project.id)
+        {:ok, %{discussions: Serializer.serialize(messages)}}
+      end
     end
   end
 
@@ -119,6 +93,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Mutation
+    use OperatelyWeb.Api.Helpers
 
     inputs do
       field :project_id, :id
@@ -129,29 +104,20 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     outputs do
-      field :discussion, :comment_thread
+      field :discussion, :discussion
     end
 
     def call(conn, inputs) do
-      conn
-      |> Steps.start_transaction()
-      |> Steps.find_project(inputs.project_id)
-      |> Steps.check_project_permissions(:can_edit)
-      |> Steps.create_discussion(inputs.title, inputs.message, inputs.subscriber_ids, inputs.send_notifications_to_everyone)
-      |> Ecto.Multi.merge(fn changes ->
-        Operately.Activities.insert_sync(Ecto.Multi.new(), changes.me.id, :project_discussion_submitted, fn _ ->
-          %{
-            company_id: changes.project.company_id,
-            space_id: changes.project.group_id,
-            project_id: changes.project.id,
-            discussion_id: changes.thread.id,
-            title: changes.thread.title
-          }
-        end, [comment_thread_id: changes.thread.id])
-      end)
-      |> Steps.respond(fn changes ->
-        %{discussion: Serializer.serialize(changes.thread, level: :essential)}
-      end)
+      attrs = %{
+        title: inputs.title,
+        content: inputs.message,
+        subscriber_ids: inputs.subscriber_ids,
+        send_to_everyone: inputs.send_notifications_to_everyone
+      }
+
+      with {:ok, project} <- Discussions.find_project(conn, inputs.project_id, :can_edit) do
+        DiscussionPosting.run(me(conn), project, attrs) |> Discussions.write_response()
+      end
     end
   end
 
@@ -161,6 +127,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Mutation
+    use OperatelyWeb.Api.Helpers
 
     inputs do
       field :id, :id
@@ -170,146 +137,45 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     outputs do
-      field :discussion, :comment_thread
+      field :discussion, :discussion
     end
 
     def call(conn, inputs) do
-      conn
-      |> Steps.start_transaction()
-      |> Steps.find_discussion(inputs.id)
-      |> Steps.check_discussion_permissions(:can_edit)
-      |> Steps.update_discussion(inputs.title, inputs.message, inputs.subscriber_ids)
-      |> Steps.respond(fn changes ->
-        %{discussion: Serializer.serialize(changes.updated_discussion, level: :essential)}
-      end)
-    end
-  end
-
-  defmodule SharedMultiSteps do
-    use Gettext, backend: OperatelyWeb.Gettext
-    require Logger
-    use OperatelyWeb.Api.Helpers
-
-    def start_transaction(conn) do
-      Ecto.Multi.new()
-      |> Ecto.Multi.put(:conn, conn)
-      |> Ecto.Multi.run(:me, fn _repo, %{conn: conn} ->
-        {:ok, conn.assigns.current_person}
-      end)
-    end
-
-    def find_project(multi, project_id) do
-      Ecto.Multi.run(multi, :project, fn _repo, %{me: me} ->
-        case Project.get(me, id: project_id, opts: [preload: [:access_context]]) do
-          {:ok, project} -> {:ok, project}
-          {:error, _} -> {:error, {:not_found, gettext("Project not found")}}
-        end
-      end)
-    end
-
-    def find_discussion(multi, discussion_id, opts \\ []) do
-      Ecto.Multi.run(multi, :discussion, fn _repo, %{me: me} ->
-        case Operately.Comments.CommentThread.get(me, id: discussion_id, opts: opts) do
-          {:ok, discussion} -> {:ok, discussion}
-          {:error, _} -> {:error, {:not_found, gettext("Discussion not found")}}
-        end
-      end)
-    end
-
-    def check_project_permissions(multi, permission) do
-      Ecto.Multi.run(multi, :permissions, fn _repo, changes ->
-        Operately.Projects.Permissions.check(changes.project.request_info.access_level, permission, company_read_only: company_read_only(changes.conn))
-      end)
-    end
-
-    def check_discussion_permissions(multi, permission) do
-      Ecto.Multi.run(multi, :permissions, fn _repo, changes ->
-        Operately.Projects.Permissions.check(changes.discussion.request_info.access_level, permission, company_read_only: company_read_only(changes.conn))
-      end)
-    end
-
-    def list_discussions(multi) do
-      Ecto.Multi.run(multi, :discussions, fn _repo, %{project: project} ->
-        {:ok, Operately.Projects.Project.list_discussions(project.id)}
-      end)
-    end
-
-    def create_discussion(multi, title, message, subscriber_ids, send_to_everyone) do
-      alias Operately.Operations.Notifications.SubscriptionList
-      alias Operately.Operations.Notifications.Subscription
-      alias Operately.Comments.CommentThread
-
-      Ecto.Multi.merge(multi, fn %{project: project, me: me} ->
-        Ecto.Multi.new()
-        |> SubscriptionList.insert(%{send_to_everyone: send_to_everyone, subscription_parent_type: :comment_thread})
-        |> Subscription.insert(me, %{content: message, subscriber_ids: subscriber_ids})
-        |> Ecto.Multi.insert(:thread, fn changes ->
-          CommentThread.changeset(%{
-            author_id: me.id,
-            parent_id: project.id,
-            parent_type: :project,
-            message: message,
-            title: title,
-            has_title: true,
-            subscription_list_id: changes.subscription_list.id
-          })
-        end)
-        |> SubscriptionList.update(:thread)
-      end)
-    end
-
-    def update_discussion(multi, title, message, subscriber_ids) do
-      alias Operately.Comments.CommentThread
-      alias Operately.Operations.Notifications.Subscription
-
-      multi
-      |> Ecto.Multi.update(:updated_discussion, fn changes ->
-        CommentThread.changeset(changes.discussion, %{title: title, message: message})
-      end)
-      |> Ecto.Multi.run(:subscription_list, fn _, changes ->
-        {:ok, Operately.Repo.preload(changes.discussion, subscription_list: :subscriptions).subscription_list}
-      end)
-      |> Subscription.update_mentioned_people(%{content: message, subscriber_ids: subscriber_ids})
-    end
-
-    def save_activity(multi, activity_type, callback) do
-      Ecto.Multi.merge(multi, fn changes ->
-        Operately.Activities.insert_sync(Ecto.Multi.new(), changes.me.id, activity_type, fn _ -> callback.(changes) end)
-      end)
-    end
-
-    def respond(multi, ok_callback, error_callback \\ &handle_error/1) do
-      case Operately.Repo.transaction(multi) do
-        {:ok, changes} ->
-          {:ok, ok_callback.(changes)}
-
-        {:error, _, :idempotent, changes} ->
-          {:ok, ok_callback.(changes)}
-
-        e ->
-          error_callback.(e)
-      end
-    end
-
-    defp handle_error(reason) do
-      case reason do
-        {:error, _failed_operation, {:not_found, message}, _changes} ->
-          {:error, :not_found, message}
-
-        {:error, _failed_operation, :not_found, _changes} ->
-          {:error, :not_found}
-
-        {:error, _failed_operation, :forbidden, _changes} ->
-          {:error, :not_found}
-
-        {:error, _failed_operation, reason, _changes} ->
-          Logger.error("Transaction failed: #{inspect(reason)}")
-          {:error, :internal_server_error}
-
-        e ->
-          Logger.error("Unexpected error: #{inspect(e)}")
-          {:error, :internal_server_error}
+      with {:ok, message} <- Discussions.find_discussion(conn, inputs.id, :can_edit) do
+        DiscussionEditing.run(me(conn), message, %{title: inputs.title, body: inputs.message})
+        |> Discussions.write_response()
       end
     end
   end
+
+  use Gettext, backend: OperatelyWeb.Gettext
+  import OperatelyWeb.Api.Helpers, only: [company_read_only: 1, me: 1]
+  alias Operately.Projects.Permissions
+
+  def find_project(conn, id, permission) do
+    case Project.get(me(conn), id: id) do
+      {:ok, project} -> authorize(conn, project, permission)
+      {:error, :not_found} -> {:error, :not_found, gettext("Project not found")}
+    end
+  end
+
+  def find_discussion(conn, id, permission, opts \\ []) do
+    case Message.get(me(conn), id: id, opts: Keyword.put(opts, :getter_profile, :project_discussion)) do
+      {:ok, message} -> authorize(conn, message, permission)
+      {:error, :not_found} -> {:error, :not_found, gettext("Discussion not found")}
+    end
+  end
+
+  defp authorize(conn, resource, permission) do
+    case Permissions.check(resource.request_info.access_level, permission, company_read_only: company_read_only(conn)) do
+      {:ok, :allowed} -> {:ok, resource}
+      {:error, :forbidden} -> {:error, :not_found}
+    end
+  end
+
+  def write_response({:ok, message}), do: {:ok, %{discussion: Serializer.serialize(message)}}
+  def write_response({:error, %Ecto.Changeset{}}), do: {:error, :bad_request}
+  def write_response({:error, :forbidden}), do: {:error, :not_found}
+  def write_response({:error, :not_found} = error), do: error
+  def write_response({:error, _reason}), do: {:error, :internal_server_error}
 end

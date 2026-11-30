@@ -1,6 +1,8 @@
 defmodule OperatelyEmail.Emails.CommentAddedEmail do
   use Gettext, backend: OperatelyWeb.Gettext
   import OperatelyEmail.Mailers.ActivityMailer
+  alias Operately.Activities.Activity
+  alias Operately.Messages.Message
   alias Operately.Repo
   alias OperatelyWeb.Paths
 
@@ -10,8 +12,9 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     comment = Operately.Updates.get_comment!(activity.content["comment_id"])
 
     where = get_where(activity)
-    context = comment_context(activity)
-    link = get_link(company, activity, comment)
+    target = load_target!(activity)
+    context = comment_context(target)
+    link = comment_url(company, target, comment)
 
     company
     |> new()
@@ -25,36 +28,23 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     |> render("comment_added")
   end
 
-  defp comment_context(activity) do
-    thread = Operately.Comments.get_thread!(activity.content["comment_thread_id"])
-    parent_activity = Repo.preload(thread, :activity).activity
+  defp load_target!(activity) do
+    parent_activity = Repo.get!(Activity, activity.content["activity_id"])
 
-    case parent_activity.action do
-      "goal_discussion_creation" ->
-        parent_thread = Operately.Comments.get_thread!(parent_activity.comment_thread_id)
-        {:discussion, parent_thread.title}
-
-      "project_discussion_submitted" ->
-        {:discussion, thread.title}
-
-      "goal_timeframe_editing" ->
-        {:goal_timeframe_editing, nil}
-
-      "goal_closing" ->
-        {:goal_closing, nil}
-
-      "goal_reopening" ->
-        {:goal_reopening, nil}
-
-      "project_resuming" ->
-        {:project_resuming, nil}
-
-      "project_pausing" ->
-        {:project_pausing, nil}
+    case parent_activity do
+      %Activity{action: "project_discussion_submitted", content: %{"discussion_id" => id, "project_id" => project_id}} ->
+        Message.get!(:system, id: id, project_id: project_id, opts: [getter_profile: :project_discussion])
 
       _ ->
-        raise "Unsupported action: #{parent_activity.action}"
+        Repo.preload(parent_activity, :comment_thread)
     end
+  end
+
+  defp comment_context(%Message{title: title}), do: {:discussion, title}
+  defp comment_context(%Activity{action: "goal_discussion_creation", comment_thread: thread}), do: {:discussion, thread.title}
+
+  defp comment_context(%Activity{action: action}) when action in ~w(goal_timeframe_editing goal_closing goal_reopening project_resuming project_pausing) do
+    {String.to_existing_atom(action), nil}
   end
 
   def subject_text(author, location, context) do
@@ -116,69 +106,23 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     end
   end
 
-  def get_action(activity) do
-    comment_thread = Operately.Comments.get_thread!(activity.content["comment_thread_id"])
-    activity = Operately.Repo.preload(comment_thread, :activity).activity
+  defp headline({:discussion, title}), do: gettext("commented on: %{title}", title: title)
+  defp headline({:goal_timeframe_editing, _}), do: gettext("commented on the goal timeframe change")
+  defp headline({:goal_closing, _}), do: gettext("commented on the goal closing")
+  defp headline({:goal_reopening, _}), do: gettext("commented on the goal reopening")
+  defp headline({:project_resuming, _}), do: gettext("commented on the project resumption")
+  defp headline({:project_pausing, _}), do: gettext("commented on the project pausing")
 
-    cond do
-      activity.action == "goal_timeframe_editing" ->
-        gettext("commented on the goal timeframe change")
-
-      activity.action == "goal_closing" ->
-        gettext("commented on the goal closing")
-
-      activity.action == "goal_discussion_creation" ->
-        parent_comment_thread = Operately.Comments.get_thread!(activity.comment_thread_id)
-
-        gettext("commented on: %{title}", title: parent_comment_thread.title)
-
-      activity.action == "goal_reopening" ->
-        gettext("commented on the goal reopening")
-
-      activity.action == "project_discussion_submitted" ->
-        gettext("commented on: %{title}", title: comment_thread.title)
-
-      activity.action == "project_resuming" ->
-        gettext("commented on the project resumption")
-
-      activity.action == "project_pausing" ->
-        gettext("commented on the project pausing")
-
-      true ->
-        raise "Unsupported action: #{activity.action}"
-    end
+  defp comment_url(company, %Message{} = discussion, comment) do
+    Paths.project_discussion_path(company, discussion, comment) |> Paths.to_url()
   end
 
-  def get_link(company, activity, comment) do
-    comment_thread = Operately.Comments.get_thread!(activity.content["comment_thread_id"])
-    activity = Operately.Repo.preload(comment_thread, :activity).activity
-    activity = Repo.preload(activity, :comment_thread)
+  defp comment_url(company, %Activity{action: action} = activity, comment) when action in ~w(project_resuming project_pausing) do
+    Paths.project_activity_path(company, activity, comment) |> Paths.to_url()
+  end
 
-    cond do
-      activity.action == "goal_timeframe_editing" ->
-        Paths.goal_activity_path(company, activity, comment) |> Paths.to_url()
-
-      activity.action == "goal_closing" ->
-        Paths.goal_activity_path(company, activity, comment) |> Paths.to_url()
-
-      activity.action == "goal_discussion_creation" ->
-        Paths.goal_activity_path(company, activity, comment) |> Paths.to_url()
-
-      activity.action == "goal_reopening" ->
-        Paths.goal_activity_path(company, activity, comment) |> Paths.to_url()
-
-      activity.action == "project_discussion_submitted" ->
-        Paths.project_discussion_path(company, comment_thread, comment) |> Paths.to_url()
-
-      activity.action == "project_resuming" ->
-        Paths.project_activity_path(company, activity, comment) |> Paths.to_url()
-
-      activity.action == "project_pausing" ->
-        Paths.project_activity_path(company, activity, comment) |> Paths.to_url()
-
-      true ->
-        raise "Unsupported action"
-    end
+  defp comment_url(company, %Activity{} = activity, comment) do
+    Paths.goal_activity_path(company, activity, comment) |> Paths.to_url()
   end
 
   def buffered_item(_person, activity) do
@@ -187,15 +131,16 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     comment = Operately.Updates.get_comment!(activity.content["comment_id"])
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(comment.content)
     {parent_type, parent_id, parent_name} = digest_parent(activity)
+    target = load_target!(activity)
 
     %{
       parent_id: parent_id,
       parent_type: parent_type,
       parent_name: parent_name,
-      headline: get_action(activity),
+      headline: target |> comment_context() |> headline(),
       excerpt_html: excerpt_html,
       excerpt_text: excerpt_text,
-      item_url: get_link(company, activity, comment),
+      item_url: comment_url(company, target, comment),
       actor_name: Operately.People.Person.short_name(author),
       occurred_at: activity.inserted_at,
       coalesce_key: nil

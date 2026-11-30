@@ -50,8 +50,8 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribed do
       :project_retrospective ->
         Operately.Projects.Retrospective.get(ctx.me, id: resource_id)
 
-      :message ->
-        Operately.Messages.Message.get(ctx.me, id: resource_id, opts: [getter_profile: :space_discussion])
+      type when type in [:message, :comment_thread] ->
+        Operately.Notifications.get_subscription_resource(ctx.me, type, id: resource_id)
 
       :resource_hub_document ->
         Operately.ResourceHubs.Document.get(ctx.me, id: resource_id)
@@ -61,9 +61,6 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribed do
 
       :resource_hub_link ->
         Operately.ResourceHubs.Link.get(ctx.me, id: resource_id)
-
-      :comment_thread ->
-        Operately.Comments.CommentThread.get(ctx.me, id: resource_id)
 
       :project ->
         Operately.Projects.Project.get(ctx.me, id: resource_id)

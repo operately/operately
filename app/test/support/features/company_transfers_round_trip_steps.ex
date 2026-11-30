@@ -346,7 +346,7 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
 
     ctx =
       ctx
-      |> Factory.add_project_discussion(:project_discussion, :project, title: "Project Thread", message: "Project thread message")
+      |> Factory.add_project_discussion(:project_discussion, :project, title: "Project Discussion", message: "Project discussion body")
       |> Factory.add_comment(:project_comment, :project_discussion, creator: ctx.member, content: mention_doc([ctx.creator]))
       |> Factory.add_reactions(:project_thread_reaction, :project_discussion, creator: ctx.creator, emoji: "rocket")
       |> Factory.add_reactions(:project_comment_reaction, :project_comment, creator: ctx.member, emoji: "eyes")
@@ -359,8 +359,10 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
   end
 
   step :then_polymorphic_graph_survives, ctx do
-    assert table_row_counts(ctx.round_trip.source.package)["comment_threads"] == 2
-    assert table_row_counts(ctx.round_trip.reexported.package)["comment_threads"] == 2
+    assert table_row_counts(ctx.round_trip.source.package)["messages"] == 1
+    assert table_row_counts(ctx.round_trip.reexported.package)["messages"] == 1
+    assert table_row_counts(ctx.round_trip.source.package)["comment_threads"] == 1
+    assert table_row_counts(ctx.round_trip.reexported.package)["comment_threads"] == 1
     assert table_row_counts(ctx.round_trip.source.package)["comments"] == 2
     assert table_row_counts(ctx.round_trip.reexported.package)["comments"] == 2
     assert table_row_counts(ctx.round_trip.source.package)["reactions"] == 4
@@ -759,6 +761,18 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
 
   defp polymorphic_snapshot(package) do
     %{
+      messages:
+        package
+        |> table_rows("messages")
+        |> Enum.map(fn row ->
+          {
+            row["title"],
+            resolve_name(package, "projects", row["project_id"]),
+            person_name(package, row["author_id"]),
+            rich_text_signature(row["body"])
+          }
+        end)
+        |> Enum.sort(),
       comment_threads:
         package
         |> table_rows("comment_threads")

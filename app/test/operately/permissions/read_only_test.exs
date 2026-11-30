@@ -103,17 +103,24 @@ defmodule Operately.Permissions.ReadOnlyTest do
     refute permissions.can_comment_on_link
   end
 
-  test "permissions without can_view deny everything in read-only mode" do
-    person = %{id: "person-1"}
-    message = %{author_id: "person-1", request_info: %{access_level: Binding.full_access()}}
-
+  test "people cannot edit profiles in read-only mode" do
     assert PeoplePermissions.calculate(Binding.full_access(), company_read_only: true) == %PeoplePermissions{
              can_edit_profile: false
            }
+  end
 
-    assert MessagePermissions.calculate(person, message, company_read_only: true) == %MessagePermissions{
-             can_archive_message: false
-           }
+  test "messages allow viewing and deny changes in read-only mode" do
+    level = Binding.full_access()
+    author = %{id: "author"}
+    message = %{author_id: author.id, request_info: %{access_level: level}}
+
+    assert {:ok, :allowed} = MessagePermissions.check(level, :can_view, company_read_only: true)
+
+    for permission <- [:can_comment, :can_edit, :has_full_access] do
+      assert {:error, :forbidden} = MessagePermissions.check(level, permission, company_read_only: true)
+    end
+
+    assert {:error, :forbidden} = MessagePermissions.check_archive(author, message, company_read_only: true)
   end
 
   test "company permissions keep admin, billing-management, and view access in read-only mode" do

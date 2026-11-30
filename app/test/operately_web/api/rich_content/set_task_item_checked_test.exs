@@ -47,7 +47,7 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemCheckedTest do
     file: :description,
     link: :description,
     person: :description,
-    project_discussion: :message,
+    project_discussion: :body,
     goal_discussion: :message,
     project_check_in: :description,
     goal_check_in: :message,
@@ -126,6 +126,16 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemCheckedTest do
       assert {403, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs)
       assert Map.fetch!(Repo.reload!(record), @field) == content()
     end
+  end
+
+  test "the legacy project discussion field and reply checkboxes update the stored content", ctx do
+    ctx = ctx |> Factory.add_project_discussion(:discussion, :project) |> Factory.add_comment(:reply, :discussion, content: content())
+    discussion = ctx.discussion |> Ecto.Changeset.change(body: content()) |> Repo.update!()
+
+    assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(discussion, :project_discussion, :message, content()))
+    assert checked(Repo.reload!(discussion).body)
+    assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(ctx.reply, :comment, :content, content()))
+    assert checked(Repo.reload!(ctx.reply).content)
   end
 
   test "published documents create exactly one version per change", ctx do

@@ -7,6 +7,7 @@ import { Link, Summary } from "turboui";
 import { Trans } from "../i18n";
 import i18n from "@/i18n";
 import { activityAuthorName, commentPath, commentedLink } from "../feedItemLinks";
+import { ProjectDiscussionReplyTitle } from "../components/ProjectDiscussionReplyTitle";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
 import { parseCommentContent } from "@/models/comments";
 
@@ -16,7 +17,13 @@ const DiscussionCommentSubmitted: ActivityHandler = {
   },
 
   pagePath(paths, activity: Activity): string {
-    const { comment, discussion, space } = content(activity);
+    const { comment, discussion, project, space } = content(activity);
+
+    if (project) {
+      return discussion
+        ? commentPath(paths.projectDiscussionPath(discussion.id), comment)
+        : paths.projectPath(project.id);
+    }
 
     if (!discussion) {
       return paths.spacePath(space.id);
@@ -38,7 +45,11 @@ const DiscussionCommentSubmitted: ActivityHandler = {
   },
 
   FeedItemTitle({ activity, page, paths }: FeedItemProps) {
-    const { comment, discussion, space } = content(activity);
+    const { comment, discussion, project, space } = content(activity);
+
+    if (project) {
+      return <ProjectDiscussionReplyTitle {...{ activity, page, paths, discussion, comment, project }} />;
+    }
 
     const discussionPath = discussion ? paths.discussionPath(discussion.id) : null;
     const action = discussionPath ? commentedLink(discussionPath, comment) : "commented";
@@ -100,7 +111,8 @@ const DiscussionCommentSubmitted: ActivityHandler = {
   },
 
   NotificationLocation({ activity }: { activity: Activity }) {
-    return content(activity).space.name;
+    const { project, space } = content(activity);
+    return project?.name ?? space.name;
   },
 };
 
