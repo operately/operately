@@ -1,6 +1,7 @@
 defmodule Operately.Operations.CompanyDeleting do
   alias Operately.Repo
   alias Operately.Companies.Company
+  alias Operately.Kpis.Kpi
   alias Operately.Messages.{Message, MessagesBoard}
   alias Operately.ProjectTemplates.{ResourceDocument, ResourceFile, ResourceFolder, ResourceLink, ResourceNode}
   alias Operately.ResourceHubs.DocumentVersion
@@ -12,6 +13,7 @@ defmodule Operately.Operations.CompanyDeleting do
       delete_space_discussions(company)
       delete_document_versions(company)
       delete_project_template_resources(company)
+      delete_kpis(company)
 
       case Repo.delete(company) do
         {:ok, res} -> res
@@ -107,6 +109,12 @@ defmodule Operately.Operations.CompanyDeleting do
 
   defp delete_by_node_id(schema, node_ids) do
     from(row in schema, where: row.node_id in subquery(node_ids))
+    |> Repo.delete_all()
+  end
+
+  # Delete KPI history before the company cascade updates its references to people.
+  defp delete_kpis(company) do
+    from(k in Kpi, join: s in assoc(k, :space), where: s.company_id == ^company.id)
     |> Repo.delete_all()
   end
 end

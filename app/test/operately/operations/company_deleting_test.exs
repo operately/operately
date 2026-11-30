@@ -3,6 +3,7 @@ defmodule Operately.Operations.CompanyDeletingTest do
   import Ecto.Query
 
   alias Operately.Groups.Group
+  alias Operately.Kpis.{Kpi, KpiEntry}
   alias Operately.Projects.Project
   alias Operately.Goals.Goal
   alias Operately.Projects.Milestone
@@ -55,6 +56,8 @@ defmodule Operately.Operations.CompanyDeletingTest do
     assert ctx_resources.documents > 0
     assert ctx_resources.document_versions > 0
     assert ctx_resources.project_templates > 0
+    assert ctx_resources.kpis > 0
+    assert ctx_resources.kpi_entries > 0
 
     # Run deletion
     assert {:ok, _} = Operately.Operations.CompanyDeleting.run(ctx.company.id)
@@ -70,6 +73,8 @@ defmodule Operately.Operations.CompanyDeletingTest do
     assert deleted_resources.documents == 0
     assert deleted_resources.document_versions == 0
     assert deleted_resources.project_templates == 0
+    assert deleted_resources.kpis == 0
+    assert deleted_resources.kpi_entries == 0
 
     # Verify other company resources are intact
     assert other_resources == count_resources(other_company.id)
@@ -100,6 +105,11 @@ defmodule Operately.Operations.CompanyDeletingTest do
       )
 
     project_templates = Repo.aggregate(from(t in ProjectTemplate, where: t.company_id == ^company_id), :count)
+
+    kpis = Repo.aggregate(from(k in Kpi, join: s in assoc(k, :space), where: s.company_id == ^company_id), :count)
+
+    kpi_entries =
+      Repo.aggregate(from(e in KpiEntry, join: k in assoc(e, :kpi), join: s in assoc(k, :space), where: s.company_id == ^company_id), :count)
 
     documents =
       Repo.aggregate(
@@ -137,7 +147,9 @@ defmodule Operately.Operations.CompanyDeletingTest do
       tasks: tasks,
       documents: documents,
       document_versions: document_versions,
-      project_templates: project_templates
+      project_templates: project_templates,
+      kpis: kpis,
+      kpi_entries: kpi_entries
     }
   end
 end
