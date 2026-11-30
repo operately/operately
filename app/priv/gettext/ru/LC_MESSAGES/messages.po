@@ -9067,6 +9067,7 @@ msgid "Content must be a string or nil"
 msgstr "Содержимое должно быть строкой или nil"
 
 #.elixir
+#: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
 msgstr "Продолжить"
@@ -9087,6 +9088,11 @@ msgstr "Продолжить редактирование"
 #: ../turboui/src/CompanyBillingPlanSelectionPage/viewModel.ts:90
 msgid "Continue to checkout"
 msgstr "Перейти к оплате"
+
+#.elixir
+#: ../desktop/launcher/index.html.eex:14
+msgid "Continue with Operately Cloud"
+msgstr "Продолжить с Operately Cloud"
 
 #.frontend
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:316
@@ -13279,7 +13285,9 @@ msgstr "Недействительное целое число: %{value}"
 msgid "Invalid invite link"
 msgstr "Недействительная ссылка на приглашение"
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
 #: ../turboui/src/LinkNewPage/index.tsx:31
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:135
@@ -20267,7 +20275,9 @@ msgstr "Во время присоединения что-то пошло не �
 msgid "Something went wrong while using this invite link."
 msgstr "Что-то пошло не так при использовании этой ссылки приглашения."
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/KpiGoalLinks/index.tsx:121
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:55
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:83
@@ -20885,6 +20895,11 @@ msgstr "Деактивированные учётные записи нельз�
 #: ../turboui/src/CompanyNavigation/index.tsx:150
 msgid "Switch Company"
 msgstr "Сменить компанию"
+
+#.elixir
+#: ../desktop/launcher/switch-server.txt.eex:1
+msgid "Switch server…"
+msgstr "Сменить сервер…"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:232
@@ -23082,7 +23097,9 @@ msgstr "Введите текст, чтобы уточнить список."
 msgid "Type:"
 msgstr "Тип:"
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:113
 msgid "URL"
@@ -23747,6 +23764,11 @@ msgstr "Использовать SSL"
 #: ../turboui/src/SelectLocalization/index.ts:11
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr "Выбирайте варианты стрелками вверх и вниз. Нажмите Enter, чтобы выбрать вариант в фокусе, и Escape, чтобы закрыть меню."
+
+#.elixir
+#: ../desktop/launcher/index.html.eex:16
+msgid "Use a custom URL"
+msgstr "Использовать свой URL"
 
 #.frontend
 #: ../turboui/src/AccountChangeEmailPage/VerificationStep.tsx:120

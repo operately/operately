@@ -1,0 +1,84 @@
+name: Desktop builds
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop.yml"
+      - "app/assets/static/favicon.svg"
+      - "app/assets/js/generated/locales/en.json"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS-universal
+            os: macos-15
+            bundles: dmg
+            target: "--target universal-apple-darwin"
+            artifact: desktop/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - name: Windows-x64
+            os: windows-2022
+            bundles: nsis
+            artifact: desktop/src-tauri/target/release/bundle/nsis/*.exe
+          - name: Linux-x64
+            os: ubuntu-24.04
+            bundles: deb,rpm,pacman
+            artifact: |
+              desktop/src-tauri/target/release/bundle/deb/*.deb
+              desktop/src-tauri/target/release/bundle/rpm/*.rpm
+              desktop/src-tauri/target/release/bundle/pacman/*.pkg.tar.zst
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Linux webview and packaging dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Add macOS architectures
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npm ci
+      - run: node prepare.mjs
+      - name: Capture the launcher preview
+        if: runner.os == 'Linux'
+        run: |
+          google-chrome --headless --disable-gpu --hide-scrollbars --window-size=540,420 \
+            --screenshot="$RUNNER_TEMP/launcher.png" "file://$PWD/dist/index.html"
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: Operately-launcher-preview
+          path: ${{ runner.temp }}/launcher.png
+          if-no-files-found: error
+      - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+      - run: npm run build -- --bundles ${{ matrix.bundles }} ${{ matrix.target }}
+      - name: Package the Arch Linux installer
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/src-tauri/target/release/bundle/pacman:/output" archlinux:base-devel bash -ec '
+            install -d -o nobody /tmp/package
+            cp /output/PKGBUILD /output/*.tar.gz /tmp/package/
+            cd /tmp/package
+            runuser -u nobody -- makepkg --nodeps
+            cp *.pkg.tar.zst /output/
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Operately-${{ matrix.name }}
+          path: ${{ matrix.artifact }}
+          if-no-files-found: error
