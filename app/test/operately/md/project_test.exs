@@ -2,6 +2,7 @@ defmodule Operately.MD.ProjectTest do
   use Operately.DataCase
 
   alias Operately.Repo
+  alias Operately.Support.QueryCounter
 
   setup ctx do
     ctx
@@ -100,6 +101,48 @@ defmodule Operately.MD.ProjectTest do
 
     # Check that no comments section is included when there are no comments
     refute rendered =~ "#### Comments"
+  end
+
+  test "batches comments and authors across published check-ins", ctx do
+    {_, baseline} = render_with_query_counts(ctx.project)
+
+    ctx =
+      ctx
+      |> Factory.add_project_check_in(:older, :project, :creator)
+      |> Factory.add_project_check_in(:newer, :project, :creator)
+      |> Factory.add_project_check_in(:draft, :project, :creator)
+      |> Factory.add_comment(:older_comment, :older, content: rich_text("Older check-in comment"))
+      |> Factory.add_comment(:newer_comment, :newer, content: rich_text("Newer check-in comment"))
+      |> Factory.add_comment(:draft_comment, :draft, content: rich_text("Draft comment"))
+
+    Repo.update!(change(ctx.older, published_at: ~U[2026-01-02 10:00:00Z]))
+    Repo.update!(change(ctx.newer, published_at: ~U[2026-01-04 10:00:00Z]))
+    Repo.update!(change(ctx.draft, state: :draft, published_at: nil))
+
+    {rendered, counts} = render_with_query_counts(ctx.project)
+
+    assert counts["comments"] == Map.get(baseline, "comments", 0) + 1
+    assert counts["people"] == Map.get(baseline, "people", 0) + 1
+
+    [_overview, newer, older] = String.split(rendered, "### Check-in on ")
+    assert newer =~ "Newer check-in comment"
+    refute newer =~ "Older check-in comment"
+    assert older =~ "Older check-in comment"
+    refute older =~ "Newer check-in comment"
+    refute rendered =~ "Draft comment"
+  end
+
+  test "preloaded comments are refreshed and ordered for export", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_check_in(:check_in, :project, :creator)
+      |> Factory.add_comment(:late_comment, :check_in, content: rich_text("Previously loaded comment"))
+
+    project = Repo.preload(ctx.project, check_ins: [comments: :author])
+    ctx = Factory.add_comment(ctx, :early_comment, :check_in, content: rich_text("Comment added after preload"))
+    Repo.update!(change(ctx.early_comment, inserted_at: NaiveDateTime.add(ctx.late_comment.inserted_at, -60)))
+
+    assert Operately.MD.Project.render(project) =~ ~r/Comment added after preload.*Previously loaded comment/s
   end
 
   test "renders published_at instead of inserted_at for published check-ins", ctx do
@@ -238,8 +281,14 @@ defmodule Operately.MD.ProjectTest do
 
   defp render_project(project) do
     project
-    |> Repo.preload([
+    |> prepare_project()
+    |> Operately.MD.Project.render()
+  end
+
+  defp prepare_project(project) do
+    Repo.preload(project, [
       :group,
+      :creator,
       :goal,
       :retrospective,
       :milestones,
@@ -247,6 +296,12 @@ defmodule Operately.MD.ProjectTest do
       [contributors: [:person]],
       [tasks: [:assigned_people, :milestone]]
     ])
-    |> Operately.MD.Project.render()
+  end
+
+  defp rich_text(text), do: Operately.Support.RichText.rich_text(text)
+
+  defp render_with_query_counts(project) do
+    project = prepare_project(project)
+    QueryCounter.count_selects(["comments", "people"], fn -> Operately.MD.Project.render(project) end)
   end
 end
