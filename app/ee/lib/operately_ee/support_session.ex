@@ -8,12 +8,14 @@ defmodule OperatelyEE.SupportSession do
   @doc """
   Checks if the current request is in a support session and returns the person.
   """
-  def get_as_person(token, account, company) do
+  def get_as_person(token, %{id: admin_id} = account, %{id: company_id} = company) do
     with(
       true <- Operately.People.Account.is_site_admin?(account),
-      {:ok, %{person_id: person_id}} <- decode_support_session_cookie(token, company)
+      {:ok, %{admin_id: ^admin_id, person_id: person_id}} <- decode_support_session_cookie(token, company),
+      %Operately.People.Person{company_id: ^company_id} = person <- Operately.People.get_person(person_id),
+      true <- Operately.People.Person.active?(person)
     ) do
-      {:ok, Operately.People.get_person!(person_id)}
+      {:ok, person}
     else
       _ -> {:error, :not_support_session}
     end
@@ -27,7 +29,7 @@ defmodule OperatelyEE.SupportSession do
       {:ok, :valid} <- validate_expiry(data),
       {:ok, :valid} <- validate_company(data, company)
     ) do
-      {:ok, %{company_id: data.company_id, person_id: data.person_id}}
+      {:ok, Map.take(data, [:admin_id, :company_id, :person_id])}
     else
       {:error, _} -> {:error, :invalid_token}
     end

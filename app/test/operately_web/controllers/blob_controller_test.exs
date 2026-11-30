@@ -52,6 +52,30 @@ defmodule OperatelyWeb.BlobControllerTest do
     assert get_resp_header(other, "location") == []
   end
 
+  test "a support session grants its admin access only to the supported company's files", ctx do
+    ctx = Factory.add_account(ctx, :admin)
+    {:ok, admin} = Operately.People.Account.promote_to_admin(ctx.admin)
+    {:ok, token} = OperatelyEE.SupportSession.create_support_session_token(admin, ctx.company)
+    conn = log_in_account(ctx.conn, admin)
+    file = uploaded_file(ctx.creator)
+
+    assert get(conn, Blob.url(file)).status == 404
+    support_conn = put_req_cookie(conn, "support_session_token", token)
+    assert get(support_conn, Blob.url(file)).status == 302
+
+    other = Factory.setup(%{})
+    assert get(support_conn, Blob.url(uploaded_file(other.creator))).status == 404
+    artifact = BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.account.id, status: :uploaded})
+    assert get(support_conn, Blob.url(artifact)).status == 404
+
+    {:ok, other_admin} = Operately.People.Account.promote_to_admin(other.account)
+    wrong_account = ctx.conn |> log_in_account(other_admin) |> put_req_cookie("support_session_token", token)
+    assert get(wrong_account, Blob.url(file)).status == 404
+
+    Factory.suspend_company_member(ctx, :creator)
+    assert get(support_conn, Blob.url(file)).status == 404
+  end
+
   defp uploaded_file(author) do
     BlobsFixtures.blob_fixture(%{company_id: author.company_id, author_id: author.id, status: :uploaded})
   end
