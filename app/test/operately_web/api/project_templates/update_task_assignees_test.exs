@@ -4,7 +4,9 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
   import Ecto.Query, only: [from: 2]
 
   alias Operately.Access.Binding
+  alias Operately.People.Person, as: CompanyPerson
   alias Operately.ProjectTemplates.{Person, ProjectTemplate, TaskAssignment}
+  alias Operately.Support.QueryCounter
   alias OperatelyWeb.Paths
 
   @permissions_table [
@@ -29,11 +31,16 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert {401, _} = request(%{ctx | conn: Phoenix.ConnTest.build_conn()}, [])
   end
 
-  test "creates missing contributors and normalizes duplicate assignee IDs", ctx do
+  test "creates a missing contributor once for mixed-case assignee IDs", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_template(:other_template, :space)
+      |> Factory.add_project_template_person(:other_template_person, :other_template, :first_member)
+
     assert {200, %{assignments: [assignment]}} =
              request(ctx,
                assignee_ids: [
-                 Paths.person_id(ctx.first_member),
+                 String.upcase(ctx.first_member.id),
                  Paths.person_id(ctx.first_member)
                ]
              )
@@ -45,6 +52,23 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert assignment.project_template_task_id == Paths.project_template_task_id(ctx.task)
     assert assignment.project_template_person_id == Paths.project_template_person_id(template_person)
     assert assignment_count(ctx) == 1
+  end
+
+  test "uses a bounded number of assignee lookup queries", ctx do
+    single_id = Paths.person_id(ctx.first_member)
+
+    additional_ids =
+      for i <- 1..19 do
+        member = Factory.add_company_member(ctx, :member, name: "Assignee #{i}").member
+        Paths.person_id(member)
+      end
+
+    sources = ["people", "project_template_people", "project_template_task_assignments"]
+    single_counts = count_unchanged_assignee_selects(ctx, [single_id], sources)
+    many_counts = count_unchanged_assignee_selects(ctx, [single_id | additional_ids], sources)
+
+    assert single_counts == many_counts
+    assert Enum.all?(sources, &(Map.fetch!(single_counts, &1) > 0))
   end
 
   test "replaces the complete assignee list while retaining contributor records", ctx do
@@ -109,24 +133,33 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
     assert champion.access_level == Binding.full_access()
   end
 
-  test "rejects suspended assignees and rolls back the complete replacement", ctx do
+  test "rejects suspended assignees before creating contributors or replacing assignments", ctx do
     ctx =
       ctx
       |> Factory.add_project_template_person(:template_person, :template, :first_member)
       |> Factory.add_project_template_task_assignment(:assignment, :template, :task, :template_person)
-      |> Factory.suspend_company_member(:second_member)
+      |> Factory.add_company_member(:third_member)
+
+    ctx.second_member
+    |> CompanyPerson.changeset(%{suspended: true})
+    |> Repo.update!()
 
     assert {404, _} =
              request(ctx,
                assignee_ids: [
-                 Paths.person_id(ctx.first_member),
+                 Paths.person_id(ctx.third_member),
                  Paths.person_id(ctx.second_member)
                ]
              )
 
     assert Repo.get(TaskAssignment, ctx.assignment.id)
+    refute Repo.get_by(Person, project_template_id: ctx.template.id, person_id: ctx.third_member.id)
     refute Repo.get_by(Person, project_template_id: ctx.template.id, person_id: ctx.second_member.id)
     assert assignment_count(ctx) == 1
+  end
+
+  test "rejects a null assignee ID", ctx do
+    assert {404, _} = request(ctx, assignee_ids: [nil])
   end
 
   test "does not accept assignees from another company", ctx do
@@ -203,5 +236,15 @@ defmodule OperatelyWeb.Api.ProjectTemplates.UpdateTaskAssigneesTest do
       ),
       :count
     )
+  end
+
+  defp count_unchanged_assignee_selects(ctx, ids, sources) do
+    assert {200, %{assignments: existing}} = request(ctx, assignee_ids: ids)
+    assert length(existing) == length(ids)
+
+    {response, counts} = QueryCounter.count_selects(sources, fn -> request(ctx, assignee_ids: ids) end)
+    assert {200, %{assignments: assignments}} = response
+    assert MapSet.new(assignments) == MapSet.new(existing)
+    counts
   end
 end

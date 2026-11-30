@@ -2,6 +2,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   use Operately.DataCase
 
   alias Operately.ProjectTemplates.{Milestone, ProjectTemplate, Task}
+  alias Operately.Support.QueryCounter
   alias Operately.Tasks.Status
   alias OperatelyWeb.Api.ProjectTemplates.SharedSteps, as: Steps
   alias OperatelyWeb.Paths
@@ -148,8 +149,9 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
       |> Factory.add_project_template(:large_template, :space)
       |> add_workflow_fixture(:large_template, :large, 3, 2)
 
-    {small_result, small_reads} = count_template_selects(fn -> replace_first_status(small.template) end)
-    {large_result, large_reads} = count_template_selects(fn -> replace_first_status(large.large_template) end)
+    sources = ["project_template_milestones", "project_template_tasks"]
+    {small_result, small_reads} = QueryCounter.count_selects(sources, fn -> replace_first_status(small.template) end)
+    {large_result, large_reads} = QueryCounter.count_selects(sources, fn -> replace_first_status(large.large_template) end)
 
     assert {:ok, _template} = small_result
     assert {:ok, _template} = large_result
@@ -360,38 +362,6 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
       task_statuses: Enum.map([replacement_status | remaining_statuses], &Map.from_struct/1),
       deleted_status_replacements: [%{deleted_status_id: deleted_status.id, replacement_status_id: replacement_status.id}]
     })
-  end
-
-  defp count_template_selects(fun) do
-    handler_id = {__MODULE__, make_ref()}
-    caller = self()
-    sources = ["project_template_milestones", "project_template_tasks"]
-
-    :telemetry.attach(
-      handler_id,
-      [:operately, :repo, :query],
-      fn _, _, metadata, _ ->
-        if self() == caller and metadata.source in sources and String.starts_with?(metadata.query, "SELECT") do
-          send(caller, {:template_select, handler_id, metadata.source})
-        end
-      end,
-      nil
-    )
-
-    try do
-      result = fun.()
-      {result, collect_template_selects(handler_id) |> Enum.frequencies()}
-    after
-      :telemetry.detach(handler_id)
-    end
-  end
-
-  defp collect_template_selects(handler_id) do
-    receive do
-      {:template_select, ^handler_id, source} -> [source | collect_template_selects(handler_id)]
-    after
-      0 -> []
-    end
   end
 
   defp update_template(template, attrs), do: run_step(template, &Steps.update_template(&1, attrs), :updated_template)

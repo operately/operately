@@ -4,6 +4,10 @@ defmodule Operately.People.PersonTest do
   alias Operately.People.Person
   alias Operately.People.Preferences
 
+  test "a suspension timestamp alone makes a person inactive" do
+    refute Person.active?(%Person{suspended: false, suspended_at: DateTime.utc_now()})
+  end
+
   describe "language" do
     test "starts with no language preference" do
       changeset = Person.changeset(%Person{}, %{})
