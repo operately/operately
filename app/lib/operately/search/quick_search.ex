@@ -12,7 +12,7 @@ defmodule Operately.Search.QuickSearch do
   alias Operately.Projects.{Milestone, Project}
   alias Operately.Repo
   alias Operately.Search.QuickSearch.ResourceHubItems
-  alias Operately.Search.{DiscussionScope, Text}
+  alias Operately.Search.{DiscussionScope, QuickSearchDiscussion, Text}
 
   @limit 5
   @empty_results %{
@@ -299,10 +299,15 @@ defmodule Operately.Search.QuickSearch do
 
     from(discussion in subquery(ranked_discussions),
       order_by: [asc: discussion.search_rank, asc: discussion.id],
-      limit: @limit
+      limit: @limit,
+      select: %QuickSearchDiscussion{
+        id: discussion.id,
+        title: discussion.title,
+        context: discussion.context,
+        project_id: discussion.project_id
+      }
     )
     |> Repo.all()
-    |> Enum.map(&Map.delete(&1, :search_rank))
   end
 
   defp rank_matches(query, binding, field_name, search_term) do

@@ -2398,6 +2398,7 @@ export interface PublicDocument {
 }
 
 export interface QuickSearchDiscussion {
+  __typename: "quick_search_discussion";
   id: string;
   title: string;
   context: string;
