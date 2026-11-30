@@ -38,10 +38,7 @@ defmodule OperatelyWeb.DesktopSessionController do
   def finish(conn, params) do
     case DesktopSignIn.redeem(get_session(conn, :desktop_verifier), params["code"]) do
       nil -> conn |> put_status(403) |> render(:session, step: :error)
-      account ->
-        conn
-        |> put_resp_cookie("_operately_desktop", "1", same_site: "Lax")
-        |> AccountAuth.log_in_account(account, %{"remember_me" => "true"})
+      account -> AccountAuth.log_in_desktop_account(conn, account)
     end
   end
 

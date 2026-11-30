@@ -24,10 +24,14 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     assert signed_in.status == 302
     assert Operately.People.get_account_by_session_token(get_session(signed_in, :account_token)).id == account.id
     assert signed_in.resp_cookies["_operately_web_account_remember_me"].max_age > 0
-    assert redirected_to(get(recycle(signed_in), "/desktop")) == "/"
+    # Webviews drop session cookies on restart.
+    persisted = Enum.filter(signed_in.resp_cookies, fn {_name, cookie} -> (cookie[:max_age] || 0) > 0 end)
+    relaunched = Enum.reduce(persisted, build_conn(), fn {name, cookie}, conn -> put_req_cookie(conn, name, cookie.value) end)
+    restarted = get(relaunched, "/desktop")
+    assert redirected_to(restarted) == "/"
     assert get(recycle(desktop), "/desktop/finish", grant).status == 403
 
-    signed_out = delete(recycle(signed_in), "/accounts/log_out")
+    signed_out = delete(recycle(restarted), "/accounts/log_out")
     landing = get(recycle(signed_out), "/")
     assert redirected_to(landing) == "/desktop"
     assert html_response(get(recycle(landing), "/desktop"), 200) =~ "/desktop/browser?"
