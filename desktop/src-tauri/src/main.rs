@@ -8,7 +8,8 @@ use std::sync::{
     Arc,
 };
 use tauri::{
-    webview::NewWindowResponse, AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder,
+    webview::{NewWindowResponse, PageLoadEvent},
+    Listener, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
 
 fn instance_url(input: &str) -> Result<Url, &'static str> {
@@ -37,8 +38,23 @@ fn open_link(url: &Url) {
     }
 }
 
+// A finished load can also be a webview network error or an HTTP error page.
+fn check_workspace_document(window: &WebviewWindow, loaded: &tokio::sync::mpsc::Sender<bool>) {
+    let reply = loaded.clone();
+    let check = window.eval_with_callback(
+        r#"Boolean(document.querySelector('a[href^="/desktop/browser?"]') || window.appConfig?.account?.id)"#,
+        move |value| {
+            let _ = reply.try_send(value == "true");
+        },
+    );
+    if check.is_err() {
+        let _ = loaded.try_send(false);
+    }
+}
+
 #[tauri::command]
-async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
+async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'static str> {
+    let app = launcher.app_handle();
     let instance = instance_url(&address)?;
     let start = instance.join("/desktop").expect("instance URL");
     let origin = instance.origin();
@@ -49,14 +65,30 @@ async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
     let previous = app
         .webview_windows()
         .into_values()
-        .find(|w| w.label().starts_with("workspace-"));
+        .find(|w| w.label().starts_with("workspace-") && w.is_visible().unwrap_or(false));
     let label = format!(
         "workspace-{}",
         NEXT_WORKSPACE.fetch_add(1, Ordering::Relaxed)
     );
     let navigation_label = label.clone();
     let login_attempts = attempts.clone();
-    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::External(start.clone()))
+    let (loaded, mut result) = tokio::sync::mpsc::channel(1);
+    let canceled = loaded.clone();
+    let listener = launcher.once("tauri://destroyed", move |_| {
+        let _ = canceled.try_send(false);
+    });
+    let expected_origin = origin.clone();
+    let candidate = WebviewWindowBuilder::new(app, label, WebviewUrl::External(start.clone()))
+        .visible(false)
+        .on_page_load(move |window, page| {
+            if loaded.is_closed()
+                || page.event() != PageLoadEvent::Finished
+                || page.url().origin() != expected_origin
+            {
+                return;
+            }
+            check_workspace_document(&window, &loaded);
+        })
         .title("Operately")
         .inner_size(1200.0, 850.0)
         .disable_drag_drop_handler()
@@ -88,15 +120,29 @@ async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
             open_link(&url);
             NewWindowResponse::Deny
         })
-        .build()
-        .map_err(|_| "window_failed")?;
+        .build();
+    let ready = candidate.is_ok()
+        && matches!(
+            tokio::time::timeout(std::time::Duration::from_secs(20), result.recv()).await,
+            Ok(Some(true))
+        );
+    launcher.unlisten(listener);
+    let window = candidate.map_err(|_| "window_failed")?;
+    if !ready || window.show().is_err() {
+        let _ = window.destroy();
+        return Err("window_failed");
+    }
+    let _ = window.set_focus();
     window.on_window_event(move |event| {
         if matches!(event, tauri::WindowEvent::Destroyed) {
             login_attempts.fetch_add(1, Ordering::SeqCst);
         }
     });
     if let Some(previous) = previous {
-        previous.destroy().map_err(|_| "window_failed")?;
+        if previous.destroy().is_err() && app.get_webview_window(previous.label()).is_some() {
+            let _ = window.destroy();
+            return Err("window_failed");
+        }
     }
     Ok(())
 }
