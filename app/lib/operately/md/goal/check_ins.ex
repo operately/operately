@@ -1,6 +1,8 @@
 defmodule Operately.MD.Goal.CheckIns do
   use Gettext, backend: OperatelyWeb.Gettext
+  import Ecto.Query, only: [from: 2]
   alias Operately.Drafts
+
   def render(check_ins) do
     check_ins_with_comments = load_check_ins_with_comments(check_ins)
 
@@ -114,27 +116,18 @@ defmodule Operately.MD.Goal.CheckIns do
   end
 
   defp load_check_ins_with_comments(check_ins) do
+    comments_query = from(c in Operately.Updates.Comment, order_by: [asc: c.inserted_at])
+
+    check_ins = Operately.Repo.preload(check_ins, [comments: {comments_query, [:author]}], force: true)
+
     Enum.map(check_ins, fn check_in ->
-      comments = load_comments_for_check_in(check_in.id)
       targets = check_in.targets || []
       checks = check_in.checks || []
 
       check_in
-      |> Map.put(:comments, comments)
       |> Map.put(:targets, targets)
       |> Map.put(:checks, checks)
     end)
-  end
-
-  defp load_comments_for_check_in(check_in_id) do
-    import Ecto.Query
-
-    from(c in Operately.Updates.Comment,
-      where: c.entity_id == ^check_in_id and c.entity_type == :goal_update,
-      order_by: [asc: c.inserted_at],
-      preload: [:author]
-    )
-    |> Operately.Repo.all()
   end
 
   defp render_date(date) do
