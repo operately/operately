@@ -5,6 +5,7 @@ defmodule Operately.DemoTest do
   import Operately.PeopleFixtures
 
   alias Operately.Activities.NotificationDispatcher
+  alias Operately.Kpis
   alias Operately.ResourceHubs.DocumentVersion
   alias Operately.Repo
 
@@ -15,6 +16,40 @@ defmodule Operately.DemoTest do
     assert %Operately.Companies.Company{} = company
     assert company.name == "Acme Inc."
     assert length(Operately.People.list_people(company.id)) == 17
+  end
+
+  test "seeds KPI history only in Marketing, Finance, and Product" do
+    %{account: account} = Operately.Support.Factory.add_account(%{}, :account)
+    today = Date.utc_today()
+
+    assert {:ok, company} = Operately.Demo.run(account, "Acme Inc.", "CEO")
+
+    kpis_by_space =
+      company.id
+      |> Operately.Groups.list_groups_for_company()
+      |> Enum.map(fn space -> {space.name, Kpis.list_kpis_with_recent_entries(space.id)} end)
+      |> Enum.reject(fn {_space, kpis} -> kpis == [] end)
+      |> Map.new()
+
+    assert Enum.sort(Map.keys(kpis_by_space)) == ["Finance", "Marketing", "Product"]
+
+    week_start = Date.beginning_of_week(today)
+    month_start = Date.beginning_of_month(today)
+
+    expected_periods = %{
+      weekly: Enum.map(-6..-1, &Date.add(week_start, &1 * 7)),
+      monthly: Enum.map(-6..-1, &Date.shift(month_start, month: &1))
+    }
+
+    for {_space, kpis} <- kpis_by_space do
+      assert length(kpis) in 3..4
+
+      for kpi <- kpis do
+        assert Enum.map(kpi.entries, & &1.period) == Map.fetch!(expected_periods, kpi.cadence)
+        assert length(Enum.uniq_by(kpi.entries, & &1.value)) > 1
+        assert kpi.champion
+      end
+    end
   end
 
   test "creates 1 to 2 project templates for each space" do
