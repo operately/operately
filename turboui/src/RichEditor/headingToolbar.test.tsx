@@ -25,16 +25,16 @@ describe.each([false, true])("heading toolbar (compact: %s)", (compact) => {
   it("offers H2, H3, and H4 without H1", async () => {
     render(<TestEditor compact={compact} />);
     if (compact) await userEvent.click(screen.getByRole("button", { name: "More formatting options" }));
-    expect(screen.queryByTitle("Heading 1")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Heading 1" })).not.toBeInTheDocument();
     for (const level of [2, 3, 4]) {
-      expect(screen.getByTitle(`Heading ${level}`)).toBeVisible();
+      expect(screen.getByRole("button", { name: `Heading ${level}` })).toBeVisible();
     }
   });
 
   it.each([2, 3, 4])("toggles H%i and returns to a paragraph", async (level) => {
     render(<TestEditor compact={compact} />);
     if (compact) await userEvent.click(screen.getByRole("button", { name: "More formatting options" }));
-    const button = screen.getByTitle(`Heading ${level}`);
+    const button = screen.getByRole("button", { name: `Heading ${level}` });
     fireEvent.click(button);
     expect(await screen.findByRole("heading", { level })).toHaveTextContent("Section title");
     expect(button).toHaveClass("bg-toggle-active");

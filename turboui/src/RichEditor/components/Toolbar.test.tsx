@@ -123,6 +123,46 @@ it("keeps table insertion and Markdown help reachable in the compact toolbar pop
   expect(screen.getByRole("button", { name: "Close" })).toBeVisible();
 });
 
+it.each(["Code Block", "Table", "Insert diagram", "Highlight", "Markdown shortcuts"])(
+  "shows one tooltip for %s without a native title",
+  async (name) => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const button = screen.getByRole("button", { name });
+
+    expect(button).not.toHaveAttribute("title");
+    await user.hover(button);
+    expect(await screen.findByRole("tooltip", { name })).toBeVisible();
+    expect(screen.getAllByRole("tooltip")).toHaveLength(1);
+  },
+);
+
+it.each(["Undo", "Redo"])("explains disabled %s without enabling it", async (name) => {
+  const user = userEvent.setup();
+  render(<Harness />);
+  const button = screen.getByRole("button", { name });
+
+  expect(button).toBeDisabled();
+  await user.hover(button);
+  expect(await screen.findByRole("tooltip", { name })).toBeVisible();
+  expect(button).toBeDisabled();
+  expect(button).toHaveAttribute("tabindex", "-1");
+});
+
+it("names and explains the compact overflow and highlight triggers", async () => {
+  const user = userEvent.setup();
+  render(<Harness compact />);
+  const overflow = screen.getByRole("button", { name: "More formatting options" });
+
+  await user.hover(overflow);
+  expect(await screen.findByRole("tooltip", { name: "More formatting options" })).toBeVisible();
+  await user.unhover(overflow);
+  await user.click(overflow);
+  const highlight = screen.getByRole("button", { name: "Highlight" });
+  await user.hover(highlight);
+  expect(await screen.findByRole("tooltip", { name: "Highlight" })).toBeVisible();
+});
+
 it("inserts an editable Mermaid diagram block", async () => {
   const user = userEvent.setup();
   const { container } = render(<Harness />);
