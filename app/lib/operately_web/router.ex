@@ -87,6 +87,12 @@ defmodule OperatelyWeb.Router do
 
     delete("/accounts/log_out", AccountSessionController, :delete)
 
+    get("/desktop", DesktopSessionController, :start)
+    get("/desktop/authorize", DesktopSessionController, :authorize)
+    post("/desktop/authorize", DesktopSessionController, :authorize)
+    get("/desktop/finish", DesktopSessionController, :finish)
+    get("/desktop/done", DesktopSessionController, :done)
+
     get("/cli-login/:id", CliLoginController, :show)
     get("/cli-login/:id/success", CliLoginController, :success)
 
