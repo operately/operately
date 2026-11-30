@@ -1,0 +1,58 @@
+defmodule OperatelyWeb.BlobControllerTest do
+  use OperatelyWeb.ConnCase
+
+  alias Operately.Blobs.Blob
+  alias Operately.BlobsFixtures
+  alias Operately.Support.Factory
+
+  setup ctx do
+    Factory.setup(ctx)
+  end
+
+  test "a member can download a colleague's file without a company header", ctx do
+    ctx = Factory.add_company_member(ctx, :colleague)
+    file = uploaded_file(ctx.colleague)
+
+    conn = ctx.conn |> log_in_account(ctx.account) |> delete_req_header("x-company-id") |> get(Blob.url(file))
+
+    assert conn.status == 302
+    assert [url] = get_resp_header(conn, "location")
+    assert URI.parse(url).path =~ Blob.path(file)
+  end
+
+  test "membership in another company does not grant access", ctx do
+    other = Factory.setup(%{})
+    file = uploaded_file(other.creator)
+    conn = ctx.conn |> log_in_account(ctx.account) |> get(Blob.url(file))
+
+    assert conn.status == 404
+    assert get_resp_header(conn, "location") == []
+  end
+
+  test "a suspended membership cannot download a company file", ctx do
+    file = uploaded_file(ctx.creator)
+    Factory.suspend_company_member(ctx, :creator)
+    conn = ctx.conn |> log_in_account(ctx.account) |> delete_req_header("x-company-id") |> get(Blob.url(file))
+
+    assert conn.status == 404
+    assert get_resp_header(conn, "location") == []
+  end
+
+  test "only the owning account can download an import artifact, including before joining a company", ctx do
+    ctx = Factory.add_account(ctx, :importer)
+    artifact = BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.importer.id, status: :uploaded})
+
+    owner = ctx.conn |> log_in_account(ctx.importer) |> get(Blob.url(artifact))
+    assert owner.status == 302
+    assert [url] = get_resp_header(owner, "location")
+    assert URI.parse(url).path =~ Blob.path(artifact)
+
+    other = ctx.conn |> log_in_account(ctx.account) |> get(Blob.url(artifact))
+    assert other.status == 404
+    assert get_resp_header(other, "location") == []
+  end
+
+  defp uploaded_file(author) do
+    BlobsFixtures.blob_fixture(%{company_id: author.company_id, author_id: author.id, status: :uploaded})
+  end
+end

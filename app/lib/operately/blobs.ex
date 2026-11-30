@@ -3,12 +3,29 @@ defmodule Operately.Blobs do
   alias Operately.Repo
 
   alias Operately.Blobs.Blob
+  alias Operately.People.{Account, Person}
 
   def list_blobs do
     Repo.all(Blob)
   end
 
   def get_blob!(id), do: Repo.get!(Blob, id)
+
+  def get_for_download(%Account{} = account, id) do
+    active_company_ids =
+      account
+      |> Ecto.assoc(:people)
+      |> Person.scope_active()
+      |> select([person], person.company_id)
+
+    from(blob in Blob,
+      where: blob.id == ^id,
+      where:
+        (blob.purpose == :company_file and blob.company_id in subquery(active_company_ids)) or
+          (blob.purpose == :company_transfer_import_artifact and blob.account_id == ^account.id)
+    )
+    |> Repo.one()
+  end
 
   @doc """
   Locks the caller's company-file uploads for attachment inside a transaction.
