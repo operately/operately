@@ -122,7 +122,7 @@ it.each([false, true])(
         expect.objectContaining({
           projectId: "project1",
           resourceId: "resource1",
-          resourceType: "project_discussion",
+          resourceType: "comment_thread",
           activityId: "activity1",
         }),
       );

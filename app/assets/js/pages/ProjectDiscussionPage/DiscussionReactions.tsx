@@ -24,5 +24,5 @@ export function DiscussionReactions() {
       }),
   });
 
-  return <Reactions {...form} size={24} canAddReaction={discussion.projectPermissions?.canComment ?? false} />;
+  return <Reactions {...form} size={24} canAddReaction={discussion.permissions?.canComment ?? false} />;
 }

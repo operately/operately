@@ -27,7 +27,7 @@ export function Comments() {
     entity: { id: discussion.id, type: "project_discussion" },
     mentionSearchScope: { type: "project", id: project.id },
     invalidateQueries,
-    canComment: discussion.projectPermissions?.canComment ?? false,
+    canComment: discussion.permissions?.canComment ?? false,
   });
 
   if (isEditMode || !props) return null;

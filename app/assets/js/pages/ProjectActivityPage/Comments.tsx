@@ -28,7 +28,7 @@ function ActivityComments({
     projectId: project.id,
     spaceId: project.space?.id,
     resourceId: thread.id,
-    resourceType: "project_discussion" as const,
+    resourceType: "comment_thread" as const,
     activityId: activity.id,
   };
   function invalidateQueries(client: QueryClient, refetchType: "active" | "none") {

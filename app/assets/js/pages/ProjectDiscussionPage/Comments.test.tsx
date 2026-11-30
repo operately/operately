@@ -22,7 +22,7 @@ it.each([false, true])("preserves configuration and edit-mode visibility with ca
   jest.clearAllMocks();
   jest.mocked(useIsEditMode).mockReturnValue(false);
   jest.mocked(useLoadedData).mockReturnValue({
-    discussion: { id: "resource1", project: { id: "project1" }, projectPermissions: { canComment } },
+    discussion: { id: "resource1", project: { id: "project1" }, permissions: { canComment } },
   } as ReturnType<typeof useLoadedData>);
   const props: NonNullable<ReturnType<typeof useCommentSection>> = {
     items: [],

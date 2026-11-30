@@ -9,7 +9,7 @@ const mockEditLink = jest.fn();
 let mockCanEdit = true;
 jest.mock("./loader", () => ({
   useLoadedData: () => ({
-    discussion: { id: "discussion", author: { id: "author" }, projectPermissions: { canEdit: mockCanEdit } },
+    discussion: { id: "discussion", author: { id: "author" }, permissions: { canEdit: mockCanEdit } },
   }),
   useRefresh: () => jest.fn(),
 }));

@@ -60,7 +60,7 @@ it.each([false, true])("preserves configuration and edit-mode visibility with ca
         expect.objectContaining({
           projectId: "project1",
           resourceId: "resource1",
-          resourceType: "project_discussion",
+          resourceType: "comment_thread",
           activityId: "activity1",
         }),
         mode,

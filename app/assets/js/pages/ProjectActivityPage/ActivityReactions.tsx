@@ -33,7 +33,7 @@ function ThreadReactions({
         projectId: project.id,
         spaceId: project.space?.id,
         resourceId: thread.id,
-        resourceType: "project_discussion",
+        resourceType: "comment_thread",
         activityId: activity.id,
       }),
   });

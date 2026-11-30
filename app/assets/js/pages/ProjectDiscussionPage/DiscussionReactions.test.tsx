@@ -21,7 +21,7 @@ it.each([false, true])(
     jest.clearAllMocks();
     const reactions: Reaction[] = [{ __typename: "reaction", id: "reaction1", emoji: "👍", person: null }];
     const loaded = {
-      discussion: { id: "resource1", reactions, project: { id: "project1" }, projectPermissions: { canComment } },
+      discussion: { id: "resource1", reactions, project: { id: "project1" }, permissions: { canComment } },
     } as ReturnType<typeof useLoadedData>;
     jest.mocked(useLoadedData).mockReturnValue(loaded);
     const form = {
