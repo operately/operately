@@ -84,6 +84,10 @@ docker compose up --wait --detach
 
 For more details, see [installation guide](https://operately.com/install).
 
+## Desktop apps
+
+Operately Desktop connects to Operately Cloud or a self-hosted server on macOS, Windows, and Linux. Development installers are available through GitHub Actions. [Install and use the desktop app](desktop/README.md).
+
 ## Development
 
 - [How to contribute to Operately](CONTRIBUTING.md)

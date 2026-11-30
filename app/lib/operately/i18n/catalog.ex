@@ -17,7 +17,7 @@ defmodule Operately.I18n.Catalog do
   @pot_path "priv/gettext/messages.pot"
   @po_root "priv/gettext"
   @json_dir "assets/js/generated/locales"
-  @elixir_roots ["lib", "ee/lib"]
+  @elixir_roots ["lib", "ee/lib", "../desktop/launcher"]
   @frontend_roots ["assets/js", "ee/assets/js", "../turboui/src"]
   @elixir_extensions ~w(ex exs heex eex)
   @frontend_extensions ~w(js jsx ts tsx)
