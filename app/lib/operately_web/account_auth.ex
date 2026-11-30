@@ -38,6 +38,12 @@ defmodule OperatelyWeb.AccountAuth do
     |> redirect(to: path)
   end
 
+  def log_in_desktop_account(conn, account) do
+    conn
+    |> put_resp_cookie("_operately_desktop", "1", max_age: @max_age, same_site: "Lax")
+    |> log_in_account(account, %{"remember_me" => "true"})
+  end
+
   defp maybe_write_remember_me_cookie(conn, token, %{"remember_me" => "true"}) do
     put_resp_cookie(conn, @remember_me_cookie, token, @remember_me_options)
   end

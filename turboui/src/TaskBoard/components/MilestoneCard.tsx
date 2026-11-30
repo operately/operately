@@ -7,7 +7,7 @@ import { BlackLink } from "../../Link";
 import { PieChart } from "../../PieChart";
 import * as Types from "../types";
 import { PersonField } from "../../PersonField";
-import { EmptyMilestoneDropZone } from "./EmptyMilestoneDropZone";
+import { TaskListEmptyState } from "./TaskListEmptyState";
 import { TaskCreationModal } from "../../TaskCreationModal";
 import { TaskList } from "./TaskList";
 import { sortTasks } from "../utils/sortTasks";
@@ -51,7 +51,6 @@ export interface MilestoneCardProps {
 
 /**
  * MilestoneCard component displays a milestone with its tasks
- * It combines the milestone header with either a TaskList or EmptyMilestoneDropZone
  */
 export function MilestoneCard({
   milestone,
@@ -240,85 +239,47 @@ export function MilestoneCard({
             {onTaskCreate && (
               <SecondaryButton
                 size="xs"
-                icon={IconPlus}
+                ariaLabel={t("Add task")}
                 className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0"
                 onClick={openCreator}
                 testId="milestone-add-task"
               >
-                {/* icon-only for reduced repetition; keep accessible label */}
-                <span className="sr-only">{t("Add task")}</span>
+                <IconPlus size={14} aria-hidden="true" />
               </SecondaryButton>
             )}
           </div>
         </div>
 
-        {/* Tasks in this milestone - show empty state when no tasks at all */}
-        {sortedTasks && sortedTasks.length > 0 ? (
-          <TaskList
-            onTaskMilestoneChange={onTaskMilestoneChange}
-            tasks={sortedTasks}
-            showHiddenTasksToggle={showHiddenTasksToggle}
-            milestoneId={milestone.id}
-            onTaskAssigneeChange={onTaskAssigneeChange}
-            onTaskDueDateChange={onTaskDueDateChange}
-            onTaskStatusChange={onTaskStatusChange}
-            assigneePersonSearch={assigneePersonSearch}
-            statusOptions={statusOptions}
-            draggedItemId={draggedItemId}
-            targetLocation={targetLocation}
-            placeholderHeight={placeholderHeight}
-            selectedTaskId={selectedTaskId}
-            onTaskClick={onTaskClick}
-            suppressEmptyStateWhenOnlyHiddenTasks={isCompleted || !onTaskCreate}
-            inlineCreateRow={
-              onTaskCreate && creatorOpen ? (
-                <InlineTaskCreator
-                  ref={creatorRef}
-                  onCreate={handleInlineTaskCreate}
-                  onRequestAdvanced={() => setIsTaskModalOpen(true)}
-                  onCancel={closeCreator}
-                  autoFocus
-                  testId="inline-task-creator"
-                />
-              ) : undefined
-            }
-          />
-        ) : !onTaskCreate && !onTaskMilestoneChange ? (
-          <p className="px-4 py-3 text-sm text-content-subtle">{t("No tasks yet.")}</p>
-        ) : (
-          <EmptyMilestoneDropZone
-            milestoneId={milestone.id}
-            disabled={!onTaskMilestoneChange}
-            draggedItemId={draggedItemId}
-            targetLocation={targetLocation}
-            placeholderHeight={placeholderHeight}
-          >
-            {onTaskCreate && creatorOpen ? (
-              <>
-                <InlineTaskCreator
-                  ref={creatorRef}
-                  onCreate={handleInlineTaskCreate}
-                  onRequestAdvanced={() => setIsTaskModalOpen(true)}
-                  onCancel={closeCreator}
-                  autoFocus
-                  testId="inline-task-creator-empty"
-                />
-                <div className="hidden px-4 pb-3 text-center text-content-subtle text-xs sm:block">
-                  {t("Press Enter to add. You can also drag tasks here.")}
-                </div>
-              </>
-            ) : onTaskCreate ? (
-              <div className="text-left text-content-subtle text-sm sm:text-center">
-                <span className="sm:hidden">{t("Tap + to add a task.")}</span>
-                <span className="hidden sm:inline">
-                  {t("Click + or press 'c' to add a task, or drag a task here.")}
-                </span>
-              </div>
-            ) : (
-              <p className="text-sm text-content-subtle">{t("No tasks yet.")}</p>
-            )}
-          </EmptyMilestoneDropZone>
-        )}
+        <TaskList
+          onTaskMilestoneChange={onTaskMilestoneChange}
+          tasks={sortedTasks}
+          emptyState={<TaskListEmptyState showCreationPrompt={Boolean(onTaskCreate)} />}
+          showHiddenTasksToggle={showHiddenTasksToggle}
+          milestoneId={milestone.id}
+          onTaskAssigneeChange={onTaskAssigneeChange}
+          onTaskDueDateChange={onTaskDueDateChange}
+          onTaskStatusChange={onTaskStatusChange}
+          assigneePersonSearch={assigneePersonSearch}
+          statusOptions={statusOptions}
+          draggedItemId={draggedItemId}
+          targetLocation={targetLocation}
+          placeholderHeight={placeholderHeight}
+          selectedTaskId={selectedTaskId}
+          onTaskClick={onTaskClick}
+          suppressEmptyStateWhenOnlyHiddenTasks={isCompleted || !onTaskCreate}
+          inlineCreateRow={
+            onTaskCreate && creatorOpen ? (
+              <InlineTaskCreator
+                ref={creatorRef}
+                onCreate={handleInlineTaskCreate}
+                onRequestAdvanced={() => setIsTaskModalOpen(true)}
+                onCancel={closeCreator}
+                autoFocus
+                testId="inline-task-creator"
+              />
+            ) : undefined
+          }
+        />
       </li>
 
       {onTaskCreate && richTextHandlers && (

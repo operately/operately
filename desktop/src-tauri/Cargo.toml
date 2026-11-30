@@ -1,0 +1,16 @@
+[package]
+name = "operately-desktop"
+version = "0.1.2"
+edition = "2021"
+description = "Desktop client for Operately"
+homepage = "https://operately.com"
+license = "Apache-2.0"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+open = "5"
+tiny_http = "0.12"
+tokio = { version = "1", features = ["sync", "time"] }

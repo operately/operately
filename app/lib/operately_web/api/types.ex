@@ -718,6 +718,7 @@ defmodule OperatelyWeb.Api.Types do
       :project_check_in,
       :project_retrospective,
       :project_discussion,
+      :comment_thread,
       :goal_update,
       :goal_discussion,
       :message,
@@ -733,6 +734,7 @@ defmodule OperatelyWeb.Api.Types do
       :project_check_in,
       :project_retrospective,
       :project_discussion,
+      :comment_thread,
       :goal_update,
       :goal_discussion,
       :message,
@@ -1112,6 +1114,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :author, :person, null: true
     field :title, :string, null: false
     field? :body, :string, null: true
+    field? :project, :project, null: true
     field? :space, :space, null: true
     field? :reactions, list_of(:reaction), null: true
     field? :comments, list_of(:comment), null: true
@@ -1600,7 +1603,7 @@ defmodule OperatelyWeb.Api.Types do
   object :activity_content_project_discussion_submitted, for: Operately.Activities.Content.ProjectDiscussionSubmitted do
     field :title, :string, null: true
     field :project, :project, null: false
-    field :discussion, :comment_thread, null: true
+    field :discussion, :discussion, null: true
   end
 
   object :activity_content_project_review_acknowledged do
@@ -2084,11 +2087,12 @@ defmodule OperatelyWeb.Api.Types do
     field? :link, :resource_hub_link, null: true
   end
 
-  object :quick_search_discussion do
+  object :quick_search_discussion, for: Operately.Search.QuickSearchDiscussion do
     field :id, :string, null: false
     field :title, :string, null: false
     field :context, :string, null: false
     field? :url, :string
+    field? :project_id, :string, null: true
   end
 
   object :quick_search_resource do
@@ -2480,6 +2484,7 @@ defmodule OperatelyWeb.Api.Types do
     field :discussion, :discussion, null: true
     field :comment, :comment, null: true
     field :space, :space, null: false
+    field? :project, :project, null: true
   end
 
   object :update_content_project_created do

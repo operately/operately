@@ -325,6 +325,14 @@ defmodule OperatelyWeb.Api.People.UpdateTest do
                })
     end
 
+    test "it rejects a manager from another company", ctx do
+      other = Factory.setup(%{})
+      inputs = %{id: Paths.person_id(ctx.person), manager_id: Paths.person_id(other.creator)}
+
+      assert {400, _} = mutation(ctx.conn, [:people, :update], inputs)
+      assert is_nil(Repo.reload!(ctx.person).manager_id)
+    end
+
     test "it rejects a manager that would create a reporting cycle", ctx do
       report = person_fixture(%{company_id: ctx.company.id, full_name: "Report Person", manager_id: ctx.person.id})
 

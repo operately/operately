@@ -2,7 +2,9 @@ defmodule Operately.MD.Goal.CheckInsTest do
   use Operately.DataCase, async: true
 
   alias Operately.MD.Goal.CheckIns
+  alias Operately.Repo
   alias Operately.Support.Factory
+  alias Operately.Support.RichText
 
   setup ctx do
     ctx
@@ -244,6 +246,67 @@ defmodule Operately.MD.Goal.CheckInsTest do
       assert result =~ "Content"
     end
 
+    test "keeps comments with their check-ins and orders them by creation time", ctx do
+      ctx =
+        ctx
+        |> Factory.add_goal_update(:first, :goal, :creator)
+        |> Factory.add_goal_update(:empty, :goal, :creator)
+        |> Factory.add_goal_update(:last, :goal, :creator)
+
+      first = Repo.preload(ctx.first, [:author, :goal, :comments])
+      empty = Repo.preload(ctx.empty, :author)
+      last = Repo.preload(ctx.last, [:author, :goal])
+
+      first = update_message(first, "First check-in")
+      empty = update_message(empty, "Empty check-in")
+      last = update_message(last, "Last check-in")
+
+      ctx = %{ctx | first: first, empty: empty, last: last}
+      ctx = Factory.add_comment(ctx, :late, :first, creator: ctx.reviewer, content: RichText.rich_text("Late comment"))
+      ctx = Factory.add_comment(ctx, :early, :first, creator: ctx.creator, content: RichText.rich_text("Early comment"))
+      ctx = Factory.add_comment(ctx, :other, :last, creator: ctx.reviewer, content: RichText.rich_text("Other comment"))
+
+      set_comment_time(ctx.late, ~N[2026-01-03 10:00:00])
+      set_comment_time(ctx.early, ~N[2026-01-01 10:00:00])
+
+      # The previously loaded empty association must not hide new comments.
+      result = CheckIns.render([last, empty, first])
+      [last_section, empty_section, first_section] = String.split(result, ~r/(?=### Check-in on )/) |> tl()
+
+      assert last_section =~ "Last check-in"
+      assert last_section =~ "Other comment"
+      refute last_section =~ "Early comment"
+      assert empty_section =~ "Empty check-in"
+      refute empty_section =~ "#### Comments"
+      assert first_section =~ "First check-in"
+      assert first_section =~ "**#{ctx.creator.full_name}** on 2026-01-01:"
+      assert first_section =~ "**#{ctx.reviewer.full_name}** on 2026-01-03:"
+      assert first_section =~ "Early comment"
+      assert first_section =~ "Late comment"
+      refute first_section =~ "Other comment"
+      assert before?(first_section, "Early comment", "Late comment")
+    end
+
+    test "comment and author query counts stay fixed as check-ins grow", ctx do
+      ctx =
+        ctx
+        |> Factory.add_goal_update(:first, :goal, :creator)
+        |> Factory.add_goal_update(:second, :goal, :creator)
+        |> Factory.add_goal_update(:third, :goal, :creator)
+        |> Factory.add_goal_update(:fourth, :goal, :creator)
+
+      check_ins = Repo.preload([ctx.first, ctx.second, ctx.third, ctx.fourth], [:author, :goal])
+
+      Enum.each(check_ins, fn check_in ->
+        comment_ctx = Map.put(ctx, :check_in, check_in)
+        Factory.add_comment(comment_ctx, :comment, :check_in, creator: ctx.reviewer)
+      end)
+
+      assert measure_comment_queries(fn -> CheckIns.render([]) end) == []
+      assert measure_comment_queries(fn -> CheckIns.render([hd(check_ins)]) end) |> Enum.frequencies() == %{"comments" => 1, "people" => 1}
+      assert measure_comment_queries(fn -> CheckIns.render(check_ins) end) |> Enum.frequencies() == %{"comments" => 1, "people" => 1}
+    end
+
     test "renders multiple check-ins in chronological order", ctx do
       # Create first check-in
       ctx = Factory.add_goal_update(ctx, :update1, :goal, :creator, status: "on_track")
@@ -316,13 +379,13 @@ defmodule Operately.MD.Goal.CheckInsTest do
     test "handles check-in without targets or checklist gracefully", ctx do
       ctx = Factory.add_goal_update(ctx, :update, :goal, :creator)
 
-      # Preload the author and explicitly set empty arrays for targets and checks
+      # Preload the author and explicitly set nil targets and checks.
       update = Operately.Repo.preload(ctx.update, [:author])
 
       update_with_empty_data =
         update
-        |> Map.put(:targets, [])
-        |> Map.put(:checks, [])
+        |> Map.put(:targets, nil)
+        |> Map.put(:checks, nil)
 
       result = CheckIns.render([update_with_empty_data])
 
@@ -375,6 +438,55 @@ defmodule Operately.MD.Goal.CheckInsTest do
       assert result =~ "#### Checklist"
       assert result =~ "- [x] API embedded check"
       assert result =~ "- [ ] Another embedded check"
+    end
+  end
+
+  defp update_message(update, text) do
+    update
+    |> Ecto.Changeset.change(message: RichText.rich_text(text))
+    |> Repo.update!()
+  end
+
+  defp set_comment_time(comment, inserted_at) do
+    comment
+    |> Ecto.Changeset.change(inserted_at: inserted_at)
+    |> Repo.update!()
+  end
+
+  defp before?(text, first, second) do
+    {first_position, _} = :binary.match(text, first)
+    {second_position, _} = :binary.match(text, second)
+    first_position < second_position
+  end
+
+  defp measure_comment_queries(render) do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :telemetry.attach(
+      handler_id,
+      [:operately, :repo, :query],
+      fn _, _, metadata, _ ->
+        if self() == caller && metadata.source in ["comments", "people"] do
+          send(caller, {:check_in_query, handler_id, metadata.source})
+        end
+      end,
+      nil
+    )
+
+    try do
+      render.()
+      collect_comment_queries(handler_id)
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  defp collect_comment_queries(handler_id) do
+    receive do
+      {:check_in_query, ^handler_id, source} -> [source | collect_comment_queries(handler_id)]
+    after
+      0 -> []
     end
   end
 end

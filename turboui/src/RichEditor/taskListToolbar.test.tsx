@@ -11,13 +11,16 @@ beforeAll(() => {
 });
 
 function TestEditor({ content }: { content: string }) {
-  const editor = useEditor({ content, handlers: { mentionedPersonLookup: async () => null, resolveResourceLinks: null } });
+  const editor = useEditor({
+    content,
+    handlers: { mentionedPersonLookup: async () => null, resolveResourceLinks: null },
+  });
   return <Editor editor={editor} />;
 }
 
 it.each(["<p></p>", "<p>Review the release</p>"])("creates a checkbox from the toolbar in %s", async (content) => {
   render(<TestEditor content={content} />);
-  fireEvent.click(screen.getByTitle("Task list"));
+  fireEvent.click(screen.getByRole("button", { name: "Task list" }));
   expect(await screen.findByRole("checkbox")).not.toBeChecked();
 });
 
@@ -34,6 +37,6 @@ it("creates a checkbox in the new document form", async () => {
       />
     </MemoryRouter>,
   );
-  fireEvent.click(screen.getByTitle("Task list"));
+  fireEvent.click(screen.getByRole("button", { name: "Task list" }));
   expect(await screen.findByRole("checkbox")).not.toBeChecked();
 });

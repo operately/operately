@@ -21,7 +21,7 @@ it.each([false, true])(
     jest.clearAllMocks();
     const reactions: Reaction[] = [{ __typename: "reaction", id: "reaction1", emoji: "👍", person: null }];
     const loaded = {
-      discussion: { id: "resource1", reactions, project: { id: "project1" }, projectPermissions: { canComment } },
+      discussion: { id: "resource1", reactions, project: { id: "project1" }, permissions: { canComment } },
     } as ReturnType<typeof useLoadedData>;
     jest.mocked(useLoadedData).mockReturnValue(loaded);
     const form = {
@@ -46,7 +46,7 @@ it.each([false, true])(
       render();
       const options = jest.mocked(useOptimisticReactions).mock.calls.at(-1)?.[0];
       expect(options).toMatchObject({
-        entity: { id: "resource1", type: "project_discussion" },
+        entity: { id: "resource1", type: "message" },
         initialReactions: reactions,
       });
       expect(jest.mocked(Reactions).mock.calls.at(-1)?.[0]).toEqual({ ...form, size: 24, canAddReaction: canComment });
@@ -62,7 +62,7 @@ it.each([false, true])(
         expect.objectContaining({
           projectId: "project1",
           resourceId: "resource1",
-          resourceType: "project_discussion",
+          resourceType: "message",
         }),
       );
       finishRefresh();

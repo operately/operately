@@ -4,7 +4,7 @@ defmodule Operately.Search.QuickSearchTest do
   alias Operately.Access
   alias Operately.Access.Binding
   alias Operately.Repo
-  alias Operately.Search.QuickSearch
+  alias Operately.Search.{QuickSearch, QuickSearchDiscussion}
   alias Operately.Support.{Factory, RichText}
 
   setup ctx do
@@ -37,7 +37,7 @@ defmodule Operately.Search.QuickSearchTest do
     assert Enum.map(results.people, & &1.id) == [ctx.person.id]
 
     assert results.discussions == [
-             %{id: ctx.discussion.id, title: "Searchable Discussion", context: "Searchable Space"}
+             %QuickSearchDiscussion{id: ctx.discussion.id, title: "Searchable Discussion", context: "Searchable Space"}
            ]
 
     assert Enum.map(results.folders, & &1.id) == [ctx.searchable_folder.id]

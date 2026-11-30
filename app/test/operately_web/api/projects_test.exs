@@ -1855,7 +1855,7 @@ defmodule OperatelyWeb.Api.ProjectsTest do
       assert Operately.Projects.get_check_in!(ctx.check_in.id)
       assert Operately.Projects.get_milestone!(ctx.milestone.id)
       assert Operately.Projects.get_retrospective!(ctx.retrospective.id)
-      assert Operately.Comments.get_thread!(ctx.discussion.id)
+      assert Repo.get!(Operately.Messages.Message, ctx.discussion.id)
       assert Operately.Projects.get_contributor!(ctx.contrib.id)
 
       assert {200, res} = mutation(ctx.conn, [:projects, :delete], %{
@@ -1881,7 +1881,7 @@ defmodule OperatelyWeb.Api.ProjectsTest do
         Operately.Projects.get_retrospective!(ctx.retrospective.id)
       end
       assert_raise Ecto.NoResultsError, fn ->
-        Operately.Comments.get_thread!(ctx.discussion.id)
+        Repo.get!(Operately.Messages.Message, ctx.discussion.id)
       end
       assert_raise Ecto.NoResultsError, fn ->
         Operately.Projects.get_contributor!(ctx.contrib.id)

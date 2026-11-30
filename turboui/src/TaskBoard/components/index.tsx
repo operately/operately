@@ -374,12 +374,12 @@ export function TaskBoard({
                     {Boolean(onTaskCreate) && canCreateTask && (
                       <SecondaryButton
                         size="xs"
-                        icon={IconPlus}
+                        ariaLabel={t("Add task")}
                         className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0"
                         onClick={openNoMilestoneCreator}
                         testId="no-milestone-add-task"
                       >
-                        <span className="sr-only">{t("Add task")}</span>
+                        <IconPlus size={14} aria-hidden="true" />
                       </SecondaryButton>
                     )}
                   </div>

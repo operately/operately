@@ -9,7 +9,7 @@ const mockEditLink = jest.fn();
 let mockCanEdit = true;
 jest.mock("./loader", () => ({
   useLoadedData: () => ({
-    discussion: { id: "discussion", author: { id: "author" }, projectPermissions: { canEdit: mockCanEdit } },
+    discussion: { id: "discussion", author: { id: "author" }, permissions: { canEdit: mockCanEdit } },
   }),
   useRefresh: () => jest.fn(),
 }));
@@ -57,7 +57,7 @@ it.each([true, false])(
       ),
     });
 
-    expect(mockTaskList).toHaveBeenCalledWith(expect.objectContaining({ canEdit }));
+    expect(mockTaskList).toHaveBeenCalledWith(expect.objectContaining({ resourceType: "project_discussion", field: "body", canEdit }));
     expect(mockEditLink).toHaveBeenCalledTimes(canEdit ? 1 : 0);
   },
 );

@@ -42,6 +42,16 @@ defmodule OperatelyWeb.Api.Kpis.CreateKpiTest do
       assert kpi.description == description
     end
 
+    test "rejects a champion from another company without creating the KPI", ctx do
+      ctx = Factory.log_in_person(ctx, :member)
+      other = Factory.setup(%{})
+
+      inputs = %{space_id: Paths.space_id(ctx.space), name: "Revenue", unit: "$", cadence: "monthly", champion_id: Paths.person_id(other.creator)}
+
+      assert {400, _} = mutation(ctx.conn, [:kpis, :create_kpi], inputs)
+      assert Kpis.list_kpis(ctx.space.id) == []
+    end
+
     test "a non-space-member cannot create a KPI", ctx do
       ctx = Factory.log_in_person(ctx, :outsider)
 

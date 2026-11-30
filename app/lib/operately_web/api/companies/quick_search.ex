@@ -6,7 +6,6 @@ defmodule OperatelyWeb.Api.Companies.QuickSearch do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
-  alias Operately.Messages.Message
   alias Operately.Search.QuickSearch
   alias OperatelyWeb.Api.Serializer
   alias OperatelyWeb.Paths
@@ -48,22 +47,11 @@ defmodule OperatelyWeb.Api.Companies.QuickSearch do
       milestones: Serializer.serialize(results.milestones, level: :essential, company: company),
       tasks: Serializer.serialize(results.tasks, level: :full, company: company),
       people: Serializer.serialize(results.people, level: :essential, company: company),
-      discussions: Enum.map(results.discussions, &serialize_discussion(&1, company)),
+      discussions: Serializer.serialize(results.discussions, level: :essential, company: company),
       folders: Enum.map(results.folders, &serialize_resource(&1, Paths.folder_path(company, &1.id))),
       documents: Enum.map(results.documents, &serialize_resource(&1, Paths.document_path(company, &1))),
       files: Enum.map(results.files, &serialize_resource(&1, Paths.file_path(company, &1))),
       links: Enum.map(results.links, &serialize_resource(&1, Paths.link_path(company, &1)))
-    }
-  end
-
-  defp serialize_discussion(discussion, company) do
-    message = %Message{id: discussion.id, title: discussion.title}
-
-    %{
-      id: Paths.message_id(message),
-      title: discussion.title,
-      context: discussion.context,
-      url: Paths.to_url(Paths.message_path(company, message))
     }
   end
 

@@ -5,6 +5,7 @@
 - Backend (Elixir/Phoenix): `app/` with `lib/` (Elixir code), `config/`, `priv/`, and `test/` (plus `ee/` enterprise code and tests). App-level manifests: `app/mix.exs`, `app/package.json`, `app/vite.config.mjs`.
 - Frontend (TypeScript/React): `app/assets/js/` built with Vite; shared UI library in `turboui/` (its own `package.json`, Storybook, and `turboui/AGENTS.md`).
 - CLI (TypeScript): `cli/` — the `@operately/operately-cli` package for the external API, with `src/`, `docs/`, and its own `package.json`/`tsconfig.json`. Command catalog is generated from the API (see `make gen.cli.catalog`).
+- Desktop: `desktop/` contains the Tauri app for macOS, Windows, and Linux. The bundled launcher selects a server, and a separate webview loads the Operately web UI. See [desktop/README.md](desktop/README.md) for prerequisites, build commands, and smoke tests.
 - Docs: `docs/` (developer docs like `dev-env.md`, `architecture.md`, `pull-request-guidelines.md`). Feature specs: `specs/` (numbered design docs, e.g. `0012-operately-mcp.md`) — check here for the intent behind larger features before implementing.
 - Tooling: `Makefile` (common tasks), `scripts/` (CI/build helpers), `docker/`, `.agents/skills/` (agent skills).
 - Tests and artifacts: `app/test/`, `app/ee/test/`, reports in `app/testreports/`, screenshots in `app/screenshots/`.

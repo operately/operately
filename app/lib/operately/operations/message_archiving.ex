@@ -9,7 +9,7 @@ defmodule Operately.Operations.MessageArchiving do
     Multi.new()
     |> SharedSteps.lock_message(author, message.id)
     |> Multi.run(:permission, fn _, %{current: current} ->
-      with {:ok, :allowed} <- Permissions.check(author, current, :can_archive_message, company_read_only: false),
+      with {:ok, :allowed} <- Permissions.check_archive(author, current, company_read_only: false),
            :ok <- can_discard(message, current) do
         {:ok, :allowed}
       end

@@ -39,6 +39,16 @@ defmodule OperatelyWeb.Api.Kpis.EditKpiTest do
       assert Kpis.get_kpi(ctx.kpi.id).description == description
     end
 
+    test "rejects a champion from another company and preserves the current champion", ctx do
+      ctx = Factory.log_in_person(ctx, :member)
+      other = Factory.setup(%{})
+
+      inputs = %{kpi_id: Paths.kpi_id(ctx.kpi), champion_id: Paths.person_id(other.creator)}
+
+      assert {400, _} = mutation(ctx.conn, [:kpis, :edit_kpi], inputs)
+      assert Repo.reload!(ctx.kpi).champion_id == ctx.champion.id
+    end
+
     test "a non-space-member cannot edit a KPI", ctx do
       ctx = Factory.log_in_person(ctx, :outsider)
 

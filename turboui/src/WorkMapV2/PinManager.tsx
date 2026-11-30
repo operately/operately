@@ -6,8 +6,6 @@ import { Textfield } from "../FormElements/Textfield";
 import { BlackLink, Link } from "../Link";
 import { SlideIn } from "../SlideIn";
 import { IconChartLine, IconPin, IconSearch } from "../icons";
-import { KpiDate, useKpiFormatting } from "../SpaceKpisPage/formatting";
-import { formatCadence, fromIsoDate } from "../SpaceKpisPage/utils";
 import { DragHandle, DropIndicator, useSortableItem, useSortableList } from "../utils/PragmaticDragAndDrop";
 import type { WorkMapKpiStrip } from "./KpiStrip";
 
@@ -15,8 +13,6 @@ type TogglePin = (id: string, event: React.MouseEvent<HTMLButtonElement>) => voi
 
 const SEARCH_DEBOUNCE_MS = 180;
 const SEARCH_PAGE_SIZE = 50;
-const SECTION_HEADING_CLASS =
-  "border-y border-surface-outline bg-surface-dimmed px-6 py-2 text-xs font-semibold text-content-dimmed";
 
 export function PinManager({
   data,
@@ -138,22 +134,16 @@ function PanelHeader({
         <IconChartLine size={18} />
         {title}
       </h2>
-      {isManaging && (
-        <>
-          <p className="text-sm text-content-dimmed">
-            {t("Drag pinned KPIs into the order you want on the Work Map.")}
-          </p>
-          {allPath ? (
-            <Link to={allPath} className="text-sm">
-              {t("View all KPIs")}
-            </Link>
-          ) : (
-            <UnstyledButton className="text-sm text-link-base underline" onClick={onBrowseAll}>
-              {t("View all KPIs")}
-            </UnstyledButton>
-          )}
-        </>
-      )}
+      {isManaging &&
+        (allPath ? (
+          <Link to={allPath} className="text-sm">
+            {t("View all KPIs")}
+          </Link>
+        ) : (
+          <UnstyledButton className="text-sm text-link-base underline" onClick={onBrowseAll}>
+            {t("View all KPIs")}
+          </UnstyledButton>
+        ))}
     </header>
   );
 }
@@ -171,9 +161,12 @@ function PinnedSection({
 
   return (
     <>
-      <h3 className={SECTION_HEADING_CLASS}>
-        {t("Pinned to Work Map · {{used}} of {{limit}}", { used: data.pins.length, limit: data.limit })}
-      </h3>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-y border-surface-outline bg-surface-dimmed px-6 py-2 text-xs text-content-dimmed">
+        <h3 className="font-semibold">
+          {t("Pinned to Work Map · {{used}} of {{limit}}", { used: data.pins.length, limit: data.limit })}
+        </h3>
+        {data.pins.length > 1 && <p>{t("Drag to reorder.")}</p>}
+      </div>
       {data.pins.map((kpi, index) => (
         <PinnedRow key={kpi.id} kpi={kpi} index={index} reorder={reorder} data={data} togglePin={togglePin} />
       ))}
@@ -243,25 +236,19 @@ function SearchResults({
     );
   }
 
-  const kpisBySpace = groupBySpace(kpis);
   const hasPreviousPage = offset > 0;
 
   return (
     <>
-      {kpisBySpace.map(([spaceId, spaceKpis]) => (
-        <div key={spaceId}>
-          <h3 className={SECTION_HEADING_CLASS}>{spaceKpis[0]?.spaceName}</h3>
-          {spaceKpis.map((kpi) => (
-            <div key={kpi.id} className="flex items-center gap-3 border-b border-surface-outline px-6 py-3">
-              <KpiDetails kpi={kpi} href={data.detailPath(kpi)} />
-              {canPin && (
-                <PinButton kpi={kpi} pinned={false} disabled={data.saving || isPinLimitReached} onToggle={togglePin} />
-              )}
-            </div>
-          ))}
+      {kpis.map((kpi) => (
+        <div key={kpi.id} className="flex items-center gap-3 border-b border-surface-outline px-6 py-3">
+          <KpiDetails kpi={kpi} href={data.detailPath(kpi)} />
+          {canPin && (
+            <PinButton kpi={kpi} pinned={false} disabled={data.saving || isPinLimitReached} onToggle={togglePin} />
+          )}
         </div>
       ))}
-      {kpisBySpace.length === 0 && <p className="px-6 text-sm text-content-dimmed">{t("No matching KPIs")}</p>}
+      {kpis.length === 0 && <p className="px-6 text-sm text-content-dimmed">{t("No matching KPIs")}</p>}
       {(hasPreviousPage || data.hasMore) && (
         <div className="flex justify-between px-6 py-3 text-sm">
           <UnstyledButton
@@ -277,16 +264,6 @@ function SearchResults({
       )}
     </>
   );
-}
-
-function groupBySpace(kpis: WorkMapKpi[]): [string, WorkMapKpi[]][] {
-  const groups = new Map<string, WorkMapKpi[]>();
-  for (const kpi of kpis) {
-    const group = groups.get(kpi.spaceId);
-    if (group) group.push(kpi);
-    else groups.set(kpi.spaceId, [kpi]);
-  }
-  return [...groups];
 }
 
 function PinnedRow({
@@ -328,39 +305,21 @@ function PinnedRow({
         </UnstyledButton>
       </span>
 
-      <KpiDetails kpi={kpi} pinned href={data.detailPath(kpi)} />
+      <KpiDetails kpi={kpi} href={data.detailPath(kpi)} />
       <PinButton kpi={kpi} pinned disabled={data.saving} onToggle={togglePin} />
       {closestEdge && !isDragging && <DropIndicator edge={closestEdge} />}
     </div>
   );
 }
 
-function KpiDetails({ kpi, pinned, href }: { kpi: WorkMapKpi; pinned?: boolean; href: string }) {
-  const { t } = useTranslation();
-  const { formatValue } = useKpiFormatting();
-
+function KpiDetails({ kpi, href }: { kpi: WorkMapKpi; href: string }) {
   return (
-    <>
-      <div className="min-w-0 flex-1">
-        <BlackLink to={href} underline="hover" className="block truncate text-sm font-medium">
-          {kpi.name}
-        </BlackLink>
-        <div className="text-xs text-content-dimmed">
-          {pinned && kpi.spaceName}
-          {pinned && kpi.period && " · "}
-          {kpi.period && <KpiDate time={fromIsoDate(kpi.period)} />}
-          {!pinned && (
-            <>
-              {kpi.period && " · "}
-              {formatCadence(kpi.cadence)}
-            </>
-          )}
-        </div>
-      </div>
-      <span className="shrink-0 text-sm font-medium">
-        {kpi.value === null ? t("No data") : formatValue(kpi.value, kpi.unit)}
-      </span>
-    </>
+    <div className="min-w-0 flex-1">
+      <BlackLink to={href} underline="hover" className="block truncate text-sm font-medium">
+        {kpi.name}
+      </BlackLink>
+      <div className="text-xs text-content-dimmed">{kpi.spaceName}</div>
+    </div>
   );
 }
 

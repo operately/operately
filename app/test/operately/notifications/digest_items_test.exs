@@ -150,7 +150,13 @@ defmodule Operately.Notifications.DigestItemsTest do
       "description" => Operately.Support.RichText.rich_text("Literal content"),
       "new_description" => Operately.Support.RichText.rich_text("Literal content")
     }
-    content = if action == "comment_added", do: Map.delete(content, "goal_id"), else: content
+    content =
+      if action == "comment_added" do
+        creation = Repo.one!(from a in Operately.Activities.Activity, where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^ctx.project_discussion.id)
+        content |> Map.delete("goal_id") |> Map.put("activity_id", creation.id)
+      else
+        content
+      end
     thread_id = if action == "comment_added", do: nil, else: thread.id
     activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread_id)
   end

@@ -5,6 +5,7 @@ import * as React from "react";
 import classNames from "classnames";
 import { SecondaryButton } from "../../Button";
 import { createTestId } from "../../TestableElement";
+import { Tooltip } from "../../Tooltip";
 import { IconPaintBucket } from "../../icons";
 
 const DROPDOWN_CLASS = classNames(
@@ -14,6 +15,7 @@ const DROPDOWN_CLASS = classNames(
 
 export function ColorPicker({ editor, iconSize }): React.ReactElement {
   const [open, setOpen] = React.useState(false);
+  const { t } = useTranslation();
 
   const testId = createTestId("toolbar-button", "highlight");
 
@@ -27,9 +29,19 @@ export function ColorPicker({ editor, iconSize }): React.ReactElement {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="cursor-pointer" data-test-id={testId} tabIndex={-1}>
-        <BucketIcon iconSize={iconSize} editor={editor} />
-      </Popover.Trigger>
+      <Tooltip content={t("Highlight")} size="sm" disabled={open} disableHoverableContent>
+        <Popover.Trigger asChild>
+          <button
+            type="button"
+            className="cursor-pointer"
+            data-test-id={testId}
+            tabIndex={-1}
+            aria-label={t("Highlight")}
+          >
+            <BucketIcon iconSize={iconSize} editor={editor} />
+          </button>
+        </Popover.Trigger>
+      </Tooltip>
 
       <Popover.Portal>
         <Popover.Content className={DROPDOWN_CLASS} align="center" sideOffset={6}>

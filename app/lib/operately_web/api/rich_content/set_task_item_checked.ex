@@ -19,6 +19,9 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemChecked do
     field :success, :boolean, null: false
   end
 
+  # Existing clients use the legacy thread field name for the discussion body.
+  def call(conn, %{resource_type: :project_discussion, field: :message} = inputs), do: call(conn, %{inputs | field: :body})
+
   def call(conn, inputs) do
     with {:ok, _} <- find_me(conn) do
       Repo.transaction(fn -> update(conn, inputs) end)

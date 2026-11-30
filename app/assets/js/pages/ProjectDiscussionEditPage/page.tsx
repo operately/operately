@@ -18,7 +18,6 @@ export function Page() {
   const { t } = useTranslation();
   const { discussion } = useLoadedData();
 
-  assertPresent(discussion.title, "title must be present in discussion");
   assertPresent(discussion.project, "project must be present in discussion");
 
   return (
@@ -37,14 +36,14 @@ function Nav() {
   const paths = usePaths();
   const { discussion } = useLoadedData();
 
-  return (
-    <Paper.Navigation
-      items={[
-        { to: paths.spacePath(discussion.space!.id!), label: discussion.space!.name! },
-        { to: paths.projectPath(discussion.project!.id!), label: discussion.project!.name! },
-      ]}
-    />
-  );
+  const items: Paper.NavigationItem[] = [];
+  if (discussion.space) {
+    items.push({ to: paths.spacePath(discussion.space.id), label: discussion.space.name });
+  }
+  if (discussion.project) {
+    items.push({ to: paths.projectPath(discussion.project.id), label: discussion.project.name });
+  }
+  return <Paper.Navigation items={items} />;
 }
 
 function Form() {
@@ -54,8 +53,6 @@ function Form() {
 
   assertPresent(discussion.potentialSubscribers, "potentialSubscribers must be present in discussion");
   assertPresent(discussion.project, "project must be present in discussion");
-  assertPresent(discussion.project.id, "project id must be present in discussion");
-  assertPresent(discussion.id, "discussion id must be present in discussion");
 
   const subscriptionsState = useSubscriptionsAdapter(discussion.potentialSubscribers, {
     ignoreMe: true,
@@ -92,7 +89,9 @@ function Form() {
         </div>
       </Forms.FieldGroup>
 
-      <Subscribers discussion={discussion} subscriptionsState={subscriptionsState} />
+      <div className="my-10">
+        <SubscribersSelector {...subscriptionsState} />
+      </div>
 
       <Forms.FormError message={t("Fill out all the required fields")} className="mt-4" />
 
@@ -101,22 +100,6 @@ function Form() {
         <DimmedLink to={paths.projectDiscussionPath(discussion.id)}>{t("Cancel")}</DimmedLink>
       </div>
     </Forms.Form>
-  );
-}
-
-function Subscribers({
-  discussion,
-  subscriptionsState,
-}: {
-  discussion: Projects.Discussion;
-  subscriptionsState: SubscriptionsState;
-}) {
-  assertPresent(discussion.space, "space must be present in project");
-
-  return (
-    <div className="my-10">
-      <SubscribersSelector {...subscriptionsState} />
-    </div>
   );
 }
 
@@ -132,16 +115,14 @@ interface UseFormProps {
 
 function useForm({ discussion, subscriptionsState }: UseFormProps) {
   const { t } = useTranslation();
-  assertPresent(discussion.project, "project must be present in discussion");
-
   const paths = usePaths();
   const navigate = useNavigate();
   const updateDiscussion = Projects.useUpdateProjectDiscussion();
 
   const form = Forms.useForm<FormValues>({
     fields: {
-      title: discussion.title || "",
-      message: discussion.message ? JSON.parse(discussion.message) : emptyContent(),
+      title: discussion.title,
+      message: discussion.body ? JSON.parse(discussion.body) : emptyContent(),
     },
     validate: (addError) => {
       if (isContentEmpty(form.values.message)) {
@@ -156,7 +137,7 @@ function useForm({ discussion, subscriptionsState }: UseFormProps) {
         subscriberIds: subscriptionsState.currentSubscribersList,
       });
 
-      navigate(paths.projectDiscussionPath(res.discussion.id!));
+      navigate(paths.projectDiscussionPath(res.discussion.id));
     },
   });
 

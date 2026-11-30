@@ -9,7 +9,10 @@ import type { PageModule } from "./types";
 jest.mock("@/features/DevBar/useDevBarData", () => ({ setDevData: jest.fn() }));
 jest.mock("@/api/queryErrors", () => ({ reportQueryError: jest.fn() }));
 jest.mock("nprogress", () => ({ start: jest.fn(), done: jest.fn(), isStarted: jest.fn(() => true) }));
-jest.mock("react-router", () => ({ redirect: jest.fn((url) => ({ redirect: url })) }));
+jest.mock("react-router", () => ({
+  redirect: jest.fn((url) => ({ redirect: url })),
+  redirectDocument: jest.fn((url) => ({ documentRedirect: url })),
+}));
 
 const request = { params: {}, request: { url: document.URL } };
 let page: PageModule;
@@ -73,4 +76,11 @@ it("only translates unauthorized errors to login redirects during navigation", a
   await expect(route.loader(request)).rejects.toEqual({ redirect: expect.any(String) });
   expect(nprogress.done).toHaveBeenCalled();
   expect(reportQueryError).toHaveBeenCalledWith(error);
+});
+
+it("loads the desktop sign-in document when a signed-in workspace receives a 401", async () => {
+  window.appConfig.desktop = true;
+  page.loader = jest.fn().mockRejectedValue({ isAxiosError: true, response: { status: 401 } });
+
+  await expect(pageRoute("example", page).loader(request)).rejects.toEqual({ documentRedirect: "/desktop" });
 });
