@@ -20,6 +20,7 @@ defmodule Operately.DemoTest do
 
   test "seeds KPI history only in Marketing, Finance, and Product" do
     %{account: account} = Operately.Support.Factory.add_account(%{}, :account)
+    today = Date.utc_today()
 
     assert {:ok, company} = Operately.Demo.run(account, "Acme Inc.", "CEO")
 
@@ -32,12 +33,19 @@ defmodule Operately.DemoTest do
 
     assert Enum.sort(Map.keys(kpis_by_space)) == ["Finance", "Marketing", "Product"]
 
+    week_start = Date.beginning_of_week(today)
+    month_start = Date.beginning_of_month(today)
+
+    expected_periods = %{
+      weekly: Enum.map(-6..-1, &Date.add(week_start, &1 * 7)),
+      monthly: Enum.map(-6..-1, &Date.shift(month_start, month: &1))
+    }
+
     for {_space, kpis} <- kpis_by_space do
       assert length(kpis) in 3..4
 
       for kpi <- kpis do
-        assert length(kpi.entries) >= 2
-        assert length(Enum.uniq_by(kpi.entries, & &1.period)) == length(kpi.entries)
+        assert Enum.map(kpi.entries, & &1.period) == Map.fetch!(expected_periods, kpi.cadence)
         assert length(Enum.uniq_by(kpi.entries, & &1.value)) > 1
         assert kpi.champion
       end
