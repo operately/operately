@@ -25,7 +25,7 @@ const commentTypes = [
   "goal_update",
   "goal_discussion",
   "project_check_in",
-  "project_discussion",
+  "comment_thread",
   "project_retrospective",
   "message",
   "kpi_entry",
@@ -78,9 +78,12 @@ it.each(commentTypes)(
 
     const result: { props: ReturnType<typeof useCommentSection> } = { props: null };
 
+    const draftKeyPrefix = resourceType === "comment_thread" ? "project_discussion" : undefined;
+
     function Harness() {
       result.props = useCommentSection({
         entity: { id: "resource1", type: resourceType },
+        draftKeyPrefix,
         mentionSearchScope,
         invalidateQueries,
         canComment: true,
@@ -121,7 +124,7 @@ it.each(commentTypes)(
         taskList: null,
         scope: mentionSearchScope,
       });
-      expect(result.props?.editCommentDraftKey?.("earlier")).toBe(`${resourceType}:resource1:edit-comment:earlier`);
+      expect(result.props?.editCommentDraftKey?.("earlier")).toBe(`${draftKeyPrefix ?? resourceType}:resource1:edit-comment:earlier`);
 
       await act(async () => {
         await result.props?.onCommentVisible?.("earlier");
@@ -131,7 +134,7 @@ it.each(commentTypes)(
       expect(readNotification).toHaveBeenCalledTimes(1);
       expect(readNotification.mock.calls[0]?.[0]).toEqual({ ids: ["notification1"] });
       expect(invalidateQueries).toHaveBeenCalledWith(client, "none");
-      expect(result.props?.commentDraftKey).toBe(`${resourceType}:resource1:new-comment`);
+      expect(result.props?.commentDraftKey).toBe(`${draftKeyPrefix ?? resourceType}:resource1:new-comment`);
 
       await act(async () => {
         expect(await result.props?.onEditComment("earlier", { edited: true })).toBe(true);

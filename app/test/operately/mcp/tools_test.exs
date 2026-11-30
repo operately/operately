@@ -383,6 +383,7 @@ defmodule Operately.Mcp.ToolsTest do
                "project_check_in",
                "goal_discussion",
                "project_discussion",
+               "comment_thread",
                "space_discussion",
                "milestone",
                "document",

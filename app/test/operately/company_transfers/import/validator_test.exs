@@ -12,6 +12,30 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
     assert :ok = Validator.validate(build_package())
   end
 
+  test "validate/1 rejects project discussion activities without a matching project message" do
+    project_id = Ecto.UUID.generate()
+    discussion_id = Ecto.UUID.generate()
+
+    package =
+      build_package(%{
+        tables: [
+          company_table([company_row()]),
+          %{
+            "name" => "activities",
+            "rows" => [
+              %{
+                "id" => Ecto.UUID.generate(),
+                "action" => "project_discussion_submitted",
+                "content" => %{"project_id" => project_id, "discussion_id" => discussion_id}
+              }
+            ]
+          }
+        ]
+      })
+
+    assert {:error, [%{"code" => "unsupported_project_discussions"}]} = Validator.validate(package)
+  end
+
   test "validate/1 rejects packages without exactly one company row" do
     package =
       build_package(%{
@@ -62,8 +86,11 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
   end
 
   test "validate/1 rejects discussion and goal update rows without valid authors" do
-    invalid_message_id = Ecto.UUID.generate()
+    space_discussion_id = Ecto.UUID.generate()
+    project_draft_id = Ecto.UUID.generate()
+    project_discussion_id = Ecto.UUID.generate()
     invalid_goal_update_id = Ecto.UUID.generate()
+    project_id = Ecto.UUID.generate()
 
     package =
       build_package(%{
@@ -72,8 +99,22 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
           account_table([account_row()]),
           message_table([
             %{
-              "id" => invalid_message_id,
-              "author_id" => nil
+              "id" => space_discussion_id,
+              "author_id" => nil,
+              "messages_board_id" => Ecto.UUID.generate(),
+              "state" => "published"
+            },
+            %{
+              "id" => project_draft_id,
+              "author_id" => nil,
+              "project_id" => project_id,
+              "state" => "draft"
+            },
+            %{
+              "id" => project_discussion_id,
+              "author_id" => "invalid",
+              "project_id" => project_id,
+              "state" => "published"
             }
           ]),
           goal_update_table([
@@ -87,7 +128,7 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
 
     assert {:error, errors} = Validator.validate(package)
 
-    assert find_error(errors, "invalid_message_authors")["details"]["row_ids"] == [invalid_message_id]
+    assert find_error(errors, "invalid_message_authors")["details"]["row_ids"] == [space_discussion_id, project_draft_id, project_discussion_id]
     assert find_error(errors, "invalid_goal_update_authors")["details"]["row_ids"] == [invalid_goal_update_id]
   end
 

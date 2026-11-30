@@ -16,6 +16,8 @@ const EMPTY_COMMENTS: Comment[] = [];
 
 interface UseCommentSectionOptions {
   entity: { id: string; type: CommentListEntityType };
+  /** Preserve browser drafts when a resource changes its API type. */
+  draftKeyPrefix?: string;
   mentionSearchScope: SearchScope;
   invalidateQueries: CommentQueryInvalidator;
   canComment: boolean;
@@ -30,6 +32,7 @@ interface UseCommentSectionOptions {
  */
 export function useCommentSection(options: UseCommentSectionOptions): CommentSectionProps | null {
   const { entity, mentionSearchScope, invalidateQueries } = options;
+  const draftKey = `${options.draftKeyPrefix ?? entity.type}:${entity.id}`;
   const client = useQueryClient();
   const paths = usePaths();
   const me = useMe();
@@ -86,8 +89,8 @@ export function useCommentSection(options: UseCommentSectionOptions): CommentSec
     richTextHandlers,
     formattedTimePreferences,
     commentParentType: entity.type,
-    commentDraftKey: `${entity.type}:${entity.id}:new-comment`,
-    editCommentDraftKey: (id) => `${entity.type}:${entity.id}:edit-comment:${id}`,
+    commentDraftKey: `${draftKey}:new-comment`,
+    editCommentDraftKey: (id) => `${draftKey}:edit-comment:${id}`,
     ackLabel: options.ackLabel,
     onCommentVisible: async (id) => {
       const notification = comments.comments.find((c) => compareIds(c.id, id))?.notification;

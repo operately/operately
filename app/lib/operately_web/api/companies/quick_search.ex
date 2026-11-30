@@ -56,6 +56,16 @@ defmodule OperatelyWeb.Api.Companies.QuickSearch do
     }
   end
 
+  defp serialize_discussion(%{project_id: project_id} = discussion, company) when not is_nil(project_id) do
+    %{
+      id: Paths.message_id(%Message{id: discussion.id, title: discussion.title}),
+      title: discussion.title,
+      context: discussion.context,
+      project_id: Operately.ShortUuid.encode!(project_id),
+      url: Paths.to_url(Paths.project_discussion_path(company, discussion))
+    }
+  end
+
   defp serialize_discussion(discussion, company) do
     message = %Message{id: discussion.id, title: discussion.title}
 

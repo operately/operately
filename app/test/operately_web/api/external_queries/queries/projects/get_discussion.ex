@@ -17,11 +17,12 @@ defmodule OperatelyWeb.Api.ExternalQueries.Queries.Projects.Discussions.Get do
 
   @impl true
   def inputs(ctx) do
-    %{id: Paths.comment_thread_id(ctx.discussion)}
+    %{id: Paths.message_id(ctx.discussion)}
   end
 
   @impl true
-  def assert(res, _ctx) do
-    assert res.discussion
+  def assert(res, ctx) do
+    assert res.discussion.id == Paths.message_id(ctx.discussion)
+    assert Jason.decode!(res.discussion.body) == Operately.Repo.reload!(ctx.discussion).body
   end
 end

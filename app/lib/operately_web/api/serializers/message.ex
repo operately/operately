@@ -16,6 +16,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Messages.Message do
 
   def serialize(message, level: :full) do
     serialize(message, level: :essential) |> Map.merge(%{
+      project: OperatelyWeb.Api.Serializer.serialize(message.project),
       space: serialize_space(message.space),
       reactions: OperatelyWeb.Api.Serializer.serialize(message.reactions),
       comments: OperatelyWeb.Api.Serializer.serialize(message.comments),
@@ -25,6 +26,8 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Messages.Message do
       permissions: OperatelyWeb.Api.Serializer.serialize(message.permissions),
     })
   end
+
+  defp serialize_space(nil), do: nil
 
   defp serialize_space(space) do
     if Ecto.assoc_loaded?(space) and Ecto.assoc_loaded?(space.members) and Ecto.assoc_loaded?(space.company) do

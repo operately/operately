@@ -6,7 +6,7 @@ defmodule OperatelyWeb.Api.Notifications.Subscribe do
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
-  alias Operately.{Goals, Projects, Notifications, Groups, ResourceHubs, Activities}
+  alias Operately.{Goals, Projects, Notifications, Messages, Groups, ResourceHubs, Activities}
   alias Operately.Operations.NotificationsSubscribing
 
   inputs do
@@ -38,7 +38,7 @@ defmodule OperatelyWeb.Api.Notifications.Subscribe do
       :project_check_in -> Projects.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
       :project_retrospective -> Projects.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
       :goal_update -> Goals.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
-      :message -> Groups.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
+      :message -> Messages.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
       :resource_hub_document -> ResourceHubs.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
       :resource_hub_file -> ResourceHubs.Permissions.check(access_level, :can_view, company_read_only: company_read_only)
       :resource_hub_link -> ResourceHubs.Permissions.check(access_level, :can_view, company_read_only: company_read_only)

@@ -252,6 +252,10 @@ defmodule Operately.Support.Features.GlobalSearchSteps do
     ctx |> UI.assert_page(Paths.message_path(ctx.company, ctx.search_discussion))
   end
 
+  step :assert_navigated_to_project_discussion, ctx do
+    ctx |> UI.assert_page(Paths.project_discussion_path(ctx.company, ctx.project_discussion))
+  end
+
   step :assert_navigated_to_folder, ctx do
     ctx |> UI.assert_page(Paths.folder_path(ctx.company, ctx.search_folder))
   end
@@ -383,6 +387,10 @@ defmodule Operately.Support.Features.GlobalSearchSteps do
 
   step :given_new_search_resources_exist, ctx do
     add_new_search_resources(ctx, "Quick Search")
+  end
+
+  step :given_project_discussion_exists, ctx, title do
+    Factory.add_project_discussion(ctx, :project_discussion, :website_project, title: title)
   end
 
   step :given_body_only_matches_exist, ctx do

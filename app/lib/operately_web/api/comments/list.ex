@@ -93,15 +93,18 @@ defmodule OperatelyWeb.Api.Comments.List do
     |> load_notifications(person, action: "goal_check_in_commented")
   end
 
-  defp load(id, :message, person) do
-    from(c in Comment, join: m in Operately.Messages.Message, on: c.entity_id == m.id, as: :message, where: m.id == ^id)
-    |> preload_resources()
-    |> filter_by_view_access(person.id, named_binding: :message)
-    |> Repo.all()
-    |> load_notifications(person, action: "discussion_comment_submitted")
+  defp load(id, type, person) when type in [:message, :project_discussion, :space_discussion, :comment_thread] do
+    case Operately.Comments.get_parent(person, id, type) do
+      {:ok, parent} ->
+        Ecto.assoc(parent, :comments)
+        |> preload_resources()
+        |> Repo.all()
+        |> load_notifications(person, actions: ["comment_added", "discussion_comment_submitted"])
+
+      {:error, :not_found} -> []
+    end
   end
 
-  defp load(id, :project_discussion, person), do: load_comment_thread(id, person)
   defp load(id, :goal_discussion, person), do: load_comment_thread(id, person)
 
   defp load(id, :resource_hub_document, person) do

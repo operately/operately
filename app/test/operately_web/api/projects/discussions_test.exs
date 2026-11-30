@@ -1,4 +1,6 @@
 defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
+  alias Operately.Access.Binding
+  alias Operately.Messages.Message
   alias Operately.Support.RichText
   alias Operately.Notifications.SubscriptionList
 
@@ -40,6 +42,42 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
       assert res.discussion.id == id
+      assert res.discussion.permissions.can_edit
+    end
+
+    test "only published project messages are available by ID or in the project list", ctx do
+      ctx = ctx |> Factory.log_in_person(:creator) |> Factory.add_project_discussion(:discussion, :project)
+      ctx = ctx |> Factory.add_messages_board(:board, :marketing) |> Factory.add_message(:space_post, :board)
+      draft = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft)
+
+      assert {404, _} = query(ctx.conn, [:notifications, :is_subscribed], %{resource_type: "message", resource_id: Paths.message_id(draft)})
+
+      for message <- [draft, ctx.space_post] do
+        id = Paths.message_id(message)
+        assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
+        assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, title: "Edited", message: RichText.rich_text("Edited", :as_string)})
+      end
+
+      assert {200, %{discussions: [discussion]}} = query(ctx.conn, [:projects, :list_discussions], %{project_id: Paths.project_id(ctx.project)})
+      assert discussion.id == Paths.comment_thread_id(ctx.discussion)
+    end
+
+    test "a space member cannot open or edit a discussion in a private project", ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:viewer, :marketing)
+        |> Factory.add_project(:private_project, :marketing, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+        |> Factory.add_project_discussion(:discussion, :private_project)
+        |> Factory.log_in_person(:viewer)
+
+      id = Paths.comment_thread_id(ctx.discussion)
+      assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
+      assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, title: "Edited", message: RichText.rich_text("Edited", :as_string)})
+
+      for type <- ["message", "comment_thread"] do
+        assert {404, _} = query(ctx.conn, [:notifications, :is_subscribed], %{resource_type: type, resource_id: id})
+        assert {404, _} = mutation(ctx.conn, [:notifications, :subscribe], %{type: type, subscription_list_id: Operately.ShortUuid.encode!(ctx.discussion.subscription_list_id)})
+      end
     end
 
     test "include space", ctx do
@@ -50,6 +88,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{id: id, include_space: true})
       assert res.discussion.space.id == Paths.space_id(ctx.marketing)
+      assert res.discussion.project.id == Paths.project_id(ctx.project)
     end
 
     test "include space returns nil when person cannot access the space", ctx do
@@ -71,13 +110,14 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       id = Paths.comment_thread_id(ctx.discussion)
 
-      assert {200, _res} = query(ctx.conn, [:projects, :get_discussion], %{
+      assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{
         id: id,
         include_project: true,
         include_potential_subscribers: true,
         include_subscriptions_list: true,
         include_permissions: true,
       })
+      assert res.discussion.subscription_list.parent_type == "message"
     end
   end
 
@@ -162,7 +202,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       assert {200, res} = mutation(ctx.conn, [:projects, :create_discussion], inputs)
       assert res.discussion.title == "Test Discussion"
-      assert res.discussion.message == RichText.rich_text("Hello", :as_string)
+      assert res.discussion.body == RichText.rich_text("Hello", :as_string)
     end
 
     test "it creates an activity when a discussion is created", ctx do
@@ -186,7 +226,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       {_, discussion_id} = OperatelyWeb.Api.Helpers.decode_id(res.discussion.id)
       assert activity.content["discussion_id"] == discussion_id
-      assert activity.comment_thread_id == discussion_id
+      assert is_nil(activity.comment_thread_id)
     end
 
     test "it notifies subscribers when a discussion is created", ctx do
@@ -226,9 +266,12 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert res.discussion.title == "Default Discussion"
 
       {:ok, discussion_id} = OperatelyWeb.Api.Helpers.decode_id(res.discussion.id)
-      discussion = Operately.Repo.get(Operately.Comments.CommentThread, discussion_id)
+      discussion = Repo.get!(Message, discussion_id)
       {:ok, list} = SubscriptionList.get(:system, parent_id: discussion.id, opts: [preload: :subscriptions])
 
+      assert discussion.project_id == ctx.project.id
+      assert discussion.state == :published
+      assert list.parent_type == :message
       refute list.send_to_everyone
       assert length(list.subscriptions) == 1
       assert hd(list.subscriptions).person_id == ctx.creator.id
@@ -276,9 +319,9 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert res.discussion.title == "Updated Discussion Title"
 
       # Verify the discussion was updated in the database
-      discussion = Operately.Repo.get(Operately.Comments.CommentThread, ctx.discussion.id)
+      discussion = Repo.get!(Message, ctx.discussion.id)
       assert discussion.title == "Updated Discussion Title"
-      assert discussion.message == RichText.rich_text("Updated content")
+      assert discussion.body == RichText.rich_text("Updated content")
     end
   end
 
@@ -302,7 +345,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
   defp set_inserted_at(discussion, inserted_at) do
     Repo.update_all(
-      from(ct in Operately.Comments.CommentThread, where: ct.id == ^discussion.id),
+      from(m in Message, where: m.id == ^discussion.id),
       set: [inserted_at: inserted_at]
     )
   end
