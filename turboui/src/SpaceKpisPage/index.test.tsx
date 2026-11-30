@@ -506,6 +506,7 @@ describe("SpaceKpisPage edit & delete", () => {
     await waitFor(() =>
       expect(onEditKpi).toHaveBeenCalledWith(expect.objectContaining({ id: target.id, name: "Net Revenue Retention" })),
     );
+    expect(onEditKpi.mock.calls[0][0]).not.toHaveProperty("championId");
   });
 
   test("editors can change the unit from the sidebar", async () => {

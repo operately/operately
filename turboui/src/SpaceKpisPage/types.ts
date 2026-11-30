@@ -97,14 +97,12 @@ export namespace SpaceKpisPage {
     championId: string | null;
   }
 
-  // Payload for the `updateKpi` mutation / `KpiUpdating` operation. Same shape
-  // as NewKpiInput plus the id of the KPI being edited.
   export interface EditKpiInput {
     id: string;
     name: string;
     unit: string;
     cadence: Cadence;
-    championId: string | null;
+    championId?: string | null;
   }
 
   // Payload for the `logKpiEntry` mutation / `KpiEntryLogging` operation.
