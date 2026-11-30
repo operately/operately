@@ -22,4 +22,4 @@ For a local Operately instance, run the server with `make dev.server` from the r
 
 ## Build
 
-`npm run build` creates native bundles under `src-tauri/target/release/bundle/`. The **Desktop builds** GitHub Actions workflow tests and packages a universal macOS DMG, a Windows x64 NSIS installer, and Linux x64 DEB and AppImage files on native runners. Download them from that run's artifacts. These are development builds without production signing, notarization, or automatic updates.
+`npm run build` creates native bundles under `src-tauri/target/release/bundle/`. The **Desktop builds** GitHub Actions workflow tests and packages a universal macOS DMG, a Windows x64 NSIS installer, and Linux x64 packages for Debian/Ubuntu, Fedora, and Arch on native runners. The Linux packages use the system WebKitGTK runtime for the editor and clipboard. Download the installers from that run's artifacts. These are development builds without production signing, notarization, or automatic updates.

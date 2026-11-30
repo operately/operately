@@ -30,10 +30,11 @@ jobs:
             artifact: desktop/src-tauri/target/release/bundle/nsis/*.exe
           - name: Linux-x64
             os: ubuntu-24.04
-            bundles: deb,appimage
+            bundles: deb,rpm,pacman
             artifact: |
               desktop/src-tauri/target/release/bundle/deb/*.deb
-              desktop/src-tauri/target/release/bundle/appimage/*.AppImage
+              desktop/src-tauri/target/release/bundle/rpm/*.rpm
+              desktop/src-tauri/target/release/bundle/pacman/*.pkg.tar.zst
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -47,7 +48,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
       - name: Add macOS architectures
         if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -55,6 +56,16 @@ jobs:
       - run: node prepare.mjs
       - run: cargo test --locked --manifest-path src-tauri/Cargo.toml
       - run: npm run build -- --bundles ${{ matrix.bundles }} ${{ matrix.target }}
+      - name: Package the Arch Linux installer
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/src-tauri/target/release/bundle/pacman:/output" archlinux:base-devel bash -ec '
+            install -d -o nobody /tmp/package
+            cp /output/PKGBUILD /output/*.tar.gz /tmp/package/
+            cd /tmp/package
+            runuser -u nobody -- makepkg --nodeps
+            cp *.pkg.tar.zst /output/
+          '
       - uses: actions/upload-artifact@v4
         with:
           name: Operately-${{ matrix.name }}

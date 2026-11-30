@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "targets": [
+      "deb",
+      "rpm",
+      "pacman"
+    ]
+  }
+}

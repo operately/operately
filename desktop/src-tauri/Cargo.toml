@@ -2,6 +2,8 @@
 name = "operately-desktop"
 version = "0.1.0"
 edition = "2021"
+description = "Desktop client for Operately"
+homepage = "https://operately.com"
 license = "Apache-2.0"
 
 [build-dependencies]
