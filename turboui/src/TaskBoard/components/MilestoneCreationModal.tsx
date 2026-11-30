@@ -83,6 +83,7 @@ export function MilestoneCreationModal({ isOpen, onClose, onCreateMilestone }: M
           label={t("Milestone name")}
           text={name}
           onChange={setName}
+          onChangeOnType
           placeholder={t("Enter milestone name")}
           testId="milestone-name"
           autofocus
