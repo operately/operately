@@ -9192,7 +9192,7 @@ msgstr "Aufgabeneintrag konnte nicht aktualisiert werden"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:78
-#: ../turboui/src/WorkMapV2/PinManager.tsx:230
+#: ../turboui/src/WorkMapV2/PinManager.tsx:223
 msgid "Couldn’t load KPIs"
 msgstr "KPIs konnten nicht geladen werden"
 
@@ -10460,10 +10460,15 @@ msgstr "Plan entwerfen"
 msgid "Drafts"
 msgstr "Entwürfe"
 
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/PinManager.tsx:140
+#~ msgid "Drag pinned KPIs into the order you want on the Work Map."
+#~ msgstr "Ziehe die angehefteten KPIs in die gewünschte Reihenfolge für die Arbeitsübersicht."
+
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:144
-msgid "Drag pinned KPIs into the order you want on the Work Map."
-msgstr "Ziehe die angehefteten KPIs in die gewünschte Reihenfolge für die Arbeitsübersicht."
+#: ../turboui/src/WorkMapV2/PinManager.tsx:168
+msgid "Drag to reorder."
+msgstr "Ziehe die KPIs, um sie neu zu ordnen."
 
 #.frontend
 #: ../turboui/src/WorkMapV2/Organize.tsx:124
@@ -12198,7 +12203,7 @@ msgid "Finalizing Import"
 msgstr "Import wird abgeschlossen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:199
+#: ../turboui/src/WorkMapV2/PinManager.tsx:192
 msgid "Find a KPI to pin…"
 msgstr "KPI zum Anheften suchen…"
 
@@ -14015,7 +14020,7 @@ msgstr "Wird geladen …"
 #: ../turboui/src/KpiGoalLinks/index.tsx:93
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:289
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:85
-#: ../turboui/src/WorkMapV2/PinManager.tsx:241
+#: ../turboui/src/WorkMapV2/PinManager.tsx:234
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -14162,7 +14167,7 @@ msgstr "Verwalte deine Anmeldung und den Zugriff auf Operately."
 
 #.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:107
-#: ../turboui/src/WorkMapV2/PinManager.tsx:37
+#: ../turboui/src/WorkMapV2/PinManager.tsx:33
 msgid "Manage pins"
 msgstr "Angeheftete KPIs verwalten"
 
@@ -15014,7 +15019,7 @@ msgstr "Neuer Zeitraum: %{new_start_date} → %{new_end_date}"
 
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:97
-#: ../turboui/src/WorkMapV2/PinManager.tsx:274
+#: ../turboui/src/WorkMapV2/PinManager.tsx:261
 #: ../turboui/src/WorkMapV2/Timeline.tsx:248
 #: ../turboui/src/WorkMapV2/Timeline.tsx:249
 msgid "Next"
@@ -15234,7 +15239,6 @@ msgstr "Keine Mitwirkenden"
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:89
 #: ../turboui/src/SpaceKpisPage/KpiSummaryCard.tsx:93
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:154
-#: ../turboui/src/WorkMapV2/PinManager.tsx:361
 msgid "No data"
 msgstr "Keine Daten"
 
@@ -15346,7 +15350,7 @@ msgid "No inline comments yet."
 msgstr "Noch keine Inline-Kommentare."
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:264
+#: ../turboui/src/WorkMapV2/PinManager.tsx:251
 msgid "No matching KPIs"
 msgstr "Keine passenden KPIs"
 
@@ -16713,7 +16717,7 @@ msgid "Pick who will do it..."
 msgstr "Wähle aus, wer die Aufgabe übernimmt …"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:383
+#: ../turboui/src/WorkMapV2/PinManager.tsx:342
 msgid "Pin %{name}"
 msgstr "%{name} anheften"
 
@@ -16723,7 +16727,7 @@ msgid "Pin KPIs"
 msgstr "KPIs anheften"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:175
+#: ../turboui/src/WorkMapV2/PinManager.tsx:166
 msgid "Pinned to Work Map · %{used} of %{limit}"
 msgstr "An der Arbeitsübersicht angeheftet · %{used} von %{limit}"
 
@@ -17028,7 +17032,7 @@ msgid "Preview: %{size}"
 msgstr "Vorschau: %{size}"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:271
+#: ../turboui/src/WorkMapV2/PinManager.tsx:258
 #: ../turboui/src/WorkMapV2/Timeline.tsx:245
 #: ../turboui/src/WorkMapV2/Timeline.tsx:246
 msgid "Previous"
@@ -18200,7 +18204,7 @@ msgstr "Ziel wird wieder geöffnet"
 
 #.frontend
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:340
-#: ../turboui/src/WorkMapV2/PinManager.tsx:326
+#: ../turboui/src/WorkMapV2/PinManager.tsx:303
 msgid "Reorder %{name}"
 msgstr "%{name} neu anordnen"
 
@@ -19066,8 +19070,8 @@ msgstr "Suchindex"
 
 #.frontend
 #: ../turboui/src/KpiGoalLinks/index.tsx:29
-#: ../turboui/src/WorkMapV2/PinManager.tsx:198
-#: ../turboui/src/WorkMapV2/PinManager.tsx:199
+#: ../turboui/src/WorkMapV2/PinManager.tsx:191
+#: ../turboui/src/WorkMapV2/PinManager.tsx:192
 msgid "Search KPIs"
 msgstr "KPIs suchen"
 
@@ -22775,7 +22779,7 @@ msgstr "Nur vertrauenswürdige E-Mail-Domains"
 #.frontend
 #: ../turboui/src/InfiniteScroll/index.tsx:117
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:80
-#: ../turboui/src/WorkMapV2/PinManager.tsx:232
+#: ../turboui/src/WorkMapV2/PinManager.tsx:225
 #: assets/js/pages/CompanyWorkMapPage/page.tsx:46
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
@@ -23110,7 +23114,7 @@ msgid "Unnamed"
 msgstr "Unbenannt"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:383
+#: ../turboui/src/WorkMapV2/PinManager.tsx:342
 msgid "Unpin %{name}"
 msgstr "%{name} lösen"
 
@@ -23852,9 +23856,9 @@ msgid "View all"
 msgstr "Alle ansehen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/PinManager.tsx:37
-#: ../turboui/src/WorkMapV2/PinManager.tsx:148
-#: ../turboui/src/WorkMapV2/PinManager.tsx:152
+#: ../turboui/src/WorkMapV2/PinManager.tsx:33
+#: ../turboui/src/WorkMapV2/PinManager.tsx:140
+#: ../turboui/src/WorkMapV2/PinManager.tsx:144
 msgid "View all KPIs"
 msgstr "Alle KPIs anzeigen"
 
