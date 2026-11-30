@@ -2,6 +2,7 @@ defmodule Operately.MD.ProjectTest do
   use Operately.DataCase
 
   alias Operately.Repo
+  alias Operately.Support.QueryCounter
 
   setup ctx do
     ctx
@@ -103,6 +104,8 @@ defmodule Operately.MD.ProjectTest do
   end
 
   test "batches comments and authors across published check-ins", ctx do
+    {_, baseline} = render_with_query_counts(ctx.project)
+
     ctx =
       ctx
       |> Factory.add_project_check_in(:older, :project, :creator)
@@ -116,10 +119,11 @@ defmodule Operately.MD.ProjectTest do
     Repo.update!(change(ctx.newer, published_at: ~U[2026-01-04 10:00:00Z]))
     Repo.update!(change(ctx.draft, state: :draft, published_at: nil))
 
-    project = prepare_project(ctx.project)
-    {rendered, queries} = measure_check_in_queries(fn -> Operately.MD.Project.render(project) end)
+    {rendered, counts} = render_with_query_counts(ctx.project)
 
-    assert Enum.frequencies(queries) == %{comments: 1, authors: 1}
+    assert counts["comments"] == Map.get(baseline, "comments", 0) + 1
+    assert counts["people"] == Map.get(baseline, "people", 0) + 1
+
     [_overview, newer, older] = String.split(rendered, "### Check-in on ")
     assert newer =~ "Newer check-in comment"
     refute newer =~ "Older check-in comment"
@@ -296,43 +300,8 @@ defmodule Operately.MD.ProjectTest do
 
   defp rich_text(text), do: Operately.Support.RichText.rich_text(text)
 
-  defp measure_check_in_queries(fun) do
-    handler_id = {__MODULE__, make_ref()}
-    caller = self()
-
-    :telemetry.attach(
-      handler_id,
-      [:operately, :repo, :query],
-      fn _, _, metadata, _ ->
-        if self() == caller do
-          case metadata do
-            %{source: "comments", query: query} ->
-              unless String.contains?(query, "GROUP BY"), do: send(caller, {handler_id, :comments})
-
-            %{source: "people"} ->
-              send(caller, {handler_id, :authors})
-
-            _ ->
-              :ok
-          end
-        end
-      end,
-      nil
-    )
-
-    try do
-      result = fun.()
-      {result, collect_check_in_queries(handler_id)}
-    after
-      :telemetry.detach(handler_id)
-    end
-  end
-
-  defp collect_check_in_queries(handler_id) do
-    receive do
-      {^handler_id, query_kind} -> [query_kind | collect_check_in_queries(handler_id)]
-    after
-      0 -> []
-    end
+  defp render_with_query_counts(project) do
+    project = prepare_project(project)
+    QueryCounter.count_selects(["comments", "people"], fn -> Operately.MD.Project.render(project) end)
   end
 end
