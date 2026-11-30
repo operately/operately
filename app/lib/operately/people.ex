@@ -421,6 +421,29 @@ defmodule Operately.People do
     end
   end
 
+  def reset_account_password(account, attrs, token) do
+    Multi.new()
+    |> Multi.run(:consume_token, fn _, _ -> consume_reset_password_token(account, token) end)
+    |> Multi.run(:account, fn _, _ -> reset_account_password(account, attrs) end)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{account: account}} -> {:ok, account}
+      {:error, _, reason, _} -> {:error, reason}
+    end
+  end
+
+  defp consume_reset_password_token(account, token) do
+    # Serialize all recovery attempts for this account before rechecking the token.
+    Repo.one(from a in Account, where: a.id == ^account.id, lock: "FOR UPDATE")
+
+    with {:ok, query} <- AccountToken.verify_email_token_query(token, "reset_password"),
+         {1, _} <- query |> where([_token, a], a.id == ^account.id) |> exclude(:select) |> Repo.delete_all() do
+      {:ok, :consumed}
+    else
+      _ -> {:error, :invalid_token}
+    end
+  end
+
   def find_or_create_account(attrs) do
     case find_or_create_account_with_source(attrs) do
       {:ok, account, _source} -> {:ok, account}
