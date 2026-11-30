@@ -6,6 +6,21 @@ msgstr "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:26
+msgid "Return to the Operately desktop app."
+msgstr "Revenez à l’application de bureau Operately."
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+msgid "Sign in to the desktop app as %{email}?"
+msgstr "Se connecter à l’application de bureau avec l’adresse %{email} ?"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:18
+msgid "Sign in with your browser"
+msgstr "Se connecter dans le navigateur"
+
 #.frontend
 #: assets/js/layouts/CompanyLayout/contactUsLink.ts:6
 msgid "\n\norg name: %{companyName}\norg id: %{companyId}\n\n"
@@ -66,19 +81,15 @@ msgstr "%{author} <action>a commenté</action> la <activity>reprise du projet</a
 msgid "%{author} <action>commented</action> on <activity>project resuming</activity> in the <project>%{projectName}</project> project"
 msgstr "%{author} <action>a commenté</action> la <activity>reprise du projet</activity> dans le projet <project>%{projectName}</project>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ProjectCheckInCommented/index.tsx:54
+#~ msgid "%{author} <action>commented</action> on <checkIn>Check-In</checkIn>"
+#~ msgstr "%{author} <action>a commenté</action> le <checkIn>point d’avancement</checkIn>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ProjectCheckInCommented/index.tsx:62
+#~ msgid "%{author} <action>commented</action> on <checkIn>Check-In</checkIn> in the <project>%{projectName}</project> project"
+#~ msgstr "%{author} <action>a commenté</action> le <checkIn>point d’avancement</checkIn> dans le projet <project>%{projectName}</project>"
 
 #.frontend
 #: assets/js/features/activities/ProjectCheckInCommented/index.tsx:54
@@ -198,19 +209,15 @@ msgstr "%{author} <action>a commenté</action> la tâche <task>%{taskName}</task
 msgid "%{author} <action>commented</action> on <task>%{taskName}</task> in the <space>%{spaceName}</space> space"
 msgstr "%{author} <action>a commenté</action> la tâche <task>%{taskName}</task> dans l’espace <space>%{spaceName}</space>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/GoalCheckInCommented/index.tsx:54
+#~ msgid "%{author} <action>commented</action> on a <checkIn>Check-In</checkIn>"
+#~ msgstr "%{author} <action>a commenté</action> un <checkIn>point d’avancement</checkIn>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/GoalCheckInCommented/index.tsx:62
+#~ msgid "%{author} <action>commented</action> on a <checkIn>Check-In</checkIn> in the <goal>%{goalName}</goal> goal"
+#~ msgstr "%{author} <action>a commenté</action> un <checkIn>point d’avancement</checkIn> dans l’objectif <goal>%{goalName}</goal>"
 
 #.frontend
 #: assets/js/features/activities/GoalCheckInCommented/index.tsx:54
@@ -352,19 +359,15 @@ msgstr "%{author} <checkIn>a publié un point d’avancement</checkIn>"
 msgid "%{author} <checkIn>submitted a check-in</checkIn> for <goal>%{goalName}</goal>"
 msgstr "%{author} <checkIn>a publié un point d’avancement</checkIn> pour l’objectif <goal>%{goalName}</goal>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ProjectCheckInAcknowledged/index.tsx:44
+#~ msgid "%{author} acknowledged a <checkIn>Check-In</checkIn>"
+#~ msgstr "%{author} a confirmé la lecture d’un <checkIn>point d’avancement</checkIn>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ProjectCheckInAcknowledged/index.tsx:52
+#~ msgid "%{author} acknowledged a <checkIn>Check-In</checkIn> in the <project>%{projectName}</project> project"
+#~ msgstr "%{author} a confirmé la lecture d’un <checkIn>point d’avancement</checkIn> dans le projet <project>%{projectName}</project>"
 
 #.frontend
 #: assets/js/features/activities/ProjectCheckInAcknowledged/index.tsx:44
@@ -376,19 +379,15 @@ msgstr "%{author} a confirmé la lecture d’un <checkIn>point d’avancement</c
 msgid "%{author} acknowledged a <checkIn>check-in</checkIn> in the <project>%{projectName}</project> project"
 msgstr "%{author} a confirmé la lecture d’un <checkIn>point d’avancement</checkIn> dans le projet <project>%{projectName}</project>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/GoalCheckInAcknowledgement/index.tsx:42
+#~ msgid "%{author} acknowledged the <checkIn>Check-In</checkIn>"
+#~ msgstr "%{author} a confirmé la lecture du <checkIn>point d’avancement</checkIn>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/GoalCheckInAcknowledgement/index.tsx:50
+#~ msgid "%{author} acknowledged the <checkIn>Check-In</checkIn> in the <goal>%{goalName}</goal> goal"
+#~ msgstr "%{author} a confirmé la lecture du <checkIn>point d’avancement</checkIn> dans l’objectif <goal>%{goalName}</goal>"
 
 #.frontend
 #: assets/js/features/activities/GoalCheckInAcknowledgement/index.tsx:42
@@ -2541,19 +2540,15 @@ msgstr "%{author} a défini l’échéance du projet %{project_name}"
 msgid "%{author} set the due date for %{project_name} to %{new_date}."
 msgstr "%{author} a fixé l’échéance du projet %{project_name} au %{new_date}."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ProjectCheckInSubmitted/index.tsx:47
+#~ msgid "%{author} submitted a <checkIn>Check-In</checkIn>"
+#~ msgstr "%{author} a publié un <checkIn>point d’avancement</checkIn>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ProjectCheckInSubmitted/index.tsx:55
+#~ msgid "%{author} submitted a <checkIn>Check-In</checkIn> in the <project>%{projectName}</project> project"
+#~ msgstr "%{author} a publié un <checkIn>point d’avancement</checkIn> dans le projet <project>%{projectName}</project>"
 
 #.frontend
 #: assets/js/features/activities/ProjectCheckInSubmitted/index.tsx:47
@@ -3016,12 +3011,10 @@ msgstr[1] "%{count} mises à jour dans %{place}"
 msgid "%{current} / Unlimited"
 msgstr "%{current} / Illimité"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMap/utils/timeline.ts:100
+#~ msgid "%{date} - no deadline"
+#~ msgstr "%{date} — sans échéance"
 
 #.frontend
 #: ../turboui/src/WorkMap/utils/timeline.ts:100
@@ -3038,12 +3031,10 @@ msgstr "%{delta} par rapport à la valeur précédente"
 msgid "%{displayName} (%{key})"
 msgstr "%{displayName} (%{key})"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/goals/GoalCheckIn/Form.tsx:295
+#~ msgid "%{durationHumanized} until the deadline."
+#~ msgstr "%{durationHumanized} avant l’échéance."
 
 #.frontend
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:295
@@ -3195,12 +3186,10 @@ msgstr "%{name} utilise déjà Operately. Nous avons ajouté cette personne à %
 msgid "%{name} has been added"
 msgstr "Ajout de %{name} effectué"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:20
+#~ msgid "%{name} has been added to the company and an email has been sent to notify them."
+#~ msgstr "%{name} fait désormais partie de l’entreprise et a reçu un e-mail de notification."
 
 #.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:19
@@ -3325,12 +3314,10 @@ msgstr "%{price} / mois"
 msgid "%{role} on <location>%{location}</location>"
 msgstr "%{role} pour <location>%{location}</location>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceKanbanPage/index.tsx:65
+#~ msgid "%{space} Tasks"
+#~ msgstr "Tâches de l’espace %{space}"
 
 #.frontend
 #: ../turboui/src/utils/timeframes.tsx:56
@@ -4483,12 +4470,10 @@ msgstr "**%{date}** — %{author} a mis à jour le calendrier du projet"
 msgid "**Item Format:** Name (Type) [ID: id] | Status | State | Progress | Champion | Space | Timeframe"
 msgstr "**Format des éléments :** Nom (Type) [ID : id] | Statut | État | Avancement | Responsable | Espace | Période"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/LobbyPage/index.tsx:117
+#~ msgid "+ Create organization"
+#~ msgstr "+ Créer une entreprise"
 
 #.elixir
 #: lib/operately_email/templates/project_created.html.eex:7
@@ -4584,11 +4569,11 @@ msgstr[0] "En retard de %{count} jour"
 msgstr[1] "En retard de %{count} jours"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #: lib/operately_email/check_in_overview.ex:61
+#~ msgid "1 day until the deadline."
+#~ msgid_plural "%{count} days until the deadline."
+#~ msgstr[0] "%{count} jour avant l’échéance."
+#~ msgstr[1] "%{count} jours avant l’échéance."
 
 #.elixir
 #: lib/operately_email/check_in_overview.ex:61
@@ -4739,11 +4724,11 @@ msgid "1 month ago"
 msgstr "Il y a un mois"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #: lib/operately_email/check_in_overview.ex:77
+#~ msgid "1 month until the deadline."
+#~ msgid_plural "%{count} months until the deadline."
+#~ msgstr[0] "%{count} mois avant l’échéance."
+#~ msgstr[1] "%{count} mois avant l’échéance."
 
 #.elixir
 #: lib/operately_email/check_in_overview.ex:77
@@ -4981,11 +4966,11 @@ msgid "1 week ago"
 msgstr "Il y a une semaine"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #: lib/operately_email/check_in_overview.ex:69
+#~ msgid "1 week until the deadline."
+#~ msgid_plural "%{count} weeks until the deadline."
+#~ msgstr[0] "%{count} semaine avant l’échéance."
+#~ msgstr[1] "%{count} semaines avant l’échéance."
 
 #.elixir
 #: lib/operately_email/check_in_overview.ex:69
@@ -5099,12 +5084,10 @@ msgstr "<author/> <icon/><text>a terminé le jalon</text>"
 msgid "<author/> <icon/><text>re-opened the milestone</text>"
 msgstr "<author/> <icon/><text>a rouvert le jalon</text>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:179
+#~ msgid "<author/> <text>acknowledged this Check-In</text><icon/>"
+#~ msgstr "<author/> <text>a confirmé la lecture de ce point d’avancement</text><icon/>"
 
 #.frontend
 #: ../turboui/src/Timeline/ActivityComponents.tsx:179
@@ -5412,12 +5395,10 @@ msgstr "Un endroit pour partager des documents enrichis, des images, des vidéos
 msgid "A second update is needed to plot a trend line."
 msgstr "Une deuxième valeur est nécessaire pour tracer une courbe de tendance."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:106
+#~ msgid "A space keeps your team's work together."
+#~ msgstr "Un espace regroupe le travail de votre équipe."
 
 #.frontend
 #: assets/js/features/activities/TaskAssigneeUpdating/index.tsx:230
@@ -5581,12 +5562,11 @@ msgstr "Confirmer la lecture"
 msgid "Acknowledge Retrospective"
 msgstr "Confirmer la lecture du bilan"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/pages/GoalCheckInPage/AckCTA.tsx:47
+#~ #: assets/js/pages/ProjectCheckInPage/AckCTA.tsx:45
+#~ msgid "Acknowledge this Check-In"
+#~ msgstr "Confirmer la lecture de ce point d’avancement"
 
 #.frontend
 #: assets/js/pages/GoalCheckInPage/AckCTA.tsx:47
@@ -6000,12 +5980,10 @@ msgstr "Ajouter des membres à %{name}"
 msgid "Add milestone"
 msgstr "Ajouter un jalon"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/MilestoneList/EmptyState.tsx:22
+#~ msgid "Add milestones to track key deliverables and deadlines"
+#~ msgstr "Ajoutez des jalons pour suivre les principaux livrables et échéances"
 
 #.frontend
 #: ../turboui/src/MilestoneList/EmptyState.tsx:22
@@ -6291,12 +6269,10 @@ msgstr "L’ajout ou la réactivation de personnes seront bloqués lorsque la li
 msgid "Adding under <goal>%{goalName}</goal>"
 msgstr "Ajout sous l’objectif <goal>%{goalName}</goal>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:31
+#~ msgid "Adjust how Operately looks for you"
+#~ msgstr "Personnalisez l’apparence d’Operately"
 
 #.elixir
 #.frontend
@@ -6553,12 +6529,10 @@ msgstr "Toute personne disposant du lien peut lire la dernière version de ce do
 msgid "App updated"
 msgstr "Application mise à jour"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:54
+#~ msgid "Appearance"
+#~ msgstr "Apparence"
 
 #.frontend
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:599
@@ -6993,12 +6967,10 @@ msgstr "Retour"
 msgid "Back to Company Admin"
 msgstr "Retour à l’administration de l’entreprise"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ResourceHubDraftsPage/index.tsx:28
+#~ msgid "Back to Docs & Files"
+#~ msgstr "Retour aux documents et fichiers"
 
 #.frontend
 #: assets/js/pages/SpaceAddPage/index.tsx:59
@@ -7037,12 +7009,10 @@ msgstr "Retour à Équipe et accès"
 msgid "Back to company selection"
 msgstr "Retour au choix de l’entreprise"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/PreviewPage/index.tsx:39
+#~ msgid "Back to editor"
+#~ msgstr "Retour à l’éditeur"
 
 #.frontend
 #: assets/js/pages/InviteLinkFullPage/index.tsx:48
@@ -7054,12 +7024,11 @@ msgstr "Retour à l’accueil"
 msgid "Back to template"
 msgstr "Retour au modèle"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CompanyImportPage/index.tsx:54
+#~ #: assets/js/pages/NewCompanyPage/index.tsx:54
+#~ msgid "Back to the Lobby"
+#~ msgstr "Retour au choix de l’entreprise"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:285
@@ -7257,12 +7226,10 @@ msgstr "Bloqué ou arrêté volontairement"
 msgid "Board"
 msgstr "Tableau"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:101
+#~ msgid "Board and Resource Hub changes save immediately."
+#~ msgstr "Les modifications des tableaux et des espaces de ressources sont enregistrées immédiatement."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:77
@@ -7565,12 +7532,10 @@ msgstr "Impossible de déplacer la tâche vers un statut inconnu"
 msgid "Can’t find your code? Check your spam folder or request another."
 msgstr "Vous ne trouvez pas votre code ? Vérifiez vos courriers indésirables ou demandez un nouveau code."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/pages/SignUpWithEmailPage/index.tsx:244
+#~ msgid "Can’t find your code? Check your spam folder."
+#~ msgstr "Vous ne trouvez pas votre code ? Vérifiez vos courriers indésirables."
 
 #.frontend
 #: ../turboui/src/ReviewPage/index.tsx:136
@@ -7748,12 +7713,10 @@ msgstr "A défini <goal>%{goalName}</goal> comme objectif parent."
 msgid "Changed the project timeline"
 msgstr "A modifié le calendrier du projet"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:144
+#~ msgid "Changes to boards and Resource Hubs are saved immediately, even when their category is hidden."
+#~ msgstr "Les modifications des tableaux et des espaces de ressources sont enregistrées immédiatement, même lorsque leur catégorie est masquée."
 
 #.frontend
 #: ../turboui/src/Checklist/index.tsx:329
@@ -7761,12 +7724,11 @@ msgstr "A modifié le calendrier du projet"
 msgid "Check"
 msgstr "Élément de la liste de contrôle"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/GoalCheckIn/index.tsx:21
+#~ #: assets/js/features/activities/GoalCheckIn/index.tsx:25
+#~ msgid "Check In"
+#~ msgstr "Publier un point d’avancement"
 
 #.frontend
 #: ../turboui/src/GoalPage/Sidebar.tsx:259
@@ -7822,26 +7784,34 @@ msgstr "Consultez vos e-mails pour obtenir le code"
 msgid "Check your new inbox"
 msgstr "Consultez votre nouvelle boîte de réception"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CommentSection/CommentSection.tsx:25
+#~ #: ../turboui/src/CommentSection/FeedRows.tsx:81
+#~ #: assets/js/features/activities/feedItemLinks.tsx:55
+#~ #: assets/js/features/activities/feedItemLinks.tsx:60
+#~ #: assets/js/features/activities/feedItemLinks.tsx:65
+#~ #: assets/js/features/activities/feedItemLinks.tsx:70
+#~ #: assets/js/pages/ProjectCheckInNewPage/page.tsx:76
+#~ #: assets/js/pages/ProjectCheckInPage/page.tsx:58
+#~ msgid "Check-In"
+#~ msgstr "Point d’avancement"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CheckInCard/index.tsx:58
+#~ #: ../turboui/src/CheckInHeader/index.tsx:33
+#~ #: assets/js/pages/GoalCheckInNewPage/index.tsx:45
+#~ msgid "Check-In for <date/>"
+#~ msgstr "Point d’avancement du <date/>"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/GoalPage/CheckIns.tsx:16
+#~ #: ../turboui/src/GoalPage/index.tsx:239
+#~ #: ../turboui/src/ProjectPage/CheckIns.tsx:18
+#~ #: assets/js/pages/ProjectCheckInEditPage/navigation.tsx:19
+#~ #: assets/js/pages/ProjectCheckInNewPage/page.tsx:101
+#~ #: assets/js/pages/ProjectCheckInPage/page.tsx:153
+#~ msgid "Check-Ins"
+#~ msgstr "Points d’avancement"
 
 #.frontend
 #: assets/js/features/activities/GoalCheckIn/index.tsx:21
@@ -8027,12 +7997,10 @@ msgstr "Choisir un modèle de projet"
 msgid "Choose a status for the destination board."
 msgstr "Choisissez un statut pour le tableau de destination."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:142
+#~ msgid "Choose a thread for this passage."
+#~ msgstr "Sélectionnez un fil de commentaires pour ce passage."
 
 #.elixir
 #: lib/operately/comments/create_milestone_comment_operation.ex:123
@@ -8074,12 +8042,10 @@ msgstr "Choisissez le mode d’envoi des mentions directes."
 msgid "Choose how long Operately should wait before sending batched activity emails. When direct mentions are instant, this still applies to all other activity emails."
 msgstr "Choisissez combien de temps Operately doit attendre avant d’envoyer les e-mails d’activité groupés. Si les mentions directes sont envoyées immédiatement, ce délai s’applique tout de même aux autres e-mails d’activité."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/pages/AccountAppearancePage/index.tsx:65
+#~ msgid "Choose if appearance should be light, or dark, or follow your computer's settings."
+#~ msgstr "Choisissez une apparence claire ou sombre, ou suivez les paramètres de votre ordinateur."
 
 #.frontend
 #: ../turboui/src/PersonField/index.tsx:411
@@ -8106,12 +8072,10 @@ msgstr "Choisissez les parties de ce projet à copier dans le modèle."
 msgid "Choose which tools appear on the space page."
 msgstr "Choisissez les outils à afficher sur la page de l’espace."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:38
+#~ msgid "Choose your AI client to see the setup steps."
+#~ msgstr "Choisissez votre client IA pour voir les étapes de configuration."
 
 #.frontend
 #: ../turboui/src/DateField/index.tsx:499
@@ -8483,10 +8447,11 @@ msgstr "Entreprises"
 msgid "Companies need to meet all activity criteria to appear here"
 msgstr "Les entreprises doivent remplir tous les critères d’activité pour apparaître ici"
 
+#.elixir
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:119
-#: ../turboui/src/CompanyNavigation/index.tsx:234
-msgctxt "navigation"
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:255
+#: lib/operately/md/space.ex:23
+#: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:150
 msgid "Company"
 msgstr "Entreprise"
 
@@ -8743,12 +8708,10 @@ msgstr "Terminé :"
 msgid "Concrete steps and tasks with specific deliverables. Get things done."
 msgstr "Des étapes concrètes et des tâches avec des livrables précis. Passez à l’action."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:37
+#~ msgid "Configure how activity and summary emails are delivered"
+#~ msgstr "Configurez l’envoi des e-mails d’activité et de récapitulatif"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:22
@@ -9138,12 +9101,10 @@ msgstr "Impossible de supprimer l’élément du fil d’activité"
 msgid "Could not load boards."
 msgstr "Impossible de charger les tableaux."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:55
+#~ msgid "Could not rename Docs & Files. Try again."
+#~ msgstr "Impossible de renommer Documents et fichiers. Réessayez."
 
 #.frontend
 #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:55
@@ -10543,11 +10504,15 @@ msgid "Due <date/>"
 msgstr "Échéance le <date/>"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/GoalPage/Sidebar.tsx:77
+#~ #: ../turboui/src/MilestonePage/components/Sidebar.tsx:85
+#~ #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:210
+#~ #: assets/js/features/goals/GoalCheckIn/Form.tsx:452
+#~ #: lib/operately/md/goal/timeframe.ex:10
+#~ #: lib/operately/md/project/timeframe.ex:11
+#~ msgid "Due Date"
+#~ msgstr "Échéance"
 
 #.elixir
 #.frontend
@@ -10752,12 +10717,10 @@ msgstr "Modifier le lien"
 msgid "Edit Profile"
 msgstr "Modifier le profil"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/pages/ProjectCheckInEditPage/page.tsx:94
+#~ msgid "Edit Project Check-In"
+#~ msgstr "Modifier le point d’avancement du projet"
 
 #.frontend
 #: assets/js/pages/SpaceEditPage/index.tsx:45
@@ -10928,12 +10891,10 @@ msgstr "Modification du bilan"
 msgid "Editing locked after 3 days"
 msgstr "Modification verrouillée après 3 jours"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:194
+#~ msgid "Editing the Check-In from <date/>"
+#~ msgstr "Modification du point d’avancement du <date/>"
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:194
@@ -11710,11 +11671,9 @@ msgid "Failed to copy comment link to clipboard"
 msgstr "Impossible de copier le lien du commentaire dans le presse-papiers"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #: lib/operately_web/api/cli_auth.ex:550
+#~ msgid "Failed to create account"
+#~ msgstr "Impossible de créer le compte"
 
 #.frontend
 #: assets/js/pages/ProjectPage/index.tsx:793
@@ -11829,12 +11788,11 @@ msgstr "Impossible de charger les entreprises"
 msgid "Failed to move task"
 msgstr "Impossible de déplacer la tâche"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/models/tasks/useTaskSlideInProps.tsx:217
+#~ #: assets/js/pages/TaskPage/index.tsx:376
+#~ msgid "Failed to move task."
+#~ msgstr "Impossible de déplacer la tâche."
 
 #.frontend
 #: assets/js/models/comments/useOptimisticComments.tsx:133
@@ -12119,12 +12077,10 @@ msgstr "Impossible de modifier les statuts de tâche"
 msgid "Failed to update tasks view"
 msgstr "Impossible de modifier la vue des tâches"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/pages/AccountAppearancePage/index.tsx:54
+#~ msgid "Failed to update theme"
+#~ msgstr "Impossible de modifier le thème"
 
 #.frontend
 #: assets/js/pages/InviteTeamPage/index.tsx:63
@@ -12503,11 +12459,11 @@ msgid "Go back to Home"
 msgstr "Retour à l’accueil"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ErrorPage/index.tsx:45
+#~ #: lib/operately_web/controllers/error_html/service_unavailable.html.heex:22
+#~ msgid "Go back to Lobby"
+#~ msgstr "Retour au choix de l’entreprise"
 
 #.elixir
 #.frontend
@@ -12563,12 +12519,11 @@ msgstr "Objectif au format Markdown"
 msgid "Goal Champion"
 msgstr "Responsable de l’objectif"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/pages/GoalCheckInPage/useGoalCheckInPageTitle.tsx:11
+#~ #: assets/js/pages/GoalCheckInPage/useGoalCheckInPageTitle.tsx:13
+#~ msgid "Goal Check-In"
+#~ msgstr "Point d’avancement de l’objectif"
 
 #.frontend
 #: ../turboui/src/GoalPage/Sidebar.tsx:310
@@ -12922,12 +12877,10 @@ msgstr "Imports"
 msgid "Imports and reconciles Operately-managed Polar products. Unrelated manual Polar products are ignored."
 msgstr "Importe et réconcilie les produits Polar gérés par Operately. Les produits Polar créés manuellement sans lien avec Operately sont ignorés."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:155
+#~ msgid "In a new chat, open + → Connectors and enable Operately."
+#~ msgstr "Dans une nouvelle conversation, ouvrez + → Connecteurs et activez Operately."
 
 #.frontend
 #: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:35
@@ -13000,12 +12953,10 @@ msgstr "Inséré"
 msgid "Install the plugin, start a new chat, type @, and select Operately. Then copy and run one of these prompts."
 msgstr "Installez le plugin, démarrez une nouvelle conversation, saisissez @ et sélectionnez Operately. Copiez ensuite l’une de ces requêtes et lancez-la."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:132
+#~ msgid "Install the plugin, then type @ in a new chat and select Operately."
+#~ msgstr "Installez le plugin, puis saisissez @ dans une nouvelle conversation et sélectionnez Operately."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:112
@@ -13249,24 +13200,20 @@ msgstr "Valeur invalide pour l’énumération d’entiers %{type} : %{parsed_v
 msgid "Invitation Expired"
 msgstr "Invitation expirée"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:32
+#~ msgid "Invitation Link"
+#~ msgstr "Lien d’invitation"
 
 #.frontend
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:287
 msgid "Invitation URL"
 msgstr "URL d’invitation"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:32
+#~ msgid "Invitation message"
+#~ msgstr "Message d’invitation"
 
 #.frontend
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:165
@@ -13624,12 +13571,10 @@ msgstr "Conserver le modèle"
 msgid "Keep update"
 msgstr "Conserver la valeur enregistrée"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:126
+#~ msgid "Keeps this metric up to date."
+#~ msgstr "Tient cette mesure à jour."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:282
@@ -13664,12 +13609,10 @@ msgstr "LIENS"
 msgid "Language"
 msgstr "Langue"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:68
+#~ msgid "Language & time"
+#~ msgstr "Langue et heure"
 
 #.frontend
 #: ../turboui/src/SearchPage/filterOptions.ts:31
@@ -13744,12 +13687,10 @@ msgstr "Dernier enregistrement le <date/>"
 msgid "Last update"
 msgstr "Dernière mise à jour"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:117
+#~ msgid "Last updated"
+#~ msgstr "Dernière mise à jour"
 
 #.frontend
 #: ../turboui/src/DocumentVersionComparisonPage/ComparisonPanel.tsx:91
@@ -13776,12 +13717,10 @@ msgstr "Dernière valeur"
 msgid "Layout"
 msgstr "Disposition"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:126
+#~ msgid "Leads the work and shares progress."
+#~ msgstr "Pilote le travail et partage l’avancement."
 
 #.frontend
 #: ../turboui/src/AccountApiTokensPage/index.tsx:469
@@ -13799,12 +13738,10 @@ msgstr "Ajoutez vos notes ici…"
 msgid "Let teammates know what you focus on. You can change this later."
 msgstr "Présentez vos activités à votre équipe. Vous pourrez modifier ces informations plus tard."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:186
+#~ msgid "Let's Check In"
+#~ msgstr "Faisons le point"
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:186
@@ -14083,12 +14020,10 @@ msgstr "Chargement…"
 msgid "Loading…"
 msgstr "Chargement…"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/LobbyPage/index.tsx:32
+#~ msgid "Lobby"
+#~ msgstr "Choisir une entreprise"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/index.tsx:160
@@ -14257,12 +14192,10 @@ msgstr "Gérer les statuts"
 msgid "Manage team members"
 msgstr "Gérer les membres de l’équipe"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:25
+#~ msgid "Manage the account settings available to you."
+#~ msgstr "Gérez les paramètres du compte auxquels vous avez accès."
 
 #.frontend
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:83
@@ -14623,12 +14556,10 @@ msgstr "Chiffre d’affaires mensuel"
 msgid "Months"
 msgstr "Mois"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:107
+#~ msgid "More details are in the docs: <actionLink>Setup guides</actionLink>"
+#~ msgstr "Consultez la documentation pour en savoir plus : <actionLink>Guides de configuration</actionLink>"
 
 #.frontend
 #: ../turboui/src/RichEditor/components/Toolbar.tsx:143
@@ -15136,12 +15067,10 @@ msgstr "Aucun accès"
 msgid "No Companies Found"
 msgstr "Aucune entreprise trouvée"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/KpiStrip.tsx:97
+#~ msgid "No KPIs pinned to this map."
+#~ msgstr "Aucun KPI épinglé sur cette carte."
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:104
@@ -15158,12 +15087,10 @@ msgstr "Aucun KPI pour le moment. Suivez une valeur dans le temps, comme le nomb
 msgid "No MCP connections yet."
 msgstr "Aucune connexion MCP pour le moment."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:167
+#~ msgid "No Resource Hubs yet."
+#~ msgstr "Aucun espace de ressources pour le moment."
 
 #.elixir
 #: lib/operately/md/workmap.ex:114
@@ -15501,12 +15428,10 @@ msgstr "Aucune nouvelle mise à jour."
 msgid "No one"
 msgstr "Personne"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/OtherPeopleWithAccess/OtherPeopleWithAccess.tsx:43
+#~ msgid "No one else has access beyond people already assigned to this project."
+#~ msgstr "Seules les personnes déjà assignées à ce projet y ont accès."
 
 #.frontend
 #: ../turboui/src/Subscriptions/CurrentSubscriptions.tsx:202
@@ -15703,12 +15628,10 @@ msgstr "Aucun indicateur défini."
 msgid "No targets or checklist"
 msgstr "Aucun indicateur ni liste de contrôle"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:153
+#~ msgid "No task boards yet."
+#~ msgstr "Aucun tableau de tâches pour le moment."
 
 #.elixir
 #.frontend
@@ -15755,11 +15678,18 @@ msgstr "Aucun domaine e-mail autorisé. Seuls les membres ajoutés manuellement 
 msgid "No work to show."
 msgstr "Aucun travail à afficher."
 
+#.elixir
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:147
-msgctxt "column colors"
+#: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:218
+#: ../turboui/src/KpiGoalLinks/index.tsx:49
+#: lib/operately/md/milestone.ex:105
+#: lib/operately/md/milestone.ex:108
+#: lib/operately/md/space.ex:93
+#: lib/operately/md/space.ex:96
+#: lib/operately/md/task.ex:149
+#: lib/operately/md/task.ex:152
 msgid "None"
-msgstr "Aucune"
+msgstr "Non renseigné"
 
 #.elixir
 #: lib/operately/md/project.ex:332
@@ -16676,28 +16606,25 @@ msgid "Peers"
 msgstr "Collègues ayant le même responsable hiérarchique"
 
 #.frontend
-#: ../turboui/src/CuratedTemplates/PreviewPage/index.tsx:26
-#: ../turboui/src/SmallStatusIndicator/constants.ts:28
-#: ../turboui/src/StatusBadge/index.tsx:159
-msgctxt "work status"
+#: ../turboui/src/SearchIndexAdminPage/index.tsx:274
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:55
 msgid "Pending"
-msgstr "Non commencé"
+msgstr "En attente"
 
-
+#.elixir
 #.frontend
-#: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:45
-#: ../turboui/src/CompanyNavigation/index.tsx:131
-#: assets/js/pages/PeoplePage/page.tsx:14
-msgctxt "navigation"
+#: ../turboui/src/SearchIndexAdminPage/index.tsx:262
+#: ../turboui/src/SearchPage/filterOptions.ts:14
+#: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:93
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:256
+#: lib/operately/md/task.ex:56
 msgid "People"
-msgstr "Annuaire"
+msgstr "Personnes"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:110
+#~ msgid "People (optional)"
+#~ msgstr "Personnes (facultatif)"
 
 #.elixir
 #: lib/operately/md/goal.ex:125
@@ -17052,12 +16979,13 @@ msgstr "Publié le"
 msgid "Posted: %{title}"
 msgstr "A publié : %{title}"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountPage/index.tsx:55
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:50
+#~ #: ../turboui/src/AccountSettingsPage/index.tsx:52
+#~ #: ../turboui/src/CompanyNavigation/User.tsx:51
+#~ msgid "Preferences"
+#~ msgstr "Préférences"
 
 #.frontend
 #: assets/js/pages/AccountSettingsPage/index.tsx:52
@@ -17540,8 +17468,7 @@ msgid "Promoted you to an account owner"
 msgstr "Vous a attribué le rôle de propriétaire de l’entreprise"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:105
-msgctxt "email"
+#: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:252
 msgid "Provider"
 msgstr "Fournisseur"
 
@@ -18175,12 +18102,10 @@ msgstr "Renommer"
 msgid "Rename Company"
 msgstr "Renommer l’entreprise"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:50
+#~ msgid "Rename Docs & Files"
+#~ msgstr "Renommer Documents et fichiers"
 
 #.frontend
 #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:50
@@ -18208,12 +18133,12 @@ msgstr "Renommer l’entreprise"
 msgid "Renamed %{oldName} to %{newName}"
 msgstr "A renommé %{oldName} en %{newName}"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: assets/js/features/activities/ResourceHubRenamed/index.tsx:13
+#~ #: assets/js/features/activities/ResourceHubRenamed/index.tsx:15
+#~ #: assets/js/features/activities/ResourceHubRenamed/index.tsx:43
+#~ msgid "Renamed Docs & Files"
+#~ msgstr "Documents et fichiers renommés"
 
 #.frontend
 #: assets/js/features/activities/ResourceHubRenamed/index.tsx:13
@@ -18282,12 +18207,10 @@ msgstr "Réouverture de l’objectif"
 msgid "Reorder %{name}"
 msgstr "Réorganiser %{name}"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMap/components/TableRow/index.tsx:85
+#~ msgid "Reorder task"
+#~ msgstr "Réorganiser la tâche"
 
 #.frontend
 #: assets/js/pages/JoinPage/index.tsx:119
@@ -18380,12 +18303,10 @@ msgstr "Réinitialiser le mot de passe"
 msgid "Reset password instructions"
 msgstr "Instructions de réinitialisation du mot de passe"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ProfilePage/index.tsx:122
+#~ msgid "Reset task order"
+#~ msgstr "Réinitialiser l’ordre des tâches"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/Toolbar.tsx:129
@@ -18617,11 +18538,6 @@ msgid "Return"
 msgstr "Entrée"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:26
-msgid "Return to the Operately desktop app."
-msgstr "Revenez à l’application de bureau Operately."
-
-#.elixir
 #: lib/operately/md/workmap.ex:7
 msgid "Returning a hierarchical view of all goals and projects in your company."
 msgstr "Affichage d’une vue hiérarchique de tous les objectifs et projets de votre entreprise."
@@ -18803,12 +18719,10 @@ msgstr "Référent : aucun"
 msgid "Reviewing"
 msgstr "Examen"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:141
+#~ msgid "Reviews progress and gives feedback."
+#~ msgstr "Suit l’avancement et donne des retours."
 
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:196
@@ -19043,12 +18957,10 @@ msgstr "Enregistrer le contributeur"
 msgid "Save draft"
 msgstr "Enregistrer le brouillon"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataEditor.tsx:62
+#~ msgid "Save example data"
+#~ msgstr "Enregistrer les données d’exemple"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/Organize.tsx:130
@@ -19340,12 +19252,10 @@ msgstr "Voir les modifications"
 msgid "See what will change before this company moves to the Free plan."
 msgstr "Découvrez les changements prévus avant le passage de cette entreprise au forfait gratuit."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMap/components/ZeroState.tsx:73
+#~ msgid "See what you and your team are working on, with progress and deadlines."
+#~ msgstr "Consultez le travail de votre équipe et le vôtre, avec l’avancement et les échéances."
 
 #.frontend
 #: ../turboui/src/WorkMap/components/ZeroState.tsx:74
@@ -19405,12 +19315,10 @@ msgstr "Sélectionner un objectif"
 msgid "Select a goal …"
 msgstr "Sélectionner un objectif…"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:201
+#~ msgid "Select a passage to add an inline comment."
+#~ msgstr "Sélectionnez un passage pour ajouter un commentaire dans le texte."
 
 #.frontend
 #: ../turboui/src/ProjectTemplateSelection/index.tsx:191
@@ -19663,12 +19571,10 @@ msgstr "Envoi du code…"
 msgid "Separate multiple domains with commas."
 msgstr "Séparez les domaines par des virgules."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:96
+#~ msgid "Server URL"
+#~ msgstr "URL du serveur"
 
 #.frontend
 #: ../turboui/src/DateField/index.tsx:434
@@ -19909,12 +19815,10 @@ msgstr "Afficher les KPI"
 msgid "Show all"
 msgstr "Tout afficher"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:144
+#~ msgid "Show all comments"
+#~ msgstr "Afficher tous les commentaires"
 
 #.frontend
 #: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:96
@@ -19933,12 +19837,11 @@ msgstr "Afficher sur la page de l’espace"
 msgid "Show previous check-in"
 msgstr "Afficher le point d’avancement précédent"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:137
+#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:138
+#~ msgid "Show resolved"
+#~ msgstr "Afficher les commentaires résolus"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:63
@@ -19974,7 +19877,6 @@ msgstr "S’inscrire"
 msgid "Sign Up & Join %{companyName}"
 msgstr "S’inscrire et rejoindre %{companyName}"
 
-#.elixir
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
@@ -19987,11 +19889,6 @@ msgstr "Se connecter"
 msgid "Sign in to Operately, choose your company if prompted, and review the permissions before authorizing."
 msgstr "Connectez-vous à Operately, choisissez votre entreprise si nécessaire et vérifiez les autorisations avant d’autoriser l’accès."
 
-#.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
-msgid "Sign in to the desktop app as %{email}?"
-msgstr "Se connecter à l’application de bureau avec l’adresse %{email} ?"
-
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:194
 msgid "Sign in with Codex"
@@ -20001,11 +19898,6 @@ msgstr "Se connecter avec Codex"
 #: assets/js/features/auth/Buttons.tsx:31
 msgid "Sign in with Google"
 msgstr "Se connecter avec Google"
-
-#.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:18
-msgid "Sign in with your browser"
-msgstr "Se connecter dans le navigateur"
 
 #.frontend
 #: assets/js/pages/SignUpPage/index.tsx:51
@@ -20221,9 +20113,26 @@ msgstr "Source"
 msgid "Source scan"
 msgstr "Analyse de la source"
 
+#.elixir
 #.frontend
-#: ../turboui/src/RichEditor/components/MarkdownHelp.tsx:139
-msgctxt "keyboard key"
+#: ../turboui/src/CompanyAdminAddPeoplePage/components/ResourceAccessContent.tsx:10
+#: ../turboui/src/CuratedTemplates/UsePage/index.tsx:89
+#: ../turboui/src/Forms/ProjectPickers.stories.tsx:49
+#: ../turboui/src/GoalAddForm/index.tsx:103
+#: ../turboui/src/ProjectTemplatesPage/index.tsx:424
+#: ../turboui/src/TaskPage/MoveModal.tsx:114
+#: ../turboui/src/WorkMap/components/AddItemModal.tsx:137
+#: ../turboui/src/WorkMap/components/WorkMapTable.tsx:219
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:36
+#: ../turboui/src/WorkMapV2/Table.tsx:23
+#: assets/js/pages/ProjectAddPage/page.tsx:166
+#: lib/operately/md/goal.ex:30
+#: lib/operately/md/milestone.ex:21
+#: lib/operately/md/project.ex:328
+#: lib/operately/md/space.ex:85
+#: lib/operately/md/task.ex:24
+#: lib/operately/md/workmap.ex:102
+#: lib/operately_email/templates.ex:32
 msgid "Space"
 msgstr "Espace"
 
@@ -20898,12 +20807,10 @@ msgstr "Statuts de tâche"
 msgid "Task URL copied to clipboard"
 msgstr "URL de la tâche copiée dans le presse-papiers"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:149
+#~ msgid "Task boards"
+#~ msgstr "Tableaux de tâches"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/TableRow/ProjectProgressSummary.tsx:26
@@ -21464,12 +21371,10 @@ msgstr "La durée est désormais de %{new_duration}."
 msgid "The duration was changed from %{old_duration} to %{new_duration}."
 msgstr "La durée est passée de %{old_duration} à %{new_duration}."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataEditor.tsx:35
+#~ msgid "The example data has been saved."
+#~ msgstr "Les données d’exemple ont été enregistrées."
 
 #.frontend
 #: assets/js/pages/CompanyExportPage/index.tsx:54
@@ -21902,12 +21807,10 @@ msgstr[1] "Leurs %{count} rôles de projet resteront sans assignation."
 msgid "There are no deactivated team members in %{companyName}. To remove access for departing team members, visit the <actionLink>Manage Team Members</actionLink> page."
 msgstr "Aucun membre de l’équipe n’est désactivé dans %{companyName}. Pour retirer l’accès des membres qui quittent l’entreprise, consultez la page <actionLink>Gérer les membres de l’équipe</actionLink>."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:202
+#~ msgid "There are no inline comments to show."
+#~ msgstr "Aucun commentaire dans le texte à afficher."
 
 #.frontend
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:41
@@ -21935,12 +21838,10 @@ msgstr "Aucun responsable n’était défini auparavant."
 msgid "There was no previous reviewer."
 msgstr "Aucun référent n’était défini auparavant."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:23
+#~ msgid "They've received an email with this link. You can copy it here to share again if they didn't get the email or prefer another channel."
+#~ msgstr "La personne a reçu un e-mail contenant ce lien. Vous pouvez le copier ici pour le partager à nouveau si l’e-mail n’a pas été reçu ou si un autre canal est préféré."
 
 #.elixir
 #: lib/operately/company_transfers/public_error_message.ex:17
@@ -22041,11 +21942,9 @@ msgid "This client can view, create, update, delete, and archive workspace conte
 msgstr "Ce client peut consulter, créer, modifier, supprimer et archiver du contenu dans votre entreprise."
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:136
+#~ msgid "This client uses a localhost redirect URI. Confirm that you trust the local application before approving."
+#~ msgstr "Ce client utilise une URI de redirection localhost. Vérifiez que vous faites confiance à l’application locale avant d’autoriser l’accès."
 
 #.frontend
 #: ../turboui/src/AccountChangeEmailPage/VerificationStep.tsx:40
@@ -22053,12 +21952,10 @@ msgstr "Ce client peut consulter, créer, modifier, supprimer et archiver du con
 msgid "This code has expired. Request a new code to continue."
 msgstr "Ce code a expiré. Demandez un nouveau code pour continuer."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/InlineComments/CommentsPanel.tsx:150
+#~ msgid "This comment thread is no longer available."
+#~ msgstr "Ce fil de commentaires n’est plus disponible."
 
 #.frontend
 #: ../turboui/src/CommentSection/CommentInput.tsx:344
@@ -22870,7 +22767,6 @@ msgstr "Les domaines e-mail autorisés permettent de s’inscrire dans cette ent
 msgid "Trusted email domains only"
 msgstr "Domaines e-mail autorisés uniquement"
 
-#.elixir
 #.frontend
 #: ../turboui/src/InfiniteScroll/index.tsx:117
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:80
@@ -23588,12 +23484,10 @@ msgstr "Utilise Operately pour afficher les objectifs en difficulté, qui en est
 msgid "Use Operately to summarize last week’s project progress and blockers."
 msgstr "Utilise Operately pour résumer l’avancement des projets et les points bloquants de la semaine passée."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:263
+#~ msgid "Use Operately to summarize my projects’ progress and blockers from the past week."
+#~ msgstr "Utilise Operately pour résumer l’avancement de mes projets et leurs points bloquants de la semaine passée."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:133
@@ -23629,12 +23523,11 @@ msgstr "Utilisez au moins 12 caractères, dont une majuscule, une minuscule et u
 msgid "Use for backlog or paused work"
 msgstr "À utiliser pour le travail à faire ou en pause"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:131
+#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:154
+#~ msgid "Use it in a chat"
+#~ msgstr "Utiliser dans une conversation"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/AddWork.tsx:299
@@ -23646,12 +23539,10 @@ msgstr "Utiliser le modèle"
 msgid "Use these values when calling the external Operately API."
 msgstr "Utilisez ces valeurs lors des appels à l’API externe d’Operately."
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:97
+#~ msgid "Use this URL to create a connection in your AI client."
+#~ msgstr "Utilisez cette URL pour créer une connexion dans votre client d’IA."
 
 #.frontend
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:296
@@ -23784,11 +23675,12 @@ msgid "View Archived Project"
 msgstr "Voir le projet archivé"
 
 #~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #: lib/operately_email/emails/goal_check_in_email.ex:51
+#~ #: lib/operately_email/emails/project_check_in_acknowledged_email.ex:20
+#~ #: lib/operately_email/emails/project_check_in_submitted_email.ex:41
+#~ #: lib/operately_email/templates/goal_check_in_acknowledgement.html.eex:6
+#~ msgid "View Check-In"
+#~ msgstr "Voir le point d’avancement"
 
 #.elixir
 #: lib/operately_email/emails/project_check_in_commented_email.ex:30
@@ -24080,12 +23972,10 @@ msgstr "Tâches de"
 msgid "Viewing tasks for %{milestone}"
 msgstr "Tâches du jalon %{milestone}"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:51
+#~ msgid "Visible tools"
+#~ msgstr "Outils visibles"
 
 #.elixir
 #: lib/operately_email/templates/reset_password.html.eex:7
@@ -24697,12 +24587,10 @@ msgstr "Vous n’avez pas l’autorisation de créer des objectifs ou des projet
 msgid "You don't have permission to perform this action"
 msgstr "Vous n’avez pas l’autorisation d’effectuer cette action"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Vous avez %{count} nouvelle mise à jour"
-#~ msgstr[1] "Vous avez %{count} nouvelles mises à jour"
+#~ #.frontend
+#~ #: ../turboui/src/ResourceHubDraftsPage/index.tsx:26
+#~ msgid "You don’t have any drafts in these Docs & Files."
+#~ msgstr "Vous n’avez aucun brouillon dans ces documents et fichiers."
 
 #.frontend
 #: ../turboui/src/ResourceHubDraftsPage/index.tsx:26
@@ -27261,11 +27149,9 @@ msgid "Space"
 msgstr "Espace"
 
 #.frontend
-#: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:93
-#: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:77
-#: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:143
-#: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:111
-msgctxt "resource"
+#: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:66
+#: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:122
+msgctxt "message"
 msgid "Title"
 msgstr "Titre"
 
@@ -27291,13 +27177,10 @@ msgid "Reports"
 msgstr "Collaborateurs directs"
 
 #.frontend
-#: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:93
-#: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:77
-#: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:143
-#: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:111
-msgctxt "resource"
+#: ../turboui/src/InviteMemberForm/index.tsx:79
+msgctxt "person"
 msgid "Title"
-msgstr "Titre"
+msgstr "Poste"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:93
