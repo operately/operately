@@ -55,9 +55,7 @@ defmodule OperatelyWeb.Api.Mutations.ResetPassword do
   end
 
   defp change_password(account, password) do
-    changeset = Operately.People.Account.password_changeset(account, %{password: password})
-
-    case Operately.Repo.update(changeset) do
+    case Operately.People.reset_account_password(account, %{password: password}) do
       {:ok, _} -> :ok
       {:error, _} -> {:error, :forbidden}
     end
