@@ -132,6 +132,22 @@ defmodule Operately.Search.CoreWorkIndexingTest do
     end)
   end
 
+  test "moving a project refreshes the discussion's indexed space", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space(:destination)
+      |> Factory.add_project_discussion(:project_discussion, :project)
+
+    sync("discussion", ctx.project_discussion.id)
+    assert_entry(:discussion, ctx.project_discussion.id, space_id: ctx.space.id, project_id: ctx.project.id)
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      assert {:ok, _} = Operately.Operations.ProjectSpaceMoving.run(ctx.creator, ctx.project, ctx.destination.id)
+      run_refresh_jobs()
+      assert_entry(:discussion, ctx.project_discussion.id, space_id: ctx.destination.id, project_id: ctx.project.id)
+    end)
+  end
+
   test "goal and space deletion synchronously remove scoped entries", ctx do
     sync("project", ctx.project.id)
     sync("milestone", ctx.milestone.id)

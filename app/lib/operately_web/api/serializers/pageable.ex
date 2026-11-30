@@ -133,6 +133,10 @@ defimpl OperatelyWeb.Api.Pageable, for: Operately.Search.Result do
     if person_id, do: Paths.person_path(company, %Person{id: person_id, full_name: title})
   end
 
+  defp search_path(company, %{type: :discussion, title: title, navigation_target: %{discussion_id: id, project_id: project_id}}) when not is_nil(project_id) do
+    Paths.project_discussion_path(company, %{id: id, title: title})
+  end
+
   defp search_path(company, %{type: :discussion, title: title, navigation_target: target}) do
     discussion_id = target[:discussion_id]
     if discussion_id, do: Paths.message_path(company, %{id: discussion_id, title: title})

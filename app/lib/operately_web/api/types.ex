@@ -2092,6 +2092,7 @@ defmodule OperatelyWeb.Api.Types do
     field :title, :string, null: false
     field :context, :string, null: false
     field? :url, :string
+    field? :project_id, :string, null: true
   end
 
   object :quick_search_resource do

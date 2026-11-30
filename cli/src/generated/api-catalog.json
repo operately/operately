@@ -6930,6 +6930,17 @@
             "optional": true,
             "nullable": false,
             "has_default": false
+          },
+          {
+            "default": null,
+            "name": "project_id",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
           }
         ]
       },

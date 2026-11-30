@@ -50,6 +50,13 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussionsTest do
       assert Repo.reload!(notification) == notification
       assert notification_counts() == counts
     end
+
+    assert [job] = Repo.all(from j in Oban.Job, where: j.worker == "Operately.Search.IndexUpdates.Worker" and j.args["source_type"] == "discussion")
+    assert job.args["source_ids"] == [thread.id]
+    assert :ok = Operately.Search.IndexUpdates.Worker.perform(job)
+    entry = Repo.get_by!(Operately.Search.Entry, source_type: :discussion, source_id: thread.id)
+    assert entry.project_id == ctx.project.id
+    assert entry.access_context_id == activity.access_context_id
   end
 
   test "uses thread creation time for template discussions and leaves activity threads alone", ctx do

@@ -8,12 +8,11 @@ defmodule Operately.Search.QuickSearch do
 
   alias Operately.Goals.Goal
   alias Operately.Groups.Group, as: Space
-  alias Operately.Messages.Message
   alias Operately.People.Person
   alias Operately.Projects.{Milestone, Project}
   alias Operately.Repo
   alias Operately.Search.QuickSearch.ResourceHubItems
-  alias Operately.Search.Text
+  alias Operately.Search.{DiscussionScope, Text}
 
   @limit 5
   @empty_results %{
@@ -271,12 +270,8 @@ defmodule Operately.Search.QuickSearch do
     pattern = match_pattern(search_term)
 
     ranked_discussions =
-      from(message in Message,
-        join: board in assoc(message, :messages_board),
-        join: space in assoc(board, :space),
-        as: :space,
-        where: space.company_id == ^person.company_id,
-        where: is_nil(space.deleted_at),
+      from([discussion: message, project: project, space: space] in DiscussionScope.query(),
+        where: coalesce(project.company_id, space.company_id) == type(^person.company_id, :binary_id),
         where: message.state == :published,
         where: is_nil(message.deleted_at),
         where:
@@ -287,11 +282,12 @@ defmodule Operately.Search.QuickSearch do
             ^pattern
           )
       )
-      |> filter_by_view_access(person.id, named_binding: :space)
-      |> select([message, _board, space: space], %{
+      |> filter_by_view_access(person.id, use_joined_context: true)
+      |> select([discussion: message, project: project, space: space], %{
         id: message.id,
         title: message.title,
-        context: space.name,
+        project_id: project.id,
+        context: coalesce(project.name, space.name),
         search_rank:
           # Ranks matches nearer the title's start first.
           fragment(

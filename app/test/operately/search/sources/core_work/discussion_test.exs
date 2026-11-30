@@ -41,14 +41,17 @@ defmodule Operately.Search.Sources.CoreWork.DiscussionTest do
     assert :skip = scheduled.id |> fetch_record() |> Discussion.to_entry()
   end
 
-  test "uses stable UUID keyset pagination and excludes discussions in deleted spaces", ctx do
+  test "paginates across space and project owners and excludes discussions in deleted spaces", ctx do
+    ctx = ctx |> Factory.add_project(:project, :space) |> Factory.add_project_discussion(:project_discussion, :project)
+    ids = Enum.sort([ctx.discussion.id, ctx.project_discussion.id])
+
     {:ok, [first]} = Discussion.fetch_batch(nil, 1)
     {:ok, remaining} = Discussion.fetch_batch(first.id, 10)
 
-    assert Enum.all?(remaining, &(&1.id > first.id))
+    assert Enum.map([first | remaining], & &1.id) == ids
 
     Repo.soft_delete!(ctx.space)
-    assert {:ok, []} = Discussion.fetch_by_ids([ctx.discussion.id])
+    assert {:ok, []} = Discussion.fetch_by_ids(ids)
   end
 
   defp add_message(ctx, state) do

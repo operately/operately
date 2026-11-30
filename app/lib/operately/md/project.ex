@@ -286,9 +286,9 @@ defmodule Operately.MD.Project do
     ### #{discussion.title}
 
     #{gettext("Author")}: #{discussion.author.full_name}
-    #{gettext("Posted on")}: #{render_date(discussion.inserted_at)}
+    #{gettext("Posted on")}: #{render_date(discussion.published_at || discussion.inserted_at)}
 
-    #{Operately.MD.RichText.render(discussion.message)}
+    #{Operately.MD.RichText.render(discussion.body)}
     """
   end
 

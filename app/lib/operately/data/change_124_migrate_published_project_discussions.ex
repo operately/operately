@@ -47,8 +47,21 @@ defmodule Operately.Data.Change124MigratePublishedProjectDiscussions do
     Repo.update_all(linked_activities, set: [comment_thread_id: nil])
     ensure_count!("remaining activity foreign keys", 0, Repo.aggregate(linked_activities, :count))
 
+    enqueue_search_refreshes!(ids)
+
     {deleted, _} = Repo.delete_all(threads)
     ensure_count!("deleted threads", thread_count, deleted)
+  end
+
+  defp enqueue_search_refreshes!(ids) do
+    ids
+    |> Repo.stream()
+    |> Stream.chunk_every(100)
+    |> Enum.each(fn batch ->
+      %{"source_type" => "discussion", "source_ids" => batch}
+      |> Oban.Job.new(worker: "Operately.Search.IndexUpdates.Worker", queue: :default, max_attempts: 5)
+      |> Repo.insert!()
+    end)
   end
 
   defp source_threads do

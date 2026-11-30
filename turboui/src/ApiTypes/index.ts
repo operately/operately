@@ -2402,6 +2402,7 @@ export interface QuickSearchDiscussion {
   title: string;
   context: string;
   url?: string;
+  projectId?: string | null;
 }
 
 export interface QuickSearchResource {
