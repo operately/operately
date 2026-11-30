@@ -73,8 +73,11 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       id = Paths.comment_thread_id(ctx.discussion)
       assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
       assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, title: "Edited", message: RichText.rich_text("Edited", :as_string)})
-      assert {404, _} = query(ctx.conn, [:notifications, :is_subscribed], %{resource_type: "message", resource_id: id})
-      assert {404, _} = mutation(ctx.conn, [:notifications, :subscribe], %{type: "message", subscription_list_id: Operately.ShortUuid.encode!(ctx.discussion.subscription_list_id)})
+
+      for type <- ["message", "comment_thread"] do
+        assert {404, _} = query(ctx.conn, [:notifications, :is_subscribed], %{resource_type: type, resource_id: id})
+        assert {404, _} = mutation(ctx.conn, [:notifications, :subscribe], %{type: type, subscription_list_id: Operately.ShortUuid.encode!(ctx.discussion.subscription_list_id)})
+      end
     end
 
     test "include space", ctx do

@@ -20,7 +20,7 @@ defmodule OperatelyWeb.Api.Wrappers.Notifications.ResourceSubscription do
   def resolve(me, %{resource_id: id, resource_type: type}) do
     with {:ok, resource} <- load_resource(me, id, type),
          %{id: list_id, parent_type: parent_type} <- resource.subscription_list,
-         true <- parent_type == subscription_parent_type(type) do
+         true <- parent_type == subscription_parent_type(type, resource) do
       {:ok, list_id}
     else
       {:error, _} = error -> error
@@ -28,8 +28,8 @@ defmodule OperatelyWeb.Api.Wrappers.Notifications.ResourceSubscription do
     end
   end
 
-  defp load_resource(me, id, :message) do
-    Operately.Messages.get_discussion(me, id: id, opts: [preload: :subscription_list])
+  defp load_resource(me, id, type) when type in [:message, :comment_thread] do
+    Operately.Notifications.get_subscription_resource(me, type, id: id, opts: [preload: :subscription_list])
   end
 
   defp load_resource(me, id, type) do
@@ -39,6 +39,7 @@ defmodule OperatelyWeb.Api.Wrappers.Notifications.ResourceSubscription do
     end
   end
 
-  defp subscription_parent_type(:milestone), do: :project_milestone
-  defp subscription_parent_type(type), do: type
+  defp subscription_parent_type(:milestone, _resource), do: :project_milestone
+  defp subscription_parent_type(:comment_thread, %Operately.Messages.Message{}), do: :message
+  defp subscription_parent_type(type, _resource), do: type
 end

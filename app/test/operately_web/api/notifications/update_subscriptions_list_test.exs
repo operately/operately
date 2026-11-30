@@ -86,6 +86,7 @@ defmodule OperatelyWeb.Api.Notifications.UpdateSubscriptionsListTest do
 
     assert {403, _} = mutation(Factory.log_in_contributor(ctx, :commenter).conn, [:notifications, :update_subscriptions_list], inputs)
     assert {200, _} = mutation(Factory.log_in_contributor(ctx, :editor).conn, [:notifications, :update_subscriptions_list], inputs)
+    assert {404, _} = mutation(Factory.log_in_person(ctx, :creator).conn, [:notifications, :update_subscriptions_list], %{inputs | type: "comment_thread"})
   end
 
   describe "edit_subscriptions_list functionality" do

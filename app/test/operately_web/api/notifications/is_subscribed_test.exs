@@ -68,6 +68,28 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribedTest do
       assert {200, %{subscribed: true}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
     end
 
+    test "a project discussion still accepts the legacy thread subscription type", ctx do
+      ctx = Factory.add_project_discussion(ctx, :discussion, :project1)
+      resource = %{resource_type: "comment_thread", resource_id: Paths.comment_thread_id(ctx.discussion)}
+      list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.discussion.subscription_list_id)
+
+      assert {200, %{subscribed: false}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
+      assert {200, _} = mutation(ctx.conn, [:notifications, :subscribe], %{type: "comment_thread", subscription_list_id: Paths.subscription_list_id(list)})
+      assert {200, %{subscribed: true}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
+    end
+
+    test "an activity thread can still be subscribed to", ctx do
+      Factory.pause_project(ctx, :project1)
+      activity = Repo.get_by!(Operately.Activities.Activity, action: "project_pausing")
+      thread = Repo.get!(Operately.Comments.CommentThread, activity.comment_thread_id)
+      list = Repo.get!(Operately.Notifications.SubscriptionList, thread.subscription_list_id)
+      resource = %{resource_type: "comment_thread", resource_id: Paths.comment_thread_id(thread)}
+
+      assert {200, %{subscribed: false}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
+      assert {200, _} = mutation(ctx.conn, [:notifications, :subscribe], %{type: "comment_thread", subscription_list_id: Paths.subscription_list_id(list)})
+      assert {200, %{subscribed: true}} = query(ctx.conn, [:notifications, :is_subscribed], resource)
+    end
+
     test "returns false when user is not subscribed to goal update", ctx do
       assert {200, res} = query(ctx.conn, [:notifications, :is_subscribed], %{
         resource_id: Paths.goal_update_id(ctx.update1),
