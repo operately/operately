@@ -6,5 +6,8 @@ label, input, button { display: block; width: 100%; font: inherit; }
 label { margin-bottom: .25rem; font-weight: 600; }
 input { padding: .6rem; border: 1px solid #a9b3c2; border-radius: .4rem; }
 button { margin-top: 1rem; padding: .6rem; border: 0; border-radius: .4rem; background: #024fac; color: white; cursor: pointer; }
+details { margin-top: 1rem; }
+summary { width: fit-content; color: #024fac; cursor: pointer; }
+form { margin-top: 1rem; }
 :focus-visible { outline: 2px solid #024fac; outline-offset: 2px; }
 [role=alert] { margin-bottom: 0; color: #962b25; }

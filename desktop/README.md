@@ -1,6 +1,6 @@
 # Operately desktop
 
-The Tauri desktop client connects to an Operately server that includes the desktop sign-in routes from this change. Choose the cloud URL or enter a self-hosted HTTPS origin. Local development also accepts HTTP on loopback. The launcher remembers the last address.
+The Tauri desktop client connects to an Operately server that includes the desktop sign-in routes from this change. On first launch, choose **Continue with Operately Cloud** or **Use a custom URL**. Later launches open the saved instance automatically. Start the executable with `--choose-instance` to switch servers. Custom addresses accept HTTPS, or HTTP on loopback for local development.
 
 ## Run locally
 
@@ -11,13 +11,13 @@ npm ci
 npm run dev
 ```
 
-For a local Operately instance, run the server with `make dev.server` from the repo root and enter `http://localhost:4000` in the launcher. Choose **Sign in with your browser**, sign in using the methods enabled on the instance, and confirm the account. The browser returns approval through a temporary loopback listener. The server binds approval to the initiating webview and exchanges it for a persistent Phoenix session. An unused approval expires after two minutes.
+For a local Operately instance, run the server with `make dev.server` from the repo root and enter `http://localhost:4000` under **Use a custom URL**. Choose **Sign in with your browser**, sign in using the methods enabled on the instance, and confirm the account. The browser returns approval through a temporary loopback listener. The server binds approval to the initiating webview and exchanges it for a persistent Phoenix session. An unused approval expires after two minutes.
 
 ## Check the milestone
 
 1. Start the client on a fresh profile. Choose an instance, sign in through the default browser, and confirm that the desktop window opens your company.
 2. Open a task, paste a clipboard image into its description, and save. Reopen the task and check that the image loads.
-3. Quit the app. Relaunch it and open the remembered instance. Check that you can reopen the task without signing in again.
+3. Quit the app. Relaunch it. Check that the remembered instance opens automatically and you can reopen the task without signing in again.
 4. Sign out in the app, quit, and relaunch. The app should request sign-in again.
 
 ## Build

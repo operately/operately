@@ -86,9 +86,22 @@ async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
 }
 
 fn main() {
+    let mut context = tauri::generate_context!();
+    if std::env::args_os().any(|arg| arg == "--choose-instance") {
+        if let Some(launcher) = context
+            .config_mut()
+            .app
+            .windows
+            .iter_mut()
+            .find(|window| window.label == "launcher")
+        {
+            launcher.url = WebviewUrl::App("index.html?choose-instance".into());
+        }
+    }
+
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![connect])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("desktop runtime failed");
 }
 

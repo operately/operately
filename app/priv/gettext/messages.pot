@@ -8663,6 +8663,7 @@ msgid "Content must be a string or nil"
 msgstr ""
 
 #.elixir
+#: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
 msgstr ""
@@ -8682,6 +8683,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/CompanyBillingPlanSelectionPage/viewModel.ts:90
 msgid "Continue to checkout"
+msgstr ""
+
+#.elixir
+#: ../desktop/launcher/index.html.eex:14
+msgid "Continue with Operately Cloud"
 msgstr ""
 
 #.frontend
@@ -12802,7 +12808,9 @@ msgstr ""
 msgid "Invalid invite link"
 msgstr ""
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
 #: ../turboui/src/LinkNewPage/index.tsx:31
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:135
@@ -19634,7 +19642,9 @@ msgstr ""
 msgid "Something went wrong while using this invite link."
 msgstr ""
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/KpiGoalLinks/index.tsx:121
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:55
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:83
@@ -22388,7 +22398,9 @@ msgstr ""
 msgid "Type:"
 msgstr ""
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:113
 msgid "URL"
@@ -23043,6 +23055,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/SelectLocalization/index.ts:11
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
+msgstr ""
+
+#.elixir
+#: ../desktop/launcher/index.html.eex:16
+msgid "Use a custom URL"
 msgstr ""
 
 #.frontend

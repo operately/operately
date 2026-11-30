@@ -8876,6 +8876,7 @@ msgid "Content must be a string or nil"
 msgstr "El contenido debe ser una cadena o nulo."
 
 #.elixir
+#: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
 msgstr "Continuar"
@@ -8896,6 +8897,11 @@ msgstr "Continuar editando"
 #: ../turboui/src/CompanyBillingPlanSelectionPage/viewModel.ts:90
 msgid "Continue to checkout"
 msgstr "Continuar al pago"
+
+#.elixir
+#: ../desktop/launcher/index.html.eex:14
+msgid "Continue with Operately Cloud"
+msgstr "Continuar con Operately Cloud"
 
 #.frontend
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:316
@@ -13080,7 +13086,9 @@ msgstr "Entero no válido: %{value}"
 msgid "Invalid invite link"
 msgstr "Enlace de invitación no válido"
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
 #: ../turboui/src/LinkNewPage/index.tsx:31
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:135
@@ -20053,7 +20061,9 @@ msgstr "Algo salió mal al unirte. inténtalo de nuevo."
 msgid "Something went wrong while using this invite link."
 msgstr "Algo salió mal al usar este enlace de invitación."
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/KpiGoalLinks/index.tsx:121
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:55
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:83
@@ -22837,7 +22847,9 @@ msgstr "Escribe para refinar la lista."
 msgid "Type:"
 msgstr "Tipo:"
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:113
 msgid "URL"
@@ -23498,6 +23510,11 @@ msgstr "Usar SSL"
 #: ../turboui/src/SelectLocalization/index.ts:11
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr "Usa las flechas arriba y abajo para elegir opciones, pulsa Intro para seleccionar la opción con el foco y Escape para salir del menú."
+
+#.elixir
+#: ../desktop/launcher/index.html.eex:16
+msgid "Use a custom URL"
+msgstr "Usar una URL personalizada"
 
 #.frontend
 #: ../turboui/src/AccountChangeEmailPage/VerificationStep.tsx:120
