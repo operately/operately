@@ -36,9 +36,11 @@ defmodule OperatelyWeb.Api.Companies.QuickSearchTest do
 
     assert result.discussions == [
              %{
+               __typename: "quick_search_discussion",
                id: Paths.message_id(ctx.discussion),
                title: "Searchable Discussion",
                context: "Searchable Space",
+               project_id: nil,
                url: Paths.to_url(Paths.message_path(ctx.company, ctx.discussion))
              }
            ]
@@ -141,8 +143,15 @@ defmodule OperatelyWeb.Api.Companies.QuickSearchTest do
     assert {:ok, _} = Access.bind(context, person_id: ctx.viewer.id, level: Binding.view_access())
 
     assert {200, %{discussions: [result]}} = query(ctx.conn, [:companies, :quick_search], query: "Discussion marker")
-    assert result.id == Paths.message_id(ctx.published)
-    assert result.url == Paths.to_url(Paths.project_discussion_path(ctx.company, ctx.published))
+
+    assert result == %{
+             __typename: "quick_search_discussion",
+             id: Paths.message_id(ctx.published),
+             title: ctx.published.title,
+             context: ctx.project.name,
+             project_id: Paths.project_id(ctx.project.id),
+             url: Paths.to_url(Paths.project_discussion_path(ctx.company, ctx.published))
+           }
   end
 
   test "applies live space permissions to discussions and resource hub items", ctx do

@@ -72,7 +72,15 @@ const apiResult = {
       avatarUrl: null,
     },
   ],
-  discussions: [{ id: "discussion-1", title: "Discussion", context: "Discussion Space" }],
+  discussions: [
+    {
+      __typename: "quick_search_discussion",
+      id: "discussion-1",
+      title: "Discussion",
+      context: "Discussion Space",
+      projectId: null,
+    },
+  ],
   folders: [{ id: "folder-1", name: "Folder", context: "Resource Hub" }],
   documents: [{ id: "document-1", name: "Document", context: "Resource Hub" }],
   files: [{ id: "file-1", name: "File", context: "Resource Hub" }],
@@ -83,7 +91,15 @@ describe("global quick-search adapter", () => {
   test("opens a project discussion on its project discussion page", () => {
     const result = mapQuickSearchResult(paths, {
       ...apiResult,
-      discussions: [{ id: "discussion-1", title: "Discussion", context: "Project", projectId: "project-1" }],
+      discussions: [
+        {
+          __typename: "quick_search_discussion",
+          id: "discussion-1",
+          title: "Discussion",
+          context: "Project",
+          projectId: "project-1",
+        },
+      ],
     });
 
     expect(result.discussions?.[0]?.link).toBe("/company-1/project-discussions/discussion-1");

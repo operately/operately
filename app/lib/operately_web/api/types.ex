@@ -2087,7 +2087,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :link, :resource_hub_link, null: true
   end
 
-  object :quick_search_discussion do
+  object :quick_search_discussion, for: Operately.Search.QuickSearchDiscussion do
     field :id, :string, null: false
     field :title, :string, null: false
     field :context, :string, null: false
