@@ -1,0 +1,119 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod browser_login;
+
+use std::sync::{atomic::AtomicUsize, Arc};
+use tauri::{
+    webview::NewWindowResponse, AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder,
+};
+
+fn instance_url(input: &str) -> Result<Url, &'static str> {
+    let url = Url::parse(input.trim()).map_err(|_| "invalid_url")?;
+    let loopback = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+    let secure = url.scheme() == "https" || (url.scheme() == "http" && loopback);
+    if !secure
+        || url.host().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.path() != "/"
+        || url.query().is_some()
+        || url.fragment().is_some()
+    {
+        return Err("invalid_url");
+    }
+    Ok(url)
+}
+
+fn open_link(url: &Url) {
+    if matches!(url.scheme(), "http" | "https")
+        && url.username().is_empty()
+        && url.password().is_none()
+    {
+        let _ = open::that_detached(url.as_str());
+    }
+}
+
+#[tauri::command]
+async fn connect(app: AppHandle, address: String) -> Result<(), &'static str> {
+    let instance = instance_url(&address)?;
+    let start = instance.join("/desktop").expect("instance URL");
+    let origin = instance.origin();
+    let navigation_app = app.clone();
+    let attempts = Arc::new(AtomicUsize::new(0));
+
+    let window = WebviewWindowBuilder::new(&app, "workspace", WebviewUrl::External(start.clone()))
+        .title("Operately")
+        .inner_size(1200.0, 850.0)
+        .disable_drag_drop_handler()
+        .on_navigation(move |url| {
+            if url.origin() != origin {
+                open_link(url);
+                return false;
+            }
+            match url.path() {
+                "/desktop/browser" => {
+                    if let Some(window) = navigation_app.get_webview_window("workspace") {
+                        browser_login::start(window, url.clone(), attempts.clone());
+                    }
+                    false
+                }
+                "/log_in" | "/accounts/auth/google" => {
+                    if let Some(window) = navigation_app.get_webview_window("workspace") {
+                        let target = start.clone();
+                        tauri::async_runtime::spawn(async move {
+                            let _ = window.navigate(target);
+                        });
+                    }
+                    false
+                }
+                _ => true,
+            }
+        })
+        .on_new_window(|url, _| {
+            open_link(&url);
+            NewWindowResponse::Deny
+        })
+        .build()
+        .map_err(|_| "window_failed")?;
+    let launcher = app.get_webview_window("launcher").ok_or("window_failed")?;
+    launcher.hide().map_err(|_| "window_failed")?;
+    window.on_window_event(move |event| {
+        if matches!(event, tauri::WindowEvent::Destroyed) {
+            app.exit(0);
+        }
+    });
+    Ok(())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![connect])
+        .run(tauri::generate_context!())
+        .expect("desktop runtime failed");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_instance_origins_and_loopback_development_servers() {
+        for address in [
+            "https://app.operately.com",
+            "https://work.example:8443/",
+            "http://localhost:4000",
+            "http://[::1]:4000",
+        ] {
+            assert!(instance_url(address).is_ok(), "{address}");
+        }
+        for address in [
+            "http://work.example",
+            "https://user@work.example",
+            "https://work.example/path",
+            "file:///tmp/index",
+            "https://work.example/?redirect=elsewhere",
+        ] {
+            assert!(instance_url(address).is_err(), "{address}");
+        }
+    }
+}

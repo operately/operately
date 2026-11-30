@@ -1,0 +1,10 @@
+{
+  "identifier": "launcher",
+  "description": "Only the bundled instance picker can create a workspace window.",
+  "windows": [
+    "launcher"
+  ],
+  "permissions": [
+    "allow-connect"
+  ]
+}

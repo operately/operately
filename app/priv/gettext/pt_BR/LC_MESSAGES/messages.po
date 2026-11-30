@@ -38,9 +38,9 @@ msgid " due today."
 msgstr " A data de conclusão é hoje."
 
 #~ #.frontend
-#~ #: ../turboui/src/AssigneesField/index.tsx:240
-#~ msgid " font-medium truncate"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/GoalClosing/index.tsx:92
@@ -73,14 +73,14 @@ msgid "%{author} <action>commented</action> on <activity>project resuming</activ
 msgstr "%{author} <action>comentou</action> em <activity>retomada do projeto</activity> no projeto <project>%{projectName}</project>"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ProjectCheckInCommented/index.tsx:54
-#~ msgid "%{author} <action>commented</action> on <checkIn>Check-In</checkIn>"
-#~ msgstr "%{author} <action>comentou</action> em <checkIn>Check-in</checkIn>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ProjectCheckInCommented/index.tsx:62
-#~ msgid "%{author} <action>commented</action> on <checkIn>Check-In</checkIn> in the <project>%{projectName}</project> project"
-#~ msgstr "%{author} <action>comentou</action> em <checkIn>Check-in</checkIn> no projeto <project>%{projectName}</project>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectCheckInCommented/index.tsx:54
@@ -201,14 +201,14 @@ msgid "%{author} <action>commented</action> on <task>%{taskName}</task> in the <
 msgstr "%{author} <action>comentou</action> na tarefa <task>%{taskName}</task> no espaço <space>%{spaceName}</space>"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/GoalCheckInCommented/index.tsx:54
-#~ msgid "%{author} <action>commented</action> on a <checkIn>Check-In</checkIn>"
-#~ msgstr "%{author} <action>comentou</action> em um <checkIn>Check-in</checkIn>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/GoalCheckInCommented/index.tsx:62
-#~ msgid "%{author} <action>commented</action> on a <checkIn>Check-In</checkIn> in the <goal>%{goalName}</goal> goal"
-#~ msgstr "%{author} <action>comentou</action> em um <checkIn>Check-in</checkIn> no objetivo <goal>%{goalName}</goal>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/GoalCheckInCommented/index.tsx:54
@@ -351,14 +351,14 @@ msgid "%{author} <checkIn>submitted a check-in</checkIn> for <goal>%{goalName}</
 msgstr "%{author} <checkIn>enviou um check-in</checkIn> do objetivo <goal>%{goalName}</goal>"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ProjectCheckInAcknowledged/index.tsx:44
-#~ msgid "%{author} acknowledged a <checkIn>Check-In</checkIn>"
-#~ msgstr "%{author} confirmou a leitura de um <checkIn>Check-in</checkIn>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ProjectCheckInAcknowledged/index.tsx:52
-#~ msgid "%{author} acknowledged a <checkIn>Check-In</checkIn> in the <project>%{projectName}</project> project"
-#~ msgstr "%{author} confirmou a leitura de um <checkIn>Check-in</checkIn> no projeto <project>%{projectName}</project>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectCheckInAcknowledged/index.tsx:44
@@ -371,14 +371,14 @@ msgid "%{author} acknowledged a <checkIn>check-in</checkIn> in the <project>%{pr
 msgstr "%{author} confirmou a leitura de um <checkIn>check-in</checkIn> no projeto <project>%{projectName}</project>"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/GoalCheckInAcknowledgement/index.tsx:42
-#~ msgid "%{author} acknowledged the <checkIn>Check-In</checkIn>"
-#~ msgstr "%{author} confirmou a leitura do <checkIn>Check-in</checkIn>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/GoalCheckInAcknowledgement/index.tsx:50
-#~ msgid "%{author} acknowledged the <checkIn>Check-In</checkIn> in the <goal>%{goalName}</goal> goal"
-#~ msgstr "%{author} confirmou a leitura do <checkIn>Check-in</checkIn> no objetivo <goal>%{goalName}</goal>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/GoalCheckInAcknowledgement/index.tsx:42
@@ -2532,14 +2532,14 @@ msgid "%{author} set the due date for %{project_name} to %{new_date}."
 msgstr "%{author} definiu a data de conclusão de %{project_name} para %{new_date}."
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ProjectCheckInSubmitted/index.tsx:47
-#~ msgid "%{author} submitted a <checkIn>Check-In</checkIn>"
-#~ msgstr "%{author} enviou um <checkIn>Check-in</checkIn>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ProjectCheckInSubmitted/index.tsx:55
-#~ msgid "%{author} submitted a <checkIn>Check-In</checkIn> in the <project>%{projectName}</project> project"
-#~ msgstr "%{author} enviou um <checkIn>Check-in</checkIn> no projeto <project>%{projectName}</project>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectCheckInSubmitted/index.tsx:47
@@ -3004,9 +3004,9 @@ msgid "%{current} / Unlimited"
 msgstr "%{current} / Sem limite"
 
 #~ #.frontend
-#~ #: ../turboui/src/WorkMap/utils/timeline.ts:100
-#~ msgid "%{date} - no deadline"
-#~ msgstr "%{date} - sem data de conclusão"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMap/utils/timeline.ts:100
@@ -3024,9 +3024,9 @@ msgid "%{displayName} (%{key})"
 msgstr "%{displayName} (%{key})"
 
 #~ #.frontend
-#~ #: assets/js/features/goals/GoalCheckIn/Form.tsx:295
-#~ msgid "%{durationHumanized} until the deadline."
-#~ msgstr "%{durationHumanized} até o prazo final."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:295
@@ -3179,9 +3179,9 @@ msgid "%{name} has been added"
 msgstr "%{name} foi adicionado à empresa"
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:20
-#~ msgid "%{name} has been added to the company and an email has been sent to notify them."
-#~ msgstr "%{name} foi adicionado à empresa e recebeu um aviso por e-mail."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:19
@@ -3307,9 +3307,9 @@ msgid "%{role} on <location>%{location}</location>"
 msgstr "%{role} em <location>%{location}</location>"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKanbanPage/index.tsx:65
-#~ msgid "%{space} Tasks"
-#~ msgstr "Tarefas de %{space}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/utils/timeframes.tsx:56
@@ -3320,9 +3320,9 @@ msgid "%{start} - %{end}"
 msgstr "%{start} - %{end}"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/QuarterPicker.tsx:55
-#~ msgid "%{start} – %{end}"
-#~ msgstr "%{start} – %{end}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyBillingPlanSelectionPage/viewModel.ts:256
@@ -4468,59 +4468,59 @@ msgid "**Item Format:** Name (Type) [ID: id] | Status | State | Progress | Champ
 msgstr "**Formato do item:** Nome (Tipo) [ID: id] | Status | Estado | Progresso | Champion | Espaço | Período"
 
 #~ #.frontend
-#~ #: ../turboui/src/LobbyPage/index.tsx:117
-#~ msgid "+ Create organization"
-#~ msgstr "+ Criar empresa"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:87
-#~ msgid ", company members can edit"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:84
-#~ msgid ", company members can view and comment"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:90
-#~ msgid ", company members have full access"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:87
-#~ msgid ", company members will be able to edit"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:83
-#~ msgid ", company members will be able to view and comment"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:90
-#~ msgid ", company members will have full access"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:131
-#~ msgid ", space members can edit"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:130
-#~ msgid ", space members can view and comment"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:133
-#~ msgid ", space members have full access"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:133
-#~ msgid ", space members will have full access"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/templates/project_created.html.eex:7
@@ -4615,12 +4615,10 @@ msgid_plural "%{count} days overdue"
 msgstr[0] "Data de conclusão atrasada em 1 dia"
 msgstr[1] "Data de conclusão atrasada em %{count} dias"
 
-#~ #.elixir
-#~ #: lib/operately_email/check_in_overview.ex:61
-#~ msgid "1 day until the deadline."
-#~ msgid_plural "%{count} days until the deadline."
-#~ msgstr[0] "1 dia até o prazo."
-#~ msgstr[1] "%{count} dias até o prazo."
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/check_in_overview.ex:61
@@ -4770,12 +4768,10 @@ msgstr[1] "%{count} meses <highlight>de atraso.</highlight>"
 msgid "1 month ago"
 msgstr "Há um mês"
 
-#~ #.elixir
-#~ #: lib/operately_email/check_in_overview.ex:77
-#~ msgid "1 month until the deadline."
-#~ msgid_plural "%{count} months until the deadline."
-#~ msgstr[0] "1 mês até o prazo."
-#~ msgstr[1] "%{count} meses até o prazo."
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/check_in_overview.ex:77
@@ -5012,12 +5008,10 @@ msgstr[1] "%{count} semanas <highlight>de atraso.</highlight>"
 msgid "1 week ago"
 msgstr "Há uma semana"
 
-#~ #.elixir
-#~ #: lib/operately_email/check_in_overview.ex:69
-#~ msgid "1 week until the deadline."
-#~ msgid_plural "%{count} weeks until the deadline."
-#~ msgstr[0] "1 semana até o prazo."
-#~ msgstr[1] "%{count} semanas até o prazo."
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/check_in_overview.ex:69
@@ -5122,9 +5116,9 @@ msgid "60 minutes"
 msgstr "60 minutos"
 
 #~ #.frontend
-#~ #: ../turboui/src/SaveProjectAsTemplateModal/index.tsx:206
-#~ msgid ": Project start date is missing"
-#~ msgstr ": Falta a data de início do projeto"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/Timeline/ActivityComponents.tsx:14
@@ -5137,9 +5131,9 @@ msgid "<author/> <icon/><text>re-opened the milestone</text>"
 msgstr "<author/> <icon/><text>reabriu o marco</text>"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:179
-#~ msgid "<author/> <text>acknowledged this Check-In</text><icon/>"
-#~ msgstr "<author/> <text>confirmou a leitura deste check-in</text><icon/>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/Timeline/ActivityComponents.tsx:179
@@ -5331,9 +5325,9 @@ msgid "<label>Edited</label> <date/>"
 msgstr "<label>Editado</label> <date/>"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:616
-#~ msgid "<label>Logged by</label> <avatar/> <details><name>%{name}</name> on %{date}</details>"
-#~ msgstr "<label>Registrado por</label> <avatar/> <details><name>%{name}</name> em %{date}</details>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:653
@@ -5453,9 +5447,9 @@ msgid "A second update is needed to plot a trend line."
 msgstr "É preciso registrar uma segunda atualização para traçar a linha de tendência."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:106
-#~ msgid "A space keeps your team's work together."
-#~ msgstr "Um espaço reúne o trabalho da sua equipe."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/TaskAssigneeUpdating/index.tsx:230
@@ -5620,10 +5614,9 @@ msgid "Acknowledge Retrospective"
 msgstr "Confirmar leitura"
 
 #~ #.frontend
-#~ #: assets/js/pages/GoalCheckInPage/AckCTA.tsx:47
-#~ #: assets/js/pages/ProjectCheckInPage/AckCTA.tsx:45
-#~ msgid "Acknowledge this Check-In"
-#~ msgstr "Confirmar leitura"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/GoalCheckInPage/AckCTA.tsx:47
@@ -6038,9 +6031,9 @@ msgid "Add milestone"
 msgstr "Adicionar marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/MilestoneList/EmptyState.tsx:22
-#~ msgid "Add milestones to track key deliverables and deadlines"
-#~ msgstr "Adicione marcos para acompanhar entregas e prazos importantes"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/MilestoneList/EmptyState.tsx:22
@@ -6238,9 +6231,9 @@ msgid "Added a file: %{fileName}"
 msgstr "Adicionou um arquivo: %{fileName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFileCreated/index.tsx:159
-#~ msgid "Added a file: a file"
-#~ msgstr "Adicionou um arquivo: um arquivo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectKeyResourceAdded/index.tsx:79
@@ -6258,9 +6251,9 @@ msgid "Added a link: %{linkName}"
 msgstr "Adicionou um link: %{linkName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubLinkCreated/index.tsx:116
-#~ msgid "Added a link: a link"
-#~ msgstr "Adicionou um link: um link"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectTimelineEdited/index.tsx:170
@@ -6337,9 +6330,9 @@ msgid "Adding under <goal>%{goalName}</goal>"
 msgstr "Adicionando em <goal>%{goalName}</goal>"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:31
-#~ msgid "Adjust how Operately looks for you"
-#~ msgstr "Ajuste a aparência do Operately para você"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #.frontend
@@ -6467,14 +6460,14 @@ msgid "All spaces"
 msgstr "Todos os espaços"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:69
-#~ msgid "All statuses"
-#~ msgstr "Todos os status"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:79
-#~ msgid "All templates"
-#~ msgstr "Todos os Templates"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/models/search/useCompanySearch.ts:195
@@ -6497,9 +6490,9 @@ msgid "Already have an account? <actionLink>Sign in</actionLink>"
 msgstr "Já tem uma conta? <actionLink>Entrar</actionLink>"
 
 #~ #.frontend
-#~ #: assets/js/pages/SignUpPage/index.tsx:59
-#~ msgid "Already have an account? <link>Sign in</link>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountSettingsPage/index.tsx:62
@@ -6566,9 +6559,9 @@ msgid "Anyone on the internet"
 msgstr "Qualquer pessoa na internet"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:97
-#~ msgid "Anyone on the internet can view this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:29
@@ -6586,9 +6579,9 @@ msgid "Anyone on the internet can view this space."
 msgstr "Qualquer pessoa na internet pode visualizar este espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:96
-#~ msgid "Anyone on the internet will be able to view this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:28
@@ -6622,9 +6615,9 @@ msgid "App updated"
 msgstr "Aplicativo atualizado"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:54
-#~ msgid "Appearance"
-#~ msgstr "Aparência"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:599
@@ -6632,9 +6625,9 @@ msgid "Apply Filter"
 msgstr "Aplicar filtro"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:87
-#~ msgid "Apply filters"
-#~ msgstr "Aplicar filtros"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/TemplateCard.tsx:44
@@ -6979,6 +6972,7 @@ msgstr "Autenticação concluída. Volte à CLI para concluir a configuração."
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:28
 msgid "Authentication failed"
 msgstr "Falha na autenticação"
 
@@ -7064,9 +7058,9 @@ msgid "Back to Company Admin"
 msgstr "Voltar à administração da empresa"
 
 #~ #.frontend
-#~ #: ../turboui/src/ResourceHubDraftsPage/index.tsx:28
-#~ msgid "Back to Docs & Files"
-#~ msgstr "Voltar para Docs & Arquivos"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/SpaceAddPage/index.tsx:59
@@ -7106,9 +7100,9 @@ msgid "Back to company selection"
 msgstr "Voltar à seleção de empresa"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/PreviewPage/index.tsx:39
-#~ msgid "Back to editor"
-#~ msgstr "Voltar ao editor"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/InviteLinkFullPage/index.tsx:48
@@ -7121,10 +7115,9 @@ msgid "Back to template"
 msgstr "Voltar ao Template"
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyImportPage/index.tsx:54
-#~ #: assets/js/pages/NewCompanyPage/index.tsx:54
-#~ msgid "Back to the Lobby"
-#~ msgstr "Voltar à recepção"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:285
@@ -7323,9 +7316,9 @@ msgid "Board"
 msgstr "Quadro"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:101
-#~ msgid "Board and Resource Hub changes save immediately."
-#~ msgstr "As alterações nos quadros e nas centrais de recursos são salvas imediatamente."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:77
@@ -7629,14 +7622,14 @@ msgid "Can’t find your code? Check your spam folder or request another."
 msgstr "Não encontrou seu código? Verifique a pasta de spam ou solicite outro."
 
 #~ #.frontend
-#~ #: assets/js/pages/SignUpWithEmailPage/index.tsx:244
-#~ msgid "Can’t find your code? Check your spam folder."
-#~ msgstr "Não encontrou seu código? Verifique a pasta de spam."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:89
-#~ msgid "Catalog title"
-#~ msgstr "Título no catálogo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ReviewPage/index.tsx:136
@@ -7768,9 +7761,9 @@ msgid "Change tasks to a closed status"
 msgstr "Alterar as tarefas para um status encerrado"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:152
-#~ msgid "Change template type?"
-#~ msgstr "Alterar o tipo de Template?"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountApiTokensPage/index.tsx:387
@@ -7783,9 +7776,9 @@ msgid "Change to read-only"
 msgstr "Alterar para somente leitura"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:154
-#~ msgid "Change type"
-#~ msgstr "Alterar tipo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/GoalReparent/index.tsx:107
@@ -7825,14 +7818,14 @@ msgid "Changed the project timeline"
 msgstr "Alterou a linha do tempo do projeto"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:144
-#~ msgid "Changes to boards and Resource Hubs are saved immediately, even when their category is hidden."
-#~ msgstr "As alterações nos quadros e nas centrais de recursos são salvas imediatamente, mesmo quando a categoria está oculta."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:153
-#~ msgid "Changing the type clears the resource content, including targets, milestones, and tasks."
-#~ msgstr "Alterar o tipo apaga o conteúdo do recurso, incluindo metas, marcos e tarefas."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/Checklist/index.tsx:329
@@ -7841,10 +7834,9 @@ msgid "Check"
 msgstr "Item"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/GoalCheckIn/index.tsx:21
-#~ #: assets/js/features/activities/GoalCheckIn/index.tsx:25
-#~ msgid "Check In"
-#~ msgstr "Check-in"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/GoalPage/Sidebar.tsx:259
@@ -7901,33 +7893,19 @@ msgid "Check your new inbox"
 msgstr "Verifique sua nova caixa de entrada"
 
 #~ #.frontend
-#~ #: ../turboui/src/CommentSection/CommentSection.tsx:25
-#~ #: ../turboui/src/CommentSection/FeedRows.tsx:81
-#~ #: assets/js/features/activities/feedItemLinks.tsx:55
-#~ #: assets/js/features/activities/feedItemLinks.tsx:60
-#~ #: assets/js/features/activities/feedItemLinks.tsx:65
-#~ #: assets/js/features/activities/feedItemLinks.tsx:70
-#~ #: assets/js/pages/ProjectCheckInNewPage/page.tsx:76
-#~ #: assets/js/pages/ProjectCheckInPage/page.tsx:58
-#~ msgid "Check-In"
-#~ msgstr "Check-in"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CheckInCard/index.tsx:58
-#~ #: ../turboui/src/CheckInHeader/index.tsx:33
-#~ #: assets/js/pages/GoalCheckInNewPage/index.tsx:45
-#~ msgid "Check-In for <date/>"
-#~ msgstr "Check-in de <date/>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/GoalPage/CheckIns.tsx:16
-#~ #: ../turboui/src/GoalPage/index.tsx:239
-#~ #: ../turboui/src/ProjectPage/CheckIns.tsx:18
-#~ #: assets/js/pages/ProjectCheckInEditPage/navigation.tsx:19
-#~ #: assets/js/pages/ProjectCheckInNewPage/page.tsx:101
-#~ #: assets/js/pages/ProjectCheckInPage/page.tsx:153
-#~ msgid "Check-Ins"
-#~ msgstr "Check-ins"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/GoalCheckIn/index.tsx:21
@@ -8024,9 +8002,9 @@ msgid "Checkout not completed yet"
 msgstr "Pagamento ainda não concluído"
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyBillingPage/viewModel.ts:128
-#~ msgid "Checkout started"
-#~ msgstr "Pagamento iniciado"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:129
@@ -8045,14 +8023,14 @@ msgid "Checkout unavailable"
 msgstr "Pagamento indisponível"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/useCalendarLocale.ts:23
-#~ msgid "Choose"
-#~ msgstr "Escolher"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/MonthPicker.tsx:66
-#~ msgid "Choose %{month} %{year}"
-#~ msgstr "Escolher %{month} %{year}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyImportPage/index.tsx:82
@@ -8129,9 +8107,9 @@ msgid "Choose a status for the destination board."
 msgstr "Escolha um status para o quadro de destino."
 
 #~ #.frontend
-#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:142
-#~ msgid "Choose a thread for this passage."
-#~ msgstr "Escolha uma conversa para este trecho."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately/comments/create_milestone_comment_operation.ex:123
@@ -8174,9 +8152,9 @@ msgid "Choose how long Operately should wait before sending batched activity ema
 msgstr "Escolha quanto tempo Operately deve esperar antes de enviar e-mails de atividade agrupados. Quando as menções diretas são enviadas imediatamente, esse intervalo ainda se aplica aos demais e-mails de atividade."
 
 #~ #.frontend
-#~ #: assets/js/pages/AccountAppearancePage/index.tsx:65
-#~ msgid "Choose if appearance should be light, or dark, or follow your computer's settings."
-#~ msgstr "Escolha entre a aparência clara, escura ou a configuração do seu computador."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/PersonField/index.tsx:411
@@ -8204,9 +8182,9 @@ msgid "Choose which tools appear on the space page."
 msgstr "Escolha quais ferramentas aparecem na página do espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:38
-#~ msgid "Choose your AI client to see the setup steps."
-#~ msgstr "Escolha seu cliente de IA para ver os passos de configuração."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/DateField/index.tsx:499
@@ -8578,11 +8556,10 @@ msgstr "Empresas"
 msgid "Companies need to meet all activity criteria to appear here"
 msgstr "As empresas precisam atender a todos os critérios de atividade para aparecer aqui"
 
-#.elixir
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:255
-#: lib/operately/md/space.ex:23
-#: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:150
+#: ../turboui/src/CompanyNavigation/index.tsx:119
+#: ../turboui/src/CompanyNavigation/index.tsx:234
+msgctxt "navigation"
 msgid "Company"
 msgstr "Empresa"
 
@@ -8840,9 +8817,9 @@ msgid "Concrete steps and tasks with specific deliverables. Get things done."
 msgstr "Passos concretos e tarefas com entregas específicas. Coloque o trabalho em prática."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:37
-#~ msgid "Configure how activity and summary emails are delivered"
-#~ msgstr "Configure o envio de e-mails de atividade e de resumo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:22
@@ -9223,9 +9200,9 @@ msgid "Correct the value recorded on <date/>. The previous number stays visible 
 msgstr "Corrija o valor registrado em <date/>. O número anterior continuará visível nesta atualização."
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/EditEntryForm.tsx:76
-#~ msgid "Correct the value recorded on <date>%{date}</date>. The previous number stays visible on this update."
-#~ msgstr "Corrija o valor registrado em <date>%{date}</date>. O número anterior permanece visível nesta atualização."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/HomePage/index.tsx:69
@@ -9238,9 +9215,9 @@ msgid "Could not load boards."
 msgstr "Não foi possível carregar os quadros."
 
 #~ #.frontend
-#~ #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:55
-#~ msgid "Could not rename Docs & Files. Try again."
-#~ msgstr "Não foi possível renomear Docs & Arquivos. Tente novamente."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:55
@@ -9653,14 +9630,14 @@ msgid "Created date between"
 msgstr "Data de criação entre"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFolderCreated/index.tsx:87
-#~ msgid "Created folder: %{folderName}"
-#~ msgstr "Criou a pasta: %{folderName}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFolderCreated/index.tsx:86
-#~ msgid "Created folder: a folder"
-#~ msgstr "Criou a pasta: uma pasta"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/TaskBoardCreated/index.tsx:10
@@ -9760,9 +9737,9 @@ msgid "Current value"
 msgstr "Valor atual"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/index.tsx:111
-#~ msgid "Custom"
-#~ msgstr "Personalizado"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:284
@@ -10060,9 +10037,9 @@ msgid "Delete this company"
 msgstr "Excluir esta empresa"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:125
-#~ msgid "Delete this draft?"
-#~ msgstr "Excluir este rascunho?"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:96
@@ -10112,9 +10089,9 @@ msgid "Deleted a document: %{documentName}"
 msgstr "Excluiu um documento: %{documentName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubDocumentDeleted/index.tsx:89
-#~ msgid "Deleted a document: a document"
-#~ msgstr "Excluiu um documento: um documento"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:88
@@ -10127,9 +10104,9 @@ msgid "Deleted a file: %{fileName}"
 msgstr "Excluiu um arquivo: %{fileName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:88
-#~ msgid "Deleted a file: a file"
-#~ msgstr "Excluiu um arquivo: um arquivo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ResourceHubFolderDeleted/index.tsx:89
@@ -10142,9 +10119,9 @@ msgid "Deleted a folder: %{folderName}"
 msgstr "Excluiu uma pasta: %{folderName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFolderDeleted/index.tsx:89
-#~ msgid "Deleted a folder: a folder"
-#~ msgstr "Excluiu uma pasta: uma pasta"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectKeyResourceDeleted/index.tsx:79
@@ -10162,9 +10139,9 @@ msgid "Deleted a link: %{linkName}"
 msgstr "Excluiu um link: %{linkName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubLinkDeleted/index.tsx:88
-#~ msgid "Deleted a link: a link"
-#~ msgstr "Excluiu um link: um link"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/KpiEntryDeleted/index.tsx:85
@@ -10355,9 +10332,9 @@ msgid "Discard draft"
 msgstr "Descartar rascunho"
 
 #~ #.frontend
-#~ #: ../turboui/src/NewDocumentPage/index.tsx:147
-#~ msgid "Discard this document"
-#~ msgstr "Descartar este documento"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectGoalConnection/index.tsx:116
@@ -10483,9 +10460,9 @@ msgid "Do you have an existing company? <actionLink>Import it here</actionLink>"
 msgstr "Você já tem uma empresa? <actionLink>Importe aqui</actionLink>"
 
 #~ #.frontend
-#~ #: assets/js/pages/NewCompanyPage/index.tsx:86
-#~ msgid "Do you have an existing company? <link>Import it here</link>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/LinkNewPage/index.tsx:98
@@ -10578,9 +10555,9 @@ msgid "Don't have an account? <actionLink>Create an account</actionLink>"
 msgstr "Não tem uma conta? <actionLink>Criar uma conta</actionLink>"
 
 #~ #.frontend
-#~ #: assets/js/pages/LoginPage/index.tsx:83
-#~ msgid "Don't have an account? <link>Create an account</link>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/DocumentPublicSharingModal/index.tsx:95
@@ -10694,16 +10671,10 @@ msgstr "Data de conclusão: %{date}"
 msgid "Due <date/>"
 msgstr "Prazo: <date/>"
 
-#~ #.elixir
 #~ #.frontend
-#~ #: ../turboui/src/GoalPage/Sidebar.tsx:77
-#~ #: ../turboui/src/MilestonePage/components/Sidebar.tsx:85
-#~ #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:210
-#~ #: assets/js/features/goals/GoalCheckIn/Form.tsx:452
-#~ #: lib/operately/md/goal/timeframe.ex:10
-#~ #: lib/operately/md/project/timeframe.ex:11
-#~ msgid "Due Date"
-#~ msgstr "Data de conclusão"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #.frontend
@@ -10909,9 +10880,9 @@ msgid "Edit Profile"
 msgstr "Editar perfil"
 
 #~ #.frontend
-#~ #: assets/js/pages/ProjectCheckInEditPage/page.tsx:94
-#~ msgid "Edit Project Check-In"
-#~ msgstr "Editar check-in do projeto"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/SpaceEditPage/index.tsx:45
@@ -11032,9 +11003,9 @@ msgid "Edited a file: %{fileName}"
 msgstr "Editou um arquivo: %{fileName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFileEdited/index.tsx:88
-#~ msgid "Edited a file: a file"
-#~ msgstr "Editou um arquivo: um arquivo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ResourceHubLinkEdited/index.tsx:116
@@ -11047,9 +11018,9 @@ msgid "Edited a link: %{linkName}"
 msgstr "Editou um link: %{linkName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubLinkEdited/index.tsx:116
-#~ msgid "Edited a link: a link"
-#~ msgstr "Editou um link: um link"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ResourceHubDocumentEdited/index.tsx:78
@@ -11093,9 +11064,9 @@ msgid "Editing locked after 3 days"
 msgstr "Edição bloqueada após 3 dias"
 
 #~ #.frontend
-#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:194
-#~ msgid "Editing the Check-In from <date/>"
-#~ msgstr "Editando o check-in de <date/>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:194
@@ -11103,9 +11074,9 @@ msgid "Editing the check-in from <date/>"
 msgstr "Editando o check-in de <date/>"
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyBillingPage/viewModel.ts:143
-#~ msgid "Effective on"
-#~ msgstr "Vigente a partir de"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:147
@@ -11516,9 +11487,9 @@ msgid "Everyone in the company can view"
 msgstr "Todos na empresa podem visualizar"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:112
-#~ msgid "Everyone in the company can view and comment on this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:53
@@ -11536,9 +11507,9 @@ msgid "Everyone in the company can view and comment on this space."
 msgstr "Todas as pessoas da empresa podem visualizar e comentar neste espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:117
-#~ msgid "Everyone in the company can view and edit this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:65
@@ -11556,9 +11527,9 @@ msgid "Everyone in the company can view and edit this space."
 msgstr "Todas as pessoas da empresa podem visualizar e editar este espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:107
-#~ msgid "Everyone in the company can view this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:41
@@ -11581,9 +11552,9 @@ msgid "Everyone in the company has full access"
 msgstr "Todos na empresa têm acesso total"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:122
-#~ msgid "Everyone in the company has full access to this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:77
@@ -11601,9 +11572,9 @@ msgid "Everyone in the company has full access to this space."
 msgstr "Todas as pessoas da empresa têm acesso total a este espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:111
-#~ msgid "Everyone in the company will be able to view and comment on this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:52
@@ -11621,9 +11592,9 @@ msgid "Everyone in the company will be able to view and comment on this space."
 msgstr "Todas as pessoas da empresa poderão visualizar e comentar neste espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:116
-#~ msgid "Everyone in the company will be able to view and edit this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:64
@@ -11641,9 +11612,9 @@ msgid "Everyone in the company will be able to view and edit this space."
 msgstr "Todas as pessoas da empresa poderão visualizar e editar este espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:106
-#~ msgid "Everyone in the company will be able to view this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:40
@@ -11661,9 +11632,9 @@ msgid "Everyone in the company will be able to view this space."
 msgstr "Todas as pessoas da empresa poderão visualizar este espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:121
-#~ msgid "Everyone in the company will have full access to this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:76
@@ -11681,9 +11652,9 @@ msgid "Everyone in the company will have full access to this space."
 msgstr "Todas as pessoas da empresa terão acesso total a este espaço."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:151
-#~ msgid "Everyone in the space can view and comment on this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:100
@@ -11696,10 +11667,9 @@ msgid "Everyone in the space can view and comment on this project."
 msgstr "Todas as pessoas do espaço podem visualizar e comentar neste projeto."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:156
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:161
-#~ msgid "Everyone in the space can view and edit this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:110
@@ -11712,9 +11682,9 @@ msgid "Everyone in the space can view and edit this project."
 msgstr "Todas as pessoas do espaço podem visualizar e editar este projeto."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:146
-#~ msgid "Everyone in the space can view this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:90
@@ -11727,9 +11697,9 @@ msgid "Everyone in the space can view this project."
 msgstr "Todas as pessoas do espaço podem visualizar este projeto."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:150
-#~ msgid "Everyone in the space will be able to view and comment on this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:99
@@ -11742,10 +11712,9 @@ msgid "Everyone in the space will be able to view and comment on this project."
 msgstr "Todas as pessoas do espaço poderão visualizar e comentar neste projeto."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:155
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:160
-#~ msgid "Everyone in the space will be able to view and edit this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:109
@@ -11758,9 +11727,9 @@ msgid "Everyone in the space will be able to view and edit this project."
 msgstr "Todas as pessoas do espaço poderão visualizar e editar este projeto."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:145
-#~ msgid "Everyone in the space will be able to view this %{resource}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:89
@@ -11780,9 +11749,9 @@ msgid "Example data"
 msgstr "Dados de exemplo"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/PreviewPage/index.tsx:41
-#~ msgid "Example start date"
-#~ msgstr "Data de início de exemplo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountApiTokensPage/index.tsx:108
@@ -11953,10 +11922,10 @@ msgstr "Não foi possível alterar o plano"
 msgid "Failed to copy comment link to clipboard"
 msgstr "Não foi possível copiar o link do comentário para a área de transferência"
 
-#~ #.elixir
-#~ #: lib/operately_web/api/cli_auth.ex:550
-#~ msgid "Failed to create account"
-#~ msgstr "Não foi possível criar a conta"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/ProjectPage/index.tsx:793
@@ -12072,10 +12041,9 @@ msgid "Failed to move task"
 msgstr "Falha ao mover a tarefa"
 
 #~ #.frontend
-#~ #: assets/js/models/tasks/useTaskSlideInProps.tsx:217
-#~ #: assets/js/pages/TaskPage/index.tsx:376
-#~ msgid "Failed to move task."
-#~ msgstr "Falha ao mover a tarefa."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/models/comments/useOptimisticComments.tsx:133
@@ -12361,9 +12329,9 @@ msgid "Failed to update tasks view"
 msgstr "Falha ao atualizar a visualização das tarefas"
 
 #~ #.frontend
-#~ #: assets/js/pages/AccountAppearancePage/index.tsx:54
-#~ msgid "Failed to update theme"
-#~ msgstr "Não foi possível atualizar o tema"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/InviteTeamPage/index.tsx:63
@@ -12741,12 +12709,10 @@ msgstr "Global"
 msgid "Go back to Home"
 msgstr "Voltar para o Início"
 
-#~ #.elixir
 #~ #.frontend
-#~ #: ../turboui/src/ErrorPage/index.tsx:45
-#~ #: lib/operately_web/controllers/error_html/service_unavailable.html.heex:22
-#~ msgid "Go back to Lobby"
-#~ msgstr "Voltar para o Lobby"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #.frontend
@@ -12803,10 +12769,9 @@ msgid "Goal Champion"
 msgstr "Champion do objetivo"
 
 #~ #.frontend
-#~ #: assets/js/pages/GoalCheckInPage/useGoalCheckInPageTitle.tsx:11
-#~ #: assets/js/pages/GoalCheckInPage/useGoalCheckInPageTitle.tsx:13
-#~ msgid "Goal Check-In"
-#~ msgstr "Check-in do objetivo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/GoalPage/Sidebar.tsx:310
@@ -13161,9 +13126,9 @@ msgid "Imports and reconciles Operately-managed Polar products. Unrelated manual
 msgstr "Importa e reconcilia produtos do Polar gerenciados pelo Operately. Produtos manuais do Polar sem vínculo são ignorados."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:155
-#~ msgid "In a new chat, open + → Connectors and enable Operately."
-#~ msgstr "Em uma nova conversa, abra + → Conectores e ative Operately."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:35
@@ -13237,9 +13202,9 @@ msgid "Install the plugin, start a new chat, type @, and select Operately. Then 
 msgstr "Instale o plugin, inicie uma nova conversa, digite @ e selecione Operately. Depois, copie e execute um destes prompts."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:132
-#~ msgid "Install the plugin, then type @ in a new chat and select Operately."
-#~ msgstr "Instale o plugin, digite @ em uma nova conversa e selecione Operately."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:112
@@ -13310,10 +13275,10 @@ msgstr "Cursor de atividade inválido"
 msgid "Invalid billing intent"
 msgstr "Intenção de faturamento inválida"
 
-#~ #.elixir
-#~ #: lib/operately_web/controllers/public_curated_template_controller.ex:19
-#~ msgid "Invalid catalog filters"
-#~ msgstr "Filtros de catálogo inválidos"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/turbo_connect/plugs/parse_inputs.ex:115
@@ -13489,9 +13454,9 @@ msgid "Invitation Expired"
 msgstr "Convite expirado"
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:32
-#~ msgid "Invitation Link"
-#~ msgstr "Link de convite"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:287
@@ -13499,9 +13464,9 @@ msgid "Invitation URL"
 msgstr "URL de convite"
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:32
-#~ msgid "Invitation message"
-#~ msgstr "Mensagem de convite"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:165
@@ -13860,9 +13825,9 @@ msgid "Keep update"
 msgstr "Manter atualização"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:126
-#~ msgid "Keeps this metric up to date."
-#~ msgstr "Mantém esta métrica atualizada."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:282
@@ -13898,9 +13863,9 @@ msgid "Language"
 msgstr "Idioma"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:68
-#~ msgid "Language & time"
-#~ msgstr "Idioma e horário"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SearchPage/filterOptions.ts:31
@@ -13976,9 +13941,9 @@ msgid "Last update"
 msgstr "Última atualização"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:117
-#~ msgid "Last updated"
-#~ msgstr "Última atualização"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/DocumentVersionComparisonPage/ComparisonPanel.tsx:91
@@ -14006,9 +13971,9 @@ msgid "Layout"
 msgstr "Layout"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:126
-#~ msgid "Leads the work and shares progress."
-#~ msgstr "Lidera o trabalho e compartilha o progresso."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountApiTokensPage/index.tsx:469
@@ -14027,9 +13992,9 @@ msgid "Let teammates know what you focus on. You can change this later."
 msgstr "Mostre aos colegas qual o seu foco. Você pode alterar isso depois."
 
 #~ #.frontend
-#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:186
-#~ msgid "Let's Check In"
-#~ msgstr "Vamos fazer um check-in"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:186
@@ -14309,9 +14274,9 @@ msgid "Loading…"
 msgstr "Carregando…"
 
 #~ #.frontend
-#~ #: ../turboui/src/LobbyPage/index.tsx:32
-#~ msgid "Lobby"
-#~ msgstr "Recepção"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/index.tsx:160
@@ -14356,9 +14321,9 @@ msgid "Log update — %{name}"
 msgstr "Registrar atualização — %{name}"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:627
-#~ msgid "Logged on %{date}"
-#~ msgstr "Registrado em %{date}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:666
@@ -14371,9 +14336,9 @@ msgid "Logging for <date/>"
 msgstr "Registrando para <date/>"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/LogUpdateForm.tsx:158
-#~ msgid "Logging for <date>%{date}</date>"
-#~ msgstr "Registrando para <date>%{date}</date>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/LogUpdateForm.tsx:149
@@ -14413,9 +14378,9 @@ msgid "Made a copy of a folder: %{folderName}"
 msgstr "Fez uma cópia de uma pasta: %{folderName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFolderCopied/index.tsx:90
-#~ msgid "Made a copy of a folder: a folder"
-#~ msgstr "Fez uma cópia de uma pasta: uma pasta"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/ProjectResumePage/page.tsx:28
@@ -14496,9 +14461,9 @@ msgid "Manage team members"
 msgstr "Gerenciar membros da equipe"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:25
-#~ msgid "Manage the account settings available to you."
-#~ msgstr "Gerencie as configurações da conta disponíveis para você."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:83
@@ -14860,14 +14825,14 @@ msgid "Months"
 msgstr "Meses"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:107
-#~ msgid "More details are in the docs: <actionLink>Setup guides</actionLink>"
-#~ msgstr "Saiba mais na documentação: <actionLink>Guias de configuração</actionLink>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:107
-#~ msgid "More details are in the docs: <link>Setup guides</link>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/RichEditor/components/Toolbar.tsx:143
@@ -15050,20 +15015,20 @@ msgstr "Nome"
 msgid "Name can't be blank"
 msgstr "O nome não pode ficar em branco"
 
-#~ #.elixir
-#~ #: lib/operately/i18n/validation_errors.ex:30
-#~ msgid "Name has already been taken"
-#~ msgstr "O nome já está em uso"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
-#~ #.elixir
-#~ #: lib/operately/i18n/validation_errors.ex:31
-#~ msgid "Name is invalid"
-#~ msgstr "O nome é inválido"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
-#~ #.elixir
-#~ #: lib/operately/i18n/validation_errors.ex:32
-#~ msgid "Name is not valid"
-#~ msgstr "O nome não é válido"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #.frontend
@@ -15091,10 +15056,10 @@ msgstr "Use o nome Operately e cole esta URL do servidor. Continue com as config
 msgid "Name it Operately, paste this server URL, and choose OAuth. Review the prompt, then select Create as a plugin."
 msgstr "Use o nome Operately, cole esta URL do servidor e escolha OAuth. Revise a mensagem e selecione Criar como plugin."
 
-#~ #.elixir
-#~ #: lib/operately/i18n/validation_errors.ex:33
-#~ msgid "Name must have the @ sign and no spaces"
-#~ msgstr "O nome deve conter @ e não pode ter espaços"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/NewCompanyPage/index.tsx:62
@@ -15362,12 +15327,9 @@ msgid "Next step"
 msgstr "Próxima etapa"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/MonthPicker.tsx:37
-#~ #: ../turboui/src/TimeframeSelectorDialog/QuarterPicker.tsx:38
-#~ #: ../turboui/src/TimeframeSelectorDialog/YearPicker.tsx:46
-#~ #: ../turboui/src/TimeframeSelectorDialog/useCalendarLocale.ts:30
-#~ msgid "Next year"
-#~ msgstr "Próximo ano"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/ProjectRetrospective/Form.tsx:95
@@ -15404,9 +15366,9 @@ msgid "No Companies Found"
 msgstr "Nenhuma empresa encontrada"
 
 #~ #.frontend
-#~ #: ../turboui/src/WorkMapV2/KpiStrip.tsx:97
-#~ msgid "No KPIs pinned to this map."
-#~ msgstr "Nenhum KPI fixado neste mapa."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:104
@@ -15424,9 +15386,9 @@ msgid "No MCP connections yet."
 msgstr "Nenhuma conexão MCP ainda."
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:167
-#~ msgid "No Resource Hubs yet."
-#~ msgstr "Ainda não há centrais de recursos."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately/md/workmap.ex:114
@@ -15568,9 +15530,9 @@ msgid "No contributors"
 msgstr "Nenhum contribuidor"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:98
-#~ msgid "No curated templates yet."
-#~ msgstr "Ainda não há templates selecionados."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:89
@@ -15770,9 +15732,9 @@ msgid "No one"
 msgstr "Ninguém"
 
 #~ #.frontend
-#~ #: ../turboui/src/OtherPeopleWithAccess/OtherPeopleWithAccess.tsx:43
-#~ msgid "No one else has access beyond people already assigned to this project."
-#~ msgstr "Nenhuma outra pessoa tem acesso além das pessoas já atribuídas a este projeto."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/Subscriptions/CurrentSubscriptions.tsx:202
@@ -15970,9 +15932,9 @@ msgid "No targets or checklist"
 msgstr "Nenhuma meta ou checklist"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:153
-#~ msgid "No task boards yet."
-#~ msgstr "Ainda não há quadros de tarefas."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #.frontend
@@ -16000,9 +15962,9 @@ msgid "No templates in this tab yet."
 msgstr "Ainda não há templates nesta aba."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:97
-#~ msgid "No templates match these filters."
-#~ msgstr "Nenhum Template corresponde a estes filtros."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/GlobalSearch/SearchOverlay.tsx:224
@@ -16024,18 +15986,11 @@ msgstr "Nenhum domínio de e-mail confiável. Somente membros adicionados manual
 msgid "No work to show."
 msgstr "Nenhum trabalho para mostrar."
 
-#.elixir
 #.frontend
-#: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:218
-#: ../turboui/src/KpiGoalLinks/index.tsx:49
-#: lib/operately/md/milestone.ex:105
-#: lib/operately/md/milestone.ex:108
-#: lib/operately/md/space.ex:93
-#: lib/operately/md/space.ex:96
-#: lib/operately/md/task.ex:149
-#: lib/operately/md/task.ex:152
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:147
+msgctxt "column colors"
 msgid "None"
-msgstr "Nenhum"
+msgstr "Nenhuma"
 
 #.elixir
 #: lib/operately/md/project.ex:332
@@ -16058,9 +16013,9 @@ msgid "Not Set"
 msgstr "Não definida"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:80
-#~ msgid "Not archived"
-#~ msgstr "Não arquivados"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/PersonField/index.tsx:133
@@ -16318,14 +16273,14 @@ msgid "Only people explicitly invited to this space can view it."
 msgstr "Somente pessoas convidadas explicitamente para este espaço podem visualizá-lo."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:168
-#~ msgid "Only people you add to the %{resource} can view it"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccessLevelSummary/index.tsx:167
-#~ msgid "Only people you add to the %{resource} will be able to view it"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccessLevelSummary/descriptions.ts:119
@@ -16602,11 +16557,9 @@ msgid "Or, <discard>Discard this message</discard>"
 msgstr "Ou <discard>Descartar esta mensagem</discard>"
 
 #~ #.frontend
-#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:398
-#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:430
-#~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:477
-#~ msgid "Or, <link>Cancel</link>"
-#~ msgstr "Ou <link>Cancelar</link>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:401
@@ -16626,9 +16579,9 @@ msgid "Or, visit the <actionLink>Admin Panel</actionLink>."
 msgstr "Ou acesse o <actionLink>Painel de administração</actionLink>."
 
 #~ #.frontend
-#~ #: ../turboui/src/LobbyPage/index.tsx:62
-#~ msgid "Or, visit the <link>Admin Panel</link>."
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:52
@@ -16719,28 +16672,19 @@ msgstr[0] "Atrasado em 1 dia"
 msgstr[1] "Atrasado em %{count} dias"
 
 #~ #.frontend
-#~ #: ../turboui/src/Chronometer/index.tsx:170
-#~ msgid "Overdue by 1 month"
-#~ msgid_plural "Overdue by %{count} months"
-#~ msgstr[0] "Data de conclusão ultrapassada em 1 mês"
-#~ msgstr[1] "Data de conclusão ultrapassada em %{count} meses"
-#~ msgstr[2] "Data de conclusão ultrapassada em %{count} meses"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Chronometer/index.tsx:169
-#~ msgid "Overdue by 1 week"
-#~ msgid_plural "Overdue by %{count} weeks"
-#~ msgstr[0] "Data de conclusão ultrapassada em 1 semana"
-#~ msgstr[1] "Data de conclusão ultrapassada em %{count} semanas"
-#~ msgstr[2] "Data de conclusão ultrapassada em %{count} semanas"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Chronometer/index.tsx:171
-#~ msgid "Overdue by 1 year"
-#~ msgid_plural "Overdue by %{count} years"
-#~ msgstr[0] "Data de conclusão ultrapassada em 1 ano"
-#~ msgstr[1] "Data de conclusão ultrapassada em %{count} anos"
-#~ msgstr[2] "Data de conclusão ultrapassada em %{count} anos"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #.frontend
@@ -17003,25 +16947,26 @@ msgid "Peers"
 msgstr "Pares"
 
 #.frontend
-#: ../turboui/src/SearchIndexAdminPage/index.tsx:274
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:55
+#: ../turboui/src/CuratedTemplates/PreviewPage/index.tsx:26
+#: ../turboui/src/SmallStatusIndicator/constants.ts:28
+#: ../turboui/src/StatusBadge/index.tsx:159
+msgctxt "work status"
 msgid "Pending"
 msgstr "Pendente"
 
-#.elixir
+
 #.frontend
-#: ../turboui/src/SearchIndexAdminPage/index.tsx:262
-#: ../turboui/src/SearchPage/filterOptions.ts:14
-#: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:93
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:256
-#: lib/operately/md/task.ex:56
+#: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:45
+#: ../turboui/src/CompanyNavigation/index.tsx:131
+#: assets/js/pages/PeoplePage/page.tsx:14
+msgctxt "navigation"
 msgid "People"
 msgstr "Pessoas"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:110
-#~ msgid "People (optional)"
-#~ msgstr "Pessoas (opcional)"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately/md/goal.ex:125
@@ -17377,12 +17322,9 @@ msgid "Posted: %{title}"
 msgstr "Publicou: %{title}"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountPage/index.tsx:55
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:50
-#~ #: ../turboui/src/AccountSettingsPage/index.tsx:52
-#~ #: ../turboui/src/CompanyNavigation/User.tsx:51
-#~ msgid "Preferences"
-#~ msgstr "Preferências"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/AccountSettingsPage/index.tsx:52
@@ -17462,12 +17404,9 @@ msgid "Previous values"
 msgstr "Valores anteriores"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/MonthPicker.tsx:35
-#~ #: ../turboui/src/TimeframeSelectorDialog/QuarterPicker.tsx:36
-#~ #: ../turboui/src/TimeframeSelectorDialog/YearPicker.tsx:42
-#~ #: ../turboui/src/TimeframeSelectorDialog/useCalendarLocale.ts:29
-#~ msgid "Previous year"
-#~ msgstr "Ano anterior"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ProjectContributorEdited/index.tsx:114
@@ -17873,7 +17812,8 @@ msgid "Promoted you to an account owner"
 msgstr "Promoveu você a proprietário da conta"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:252
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:105
+msgctxt "email"
 msgid "Provider"
 msgstr "Provedor"
 
@@ -17928,9 +17868,9 @@ msgid "Publish the document before sharing it publicly"
 msgstr "Publique o documento antes de compartilhá-lo publicamente"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:130
-#~ msgid "Publish this template?"
-#~ msgstr "Publicar este Template?"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:77
@@ -18164,9 +18104,9 @@ msgid "Reactivation unavailable"
 msgstr "Reativação indisponível"
 
 #~ #.frontend
-#~ #: ../turboui/src/ProjectPageLayout/StatusBanner.tsx:84
-#~ msgid "Read the <link>retrospective</link>."
-#~ msgstr "Leia a <link>retrospectiva</link>."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectPageLayout/StatusBanner.tsx:84
@@ -18195,9 +18135,9 @@ msgid "Read-only preview of the last saved content."
 msgstr "Prévia somente para leitura do último conteúdo salvo."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:99
-#~ msgid "Read-only preview of the saved template. No resources are created."
-#~ msgstr "Prévia somente para leitura do Template salvo. Nenhum recurso é criado."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountApiTokensUsagePage/index.tsx:71
@@ -18523,9 +18463,9 @@ msgid "Rename Company"
 msgstr "Renomear empresa"
 
 #~ #.frontend
-#~ #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:50
-#~ msgid "Rename Docs & Files"
-#~ msgstr "Renomear Docs & Arquivos"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:50
@@ -18554,11 +18494,9 @@ msgid "Renamed %{oldName} to %{newName}"
 msgstr "Renomeou %{oldName} para %{newName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubRenamed/index.tsx:13
-#~ #: assets/js/features/activities/ResourceHubRenamed/index.tsx:15
-#~ #: assets/js/features/activities/ResourceHubRenamed/index.tsx:43
-#~ msgid "Renamed Docs & Files"
-#~ msgstr "Docs & Arquivos renomeados"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/ResourceHubRenamed/index.tsx:13
@@ -18578,9 +18516,9 @@ msgid "Renamed a folder: %{folderName}"
 msgstr "Renomeou a pasta: %{folderName}"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubFolderRenamed/index.tsx:90
-#~ msgid "Renamed a folder: a folder"
-#~ msgstr "Renomeou a pasta: uma pasta"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/features/activities/TaskBoardRenamed/index.tsx:10
@@ -18633,9 +18571,9 @@ msgid "Reorder %{name}"
 msgstr "Reordenar %{name}"
 
 #~ #.frontend
-#~ #: ../turboui/src/WorkMap/components/TableRow/index.tsx:85
-#~ msgid "Reorder task"
-#~ msgstr "Reordenar tarefa"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/JoinPage/index.tsx:119
@@ -18665,9 +18603,9 @@ msgid "Replaced by %{name} on <date/>"
 msgstr "Substituído por %{name} em <date/>"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:576
-#~ msgid "Replaced by %{name} on <date>%{date}</date>"
-#~ msgstr "Substituído por %{name} em <date>%{date}</date>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:616
@@ -18675,9 +18613,9 @@ msgid "Replaced on <date/>"
 msgstr "Substituído em <date/>"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:582
-#~ msgid "Replaced on <date>%{date}</date>"
-#~ msgstr "Substituído em <date>%{date}</date>"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ContributorsSection/ContributorModal.tsx:121
@@ -18739,9 +18677,9 @@ msgid "Reset password instructions"
 msgstr "Instruções para redefinir a senha"
 
 #~ #.frontend
-#~ #: ../turboui/src/ProfilePage/index.tsx:122
-#~ msgid "Reset task order"
-#~ msgstr "Redefinir ordem das tarefas"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/Toolbar.tsx:129
@@ -18790,9 +18728,9 @@ msgid "Resource Hubs"
 msgstr "Centrais de recursos"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DefinitionFields.tsx:35
-#~ msgid "Resource name"
-#~ msgstr "Nome do recurso"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:49
@@ -18978,6 +18916,11 @@ msgid "Return"
 msgstr "Return"
 
 #.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:26
+msgid "Return to the Operately desktop app."
+msgstr "Volte para o aplicativo Operately para computador."
+
+#.elixir
 #: lib/operately/md/workmap.ex:7
 msgid "Returning a hierarchical view of all goals and projects in your company."
 msgstr "Exibindo uma visão hierárquica de todos os objetivos e projetos da sua empresa."
@@ -19160,9 +19103,9 @@ msgid "Reviewing"
 msgstr "Em revisão"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:141
-#~ msgid "Reviews progress and gives feedback."
-#~ msgstr "Acompanha o progresso e dá feedback."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:196
@@ -19398,9 +19341,9 @@ msgid "Save draft"
 msgstr "Salvar rascunho"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataEditor.tsx:62
-#~ msgid "Save example data"
-#~ msgstr "Salvar dados de exemplo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/Organize.tsx:130
@@ -19693,9 +19636,9 @@ msgid "See what will change before this company moves to the Free plan."
 msgstr "Veja o que mudará antes de esta empresa passar para o plano Gratuito."
 
 #~ #.frontend
-#~ #: ../turboui/src/WorkMap/components/ZeroState.tsx:73
-#~ msgid "See what you and your team are working on, with progress and deadlines."
-#~ msgstr "Veja o que você e sua equipe estão fazendo, com progresso e prazos."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/ZeroState.tsx:74
@@ -19720,9 +19663,9 @@ msgid "Select Company"
 msgstr "Selecionar empresa"
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/index.tsx:84
-#~ msgid "Select Timeframe"
-#~ msgstr "Selecionar período"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:383
@@ -19761,9 +19704,9 @@ msgid "Select a goal …"
 msgstr "Selecione um objetivo …"
 
 #~ #.frontend
-#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:201
-#~ msgid "Select a passage to add an inline comment."
-#~ msgstr "Selecione um trecho para adicionar um comentário no texto."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectTemplateSelection/index.tsx:191
@@ -20017,9 +19960,9 @@ msgid "Separate multiple domains with commas."
 msgstr "Separe os domínios por vírgulas."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:96
-#~ msgid "Server URL"
-#~ msgstr "URL do servidor"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/DateField/index.tsx:434
@@ -20261,9 +20204,9 @@ msgid "Show all"
 msgstr "Mostrar todos"
 
 #~ #.frontend
-#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:144
-#~ msgid "Show all comments"
-#~ msgstr "Mostrar todos os comentários"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:96
@@ -20283,10 +20226,9 @@ msgid "Show previous check-in"
 msgstr "Mostrar check-in anterior"
 
 #~ #.frontend
-#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:137
-#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:138
-#~ msgid "Show resolved"
-#~ msgstr "Mostrar resolvidos"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:63
@@ -20295,9 +20237,9 @@ msgid "Show update badge"
 msgstr "Exibir indicador de atualização"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:17
-#~ msgid "Shown in previews only. Using the template creates an empty history."
-#~ msgstr "Exibidos apenas nas prévias. Usar o Template cria um histórico vazio."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:258
@@ -20327,9 +20269,11 @@ msgstr "Cadastrar-se"
 msgid "Sign Up & Join %{companyName}"
 msgstr "Cadastrar-se e entrar para %{companyName}"
 
+#.elixir
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:24
 msgid "Sign in"
 msgstr "Entrar"
 
@@ -20337,6 +20281,11 @@ msgstr "Entrar"
 #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:119
 msgid "Sign in to Operately, choose your company if prompted, and review the permissions before authorizing."
 msgstr "Entre no Operately, escolha sua empresa se solicitado e revise as permissões antes de autorizar."
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+msgid "Sign in to the desktop app as %{email}?"
+msgstr "Entrar no aplicativo para computador como %{email}?"
 
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:194
@@ -20347,6 +20296,11 @@ msgstr "Entrar com Codex"
 #: assets/js/features/auth/Buttons.tsx:31
 msgid "Sign in with Google"
 msgstr "Entrar com o Google"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:18
+msgid "Sign in with your browser"
+msgstr "Entrar pelo navegador"
 
 #.frontend
 #: assets/js/pages/SignUpPage/index.tsx:51
@@ -20562,26 +20516,9 @@ msgstr "Fonte"
 msgid "Source scan"
 msgstr "Varredura da fonte"
 
-#.elixir
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/ResourceAccessContent.tsx:10
-#: ../turboui/src/CuratedTemplates/UsePage/index.tsx:89
-#: ../turboui/src/Forms/ProjectPickers.stories.tsx:49
-#: ../turboui/src/GoalAddForm/index.tsx:103
-#: ../turboui/src/ProjectTemplatesPage/index.tsx:424
-#: ../turboui/src/TaskPage/MoveModal.tsx:114
-#: ../turboui/src/WorkMap/components/AddItemModal.tsx:137
-#: ../turboui/src/WorkMap/components/WorkMapTable.tsx:219
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:36
-#: ../turboui/src/WorkMapV2/Table.tsx:23
-#: assets/js/pages/ProjectAddPage/page.tsx:166
-#: lib/operately/md/goal.ex:30
-#: lib/operately/md/milestone.ex:21
-#: lib/operately/md/project.ex:328
-#: lib/operately/md/space.ex:85
-#: lib/operately/md/task.ex:24
-#: lib/operately/md/workmap.ex:102
-#: lib/operately_email/templates.ex:32
+#: ../turboui/src/RichEditor/components/MarkdownHelp.tsx:139
+msgctxt "keyboard key"
 msgid "Space"
 msgstr "Espaço"
 
@@ -21091,9 +21028,9 @@ msgid "Success"
 msgstr "Sucesso"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:103
-#~ msgid "Summary"
-#~ msgstr "Resumo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:208
@@ -21262,9 +21199,9 @@ msgid "Task URL copied to clipboard"
 msgstr "URL da tarefa copiada"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:149
-#~ msgid "Task boards"
-#~ msgstr "Quadros de tarefas"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/TableRow/ProjectProgressSummary.tsx:26
@@ -21509,9 +21446,9 @@ msgid "Template restored"
 msgstr "Template restaurado"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:74
-#~ msgid "Template views"
-#~ msgstr "Visualizações do Template"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceTemplatesTool/index.tsx:37
@@ -21741,9 +21678,9 @@ msgid "The content has changed. Refresh and try again."
 msgstr "O conteúdo foi alterado. Atualize a página e tente novamente."
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyBillingPage/viewModel.ts:155
-#~ msgid "The current subscription remains active until"
-#~ msgstr "A assinatura atual permanece ativa até"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:162
@@ -21795,9 +21732,9 @@ msgid "The draft has been discarded."
 msgstr "O rascunho foi descartado."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:128
-#~ msgid "The draft will be permanently deleted."
-#~ msgstr "O rascunho será excluído permanentemente."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/templates/milestone_due_date_updating.html.eex:16
@@ -21841,9 +21778,9 @@ msgid "The duration was changed from %{old_duration} to %{new_duration}."
 msgstr "A duração foi alterada de %{old_duration} para %{new_duration}."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataEditor.tsx:35
-#~ msgid "The example data has been saved."
-#~ msgstr "Os dados de exemplo foram salvos."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/CompanyExportPage/index.tsx:54
@@ -22199,9 +22136,9 @@ msgid "The template may have changed. Refresh the page and try again."
 msgstr "O template pode ter sido alterado. Atualize a página e tente novamente."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:134
-#~ msgid "The template will be available through the public catalog."
-#~ msgstr "O Template estará disponível no catálogo público."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/templates/goal_editing.html.eex:13
@@ -22282,14 +22219,14 @@ msgid "There are no deactivated team members in %{companyName}. To remove access
 msgstr "Não há membros da equipe desativados em %{companyName}. Para remover o acesso de membros que estão saindo, acesse a página <actionLink>Gerenciar membros da equipe</actionLink>."
 
 #~ #.frontend
-#~ #: assets/js/pages/CompanyAdminRestoreSuspendedPeoplePage/index.tsx:76
-#~ msgid "There are no deactivated team members in %{companyName}. To remove access for departing team members, visit the <link>Manage Team Members</link> page."
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/DocumentPage/InlineComments/useInlineComments.tsx:202
-#~ msgid "There are no inline comments to show."
-#~ msgstr "Não há comentários no texto para mostrar."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:41
@@ -22318,9 +22255,9 @@ msgid "There was no previous reviewer."
 msgstr "Não havia reviewer anterior."
 
 #~ #.frontend
-#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:23
-#~ msgid "They've received an email with this link. You can copy it here to share again if they didn't get the email or prefer another channel."
-#~ msgstr "Enviamos um e-mail com este link. Você pode copiá-lo aqui para compartilhar novamente, caso a pessoa não tenha recebido o e-mail ou prefira outro canal."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately/company_transfers/public_error_message.ex:17
@@ -22420,10 +22357,10 @@ msgstr "Este cliente pode visualizar dados do ambiente de trabalho."
 msgid "This client can view, create, update, delete, and archive workspace content."
 msgstr "Este cliente pode visualizar, criar, atualizar, excluir e arquivar conteúdo no seu ambiente de trabalho."
 
-#~ #.elixir
-#~ #: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:136
-#~ msgid "This client uses a localhost redirect URI. Confirm that you trust the local application before approving."
-#~ msgstr "Este cliente usa uma URI de redirecionamento localhost. Confirme que você confia no aplicativo local antes de aprovar."
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/AccountChangeEmailPage/VerificationStep.tsx:40
@@ -22432,9 +22369,9 @@ msgid "This code has expired. Request a new code to continue."
 msgstr "Este código expirou. Solicite um novo código para continuar."
 
 #~ #.frontend
-#~ #: ../turboui/src/InlineComments/CommentsPanel.tsx:150
-#~ msgid "This comment thread is no longer available."
-#~ msgstr "Esta conversa de comentários não está mais disponível."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CommentSection/CommentInput.tsx:344
@@ -22442,9 +22379,9 @@ msgid "This comment will notify %{first} and %{second}"
 msgstr "Este comentário notificará %{first} e %{second}"
 
 #~ #.frontend
-#~ #: ../turboui/src/CommentSection/CommentInput.tsx:210
-#~ msgid "This comment will notify %{first} and %{second}."
-#~ msgstr "Este comentário notificará %{first} e %{second}."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CommentSection/CommentInput.tsx:356
@@ -22459,9 +22396,9 @@ msgid "This comment will notify %{name}"
 msgstr "Este comentário notificará %{name}"
 
 #~ #.frontend
-#~ #: ../turboui/src/CommentSection/CommentInput.tsx:202
-#~ msgid "This comment will notify %{name}."
-#~ msgstr "Este comentário notificará %{name}."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/models/billing/memberLimitGuidance.ts:32
@@ -22469,11 +22406,9 @@ msgid "This company has %{currentUsage} active members. The plan includes %{limi
 msgstr "Esta empresa tem %{currentUsage} membros ativos. O plano inclui %{limit}."
 
 #~ #.frontend
-#~ #: assets/js/models/billing/memberLimitGuidance.ts:32
-#~ msgid "This company has 1 active member. The plan includes %{limit}."
-#~ msgid_plural "This company has %{currentUsage} active members. The plan includes %{limit}."
-#~ msgstr[0] ""
-#~ msgstr[1] ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/models/billing/memberLimitGuidance.ts:39
@@ -22566,9 +22501,9 @@ msgid "This company will stay on its current paid plan until the end of the curr
 msgstr "Esta empresa continuará no plano pago atual até o final do ciclo de faturamento vigente."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:138
-#~ msgid "This content is ready to publish."
-#~ msgstr "Este conteúdo está pronto para publicação."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/RichEditor/extensions/Mermaid/MermaidCodeBlockView.tsx:95
@@ -22822,9 +22757,9 @@ msgid "This post is scheduled."
 msgstr "Esta publicação está agendada."
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/DetailPage.tsx:98
-#~ msgid "This preview shows the saved content. Save your edits to update it."
-#~ msgstr "Esta prévia mostra o conteúdo salvo. Salve suas alterações para atualizá-la."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:69
@@ -22853,9 +22788,9 @@ msgid "This project was closed on <date/>."
 msgstr "Este projeto foi encerrado em <date/>."
 
 #~ #.frontend
-#~ #: assets/js/pages/ProjectCheckInPage/Banner.tsx:27
-#~ msgid "This project was closed on <date/>. View the <link>retrospective</link>."
-#~ msgstr "Este projeto foi encerrado em <date/>. Veja a <link>retrospectiva</link>."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/ProjectCheckInPage/Banner.tsx:27
@@ -23093,10 +23028,9 @@ msgid "Tip: Subscribe if you want notifications too."
 msgstr "Dica: Inscreva-se se também quiser receber notificações."
 
 #~ #.frontend
-#~ #: ../turboui/src/InviteMemberForm/index.tsx:79
-#~ #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:111
-#~ msgid "Title"
-#~ msgstr "Cargo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_web/api/projects/milestones.ex:370
@@ -23284,6 +23218,7 @@ msgstr "Domínios de e-mail confiáveis permitem que pessoas se cadastrem nesta 
 msgid "Trusted email domains only"
 msgstr "Somente domínios de e-mail confiáveis"
 
+#.elixir
 #.frontend
 #: ../turboui/src/InfiniteScroll/index.tsx:117
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:80
@@ -23292,6 +23227,7 @@ msgstr "Somente domínios de e-mail confiáveis"
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:29
 msgid "Try again"
 msgstr "Tentar novamente"
 
@@ -23653,14 +23589,14 @@ msgid "Untitled"
 msgstr "Sem título"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/previewAdapters.ts:41
-#~ msgid "Untitled KPI"
-#~ msgstr "KPI sem título"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/previewAdapters.ts:90
-#~ msgid "Untitled goal"
-#~ msgstr "Objetivo sem título"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:133
@@ -23670,19 +23606,19 @@ msgid "Untitled milestone"
 msgstr "Marco sem título"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/previewAdapters.ts:176
-#~ msgid "Untitled project"
-#~ msgstr "Projeto sem título"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/previewAdapters.ts:106
-#~ msgid "Untitled target"
-#~ msgstr "Meta sem título"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/previewAdapters.ts:160
-#~ msgid "Untitled task"
-#~ msgstr "Tarefa sem título"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:204
@@ -23754,9 +23690,9 @@ msgid "Update profiles"
 msgstr "Atualizar perfis"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:121
-#~ msgid "Update published template"
-#~ msgstr "Atualizar Template publicado"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:260
@@ -24031,9 +23967,9 @@ msgid "Use Operately to summarize last week’s project progress and blockers."
 msgstr "Use o Operately para resumir o progresso e os impedimentos dos projetos na última semana."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:263
-#~ msgid "Use Operately to summarize my projects’ progress and blockers from the past week."
-#~ msgstr "Use o Operately para resumir o progresso e os impedimentos dos meus projetos na última semana."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:133
@@ -24070,10 +24006,9 @@ msgid "Use for backlog or paused work"
 msgstr "Use para trabalho pendente ou pausado"
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:131
-#~ #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:154
-#~ msgid "Use it in a chat"
-#~ msgstr "Usar em uma conversa"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/AddWork.tsx:299
@@ -24086,9 +24021,9 @@ msgid "Use these values when calling the external Operately API."
 msgstr "Use estes valores ao chamar a API externa do Operately."
 
 #~ #.frontend
-#~ #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:97
-#~ msgid "Use this URL to create a connection in your AI client."
-#~ msgstr "Use esta URL para criar uma conexão no seu cliente de IA."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:296
@@ -24111,9 +24046,9 @@ msgid "Valid Statuses"
 msgstr "Status válidos"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:149
-#~ msgid "Validate content"
-#~ msgstr "Validar conteúdo"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CompanyImportPage/index.tsx:421
@@ -24121,9 +24056,9 @@ msgid "Validating Package"
 msgstr "Validando pacote"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/TemplateEditor.tsx:93
-#~ msgid "Validation failed. Try again."
-#~ msgstr "Falha na validação. Tente novamente."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:40
@@ -24230,13 +24165,10 @@ msgstr "Ver objetivo arquivado"
 msgid "View Archived Project"
 msgstr "Ver projeto arquivado"
 
-#~ #.elixir
-#~ #: lib/operately_email/emails/goal_check_in_email.ex:51
-#~ #: lib/operately_email/emails/project_check_in_acknowledged_email.ex:20
-#~ #: lib/operately_email/emails/project_check_in_submitted_email.ex:41
-#~ #: lib/operately_email/templates/goal_check_in_acknowledgement.html.eex:6
-#~ msgid "View Check-In"
-#~ msgstr "Ver check-in"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/project_check_in_commented_email.ex:30
@@ -24529,14 +24461,14 @@ msgid "Viewing tasks for %{milestone}"
 msgstr "Visualizando tarefas de %{milestone}"
 
 #~ #.frontend
-#~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:77
-#~ msgid "Visibility"
-#~ msgstr "Visibilidade"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:51
-#~ msgid "Visible tools"
-#~ msgstr "Ferramentas visíveis"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/templates/reset_password.html.eex:7
@@ -24697,9 +24629,9 @@ msgid "We've sent you a 6-character code to <email>%{email}</email>. The code ex
 msgstr "Enviamos um código de 6 caracteres para <email>%{email}</email>. O código expira em 5 minutos, então digite-o em breve."
 
 #~ #.frontend
-#~ #: ../turboui/src/TimeframeSelectorDialog/useCalendarLocale.ts:26
-#~ msgid "Week"
-#~ msgstr "Semana"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:44
@@ -25154,9 +25086,9 @@ msgid "You don't have permission to perform this action"
 msgstr "Você não tem permissão para realizar esta ação"
 
 #~ #.frontend
-#~ #: ../turboui/src/ResourceHubDraftsPage/index.tsx:26
-#~ msgid "You don’t have any drafts in these Docs & Files."
-#~ msgstr "Você não tem rascunhos nestes Docs & Arquivos."
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/ResourceHubDraftsPage/index.tsx:26
@@ -25168,12 +25100,10 @@ msgstr "Você não tem rascunhos nesta central de recursos."
 msgid "You have 0 new updates"
 msgstr "Você tem 0 novas atualizações"
 
-#~ #.elixir
-#~ #: lib/operately_email/mailers/digest_mailer.ex:66
-#~ msgid "You have 1 new update"
-#~ msgid_plural "You have %{count} new updates"
-#~ msgstr[0] "Você tem 1 nova atualização"
-#~ msgstr[1] "Você tem %{count} novas atualizações"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/templates/company_admin_added.html.eex:1
@@ -25674,14 +25604,14 @@ msgid "acknowledged a project retrospective"
 msgstr "confirmou a leitura de uma retrospectiva de projeto"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:175
-#~ msgid "acknowledged this Check-In"
-#~ msgstr "reconheceu este check-in"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:117
-#~ msgid "added a description"
-#~ msgstr "adicionou uma descrição"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/resource_hub_document_created_email.ex:56
@@ -25709,9 +25639,9 @@ msgid "archived this goal"
 msgstr "arquivou este objetivo"
 
 #~ #.frontend
-#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:194
-#~ msgid "as of %{date}"
-#~ msgstr "em %{date}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:202
@@ -25744,14 +25674,14 @@ msgid "assigned %{reviewer_full_name} as the project reviewer"
 msgstr "atribuiu a função de reviewer do projeto a %{reviewer_full_name}"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:125
-#~ msgid "assigned %{taskName} to <assignee>%{name}</assignee>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:186
-#~ msgid "attached %{taskName} to milestone <text>%{name}</text>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:101
@@ -25779,9 +25709,9 @@ msgid "champion"
 msgstr "champion"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:167
-#~ msgid "changed status of %{taskName} from <text>%{formatStatus}</text> to <text2>%{formatStatus2}</text2>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/task_assignee_updating_email.ex:132
@@ -25789,9 +25719,9 @@ msgid "changed the assignees for the task \"%{task_name}\""
 msgstr "alterou os responsáveis pela tarefa \"%{task_name}\""
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:228
-#~ msgid "changed the due date of %{taskName} from <text><date/></text> to <text2><date2/></text2>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/milestone_due_date_updating_email.ex:66
@@ -25819,9 +25749,9 @@ msgid "changed the project's due date to %{date}"
 msgstr "alterou a data de conclusão do projeto para %{date}"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:276
-#~ msgid "changed the title of a task from <from>\"%{fromTitle}\"</from> to <to>\"%{toTitle}\"</to>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/DocumentVersionHistoryPage/types.ts:109
@@ -25829,9 +25759,9 @@ msgid "changed the title of this document from “%{previousTitle}” to “%{ti
 msgstr "alterou o título deste documento de “%{previousTitle}” para “%{title}”"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:267
-#~ msgid "changed the title of this task from <from>\"%{fromTitle}\"</from> to <to>\"%{toTitle}\"</to>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/CommentSection/CommentSection.tsx:25
@@ -25950,9 +25880,9 @@ msgid "completed"
 msgstr "concluído"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:23
-#~ msgid "completed the milestone"
-#~ msgstr "concluiu o marco"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/project_milestone_commented_email.ex:88
@@ -25983,9 +25913,9 @@ msgid "copied the document \"%{document_name}\""
 msgstr "copiou o documento \"%{document_name}\""
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:291
-#~ msgid "created %{taskName}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/goal_created_email.ex:40
@@ -25993,9 +25923,9 @@ msgid "created the goal"
 msgstr "criou o objetivo"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:85
-#~ msgid "created the milestone"
-#~ msgstr "criou o marco"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/project_milestone_creation_email.ex:60
@@ -26030,9 +25960,9 @@ msgid "days"
 msgstr "dias"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:259
-#~ msgid "deleted a comment on %{taskName}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
@@ -26055,9 +25985,9 @@ msgid "description can't be blank"
 msgstr "a descrição não pode ficar em branco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:196
-#~ msgid "detached %{taskName} from milestone <text>%{name}</text>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately/i18n/validation_errors.ex:12
@@ -26380,14 +26310,14 @@ msgid "pending"
 msgstr "pendente"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:296
-#~ msgid "performed an action"
-#~ msgstr "realizou uma ação"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:52
-#~ msgid "re-opened the milestone"
-#~ msgstr "reabriu o marco"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/project_milestone_commented_email.ex:89
@@ -26405,19 +26335,19 @@ msgid "removed %{assignee_full_name} from the task \"%{task_name}\""
 msgstr "removeu %{assignee_full_name} da tarefa \"%{task_name}\""
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:222
-#~ msgid "removed due date from %{taskName}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:251
-#~ msgid "removed the description "
-#~ msgstr "removeu a descrição "
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:252
-#~ msgid "removed the description from %{taskName}"
-#~ msgstr "removeu a descrição de %{taskName}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/milestone_due_date_updating_email.ex:64
@@ -26490,9 +26420,9 @@ msgid "running"
 msgstr "em andamento"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:209
-#~ msgid "set the due date for %{taskName} to <text><date/></text>"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/milestone_due_date_updating_email.ex:65
@@ -26617,12 +26547,9 @@ msgid "the project"
 msgstr "o projeto"
 
 #~ #.frontend
-#~ #: assets/js/features/activities/ResourceHubDocumentDeleted/index.tsx:62
-#~ #: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:62
-#~ #: assets/js/features/activities/ResourceHubFolderDeleted/index.tsx:62
-#~ #: assets/js/features/activities/ResourceHubLinkDeleted/index.tsx:62
-#~ msgid "the resource hub"
-#~ msgstr "o hub de recursos"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.frontend
 #: ../turboui/src/FormattedTime/RelativeWeekdayOrDate.tsx:28
@@ -26651,24 +26578,24 @@ msgid "token %{number}"
 msgstr "token %{number}"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:145
-#~ msgid "unassigned <assignee>%{name}</assignee> from %{taskName}"
-#~ msgstr ""
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:241
-#~ msgid "updated due date"
-#~ msgstr "atualizou a data de conclusão"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:248
-#~ msgid "updated the description "
-#~ msgstr "atualizou a descrição "
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #~ #.frontend
-#~ #: ../turboui/src/Timeline/TaskActivities.tsx:249
-#~ msgid "updated the description of %{taskName}"
-#~ msgstr "atualizou a descrição de %{taskName}"
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:149
+#~ msgid "updated the milestone"
+#~ msgstr "atualizou o marco"
 
 #.elixir
 #: lib/operately_email/emails/milestone_description_updating_email.ex:66
@@ -27848,9 +27775,11 @@ msgid "Space"
 msgstr "Espaço"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:66
-#: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:122
-msgctxt "message"
+#: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:93
+#: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:77
+#: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:143
+#: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:111
+msgctxt "resource"
 msgid "Title"
 msgstr "Título"
 
@@ -27876,10 +27805,13 @@ msgid "Reports"
 msgstr "Subordinados"
 
 #.frontend
-#: ../turboui/src/InviteMemberForm/index.tsx:79
-msgctxt "person"
+#: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:93
+#: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:77
+#: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:143
+#: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:111
+msgctxt "resource"
 msgid "Title"
-msgstr "Cargo"
+msgstr "Título"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:93

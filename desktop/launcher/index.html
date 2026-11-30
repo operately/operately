@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Operately</title>
+    <link rel="stylesheet" href="launcher.css">
+    <script src="launcher.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <img src="logo.svg" alt="" width="40" height="40">
+      <h1>Operately</h1>
+      <form>
+        <label for="address">{{URL}}</label>
+        <input id="address" type="url" value="https://app.operately.com" required autofocus spellcheck="false" autocapitalize="none">
+        <button type="submit">{{Continue}}</button>
+        <p role="alert" hidden data-invalid="{{Invalid link}}" data-error="{{Something went wrong. Please try again.}}"></p>
+      </form>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang={@conn.assigns[:locale] || "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Operately</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fef5ed; color: #12233d; font: 1rem/1.5 system-ui, sans-serif; }
+      main { width: min(26rem, 82vw); padding: 2rem; background: white; border: 1px solid #dbe5f3; border-radius: 1rem; }
+      h1 { margin: .5rem 0 1.5rem; font-size: 1.5rem; }
+      button, a { display: inline-block; background: #024fac; color: white; padding: .6rem 1rem; border: 0; border-radius: .4rem; font: inherit; text-decoration: none; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/favicon.svg" width="40" height="40" alt="" />
+      <h1>Operately</h1>
+      <a :if={@step == :start} href={"/desktop/browser?challenge=" <> @challenge}><%= gettext("Sign in with your browser") %></a>
+      <form :if={@step == :approve} action="/desktop/authorize" method="post">
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <input type="hidden" name="port" value={@port} />
+        <input type="hidden" name="challenge" value={@challenge} />
+        <p><%= gettext("Sign in to the desktop app as %{email}?", email: @conn.assigns.current_account.email) %></p>
+        <button type="submit"><%= gettext("Sign in") %></button>
+      </form>
+      <p :if={@step == :done}><%= gettext("Return to the Operately desktop app.") %></p>
+      <section :if={@step == :error}>
+        <p><%= gettext("Authentication failed") %></p>
+        <a href="/desktop"><%= gettext("Try again") %></a>
+      </section>
+    </main>
+  </body>
+</html>
