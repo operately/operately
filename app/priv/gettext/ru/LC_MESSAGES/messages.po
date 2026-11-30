@@ -7,6 +7,21 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Operately I18n\n"
 
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:26
+msgid "Return to the Operately desktop app."
+msgstr "Вернитесь в настольное приложение Operately."
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+msgid "Sign in to the desktop app as %{email}?"
+msgstr "Войти в настольное приложение с учётной записью %{email}?"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:18
+msgid "Sign in with your browser"
+msgstr "Войти через браузер"
+
 #.frontend
 #: assets/js/layouts/CompanyLayout/contactUsLink.ts:6
 msgid "\n\norg name: %{companyName}\norg id: %{companyId}\n\n"
@@ -7058,6 +7073,7 @@ msgstr "Аутентификация завершена. Вернитесь в C
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:28
 msgid "Authentication failed"
 msgstr "Аутентификация не удалась"
 
@@ -20078,6 +20094,7 @@ msgstr "Зарегистрироваться и присоединиться к 
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:24
 msgid "Sign in"
 msgstr "Войти"
 
@@ -23003,6 +23020,7 @@ msgstr "Только доверенные почтовые домены"
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:29
 msgid "Try again"
 msgstr "Попробуйте ещё раз."
 

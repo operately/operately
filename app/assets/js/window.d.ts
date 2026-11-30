@@ -12,6 +12,7 @@ declare global {
 
   interface AppConfig {
     configured: boolean;
+    desktop: boolean;
     environment: string;
     baseUrl?: string;
     demoBuilder: boolean;
