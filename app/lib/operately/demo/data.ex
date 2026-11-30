@@ -187,6 +187,32 @@ defmodule Operately.Demo.Data do
             :liam_harris,
             :frank_miller,
           ],
+          kpis: [
+            %{
+              name: "Weekly active workspaces",
+              description: "Workspaces where at least one member used the product during the week.",
+              champion: :frank_miller,
+              unit: "workspaces",
+              cadence: :weekly,
+              values: [198, 207, 203, 218, 225, 237]
+            },
+            %{
+              name: "Onboarding completion rate",
+              description: "Share of new workspaces that complete the setup checklist in their first week.",
+              champion: :liam_harris,
+              unit: "%",
+              cadence: :weekly,
+              values: [49, 51, 50, 54, 57, 59]
+            },
+            %{
+              name: "Monthly customer churn",
+              description: "Share of paying workspaces at the start of the month that canceled during the month.",
+              champion: :frank_miller,
+              unit: "%",
+              cadence: :monthly,
+              values: [5.0, 4.7, 4.3, 4.5, 4.0, 3.8]
+            }
+          ],
           tasks: [
             %{
               name: "Review beta feedback themes",
@@ -455,6 +481,32 @@ defmodule Operately.Demo.Data do
             :noah_lewis,
             :paul_young
           ],
+          kpis: [
+            %{
+              name: "Marketing-qualified leads",
+              description: "New leads from marketing campaigns that meet the criteria for sales follow-up.",
+              champion: :emily_davis,
+              unit: "leads",
+              cadence: :weekly,
+              values: [27, 32, 29, 36, 38, 42]
+            },
+            %{
+              name: "Trial signups",
+              description: "New workspaces that started a self-serve trial during the week.",
+              champion: :rachel_king,
+              unit: "signups",
+              cadence: :weekly,
+              values: [61, 68, 64, 74, 81, 86]
+            },
+            %{
+              name: "Trial-to-paid conversion",
+              description: "Share of completed trials that converted to a paid plan.",
+              champion: :rachel_king,
+              unit: "%",
+              cadence: :weekly,
+              values: [8.0, 8.6, 9.4, 9.0, 10.2, 11.0]
+            }
+          ],
           tasks: [
             %{
               name: "Analyze referral program signups",
@@ -642,6 +694,32 @@ defmodule Operately.Demo.Data do
           description: "Providing accurate and timely financial info and safeguarding company assets",
           members: [
             :martin_smith,
+          ],
+          kpis: [
+            %{
+              name: "Monthly recurring revenue",
+              description: "Monthly revenue from active subscriptions, excluding one-time charges.",
+              champion: :martin_smith,
+              unit: "USD",
+              cadence: :monthly,
+              values: [100_000, 104_000, 108_500, 107_800, 115_000, 120_000]
+            },
+            %{
+              name: "Net cash burn",
+              description: "Operating cash paid out minus operating cash received during the month.",
+              champion: :martin_smith,
+              unit: "USD",
+              cadence: :monthly,
+              values: [104_000, 99_000, 102_000, 93_000, 91_000, 85_000]
+            },
+            %{
+              name: "Cash runway",
+              description: "Months of operations the company can fund at its current burn rate.",
+              champion: :martin_smith,
+              unit: "months",
+              cadence: :monthly,
+              values: [3.5, 3.8, 3.6, 4.2, 4.6, 5.0]
+            }
           ],
           tasks: [
             %{
