@@ -102,6 +102,45 @@ defmodule Operately.MD.ProjectTest do
     refute rendered =~ "#### Comments"
   end
 
+  test "batches comments and authors across published check-ins", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_check_in(:older, :project, :creator)
+      |> Factory.add_project_check_in(:newer, :project, :creator)
+      |> Factory.add_project_check_in(:draft, :project, :creator)
+      |> Factory.add_comment(:older_comment, :older, content: rich_text("Older check-in comment"))
+      |> Factory.add_comment(:newer_comment, :newer, content: rich_text("Newer check-in comment"))
+      |> Factory.add_comment(:draft_comment, :draft, content: rich_text("Draft comment"))
+
+    Repo.update!(change(ctx.older, published_at: ~U[2026-01-02 10:00:00Z]))
+    Repo.update!(change(ctx.newer, published_at: ~U[2026-01-04 10:00:00Z]))
+    Repo.update!(change(ctx.draft, state: :draft, published_at: nil))
+
+    project = prepare_project(ctx.project)
+    {rendered, queries} = measure_check_in_queries(fn -> Operately.MD.Project.render(project) end)
+
+    assert Enum.frequencies(queries) == %{comments: 1, authors: 1}
+    [_overview, newer, older] = String.split(rendered, "### Check-in on ")
+    assert newer =~ "Newer check-in comment"
+    refute newer =~ "Older check-in comment"
+    assert older =~ "Older check-in comment"
+    refute older =~ "Newer check-in comment"
+    refute rendered =~ "Draft comment"
+  end
+
+  test "preloaded comments are refreshed and ordered for export", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_check_in(:check_in, :project, :creator)
+      |> Factory.add_comment(:late_comment, :check_in, content: rich_text("Previously loaded comment"))
+
+    project = Repo.preload(ctx.project, check_ins: [comments: :author])
+    ctx = Factory.add_comment(ctx, :early_comment, :check_in, content: rich_text("Comment added after preload"))
+    Repo.update!(change(ctx.early_comment, inserted_at: NaiveDateTime.add(ctx.late_comment.inserted_at, -60)))
+
+    assert Operately.MD.Project.render(project) =~ ~r/Comment added after preload.*Previously loaded comment/s
+  end
+
   test "renders published_at instead of inserted_at for published check-ins", ctx do
     ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
 
@@ -238,8 +277,14 @@ defmodule Operately.MD.ProjectTest do
 
   defp render_project(project) do
     project
-    |> Repo.preload([
+    |> prepare_project()
+    |> Operately.MD.Project.render()
+  end
+
+  defp prepare_project(project) do
+    Repo.preload(project, [
       :group,
+      :creator,
       :goal,
       :retrospective,
       :milestones,
@@ -247,6 +292,47 @@ defmodule Operately.MD.ProjectTest do
       [contributors: [:person]],
       [tasks: [:assigned_people, :milestone]]
     ])
-    |> Operately.MD.Project.render()
+  end
+
+  defp rich_text(text), do: Operately.Support.RichText.rich_text(text)
+
+  defp measure_check_in_queries(fun) do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :telemetry.attach(
+      handler_id,
+      [:operately, :repo, :query],
+      fn _, _, metadata, _ ->
+        if self() == caller do
+          case metadata do
+            %{source: "comments", query: query} ->
+              unless String.contains?(query, "GROUP BY"), do: send(caller, {handler_id, :comments})
+
+            %{source: "people"} ->
+              send(caller, {handler_id, :authors})
+
+            _ ->
+              :ok
+          end
+        end
+      end,
+      nil
+    )
+
+    try do
+      result = fun.()
+      {result, collect_check_in_queries(handler_id)}
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  defp collect_check_in_queries(handler_id) do
+    receive do
+      {^handler_id, query_kind} -> [query_kind | collect_check_in_queries(handler_id)]
+    after
+      0 -> []
+    end
   end
 end
