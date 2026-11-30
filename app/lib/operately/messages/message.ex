@@ -87,11 +87,22 @@ defmodule Operately.Messages.Message do
   defp board_owned(query), do: from(m in query, where: not is_nil(m.messages_board_id))
 
   # Deleting a member can clear the author of a published project discussion.
-  defp validate_author(%{data: %{__meta__: %{state: :loaded}, state: :published, author_id: nil, project_id: project_id}, changes: changes} = changeset)
-       when is_binary(project_id) and not is_map_key(changes, :project_id),
-       do: changeset
+  defp validate_author(changeset) do
+    message = changeset.data
 
-  defp validate_author(changeset), do: validate_required(changeset, [:author_id])
+    allow_missing_author =
+      Ecto.get_meta(message, :state) == :loaded and
+        message.state == :published and
+        is_binary(message.project_id) and
+        is_nil(message.author_id) and
+        not changed?(changeset, :project_id)
+
+    if allow_missing_author do
+      changeset
+    else
+      validate_required(changeset, [:author_id])
+    end
+  end
 
   defp validate_owner(changeset) do
     if Enum.count(@owners, &(!is_nil(get_field(changeset, &1)))) == 1 do
