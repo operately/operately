@@ -80,7 +80,7 @@ defmodule Operately.CompanyTransfers.Import.Validator do
   end
 
   defp validate_message_authors(errors, %Package{} = package) do
-    validate_required_author_references(
+    validate_author_references(
       errors,
       package,
       "messages",
@@ -90,7 +90,7 @@ defmodule Operately.CompanyTransfers.Import.Validator do
   end
 
   defp validate_goal_update_authors(errors, %Package{} = package) do
-    validate_required_author_references(
+    validate_author_references(
       errors,
       package,
       "goal_updates",
@@ -99,11 +99,11 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     )
   end
 
-  defp validate_required_author_references(errors, %Package{} = package, table_name, code, message) do
+  defp validate_author_references(errors, %Package{} = package, table_name, code, message) do
     invalid_row_ids =
       package
       |> Package.table_rows(table_name)
-      |> Enum.filter(&(not valid_uuid?(Map.get(&1, "author_id"))))
+      |> Enum.reject(&valid_author?(table_name, &1))
       |> Enum.map(&row_identifier/1)
 
     if invalid_row_ids == [] do
@@ -112,6 +112,13 @@ defmodule Operately.CompanyTransfers.Import.Validator do
       [error(code, message, %{"row_ids" => invalid_row_ids}) | errors]
     end
   end
+
+  # Removing a pending member can clear the author of a published project discussion.
+  defp valid_author?("messages", %{"author_id" => nil, "project_id" => project_id, "state" => "published"}) do
+    valid_uuid?(project_id)
+  end
+
+  defp valid_author?(_table_name, row), do: valid_uuid?(Map.get(row, "author_id"))
 
   defp validate_files(errors, %Package{manifest: manifest, files: files}) do
     errors

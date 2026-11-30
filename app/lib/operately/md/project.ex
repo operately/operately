@@ -202,7 +202,7 @@ defmodule Operately.MD.Project do
   defp render_check_in(check_in) do
     [
       "### " <> gettext("Check-in on %{date}", date: render_date(Drafts.display_date(check_in))),
-      render_check_in_author_line(check_in.author),
+      render_author_line(check_in.author),
       Operately.MD.RichText.render(check_in.description),
       render_check_in_comments(check_in.comments || [])
     ]
@@ -285,7 +285,7 @@ defmodule Operately.MD.Project do
     """
     ### #{discussion.title}
 
-    #{gettext("Author")}: #{discussion.author.full_name}
+    #{render_author_line(discussion.author)}
     #{gettext("Posted on")}: #{render_date(discussion.published_at || discussion.inserted_at)}
 
     #{Operately.MD.RichText.render(discussion.body)}
@@ -365,7 +365,7 @@ defmodule Operately.MD.Project do
     end
   end
 
-  defp render_check_in_author_line(author) do
+  defp render_author_line(author) do
     case render_loaded_association(author, & &1.full_name) do
       nil -> nil
       author -> "#{gettext("Author")}: #{author}"

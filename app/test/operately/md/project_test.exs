@@ -39,8 +39,19 @@ defmodule Operately.MD.ProjectTest do
     assert rendered =~ "## Discussions"
     assert rendered =~ ctx.discussion.title
     assert rendered =~ "Published discussion body"
-    assert rendered =~ ctx.creator.full_name
+    assert rendered =~ "Author: #{ctx.creator.full_name}"
     refute rendered =~ "Unpublished discussion"
+  end
+
+  test "renders a published discussion whose author was removed", ctx do
+    ctx = Factory.add_project_discussion(ctx, :discussion, :project, message: "Discussion body")
+    ctx.discussion |> change(author_id: nil) |> Repo.update!()
+
+    rendered = render_project(ctx.project)
+
+    assert rendered =~ ctx.discussion.title
+    assert rendered =~ "Discussion body"
+    refute rendered =~ "Author:"
   end
 
   test "it includes timestamps for discussion messages", ctx do

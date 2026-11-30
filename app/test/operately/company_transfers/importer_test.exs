@@ -839,6 +839,29 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert Repo.get_by!(Message, goal_id: goal.id).title == goal_message.title
   end
 
+  test "run/1 restores a published project discussion after its author is removed", ctx do
+    alias Operately.Messages.Message
+
+    ctx =
+      ctx
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_company_member(:author, has_open_invitation: true)
+
+    discussion = Operately.MessagesFixtures.message_fixture(ctx.author.id, nil, project_id: ctx.project.id)
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, ctx.author)
+    assert Repo.reload!(discussion).author_id == nil
+
+    assert {:ok, import_run} = export_and_stage_import(ctx)
+    assert {:ok, imported} = Importer.run(import_run)
+
+    project = Repo.get_by!(Project, company_id: imported.company_id, name: ctx.project.name)
+    restored = Repo.get_by!(Message, project_id: project.id)
+    assert %{author_id: nil, state: :published} = restored
+    assert restored.title == discussion.title
+    assert restored.body == discussion.body
+  end
+
   test "run/1 fails when a message author_id cannot be translated", ctx do
     ctx =
       ctx
