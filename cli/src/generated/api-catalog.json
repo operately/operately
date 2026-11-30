@@ -2785,6 +2785,17 @@
             "optional": false,
             "nullable": false,
             "has_default": false
+          },
+          {
+            "default": null,
+            "name": "project",
+            "type": {
+              "name": "project",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
           }
         ]
       },
@@ -19021,7 +19032,7 @@
             "default": null,
             "name": "discussion",
             "type": {
-              "name": "comment_thread",
+              "name": "discussion",
               "kind": "named"
             },
             "optional": false,

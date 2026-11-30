@@ -1603,7 +1603,7 @@ defmodule OperatelyWeb.Api.Types do
   object :activity_content_project_discussion_submitted, for: Operately.Activities.Content.ProjectDiscussionSubmitted do
     field :title, :string, null: true
     field :project, :project, null: false
-    field :discussion, :comment_thread, null: true
+    field :discussion, :discussion, null: true
   end
 
   object :activity_content_project_review_acknowledged do
@@ -2483,6 +2483,7 @@ defmodule OperatelyWeb.Api.Types do
     field :discussion, :discussion, null: true
     field :comment, :comment, null: true
     field :space, :space, null: false
+    field? :project, :project, null: true
   end
 
   object :update_content_project_created do

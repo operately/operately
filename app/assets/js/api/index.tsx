@@ -229,6 +229,7 @@ export interface ActivityContentDiscussionCommentSubmitted {
   discussion: Discussion | null;
   comment: Comment | null;
   space: Space;
+  project?: Project | null;
 }
 
 export interface ActivityContentDiscussionEditing {
@@ -728,7 +729,7 @@ export interface ActivityContentProjectDiscussionSubmitted {
   __typename: "activity_content_project_discussion_submitted";
   title: string | null;
   project: Project;
-  discussion: CommentThread | null;
+  discussion: Discussion | null;
 }
 
 export interface ActivityContentProjectDueDateUpdating {
