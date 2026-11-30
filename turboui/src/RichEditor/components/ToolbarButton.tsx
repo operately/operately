@@ -1,14 +1,26 @@
 import classNames from "classnames";
 import React from "react";
 import { createTestId, type TestableElement } from "../../TestableElement";
+import { Tooltip } from "../../Tooltip";
 
 type Props = React.ButtonHTMLAttributes<HTMLButtonElement> &
   TestableElement & {
     title: string;
+    tooltipDisabled?: boolean;
   };
 
 export const ToolbarButton = React.forwardRef<HTMLButtonElement, Props>(function ToolbarButton(
-  { children, onClick, title, testId, disabled = false, tabIndex = -1, className: extraClassName, ...props },
+  {
+    children,
+    onClick,
+    title,
+    testId,
+    disabled = false,
+    tooltipDisabled = false,
+    tabIndex = -1,
+    className: extraClassName,
+    ...props
+  },
   ref,
 ) {
   const className = classNames(
@@ -29,7 +41,7 @@ export const ToolbarButton = React.forwardRef<HTMLButtonElement, Props>(function
     [onClick],
   );
 
-  return (
+  const button = (
     <button
       {...props}
       ref={ref}
@@ -37,11 +49,17 @@ export const ToolbarButton = React.forwardRef<HTMLButtonElement, Props>(function
       onClick={handleClick}
       className={className}
       disabled={disabled}
-      title={title}
+      aria-label={props["aria-label"] ?? title}
       data-test-id={testId ?? createTestId("toolbar-button", title)}
       tabIndex={tabIndex}
     >
       {children}
     </button>
+  );
+
+  return (
+    <Tooltip content={title} size="sm" disabled={tooltipDisabled} disableHoverableContent>
+      {disabled ? <span className="inline-flex">{button}</span> : button}
+    </Tooltip>
   );
 });

@@ -1,7 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import * as Popover from "../../Embedding/Popover";
-import { Tooltip } from "../../Tooltip";
 import { IconKeyboard, IconX } from "../../icons";
 import { ToolbarButton } from "./ToolbarButton";
 
@@ -16,18 +15,17 @@ export function MarkdownHelp() {
 
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Tooltip content={t("Markdown shortcuts")} size="sm" disabled={open}>
-        <Popover.Trigger asChild>
-          <ToolbarButton
-            title={t("Markdown shortcuts")}
-            aria-label={t("Markdown shortcuts")}
-            testId="toolbar-button-markdown-shortcuts"
-            onMouseDown={(event) => event.preventDefault()}
-          >
-            <IconKeyboard size={20} className="shrink-0" />
-          </ToolbarButton>
-        </Popover.Trigger>
-      </Tooltip>
+      <Popover.Trigger asChild>
+        <ToolbarButton
+          title={t("Markdown shortcuts")}
+          tooltipDisabled={open}
+          aria-label={t("Markdown shortcuts")}
+          testId="toolbar-button-markdown-shortcuts"
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          <IconKeyboard size={20} className="shrink-0" />
+        </ToolbarButton>
+      </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           ref={contentRef}

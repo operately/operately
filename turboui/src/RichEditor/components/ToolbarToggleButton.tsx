@@ -2,6 +2,7 @@ import React from "react";
 
 import classNames from "classnames";
 import { createTestId } from "../../TestableElement";
+import { Tooltip } from "../../Tooltip";
 
 export function ToolbarToggleButton({ children, isActive, title, onClick }): JSX.Element {
   let className = classNames("p-1.5 text-content-accent", {
@@ -21,8 +22,10 @@ export function ToolbarToggleButton({ children, isActive, title, onClick }): JSX
   );
 
   return (
-    <button onClick={handleClick} className={className} title={title} data-test-id={testId} tabIndex={-1}>
-      {children}
-    </button>
+    <Tooltip content={title} size="sm" disableHoverableContent>
+      <button onClick={handleClick} className={className} aria-label={title} data-test-id={testId} tabIndex={-1}>
+        {children}
+      </button>
+    </Tooltip>
   );
 }

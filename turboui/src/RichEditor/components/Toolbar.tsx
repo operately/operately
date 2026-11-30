@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import * as Popover from "../../Embedding/Popover";
 import { IconChevronDown, IconKeyboard } from "../../icons";
+import { Tooltip } from "../../Tooltip";
 import * as React from "react";
 
 import { AttachmentButton } from "./AttachmentButton";
@@ -127,6 +128,7 @@ function MobileToolbar() {
 function MobilePopupTools({ children }: { children: React.ReactNode }): JSX.Element {
   const { t } = useTranslation();
   const [showMarkdownHelp, setShowMarkdownHelp] = React.useState(false);
+  const [open, setOpen] = React.useState(false);
   const helpTitleId = React.useId();
   const contentRef = React.useRef<HTMLDivElement>(null);
 
@@ -137,12 +139,22 @@ function MobilePopupTools({ children }: { children: React.ReactNode }): JSX.Elem
   return (
     <Popover.Root
       onOpenChange={(open) => {
+        setOpen(open);
         if (!open) setShowMarkdownHelp(false);
       }}
     >
-      <Popover.Trigger className="mr-2" aria-label={t("More formatting options")} data-test-id="rich-editor-overflow">
-        <IconChevronDown size={20} />
-      </Popover.Trigger>
+      <Tooltip content={t("More formatting options")} size="sm" disabled={open} disableHoverableContent>
+        <Popover.Trigger asChild>
+          <button
+            type="button"
+            className="mr-2"
+            aria-label={t("More formatting options")}
+            data-test-id="rich-editor-overflow"
+          >
+            <IconChevronDown size={20} />
+          </button>
+        </Popover.Trigger>
+      </Tooltip>
       <Popover.Content
         ref={contentRef}
         aria-labelledby={showMarkdownHelp ? helpTitleId : undefined}
