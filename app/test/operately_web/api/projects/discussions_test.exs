@@ -1,6 +1,7 @@
 defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
   alias Operately.Access.Binding
   alias Operately.Messages.Message
+  alias Operately.Support.Api.UnpublishedDiscussions
   alias Operately.Support.RichText
   alias Operately.Notifications.SubscriptionList
 
@@ -45,14 +46,15 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert res.discussion.permissions.can_edit
     end
 
-    test "only published project messages are available by ID or in the project list", ctx do
+    test "project reads exclude space messages and updates require a published project discussion", ctx do
       ctx = ctx |> Factory.log_in_person(:creator) |> Factory.add_project_discussion(:discussion, :project)
       ctx = ctx |> Factory.add_messages_board(:board, :marketing) |> Factory.add_message(:space_post, :board)
       draft = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft)
 
+      assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: Paths.message_id(ctx.space_post)})
+
       for message <- [draft, ctx.space_post] do
         id = Paths.message_id(message)
-        assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
         assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, title: "Edited", message: RichText.rich_text("Edited", :as_string)})
       end
 
@@ -161,6 +163,26 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       assert {200, res} = query(ctx.conn, [:projects, :list_discussions], %{project_id: Paths.project_id(ctx.project)})
       assert res.discussions == []
+    end
+  end
+
+  describe "unpublished project discussions" do
+    setup ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:author, :marketing)
+        |> Factory.add_project(:private_project, :marketing, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+        |> Factory.add_project_discussion(:published, :private_project)
+
+      UnpublishedDiscussions.setup(ctx, :project_id, ctx.private_project)
+    end
+
+    test "get requires authorship and current project access", ctx do
+      UnpublishedDiscussions.assert_get_access(ctx, :projects)
+    end
+
+    test "lists include only the reader's unpublished discussions on request", ctx do
+      UnpublishedDiscussions.assert_list_access(ctx, :projects, %{project_id: Paths.project_id(ctx.private_project)}, ctx.published)
     end
   end
 
