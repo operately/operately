@@ -80,6 +80,8 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
   end
 
   defp authorize_change(caller_access_level, contributor_access_level, plan) do
+    {:ok, replacement_access_level} = get_replacement_current_access_level(plan)
+
     required_level =
       if plan.granted_role in [:champion, :reviewer] do
         Binding.full_access()
@@ -87,10 +89,18 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
         plan.granted_access_level
       end
 
-    if caller_access_level >= contributor_access_level and caller_access_level >= required_level do
+    if caller_access_level >= contributor_access_level and caller_access_level >= replacement_access_level and caller_access_level >= required_level do
       {:ok, :allowed}
     else
       {:error, :forbidden}
     end
   end
+
+  defp get_replacement_current_access_level(%{replacement: :existing, target: target}) do
+    target
+    |> Repo.preload(:person)
+    |> get_contributor_current_access_level()
+  end
+
+  defp get_replacement_current_access_level(_plan), do: {:ok, Binding.no_access()}
 end

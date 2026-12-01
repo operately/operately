@@ -368,6 +368,47 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributorTest do
       assert project_access_snapshot(ctx.private_project) == before
     end
 
+    for access_source <- [:project, :space] do
+      test "editor cannot replace an ordinary contributor with a person holding full #{access_source} access", ctx do
+        ctx = Factory.add_project_contributor(ctx, :target, :private_project)
+        target_person = Repo.preload(ctx.target, :person).person
+
+        grant_full_access(ctx, target_person, unquote(access_source))
+
+        conn = Factory.log_in_contributor(ctx, :editor).conn
+        before = project_access_snapshot(ctx.private_project)
+
+        assert project_access_level(target_person, ctx.private_project) == Binding.full_access()
+        assert {403, _} = mutation(conn, [:projects, :update_contributor], %{
+          contrib_id: Paths.project_contributor_id(ctx.editor),
+          person_id: Paths.person_id(target_person),
+          permissions: "edit_access"
+        })
+
+        assert project_access_snapshot(ctx.private_project) == before
+        assert project_access_level(target_person, ctx.private_project) == Binding.full_access()
+      end
+    end
+
+    for {caller, target_permissions} <- [{:editor_person, :edit_access}, {:creator, :full_access}] do
+      test "#{caller} can replace an ordinary contributor with an existing #{target_permissions} contributor", ctx do
+        ctx = Factory.add_project_contributor(ctx, :target, :private_project, permissions: unquote(target_permissions))
+        target_person = Repo.preload(ctx.target, :person).person
+
+        ctx = Map.put(ctx, :editor_person, Repo.preload(ctx.editor, :person).person)
+        conn = Factory.log_in_person(ctx, unquote(caller)).conn
+
+        assert {200, _} = mutation(conn, [:projects, :update_contributor], %{
+          contrib_id: Paths.project_contributor_id(ctx.editor),
+          person_id: Paths.person_id(target_person),
+          permissions: "edit_access"
+        })
+
+        assert project_access_level(target_person, ctx.private_project) == Binding.edit_access()
+        assert Repo.reload(ctx.target).role == :contributor
+      end
+    end
+
     test "a conflicting role and lower permission do not hide a privileged replacement", ctx do
       original = role_holder(ctx, :champion)
       editor = Repo.preload(ctx.editor, :person).person
@@ -383,6 +424,14 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributorTest do
 
       assert project_access_snapshot(ctx.private_project) == before
     end
+  end
+
+  defp grant_full_access(ctx, person, :project) do
+    {:ok, _} = Access.bind_person(Project.get_access_context(ctx.private_project), person.id, Binding.full_access())
+  end
+
+  defp grant_full_access(ctx, person, :space) do
+    {:ok, _} = Operately.Groups.add_members(ctx.creator, ctx.private_space.id, [%{id: person.id, access_level: Binding.full_access()}])
   end
 
   defp role_holder(ctx, :champion) do
