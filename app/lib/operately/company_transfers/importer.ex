@@ -6,6 +6,7 @@ defmodule Operately.CompanyTransfers.Importer do
   alias Operately.CompanyTransfers.Import.{FileImporter, ImporterOwnerFinalizer, Package, PostImportNotifier, RelationalImporter, Validator}
   alias Operately.CompanyTransfers.Package.{Archive, Limits, Workspace}
   alias Operately.Repo
+  alias Operately.Search.CompanyIndexWorker
 
   @steps %{
     loading_package: 10.0,
@@ -169,7 +170,14 @@ defmodule Operately.CompanyTransfers.Importer do
       }
     }
 
-    CompanyTransfers.mark_import_run_completed(import_run, completion_attrs)
+    Repo.transaction(fn ->
+      with {:ok, completed_run} <- CompanyTransfers.mark_import_run_completed(import_run, completion_attrs),
+           {:ok, _job} <- Oban.insert(CompanyIndexWorker.new(%{company_id: result.company_id})) do
+        completed_run
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
   end
 
   defp notify_imported_people(import_run, result) do
