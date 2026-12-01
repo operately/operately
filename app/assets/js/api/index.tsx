@@ -226,9 +226,10 @@ export interface ActivityContentCompanyOwnersAddingPerson {
 
 export interface ActivityContentDiscussionCommentSubmitted {
   __typename: "activity_content_discussion_comment_submitted";
+  goal?: Goal | null;
   discussion: Discussion | null;
   comment: Comment | null;
-  space: Space;
+  space: Space | null;
   project?: Project | null;
 }
 
@@ -339,6 +340,7 @@ export interface ActivityContentGoalDescriptionChanged {
 
 export interface ActivityContentGoalDiscussionCreation {
   __typename: "activity_content_goal_discussion_creation";
+  discussion?: Discussion | null;
   goal: Goal;
 }
 
@@ -347,7 +349,7 @@ export interface ActivityContentGoalDiscussionEditing {
   companyId?: string | null;
   spaceId?: string | null;
   goalId?: string | null;
-  activityId?: string | null;
+  discussionId?: string | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {
@@ -1693,6 +1695,7 @@ export interface DeletedStatusReplacement {
 
 export interface Discussion {
   __typename: "discussion";
+  goal?: Goal | null;
   id: string;
   insertedAt: string;
   updatedAt: string;
@@ -1834,17 +1837,6 @@ export interface GoalChildrenCount {
   discussionsCount: number;
   checkInsCount: number;
   docsAndFilesCount: number;
-}
-
-export interface GoalDiscussion {
-  __typename: "goal_discussion";
-  id: Id;
-  title: string;
-  insertedAt: string;
-  commentCount: number;
-  author: Person;
-  activityId: Id;
-  content: string;
 }
 
 export interface GoalEditingUpdatedTarget {
@@ -2500,6 +2492,7 @@ export interface QuickSearchDiscussion {
   context: string;
   url?: string;
   projectId?: string | null;
+  goalId?: string | null;
 }
 
 export interface QuickSearchResource {
@@ -3460,11 +3453,12 @@ export type RichTextResourceType =
   | "document"
   | "kpi"
   | "space_discussion"
-  | "project_check_in"
-  | "project_retrospective"
   | "project_discussion"
   | "goal_discussion"
+  | "project_check_in"
   | "goal_check_in"
+  | "project_retrospective"
+  | "message"
   | "comment"
   | "person"
   | "project_template"
@@ -3926,6 +3920,14 @@ export interface GoalsGetCheckInResult {
   update: GoalProgressUpdate;
 }
 
+export interface GoalsGetDiscussionInput {
+  id: Id;
+}
+
+export interface GoalsGetDiscussionResult {
+  discussion: Discussion;
+}
+
 export interface GoalsListInput {
   spaceId?: Id | null;
   includeProjects?: boolean | null;
@@ -3968,7 +3970,7 @@ export interface GoalsListDiscussionsInput {
 }
 
 export interface GoalsListDiscussionsResult {
-  discussions: GoalDiscussion[];
+  discussions: Discussion[];
 }
 
 export interface GoalsSearchParentGoalInput {
@@ -5515,8 +5517,7 @@ export interface GoalsCreateDiscussionInput {
 }
 
 export interface GoalsCreateDiscussionResult {
-  discussion: CommentThread;
-  activityId: string;
+  discussion: Discussion;
 }
 
 export interface GoalsCreateTargetInput {
@@ -5668,7 +5669,7 @@ export interface GoalsUpdateDescriptionResult {
 }
 
 export interface GoalsUpdateDiscussionInput {
-  activityId: Id;
+  discussionId: Id;
   title: string;
   message: Json;
 }
@@ -12980,6 +12981,25 @@ export default {
         ...buildApiQueryOptions<GoalsGetCheckInInput, GoalsGetCheckInResult>(
           defaultApiClient,
           "/goals/get_check_in",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
+    getDiscussionQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/goals/get_discussion"),
+    getDiscussionQueryKey: (input: GoalsGetDiscussionInput) =>
+      buildApiQueryKey(defaultApiClient, "/goals/get_discussion", input),
+    getDiscussionQueryOptions: (input: GoalsGetDiscussionInput) =>
+      buildApiQueryOptions<GoalsGetDiscussionInput, GoalsGetDiscussionResult>(
+        defaultApiClient,
+        "/goals/get_discussion",
+        input,
+      ),
+    getDiscussionQuery: (input: GoalsGetDiscussionInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<GoalsGetDiscussionInput, GoalsGetDiscussionResult>(
+          defaultApiClient,
+          "/goals/get_discussion",
           input,
         ),
         staleTime: Infinity,

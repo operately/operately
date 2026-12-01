@@ -35,9 +35,8 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDiscussion do
   @impl true
   def call(conn, %{"discussion_id" => discussion_id, "title" => title, "content" => content}) do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
-         {:ok, activity_id} <- Helpers.goal_discussion_activity_id(discussion_id),
          {:ok, content} <- Helpers.markdown_to_rich_text(content) do
-      GoalUpdateDiscussion.call(conn, %{activity_id: activity_id, title: title, message: content})
+      GoalUpdateDiscussion.call(conn, %{discussion_id: discussion_id, title: title, message: content})
     end
   end
 end

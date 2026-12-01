@@ -4,5 +4,5 @@ defmodule Operately.Search.QuickSearchDiscussion do
   """
 
   @enforce_keys [:id, :title, :context]
-  defstruct [:id, :title, :context, :project_id]
+  defstruct [:id, :title, :context, :project_id, :goal_id]
 end

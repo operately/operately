@@ -21,7 +21,6 @@ defmodule OperatelyWeb.Api.Comments.Create do
   alias Operately.Projects.{CheckIn, Retrospective, Milestone}
   alias Operately.Tasks.Task
   alias Operately.Operations.CommentAdding
-  alias Operately.Comments.CommentThread
 
   inputs do
     field :entity_id, :id, null: false
@@ -58,10 +57,9 @@ defmodule OperatelyWeb.Api.Comments.Create do
     case type do
       :project_check_in -> CheckIn.get(person, id: id, opts: [preload: :project])
       :project_retrospective -> Retrospective.get(person, id: id, opts: [preload: :project])
-      type when type in [:message, :project_discussion, :space_discussion] -> Comments.get_parent(person, id, type, [:project, :space])
+      type when type in [:message, :project_discussion, :goal_discussion, :space_discussion] -> Comments.get_parent(person, id, type, [:project, :goal, :space])
       :comment_thread -> Comments.get_parent(person, id, :comment_thread)
       :goal_update -> Update.get(person, id: id, opts: [preload: :goal])
-      :goal_discussion -> CommentThread.get(person, id: id, opts: [preload: :activity])
       :resource_hub_document -> Document.get(person, id: id, opts: [preload: [:resource_hub, :node]])
       :resource_hub_file -> File.get(person, id: id, opts: [preload: [:resource_hub, :node]])
       :resource_hub_link -> Link.get(person, id: id, opts: [preload: [:resource_hub, :node]])
@@ -76,9 +74,9 @@ defmodule OperatelyWeb.Api.Comments.Create do
     case type do
       :project_check_in -> Projects.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
       :project_retrospective -> Projects.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
-      type when type in [:message, :project_discussion, :space_discussion] -> Messages.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
+      type when type in [:message, :project_discussion, :goal_discussion, :space_discussion] -> Messages.Permissions.check(parent.request_info.access_level, :can_comment, company_read_only: company_read_only)
       :goal_update -> Goals.Update.Permissions.check(parent.request_info.access_level, parent, parent.request_info.requester.id, :can_comment, company_read_only: company_read_only)
-      type when type in [:comment_thread, :goal_discussion] -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
+      :comment_thread -> Activities.Permissions.check(parent.request_info.access_level, :can_comment_on_thread, company_read_only: company_read_only)
       :resource_hub_document -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_document, company_read_only: company_read_only)
       :resource_hub_file -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_file, company_read_only: company_read_only)
       :resource_hub_link -> ResourceHubs.Permissions.check(parent.request_info.access_level, :can_comment_on_link, company_read_only: company_read_only)

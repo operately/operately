@@ -130,9 +130,10 @@ export interface ActivityContentCompanyOwnersAddingPerson {
 
 export interface ActivityContentDiscussionCommentSubmitted {
   __typename: "activity_content_discussion_comment_submitted";
+  goal?: Goal | null;
   discussion: Discussion | null;
   comment: Comment | null;
-  space: Space;
+  space: Space | null;
   project?: Project | null;
 }
 
@@ -243,6 +244,7 @@ export interface ActivityContentGoalDescriptionChanged {
 
 export interface ActivityContentGoalDiscussionCreation {
   __typename: "activity_content_goal_discussion_creation";
+  discussion?: Discussion | null;
   goal: Goal;
 }
 
@@ -251,7 +253,7 @@ export interface ActivityContentGoalDiscussionEditing {
   companyId?: string | null;
   spaceId?: string | null;
   goalId?: string | null;
-  activityId?: string | null;
+  discussionId?: string | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {
@@ -1597,6 +1599,7 @@ export interface DeletedStatusReplacement {
 
 export interface Discussion {
   __typename: "discussion";
+  goal?: Goal | null;
   id: string;
   insertedAt: string;
   updatedAt: string;
@@ -1738,17 +1741,6 @@ export interface GoalChildrenCount {
   discussionsCount: number;
   checkInsCount: number;
   docsAndFilesCount: number;
-}
-
-export interface GoalDiscussion {
-  __typename: "goal_discussion";
-  id: Id;
-  title: string;
-  insertedAt: string;
-  commentCount: number;
-  author: Person;
-  activityId: Id;
-  content: string;
 }
 
 export interface GoalEditingUpdatedTarget {
@@ -2404,6 +2396,7 @@ export interface QuickSearchDiscussion {
   context: string;
   url?: string;
   projectId?: string | null;
+  goalId?: string | null;
 }
 
 export interface QuickSearchResource {
@@ -3364,11 +3357,12 @@ export type RichTextResourceType =
   | "document"
   | "kpi"
   | "space_discussion"
-  | "project_check_in"
-  | "project_retrospective"
   | "project_discussion"
   | "goal_discussion"
+  | "project_check_in"
   | "goal_check_in"
+  | "project_retrospective"
+  | "message"
   | "comment"
   | "person"
   | "project_template"

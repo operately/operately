@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import React from "react";
 
 import { Avatar } from "../Avatar";
+import { CurrentSubscriptions } from "../Subscriptions";
+import { Reactions } from "../Reactions";
 import { CommentSection } from "../CommentSection";
 import type { CommentSectionProps } from "../CommentSection";
 import { Page } from "../Page";
@@ -12,8 +14,9 @@ import type { PersonField } from "../PersonField";
 import type { RichTextHandlers } from "../RichContent/types";
 import { IconEdit } from "../icons";
 
-export namespace TemplateDiscussionPage {
+export namespace DiscussionPage {
   export interface Props {
+    testId: string;
     pageTitle: Page.Props["title"];
     navigation: Navigation.Item[];
     discussion: {
@@ -23,13 +26,16 @@ export namespace TemplateDiscussionPage {
       insertedAt: Date;
     };
     editLink?: string;
+    editOption: Pick<Page.Option, "testId" | "keepOutsideOnBigScreen">;
+    reactions?: Reactions.Props;
     comments?: CommentSectionProps;
+    subscriptions?: CurrentSubscriptions.Props;
     richTextHandlers: RichTextHandlers;
     formattedTimePreferences: FormattedTimePreferences;
   }
 }
 
-export function TemplateDiscussionPage(props: TemplateDiscussionPage.Props) {
+export function DiscussionPage(props: DiscussionPage.Props) {
   const { t } = useTranslation();
   const options = React.useMemo<Page.Option[]>(
     () =>
@@ -40,15 +46,15 @@ export function TemplateDiscussionPage(props: TemplateDiscussionPage.Props) {
               icon: IconEdit,
               label: t("Edit discussion"),
               link: props.editLink,
-              testId: "edit-template-discussion",
+              ...props.editOption,
             },
           ]
         : [],
-    [props.editLink],
+    [props.editLink, props.editOption],
   );
 
   return (
-    <Page title={props.pageTitle} navigation={props.navigation} options={options} testId="template-discussion-page">
+    <Page title={props.pageTitle} navigation={props.navigation} options={options} testId={props.testId}>
       <main className="px-8 py-6 sm:px-10 sm:py-8">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -76,6 +82,8 @@ export function TemplateDiscussionPage(props: TemplateDiscussionPage.Props) {
           />
         </div>
 
+        {props.reactions && <Reactions {...props.reactions} />}
+
         {props.comments && (
           <>
             <div className="border-t border-stroke-base mt-8" />
@@ -83,6 +91,11 @@ export function TemplateDiscussionPage(props: TemplateDiscussionPage.Props) {
               <CommentSection {...props.comments} />
             </div>
           </>
+        )}
+        {props.subscriptions && (
+          <div className="border-t border-stroke-base mt-16 pt-8">
+            <CurrentSubscriptions {...props.subscriptions} />
+          </div>
         )}
       </main>
     </Page>

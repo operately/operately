@@ -16,13 +16,13 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     link: {Operately.ResourceHubs.Link, :description, Operately.ResourceHubs.Permissions, :can_edit_link},
     space_discussion: {Operately.Messages.Message, :body, Operately.Groups.Permissions, :can_edit},
     project_discussion: {Message, :body, Operately.Messages.Permissions, :can_edit},
-    goal_discussion: {Operately.Comments.CommentThread, :message, Operately.Goals.Permissions, :can_edit},
+    goal_discussion: {Message, :body, Operately.Goals.Permissions, :can_edit},
     project_check_in: {Operately.Projects.CheckIn, :description, Operately.Projects.Permissions, :can_edit},
     goal_check_in: {Operately.Goals.Update, :message, Operately.Goals.Permissions, :can_edit},
     project_retrospective: {Operately.Projects.Retrospective, :content, Operately.Projects.Permissions, :can_edit}
   }
 
-  def types, do: Map.keys(@resources) ++ [:comment, :person] ++ TemplateResources.types()
+  def types, do: Map.keys(@resources) ++ [:message, :comment, :person] ++ TemplateResources.types()
   def fields, do: [:description, :content, :message, :body]
 
   def load(conn, type, id, field) when is_map_key(@resources, type) do
@@ -32,12 +32,18 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     with true <- field == expected_field,
          {:ok, record} <- schema.get(me, id: id, opts: [getter_profile: getter_profile(type)]),
          {:ok, _} <- check_permission(conn, type, record, permissions, permission),
-         {:ok, _} <- check_draft(type, record, me),
-         {:ok, record} <- prepare(type, record) do
+         {:ok, _} <- check_draft(type, record, me) do
       {:ok, record}
     else
       false -> {:error, :bad_request}
       error -> error
+    end
+  end
+
+  def load(conn, :message, id, :body) do
+    with {:ok, message} <- Operately.Messages.get_discussion(Api.Helpers.me(conn), id: id),
+         {:ok, _} <- Operately.Messages.Permissions.check(message.request_info.access_level, :can_edit, company_read_only: Api.Helpers.company_read_only(conn)) do
+      {:ok, message}
     end
   end
 
@@ -79,7 +85,6 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
   def save(conn, :link, record, content), do: Api.Links.Update.call(conn, %{link_id: record.id, name: record.name, type: record.type, url: record.url, description: content})
   def save(conn, :person, record, content), do: Api.People.Update.call(conn, %{id: record.id, description: content})
   def save(conn, :comment, record, content), do: Api.Comments.Update.call(conn, %{comment_id: record.id, parent_type: comment_parent_type(record), content: content})
-  def save(conn, :space_discussion, record, content), do: Api.Spaces.UpdateDiscussion.call(conn, %{id: record.id, body: content})
 
   def save(conn, :document, record, content) do
     record = Repo.preload(record, [:node, :resource_hub])
@@ -91,12 +96,8 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     })
   end
 
-  def save(conn, :project_discussion, record, content) do
-    Api.Projects.Discussions.Update.call(conn, %{id: record.id, title: record.title, message: content})
-  end
-
-  def save(conn, :goal_discussion, record, content) do
-    Api.Goals.UpdateDiscussion.call(conn, %{activity_id: record.activity.id, title: record.title, message: content})
+  def save(conn, type, %Message{} = message, content) when type in [:message, :space_discussion, :project_discussion, :goal_discussion] do
+    Operately.Operations.DiscussionEditing.run(Api.Helpers.me(conn), message, %{body: content})
   end
 
   def save(conn, :project_check_in, record, content) do
@@ -123,20 +124,13 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     permissions.check(record.request_info.access_level, permission, company_read_only: Api.Helpers.company_read_only(conn))
   end
 
-  defp getter_profile(type) when type in [:space_discussion, :project_discussion], do: type
+  defp getter_profile(type) when type in [:space_discussion, :project_discussion, :goal_discussion], do: type
   defp getter_profile(_type), do: :default
-
-  defp prepare(:goal_discussion, record) do
-    record = Repo.preload(record, :activity)
-    if record.activity && record.activity.action == "goal_discussion_creation", do: {:ok, record}, else: {:error, :not_found}
-  end
-
-  defp prepare(_, record), do: {:ok, record}
 
   defp check_draft(type, record, me) when type in [:project_check_in, :goal_check_in], do: Api.Helpers.check_draft_access(record, me)
   defp check_draft(_, _, _), do: {:ok, :allowed}
 
   defp comment_parent_type(%{entity_type: :project_milestone}), do: :milestone
-  defp comment_parent_type(%{entity_type: :update}), do: :goal_discussion
+  defp comment_parent_type(%{entity_type: :update}), do: :comment_thread
   defp comment_parent_type(comment), do: comment.entity_type
 end

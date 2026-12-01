@@ -48,11 +48,12 @@ defmodule Operately.Search.CoreWorkIndexUpdates do
     multi
     |> Multi.run(:goal_child_search_ids, fn repo, changes ->
       goal_id = resolve(goal_id_or_builder, changes)
-      {:ok, ids_for(repo, Update, :goal_id, goal_id)}
+      {:ok, %{check_ins: ids_for(repo, Update, :goal_id, goal_id), discussions: ids_for(repo, Message, :goal_id, goal_id)}}
     end)
     |> IndexUpdates.enqueue(:search_goal_check_ins, "goal_check_in", fn changes ->
-      changes.goal_child_search_ids
+      changes.goal_child_search_ids.check_ins
     end)
+    |> IndexUpdates.enqueue(:search_goal_discussions, "discussion", fn changes -> changes.goal_child_search_ids.discussions end)
   end
 
   defp ids_for(repo, schema, parent_field, parent_id) do

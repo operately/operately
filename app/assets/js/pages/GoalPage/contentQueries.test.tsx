@@ -212,18 +212,17 @@ it("ignores late work map responses from the previous goal", async () => {
   expect(result.workMap[0]?.id).toBe("new");
 });
 
-it("reads the goal-specific discussion payload used by the serializer", async () => {
+it("reads the shared discussion fields", async () => {
   await render();
   await resolveAll({
     discussions: [
       {
         id: "discussion-1",
-        activity_id: "activity-1",
-        comment_count: 2,
-        content: "{}",
+        comments_count: 2,
+        body: "{}",
         author: { id: "person-1" },
       },
     ],
   });
-  expect(result.discussions[0]).toMatchObject({ activityId: "activity-1", commentCount: 2, content: "{}" });
+  expect(result.discussions[0]).toMatchObject({ id: "discussion-1", commentsCount: 2, body: "{}" });
 });

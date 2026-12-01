@@ -13,7 +13,7 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussions do
   end
 
   outputs do
-    field :discussions, list_of(:goal_discussion), null: false
+    field :discussions, list_of(:discussion), null: false
   end
 
   def call(conn, inputs) do
@@ -24,7 +24,7 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussions do
     |> Steps.get_discussions()
     |> Steps.commit()
     |> Steps.respond(fn changes ->
-      %{discussions: Serializer.serialize(changes.discussions, level: :essential)}
+      %{discussions: Serializer.serialize(changes.discussions)}
     end)
   end
 end

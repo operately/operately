@@ -722,6 +722,7 @@ defmodule OperatelyWeb.Api.Goals do
     require Logger
     import Ecto.Query, only: [from: 2]
     alias Operately.Repo
+    alias Operately.Messages.Message
 
     def start_transaction(conn) do
       Ecto.Multi.new()
@@ -762,14 +763,8 @@ defmodule OperatelyWeb.Api.Goals do
 
     def count_discussions(multi) do
       Ecto.Multi.run(multi, :discussions_count, fn _repo, %{goal: goal} ->
-        count =
-          from(activity in Operately.Activities.Activity,
-            where: activity.action == "goal_discussion_creation",
-            where: activity.content["goal_id"] == ^goal.id
-          )
-          |> Repo.aggregate(:count)
-
-        {:ok, count}
+        query = from m in Operately.Messages.Message.published_goal_discussions(), where: m.goal_id == ^goal.id
+        {:ok, Repo.aggregate(query, :count)}
       end)
     end
 
@@ -1024,8 +1019,9 @@ defmodule OperatelyWeb.Api.Goals do
     end
 
     def get_discussions(multi) do
-      Ecto.Multi.run(multi, :discussions, fn _repo, %{goal: goal} ->
-        {:ok, Operately.Goals.Discussion.list(goal.id)}
+      Ecto.Multi.run(multi, :discussions, fn repo, %{goal: goal} ->
+        messages = Message.for_goal(goal.id) |> repo.all() |> repo.preload(:author)
+        {:ok, Message.load_comments_count(messages)}
       end)
     end
 

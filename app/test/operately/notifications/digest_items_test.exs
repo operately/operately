@@ -133,12 +133,19 @@ defmodule Operately.Notifications.DigestItemsTest do
     update = ctx.update |> Ecto.Changeset.change(message: content) |> Repo.update!()
     retrospective = ctx.retrospective |> Ecto.Changeset.change(content: content) |> Repo.update!()
     closing = activity_fixture(author_id: ctx.creator.id, action: "goal_closing", content: %{"goal_id" => ctx.goal.id})
-    Map.merge(ctx, %{kpi: kpi, check_in: check_in, update: update, retrospective: retrospective, goal_closing: closing})
+    thread = Operately.CommentsFixtures.comment_thread_fixture(parent_id: closing.id)
+    Map.merge(ctx, %{kpi: kpi, check_in: check_in, update: update, retrospective: retrospective, goal_closing: closing, activity_thread: thread})
   end
 
   defp localized_activity(ctx, action, overrides \\ %{}) do
-    discussion_id = if action == "project_discussion_submitted", do: ctx.project_discussion.id, else: ctx.discussion.id
-    thread = if action == "comment_added", do: ctx.project_discussion, else: ctx.goal_discussion
+    discussion_id =
+      case action do
+        "project_discussion_submitted" -> ctx.project_discussion.id
+        "goal_discussion_creation" -> ctx.goal_discussion.id
+        _ -> ctx.discussion.id
+      end
+
+    thread = ctx.activity_thread
     retrospective_id = if action == "goal_retrospective_acknowledged", do: ctx.goal_closing.id, else: ctx.retrospective.id
     content = %{
       "company_id" => ctx.company.id, "space_id" => ctx.space.id, "project_id" => ctx.project.id,
