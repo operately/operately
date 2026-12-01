@@ -96,14 +96,16 @@ defmodule Operately.CompanyTransfers.Import.Validator do
   end
 
   defp validate_goal_discussions(errors, package) do
-    if unresolved_discussions?(package, "goal_id", ["goal_discussion_creation", "goal_discussion_editing"]) do
+    activity_ids = MapSet.new(Package.table_rows(package, "activities"), & &1["id"])
+
+    if unresolved_discussions?(package, "goal_id", ["goal_discussion_creation", "goal_discussion_editing"], activity_ids) do
       [error("unsupported_goal_discussions", "Package contains legacy goal discussions or unresolved discussion references", %{}) | errors]
     else
       errors
     end
   end
 
-  defp unresolved_discussions?(package, owner_key, actions) do
+  defp unresolved_discussions?(package, owner_key, actions, activity_ids \\ nil) do
     discussions =
       for %{"id" => discussion_id, ^owner_key => owner_id} <- Package.table_rows(package, "messages"),
           is_binary(discussion_id) and is_binary(owner_id),
@@ -116,6 +118,10 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     |> Enum.any?(fn
       %{"action" => "goal_discussion_creation", "comment_thread_id" => id} when not is_nil(id) -> true
       %{"content" => %{^owner_key => owner_id, "discussion_id" => id}} -> not MapSet.member?(discussions, {owner_id, id})
+      # A legacy edit can outlive its creation activity, leaving no discussion to migrate.
+      %{"action" => "goal_discussion_editing", "content" => %{"goal_id" => goal_id, "activity_id" => id}} ->
+        not valid_uuid?(goal_id) or not valid_uuid?(id) or MapSet.member?(activity_ids, id)
+
       _ -> true
     end)
   end

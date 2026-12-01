@@ -40,15 +40,16 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
     goal_id = Ecto.UUID.generate()
     discussion_id = Ecto.UUID.generate()
     message = %{"id" => discussion_id, "goal_id" => goal_id, "author_id" => Ecto.UUID.generate()}
+    creation = %{"id" => Ecto.UUID.generate(), "action" => "goal_discussion_creation", "content" => %{"goal_id" => goal_id, "discussion_id" => discussion_id}}
 
     for action <- ["goal_discussion_creation", "goal_discussion_editing"],
-        content <- [%{"goal_id" => goal_id, "activity_id" => Ecto.UUID.generate()}, %{"goal_id" => Ecto.UUID.generate(), "discussion_id" => discussion_id}] do
+        content <- [%{"goal_id" => goal_id, "activity_id" => creation["id"]}, %{"goal_id" => Ecto.UUID.generate(), "discussion_id" => discussion_id}] do
       package =
         build_package(%{
           tables: [
             company_table([company_row()]),
             %{"name" => "messages", "rows" => [message]},
-            %{"name" => "activities", "rows" => [%{"action" => action, "id" => Ecto.UUID.generate(), "content" => content}]}
+            %{"name" => "activities", "rows" => [creation, %{"action" => action, "id" => Ecto.UUID.generate(), "content" => content}]}
           ]
         })
 

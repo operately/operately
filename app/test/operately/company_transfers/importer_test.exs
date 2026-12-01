@@ -845,6 +845,30 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert Repo.aggregate(Company, :count) == company_count
   end
 
+  test "restores a migrated company when a goal discussion edit outlived its creation activity", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.Goals.add_legacy_goal_discussion(:thread, :goal)
+
+    creation = Repo.get!(Activity, ctx.thread.parent_id)
+    Repo.insert!(%Activity{
+      action: "goal_discussion_editing",
+      author_id: ctx.creator.id,
+      content: %{"company_id" => ctx.company.id, "space_id" => ctx.space.id, "goal_id" => ctx.goal.id, "activity_id" => creation.id}
+    })
+    Repo.delete!(creation)
+    :ok = Operately.Data.Change125MigratePublishedGoalDiscussions.run()
+
+    assert {:ok, import_run} = export_and_stage_import(ctx)
+    assert {:ok, imported} = Importer.run(import_run)
+    goal = Repo.get_by!(Goal, company_id: imported.company_id, name: ctx.goal.name)
+    edit = Repo.one!(from a in Activity, where: a.action == "goal_discussion_editing" and a.content["goal_id"] == ^goal.id)
+    assert edit.content["activity_id"] == creation.id
+    refute Map.has_key?(edit.content, "discussion_id")
+  end
+
   test "run/1 imports messages with their translated board, project, and goal owners", ctx do
     alias Operately.Messages.{Message, MessagesBoard}
 
