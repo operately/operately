@@ -196,7 +196,8 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
         pageRoute("goal-updates/:id", pages.GoalCheckInPage),
 
         pageRoute("goal-activities/:id", pages.GoalActivityPage),
-        pageRoute("goal-activities/:id/edit", pages.GoalDiscussionEditPage),
+        pageRoute("goal-discussions/:id", pages.GoalDiscussionPage),
+        pageRoute("goal-discussions/:id/edit", pages.GoalDiscussionEditPage),
 
         pageRoute("projects/new", pages.ProjectAddPage),
         pageRoute("projects/:projectID/pause", pages.ProjectPausePage),

@@ -89,7 +89,7 @@ export function useRefresh() {
       ? invalidateGoalInteractionQueries(client, {
           goalId: goal.id,
           resourceId: activity.commentThread.id,
-          resourceType: "goal_discussion",
+          resourceType: "comment_thread",
           activityId: activity.id,
         })
       : Promise.resolve();

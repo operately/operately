@@ -32,6 +32,9 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     parent_activity = Repo.get!(Activity, activity.content["activity_id"])
 
     case parent_activity do
+      %Activity{action: "goal_discussion_creation", content: %{"discussion_id" => id, "goal_id" => goal_id}} ->
+        Message.get!(:system, id: id, goal_id: goal_id, opts: [getter_profile: :goal_discussion])
+
       %Activity{action: "project_discussion_submitted", content: %{"discussion_id" => id, "project_id" => project_id}} ->
         Message.get!(:system, id: id, project_id: project_id, opts: [getter_profile: :project_discussion])
 
@@ -41,7 +44,6 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
   end
 
   defp comment_context(%Message{title: title}), do: {:discussion, title}
-  defp comment_context(%Activity{action: "goal_discussion_creation", comment_thread: thread}), do: {:discussion, thread.title}
 
   defp comment_context(%Activity{action: action}) when action in ~w(goal_timeframe_editing goal_closing goal_reopening project_resuming project_pausing) do
     {String.to_existing_atom(action), nil}
@@ -112,6 +114,10 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
   defp headline({:goal_reopening, _}), do: gettext("commented on the goal reopening")
   defp headline({:project_resuming, _}), do: gettext("commented on the project resumption")
   defp headline({:project_pausing, _}), do: gettext("commented on the project pausing")
+
+  defp comment_url(company, %Message{goal_id: id} = discussion, comment) when not is_nil(id) do
+    Paths.goal_discussion_path(company, discussion, comment) |> Paths.to_url()
+  end
 
   defp comment_url(company, %Message{} = discussion, comment) do
     Paths.project_discussion_path(company, discussion, comment) |> Paths.to_url()

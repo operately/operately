@@ -1,16 +1,11 @@
 import Api from "@/api";
 import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
-import {
-  invalidateGoalActivityQueries,
-  invalidateGoalPageQueries,
-  invalidateGoalResourceQueries,
-} from "./goalPageQueries";
+import { invalidateGoalPageQueries, invalidateGoalResourceQueries } from "./goalPageQueries";
 
-export async function invalidateGoalDiscussionQueries(client: QueryClient, goalId: string, activityId: string) {
+export async function invalidateGoalDiscussionQueries(client: QueryClient, goalId: string, discussionId?: string) {
   await Promise.all([
     invalidateGoalPageQueries(client, goalId),
-    invalidateGoalResourceQueries(client, Api.goals.listDiscussionsQueryKeyPrefix(), "goalId", goalId),
-    invalidateGoalActivityQueries(client, activityId),
+    discussionId && invalidateGoalResourceQueries(client, Api.goals.getDiscussionQueryKeyPrefix(), "id", discussionId),
     client.invalidateQueries({ queryKey: Api.companies.listActivitiesQueryKeyPrefix() }),
   ]);
 }
@@ -19,7 +14,7 @@ export function useCreateGoalDiscussion() {
   const client = useQueryClient();
   return useMutation({
     ...Api.goals.createDiscussionMutationOptions(),
-    onSuccess: ({ activityId }, { goalId }) => invalidateGoalDiscussionQueries(client, goalId, activityId),
+    onSuccess: (_result, { goalId }) => invalidateGoalDiscussionQueries(client, goalId),
   });
 }
 
@@ -28,7 +23,7 @@ export function useEditGoalDiscussion(goalId: string) {
   return useMutation({
     ...Api.goals.updateDiscussionMutationOptions(),
     onMutate: () => ({ goalId }),
-    onSuccess: (_result, { activityId }, context: { goalId: string }) =>
-      invalidateGoalDiscussionQueries(client, context.goalId, activityId),
+    onSuccess: (_result, { discussionId }, context: { goalId: string }) =>
+      invalidateGoalDiscussionQueries(client, context.goalId, discussionId),
   });
 }

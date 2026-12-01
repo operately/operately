@@ -50,10 +50,9 @@ defmodule Operately.Demo.Goals do
     end
 
     for discussion <- Map.get(data, :discussions, []) do
-      {:ok, _} = Operately.Operations.GoalDiscussionCreation.run(champion, goal, %{
+      {:ok, _} = Operately.Operations.DiscussionPosting.run(champion, goal, %{
         title: discussion.title,
         content: RichText.from_string(discussion.content),
-        subscription_parent_type: :comment_thread,
         subscriber_ids: []
       })
     end

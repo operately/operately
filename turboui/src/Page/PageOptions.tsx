@@ -32,17 +32,15 @@ export function PageOptions({ options, testId = "options-button" }: { options?: 
   const [outsideOptions, insideOptions] = splitOptions(isBigScreen, visibleOptions);
 
   return (
-    <div className="absolute right-0 top-0">
-      <div className="absolute right-2.5 top-2.5 flex items-center gap-2">
-        <OutsideButtons options={outsideOptions} />
+    <div className="absolute right-2.5 top-2.5 flex items-center gap-2">
+      <OutsideButtons options={outsideOptions} />
 
-        {insideOptions.length > 0 && (
-          <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
-            <Trigger testId={testId} />
-            <Content close={close} options={insideOptions} />
-          </DropdownMenu.Root>
-        )}
-      </div>
+      {insideOptions.length > 0 && (
+        <DropdownMenu.Root open={open} onOpenChange={setOpen} modal={false}>
+          <Trigger testId={testId} />
+          <Content close={close} options={insideOptions} />
+        </DropdownMenu.Root>
+      )}
     </div>
   );
 }

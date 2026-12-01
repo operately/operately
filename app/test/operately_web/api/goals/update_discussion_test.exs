@@ -44,7 +44,7 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussionTest do
         assert code == @test.expected
 
         case @test.expected do
-          200 -> asset_discussion_edited(discussion)
+          200 -> assert_discussion_edited(discussion)
           403 -> assert res.message == "You don't have permission to perform this action"
           404 -> assert res.message == "The requested resource was not found"
         end
@@ -60,8 +60,51 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussionTest do
       discussion = create_discussion(ctx, goal)
 
       assert {200, _} = request(ctx.conn, discussion)
-      asset_discussion_edited(discussion)
+      assert_discussion_edited(discussion)
     end
+
+    test "rejects clearing the title and preserves the discussion", ctx do
+      discussion = create_discussion(ctx, create_goal(ctx))
+      attrs = %{discussion_id: Paths.message_id(discussion), title: "  ", message: Jason.encode!(rich_text("Changed body"))}
+
+      assert {400, _} = mutation(ctx.conn, [:goals, :update_discussion], attrs)
+      saved = Repo.reload!(discussion)
+      assert saved.title == discussion.title
+      assert saved.body == discussion.body
+    end
+  end
+
+  test "editors can update a published discussion whose author was removed", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space) |> Factory.add_goal_discussion(:discussion, :goal) |> Factory.log_in_person(:creator)
+    ctx.discussion |> Ecto.Changeset.change(author_id: nil) |> Repo.update!()
+
+    assert {200, _} = request(ctx.conn, ctx.discussion)
+    assert_discussion_edited(ctx.discussion)
+    assert is_nil(Repo.reload!(ctx.discussion).author_id)
+  end
+
+  test "external clients can edit and read using the returned discussion ID", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space) |> Factory.add_api_token(:token, :creator, read_only: false)
+    attrs = %{goal_id: Paths.goal_id(ctx.goal), title: "Original", message: rich_text("Body") |> Jason.encode!()}
+    assert {200, %{discussion: discussion}} = external_mutation(ctx.conn, ctx.token, "goals/create_discussion", attrs)
+    assert discussion.state == "published"
+    assert {200, _} = external_mutation(ctx.conn, ctx.token, "goals/update_discussion", %{discussion_id: discussion.id, title: "Edited", message: attrs.message})
+    assert {200, %{discussion: edited}} = external_query(ctx.conn, ctx.token, "goals/get_discussion", %{id: discussion.id})
+    assert edited.title == "Edited"
+    assert OperatelyWeb.Api.Helpers.decode_id(edited.id) == OperatelyWeb.Api.Helpers.decode_id(discussion.id)
+  end
+
+  test "editing by discussion ID still works after the creation activity is removed from the feed", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space) |> Factory.add_goal_discussion(:discussion, :goal) |> Factory.log_in_person(:creator)
+    activity = Repo.get_by!(Operately.Activities.Activity, action: "goal_discussion_creation")
+    Repo.delete!(activity)
+    assert {200, %{discussions: [listed]}} = query(ctx.conn, [:goals, :list_discussions], %{goal_id: Paths.goal_id(ctx.goal)})
+    assert {200, %{discussion: fetched}} = query(ctx.conn, [:goals, :get_discussion], %{id: listed.id})
+    assert fetched.id == Paths.message_id(ctx.discussion)
+
+    attrs = %{discussion_id: Paths.message_id(ctx.discussion), title: "Edited", message: rich_text("Body") |> Jason.encode!()}
+    assert {200, _} = mutation(ctx.conn, [:goals, :update_discussion], attrs)
+    assert Repo.reload!(ctx.discussion).title == "Edited"
   end
 
   #
@@ -69,20 +112,18 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussionTest do
   #
 
   defp request(conn, discussion) do
-    discussion = Repo.preload(discussion, :comment_thread)
-
     mutation(conn, [:goals, :update_discussion], %{
-      activity_id: Paths.activity_id(discussion),
+      discussion_id: Paths.message_id(discussion),
       title: "Edited title",
       message: rich_text("Edited content") |> Jason.encode!(),
     })
   end
 
-  defp asset_discussion_edited(discussion) do
-    discussion = Repo.reload(discussion) |> Repo.preload(:comment_thread)
+  defp assert_discussion_edited(discussion) do
+    discussion = Repo.reload!(discussion)
 
-    assert discussion.comment_thread.title == "Edited title"
-    assert discussion.comment_thread.message == rich_text("Edited content")
+    assert discussion.title == "Edited title"
+    assert discussion.body == rich_text("Edited content")
   end
 
   #
@@ -127,10 +168,9 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussionTest do
   end
 
   defp create_discussion(ctx, goal) do
-    {:ok, discussion} = Operately.Operations.GoalDiscussionCreation.run(ctx[:creator] || ctx.person, goal, %{
+    {:ok, discussion} = Operately.Operations.DiscussionPosting.run(ctx[:creator] || ctx.person, goal, %{
       title: "Title",
       content: rich_text("Content"),
-      subscription_parent_type: :comment_thread,
       send_notifications_to_everyone: false,
       subscriber_ids: []
     })

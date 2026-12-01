@@ -6,6 +6,7 @@ defmodule Operately.DemoTest do
 
   alias Operately.Activities.NotificationDispatcher
   alias Operately.Kpis
+  alias Operately.Messages.Message
   alias Operately.ResourceHubs.DocumentVersion
   alias Operately.Repo
 
@@ -106,7 +107,7 @@ defmodule Operately.DemoTest do
     for goal <- goals do
       assert String.trim(Operately.MD.RichText.render(goal.description)) != ""
 
-      count = length(Operately.Goals.Discussion.list(goal.id))
+      count = Repo.aggregate(Message.for_goal(goal.id), :count)
       assert count in 1..2, "#{goal.name} has #{count} discussions"
     end
   end

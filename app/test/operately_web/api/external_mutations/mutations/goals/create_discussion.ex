@@ -29,7 +29,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Goals.CreateDiscussion do
     {:ok, id} = OperatelyWeb.Api.Helpers.decode_id(response.discussion.id)
     {:ok, list} = SubscriptionList.get(:system, parent_id: id, opts: [preload: :subscriptions])
 
-    assert response.activity_id
+    assert response.discussion.state == "published"
     assert response.discussion
     assert list.send_to_everyone
     refute Map.has_key?(response, :error)

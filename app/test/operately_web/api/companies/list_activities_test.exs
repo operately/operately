@@ -534,6 +534,57 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
     end
   end
 
+  test "a goal discussion reply stays in the feed after its former space is deleted", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:former_space)
+      |> Factory.add_space(:destination)
+      |> Factory.add_goal(:goal, :former_space)
+      |> Factory.add_goal_discussion(:discussion, :goal)
+      |> Factory.add_comment(:reply, :discussion)
+      |> Factory.log_in_person(:creator)
+
+    assert {200, _} = mutation(ctx.conn, [:goals, :update_space], %{goal_id: ctx.goal.id, space_id: ctx.destination.id})
+    assert {:ok, _} = Operately.Operations.SpaceDeleting.run(Repo.preload(ctx.former_space, :company))
+
+    assert {200, %{activities: [%{content: content}]}} =
+             query(ctx.conn, [:companies, :list_activities], %{scope_type: "goal", scope_id: Paths.goal_id(ctx.goal), actions: ["discussion_comment_submitted"]})
+
+    assert content.space == nil
+    assert content.goal.id == Paths.goal_id(ctx.goal)
+    assert content.discussion.id == Paths.message_id(ctx.discussion)
+    assert content.comment.id == Paths.comment_id(ctx.reply)
+  end
+
+  test "old and new goal discussion edits identify the same published discussion in the feed", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_goal_discussion(:discussion, :goal)
+      |> Factory.log_in_person(:creator)
+
+    creation = Repo.get_by!(Activity, action: "goal_discussion_creation")
+    for creation_id <- [creation.id, Ecto.UUID.generate()] do
+      Operately.ActivitiesFixtures.activity_fixture(
+        action: "goal_discussion_editing",
+        author_id: ctx.creator.id,
+        access_context_id: creation.access_context_id,
+        content: creation.content |> Map.delete("discussion_id") |> Map.put("activity_id", creation_id)
+      )
+    end
+
+    :ok = Operately.Data.Change125MigratePublishedGoalDiscussions.run()
+    {:ok, edited} = Operately.Operations.DiscussionEditing.run(ctx.creator, ctx.discussion, %{title: "Edited title"})
+    id = Paths.message_id(edited)
+
+    assert {200, %{activities: edits}} =
+             query(ctx.conn, [:companies, :list_activities], %{scope_type: "goal", scope_id: Paths.goal_id(ctx.goal), actions: ["goal_discussion_editing"]})
+    assert Enum.frequencies_by(edits, & &1.content.discussion_id) == %{id => 2, nil => 1}
+  end
+
   defp feed_ids(person, inputs) do
     {:ok, scope_id} = OperatelyWeb.Api.Companies.ListActivities.decode_scope_id(inputs)
     OperatelyWeb.Api.Companies.ListActivities.build_query(person, scope_id, inputs) |> Repo.all() |> Enum.map(& &1.id)

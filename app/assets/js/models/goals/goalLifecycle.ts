@@ -63,7 +63,7 @@ export async function invalidateClosedGoalQueries(
 type GoalInteractionContext = {
   goalId: string;
   resourceId: string;
-  resourceType: "goal_update" | "goal_discussion";
+  resourceType: "goal_update" | "comment_thread" | "message";
   activityId?: string;
 };
 
@@ -72,7 +72,7 @@ export async function invalidateGoalInteractionQueries(
   context: GoalInteractionContext,
   refetchType: "active" | "none" = "active",
 ) {
-  const { resourceId, resourceType, activityId, goalId } = context;
+  const { resourceId, resourceType, goalId } = context;
   const commentsPrefix = Api.comments.listQueryKeyPrefix();
   const subscriptionPrefix = Api.notifications.isSubscribedQueryKeyPrefix();
 
@@ -90,22 +90,14 @@ export async function invalidateGoalInteractionQueries(
       refetchType,
       predicate: (query) => {
         const input = query.queryKey[subscriptionPrefix.length] as
-          | { resourceId?: string; resourceType?: string }
-          | undefined;
-        return (
-          input?.resourceType === (resourceType === "goal_update" ? "goal_update" : "comment_thread") &&
-          compareIds(input.resourceId, resourceId)
-        );
+          { resourceId?: string; resourceType?: string } | undefined;
+        return input?.resourceType === resourceType && compareIds(input.resourceId, resourceId);
       },
     }),
     resourceType === "goal_update"
       ? invalidateGoalCheckInActivities(client, resourceId, refetchType)
       : Promise.resolve(),
-    resourceType === "goal_update"
-      ? invalidateGoalResourceQueries(client, Api.goals.getCheckInQueryKeyPrefix(), "id", resourceId, refetchType)
-      : activityId
-        ? invalidateGoalActivityQueries(client, activityId, refetchType)
-        : Promise.resolve(),
+    invalidateGoalInteractionDetail(client, context, refetchType),
     invalidateGoalResourceQueries(
       client,
       resourceType === "goal_update"
@@ -117,6 +109,21 @@ export async function invalidateGoalInteractionQueries(
     ),
     client.invalidateQueries({ queryKey: Api.companies.listActivitiesQueryKeyPrefix(), refetchType }),
   ]);
+}
+
+async function invalidateGoalInteractionDetail(
+  client: QueryClient,
+  { resourceType, resourceId, activityId }: GoalInteractionContext,
+  refetchType: "active" | "none",
+): Promise<void> {
+  switch (resourceType) {
+    case "goal_update":
+      return invalidateGoalResourceQueries(client, Api.goals.getCheckInQueryKeyPrefix(), "id", resourceId, refetchType);
+    case "message":
+      return invalidateGoalResourceQueries(client, Api.goals.getDiscussionQueryKeyPrefix(), "id", resourceId, refetchType);
+    case "comment_thread":
+      if (activityId) return invalidateGoalActivityQueries(client, activityId, refetchType);
+  }
 }
 
 export async function invalidateGoalCheckInActivities(

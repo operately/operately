@@ -1,3 +1,4 @@
+import { discussionResultPath } from "@/models/search/searchResultPath";
 import { useQuerySearch } from "@/models/search/useQuerySearch";
 import Api, { CompaniesQuickSearchResult, QuickSearchResource } from "@/api";
 import * as React from "react";
@@ -33,7 +34,7 @@ export function mapQuickSearchResult(paths: Paths, result: CompaniesQuickSearchR
       id: discussion.id,
       name: discussion.title,
       context: discussion.context,
-      link: discussion.projectId ? paths.projectDiscussionPath(discussion.id) : paths.discussionPath(discussion.id),
+      link: discussionResultPath(paths, discussion.id, discussion),
     })),
     folders: prepareResources(result.folders, paths.resourceHubFolderPath.bind(paths)),
     documents: prepareResources(result.documents, paths.resourceHubDocumentPath.bind(paths)),

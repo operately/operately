@@ -41,6 +41,7 @@ defmodule OperatelyWeb.Api.Companies.QuickSearchTest do
                title: "Searchable Discussion",
                context: "Searchable Space",
                project_id: nil,
+               goal_id: nil,
                url: Paths.to_url(Paths.message_path(ctx.company, ctx.discussion))
              }
            ]
@@ -149,8 +150,36 @@ defmodule OperatelyWeb.Api.Companies.QuickSearchTest do
              id: Paths.message_id(ctx.published),
              title: ctx.published.title,
              context: ctx.project.name,
+             goal_id: nil,
              project_id: Paths.project_id(ctx.project.id),
              url: Paths.to_url(Paths.project_discussion_path(ctx.company, ctx.published))
+           }
+  end
+
+  test "quick search links only published goal discussions the reader can access", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space_member(:viewer, :space)
+      |> Factory.add_goal(:goal, :space, company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_goal_discussion(:published, :goal, title: "Discussion marker")
+      |> Factory.log_in_person(:viewer)
+
+    Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, goal_id: ctx.goal.id, state: :draft, title: "Discussion marker draft")
+    assert {200, %{discussions: []}} = query(ctx.conn, [:companies, :quick_search], query: "Discussion marker")
+
+    context = Access.get_context!(goal_id: ctx.goal.id)
+    assert {:ok, _} = Access.bind(context, person_id: ctx.viewer.id, level: Binding.view_access())
+
+    assert {200, %{discussions: [result]}} = query(ctx.conn, [:companies, :quick_search], query: "Discussion marker")
+
+    assert result == %{
+             project_id: nil,
+             __typename: "quick_search_discussion",
+             id: Paths.message_id(ctx.published),
+             title: ctx.published.title,
+             context: ctx.goal.name,
+             goal_id: Paths.goal_id(ctx.goal.id),
+             url: Paths.to_url(Paths.goal_discussion_path(ctx.company, ctx.published))
            }
   end
 

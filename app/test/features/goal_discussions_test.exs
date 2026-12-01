@@ -15,6 +15,7 @@ defmodule Operately.Features.GoalDiscussionsTest do
     |> Steps.assert_discussion_submitted_email_sent()
     |> Steps.assert_discussion_submitted_feed_posted()
     |> Steps.assert_discussion_submitted_notification_sent()
+    |> Steps.open_discussion_and_assert_notification_read()
   end
 
   @tag login_as: :champion
@@ -30,6 +31,14 @@ defmodule Operately.Features.GoalDiscussionsTest do
   end
 
   @tag login_as: :champion
+  feature "reactions and subscriptions persist on the discussion", ctx do
+    ctx
+    |> Steps.start_new_discussion(@discussion_params)
+    |> Steps.react_and_unsubscribe()
+    |> Steps.revisit_and_assert_interactions()
+  end
+
+  @tag login_as: :champion
   feature "commenting on a posted discussion", ctx do
     ctx
     |> Steps.start_new_discussion(@discussion_params)
@@ -38,6 +47,13 @@ defmodule Operately.Features.GoalDiscussionsTest do
     |> Steps.assert_comment_submitted_email_sent()
     |> Steps.assert_comment_submitted_feed_posted()
     |> Steps.assert_comment_submitted_notification_sent()
+  end
+
+  @tag login_as: :champion
+  feature "historical notifications open the migrated discussion and its original reply", ctx do
+    ctx
+    |> Steps.migrate_discussion_with_pending_reply()
+    |> Steps.open_migrated_discussion_notifications()
   end
 
   @tag login_as: :champion

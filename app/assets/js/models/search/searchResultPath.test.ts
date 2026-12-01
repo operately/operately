@@ -32,6 +32,7 @@ describe("searchResultPath", () => {
     ["person", { personId: "person-1" }, "/acme/people/person-1"],
     ["discussion", { discussionId: "discussion-1" }, "/acme/discussions/discussion-1"],
     ["discussion", { discussionId: "discussion-1", projectId: "project-1" }, "/acme/project-discussions/discussion-1"],
+    ["discussion", { discussionId: "discussion-1", goalId: "goal-1" }, "/acme/goal-discussions/discussion-1"],
     ["project_check_in", { projectCheckInId: "check-in-1" }, "/acme/project-check-ins/check-in-1"],
     ["goal_check_in", { goalCheckInId: "check-in-1" }, "/acme/goal-check-ins/check-in-1"],
     ["project_retrospective", { projectId: "project-1" }, "/acme/projects/project-1/retrospective"],

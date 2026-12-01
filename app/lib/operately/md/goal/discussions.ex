@@ -17,15 +17,13 @@ defmodule Operately.MD.Goal.Discussions do
   end
 
   defp render_discussion(discussion) do
-    discussion = load_additional_data(discussion)
-
     """
     ### #{discussion.title}
 
-    #{gettext("Author")}: #{discussion.author.full_name}
+    #{if discussion.author, do: "#{gettext("Author")}: #{discussion.author.full_name}"}
     #{gettext("Posted on")}: #{render_date(discussion.inserted_at)}
 
-    #{Operately.MD.RichText.render(discussion.message)}
+    #{Operately.MD.RichText.render(discussion.body)}
 
     #{render_reactions(discussion.reactions)}
 
@@ -68,21 +66,5 @@ defmodule Operately.MD.Goal.Discussions do
 
   defp render_reaction(reaction) do
     "#{reaction.person.full_name}: #{reaction.emoji}"
-  end
-
-  defp load_additional_data(discussion) do
-    {:ok, activity} =
-      Operately.Activities.Activity.get(:system,
-        id: discussion.activity.id,
-        opts: [
-          preload: [comment_thread: [:author, reactions: :person, comments: [:author, reactions: :person]]]
-        ]
-      )
-
-    # Merge the loaded data with the existing discussion struct
-    %{discussion | author: activity.comment_thread.author || discussion.author}
-    |> Map.put(:reactions, activity.comment_thread.reactions || [])
-    |> Map.put(:comments, activity.comment_thread.comments || [])
-    |> Map.put(:message, activity.comment_thread.message || discussion.content)
   end
 end

@@ -11,7 +11,7 @@ defmodule Operately.Activities.Content.GoalDiscussionCreation do
   def changeset(attrs) do
     %__MODULE__{}
     |> cast(attrs, __schema__(:fields))
-    |> validate_required([:company_id, :space_id, :goal_id])
+    |> validate_required(__schema__(:fields))
   end
 
   def build(params) do

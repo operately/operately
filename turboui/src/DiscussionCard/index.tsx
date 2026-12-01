@@ -16,7 +16,7 @@ namespace DiscussionCard {
     id: string;
     title: string;
     author: AvatarPerson | null;
-    date: Date;
+    date: Date | null;
     link: string;
     content: string;
     commentCount: number;
@@ -33,6 +33,7 @@ namespace DiscussionCard {
 
 export function DiscussionCard({ discussion, mentionedPersonLookup, formattedTimePreferences }: DiscussionCard.Props) {
   const { t } = useTranslation();
+  const scheduledAt = discussion.state === "scheduled" ? discussion.scheduledAt : null;
   const className = classNames(
     "flex gap-4 items-center",
     "py-3 px-3",
@@ -68,17 +69,15 @@ export function DiscussionCard({ discussion, mentionedPersonLookup, formattedTim
 
           <div className="flex gap-1 mt-1 text-xs">
             {discussion.author && (
-              <>
-                <div className="text-sm text-content-dimmed">{discussion.author.fullName}</div>
-                <div className="text-sm text-content-dimmed">·</div>
-              </>
+              <div className="text-sm text-content-dimmed">{discussion.author.fullName}</div>
             )}
-            {discussion.state === "scheduled" && discussion.scheduledAt ? (
-              <ScheduledPostDate
-                scheduledAt={discussion.scheduledAt}
-                formattedTimePreferences={formattedTimePreferences}
-              />
-            ) : (
+            {discussion.author && (scheduledAt || discussion.date) && (
+              <div className="text-sm text-content-dimmed">·</div>
+            )}
+            {scheduledAt && (
+              <ScheduledPostDate scheduledAt={scheduledAt} formattedTimePreferences={formattedTimePreferences} />
+            )}
+            {!scheduledAt && discussion.date && (
               <div className="text-sm text-content-dimmed">
                 <FormattedTime {...formattedTimePreferences} time={discussion.date} format="relative-weekday-or-date" />
               </div>
