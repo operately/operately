@@ -93,11 +93,15 @@ defmodule Operately.Messages.Message do
     )
   end
 
-  def for_goal(goal_id) do
+  def published_or_authored_by(query, nil), do: from(m in query, where: m.state == :published)
+  def published_or_authored_by(query, %{id: author_id}), do: from(m in query, where: m.state == :published or m.author_id == ^author_id)
+
+  def for_goal(goal_id, draft_author \\ nil) do
     from(m in __MODULE__,
-      where: m.goal_id == ^goal_id and m.state == :published,
+      where: m.goal_id == ^goal_id,
       order_by: [desc: m.published_at, desc: m.id]
     )
+    |> published_or_authored_by(draft_author)
   end
 
   defp with_active_goal(query) do

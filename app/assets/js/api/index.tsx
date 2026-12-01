@@ -3967,6 +3967,7 @@ export interface GoalsListContributorsResult {
 
 export interface GoalsListDiscussionsInput {
   goalId: Id;
+  includeMyDrafts?: boolean;
 }
 
 export interface GoalsListDiscussionsResult {
@@ -4422,6 +4423,7 @@ export interface ProjectsListContributorsResult {
 
 export interface ProjectsListDiscussionsInput {
   projectId: Id;
+  includeMyDrafts?: boolean;
 }
 
 export interface ProjectsListDiscussionsResult {

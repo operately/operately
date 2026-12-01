@@ -1018,9 +1018,10 @@ defmodule OperatelyWeb.Api.Goals do
       end)
     end
 
-    def get_discussions(multi) do
-      Ecto.Multi.run(multi, :discussions, fn repo, %{goal: goal} ->
-        messages = Message.for_goal(goal.id) |> repo.all() |> repo.preload(:author)
+    def get_discussions(multi, include_my_drafts) do
+      Ecto.Multi.run(multi, :discussions, fn repo, %{goal: goal, me: me} ->
+        draft_author = if include_my_drafts, do: me
+        messages = Message.for_goal(goal.id, draft_author) |> repo.all() |> repo.preload(:author)
         {:ok, Message.load_comments_count(messages)}
       end)
     end
