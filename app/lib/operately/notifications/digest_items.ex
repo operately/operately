@@ -48,10 +48,11 @@ defmodule Operately.Notifications.DigestItems do
     end
   end
 
-  defp buffered_item(person, %{action: "project_check_in_submitted"} = activity, resources) do
+  defp buffered_item(person, %{action: "project_check_in_submitted", content: %{"project_id" => project_id, "check_in_id" => check_in_id}} = activity, resources)
+       when is_binary(project_id) and is_binary(check_in_id) do
     activity = Map.fetch!(resources.activities, activity.id)
-    project = fetch_resource!(resources.projects, activity.content["project_id"], Project)
-    check_in = fetch_resource!(resources.check_ins, activity.content["check_in_id"], CheckIn)
+    project = fetch_resource!(resources.projects, project_id, Project)
+    check_in = fetch_resource!(resources.check_ins, check_in_id, CheckIn)
 
     {:ok, ProjectCheckInSubmittedEmail.buffered_item(person, activity, {project, check_in})}
   end

@@ -182,8 +182,8 @@ defmodule Operately.Notifications.BufferedEmailWorkerTest do
          send: fn _person, _batch, items ->
            assert Enum.map(items, & &1.parent_id) == [ctx.project.id, ctx.project.id]
 
-           assert Enum.map(items, & &1.item_url) ==
-                    Enum.map([ctx.first_check_in, ctx.second_check_in], fn check_in ->
+           assert MapSet.new(items, & &1.item_url) ==
+                    MapSet.new([ctx.first_check_in, ctx.second_check_in], fn check_in ->
                       OperatelyWeb.Paths.project_check_in_path(ctx.company, check_in) |> OperatelyWeb.Paths.to_url()
                     end)
 

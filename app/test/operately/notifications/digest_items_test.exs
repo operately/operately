@@ -136,6 +136,16 @@ defmodule Operately.Notifications.DigestItemsTest do
     assert included == [notification]
   end
 
+  test "a check-in activity without a check-in ID is skipped while the remaining notification is included", ctx do
+    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
+    valid = check_in_notification(ctx.creator, ctx.project, with_check_in_description(ctx.check_in))
+    activity = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => ctx.project.id})
+    incomplete = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id) |> Repo.preload(:activity)
+
+    assert {[%{parent_id: project_id}], [^valid]} = DigestItems.build([incomplete, valid], ctx.creator)
+    assert project_id == ctx.project.id
+  end
+
   test "project check-in digest raises for missing projects and check-ins", ctx do
     ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
 
