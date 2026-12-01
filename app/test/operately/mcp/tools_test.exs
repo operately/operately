@@ -28,6 +28,7 @@ defmodule Operately.Mcp.ToolsTest do
     "list_project_contributors",
     "get_project_retrospective",
     "list_goal_discussions",
+    "get_goal_discussion",
     "list_goal_check_ins",
     "get_goal",
     "list_goal_access_members",
@@ -229,6 +230,14 @@ defmodule Operately.Mcp.ToolsTest do
 
   test "registers the MCP tool catalog" do
     assert Tools.list_definitions() |> Enum.map(& &1.name) == @expected_tool_names
+  end
+
+  test "project and goal discussion lists advertise the optional draft filter" do
+    for name <- ["list_project_discussions", "list_goal_discussions"] do
+      schema = Tools.find_definition(name).input_schema
+      assert %{"type" => "boolean", "default" => false} = schema["properties"]["include_my_drafts"]
+      refute "include_my_drafts" in schema["required"]
+    end
   end
 
   test "loads tool modules from the compiled application" do
