@@ -62,18 +62,32 @@ defmodule Operately.Support.Factory.Goals do
     title = Keyword.get(opts, :title, "some title")
     message = Keyword.get(opts, :message, RichText.rich_text("content"))
 
-    {:ok, activity} =
-      Operately.Operations.GoalDiscussionCreation.run(ctx.creator, goal, %{
+    {:ok, discussion} =
+      Operately.Operations.DiscussionPosting.run(ctx.creator, goal, %{
         title: title,
         content: message,
         send_notifications_to_everyone: false,
-        subscriber_ids: [],
-        subscription_parent_type: :comment_thread
+        subscriber_ids: []
       })
 
-    discussion = Operately.Repo.preload(activity, :comment_thread).comment_thread
+    Map.put(ctx, testid, %{discussion | goal: goal})
+  end
 
-    Map.put(ctx, testid, discussion)
+  def add_legacy_goal_discussion(ctx, testid, goal_name) do
+    goal = Map.fetch!(ctx, goal_name)
+    activity = Operately.Repo.insert!(%Operately.Activities.Activity{
+      action: "goal_discussion_creation",
+      author_id: ctx.creator.id,
+      content: %{"goal_id" => goal.id}
+    })
+    thread = Operately.Repo.insert!(%Operately.Comments.CommentThread{
+      parent_type: :activity,
+      parent_id: activity.id,
+      title: "Discussion",
+      message: RichText.rich_text("Content")
+    })
+    activity |> Ecto.Changeset.change(comment_thread_id: thread.id) |> Operately.Repo.update!()
+    Map.put(ctx, testid, thread)
   end
 
   def close_goal(ctx, testid, opts \\ []) do

@@ -1,11 +1,7 @@
 defmodule OperatelyWeb.Mcp.Helpers do
-  import Ecto.Query
-
-  alias Operately.Activities.Activity
   alias Operately.Access.Binding
   alias Operately.ContextualDates.ContextualDate
   alias Operately.Groups.Group
-  alias Operately.Repo
   alias Operately.RichContent.Builder
   alias Operately.RichContent.FromMarkdown
   alias Operately.Tasks.Task
@@ -286,19 +282,6 @@ defmodule OperatelyWeb.Mcp.Helpers do
   end
 
   def decode_comment_parent_type(_parent_type), do: {:error, :invalid_arguments}
-
-  def goal_discussion_activity_id(comment_thread_id) do
-    from(a in Activity,
-      where: a.comment_thread_id == ^comment_thread_id and a.action == "goal_discussion_creation",
-      select: a.id,
-      limit: 1
-    )
-    |> Repo.one()
-    |> case do
-      nil -> {:error, :not_found}
-      activity_id -> {:ok, activity_id}
-    end
-  end
 
   def load_space_with_access_levels(person, space_id) do
     with {:ok, space} <- Group.get(person, id: space_id) do

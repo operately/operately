@@ -53,10 +53,9 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussion do
       output_schema:
         JsonSchema.object(
           %{
-            "discussion" => JsonSchema.any_object("The created discussion."),
-            "activity_id" => JsonSchema.string("The backing activity identifier.")
+            "discussion" => JsonSchema.any_object("The created discussion.")
           },
-          required: ["discussion", "activity_id"]
+          required: ["discussion"]
         )
     )
   end

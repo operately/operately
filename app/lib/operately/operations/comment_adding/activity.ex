@@ -165,5 +165,9 @@ defmodule Operately.Operations.CommentAdding.Activity do
     %{space_id: message.project.group_id, project_id: project_id}
   end
 
+  defp discussion_location(%{goal_id: goal_id} = message) when not is_nil(goal_id) do
+    %{space_id: message.goal.group_id, goal_id: goal_id}
+  end
+
   defp discussion_location(message), do: %{space_id: message.space.id}
 end

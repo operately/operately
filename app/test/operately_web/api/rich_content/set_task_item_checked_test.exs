@@ -48,7 +48,7 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemCheckedTest do
     link: :description,
     person: :description,
     project_discussion: :body,
-    goal_discussion: :message,
+    goal_discussion: :body,
     project_check_in: :description,
     goal_check_in: :message,
     project_retrospective: :content,

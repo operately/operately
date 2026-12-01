@@ -1105,6 +1105,7 @@ defmodule OperatelyWeb.Api.Types do
   enum(:document_state, values: Operately.ResourceHubs.Document.valid_states())
 
   object :discussion, for: Operately.Messages.Message do
+    field? :goal, :goal, null: true
     field :id, :string, null: false
     field :inserted_at, :date, null: false
     field :updated_at, :date, null: false
@@ -2447,16 +2448,6 @@ defmodule OperatelyWeb.Api.Types do
     field :updated_at, :date
   end
 
-  object :goal_discussion, for: Operately.Goals.Discussion do
-    field :id, :id, null: false
-    field :title, :string, null: false
-    field :inserted_at, :date, null: false
-    field :comment_count, :integer, null: false
-    field :author, :person, null: false
-    field :activity_id, :id, null: false
-    field :content, :string, null: false
-  end
-
   object :goal_retrospective, for: Operately.Goals.Retrospective do
     field :id, :id, null: false
     field :title, :string, null: false
@@ -2481,6 +2472,7 @@ defmodule OperatelyWeb.Api.Types do
   end
 
   object :activity_content_discussion_comment_submitted, for: Operately.Activities.Content.DiscussionCommentSubmitted do
+    field? :goal, :goal, null: true
     field :discussion, :discussion, null: true
     field :comment, :comment, null: true
     field :space, :space, null: false
@@ -2497,7 +2489,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :company_id, :string, null: true
     field? :space_id, :string, null: true
     field? :goal_id, :string, null: true
-    field? :activity_id, :string, null: true
+    field? :discussion_id, :string, null: true
   end
 
   object :activity_content_task_status_change, for: Operately.Activities.Content.TaskStatusChange do
@@ -2651,6 +2643,7 @@ defmodule OperatelyWeb.Api.Types do
   )
 
   object :activity_content_goal_discussion_creation, for: Operately.Activities.Content.GoalDiscussionCreation do
+    field? :discussion, :discussion, null: true
     field :goal, :goal, null: false
   end
 

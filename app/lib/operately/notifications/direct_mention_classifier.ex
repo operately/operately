@@ -41,7 +41,7 @@ defmodule Operately.Notifications.DirectMentionClassifier do
     {"project_check_in_submitted", %{resource: :project_check_in, resource_id: {:content, "check_in_id"}}},
     {"project_discussion_submitted", %{resource: :message, resource_id: {:content, "discussion_id"}}},
     {"goal_closing", %{resource: :comment_thread, resource_id: {:activity, :comment_thread_id}}},
-    {"goal_discussion_creation", %{resource: :comment_thread, resource_id: {:activity, :comment_thread_id}}},
+    {"goal_discussion_creation", %{resource: :message, resource_id: {:content, "discussion_id"}}},
     {"goal_reopening", %{resource: :comment_thread, resource_id: {:activity, :comment_thread_id}}},
     {"goal_timeframe_editing", %{resource: :comment_thread, resource_id: {:activity, :comment_thread_id}}},
     {"project_resuming", %{resource: :comment_thread, resource_id: {:activity, :comment_thread_id}}},

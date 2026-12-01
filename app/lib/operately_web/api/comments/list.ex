@@ -11,8 +11,6 @@ defmodule OperatelyWeb.Api.Comments.List do
   alias Operately.Access.{Binding, Context}
   alias Operately.Updates.Comment
   alias Operately.Projects.CheckIn
-  alias Operately.Comments.CommentThread
-  alias Operately.Activities.Activity
 
   @task_comment_types [:project_task, :space_task]
   @task_comment_actions ["project_task_commented", "space_task_commented"]
@@ -93,7 +91,7 @@ defmodule OperatelyWeb.Api.Comments.List do
     |> load_notifications(person, action: "goal_check_in_commented")
   end
 
-  defp load(id, type, person) when type in [:message, :project_discussion, :space_discussion, :comment_thread] do
+  defp load(id, type, person) when type in [:message, :project_discussion, :goal_discussion, :space_discussion, :comment_thread] do
     case Operately.Comments.get_parent(person, id, type) do
       {:ok, parent} ->
         Ecto.assoc(parent, :comments)
@@ -104,8 +102,6 @@ defmodule OperatelyWeb.Api.Comments.List do
       {:error, :not_found} -> []
     end
   end
-
-  defp load(id, :goal_discussion, person), do: load_comment_thread(id, person)
 
   defp load(id, :resource_hub_document, person) do
     from(c in Comment,
@@ -203,20 +199,4 @@ defmodule OperatelyWeb.Api.Comments.List do
     end)
   end
 
-  defp load_comment_thread(id, person) do
-    from(c in Comment,
-      join: t in CommentThread,
-      on: c.entity_id == t.id,
-      join: a in Activity,
-      on: a.comment_thread_id == t.id,
-      as: :activity,
-      # A thread can be referenced by multiple activities.
-      distinct: true,
-      where: c.entity_id == ^id and c.entity_type == :comment_thread
-    )
-    |> preload_resources()
-    |> filter_by_view_access(person.id, named_binding: :activity)
-    |> Repo.all()
-    |> load_notifications(person, action: "comment_added")
-  end
 end

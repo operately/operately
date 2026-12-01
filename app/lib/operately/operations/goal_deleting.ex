@@ -12,8 +12,10 @@ defmodule Operately.Operations.GoalDeleting do
   direct foreign key constraints to the goal table.
   """
 
+  import Ecto.Query, only: [from: 2]
   alias Ecto.Multi
   alias Operately.{Repo, Goals, Updates}
+  alias Operately.Messages.Message
   alias Operately.Search.IndexUpdates
 
   def run(goal) do
@@ -30,8 +32,9 @@ defmodule Operately.Operations.GoalDeleting do
 
   defp delete_discussions(multi, goal) do
     Multi.run(multi, :discussions, fn _, _ ->
-      {_count, discussions} = Goals.delete_goal_discussions(goal.id)
-      {:ok, discussions}
+      {_count, thread_ids} = Goals.delete_goal_activity_threads(goal.id)
+      message_ids = Repo.all(from(m in Message, where: m.goal_id == ^goal.id, select: m.id), with_deleted: true)
+      {:ok, thread_ids ++ message_ids}
     end)
   end
 

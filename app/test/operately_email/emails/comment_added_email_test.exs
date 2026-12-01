@@ -94,28 +94,18 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
     end
   end
 
-  defp historical_reply(ctx, %Operately.Messages.Message{} = discussion) do
-    creation = Repo.one!(from a in Activity, where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^discussion.id)
+  defp historical_reply(ctx, discussion) do
+    {action, owner, path} =
+      if discussion.goal_id do
+        {"goal_discussion_creation", %{"goal_id" => discussion.goal_id}, Paths.goal_discussion_path(ctx.company, discussion, ctx.comment)}
+      else
+        {"project_discussion_submitted", %{"project_id" => discussion.project_id}, Paths.project_discussion_path(ctx.company, discussion, ctx.comment)}
+      end
 
-    reply =
-      Operately.ActivitiesFixtures.activity_fixture(
-        author_id: ctx.creator.id,
-        action: "comment_added",
-        content: %{
-          "activity_id" => creation.id,
-          "project_id" => ctx.project.id,
-          "comment_thread_id" => discussion.id,
-          "comment_id" => ctx.comment.id
-        }
-      )
-
-    {reply, Paths.project_discussion_path(ctx.company, discussion, ctx.comment)}
-  end
-
-  defp historical_reply(ctx, _thread) do
-    reply = Repo.one!(from a in Activity, where: a.action == "comment_added" and a.content["comment_id"] == ^ctx.comment.id)
-    parent = Repo.get!(Activity, reply.content["activity_id"]) |> Repo.preload(:comment_thread)
-    {reply, Paths.goal_activity_path(ctx.company, parent, ctx.comment)}
+    creation = Repo.one!(from a in Activity, where: a.action == ^action and a.content["discussion_id"] == ^discussion.id)
+    content = Map.merge(owner, %{"activity_id" => creation.id, "comment_thread_id" => discussion.id, "comment_id" => ctx.comment.id})
+    reply = Operately.ActivitiesFixtures.activity_fixture(author_id: ctx.creator.id, action: "comment_added", content: content)
+    {reply, path}
   end
 
   defp flush_emails do

@@ -17,6 +17,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Messages.Message do
   def serialize(message, level: :full) do
     serialize(message, level: :essential) |> Map.merge(%{
       project: OperatelyWeb.Api.Serializer.serialize(message.project),
+      goal: OperatelyWeb.Api.Serializer.serialize(message.goal),
       space: serialize_space(message.space),
       reactions: OperatelyWeb.Api.Serializer.serialize(message.reactions),
       comments: OperatelyWeb.Api.Serializer.serialize(message.comments),
