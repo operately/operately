@@ -43,10 +43,16 @@ defmodule OperatelyEmail.Emails.ProjectCheckInSubmittedEmail do
   end
 
   def buffered_item(_person, activity) do
-    project = Operately.Projects.get_project!(activity.content["project_id"])
-    check_in = Operately.Projects.get_check_in!(activity.content["check_in_id"])
-    author = Operately.Repo.preload(activity, :author).author
-    company = Operately.Repo.preload(author, :company).company
+    project = Projects.get_project!(activity.content["project_id"])
+    check_in = Projects.get_check_in!(activity.content["check_in_id"])
+    activity = Repo.preload(activity, author: :company)
+
+    buffered_item(nil, activity, {project, check_in})
+  end
+
+  def buffered_item(_person, activity, {project, check_in}) do
+    author = activity.author
+    company = author.company
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(check_in.description)
 
     %{

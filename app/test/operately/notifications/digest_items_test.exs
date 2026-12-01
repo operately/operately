@@ -6,6 +6,9 @@ defmodule Operately.Notifications.DigestItemsTest do
 
   alias Operately.Notifications.DigestItems
   alias Operately.Support.Factory
+  alias Operately.Support.QueryCounter
+
+  @check_in_sources ~w(projects project_check_ins people companies)
 
   setup ctx do
     ctx =
@@ -94,6 +97,90 @@ defmodule Operately.Notifications.DigestItemsTest do
       assert Repo.reload!(ctx.check_in).status == status
       assert Repo.reload!(ctx.update).status == status
     end
+  end
+
+  test "project check-in digest reads resources once for small and large batches", ctx do
+    small = check_in_notifications(ctx, 2)
+    large = check_in_notifications(ctx, 20)
+
+    for {notifications, locale} <- [{small, "en"}, {large, "pt_BR"}] do
+      expected_items =
+        Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+          Enum.map(notifications, fn notification ->
+            {:ok, item} = DigestItems.buffered_item(ctx.creator, notification.activity)
+            item
+          end)
+        end)
+
+      {{items, included}, reads} =
+        Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+          QueryCounter.count_selects(@check_in_sources, fn -> DigestItems.build(notifications, ctx.creator) end)
+        end)
+
+      assert items == expected_items
+      assert included == notifications
+      assert reads == Map.new(@check_in_sources, &{&1, 1})
+    end
+  end
+
+  test "project check-in digest includes soft-deleted projects", ctx do
+    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
+    check_in = with_check_in_description(ctx.check_in)
+    notification = check_in_notification(ctx.creator, ctx.project, check_in)
+    Repo.soft_delete!(ctx.project)
+
+    {items, included} = DigestItems.build([notification], ctx.creator)
+
+    assert [item] = items
+    assert item.parent_id == ctx.project.id
+    assert included == [notification]
+  end
+
+  test "project check-in digest raises for missing projects and check-ins", ctx do
+    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
+
+    for {project_id, check_in_id} <- [
+          {Ecto.UUID.generate(), ctx.check_in.id},
+          {ctx.project.id, Ecto.UUID.generate()}
+        ] do
+      activity = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => project_id, "check_in_id" => check_in_id})
+      notification = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id) |> Repo.preload(:activity)
+
+      assert_raise Ecto.NoResultsError, fn -> DigestItems.build([notification], ctx.creator) end
+    end
+  end
+
+  defp check_in_notifications(ctx, count) do
+    distinct_count = div(count, 2)
+
+    1..distinct_count
+    |> Enum.map(fn index ->
+      author_name = String.to_atom("digest_author_#{count}_#{index}")
+      project_name = String.to_atom("digest_project_#{count}_#{index}")
+      check_in_name = String.to_atom("digest_check_in_#{count}_#{index}")
+
+      ctx =
+        ctx
+        |> Factory.add_company_member(author_name)
+        |> Factory.add_project(project_name, :space)
+        |> Factory.add_project_check_in(check_in_name, project_name, author_name)
+
+      {ctx[author_name], ctx[project_name], with_check_in_description(ctx[check_in_name])}
+    end)
+    |> Enum.flat_map(fn {author, project, check_in} ->
+      [check_in_notification(author, project, check_in), check_in_notification(author, project, check_in)]
+    end)
+  end
+
+  defp check_in_notification(author, project, check_in) do
+    activity = activity_fixture(author_id: author.id, action: "project_check_in_submitted", content: %{"project_id" => project.id, "check_in_id" => check_in.id})
+    notification_fixture(activity_id: activity.id, person_id: author.id) |> Repo.preload(:activity)
+  end
+
+  defp with_check_in_description(check_in) do
+    check_in
+    |> Ecto.Changeset.change(description: Operately.Support.RichText.rich_text("Check-in progress"))
+    |> Repo.update!()
   end
 
   defp assert_translated_item(ctx, activity) do

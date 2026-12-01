@@ -148,9 +148,15 @@ defmodule Operately.Notifications.BufferedEmailWorkerTest do
   end
 
   test "multi-item batch renders digest email", ctx do
-    ctx = Factory.add_project(ctx, :project, :space)
-    activity_one = activity_fixture(author_id: ctx.creator.id, action: "project_created", content: %{"project_id" => ctx.project.id})
-    activity_two = activity_fixture(author_id: ctx.creator.id, action: "project_created", content: %{"project_id" => ctx.project.id})
+    ctx =
+      ctx
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_project_check_in(:first_check_in, :project, :creator)
+      |> Factory.add_project_check_in(:second_check_in, :project, :creator)
+
+    ctx = %{ctx | first_check_in: with_check_in_description(ctx.first_check_in), second_check_in: with_check_in_description(ctx.second_check_in)}
+    activity_one = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => ctx.project.id, "check_in_id" => ctx.first_check_in.id})
+    activity_two = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => ctx.project.id, "check_in_id" => ctx.second_check_in.id})
 
     notification_one =
       notification_fixture(
@@ -171,7 +177,19 @@ defmodule Operately.Notifications.BufferedEmailWorkerTest do
       )
 
     with_mocks([
-      {OperatelyEmail.Mailers.DigestMailer, [:passthrough], [send: fn _person, _batch, _items -> {:ok, :delivered} end]}
+      {OperatelyEmail.Mailers.DigestMailer, [:passthrough],
+       [
+         send: fn _person, _batch, items ->
+           assert Enum.map(items, & &1.parent_id) == [ctx.project.id, ctx.project.id]
+
+           assert Enum.map(items, & &1.item_url) ==
+                    Enum.map([ctx.first_check_in, ctx.second_check_in], fn check_in ->
+                      OperatelyWeb.Paths.project_check_in_path(ctx.company, check_in) |> OperatelyWeb.Paths.to_url()
+                    end)
+
+           {:ok, :delivered}
+         end
+       ]}
     ]) do
       assert :ok = BufferedEmailWorker.perform(%{args: %{"email_batch_id" => ctx.batch.id}})
 
@@ -185,6 +203,12 @@ defmodule Operately.Notifications.BufferedEmailWorkerTest do
     refute is_nil(batch.sent_at)
     assert Enum.all?(notifications, & &1.email_sent)
     assert Enum.all?(notifications, &(not is_nil(&1.email_sent_at)))
+  end
+
+  defp with_check_in_description(check_in) do
+    check_in
+    |> Ecto.Changeset.change(description: Operately.Support.RichText.rich_text("Check-in progress"))
+    |> Repo.update!()
   end
 
   test "digest groups activities by parent resource", ctx do
