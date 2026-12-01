@@ -85,6 +85,57 @@ defmodule Prosemirror2HtmlTest do
     end
   end
 
+  test "renders integer heading levels one through six with escaped, formatted text" do
+    child = %{"type" => "text", "text" => "<Safe & readable>", "marks" => [%{"type" => "bold"}]}
+
+    for level <- 1..6 do
+      heading = %{"type" => "heading", "attrs" => %{"level" => level}, "content" => [child]}
+      html = Prosemirror2Html.convert_node(heading, @opts)
+
+      assert html == "<h#{level}><strong>&lt;Safe &amp; readable&gt;</strong></h#{level}>"
+      assert Floki.text(Floki.parse_fragment!(html)) == "<Safe & readable>"
+    end
+  end
+
+  test "renders children without a heading wrapper for invalid or missing levels" do
+    child = %{"type" => "text", "text" => "<Safe & readable>", "marks" => [%{"type" => "bold"}]}
+    expected = [{"strong", [], ["<Safe & readable>"]}]
+
+    invalid_levels = [
+      0,
+      7,
+      -1,
+      "1",
+      1.0,
+      nil,
+      true,
+      false,
+      [],
+      %{},
+      ~s(1><img src="https://example.invalid/pixel"><h1),
+      ~s(1><style data-injected="yes">body{display:none}</style><h1),
+      ~s(1><link rel="stylesheet" href="https://example.invalid/pixel"><h1)
+    ]
+
+    for level <- invalid_levels do
+      heading = %{"type" => "heading", "attrs" => %{"level" => level}, "content" => [child]}
+      html = Prosemirror2Html.convert_node(heading, @opts)
+      dom = Floki.parse_fragment!(html)
+
+      assert dom == expected
+      assert Floki.find(dom, "img, style, link") == []
+      assert html == "<strong>&lt;Safe &amp; readable&gt;</strong>"
+    end
+
+    for heading <- [
+          %{"type" => "heading", "attrs" => %{}, "content" => [child]},
+          %{"type" => "heading", "attrs" => nil, "content" => [child]},
+          %{"type" => "heading", "content" => [child]}
+        ] do
+      assert heading |> Prosemirror2Html.convert_node(@opts) |> Floki.parse_fragment!() == expected
+    end
+  end
+
   @fullExample %{
     "type" => "doc",
     "content" => [
