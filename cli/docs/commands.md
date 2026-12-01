@@ -2,7 +2,7 @@
 
 This file is generated from `cli/src/generated/api-catalog.json`.
 
-- Endpoints: 268
+- Endpoints: 269
 - Mapping rule: root endpoint -> `<endpoint_name>`, namespaced endpoint -> `<namespace> <endpoint_name>`
 
 | Command | Shortcut | Method | Path |
@@ -78,6 +78,7 @@ This file is generated from `cli/src/generated/api-catalog.json`.
 | `goals delete_target` | `op goals delete_target` | `POST` | `/api/external/v1/goals/delete_target` |
 | `goals get` | `op goals get` | `GET` | `/api/external/v1/goals/get` |
 | `goals get_check_in` | `op goals get_check_in` | `GET` | `/api/external/v1/goals/get_check_in` |
+| `goals get_discussion` | `op goals get_discussion` | `GET` | `/api/external/v1/goals/get_discussion` |
 | `goals list` | `op goals list` | `GET` | `/api/external/v1/goals/list` |
 | `goals list_access_members` | `op goals list_access_members` | `GET` | `/api/external/v1/goals/list_access_members` |
 | `goals list_check_ins` | `op goals list_check_ins` | `GET` | `/api/external/v1/goals/list_check_ins` |

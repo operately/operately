@@ -10,9 +10,15 @@ defmodule Operately.Comments do
   alias Operately.Access.{Binding, Fetch}
 
   def get_parent(person, id, type, preload \\ [])
-  def get_parent(person, id, :message, preload), do: Operately.Messages.get_discussion(person, id: id, opts: [preload: preload])
 
-  def get_parent(person, id, type, preload) when type in [:space_discussion, :project_discussion] do
+  def get_parent(person, id, :message, preload) do
+    case Operately.Messages.get_discussion(person, id: id, opts: [preload: preload]) do
+      {:ok, %{messages_board_id: nil, state: state}} when state != :published -> {:error, :not_found}
+      result -> result
+    end
+  end
+
+  def get_parent(person, id, type, preload) when type in [:space_discussion, :project_discussion, :goal_discussion] do
     Operately.Messages.Message.get(person, id: id, opts: [getter_profile: type, preload: preload])
   end
 
@@ -25,8 +31,7 @@ defmodule Operately.Comments do
     end
   end
 
-  def entity_type(type) when type in [:space_discussion, :project_discussion], do: :message
-  def entity_type(:goal_discussion), do: :comment_thread
+  def entity_type(type) when type in [:space_discussion, :project_discussion, :goal_discussion], do: :message
   def entity_type(type), do: type
 
   def get_thread!(id), do: Repo.get!(CommentThread, id)

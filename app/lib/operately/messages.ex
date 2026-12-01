@@ -5,12 +5,14 @@ defmodule Operately.Messages do
   alias Operately.Messages.Message
 
   def get_discussion(requester, filters) do
-    with {:ok, message} <- Message.get(requester, filters) do
-      case message do
-        %{messages_board_id: board_id} when not is_nil(board_id) -> {:ok, message}
-        %{project_id: project_id, state: :published} when not is_nil(project_id) -> {:ok, message}
-        _ -> {:error, :not_found}
-      end
+    opts = filters |> Keyword.get(:opts, []) |> Keyword.put(:getter_profile, :discussion)
+
+    case Message.get(requester, Keyword.put(filters, :opts, opts)) do
+      {:ok, %{messages_board_id: nil, state: state} = message} when state != :published and requester != :system ->
+        if message.author_id == message.request_info.requester.id, do: {:ok, message}, else: {:error, :not_found}
+
+      result ->
+        result
     end
   end
 

@@ -206,20 +206,20 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
   end
 
   defp discussion_query(company_id) do
-    from([discussion: message, project: project, space: space, context: context] in DiscussionScope.query(),
-      where: coalesce(project.company_id, space.company_id) == type(^company_id, :binary_id) and message.state == :published,
+    from([discussion: message, project: project, goal: goal, space: space, context: context] in DiscussionScope.query(),
+      where: space.company_id == type(^company_id, :binary_id) and message.state == :published,
       select: %{
         source_type: type(^"discussion", :string),
         source_id: message.id,
         node_id: type(^nil, :binary_id),
         parent_folder_id: type(^nil, :binary_id),
         resource_hub_id: type(^nil, :binary_id),
-        company_id: coalesce(project.company_id, space.company_id),
+        company_id: space.company_id,
         access_context_id: context.id,
         space_id: space.id,
         project_id: project.id,
-        goal_id: project.goal_id,
-        owner_name: coalesce(project.name, space.name),
+        goal_id: coalesce(goal.id, project.goal_id),
+        owner_name: coalesce(goal.name, coalesce(project.name, space.name)),
         expected_state: type(^nil, :string)
       }
     )

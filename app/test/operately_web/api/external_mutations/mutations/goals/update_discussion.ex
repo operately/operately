@@ -23,7 +23,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Goals.UpdateDiscussion do
     discussion = create_discussion(ctx, goal)
 
     %{
-      activity_id: Paths.activity_id(discussion),
+      discussion_id: Paths.message_id(discussion),
       title: "Updated Title",
       message: RichText.rich_text("Updated content", :as_string)
     }
@@ -44,10 +44,9 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Goals.UpdateDiscussion do
   end
 
   defp create_discussion(ctx, goal) do
-    {:ok, discussion} = Operately.Operations.GoalDiscussionCreation.run(ctx[:creator] || ctx.person, goal, %{
+    {:ok, discussion} = Operately.Operations.DiscussionPosting.run(ctx[:creator] || ctx.person, goal, %{
       title: "Title",
       content: RichText.rich_text("Content"),
-      subscription_parent_type: :comment_thread,
       send_notifications_to_everyone: false,
       subscriber_ids: []
     })

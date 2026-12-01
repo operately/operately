@@ -171,7 +171,7 @@ export { ProfilePage } from "./ProfilePage";
 export { ProjectField } from "./ProjectField";
 export { ProjectPage } from "./ProjectPage";
 export { TemplateProjectPage } from "./TemplateProjectPage";
-export { TemplateDiscussionPage } from "./TemplateDiscussionPage";
+export { DiscussionPage } from "./DiscussionPage";
 export { TemplateResourcePage } from "./TemplateResourcePage";
 export { TemplateDiscussionForm } from "./TemplateDiscussionForm";
 export { ProjectCheckInFormPage } from "./ProjectCheckInFormPage";

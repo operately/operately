@@ -30,9 +30,7 @@ export function searchResultPath(paths: Paths, result: SearchResult): string | n
     case "discussion":
       if (!target.discussionId) return null;
 
-      return target.projectId
-        ? paths.projectDiscussionPath(target.discussionId)
-        : paths.discussionPath(target.discussionId);
+      return discussionResultPath(paths, target.discussionId, target);
     case "project_check_in":
       return target.projectCheckInId ? paths.projectCheckInPath(target.projectCheckInId) : null;
     case "goal_check_in":
@@ -40,4 +38,14 @@ export function searchResultPath(paths: Paths, result: SearchResult): string | n
     case "project_retrospective":
       return target.projectId ? paths.projectRetrospectivePath(target.projectId) : null;
   }
+}
+
+export function discussionResultPath(
+  paths: Paths,
+  id: string,
+  owner: { projectId?: string | null; goalId?: string | null },
+) {
+  if (owner.projectId) return paths.projectDiscussionPath(id);
+  if (owner.goalId) return paths.goalDiscussionPath(id);
+  return paths.discussionPath(id);
 }

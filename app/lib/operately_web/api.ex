@@ -14,6 +14,7 @@ defmodule OperatelyWeb.Api do
         query(:list_contributors, OperatelyWeb.Api.Goals.ListContributors)
         query(:search_parent_goal, OperatelyWeb.Api.Goals.SearchParentGoal)
         query(:get_check_in, OperatelyWeb.Api.Goals.GetCheckIn)
+        query(:get_discussion, OperatelyWeb.Api.Goals.GetDiscussion)
         query(:list_discussions, OperatelyWeb.Api.Goals.ListDiscussions)
         query(:count_children, OperatelyWeb.Api.Goals.CountChildren)
 

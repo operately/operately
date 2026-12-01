@@ -32,7 +32,8 @@ defmodule OperatelyWeb.Api.Companies.SearchTest do
     ctx =
       ctx
       |> Factory.add_space_member(:viewer, :space)
-      |> Factory.add_project(:project, :space, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_project(:project, :space, goal: :goal, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
       |> Factory.add_project_discussion(:discussion, :project, message: "Migration evidence")
       |> Factory.log_in_person(:viewer)
 
@@ -45,8 +46,38 @@ defmodule OperatelyWeb.Api.Companies.SearchTest do
     assert {200, %{results: [result]}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
     assert result.type == "discussion"
     assert result.navigation_target.project_id == Operately.ShortUuid.encode!(ctx.project.id)
+    assert result.navigation_target.goal_id == nil
     assert result.navigation_target.discussion_id == Operately.ShortUuid.encode!(ctx.discussion.id)
     assert result.url == Paths.to_url(Paths.project_discussion_path(ctx.company, ctx.discussion))
+
+    assert {:ok, _} = Access.unbind(context, person_id: ctx.viewer.id)
+    assert {200, %{results: []}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
+  end
+
+  test "goal discussion search checks the goal even when its space is visible", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space_member(:viewer, :space)
+      |> Factory.add_goal(:goal, :space, company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_goal_discussion(:discussion, :goal, message: RichText.rich_text("Migration evidence"))
+      |> Factory.log_in_person(:viewer)
+
+    for state <- [:draft, :scheduled] do
+      hidden = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, goal_id: ctx.goal.id, state: state, title: "Migration evidence")
+      {:ok, _} = SourceIndexer.sync("discussion", hidden.id)
+    end
+
+    {:ok, _} = SourceIndexer.sync("discussion", ctx.discussion.id)
+    assert {200, %{results: []}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
+
+    context = Access.get_context!(goal_id: ctx.goal.id)
+    assert {:ok, _} = Access.bind(context, person_id: ctx.viewer.id, level: Binding.view_access())
+
+    assert {200, %{results: [result]}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")
+    assert result.type == "discussion"
+    assert result.navigation_target.goal_id == Operately.ShortUuid.encode!(ctx.goal.id)
+    assert result.navigation_target.discussion_id == Operately.ShortUuid.encode!(ctx.discussion.id)
+    assert result.url == Paths.to_url(Paths.goal_discussion_path(ctx.company, ctx.discussion))
 
     assert {:ok, _} = Access.unbind(context, person_id: ctx.viewer.id)
     assert {200, %{results: []}} = query(ctx.conn, [:companies, :search], query: "Migration evidence")

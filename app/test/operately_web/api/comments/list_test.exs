@@ -21,12 +21,14 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
 
   test "a thread referenced by multiple activities returns each comment once", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator) |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space)
-      |> Factory.add_goal_discussion(:discussion, :goal) |> Factory.add_comment(:comment, :discussion)
-    activity = Repo.get_by!(Activity, comment_thread_id: ctx.discussion.id)
+      |> Factory.close_goal(:goal)
+    activity = Repo.get_by!(Activity, action: "goal_closing")
+    thread = Repo.preload(activity, :comment_thread).comment_thread
+    ctx = Map.put(ctx, :thread, thread) |> Factory.add_comment(:comment, :thread)
     attrs = Map.take(activity, [:author_id, :action, :content, :access_context_id, :comment_thread_id])
     Repo.insert!(struct(Activity, attrs))
 
-    assert {200, response} = query(ctx.conn, [:comments, :list], %{entity_id: Paths.comment_thread_id(ctx.discussion), entity_type: "goal_discussion"})
+    assert {200, response} = query(ctx.conn, [:comments, :list], %{entity_id: Paths.comment_thread_id(thread), entity_type: "comment_thread"})
     assert Enum.map(response.comments, & &1.id) == [Paths.comment_id(ctx.comment)]
   end
 
@@ -47,7 +49,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       conn = delete_req_header(ctx.conn, "x-company-id")
 
       assert {400, %{code: "missing_company_context"}} =
-               query(conn, [:comments, :list], %{entity_id: Paths.comment_thread_id(ctx.discussion), entity_type: "goal_discussion"})
+               query(conn, [:comments, :list], %{entity_id: Paths.message_id(ctx.discussion), entity_type: "goal_discussion"})
     end
 
     test "it rejects a company the account does not belong to", ctx do
@@ -673,7 +675,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(ctx.conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert length(res.comments) == 0
@@ -690,7 +692,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(ctx.conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert_comments(res, comments)
@@ -707,7 +709,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(ctx.conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert length(res.comments) == 0
@@ -725,7 +727,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(ctx.conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert_comments(res, comments)
@@ -747,7 +749,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert_comments(res, comments)
@@ -756,7 +758,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(ctx.conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert length(res.comments) == 0
@@ -778,7 +780,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert_comments(res, comments)
@@ -787,7 +789,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
       assert {200, res} =
                query(ctx.conn, [:comments, :list], %{
                  entity_id: Paths.comment_thread_id(thread),
-                 entity_type: "goal_discussion"
+                 entity_type: "comment_thread"
                })
 
       assert length(res.comments) == 0

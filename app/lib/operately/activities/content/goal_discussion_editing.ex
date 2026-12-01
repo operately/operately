@@ -5,7 +5,7 @@ defmodule Operately.Activities.Content.GoalDiscussionEditing do
     belongs_to :company, Operately.Companies.Company
     belongs_to :space, Operately.Groups.Group
     belongs_to :goal, Operately.Goals.Goal
-    belongs_to :activity, Operately.Activities.Activity
+    belongs_to :discussion, Operately.Messages.Message
   end
 
   def changeset(attrs) do

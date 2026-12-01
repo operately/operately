@@ -36,6 +36,27 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
     assert {:error, [%{"code" => "unsupported_project_discussions"}]} = Validator.validate(package)
   end
 
+  test "rejects legacy goal discussion threads and references to another goal's message" do
+    goal_id = Ecto.UUID.generate()
+    discussion_id = Ecto.UUID.generate()
+    message = %{"id" => discussion_id, "goal_id" => goal_id, "author_id" => Ecto.UUID.generate()}
+    creation = %{"id" => Ecto.UUID.generate(), "action" => "goal_discussion_creation", "content" => %{"goal_id" => goal_id, "discussion_id" => discussion_id}}
+
+    for action <- ["goal_discussion_creation", "goal_discussion_editing"],
+        content <- [%{"goal_id" => goal_id, "activity_id" => creation["id"]}, %{"goal_id" => Ecto.UUID.generate(), "discussion_id" => discussion_id}] do
+      package =
+        build_package(%{
+          tables: [
+            company_table([company_row()]),
+            %{"name" => "messages", "rows" => [message]},
+            %{"name" => "activities", "rows" => [creation, %{"action" => action, "id" => Ecto.UUID.generate(), "content" => content}]}
+          ]
+        })
+
+      assert {:error, [%{"code" => "unsupported_goal_discussions"}]} = Validator.validate(package)
+    end
+  end
+
   test "validate/1 rejects packages without exactly one company row" do
     package =
       build_package(%{

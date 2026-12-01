@@ -1,7 +1,7 @@
 defmodule Operately.Notifications.Subscriber do
   alias Operately.Projects.Contributor
   alias Operately.Goals.{Update, Goal}
-  alias Operately.Notifications.{Subscription, SubscriptionList}
+  alias Operately.Notifications.{SubscribersLoader, Subscription, SubscriptionList}
   alias Operately.People.Person
   alias Operately.Messages.Message
 
@@ -82,15 +82,13 @@ defmodule Operately.Notifications.Subscriber do
   end
 
   def from_message(%Message{} = message, candidates) do
-    subs =
-      exclude_canceled_subscriptions(message.subscription_list)
-      |> Enum.into(%{}, fn s ->
-        {s.person.id, from_subscription(s)}
-      end)
+    subscribed_ids = SubscribersLoader.recipient_ids(message, Enum.map(candidates, & &1.person)) |> MapSet.new()
 
-    potential_subs = Map.new(candidates, &{&1.person.id, &1})
-
-    merge_subs_and_potential_subs(subs, potential_subs)
+    message.subscription_list
+    |> exclude_canceled_subscriptions()
+    |> Map.new(&{&1.person_id, from_subscription(&1)})
+    |> Map.merge(Map.new(candidates, &{&1.person.id, &1}))
+    |> Enum.map(fn {id, subscriber} -> %{subscriber | is_subscribed: MapSet.member?(subscribed_ids, id)} end)
   end
 
   def from_goal(goal = %Goal{}) do

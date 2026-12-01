@@ -30,7 +30,7 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
   end
 
   defp fetch_scopes(build_query) do
-    Enum.flat_map([:space, :project], fn owner ->
+    Enum.flat_map([:space, :project, :goal], fn owner ->
       owner
       |> base_query()
       |> build_query.()
@@ -68,29 +68,26 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
   end
 
   defp base_query(owner) do
-    from([discussion: message, board: board, project: project, space: space, context: context] in DiscussionScope.query(owner),
+    from([discussion: message, board: board, project: project, goal: goal, space: space, context: context] in DiscussionScope.query(owner),
       select: %{
         id: message.id,
         resource: message,
-        company_id: coalesce(project.company_id, space.company_id),
+        company_id: space.company_id,
         access_context_id: context.id,
         space_id: space.id,
         project_id: project.id,
-        goal_id: project.goal_id,
+        goal_id: coalesce(goal.id, project.goal_id),
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at,
-        scope_updated_at: coalesce(project.updated_at, board.updated_at)
+        scope_updated_at: coalesce(goal.updated_at, coalesce(project.updated_at, board.updated_at))
       }
     )
   end
 
   # Use an inner join for the owner so PostgreSQL can lock the row supplying the search scope.
-  defp lock_owner(query, :space) do
-    lock(query, [discussion: message, board: board, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", message, board, space, context))
-  end
-
-  defp lock_owner(query, :project) do
-    lock(query, [discussion: message, project: project, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", message, project, space, context))
+  defp lock_owner(query, owner) do
+    binding = if owner == :space, do: :board, else: owner
+    lock(query, [{^binding, parent}, discussion: message, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", message, parent, space, context))
   end
 
   defp after_cursor(query, nil), do: query

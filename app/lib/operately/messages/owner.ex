@@ -2,7 +2,6 @@ defmodule Operately.Messages.Owner do
   import Ecto.Query
   alias Operately.Access.Context
   alias Operately.Activities
-  alias Operately.Activities.Activity
   alias Operately.Goals.Goal
   alias Operately.Groups.Group
   alias Operately.Messages.{Message, MessagesBoard}
@@ -61,8 +60,7 @@ defmodule Operately.Messages.Owner do
   defp edited(%Project{}, _message), do: nil
 
   defp edited(%Goal{} = goal, message) do
-    activity_id = Repo.one!(from(a in Activity, where: a.action == "goal_discussion_creation" and a.content["discussion_id"] == ^message.id, select: a.id))
-    {:goal_discussion_editing, %{company_id: goal.company_id, space_id: goal.group_id, goal_id: goal.id, activity_id: activity_id}}
+    {:goal_discussion_editing, %{company_id: goal.company_id, space_id: goal.group_id, goal_id: goal.id, discussion_id: message.id}}
   end
 
   def subscriber_preloads(%Message{project_id: id}) when not is_nil(id), do: [project: [:access_context, contributors: :person]]

@@ -33,7 +33,7 @@ function Page() {
     ? {
         goalId: goal.id,
         resourceId: activity.commentThread.id,
-        resourceType: "goal_discussion" as const,
+        resourceType: "comment_thread" as const,
         activityId: activity.id,
       }
     : undefined;
@@ -68,21 +68,14 @@ function Page() {
 function Nav() {
   const { t } = useTranslation();
   const paths = usePaths();
-  const { goal, activity } = useLoadedData();
-
-  const isDiscussion = activity.action === "goal_discussion_creation";
+  const { goal } = useLoadedData();
   const items: Array<{ to: string; label: string }> = [];
 
   if (goal.space) {
     items.push({ to: paths.spacePath(goal.space.id), label: goal.space.name });
     items.push({ to: paths.spaceWorkMapPath(goal.space.id), label: t("Work Map") });
   }
-  if (isDiscussion) {
-    items.push({ to: paths.goalPath(goal.id), label: goal.name });
-    items.push({ to: paths.goalPath(goal.id, { tab: "discussions" }), label: t("Discussions") });
-  } else {
-    items.push({ to: paths.goalPath(goal.id), label: goal.name });
-  }
+  items.push({ to: paths.goalPath(goal.id), label: goal.name });
 
   return <Paper.Navigation items={items} />;
 }
@@ -132,7 +125,7 @@ function ActivityReactions() {
 
   const thread = activity.commentThread;
   const form = useOptimisticReactions({
-    entity: { id: thread.id, type: "goal_discussion" },
+    entity: { id: thread.id, type: "comment_thread" },
     initialReactions: activity.commentThread.reactions,
     onRefresh: refresh,
   });
@@ -150,7 +143,7 @@ function Comments({ goal }: { goal: Goals.Goal }) {
   const context = {
     goalId: goal.id,
     resourceId: thread.id,
-    resourceType: "goal_discussion" as const,
+    resourceType: "comment_thread" as const,
     activityId: activity.id,
   };
 
@@ -159,7 +152,8 @@ function Comments({ goal }: { goal: Goals.Goal }) {
   }
 
   const props = useCommentSection({
-    entity: { id: thread.id, type: "goal_discussion" },
+    entity: { id: thread.id, type: "comment_thread" },
+    draftKeyPrefix: "goal_discussion",
     mentionSearchScope: { type: "goal", id: goal.id },
     invalidateQueries,
     canComment: activity.permissions.canCommentOnThread,

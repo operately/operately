@@ -13,7 +13,7 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussionsTest do
 
   describe "list discussions" do
     test "declares goal discussions as its response type" do
-      assert %{fields: [{:discussions, {:list, :goal_discussion}, _}]} =
+      assert %{fields: [{:discussions, {:list, :discussion}, _}]} =
                OperatelyWeb.Api.Goals.ListDiscussions.__outputs__()
     end
 
@@ -42,12 +42,11 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussionsTest do
 
       assert {200, res} = query(ctx.conn, [:goals, :list_discussions], %{goal_id: Paths.goal_id(ctx.goal)})
       assert [discussion] = res.discussions
-      assert discussion.id == Paths.goal_discussion_id(ctx.discussion)
+      assert discussion.id == Paths.message_id(ctx.discussion)
       assert discussion.title == ctx.discussion.title
       assert discussion.author.id == Paths.person_id(ctx.creator)
-      assert discussion.content == Jason.encode!(ctx.discussion.message)
-      assert is_binary(discussion.activity_id)
-      assert discussion.comment_count == 0
+      assert discussion.body == Jason.encode!(ctx.discussion.body)
+      assert discussion.comments_count == 0
     end
 
     test "it returns goal discussion fields through the external API", ctx do
@@ -59,9 +58,8 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussionsTest do
       assert {200, %{discussions: [discussion]}} =
                external_query(ctx.conn, ctx.api_token, "goals/list_discussions", %{goal_id: Paths.goal_id(ctx.goal)})
 
-      assert discussion.id == Paths.goal_discussion_id(ctx.discussion)
-      assert OperatelyWeb.Api.Helpers.decode_id(discussion.activity_id) == {:ok, ctx.discussion.parent_id}
-      assert discussion.content == Jason.encode!(ctx.discussion.message)
+      assert discussion.id == Paths.message_id(ctx.discussion)
+      assert discussion.body == Jason.encode!(ctx.discussion.body)
     end
   end
 end
