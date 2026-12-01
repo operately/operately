@@ -8,6 +8,7 @@ import { useRichTextHandlers } from "@/hooks/useRichTextHandlers";
 import { parsePersonForTurboUi } from "@/models/people";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { useReadNotificationsOnLoad } from "@/models/notifications/notificationLifecycle";
 import { useOptimisticReactions } from "@/models/reactions/useOptimisticReactions";
 import { useCurrentSubscriptionsQueryAdapter } from "@/models/subscriptions/useCurrentSubscriptionsQueryAdapter";
 import { compareIds, usePaths } from "@/routes/paths";
@@ -40,6 +41,8 @@ function Page() {
   }
 
   const refresh = () => invalidateQueries(client);
+  useReadNotificationsOnLoad(discussion.notifications ?? [], (client) => invalidateQueries(client, "none"));
+
   const reactions = useOptimisticReactions({
     entity,
     initialReactions: discussion.reactions ?? undefined,

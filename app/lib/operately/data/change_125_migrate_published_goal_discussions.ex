@@ -45,6 +45,7 @@ defmodule Operately.Data.Change125MigratePublishedGoalDiscussions do
     move_direct_targets!("reactions", ids)
     move_subscriptions!(sources, count)
     detach_activities!(ids, count)
+    migrate_edit_references!(creations)
 
     {deleted, _} = Repo.delete_all(from t in Thread, where: t.id in subquery(ids))
     ensure_count!("deleted threads", count, deleted)
@@ -146,6 +147,17 @@ defmodule Operately.Data.Change125MigratePublishedGoalDiscussions do
     {updated, _} = Repo.update_all(update, [])
     ensure_count!("creation activity references", expected, updated)
     ensure_count!("remaining activity foreign keys", 0, Repo.aggregate(linked, :count))
+  end
+
+  defp migrate_edit_references!(creations) do
+    edits =
+      from e in "activities",
+        join: c in ^creations,
+        on: fragment("?->>'activity_id' = ?::text", e.content, c.id),
+        where: e.action == "goal_discussion_editing" and not is_nil(c.content["discussion_id"]),
+        update: [set: [content: fragment("jsonb_set(? - 'activity_id'::text, '{discussion_id}', ?->'discussion_id')", e.content, c.content)]]
+
+    Repo.update_all(edits, [])
   end
 
   defp ensure_count!(_label, expected, expected), do: :ok

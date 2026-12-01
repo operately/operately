@@ -129,6 +129,17 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     })
   end
 
+  step :open_discussion_and_assert_notification_read, ctx do
+    activity = last_activity()
+    ctx
+    |> UI.visit(Paths.goal_discussion_path(ctx.company, last_discussion()))
+    |> UI.assert_has(testid: "goal-discussion-page")
+    |> attempts(5, fn ->
+      notification = Operately.Repo.get_by!(Operately.Notifications.Notification, person_id: ctx.reviewer.id, activity_id: activity.id)
+      assert notification.read
+    end)
+  end
+
   step :edit_discussion, ctx, params do
     ctx
     |> UI.click(testid: "edit")
@@ -223,6 +234,49 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
       author: ctx.reviewer,
       action: "Re: #{last_discussion().title}"
     })
+  end
+
+  step :migrate_discussion_with_pending_reply, ctx do
+    owner = %{"company_id" => ctx.company.id, "space_id" => ctx.group.id, "goal_id" => ctx.goal.id}
+    creation = Operately.ActivitiesFixtures.activity_fixture(
+      action: "goal_discussion_creation", author_id: ctx.reviewer.id,
+      access_context_id: Operately.Repo.preload(ctx.goal, :access_context).access_context.id, content: owner
+    )
+    thread = Operately.CommentsFixtures.comment_thread_fixture(parent_id: creation.id, title: "Historical discussion", person_ids: [ctx.champion.id])
+    creation |> Ecto.Changeset.change(comment_thread_id: thread.id) |> Operately.Repo.update!()
+    Operately.NotificationsFixtures.notification_fixture(activity_id: creation.id, person_id: ctx.champion.id, read: false, read_at: nil)
+    comment = Operately.CommentsFixtures.comment_fixture(ctx.reviewer, entity_id: thread.id, entity_type: :comment_thread)
+
+    reply = Operately.ActivitiesFixtures.activity_fixture(
+      action: "comment_added",
+      author_id: ctx.reviewer.id,
+      access_context_id: creation.access_context_id,
+      content: Map.merge(owner, %{"activity_id" => creation.id, "comment_thread_id" => thread.id, "comment_id" => comment.id})
+    )
+    :ok = Operately.Data.Change125MigratePublishedGoalDiscussions.run()
+    assert {:ok, [notification]} = Operately.Activities.Notifications.CommentAdded.dispatch(reply)
+    assert notification.person_id == ctx.champion.id
+
+    Map.merge(ctx, %{comment: comment, discussion: Operately.Repo.get!(Operately.Messages.Message, thread.id)})
+  end
+
+  step :open_migrated_discussion_notifications, ctx do
+    id = Paths.comment_id(ctx.comment)
+    path = Paths.goal_discussion_path(ctx.company, ctx.discussion)
+
+    ctx
+    |> NotificationsSteps.visit_notifications_page()
+    |> UI.click(testid: "notification-item-goal_discussion_creation")
+    |> UI.assert_page(path)
+    |> NotificationsSteps.visit_notifications_page()
+    |> UI.click(testid: "notification-item-comment_added")
+    |> UI.assert_has(testid: "goal-discussion-page")
+    |> UI.assert_has(css: "[id='#{id}']")
+
+    url = URI.parse(Wallaby.Browser.current_url(ctx.session))
+    assert url.path == path
+    assert url.fragment == id
+    ctx
   end
 
   step :leave_comment, ctx, message do

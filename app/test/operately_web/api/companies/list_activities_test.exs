@@ -534,6 +534,34 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
     end
   end
 
+  test "old and new goal discussion edits identify the same published discussion in the feed", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_goal_discussion(:discussion, :goal)
+      |> Factory.log_in_person(:creator)
+
+    creation = Repo.get_by!(Activity, action: "goal_discussion_creation")
+    for creation_id <- [creation.id, Ecto.UUID.generate()] do
+      Operately.ActivitiesFixtures.activity_fixture(
+        action: "goal_discussion_editing",
+        author_id: ctx.creator.id,
+        access_context_id: creation.access_context_id,
+        content: creation.content |> Map.delete("discussion_id") |> Map.put("activity_id", creation_id)
+      )
+    end
+
+    :ok = Operately.Data.Change125MigratePublishedGoalDiscussions.run()
+    {:ok, edited} = Operately.Operations.DiscussionEditing.run(ctx.creator, ctx.discussion, %{title: "Edited title"})
+    id = Paths.message_id(edited)
+
+    assert {200, %{activities: edits}} =
+             query(ctx.conn, [:companies, :list_activities], %{scope_type: "goal", scope_id: Paths.goal_id(ctx.goal), actions: ["goal_discussion_editing"]})
+    assert Enum.frequencies_by(edits, & &1.content.discussion_id) == %{id => 2, nil => 1}
+  end
+
   defp feed_ids(person, inputs) do
     {:ok, scope_id} = OperatelyWeb.Api.Companies.ListActivities.decode_scope_id(inputs)
     OperatelyWeb.Api.Companies.ListActivities.build_query(person, scope_id, inputs) |> Repo.all() |> Enum.map(& &1.id)

@@ -37,7 +37,7 @@ defmodule Operately.Data.Change125MigratePublishedGoalDiscussionsTest do
       refute Repo.get(CommentThread, thread.id)
 
       assert Repo.reload!(activity) == %{activity | comment_thread_id: nil, content: Map.put(activity.content, "discussion_id", thread.id)}
-      assert Repo.reload!(edit) == edit
+      assert Repo.reload!(edit) == %{edit | content: %{"discussion_id" => thread.id, "goal_id" => ctx.goal.id}}
       assert Repo.reload!(notification) == notification
       assert Repo.reload!(reply) == %{reply | entity_type: :message}
       assert Repo.reload!(reaction) == %{reaction | entity_type: :message}

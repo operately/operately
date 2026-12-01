@@ -4,7 +4,7 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
   import Swoosh.TestAssertions
 
   alias Operately.Activities.Activity
-  alias OperatelyEmail.Emails.{CommentAddedEmail, DiscussionCommentSubmittedEmail, ProjectDiscussionSubmittedEmail}
+  alias OperatelyEmail.Emails.{CommentAddedEmail, DiscussionCommentSubmittedEmail, GoalDiscussionCreationEmail, ProjectDiscussionSubmittedEmail}
   alias OperatelyWeb.Paths
 
   test "all supported comment contexts use complete localized subjects and headings" do
@@ -63,35 +63,42 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
     end
   end
 
-  test "project publication and reply emails link to their project discussion" do
+  test "publication and reply emails link to the discussion and group under its owner" do
     ctx =
       %{}
       |> Factory.setup()
       |> Factory.add_space(:space)
       |> Factory.add_project(:project, :space)
-      |> Factory.add_project_discussion(:discussion, :project)
-      |> Factory.add_comment(:reply, :discussion)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_project_discussion(:project_discussion, :project)
+      |> Factory.add_goal_discussion(:goal_discussion, :goal)
+      |> Factory.add_comment(:project_reply, :project_discussion)
+      |> Factory.add_comment(:goal_reply, :goal_discussion)
 
-    creation = Repo.one!(from a in Activity, where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^ctx.discussion.id)
-    reply = Repo.one!(from a in Activity, where: a.action == "discussion_comment_submitted" and a.content["comment_id"] == ^ctx.reply.id)
-
-    for {email, activity, path} <- [
-          {ProjectDiscussionSubmittedEmail, creation, Paths.project_discussion_path(ctx.company, ctx.discussion)},
-          {DiscussionCommentSubmittedEmail, reply, Paths.project_discussion_path(ctx.company, ctx.discussion, ctx.reply)}
+    for {owner_type, owner, email, activity, path} <- [
+          {:project, ctx.project, ProjectDiscussionSubmittedEmail, Repo.get_by!(Activity, action: "project_discussion_submitted"), Paths.project_discussion_path(ctx.company, ctx.project_discussion)},
+          {:project, ctx.project, DiscussionCommentSubmittedEmail, reply_activity(ctx.project_reply), Paths.project_discussion_path(ctx.company, ctx.project_discussion, ctx.project_reply)},
+          {:goal, ctx.goal, GoalDiscussionCreationEmail, Repo.get_by!(Activity, action: "goal_discussion_creation"), Paths.goal_discussion_path(ctx.company, ctx.goal_discussion)},
+          {:goal, ctx.goal, DiscussionCommentSubmittedEmail, reply_activity(ctx.goal_reply), Paths.goal_discussion_path(ctx.company, ctx.goal_discussion, ctx.goal_reply)}
         ] do
       flush_emails()
       url = Paths.to_url(path)
       email.send(ctx.creator, activity)
 
       assert_email_sent(fn sent ->
-        assert sent.subject =~ ctx.project.name
+        assert sent.subject =~ owner.name
         assert sent.text_body =~ url
+        assert sent.html_body =~ url
         true
       end)
 
-      assert %{parent_type: :project, parent_id: project_id, item_url: ^url} = email.buffered_item(ctx.creator, activity)
-      assert project_id == ctx.project.id
+      assert %{parent_type: ^owner_type, parent_id: owner_id, item_url: ^url} = email.buffered_item(ctx.creator, activity)
+      assert owner_id == owner.id
     end
+  end
+
+  defp reply_activity(comment) do
+    Repo.one!(from a in Activity, where: a.action == "discussion_comment_submitted" and a.content["comment_id"] == ^comment.id)
   end
 
   defp historical_reply(ctx, discussion) do

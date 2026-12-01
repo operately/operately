@@ -1,7 +1,6 @@
 defmodule Operately.Activities.Notifications.CommentAdded do
-  alias Operately.Activities.Activity
-  alias Operately.Goals.Notifications
-  alias Operately.Repo
+  alias Operately.{Goals, Messages, Projects, Repo}
+  alias Operately.Updates.Comment
 
   def dispatch(activity) do
     get_subscribers(activity)
@@ -15,30 +14,24 @@ defmodule Operately.Activities.Notifications.CommentAdded do
     |> Operately.Notifications.bulk_create()
   end
 
-  defp get_subscribers(activity) do
-    cond do
-      activity.content["goal_id"] -> get_goal_subscribers(activity)
-      activity.content["project_id"] -> get_project_subscribers(activity)
-      true -> raise "Unknown activity type"
+  defp get_subscribers(%{content: content, author_id: author_id}) do
+    case Repo.get(Comment, content["comment_id"]) do
+      %Comment{entity_type: :message, entity_id: message_id} ->
+        Messages.Notifications.get_subscribers(message_id, ignore: [author_id])
+
+      %Comment{entity_type: :comment_thread, entity_id: thread_id} ->
+        thread_subscribers(content, thread_id, author_id)
+
+      nil ->
+        []
     end
   end
 
-  defp get_goal_subscribers(activity) do
-    goal_id = activity.content["goal_id"]
-    comment_thread_id = activity.content["comment_thread_id"]
-
-    Notifications.get_goal_thread_subscribers(nil, goal_id, ignore: [activity.author_id], comment_thread_id: comment_thread_id)
+  defp thread_subscribers(%{"goal_id" => goal_id}, thread_id, author_id) when is_binary(goal_id) do
+    Goals.Notifications.get_goal_thread_subscribers(nil, goal_id, comment_thread_id: thread_id, ignore: [author_id])
   end
 
-  defp get_project_subscribers(activity) do
-    ignore = [activity.author_id]
-
-    case Repo.get(Activity, activity.content["activity_id"]) do
-      %Activity{action: "project_discussion_submitted", content: %{"discussion_id" => discussion_id}} ->
-        Operately.Messages.Notifications.get_subscribers(discussion_id, ignore: ignore)
-
-      _ ->
-        Operately.Projects.Notifications.get_discussion_subscribers(activity.content["comment_thread_id"], ignore: ignore)
-    end
+  defp thread_subscribers(%{"project_id" => project_id}, thread_id, author_id) when is_binary(project_id) do
+    Projects.Notifications.get_discussion_subscribers(thread_id, ignore: [author_id])
   end
 end
