@@ -15,6 +15,7 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussionTest do
   end
 
   test "reads the published message by ID using goal access", ctx do
+    ctx = Factory.add_reactions(ctx, :reaction, :discussion)
     id = Paths.message_id(ctx.discussion)
     assert {200, %{discussion: result}} = query(ctx.conn, [:goals, :get_discussion], %{id: id})
     assert result.id == id
@@ -22,6 +23,11 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussionTest do
     assert result.comments_count == 0
     assert result.body == Jason.encode!(ctx.discussion.body)
     assert result.author.id == Paths.person_id(ctx.creator)
+    assert [%{person: %{id: reactor}}] = result.reactions
+    assert reactor == Paths.person_id(ctx.creator)
+    assert result.subscription_list.parent_type == "message"
+    assert Enum.any?(result.potential_subscribers, &(&1.person.id == reactor and &1.is_subscribed))
+    refute Enum.any?(result.potential_subscribers, &(&1.person.id == Paths.person_id(ctx.member)))
 
     ctx = Factory.log_in_person(ctx, :member)
     assert {404, _} = query(ctx.conn, [:goals, :get_discussion], %{id: id})

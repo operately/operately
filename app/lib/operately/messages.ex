@@ -6,7 +6,14 @@ defmodule Operately.Messages do
 
   def get_discussion(requester, filters) do
     opts = filters |> Keyword.get(:opts, []) |> Keyword.put(:getter_profile, :discussion)
-    Message.get(requester, Keyword.put(filters, :opts, opts))
+
+    case Message.get(requester, Keyword.put(filters, :opts, opts)) do
+      {:ok, %{messages_board_id: nil, state: state} = message} when state != :published and requester != :system ->
+        if message.author_id == message.request_info.requester.id, do: {:ok, message}, else: {:error, :not_found}
+
+      result ->
+        result
+    end
   end
 
   def list_messages(space_id) do

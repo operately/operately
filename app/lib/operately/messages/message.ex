@@ -68,7 +68,7 @@ defmodule Operately.Messages.Message do
   end
 
   def getter_profile(:default), do: %Profile{access_contexts: [:access_context, :project_access_context, :goal_access_context]}
-  def getter_profile(:discussion), do: %{getter_profile(:default) | scope: &published_or_board_owned/1}
+  def getter_profile(:discussion), do: %{getter_profile(:default) | scope: &with_active_goal/1}
   def getter_profile(:space_discussion), do: %Profile{scope: &board_owned/1}
   def getter_profile(:project_discussion), do: %Profile{scope: &published_project_discussions/1, access_contexts: [:project_access_context]}
   def getter_profile(:goal_discussion), do: %Profile{scope: &published_goal_discussions/1, access_contexts: [:goal_access_context]}
@@ -100,10 +100,10 @@ defmodule Operately.Messages.Message do
     )
   end
 
-  defp published_or_board_owned(query) do
+  defp with_active_goal(query) do
     from(m in query,
       left_join: goal in assoc(m, :goal),
-      where: not is_nil(m.messages_board_id) or (m.state == :published and is_nil(goal.deleted_at))
+      where: is_nil(goal.deleted_at)
     )
   end
 

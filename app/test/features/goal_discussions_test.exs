@@ -30,6 +30,14 @@ defmodule Operately.Features.GoalDiscussionsTest do
   end
 
   @tag login_as: :champion
+  feature "reactions and subscriptions persist on the discussion", ctx do
+    ctx
+    |> Steps.start_new_discussion(@discussion_params)
+    |> Steps.react_and_unsubscribe()
+    |> Steps.revisit_and_assert_interactions()
+  end
+
+  @tag login_as: :champion
   feature "commenting on a posted discussion", ctx do
     ctx
     |> Steps.start_new_discussion(@discussion_params)

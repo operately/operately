@@ -158,6 +158,22 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.assert_has(testid: "edit")
   end
 
+  step :react_and_unsubscribe, ctx do
+    ctx
+    |> UI.click(css: "[aria-haspopup='dialog']:has(.tabler-icon-mood-plus)")
+    |> UI.click(testid: "reaction-👍-button")
+    |> UI.assert_has(css: "[data-reaction-item]")
+    |> UI.click(testid: "unsubscribe")
+    |> UI.assert_has(testid: "subscribe")
+  end
+
+  step :revisit_and_assert_interactions, ctx do
+    ctx
+    |> UI.visit(Paths.goal_discussion_path(ctx.company, last_discussion()))
+    |> UI.assert_has(css: "[data-reaction-item]")
+    |> UI.assert_has(testid: "subscribe")
+  end
+
   step :comment_on_discussion, ctx, message do
     ctx
     |> UI.login_as(ctx.reviewer)

@@ -7,12 +7,13 @@ import userEvent from "@testing-library/user-event";
 import { defaultFormattedTimePreferences } from "../FormattedTime";
 import { createMockRichTextHandlers } from "../utils/storybook/richEditor";
 import { asRichText } from "../utils/storybook/richContent";
-import { TemplateDiscussionPage } from ".";
-import type { TemplateDiscussionPage as Types } from ".";
+import { DiscussionPage } from ".";
 import type { CommentSectionProps } from "../CommentSection";
 
-function renderPage(overrides: Partial<Types.Props> = {}) {
-  const props: Types.Props = {
+function renderPage(overrides: Partial<DiscussionPage.Props> = {}) {
+  const props: DiscussionPage.Props = {
+    testId: "template-discussion-page",
+    editOption: { testId: "edit-template-discussion" },
     pageTitle: ["Release plan", "Launch template"],
     navigation: [
       { to: "/spaces/product", label: "Product" },
@@ -31,12 +32,12 @@ function renderPage(overrides: Partial<Types.Props> = {}) {
 
   return render(
     <MemoryRouter>
-      <TemplateDiscussionPage {...props} />
+      <DiscussionPage {...props} />
     </MemoryRouter>,
   );
 }
 
-describe("TemplateDiscussionPage", () => {
+describe("DiscussionPage", () => {
   it("places Edit discussion in the page options menu", async () => {
     const { container } = renderPage({ editLink: "/templates/template-1/discussions/discussion-1/edit" });
     const user = userEvent.setup();

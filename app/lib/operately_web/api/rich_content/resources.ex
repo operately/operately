@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     project_retrospective: {Operately.Projects.Retrospective, :content, Operately.Projects.Permissions, :can_edit}
   }
 
-  def types, do: Map.keys(@resources) ++ [:comment, :person] ++ TemplateResources.types()
+  def types, do: Map.keys(@resources) ++ [:message, :comment, :person] ++ TemplateResources.types()
   def fields, do: [:description, :content, :message, :body]
 
   def load(conn, type, id, field) when is_map_key(@resources, type) do
@@ -37,6 +37,13 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     else
       false -> {:error, :bad_request}
       error -> error
+    end
+  end
+
+  def load(conn, :message, id, :body) do
+    with {:ok, message} <- Operately.Messages.get_discussion(Api.Helpers.me(conn), id: id),
+         {:ok, _} <- Operately.Messages.Permissions.check(message.request_info.access_level, :can_edit, company_read_only: Api.Helpers.company_read_only(conn)) do
+      {:ok, message}
     end
   end
 
@@ -78,7 +85,6 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
   def save(conn, :link, record, content), do: Api.Links.Update.call(conn, %{link_id: record.id, name: record.name, type: record.type, url: record.url, description: content})
   def save(conn, :person, record, content), do: Api.People.Update.call(conn, %{id: record.id, description: content})
   def save(conn, :comment, record, content), do: Api.Comments.Update.call(conn, %{comment_id: record.id, parent_type: comment_parent_type(record), content: content})
-  def save(conn, :space_discussion, record, content), do: Api.Spaces.UpdateDiscussion.call(conn, %{id: record.id, body: content})
 
   def save(conn, :document, record, content) do
     record = Repo.preload(record, [:node, :resource_hub])
@@ -90,12 +96,8 @@ defmodule OperatelyWeb.Api.RichContent.Resources do
     })
   end
 
-  def save(conn, :project_discussion, record, content) do
-    Api.Projects.Discussions.Update.call(conn, %{id: record.id, title: record.title, message: content})
-  end
-
-  def save(conn, :goal_discussion, record, content) do
-    Api.Goals.UpdateDiscussion.call(conn, %{discussion_id: record.id, title: record.title, message: content})
+  def save(conn, type, %Message{} = message, content) when type in [:message, :space_discussion, :project_discussion, :goal_discussion] do
+    Operately.Operations.DiscussionEditing.run(Api.Helpers.me(conn), message, %{body: content})
   end
 
   def save(conn, :project_check_in, record, content) do
