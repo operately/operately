@@ -44,13 +44,13 @@ export function DiscussionPage(props: DiscussionPage.Props) {
             {
               type: "link",
               icon: IconEdit,
-              label: t("Edit discussion"),
+              label: t("Edit"),
               link: props.editLink,
               ...props.editOption,
             },
           ]
         : [],
-    [props.editLink, props.editOption],
+    [props.editLink, props.editOption, t],
   );
 
   return (

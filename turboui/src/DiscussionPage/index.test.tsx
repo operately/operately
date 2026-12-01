@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router";
 import userEvent from "@testing-library/user-event";
@@ -38,20 +38,18 @@ function renderPage(overrides: Partial<DiscussionPage.Props> = {}) {
 }
 
 describe("DiscussionPage", () => {
-  it("places Edit discussion in the page options menu", async () => {
-    const { container } = renderPage({ editLink: "/templates/template-1/discussions/discussion-1/edit" });
+  it("places the Edit link in the page options menu", async () => {
+    renderPage({ editLink: "/templates/template-1/discussions/discussion-1/edit" });
     const user = userEvent.setup();
 
-    expect(screen.queryByText("Edit discussion")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
 
-    await user.click(container.querySelector('[data-test-id="options-button"]')!);
+    await user.click(screen.getByRole("button"));
 
-    await waitFor(() => {
-      expect(document.querySelector('[data-test-id="edit-template-discussion"]')).toHaveAttribute(
-        "href",
-        "/templates/template-1/discussions/discussion-1/edit",
-      );
-    });
+    expect(await screen.findByRole("link", { name: "Edit" })).toHaveAttribute(
+      "href",
+      "/templates/template-1/discussions/discussion-1/edit",
+    );
   });
 
   it("hides the options menu when the discussion is read-only", () => {
