@@ -7,6 +7,7 @@ defmodule OperatelyWeb.Api.Projects.UpdatePermissionsTest do
 
   alias Operately.{Access, Projects}
   alias Operately.Access.Binding
+  alias Operately.Projects.Contributor
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -100,6 +101,35 @@ defmodule OperatelyWeb.Api.Projects.UpdatePermissionsTest do
       conn = log_in_account(ctx.conn, account)
 
       assert {403, _} = request(conn, project)
+    end
+
+    test "editor remains unable to update permissions after a rejected champion replacement", ctx do
+      ctx =
+        ctx
+        |> Factory.setup()
+        |> Factory.add_space(:private_space, company_permissions: Binding.no_access())
+        |> Factory.add_project(:private_project, :private_space,
+          visibility: "invite-only",
+          company_access_level: Binding.no_access(),
+          space_access_level: Binding.no_access()
+        )
+        |> Factory.add_project_contributor(:editor, :private_project)
+
+      editor = Repo.preload(ctx.editor, :person).person
+      champion = Repo.get_by!(Contributor, project_id: ctx.private_project.id, role: :champion)
+      conn = Factory.log_in_contributor(ctx, :editor).conn
+
+      assert {:ok, project} = Projects.Project.get(editor, id: ctx.private_project.id)
+      assert project.request_info.access_level == Binding.edit_access()
+      assert {403, _} = request(conn, ctx.private_project)
+
+      assert {403, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(champion),
+        person_id: Paths.person_id(editor)
+      })
+
+      assert {403, _} = request(conn, ctx.private_project)
+      assert Repo.reload(champion).role == :champion
     end
 
     test "contributors with full access can edit project permissions", ctx do

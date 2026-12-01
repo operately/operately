@@ -8,26 +8,33 @@ defmodule Operately.Operations.ProjectContributorEdited do
   alias Operately.Activities
 
   def run(author, contributor, attrs) do
-    if person_changed?(contributor, attrs) do
-      handle_person_update(author, contributor, attrs)
-    else
-      handle_simple_update(author, contributor, attrs)
+    run(author, contributor, attrs, plan(contributor, attrs))
+  end
+
+  # The API authorizes this plan before passing it to the operation. Use the same
+  # planned role and binding level for the transaction writes.
+  def run(author, contributor, attrs, plan) do
+    case plan.replacement do
+      :new -> handle_new_person_selected(author, contributor, attrs, plan.granted_access_level)
+      :existing -> handle_project_contributor_selected(author, contributor, plan.target, plan.granted_access_level)
+      :none -> handle_simple_update(author, contributor, attrs, plan.granted_access_level)
     end
   end
 
-  #
-  # A person update means that we are changing the person of the contributor. For example,
-  # changing the champion of the project. This can also go in two ways: the new person is
-  # already a contributor or not. If the person is already a contributor, we just need to
-  # update the roles and permissions. 
-  #
-  # If the person is not a contributor, we need to create a new contributor record and bind
-  # the person to the project.
-  #
-  defp handle_person_update(author, contributor, attrs) do
-    case find_contributor(contributor.project_id, attrs.person_id) do
-      nil -> handle_new_person_selected(author, contributor, attrs)
-      other_contributor -> handle_project_contributor_selected(author, contributor, other_contributor)
+  def plan(contributor, attrs) do
+    if person_changed?(contributor, attrs) do
+      target = find_contributor(contributor.project_id, attrs.person_id)
+      replacement = if target, do: :existing, else: :new
+      # Replacing an existing contributor uses the original role's binding level;
+      # the submitted permissions are only used for a newly inserted contributor.
+      level = if target, do: access_level(contributor), else: access_level(contributor, attrs)
+
+      %{replacement: replacement, target: target, granted_role: contributor.role, granted_access_level: level}
+    else
+      role = attrs[:role] || contributor.role
+      level = access_level(contributor, attrs, role)
+
+      %{replacement: :none, target: contributor, granted_role: role, granted_access_level: level}
     end
   end
 
@@ -36,7 +43,7 @@ defmodule Operately.Operations.ProjectContributorEdited do
   # a contributor yet, so we need to create a new contributor record and bind the person to the
   # project.
   #
-  defp handle_new_person_selected(author, contributor, attrs) do
+  defp handle_new_person_selected(author, contributor, attrs, level) do
     {:ok, project} = Project.get(:system, id: contributor.project_id)
     context = Project.get_access_context(contributor.project_id)
 
@@ -48,7 +55,7 @@ defmodule Operately.Operations.ProjectContributorEdited do
       Contributor.changeset(%{person_id: attrs.person_id, project_id: contributor.project_id, role: contributor.role})
     end)
     |> Multi.run(:update_bindings, fn _, _ -> 
-      Access.bind_person(context, attrs.person_id, access_level(contributor, attrs))
+      Access.bind_person(context, attrs.person_id, level)
     end)
     |> Activities.insert_sync(author.id, :project_contributor_edited, fn changes ->
       %{
@@ -69,7 +76,7 @@ defmodule Operately.Operations.ProjectContributorEdited do
   # is already a contributor. In this case, we just need to update the roles and permissions
   # of the contributor.
   #
-  defp handle_project_contributor_selected(author, old_contributor, new_contributor) do
+  defp handle_project_contributor_selected(author, old_contributor, new_contributor, level) do
     {:ok, project} = Project.get(:system, id: old_contributor.project_id)
     context = Project.get_access_context(old_contributor.project_id)
 
@@ -84,7 +91,7 @@ defmodule Operately.Operations.ProjectContributorEdited do
     end)
     |> Multi.run(:update_bindings, fn _, _ -> 
       # increase the access level of the new contributor to the level of the previous contributor
-      Access.bind_person(context, new_contributor.person_id, access_level(old_contributor))
+      Access.bind_person(context, new_contributor.person_id, level)
     end)
     |> Activities.insert_sync(author.id, :project_contributor_edited, fn changes ->
       %{
@@ -105,8 +112,7 @@ defmodule Operately.Operations.ProjectContributorEdited do
   # of the contributor. In this case, we only need to update the contributor record and
   # acess level on the binding.
   #
-  defp handle_simple_update(author, contributor, attrs) do
-    level = access_level(contributor, attrs)
+  defp handle_simple_update(author, contributor, attrs, level) do
     context = Project.get_access_context(contributor.project_id)
     {:ok, project} = Project.get(:system, id: contributor.project_id)
 
@@ -137,8 +143,8 @@ defmodule Operately.Operations.ProjectContributorEdited do
 
   import Ecto.Query, only: [from: 2]
 
-  defp access_level(contributor, attrs \\ nil) do
-    if contributor.role in [:champion, :reviewer] do
+  defp access_level(contributor, attrs \\ %{}, role \\ nil) do
+    if contributor.role in [:champion, :reviewer] or role in [:champion, :reviewer] do
       Binding.full_access()
     else
       attrs[:permissions] || Binding.edit_access()
