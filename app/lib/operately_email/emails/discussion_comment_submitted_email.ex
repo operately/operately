@@ -49,10 +49,15 @@ defmodule OperatelyEmail.Emails.DiscussionCommentSubmittedEmail do
     }
   end
 
-  defp load_message!(activity), do: Message.get!(:system, id: activity.content["discussion_id"], opts: [preload: :project])
+  defp load_message!(activity), do: Message.get!(:system, id: activity.content["discussion_id"], opts: [preload: [:project, :goal]])
 
+  defp parent(%Message{goal: %Operately.Goals.Goal{} = goal}, _activity), do: {:goal, goal}
   defp parent(%Message{project: %Operately.Projects.Project{} = project}, _activity), do: {:project, project}
   defp parent(_message, activity), do: {:space, Operately.Groups.get_group!(activity.content["space_id"])}
+
+  defp comment_url(company, %Message{goal_id: id} = message, comment) when not is_nil(id) do
+    Paths.goal_discussion_path(company, message, comment) |> Paths.to_url()
+  end
 
   defp comment_url(company, %Message{project_id: nil} = message, comment) do
     Paths.message_path(company, message, comment) |> Paths.to_url()

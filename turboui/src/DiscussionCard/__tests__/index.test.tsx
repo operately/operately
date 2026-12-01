@@ -8,6 +8,29 @@ import { DiscussionCard } from "..";
 import { defaultFormattedTimePreferences } from "../../utils/storybook/formattedTime";
 
 describe("DiscussionCard", () => {
+  it("keeps the author visible without a trailing separator when the date is missing", () => {
+    render(
+      <MemoryRouter>
+        <DiscussionCard
+          mentionedPersonLookup={async () => null}
+          formattedTimePreferences={defaultFormattedTimePreferences}
+          discussion={{
+            id: "discussion-1",
+            title: "Goal discussion",
+            author: { fullName: "Ana Silva" },
+            date: null,
+            link: "/goal-discussions/1",
+            content: JSON.stringify({ type: "doc", content: [] }),
+            commentCount: 0,
+          }}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Ana Silva")).toBeInTheDocument();
+    expect(screen.queryByText("·")).not.toBeInTheDocument();
+  });
+
   it("renders the scheduled label and publication date", () => {
     render(
       <MemoryRouter>

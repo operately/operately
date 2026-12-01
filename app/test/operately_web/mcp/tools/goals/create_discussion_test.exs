@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussionTest do
   use Operately.DataCase, async: true
 
-  alias Operately.Comments.CommentThread
+  alias Operately.Messages.Message
   alias Operately.Notifications.SubscriptionList
   alias Operately.Support.Factory
   alias OperatelyWeb.Mcp.Tools.Goals.CreateDiscussion
@@ -15,19 +15,19 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussionTest do
       |> Factory.add_space(:space)
       |> Factory.add_goal(:goal, :space)
 
-    assert {:ok, %{discussion: discussion, activity_id: activity_id}} =
+    assert {:ok, %{discussion: discussion}} =
              CreateDiscussion.call(ToolConnHelper.conn(ctx), %{
                "goal_id" => Paths.goal_id(ctx.goal),
                "title" => "Goal discussion",
                "content" => "Goal discussion content"
              })
 
-    assert activity_id
+    discussion = Operately.Repo.get!(Message, ToolConnHelper.decode_id!(discussion.id))
 
-    discussion = Operately.Repo.get!(CommentThread, ToolConnHelper.decode_id!(discussion.id))
-
+    assert discussion.goal_id == ctx.goal.id
+    assert discussion.state == :published
     assert discussion.title == "Goal discussion"
-    assert ToolConnHelper.rich_text_to_string(discussion.message) == "Goal discussion content"
+    assert ToolConnHelper.rich_text_to_string(discussion.body) == "Goal discussion content"
 
     list = subscription_list!(discussion.id)
 

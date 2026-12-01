@@ -31,6 +31,7 @@ defmodule Operately.Operations.DiscussionPublishingTest do
         assert {:ok, published} = DiscussionEditing.run(ctx.creator, draft, %{state: :published, title: "Final"})
         assert published.state == :published
         assert published.published_at
+        assert :ok = Worker.perform(%Oban.Job{args: %{"type" => "message", "id" => published.id}})
         [activity] = Repo.all(activity_query(draft))
         assert activity.action == action
         assert activity.access_context_id == Repo.preload(owner, :access_context).access_context.id
@@ -44,7 +45,7 @@ defmodule Operately.Operations.DiscussionPublishingTest do
         assert edited.title == "Edited"
 
         if owner == ctx.goal do
-          assert Repo.exists?(from a in Activity, where: a.action == "goal_discussion_editing" and a.content["activity_id"] == ^activity.id)
+          assert Repo.exists?(from a in Activity, where: a.action == "goal_discussion_editing" and a.content["discussion_id"] == ^published.id)
         end
       end
     end)

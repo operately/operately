@@ -6,10 +6,8 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Search.QuickSearchDiscussi
       id: Paths.message_id(discussion),
       title: discussion.title,
       context: discussion.context,
-      project_id: project_id(discussion.project_id)
+      project_id: discussion.project_id && Paths.project_id(discussion.project_id),
+      goal_id: discussion.goal_id && Paths.goal_id(discussion.goal_id)
     }
   end
-
-  defp project_id(nil), do: nil
-  defp project_id(id), do: Paths.project_id(id)
 end

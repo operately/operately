@@ -43,17 +43,12 @@ async function readLoadedData(inputs: Awaited<ReturnType<typeof loader>>) {
   }
 }
 
-const visit = () => loader({ params: { id: "activity1" } });
+const visit = () => loader({ params: { id: "discussion1" } });
 
 it("prefetches and reads cached data without a duplicate request", async () => {
   jest.mocked(axios.get).mockResolvedValue({
     data: {
-      activity: {
-        id: "activity1",
-        action: "goal_discussion_creation",
-        content: { goal: { id: "goal-1", name: "Before" } },
-        commentThread: { id: "thread1" },
-      },
+      discussion: { id: "discussion1", goal: { id: "goal-1", name: "Before" } },
     },
   });
   const inputs = await visit();
@@ -67,24 +62,14 @@ it("prefetches and reads cached data without a duplicate request", async () => {
 it("fetches fresh data after invalidation and re-entry", async () => {
   jest.mocked(axios.get).mockResolvedValue({
     data: {
-      activity: {
-        id: "activity1",
-        action: "goal_discussion_creation",
-        content: { goal: { id: "goal-1", name: "Before" } },
-        commentThread: { id: "thread1" },
-      },
+      discussion: { id: "discussion1", goal: { id: "goal-1", name: "Before" } },
     },
   });
   await visit();
-  await queryClient.invalidateQueries({ queryKey: Api.companies.getActivityQueryKeyPrefix() });
+  await queryClient.invalidateQueries({ queryKey: Api.goals.getDiscussionQueryKeyPrefix() });
   jest.mocked(axios.get).mockResolvedValue({
     data: {
-      activity: {
-        id: "activity1",
-        action: "goal_discussion_creation",
-        content: { goal: { id: "goal-1", name: "After" } },
-        commentThread: { id: "thread1" },
-      },
+      discussion: { id: "discussion1", goal: { id: "goal-1", name: "After" } },
     },
   });
   expect((await readLoadedData(await visit()))?.goal.name).toBe("After");

@@ -18,7 +18,7 @@ defmodule Operately.Notifications.SubscribersLoader do
   def load_for_notifications(resource, people, ignore_ids \\ []) do
     resource
     |> preload_subscriptions()
-    |> filter_subscribers(people)
+    |> recipient_ids(people)
     |> Enum.uniq()
     |> Enum.filter(&(not Enum.member?(ignore_ids, &1)))
   end
@@ -43,36 +43,17 @@ defmodule Operately.Notifications.SubscribersLoader do
     Repo.preload(resource, subscription_list: [subscriptions: query])
   end
 
-  defp filter_subscribers(%{subscription_list: list = %{send_to_everyone: false}}, _) do
+  def recipient_ids(%{subscription_list: nil}, _people), do: []
+
+  def recipient_ids(%{subscription_list: list = %{send_to_everyone: false}}, _) do
     Enum.filter(list.subscriptions, fn s -> not s.canceled end)
     |> Enum.map(&(&1.person_id))
   end
 
-  defp filter_subscribers(%{subscription_list: list = %{send_to_everyone: true}}, people) do
-    people
-    |> maybe_add_missing_subscribers(list.subscriptions)
-    |> Enum.filter(fn p ->
-      case Enum.find(list.subscriptions, &(&1.person_id == p.id)) do
-        nil -> true
-        %{canceled: false} -> true
-        _ -> false
-      end
-    end)
-    |> Enum.map(&(&1.id))
-  end
+  def recipient_ids(%{subscription_list: %{send_to_everyone: true, subscriptions: subscriptions}}, people) do
+    opted_out = for %{canceled: true, person_id: id} <- subscriptions, into: MapSet.new(), do: id
+    ids = Enum.map(people, & &1.id) ++ Enum.map(subscriptions, & &1.person_id)
 
-  # If for some reason someone is not part "people", but they have a subscription,
-  # they have to be added to the subscriptions list manually
-  defp maybe_add_missing_subscribers(people, subscriptions) do
-    people_ids = MapSet.new(Enum.map(people, & &1.id))
-
-    missing_member_ids =
-      subscriptions
-      |> Enum.map(& &1.person_id)
-      |> Enum.filter(fn person_id -> not MapSet.member?(people_ids, person_id) end)
-
-    missing_members = Enum.map(missing_member_ids, fn id -> %{id: id} end)
-
-    people ++ missing_members
+    Enum.reject(ids, &MapSet.member?(opted_out, &1))
   end
 end

@@ -44,6 +44,7 @@ import GoalCheckInPage from "./GoalCheckInPage";
 import GoalClosingPage from "./GoalClosingPage";
 import GoalDiscussionEditPage from "./GoalDiscussionEditPage";
 import GoalDiscussionNewPage from "./GoalDiscussionNewPage";
+import GoalDiscussionPage from "./GoalDiscussionPage";
 import GoalEditAccessLevelsPage from "./GoalEditAccessLevelsPage";
 import GoalPage from "./GoalPage";
 import GoalReopenPage from "./GoalReopenPage";
@@ -172,6 +173,7 @@ export default {
   GoalClosingPage,
   GoalDiscussionEditPage,
   GoalDiscussionNewPage,
+  GoalDiscussionPage,
   GoalEditAccessLevelsPage,
   GoalPage,
   GoalReopenPage,

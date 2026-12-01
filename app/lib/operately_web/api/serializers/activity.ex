@@ -116,12 +116,9 @@ defmodule OperatelyWeb.Api.Serializers.Activity do
 
   def serialize_content("goal_discussion_creation", content) do
     %{
+      discussion: Serializer.serialize(content["discussion"]),
       goal: serialize_goal(content["goal"])
     }
-  end
-
-  def serialize_content("goal_discussion_editing", _content) do
-    %{}
   end
 
   # Legacy activity

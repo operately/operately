@@ -138,6 +138,14 @@ defmodule OperatelyWeb.Paths do
     create_path([company_id(company), "goal-activities", activity_with_comment])
   end
 
+  def goal_discussion_path(company = %Company{}, discussion) do
+    create_path([company_id(company), "goal-discussions", message_id(discussion)])
+  end
+
+  def goal_discussion_path(company = %Company{}, discussion, comment = %Comment{}) do
+    goal_discussion_path(company, discussion) <> "#" <> comment_id(comment)
+  end
+
   def goal_discussions_path(company = %Company{}, goal = %Goal{}) do
     create_path([company_id(company), "goals", goal_id(goal), "discussions"])
   end
@@ -510,11 +518,6 @@ defmodule OperatelyWeb.Paths do
     Operately.ShortUuid.encode!(id)
   end
 
-  def goal_discussion_id(%{id: id, title: title}) do
-    id = Operately.ShortUuid.encode!(id)
-    OperatelyWeb.Api.Helpers.id_with_comments(title, id)
-  end
-
   def target_id(target = %Operately.Goals.Target{}) do
     Operately.ShortUuid.encode!(target.id)
   end
@@ -675,11 +678,7 @@ defmodule OperatelyWeb.Paths do
   def activity_id(activity) do
     id = Operately.ShortUuid.encode!(activity.id)
 
-    comment =
-      case activity.action do
-        "goal_discussion_creation" -> activity.comment_thread.title
-        _ -> activity.action |> String.replace("_", "-") |> String.replace("goal-", "")
-      end
+    comment = activity.action |> String.replace("_", "-") |> String.replace("goal-", "")
 
     OperatelyWeb.Api.Helpers.id_with_comments(comment, id)
   end

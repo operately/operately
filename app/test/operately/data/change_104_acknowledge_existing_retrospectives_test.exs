@@ -48,7 +48,7 @@ defmodule Operately.Data.Change104AcknowledgeExistingRetrospectivesTest do
       |> Factory.add_goal(:other_goal, :space, champion: :champion, reviewer: :reviewer)
       |> Factory.close_goal(:other_goal, author: :champion)
       |> Factory.add_goal(:open_goal, :space, champion: :champion, reviewer: :reviewer)
-      |> Factory.add_goal_discussion(:discussion, :open_goal)
+      |> Factory.Goals.add_legacy_goal_discussion(:discussion, :open_goal)
 
     already_acked_at = ~U[2024-02-20 09:30:00Z]
     already_acked_thread = goal_closing_thread(ctx.other_goal.id)

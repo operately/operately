@@ -29,16 +29,17 @@ defmodule OperatelyWeb.Api.Wrappers.Notifications.ResourceSubscriptionTest do
       |> Factory.add_project_discussion(:discussion, :project)
       |> Factory.add_goal(:goal, :space)
       |> Factory.add_goal_update(:update, :goal, :creator)
+      |> Factory.add_goal_discussion(:goal_discussion, :goal)
       |> Factory.add_messages_board(:board, :space)
       |> Factory.add_message(:message, :board)
 
-    for {type, resource} <- [project_check_in: ctx.check_in, project_retrospective: ctx.retrospective, message: ctx.discussion, goal_update: ctx.update, message: ctx.message] do
+    for {type, resource} <- [project_check_in: ctx.check_in, project_retrospective: ctx.retrospective, message: ctx.discussion, message: ctx.goal_discussion, goal_update: ctx.update, message: ctx.message] do
       assert {:ok, resource.subscription_list_id} == ResourceSubscription.resolve(ctx.creator, %{resource_id: resource.id, resource_type: type})
     end
 
     draft = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft)
 
-    for message <- [draft, ctx.message] do
+    for message <- [draft, ctx.message, ctx.goal_discussion] do
       assert {:error, :not_found} = ResourceSubscription.resolve(ctx.creator, %{resource_id: message.id, resource_type: :comment_thread})
     end
   end

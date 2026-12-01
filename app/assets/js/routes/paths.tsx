@@ -588,15 +588,15 @@ export class Paths {
   }
 
   goalDiscussionPath(id: string) {
-    return this.createCompanyPath(["goal-activities", id]);
+    return this.createCompanyPath(["goal-discussions", id]);
   }
 
   goalRetrospectivePath(id: string) {
     return this.createCompanyPath(["goal-activities", id]);
   }
 
-  goalDiscussionEditPath(activityId: string) {
-    return this.createCompanyPath(["goal-activities", activityId, "edit"]);
+  goalDiscussionEditPath(id: string) {
+    return this.createCompanyPath(["goal-discussions", id, "edit"]);
   }
 
   goalActivityPath(activityId: string) {

@@ -50,8 +50,6 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       ctx = ctx |> Factory.add_messages_board(:board, :marketing) |> Factory.add_message(:space_post, :board)
       draft = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft)
 
-      assert {404, _} = query(ctx.conn, [:notifications, :is_subscribed], %{resource_type: "message", resource_id: Paths.message_id(draft)})
-
       for message <- [draft, ctx.space_post] do
         id = Paths.message_id(message)
         assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: id})

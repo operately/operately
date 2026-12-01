@@ -37,8 +37,7 @@ export function useForm({ goal, subscriptionsState }: { goal: Goals.Goal; subscr
         subscriberIds: subscriptionsState.currentSubscribersList,
       });
 
-      if (!res.activityId) throw new Error("Created discussion is unavailable");
-      navigate(paths.goalActivityPath(res.activityId));
+      navigate(paths.goalDiscussionPath(res.discussion.id));
     },
   });
 

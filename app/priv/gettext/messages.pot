@@ -10401,7 +10401,8 @@ msgstr ""
 #: ../turboui/src/Checklist/index.tsx:548
 #: ../turboui/src/CommentSection/CommentItem.tsx:271
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:68
-#: ../turboui/src/DocumentPage/InlineComments.stories.tsx:287
+#: ../turboui/src/DiscussionPage/index.tsx:47
+#: ../turboui/src/DocumentPage/InlineComments.stories.tsx:304
 #: ../turboui/src/GoalTargetList/EditButton.tsx:24
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:176
 #: ../turboui/src/PageDescription/index.tsx:109
@@ -10412,13 +10413,12 @@ msgstr ""
 #: ../turboui/src/SchedulePosting/ScheduleNotice.tsx:33
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:539
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:331
-#: assets/js/features/activities/GoalDiscussionCreation/index.tsx:62
 #: assets/js/pages/DiscussionPage/page.tsx:201
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:123
 #: assets/js/pages/GoalCheckInPage/Options.tsx:34
 #: assets/js/pages/ProjectAddPage/page.tsx:263
 #: assets/js/pages/ProjectCheckInPage/page.tsx:175
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:25
+#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:24
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:72
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:25
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:61
@@ -10513,11 +10513,6 @@ msgstr ""
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:282
 msgid "Edit data"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/TemplateDiscussionPage/index.tsx:41
-msgid "Edit discussion"
 msgstr ""
 
 #.frontend

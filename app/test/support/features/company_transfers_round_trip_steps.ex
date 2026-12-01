@@ -359,18 +359,13 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
   end
 
   step :then_polymorphic_graph_survives, ctx do
-    assert table_row_counts(ctx.round_trip.source.package)["messages"] == 1
-    assert table_row_counts(ctx.round_trip.reexported.package)["messages"] == 1
-    assert table_row_counts(ctx.round_trip.source.package)["comment_threads"] == 1
-    assert table_row_counts(ctx.round_trip.reexported.package)["comment_threads"] == 1
-    assert table_row_counts(ctx.round_trip.source.package)["comments"] == 2
-    assert table_row_counts(ctx.round_trip.reexported.package)["comments"] == 2
-    assert table_row_counts(ctx.round_trip.source.package)["reactions"] == 4
-    assert table_row_counts(ctx.round_trip.reexported.package)["reactions"] == 4
+    for package <- [ctx.round_trip.source.package, ctx.round_trip.reexported.package] do
+      assert %{"messages" => 2, "comment_threads" => 0, "comments" => 2, "reactions" => 4} = table_row_counts(package)
+    end
 
     assert polymorphic_snapshot(ctx.round_trip.source.package) == polymorphic_snapshot(ctx.round_trip.reexported.package)
 
-    assert_mentions_resolve_to_people(ctx.round_trip.reexported.package, "comment_threads", "message")
+    assert_mentions_resolve_to_people(ctx.round_trip.reexported.package, "messages", "body")
     assert_mentions_resolve_to_people(ctx.round_trip.reexported.package, "comments", "content")
 
     ctx
@@ -768,6 +763,7 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
           {
             row["title"],
             resolve_name(package, "projects", row["project_id"]),
+            resolve_name(package, "goals", row["goal_id"]),
             person_name(package, row["author_id"]),
             rich_text_signature(row["body"])
           }

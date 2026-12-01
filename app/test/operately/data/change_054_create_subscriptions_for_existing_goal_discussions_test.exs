@@ -74,15 +74,10 @@ defmodule Operately.Data.Change054CreateSubscriptionsForExistingGoalDiscussionsT
   #
 
   defp create_goal_discussion(ctx, goal) do
-    {:ok, activity} = Operately.Operations.GoalDiscussionCreation.run(ctx.creator, goal, %{
-      title: "some title",
-      content: Operately.Support.RichText.rich_text("content"),
-      send_to_everyone: true,
-      subscriber_ids: [],
-      subscription_parent_type: :comment_thread
-    })
-
-    set_subscription_list_id_to_nil(activity.comment_thread)
+    ctx
+    |> Map.put(:goal, goal)
+    |> Factory.Goals.add_legacy_goal_discussion(:thread, :goal)
+    |> Map.fetch!(:thread)
   end
 
   defp close_goal(ctx, goal) do

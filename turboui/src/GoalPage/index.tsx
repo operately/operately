@@ -93,8 +93,8 @@ export namespace GoalPage {
   export interface Discussion {
     id: string;
     title: string;
-    author: Person;
-    date: Date;
+    author: Person | null;
+    date: Date | null;
     link: string;
     content: string;
     commentCount: number;

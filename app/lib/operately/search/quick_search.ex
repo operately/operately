@@ -270,8 +270,8 @@ defmodule Operately.Search.QuickSearch do
     pattern = match_pattern(search_term)
 
     ranked_discussions =
-      from([discussion: message, project: project, space: space] in DiscussionScope.query(),
-        where: coalesce(project.company_id, space.company_id) == type(^person.company_id, :binary_id),
+      from([discussion: message, space: space] in DiscussionScope.query(),
+        where: space.company_id == ^person.company_id,
         where: message.state == :published,
         where: is_nil(message.deleted_at),
         where:
@@ -283,11 +283,12 @@ defmodule Operately.Search.QuickSearch do
           )
       )
       |> filter_by_view_access(person.id, use_joined_context: true)
-      |> select([discussion: message, project: project, space: space], %{
+      |> select([discussion: message, project: project, goal: goal, space: space], %{
         id: message.id,
         title: message.title,
         project_id: project.id,
-        context: coalesce(project.name, space.name),
+        goal_id: goal.id,
+        context: coalesce(goal.name, coalesce(project.name, space.name)),
         search_rank:
           # Ranks matches nearer the title's start first.
           fragment(
@@ -304,7 +305,8 @@ defmodule Operately.Search.QuickSearch do
         id: discussion.id,
         title: discussion.title,
         context: discussion.context,
-        project_id: discussion.project_id
+        project_id: discussion.project_id,
+        goal_id: discussion.goal_id
       }
     )
     |> Repo.all()

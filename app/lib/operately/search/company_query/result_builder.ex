@@ -114,6 +114,10 @@ defmodule Operately.Search.CompanyQuery.ResultBuilder do
     %{discussion_id: candidate.source_id, project_id: project_id}
   end
 
+  defp navigation_target(%{source_type: :discussion, source_goal_id: goal_id} = candidate) when not is_nil(goal_id) do
+    %{discussion_id: candidate.source_id, goal_id: goal_id}
+  end
+
   defp navigation_target(%{source_type: :discussion} = candidate), do: %{discussion_id: candidate.source_id}
   defp navigation_target(%{source_type: :project_check_in} = candidate), do: %{project_check_in_id: candidate.source_id}
   defp navigation_target(%{source_type: :goal_check_in} = candidate), do: %{goal_check_in_id: candidate.source_id}

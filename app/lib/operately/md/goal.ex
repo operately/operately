@@ -4,7 +4,10 @@ defmodule Operately.MD.Goal do
 
   def render(goal) do
     goal = Operately.Repo.preload(goal, updates: [:author], targets: [], checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
-    discussions = Operately.Goals.Discussion.list(goal.id)
+    discussions =
+      Operately.Messages.Message.for_goal(goal.id)
+      |> Operately.Repo.all()
+      |> Operately.Repo.preload([:author, reactions: :person, comments: [:author, reactions: :person]])
 
     """
     # #{goal.name}
