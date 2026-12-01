@@ -10,7 +10,7 @@ import { GoalSubpageNavigation } from "@/features/goals/GoalSubpageNavigation";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
 import { DimmedLink, Forms, emptyContent, isContentEmpty } from "turboui";
 
-import { loader, useLoadedData } from "./loader";
+import { loader, useLoadedData } from "../GoalDiscussionPage/loader";
 
 import { usePaths } from "@/routes/paths";
 export default { name: "GoalDiscussionEditPage", loader, Page } as PageModule;
@@ -18,8 +18,8 @@ export default { name: "GoalDiscussionEditPage", loader, Page } as PageModule;
 function Page() {
   const { t } = useTranslation();
   const paths = usePaths();
-  const { activity, goal, commentThread } = useLoadedData();
-  const form = useForm({ activity, goal, commentThread });
+  const { discussion, goal } = useLoadedData();
+  const form = useForm({ discussion, goal });
   const richTextHandlers = useRichEditorHandlers({ scope: { type: "goal", id: goal.id } });
 
   return (
@@ -57,7 +57,7 @@ function Page() {
 
             <div className="flex items-center gap-4 mt-4">
               <Forms.Submit saveText={t("Save")} buttonSize="base" testId="save" containerClassName="mt-0" />
-              <DimmedLink to={paths.goalActivityPath(activity.id)}>{t("Cancel")}</DimmedLink>
+              <DimmedLink to={paths.goalDiscussionPath(discussion.id)}>{t("Cancel")}</DimmedLink>
             </div>
           </Forms.Form>
         </Paper.Body>
@@ -71,16 +71,16 @@ type FormValues = {
   message: any;
 };
 
-function useForm({ activity, goal, commentThread }: ReturnType<typeof useLoadedData>) {
+function useForm({ discussion, goal }: ReturnType<typeof useLoadedData>) {
   const { t } = useTranslation();
   const paths = usePaths();
   const navigate = useNavigate();
   const edit = Goals.useEditGoalDiscussion(goal.id);
-  const initialMessage = commentThread.message ? JSON.parse(commentThread.message) : emptyContent();
+  const initialMessage = discussion.body ? JSON.parse(discussion.body) : emptyContent();
 
   const form = Forms.useForm<FormValues>({
     fields: {
-      title: commentThread.title || "",
+      title: discussion.title || "",
       message: initialMessage,
     },
     validate: (addError) => {
@@ -90,12 +90,12 @@ function useForm({ activity, goal, commentThread }: ReturnType<typeof useLoadedD
     },
     submit: async () => {
       await edit.mutateAsync({
-        activityId: activity.id,
+        discussionId: discussion.id,
         title: form.values.title,
         message: JSON.stringify(form.values.message),
       });
 
-      navigate(paths.goalActivityPath(activity.id));
+      navigate(paths.goalDiscussionPath(discussion.id));
     },
   });
 

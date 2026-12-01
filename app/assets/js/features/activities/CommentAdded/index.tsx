@@ -11,6 +11,7 @@ import type {
 } from "@/api";
 import type { ActivityHandler, FeedItemProps } from "../interfaces";
 
+import GoalDiscussionCreation from "../GoalDiscussionCreation";
 import * as Activities from "@/models/activities";
 import { match } from "ts-pattern";
 import { Link, Summary } from "turboui";
@@ -36,7 +37,7 @@ const CommentAdded: ActivityHandler = {
     return match(commentedActivity.action)
       .with("goal_timeframe_editing", () => commentPath(paths.goalActivityPath(commentedActivity.id), comment))
       .with("goal_closing", () => commentPath(paths.goalActivityPath(commentedActivity.id), comment))
-      .with("goal_discussion_creation", () => commentPath(paths.goalActivityPath(commentedActivity.id), comment))
+      .with("goal_discussion_creation", () => commentPath(GoalDiscussionCreation.pagePath(paths, commentedActivity), comment))
       .with("goal_reopening", () => commentPath(paths.goalActivityPath(commentedActivity.id), comment))
       .with("project_discussion_submitted", () => {
         const projectSubmitted = commentedActivity.content as ActivityContentProjectDiscussionSubmitted;
@@ -137,14 +138,10 @@ const CommentAdded: ActivityHandler = {
         }
       })
       .with("goal_discussion_creation", () => {
-        const { goal } = commentedActivity.content as ActivityContentGoalDiscussionCreation;
-        const path = paths.goalActivityPath(commentedActivity.id);
+        const { goal, discussion } = commentedActivity.content as ActivityContentGoalDiscussionCreation;
+        const path = GoalDiscussionCreation.pagePath(paths, commentedActivity);
         const action = commentedLink(path, comment);
-        let activityLink = <React.Fragment />;
-
-        if (commentedActivity.commentThread) {
-          activityLink = <Link to={path}>{commentedActivity.commentThread.title}</Link>;
-        }
+        const activityLink = discussion ? <Link to={path}>{discussion.title}</Link> : <React.Fragment />;
         const components = {
           action: typeof action === "string" ? <React.Fragment /> : action,
           discussion: activityLink,
@@ -152,7 +149,7 @@ const CommentAdded: ActivityHandler = {
         };
         const values = {
           author,
-          title: commentedActivity.commentThread?.title ?? i18n.t("a discussion"),
+          title: discussion?.title ?? i18n.t("a discussion"),
           goalName: goal.name,
         };
 
@@ -301,7 +298,7 @@ const CommentAdded: ActivityHandler = {
       .with("goal_timeframe_editing", () => i18n.t("Re: timeframe change"))
       .with("goal_closing", () => i18n.t("Re: goal closing"))
       .with("goal_discussion_creation", () =>
-        i18n.t("Re: {{title}}", { title: commentedActivity.commentThread?.title }),
+        i18n.t("Re: {{title}}", { title: GoalDiscussionCreation.pageHtmlTitle(commentedActivity) }),
       )
       .with("goal_reopening", () => i18n.t("Re: goal reopening"))
       .with("project_discussion_submitted", () => {

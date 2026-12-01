@@ -49,7 +49,7 @@ export function invalidateTaskListQueries(client: QueryClient, type: RichTextRes
     ],
     space_discussion: [Api.spaces.getDiscussionQueryKeyPrefix(), Api.spaces.listDiscussionsQueryKeyPrefix()],
     project_discussion: [Api.projects.getDiscussionQueryKeyPrefix(), Api.projects.listDiscussionsQueryKeyPrefix()],
-    goal_discussion: [Api.goals.listDiscussionsQueryKeyPrefix()],
+    goal_discussion: [Api.goals.getDiscussionQueryKeyPrefix(), Api.goals.listDiscussionsQueryKeyPrefix()],
     project_check_in: [
       Api.projects.getCheckInQueryKeyPrefix(),
       Api.projects.listCheckInsQueryKeyPrefix(),

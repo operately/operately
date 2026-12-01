@@ -89,13 +89,13 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.sleep(100)
 
     activity = last_activity()
-    comment_thread = last_comment_thread()
+    discussion = last_discussion()
 
     assert activity != nil
-    assert comment_thread != nil
+    assert discussion != nil
 
     assert activity.author_id == ctx.champion.id
-    assert comment_thread.title == params.title
+    assert discussion.title == params.title
 
     ctx
   end
@@ -106,7 +106,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
       where: ctx.goal.name,
       to: ctx.reviewer,
       author: ctx.champion,
-      action: "posted: #{last_comment_thread().title}"
+      action: "posted: #{last_discussion().title}"
     })
   end
 
@@ -115,8 +115,8 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "activity"))
     |> FeedSteps.assert_feed_item_exists(%{
       author: ctx.champion,
-      title: "posted #{last_comment_thread().title}",
-      subtitle: last_comment_thread().message
+      title: "posted #{last_discussion().title}",
+      subtitle: last_discussion().body
     })
   end
 
@@ -125,7 +125,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.login_as(ctx.reviewer)
     |> NotificationsSteps.assert_activity_notification(%{
       author: ctx.champion,
-      action: "Posted: #{last_comment_thread().title}"
+      action: "Posted: #{last_discussion().title}"
     })
   end
 
@@ -139,10 +139,10 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
   end
 
   step :assert_discusssion_edited, ctx, params do
-    comment_thread = last_comment_thread()
+    discussion = last_discussion()
 
-    assert String.contains?(comment_thread.title, params.title)
-    assert Jason.encode!(comment_thread.message) |> String.contains?(params.message)
+    assert String.contains?(discussion.title, params.title)
+    assert Jason.encode!(discussion.body) |> String.contains?(params.message)
 
     ctx
   end
@@ -186,7 +186,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
       where: ctx.goal.name,
       to: ctx.champion,
       author: ctx.reviewer,
-      action: "commented on: #{last_comment_thread().title}"
+      action: "commented on: #{last_discussion().title}"
     })
   end
 
@@ -195,8 +195,8 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "activity"))
     |> FeedSteps.assert_feed_item_exists(%{
       author: ctx.champion,
-      title: "commented on #{last_comment_thread().title}",
-      subtitle: last_comment_thread().message
+      title: "commented on #{last_discussion().title}",
+      subtitle: last_discussion().body
     })
   end
 
@@ -205,7 +205,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.login_as(ctx.champion)
     |> NotificationsSteps.assert_activity_notification(%{
       author: ctx.reviewer,
-      action: "Re: #{last_comment_thread().title}"
+      action: "Re: #{last_discussion().title}"
     })
   end
 
@@ -242,17 +242,17 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "activity"))
     |> FeedSteps.assert_feed_item_exists(%{
       author: author,
-      title: "commented on #{last_comment_thread().title}"
+      title: "commented on #{last_discussion().title}"
     })
     |> UI.visit(Paths.space_path(ctx.company, ctx.group))
     |> FeedSteps.assert_feed_item_exists(%{
       author: author,
-      title: "commented on #{last_comment_thread().title} in the #{ctx.goal.name} goal"
+      title: "commented on #{last_discussion().title} in the #{ctx.goal.name} goal"
     })
     |> UI.visit(Paths.feed_path(ctx.company))
     |> FeedSteps.assert_feed_item_exists(%{
       author: author,
-      title: "commented on #{last_comment_thread().title} in the #{ctx.goal.name} goal"
+      title: "commented on #{last_discussion().title} in the #{ctx.goal.name} goal"
     })
   end
 
@@ -289,13 +289,13 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     Operately.Repo.one(query)
   end
 
-  defp last_comment_thread do
-    activity = last_activity()
-    Operately.Comments.get_thread!(activity.comment_thread_id)
+  defp last_discussion do
+    from(m in Operately.Messages.Message, where: not is_nil(m.goal_id) and m.state == :published, order_by: [desc: m.inserted_at], limit: 1)
+    |> Operately.Repo.one!()
   end
 
   defp last_comment do
-    comment_thread = last_comment_thread()
-    Operately.Updates.list_comments(comment_thread.id, :comment_thread) |> Enum.at(-1)
+    discussion = last_discussion()
+    Operately.Updates.list_comments(discussion.id, :message) |> Enum.at(-1)
   end
 end

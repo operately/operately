@@ -2,7 +2,7 @@ import { useKpiGoalLinks } from "@/models/kpis/useKpiGoalLinks";
 import i18n from "@/i18n";
 import { useSpaceSearch } from "@/models/spaces";
 import { useParentGoalSearch } from "@/models/goals/useParentGoalSearch";
-import { GoalDiscussion, GoalProgressUpdate, GoalRetrospective } from "@/api";
+import { Discussion, GoalProgressUpdate, GoalRetrospective } from "@/api";
 import * as Goals from "@/models/goals";
 import { PageModule } from "@/routes/types";
 import * as React from "react";
@@ -483,18 +483,16 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
   });
 }
 
-function prepareDiscussions(paths: Paths, discussions: GoalDiscussion[]): GoalPage.Props["discussions"] {
-  return discussions.map((discussion) => {
-    return {
-      id: discussion.id,
-      date: Time.parse(discussion.insertedAt)!,
-      title: discussion.title,
-      author: People.parsePersonForTurboUi(paths, discussion.author)!,
-      link: paths.goalDiscussionPath(discussion.activityId),
-      content: JSON.parse(discussion.content),
-      commentCount: discussion.commentCount,
-    };
-  });
+function prepareDiscussions(paths: Paths, discussions: Discussion[]): GoalPage.Props["discussions"] {
+  return discussions.map((discussion) => ({
+    id: discussion.id,
+    date: Time.parse(discussion.publishedAt ?? discussion.insertedAt),
+    title: discussion.title,
+    author: People.parsePersonForTurboUi(paths, discussion.author),
+    link: paths.goalDiscussionPath(discussion.id),
+    content: JSON.parse(discussion.body ?? "{}"),
+    commentCount: discussion.commentsCount ?? 0,
+  }));
 }
 
 function prepareRetrospective(

@@ -23,6 +23,7 @@ export namespace TemplateDiscussionPage {
       insertedAt: Date;
     };
     editLink?: string;
+    editOption?: Pick<Page.Option, "testId" | "keepOutsideOnBigScreen">;
     comments?: CommentSectionProps;
     richTextHandlers: RichTextHandlers;
     formattedTimePreferences: FormattedTimePreferences;
@@ -41,10 +42,11 @@ export function TemplateDiscussionPage(props: TemplateDiscussionPage.Props) {
               label: t("Edit discussion"),
               link: props.editLink,
               testId: "edit-template-discussion",
+              ...props.editOption,
             },
           ]
         : [],
-    [props.editLink],
+    [props.editLink, props.editOption],
   );
 
   return (

@@ -14,25 +14,25 @@ beforeAll(() => {
   Api.default.setHeaders({ "x-company-id": "company1" });
 });
 
-it("refreshes the discussion's goal, list and activity variants without touching another discussion", async () => {
+it("refreshes the discussion's goal, list and detail variants without touching another discussion", async () => {
   const client = new QueryClient();
   const affected = [
     Api.goals.getQueryKey({ id: "goal1" }),
     Api.goals.countChildrenQueryKey({ id: "renamed-goal1" }),
     Api.goals.listDiscussionsQueryKey({ goalId: "goal1" }),
     Api.goals.listDiscussionsQueryKey({ goalId: "old-goal1" }),
-    Api.companies.getActivityQueryKey({ id: "activity1" }),
-    Api.companies.getActivityQueryKey({ id: "old-activity1", includePermissions: true }),
+    Api.goals.getDiscussionQueryKey({ id: "discussion1" }),
+    Api.goals.getDiscussionQueryKey({ id: "old-discussion1" }),
     Api.companies.listActivitiesQueryKey({ scopeType: "goal", scopeId: "goal1", actions: [] }),
   ];
   const unrelated = [
     Api.goals.getQueryKey({ id: "goal2" }),
     Api.goals.listDiscussionsQueryKey({ goalId: "goal2" }),
-    Api.companies.getActivityQueryKey({ id: "activity2" }),
+    Api.goals.getDiscussionQueryKey({ id: "discussion2" }),
     Api.goals.getCheckInQueryKey({ id: "check1" }),
   ];
   [...affected, ...unrelated].forEach((key) => client.setQueryData(key, {}));
-  await invalidateGoalDiscussionQueries(client, "goal1", "activity1");
+  await invalidateGoalDiscussionQueries(client, "goal1", "discussion1");
   affected.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(true));
   unrelated.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(false));
   client.clear();
@@ -47,7 +47,7 @@ beforeEach(() => {
 
 const mutations = [
   ["create", useCreateGoalDiscussion, { goalId: "goal1", title: "Title", message: "{}" }],
-  ["edit", () => useEditGoalDiscussion("goal1"), { activityId: "activity1", title: "Title", message: "{}" }],
+  ["edit", () => useEditGoalDiscussion("goal1"), { discussionId: "discussion1", title: "Title", message: "{}" }],
 ] as const;
 
 it.each(mutations)("%s invalidates only after a successful mutation", async (_name, useHook, input) => {
@@ -70,7 +70,7 @@ it.each(mutations)("%s invalidates only after a successful mutation", async (_na
       await expect(mutate(input)).rejects.toThrow("Save failed");
     });
     expect(client.getQueryState(goal)?.isInvalidated).toBe(false);
-    jest.mocked(axios.post).mockResolvedValueOnce({ data: { activity_id: "activity1", update: { id: "check1" } } });
+    jest.mocked(axios.post).mockResolvedValueOnce({ data: { discussion: { id: "discussion1" } } });
     await act(async () => {
       await mutate(input);
     });

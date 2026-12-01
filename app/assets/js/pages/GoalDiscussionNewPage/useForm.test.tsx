@@ -7,7 +7,7 @@ const mockCreate = jest.fn();
 const mockNavigate = jest.fn();
 let mockSubmit: () => Promise<void>;
 jest.mock("react-router", () => ({ useNavigate: () => mockNavigate }));
-jest.mock("@/routes/paths", () => ({ usePaths: () => ({ goalActivityPath: (id) => `/activities/${id}` }) }));
+jest.mock("@/routes/paths", () => ({ usePaths: () => ({ goalDiscussionPath: (id) => `/goal-discussions/${id}` }) }));
 jest.mock("@/models/goals", () => ({ useCreateGoalDiscussion: () => ({ mutateAsync: mockCreate }) }));
 jest.mock("turboui", () => ({
   emptyContent: () => ({}),
@@ -36,7 +36,7 @@ it("preserves notifications and navigates only after success", async () => {
       await expect(mockSubmit()).rejects.toThrow("failed");
     });
     expect(mockNavigate).not.toHaveBeenCalled();
-    mockCreate.mockResolvedValueOnce({ activityId: "activity1" });
+    mockCreate.mockResolvedValueOnce({ discussion: { id: "discussion1" } });
     await act(async () => {
       await mockSubmit();
     });
@@ -47,7 +47,7 @@ it("preserves notifications and navigates only after success", async () => {
       sendNotificationsToEveryone: false,
       subscriberIds: ["person1"],
     });
-    expect(mockNavigate).toHaveBeenCalledWith("/activities/activity1");
+    expect(mockNavigate).toHaveBeenCalledWith("/goal-discussions/discussion1");
   } finally {
     await act(async () => root.unmount());
   }
