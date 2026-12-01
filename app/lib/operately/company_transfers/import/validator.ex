@@ -12,6 +12,7 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     |> validate_company_row(package)
     |> validate_account_emails(package)
     |> validate_project_discussions(package)
+    |> validate_goal_discussions(package)
     |> validate_message_authors(package)
     |> validate_goal_update_authors(package)
     |> validate_files(package)
@@ -81,7 +82,7 @@ defmodule Operately.CompanyTransfers.Import.Validator do
   end
 
   defp validate_project_discussions(errors, package) do
-    if legacy_project_threads?(package) or unresolved_project_discussion_activities?(package) do
+    if legacy_project_threads?(package) or unresolved_discussions?(package, "project_id", ["project_discussion_submitted"]) do
       [error("unsupported_project_discussions", "Package contains legacy project discussions or unresolved discussion references", %{}) | errors]
     else
       errors
@@ -94,24 +95,28 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     |> Enum.any?(&(&1["parent_type"] == "project"))
   end
 
-  defp unresolved_project_discussion_activities?(package) do
+  defp validate_goal_discussions(errors, package) do
+    if unresolved_discussions?(package, "goal_id", ["goal_discussion_creation", "goal_discussion_editing"]) do
+      [error("unsupported_goal_discussions", "Package contains legacy goal discussions or unresolved discussion references", %{}) | errors]
+    else
+      errors
+    end
+  end
+
+  defp unresolved_discussions?(package, owner_key, actions) do
     discussions =
-      for %{"id" => discussion_id, "project_id" => project_id} <- Package.table_rows(package, "messages"),
-          is_binary(discussion_id) and is_binary(project_id),
+      for %{"id" => discussion_id, ^owner_key => owner_id} <- Package.table_rows(package, "messages"),
+          is_binary(discussion_id) and is_binary(owner_id),
           into: MapSet.new(),
-          do: {project_id, discussion_id}
+          do: {owner_id, discussion_id}
 
     package
     |> Package.table_rows("activities")
+    |> Enum.filter(&(&1["action"] in actions))
     |> Enum.any?(fn
-      %{"action" => "project_discussion_submitted", "content" => %{"project_id" => project_id, "discussion_id" => discussion_id}} ->
-        not MapSet.member?(discussions, {project_id, discussion_id})
-
-      %{"action" => "project_discussion_submitted"} ->
-        true
-
-      _ ->
-        false
+      %{"action" => "goal_discussion_creation", "comment_thread_id" => id} when not is_nil(id) -> true
+      %{"content" => %{^owner_key => owner_id, "discussion_id" => id}} -> not MapSet.member?(discussions, {owner_id, id})
+      _ -> true
     end)
   end
 
@@ -149,9 +154,9 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     end
   end
 
-  # Removing a pending member can clear the author of a published project discussion.
-  defp valid_author?("messages", %{"author_id" => nil, "project_id" => project_id, "state" => "published"}) do
-    valid_uuid?(project_id)
+  # Removing a pending member can clear the author of a published project or goal discussion.
+  defp valid_author?("messages", %{"author_id" => nil, "state" => "published"} = message) do
+    valid_uuid?(message["project_id"]) or valid_uuid?(message["goal_id"])
   end
 
   defp valid_author?(_table_name, row), do: valid_uuid?(Map.get(row, "author_id"))

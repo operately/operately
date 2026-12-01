@@ -65,8 +65,9 @@ end
 defimpl OperatelyWeb.Api.Pageable, for: Operately.Search.QuickSearchDiscussion do
   alias OperatelyWeb.Paths
 
-  def page_url(%{project_id: nil} = discussion, company), do: {:url, Paths.message_path(company, discussion)}
-  def page_url(discussion, company), do: {:url, Paths.project_discussion_path(company, discussion)}
+  def page_url(%{goal_id: id} = discussion, company) when not is_nil(id), do: {:url, Paths.goal_discussion_path(company, discussion)}
+  def page_url(%{project_id: id} = discussion, company) when not is_nil(id), do: {:url, Paths.project_discussion_path(company, discussion)}
+  def page_url(discussion, company), do: {:url, Paths.message_path(company, discussion)}
 end
 
 defimpl OperatelyWeb.Api.Pageable, for: Operately.Search.Result do
@@ -142,6 +143,10 @@ defimpl OperatelyWeb.Api.Pageable, for: Operately.Search.Result do
 
   defp search_path(company, %{type: :discussion, title: title, navigation_target: %{discussion_id: id, project_id: project_id}}) when not is_nil(project_id) do
     Paths.project_discussion_path(company, %{id: id, title: title})
+  end
+
+  defp search_path(company, %{type: :discussion, title: title, navigation_target: %{discussion_id: id, goal_id: goal_id}}) when not is_nil(goal_id) do
+    Paths.goal_discussion_path(company, %{id: id, title: title})
   end
 
   defp search_path(company, %{type: :discussion, title: title, navigation_target: target}) do

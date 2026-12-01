@@ -88,7 +88,10 @@ const apiResult = {
 } as CompaniesQuickSearchResult;
 
 describe("global quick-search adapter", () => {
-  test("opens a project discussion on its project discussion page", () => {
+  test.each([
+    [{ projectId: "project-1" }, "project-discussions"],
+    [{ goalId: "goal-1" }, "goal-discussions"],
+  ] as const)("opens the discussion on its owner's page", (owner, route) => {
     const result = mapQuickSearchResult(paths, {
       ...apiResult,
       discussions: [
@@ -97,12 +100,12 @@ describe("global quick-search adapter", () => {
           id: "discussion-1",
           title: "Discussion",
           context: "Project",
-          projectId: "project-1",
+          ...owner,
         },
       ],
     });
 
-    expect(result.discussions?.[0]?.link).toBe("/company-1/project-discussions/discussion-1");
+    expect(result.discussions?.[0]?.link).toBe(`/company-1/${route}/discussion-1`);
   });
 
   test("maps all eleven result groups to canonical links", () => {

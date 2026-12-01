@@ -72,7 +72,7 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
 
       goal_id = Paths.goal_id(goal)
 
-      assert {404, %{message: msg} = _res} = query(ctx.conn, [:goals, :get], %{id: goal_id})
+      assert {404, %{message: msg} = _res} = query(ctx.conn, [:goals, :get], %{id: goal_id, include_markdown: true})
       assert msg == "The requested resource was not found"
     end
 

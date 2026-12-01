@@ -2396,6 +2396,7 @@ export interface QuickSearchDiscussion {
   context: string;
   url?: string;
   projectId?: string | null;
+  goalId?: string | null;
 }
 
 export interface QuickSearchResource {

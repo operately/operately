@@ -46,9 +46,21 @@ defmodule Operately.Data.Change125MigratePublishedGoalDiscussions do
     move_subscriptions!(sources, count)
     detach_activities!(ids, count)
     migrate_edit_references!(creations)
+    enqueue_search_refreshes!(ids)
 
     {deleted, _} = Repo.delete_all(from t in Thread, where: t.id in subquery(ids))
     ensure_count!("deleted threads", count, deleted)
+  end
+
+  defp enqueue_search_refreshes!(ids) do
+    ids
+    |> Repo.stream()
+    |> Stream.chunk_every(100)
+    |> Enum.each(fn batch ->
+      %{"source_type" => "discussion", "source_ids" => batch}
+      |> Oban.Job.new(worker: "Operately.Search.IndexUpdates.Worker", queue: :default, max_attempts: 5)
+      |> Repo.insert!()
+    end)
   end
 
   defp validate_links!(linked, sources) do

@@ -52,6 +52,12 @@ defmodule Operately.Data.Change125MigratePublishedGoalDiscussionsTest do
       assert Repo.reload!(other_reaction) == other_reaction
       refute Repo.get(Message, retrospective.id)
     end
+
+    assert [job] = Repo.all(from j in Oban.Job, where: j.worker == "Operately.Search.IndexUpdates.Worker" and j.args["source_type"] == "discussion")
+    assert job.args["source_ids"] == [thread.id]
+    assert :ok = Operately.Search.IndexUpdates.Worker.perform(job)
+    entry = Repo.get_by!(Operately.Search.Entry, source_type: :discussion, source_id: thread.id)
+    assert entry.goal_id == ctx.goal.id
   end
 
   test "rejects a UUID already used by a message", ctx do
@@ -138,6 +144,7 @@ defmodule Operately.Data.Change125MigratePublishedGoalDiscussionsTest do
   end
 
   defp event_counts do
-    {Repo.aggregate(Activity, :count), Repo.aggregate(Notification, :count), Repo.aggregate(Oban.Job, :count)}
+    email_jobs = from j in Oban.Job, where: j.worker in ["Operately.Notifications.EmailWorker", "Operately.Notifications.BufferedEmailWorker"]
+    {Repo.aggregate(Activity, :count), Repo.aggregate(Notification, :count), Repo.aggregate(email_jobs, :count)}
   end
 end

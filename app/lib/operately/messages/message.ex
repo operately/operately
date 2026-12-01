@@ -94,8 +94,8 @@ defmodule Operately.Messages.Message do
   end
 
   def for_goal(goal_id) do
-    from(m in published_goal_discussions(),
-      where: m.goal_id == ^goal_id,
+    from(m in __MODULE__,
+      where: m.goal_id == ^goal_id and m.state == :published,
       order_by: [desc: m.published_at, desc: m.id]
     )
   end
