@@ -41,6 +41,11 @@
     "open": "^10.1.0",
     "sharp": "^0.35.5"
   },
+  "overrides": {
+    "jsdom": {
+      "ws": "^8.23.0"
+    }
+  },
   "devDependencies": {
     "@types/jsdom": "^21.1.6",
     "@types/node": "^22.10.2",
