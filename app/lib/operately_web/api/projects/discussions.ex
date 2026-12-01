@@ -12,6 +12,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
 
     use TurboConnect.Query
     use OperatelyWeb.Api.Helpers
+    use Gettext, backend: OperatelyWeb.Gettext
 
     inputs do
       field :id, :id
@@ -30,10 +31,14 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     def call(conn, inputs) do
-      opts = [preload: preload(inputs), after_load: after_load(conn, inputs)]
+      case Operately.Messages.get_discussion(me(conn), id: inputs.id) do
+        {:ok, %{project_id: project_id} = message} when not is_nil(project_id) ->
+          message = Repo.preload(message, preload(inputs))
+          message = Enum.reduce(after_load(conn, inputs), message, fn hook, message -> hook.(message) end)
+          {:ok, %{discussion: Serializer.serialize(message, level: :full)}}
 
-      with {:ok, message} <- Discussions.find_discussion(conn, inputs.id, :can_view, opts) do
-        {:ok, %{discussion: Serializer.serialize(message, level: :full)}}
+        _ ->
+          {:error, :not_found, gettext("Discussion not found")}
       end
     end
 
@@ -66,13 +71,15 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
 
   defmodule List do
     @moduledoc """
-    Lists all discussions for a given project.
+    Lists published project discussions. Set include_my_drafts to also include your drafts and scheduled discussions.
     """
 
     use TurboConnect.Query
+    use OperatelyWeb.Api.Helpers
 
     inputs do
       field :project_id, :id
+      field? :include_my_drafts, :boolean, null: false, default: false
     end
 
     outputs do
@@ -81,7 +88,8 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
 
     def call(conn, inputs) do
       with {:ok, project} <- Discussions.find_project(conn, inputs.project_id, :can_view) do
-        messages = Project.list_discussions(project.id)
+        draft_author = if inputs[:include_my_drafts], do: me(conn)
+        messages = Project.list_discussions(project.id, draft_author)
         {:ok, %{discussions: Serializer.serialize(messages)}}
       end
     end
@@ -141,7 +149,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     def call(conn, inputs) do
-      with {:ok, message} <- Discussions.find_discussion(conn, inputs.id, :can_edit) do
+      with {:ok, message} <- Discussions.find_discussion_for_edit(conn, inputs.id) do
         DiscussionEditing.run(me(conn), message, %{title: inputs.title, body: inputs.message})
         |> Discussions.write_response()
       end
@@ -159,9 +167,9 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
   end
 
-  def find_discussion(conn, id, permission, opts \\ []) do
-    case Message.get(me(conn), id: id, opts: Keyword.put(opts, :getter_profile, :project_discussion)) do
-      {:ok, message} -> authorize(conn, message, permission)
+  def find_discussion_for_edit(conn, id) do
+    case Message.get(me(conn), id: id, opts: [getter_profile: :project_discussion]) do
+      {:ok, message} -> authorize(conn, message, :can_edit)
       {:error, :not_found} -> {:error, :not_found, gettext("Discussion not found")}
     end
   end

@@ -422,12 +422,12 @@
         "goal",
         "milestone",
         "document",
-        "project_check_in",
-        "project_retrospective",
-        "kpi",
-        "goal_discussion",
         "space_discussion",
         "project_discussion",
+        "goal_discussion",
+        "kpi",
+        "project_check_in",
+        "project_retrospective",
         "goal_check_in",
         "message",
         "comment",
@@ -31327,7 +31327,7 @@
       "full_name": "goals/get_discussion",
       "method": "GET",
       "namespace": "goals",
-      "docstring": "Retrieves a published goal discussion by its discussion ID."
+      "docstring": "Retrieves a published goal discussion or the caller's unpublished discussion by ID."
     },
     {
       "name": "list",
@@ -31572,12 +31572,23 @@
           "optional": false,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "include_my_drafts",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         }
       ],
       "full_name": "goals/list_discussions",
       "method": "GET",
       "namespace": "goals",
-      "docstring": "Lists discussions for a goal."
+      "docstring": "Lists published goal discussions. Set include_my_drafts to also include your drafts and scheduled discussions."
     },
     {
       "name": "reopen",
@@ -39030,12 +39041,23 @@
           "optional": false,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "include_my_drafts",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         }
       ],
       "full_name": "projects/list_discussions",
       "method": "GET",
       "namespace": "projects",
-      "docstring": "Lists all discussions for a given project."
+      "docstring": "Lists published project discussions. Set include_my_drafts to also include your drafts and scheduled discussions."
     },
     {
       "name": "list_milestone_tasks",

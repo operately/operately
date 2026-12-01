@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussionTest do
   use OperatelyWeb.TurboCase
 
   alias Operately.Access.Binding
-  alias Operately.Messages.Message
+  alias Operately.Support.Api.UnpublishedDiscussions
 
   setup ctx do
     ctx
@@ -55,16 +55,14 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussionTest do
     assert {200, %{comments: []}} = query(ctx.conn, [:comments, :list], Map.delete(input, :content))
   end
 
-  test "goal endpoints exclude unpublished messages and messages owned by another resource", ctx do
+  test "get excludes messages owned by another resource", ctx do
     ctx = ctx |> Factory.add_project(:project, :space) |> Factory.add_project_discussion(:project_message, :project)
-    for state <- [:draft, :scheduled] do
-      message = Repo.insert!(%Message{goal_id: ctx.goal.id, author_id: ctx.creator.id, title: "Unpublished", state: state})
-      assert {404, _} = query(ctx.conn, [:goals, :get_discussion], %{id: Paths.message_id(message)})
-    end
-
     assert {404, _} = query(ctx.conn, [:goals, :get_discussion], %{id: Paths.message_id(ctx.project_message)})
-    assert {200, %{discussions: [published]}} = query(ctx.conn, [:goals, :list_discussions], %{goal_id: Paths.goal_id(ctx.goal)})
-    assert published.id == Paths.message_id(ctx.discussion)
+  end
+
+  test "get requires authorship and current goal access", ctx do
+    ctx = ctx |> Factory.add_space_member(:author, :space) |> UnpublishedDiscussions.setup(:goal_id, ctx.goal)
+    UnpublishedDiscussions.assert_get_access(ctx, :goals)
     assert {200, %{children_count: %{discussions_count: 1}}} = query(ctx.conn, [:goals, :count_children], %{id: Paths.goal_id(ctx.goal)})
   end
 end

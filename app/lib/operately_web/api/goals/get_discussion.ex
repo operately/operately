@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Goals.GetDiscussion do
   @moduledoc """
-  Retrieves a published goal discussion by its discussion ID.
+  Retrieves a published goal discussion or the caller's unpublished discussion by ID.
   """
 
   use TurboConnect.Query
@@ -22,18 +22,19 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussion do
   def call(conn, inputs) do
     person = me(conn)
 
-    preloads = [:author, :subscription_list, reactions: :person]
-
-    with {:ok, message} <- Message.get(person, id: inputs.id, opts: [getter_profile: :goal_discussion, preload: preloads]),
-         {:ok, goal} <- Goal.get(person, id: message.goal_id, opts: [auth_preload: [:group]]) do
+    with {:ok, %{goal_id: goal_id} = message} when not is_nil(goal_id) <- Operately.Messages.get_discussion(person, id: inputs.id),
+         {:ok, goal} <- Goal.get(person, id: goal_id, opts: [auth_preload: [:group]]) do
       message =
         message
-        |> Operately.Repo.preload(Owner.subscriber_preloads(message))
+        |> Repo.preload([:author, :subscription_list, reactions: :person] ++ Owner.subscriber_preloads(message))
         |> Message.set_potential_subscribers()
         |> UnreadNotificationsLoader.load(person)
       message = %{message | goal: Goal.preload_permissions(goal, goal.request_info.access_level, company_read_only(conn))}
       [message] = Message.load_comments_count([message])
       {:ok, %{discussion: Serializer.serialize(message, level: :full)}}
+    else
+      {:ok, %Message{}} -> {:error, :not_found}
+      error -> error
     end
   end
 end

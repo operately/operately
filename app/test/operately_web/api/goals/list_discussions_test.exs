@@ -1,6 +1,8 @@
 defmodule OperatelyWeb.Api.Goals.ListDiscussionsTest do
   use OperatelyWeb.TurboCase
 
+  alias Operately.Access.Binding
+  alias Operately.Support.Api.UnpublishedDiscussions
   alias Operately.Support.Factory
   alias OperatelyWeb.Paths
 
@@ -47,6 +49,17 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussionsTest do
       assert discussion.author.id == Paths.person_id(ctx.creator)
       assert discussion.body == Jason.encode!(ctx.discussion.body)
       assert discussion.comments_count == 0
+    end
+
+    test "lists include only the reader's unpublished discussions on request", ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:author, :space)
+        |> Factory.add_goal(:private_goal, :space, company_access: Binding.no_access(), space_access: Binding.no_access())
+        |> Factory.add_goal_discussion(:published, :private_goal)
+
+      ctx = UnpublishedDiscussions.setup(ctx, :goal_id, ctx.private_goal)
+      UnpublishedDiscussions.assert_list_access(ctx, :goals, %{goal_id: Paths.goal_id(ctx.private_goal)}, ctx.published)
     end
 
     test "it returns goal discussion fields through the external API", ctx do

@@ -414,12 +414,13 @@ defmodule Operately.Projects.Project do
     Operately.Access.get_context!(project_id: project_id)
   end
 
-  def list_discussions(project_id) do
-    from(m in Message.published_project_discussions(),
+  def list_discussions(project_id, draft_author \\ nil) do
+    from(m in Message,
       where: m.project_id == ^project_id,
       order_by: [desc: m.inserted_at, desc: m.id],
       preload: [:author]
     )
+    |> Message.published_or_authored_by(draft_author)
     |> Repo.all()
     |> Message.load_comments_count()
   end
