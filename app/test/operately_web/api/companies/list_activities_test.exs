@@ -534,6 +534,29 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
     end
   end
 
+  test "a goal discussion reply stays in the feed after its former space is deleted", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:former_space)
+      |> Factory.add_space(:destination)
+      |> Factory.add_goal(:goal, :former_space)
+      |> Factory.add_goal_discussion(:discussion, :goal)
+      |> Factory.add_comment(:reply, :discussion)
+      |> Factory.log_in_person(:creator)
+
+    assert {200, _} = mutation(ctx.conn, [:goals, :update_space], %{goal_id: ctx.goal.id, space_id: ctx.destination.id})
+    assert {:ok, _} = Operately.Operations.SpaceDeleting.run(Repo.preload(ctx.former_space, :company))
+
+    assert {200, %{activities: [%{content: content}]}} =
+             query(ctx.conn, [:companies, :list_activities], %{scope_type: "goal", scope_id: Paths.goal_id(ctx.goal), actions: ["discussion_comment_submitted"]})
+
+    assert content.space == nil
+    assert content.goal.id == Paths.goal_id(ctx.goal)
+    assert content.discussion.id == Paths.message_id(ctx.discussion)
+    assert content.comment.id == Paths.comment_id(ctx.reply)
+  end
+
   test "old and new goal discussion edits identify the same published discussion in the feed", ctx do
     ctx =
       ctx

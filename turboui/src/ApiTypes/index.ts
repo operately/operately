@@ -133,7 +133,7 @@ export interface ActivityContentDiscussionCommentSubmitted {
   goal?: Goal | null;
   discussion: Discussion | null;
   comment: Comment | null;
-  space: Space;
+  space: Space | null;
   project?: Project | null;
 }
 

@@ -2476,7 +2476,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :goal, :goal, null: true
     field :discussion, :discussion, null: true
     field :comment, :comment, null: true
-    field :space, :space, null: false
+    field :space, :space, null: true
     field? :project, :project, null: true
   end
 
