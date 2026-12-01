@@ -33,9 +33,9 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.contrib.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
     |> run(:company_member, fn ctx -> validate_company_member(ctx.project, ctx.attrs[:person_id] || ctx.contrib.person_id) end)
     |> run(:contrib_access_level, fn ctx -> get_contributor_current_access_level(ctx.contrib) end)
-    |> run(:validate_can_edit_permissions, fn ctx -> validate_can_edit_permissions(ctx.contrib.request_info.access_level, ctx.contrib_access_level, ctx.attrs[:permissions]) end)
-    |> run(:validate_permission_level, fn ctx -> validate_permission_level(ctx.contrib.request_info.access_level, ctx.attrs[:permissions]) end)
-    |> run(:operation, fn ctx -> ProjectContributorEdited.run(ctx.me, ctx.contrib, ctx.attrs) end)
+    |> run(:change_plan, fn ctx -> {:ok, ProjectContributorEdited.plan(ctx.contrib, ctx.attrs)} end)
+    |> run(:authorize_change, fn ctx -> authorize_change(ctx.contrib.request_info.access_level, ctx.contrib_access_level, ctx.change_plan) end)
+    |> run(:operation, fn ctx -> ProjectContributorEdited.run(ctx.me, ctx.contrib, ctx.attrs, ctx.change_plan) end)
     |> run(:serialized, fn ctx -> {:ok, %{contributor: Serializer.serialize(ctx.operation)}} end)
     |> respond()
   end
@@ -49,8 +49,7 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
       {:error, :contrib_project, _} -> {:error, :internal_server_error}
       {:error, :check_permissions, _} -> {:error, :forbidden}
       {:error, :company_member, _} -> {:error, :bad_request}
-      {:error, :validate_can_edit_permissions, _} -> {:error, :forbidden}
-      {:error, :validate_permission_level, _} -> {:error, :forbidden}
+      {:error, :authorize_change, _} -> {:error, :forbidden}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end
@@ -80,30 +79,28 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
     {:ok, access_level}
   end
 
-  # Validates that the caller can edit the contributor's permissions
-  # The caller must have equal or higher access level than the contributor
-  defp validate_can_edit_permissions(caller_access_level, contributor_access_level, new_permissions) do
-    if new_permissions == nil do
+  defp authorize_change(caller_access_level, contributor_access_level, plan) do
+    {:ok, replacement_access_level} = get_replacement_current_access_level(plan)
+
+    required_level =
+      if plan.granted_role in [:champion, :reviewer] do
+        Binding.full_access()
+      else
+        plan.granted_access_level
+      end
+
+    if caller_access_level >= contributor_access_level and caller_access_level >= replacement_access_level and caller_access_level >= required_level do
       {:ok, :allowed}
     else
-      if caller_access_level >= contributor_access_level do
-        {:ok, :allowed}
-      else
-        {:error, :forbidden}
-      end
+      {:error, :forbidden}
     end
   end
 
-  # Validates that the new permission level is not higher than the caller's permission level
-  defp validate_permission_level(caller_access_level, new_member_access_level) do
-    if new_member_access_level == nil do
-      {:ok, :allowed}
-    else
-      if new_member_access_level <= caller_access_level do
-        {:ok, :allowed}
-      else
-        {:error, :forbidden}
-      end
-    end
+  defp get_replacement_current_access_level(%{replacement: :existing, target: target}) do
+    target
+    |> Repo.preload(:person)
+    |> get_contributor_current_access_level()
   end
+
+  defp get_replacement_current_access_level(_plan), do: {:ok, Binding.no_access()}
 end
