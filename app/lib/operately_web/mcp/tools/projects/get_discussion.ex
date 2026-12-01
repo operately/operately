@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.GetDiscussion do
     Definition.new!(
       name: "get_project_discussion",
       title: "Get Project Discussion",
-      description: "Returns one project discussion by identifier.",
+      description: "Returns a published project discussion or the caller's draft or scheduled discussion by ID, with replies.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:read"],
       safety_classification: :read_only,
@@ -17,7 +17,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.GetDiscussion do
       annotations: read_annotations(),
       security_schemes: read_security_schemes(),
       discovery_metadata: %{"category" => "projects"},
-      examples: [%{"title" => "Open a project discussion by ID", "arguments" => %{"discussion_id" => "comment_thread_123"}}],
+      examples: [%{"title" => "Open a project discussion or reopen a draft", "arguments" => %{"discussion_id" => "message_123"}}],
       input_schema:
         JsonSchema.object(
           %{
