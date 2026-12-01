@@ -826,6 +826,16 @@ defmodule Operately.Demo.Data do
         %{
           key: :accelerate_user_growth,
           name: "Grow self-serve revenue",
+          discussions: [
+            %{
+              title: "Which referral channel should we expand?",
+              content: "Partner referrals brought in fewer trials than paid search, but more of those teams became customers. Can we break out revenue by channel before we move the budget?"
+            },
+            %{
+              title: "When should sales join a trial?",
+              content: "Two trial teams asked about annual billing before they had finished onboarding. Could we offer a call when a team first asks about procurement?"
+            }
+          ],
           description: "Grow self-serve revenue by improving trial quality, referral loops, and the handoff from high-intent leads to sales.",
           space: :marketing_space,
           champion: :emily_davis,
@@ -843,6 +853,12 @@ defmodule Operately.Demo.Data do
         %{
           key: :increase_user_acquisition,
           name: "Convert more visitors into customers",
+          discussions: [
+            %{
+              title: "Where do trial teams get stuck?",
+              content: "The trial recordings show people inviting teammates and then leaving an empty workspace. What would we learn by giving half of new teams a sample project?"
+            }
+          ],
           description: "Increase the share of qualified visitors who start a trial, understand the product quickly, and become paying customers.",
           space: :marketing_space,
           champion: :rachel_king,
@@ -860,6 +876,12 @@ defmodule Operately.Demo.Data do
         %{
           key: :expand_into_new_markets,
           name: "Open two repeatable market segments",
+          discussions: [
+            %{
+              title: "What still needs localizing for the EU pilot?",
+              content: "The pilot customers could finish setup in English, but their finance teams asked for local invoice examples. What else do they need before they can approve a purchase?"
+            }
+          ],
           description: "Validate two segments where positioning, sales motion, and onboarding can be repeated without custom work for every account.",
           space: :marketing_space,
           champion: :paul_young,
@@ -878,6 +900,16 @@ defmodule Operately.Demo.Data do
         %{
           key: :improve_product,
           name: "Improve activation and retention",
+          discussions: [
+            %{
+              title: "Which workflow should we time next?",
+              content: "Opening a project is faster now. Could we time someone assigning the first task as well? That is where the last two usability sessions slowed down."
+            },
+            %{
+              title: "How should we follow up with quiet teams?",
+              content: "Some teams completed onboarding and then stopped updating their projects. What should we ask them before we try another reminder email?"
+            }
+          ],
           description: "Make the product easier to adopt and harder to leave by improving core workflows, collaboration, and early customer outcomes.",
           space: :product_space,
           champion: :frank_miller,
@@ -894,6 +926,12 @@ defmodule Operately.Demo.Data do
         %{
           key: :enhance_product_functionality,
           name: "Ship collaboration workflows customers adopt",
+          discussions: [
+            %{
+              title: "What counts as repeat use in the beta?",
+              content: "A dozen teams tried the shared editor during onboarding. I would like to count how many come back to edit a second document together. Does that capture adoption?"
+            }
+          ],
           description: "Deliver collaboration improvements that customers use in real work, with clear adoption signals from beta through rollout.",
           space: :product_space,
           champion: :liam_harris,
@@ -910,6 +948,12 @@ defmodule Operately.Demo.Data do
         %{
           key: :scale_up_company,
           name: "Make company operations repeatable",
+          discussions: [
+            %{
+              title: "Which hiring decisions need a finance review?",
+              content: "Two teams are ready to open roles. Can we agree on a spend threshold so managers know when they can post a role and when to bring it to Finance?"
+            }
+          ],
           description: "Turn the company operating rhythm into repeatable workflows for hiring, planning, finance, and cross-functional execution.",
           space: :company_space,
           champion: :bob_williams,
@@ -928,6 +972,12 @@ defmodule Operately.Demo.Data do
         %{
           key: :document_core_business_processes,
           name: "Standardize the company playbook",
+          discussions: [
+            %{
+              title: "Can a new manager follow the escalation guide?",
+              content: "Could someone who missed the incident review walk through the new guide? I want to know where they would look for the on-call owner."
+            }
+          ],
           description: "Document the workflows managers rely on most so onboarding, escalations, and planning happen consistently across teams.",
           space: :company_space,
           champion: :bob_williams,
@@ -944,6 +994,12 @@ defmodule Operately.Demo.Data do
         %{
           key: :expand_team_capabilities,
           name: "Build the next hiring bench",
+          discussions: [
+            %{
+              title: "Who can mentor the next cohort?",
+              content: "Three hires are through onboarding. Which parts of their first month needed a buddy, and who has time to cover those sessions for the next two hires?"
+            }
+          ],
           description: "Fill the next wave of approved roles while helping current team members grow into the responsibilities the company needs.",
           space: :people_space,
           champion: :karen_martinez,
@@ -961,6 +1017,16 @@ defmodule Operately.Demo.Data do
         %{
           key: :ensure_financial_stability,
           name: "Extend runway for Series A",
+          discussions: [
+            %{
+              title: "Which renewals belong in the runway forecast?",
+              content: "Two expansion deals are still in procurement. Can we model runway with signed renewals alone before we decide which expenses to defer?"
+            },
+            %{
+              title: "Can we move the annual tooling payment?",
+              content: "Our largest software renewal lands just before several customer invoices are due. Has anyone asked the vendor what quarterly billing would cost?"
+            }
+          ],
           description: "Create enough runway and revenue momentum to enter the Series A process with credible options and fewer financing risks.",
           space: :finance_space,
           champion: :martin_smith,

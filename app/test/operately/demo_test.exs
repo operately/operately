@@ -94,7 +94,7 @@ defmodule Operately.DemoTest do
     assert described_count > div(length(people), 2)
   end
 
-  test "all demo goals have descriptions" do
+  test "all demo goals have descriptions and one or two discussions" do
     account = account_fixture(%{full_name: "Peter Parker", email: "peter.parker@localhost"})
 
     assert {:ok, company} = Operately.Demo.run(account, "Acme Inc.", "CEO")
@@ -103,14 +103,12 @@ defmodule Operately.DemoTest do
 
     assert length(goals) > 0
 
-    assert Enum.all?(goals, fn goal ->
-             description =
-               goal.description
-               |> Operately.MD.RichText.render()
-               |> String.trim()
+    for goal <- goals do
+      assert String.trim(Operately.MD.RichText.render(goal.description)) != ""
 
-             description != ""
-           end)
+      count = length(Operately.Goals.Discussion.list(goal.id))
+      assert count in 1..2, "#{goal.name} has #{count} discussions"
+    end
   end
 
   test "project template creation" do
