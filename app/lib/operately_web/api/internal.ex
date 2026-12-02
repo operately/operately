@@ -80,6 +80,8 @@ defmodule OperatelyWeb.Api.Internal do
     ]
   )
 
+  plug OperatelyWeb.Api.Plugs.RenewPasswordChangeSession
+
   use_types(OperatelyWeb.Api.Types)
 
   import OperatelyWeb.Api
