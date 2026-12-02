@@ -5211,8 +5211,8 @@ msgid "<author/> updated the description of %{taskName}"
 msgstr "<author/> hat die Beschreibung von „%{taskName}“ aktualisiert"
 
 #.frontend
+#: ../turboui/src/DiscussionPage/index.tsx:91
 #: assets/js/pages/GoalActivityPage/index.tsx:103
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:202
 msgid "<author>%{name}</author> on <date/>"
 msgstr "<author>%{name}</author> am <date/>"
 
@@ -10169,7 +10169,7 @@ msgstr "Wenn du die Freigabe deaktivierst, funktioniert dieser Link nicht mehr. 
 #.frontend
 #: ../turboui/src/CheckInHeader/index.stories.tsx:106
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
-#: ../turboui/src/DiscussionPage/index.tsx:51
+#: ../turboui/src/DiscussionPage/index.tsx:55
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:205
 #: assets/js/pages/DiscussionEditPage/index.tsx:153
 #: assets/js/pages/DiscussionPage/page.tsx:210
@@ -10177,7 +10177,6 @@ msgstr "Wenn du die Freigabe deaktivierst, funktioniert dieser Link nicht mehr. 
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
 #: assets/js/pages/ProjectCheckInPage/page.tsx:184
 #: assets/js/pages/ProjectCheckInPage/page.tsx:230
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:104
 msgid "Discard draft"
 msgstr "Entwurf verwerfen"
 
@@ -10213,7 +10212,7 @@ msgstr "Ideen diskutieren"
 
 #.frontend
 #: ../turboui/src/SearchPage/index.tsx:325
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:62
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:52
 msgid "Discussion"
 msgstr "Diskussion"
 
@@ -10254,7 +10253,7 @@ msgstr "Diskussion nicht aktualisiert"
 #: assets/js/pages/DiscussionPage/page.tsx:163
 #: assets/js/pages/GoalActivityPage/index.tsx:82
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:37
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:186
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:38
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:55
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:55
 #: assets/js/pages/ProjectTemplateDiscussionPage/index.tsx:58
@@ -10639,7 +10638,7 @@ msgstr "Frühere Version"
 #: ../turboui/src/Checklist/index.tsx:548
 #: ../turboui/src/CommentSection/CommentItem.tsx:271
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:68
-#: ../turboui/src/DiscussionPage/index.tsx:57
+#: ../turboui/src/DiscussionPage/index.tsx:61
 #: ../turboui/src/DocumentPage/InlineComments.stories.tsx:304
 #: ../turboui/src/GoalTargetList/EditButton.tsx:24
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:176
@@ -10658,7 +10657,6 @@ msgstr "Frühere Version"
 #: assets/js/pages/ProjectAddPage/page.tsx:263
 #: assets/js/pages/ProjectCheckInPage/page.tsx:175
 #: assets/js/pages/ProjectDiscussionEditPage/page.tsx:36
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:142
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:25
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:61
 #: assets/js/pages/ProjectTemplateFilePage/index.tsx:71
@@ -11253,7 +11251,7 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/pages/MilestonePage/index.tsx:74
 #: assets/js/pages/MilestonePage/useComments.tsx:78
 #: assets/js/pages/ProfilePage/index.tsx:89
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:96
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/ProjectPage/index.tsx:215
 #: assets/js/pages/ProjectPage/index.tsx:292
 #: assets/js/pages/ProjectPage/index.tsx:799
@@ -20096,7 +20094,7 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
 #: assets/js/pages/GoalDiscussionPage/index.tsx:88
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:96
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/SpaceKpisPage/page.tsx:245
 msgid "Something went wrong. Please try again."
 msgstr "Etwas ist schiefgelaufen. Versuche es erneut."
@@ -24395,8 +24393,8 @@ msgstr "Geschäftliche E-Mail-Adresse"
 #: assets/js/pages/ProjectCheckInPage/page.tsx:148
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:32
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:34
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:179
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:181
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:33
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:35
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 msgid "Work Map"
@@ -25760,7 +25758,6 @@ msgid "noreply@yourcompany.com"
 msgstr "noreply@yourcompany.com"
 
 #.frontend
-#: ../turboui/src/DiscussionPage/index.tsx:86
 #: ../turboui/src/TemplateDiscussionPage/index.tsx:60
 #: assets/js/pages/ProjectActivityPage/index.tsx:101
 msgid "on"
