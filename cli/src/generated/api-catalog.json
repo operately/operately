@@ -25816,7 +25816,7 @@
     "tasks": "Get, list, create and manage tasks across projects and spaces"
   },
   "api_base_path": "/api/external/v1",
-  "endpoint_count": 269,
+  "endpoint_count": 273,
   "endpoints": [
     {
       "name": "create",
@@ -30546,6 +30546,28 @@
           "has_default": false
         },
         {
+          "default": "false",
+          "name": "post_as_draft",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
           "default": "true",
           "name": "send_notifications_to_everyone",
           "type": {
@@ -30879,6 +30901,30 @@
       "method": "POST",
       "namespace": "goals",
       "docstring": "Deletes a target from a goal."
+    },
+    {
+      "name": "discard_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/goals/discard_discussion",
+      "handler": "OperatelyWeb.Api.Goals.DiscardDiscussion",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "goals/discard_discussion",
+      "method": "POST",
+      "namespace": "goals",
+      "docstring": "Discards a draft or scheduled goal discussion."
     },
     {
       "name": "get",
@@ -31591,6 +31637,42 @@
       "docstring": "Lists published goal discussions. Set include_my_drafts to also include your drafts and scheduled discussions."
     },
     {
+      "name": "publish_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/goals/publish_discussion",
+      "handler": "OperatelyWeb.Api.Goals.PublishDiscussion",
+      "outputs": [
+        {
+          "default": null,
+          "name": "discussion",
+          "type": {
+            "name": "discussion",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "goals/publish_discussion",
+      "method": "POST",
+      "namespace": "goals",
+      "docstring": "Publishes a draft or scheduled goal discussion."
+    },
+    {
       "name": "reopen",
       "type": "mutation",
       "path": "/api/external/v1/goals/reopen",
@@ -32215,7 +32297,7 @@
             "name": "string",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -32226,15 +32308,37 @@
             "name": "json",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "state",
+          "type": {
+            "name": "discussion_state",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
           "has_default": false
         }
       ],
       "full_name": "goals/update_discussion",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Updates a published goal discussion by its discussion ID."
+      "docstring": "Updates the content or publication state of a goal discussion."
     },
     {
       "name": "update_due_date",
@@ -37591,6 +37695,28 @@
           "has_default": false
         },
         {
+          "default": "false",
+          "name": "post_as_draft",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
           "default": "true",
           "name": "send_notifications_to_everyone",
           "type": {
@@ -37891,6 +38017,30 @@
       "method": "POST",
       "namespace": "projects",
       "docstring": "Deletes a project milestone."
+    },
+    {
+      "name": "discard_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/projects/discard_discussion",
+      "handler": "OperatelyWeb.Api.Projects.Discussions.Discard",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "projects/discard_discussion",
+      "method": "POST",
+      "namespace": "projects",
+      "docstring": "Discards a draft or scheduled project discussion."
     },
     {
       "name": "get",
@@ -39256,6 +39406,42 @@
       "docstring": "Pauses a project."
     },
     {
+      "name": "publish_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/projects/publish_discussion",
+      "handler": "OperatelyWeb.Api.Projects.Discussions.Publish",
+      "outputs": [
+        {
+          "default": null,
+          "name": "discussion",
+          "type": {
+            "name": "discussion",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "projects/publish_discussion",
+      "method": "POST",
+      "namespace": "projects",
+      "docstring": "Publishes a draft or scheduled project discussion."
+    },
+    {
       "name": "resume",
       "type": "mutation",
       "path": "/api/external/v1/projects/resume",
@@ -39818,7 +40004,7 @@
             "name": "string",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -39829,8 +40015,30 @@
             "name": "json",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "state",
+          "type": {
+            "name": "discussion_state",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
           "has_default": false
         },
         {
@@ -39851,7 +40059,7 @@
       "full_name": "projects/update_discussion",
       "method": "POST",
       "namespace": "projects",
-      "docstring": "Updates an existing project discussion's title and/or message."
+      "docstring": "Updates the content or publication state of a project discussion."
     },
     {
       "name": "update_due_date",
@@ -43885,6 +44093,6 @@
     }
   ],
   "query_count": 81,
-  "mutation_count": 188,
+  "mutation_count": 192,
   "schema_version": 1
 }

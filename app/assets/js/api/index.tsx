@@ -5514,6 +5514,8 @@ export interface GoalsCreateDiscussionInput {
   goalId: Id;
   title: string;
   message: Json;
+  postAsDraft?: boolean;
+  scheduledAt?: string | null;
   sendNotificationsToEveryone?: boolean;
   subscriberIds?: Id[];
 }
@@ -5576,6 +5578,20 @@ export interface GoalsDeleteTargetInput {
 
 export interface GoalsDeleteTargetResult {
   success: boolean;
+}
+
+export interface GoalsDiscardDiscussionInput {
+  id: Id;
+}
+
+export interface GoalsDiscardDiscussionResult {}
+
+export interface GoalsPublishDiscussionInput {
+  id: Id;
+}
+
+export interface GoalsPublishDiscussionResult {
+  discussion: Discussion;
 }
 
 export interface GoalsReopenInput {
@@ -5672,8 +5688,10 @@ export interface GoalsUpdateDescriptionResult {
 
 export interface GoalsUpdateDiscussionInput {
   discussionId: Id;
-  title: string;
-  message: Json;
+  title?: string;
+  message?: Json;
+  state?: DiscussionState | null;
+  scheduledAt?: string | null;
 }
 
 export interface GoalsUpdateDiscussionResult {}
@@ -6576,6 +6594,8 @@ export interface ProjectsCreateDiscussionInput {
   projectId: Id;
   title: string;
   message: Json;
+  postAsDraft?: boolean;
+  scheduledAt?: string | null;
   sendNotificationsToEveryone?: boolean;
   subscriberIds?: Id[];
 }
@@ -6637,6 +6657,12 @@ export interface ProjectsDeleteMilestoneResult {
   success: boolean;
 }
 
+export interface ProjectsDiscardDiscussionInput {
+  id: Id;
+}
+
+export interface ProjectsDiscardDiscussionResult {}
+
 export interface ProjectsMoveToSpaceInput {
   projectId: Id;
   spaceId: Id;
@@ -6653,6 +6679,14 @@ export interface ProjectsPauseInput {
 
 export interface ProjectsPauseResult {
   project: Project;
+}
+
+export interface ProjectsPublishDiscussionInput {
+  id: Id;
+}
+
+export interface ProjectsPublishDiscussionResult {
+  discussion: Discussion;
 }
 
 export interface ProjectsResumeInput {
@@ -6712,8 +6746,10 @@ export interface ProjectsUpdateDescriptionResult {
 
 export interface ProjectsUpdateDiscussionInput {
   id: Id;
-  title: string;
-  message: Json;
+  title?: string;
+  message?: Json;
+  state?: DiscussionState | null;
+  scheduledAt?: string | null;
   subscriberIds?: Id[];
 }
 
@@ -8284,12 +8320,20 @@ class ApiNamespaceProjects {
     return this.client.post("/projects/delete_milestone", input);
   }
 
+  async discardDiscussion(input: ProjectsDiscardDiscussionInput): Promise<ProjectsDiscardDiscussionResult> {
+    return this.client.post("/projects/discard_discussion", input);
+  }
+
   async moveToSpace(input: ProjectsMoveToSpaceInput): Promise<ProjectsMoveToSpaceResult> {
     return this.client.post("/projects/move_to_space", input);
   }
 
   async pause(input: ProjectsPauseInput): Promise<ProjectsPauseResult> {
     return this.client.post("/projects/pause", input);
+  }
+
+  async publishDiscussion(input: ProjectsPublishDiscussionInput): Promise<ProjectsPublishDiscussionResult> {
+    return this.client.post("/projects/publish_discussion", input);
   }
 
   async resume(input: ProjectsResumeInput): Promise<ProjectsResumeResult> {
@@ -8450,6 +8494,14 @@ class ApiNamespaceGoals {
 
   async deleteTarget(input: GoalsDeleteTargetInput): Promise<GoalsDeleteTargetResult> {
     return this.client.post("/goals/delete_target", input);
+  }
+
+  async discardDiscussion(input: GoalsDiscardDiscussionInput): Promise<GoalsDiscardDiscussionResult> {
+    return this.client.post("/goals/discard_discussion", input);
+  }
+
+  async publishDiscussion(input: GoalsPublishDiscussionInput): Promise<GoalsPublishDiscussionResult> {
+    return this.client.post("/goals/publish_discussion", input);
   }
 
   async reopen(input: GoalsReopenInput): Promise<GoalsReopenResult> {
@@ -12716,6 +12768,18 @@ export default {
           defaultApiClient.apiNamespaceProjects.updatePermissions(input),
       }),
 
+    publishDiscussion: (input: ProjectsPublishDiscussionInput) =>
+      defaultApiClient.apiNamespaceProjects.publishDiscussion(input),
+    usePublishDiscussion: () =>
+      useMutation<ProjectsPublishDiscussionInput, ProjectsPublishDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceProjects.publishDiscussion(input),
+      ),
+    publishDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: ProjectsPublishDiscussionInput) =>
+          defaultApiClient.apiNamespaceProjects.publishDiscussion(input),
+      }),
+
     updateMilestoneDueDate: (input: ProjectsUpdateMilestoneDueDateInput) =>
       defaultApiClient.apiNamespaceProjects.updateMilestoneDueDate(input),
     useUpdateMilestoneDueDate: () =>
@@ -12838,6 +12902,18 @@ export default {
       mutationOptions({
         mutationFn: (input: ProjectsUpdateMilestoneInput) =>
           defaultApiClient.apiNamespaceProjects.updateMilestone(input),
+      }),
+
+    discardDiscussion: (input: ProjectsDiscardDiscussionInput) =>
+      defaultApiClient.apiNamespaceProjects.discardDiscussion(input),
+    useDiscardDiscussion: () =>
+      useMutation<ProjectsDiscardDiscussionInput, ProjectsDiscardDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceProjects.discardDiscussion(input),
+      ),
+    discardDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: ProjectsDiscardDiscussionInput) =>
+          defaultApiClient.apiNamespaceProjects.discardDiscussion(input),
       }),
 
     updateChampion: (input: ProjectsUpdateChampionInput) => defaultApiClient.apiNamespaceProjects.updateChampion(input),
@@ -13227,6 +13303,17 @@ export default {
         mutationFn: (input: GoalsUpdateTargetInput) => defaultApiClient.apiNamespaceGoals.updateTarget(input),
       }),
 
+    discardDiscussion: (input: GoalsDiscardDiscussionInput) =>
+      defaultApiClient.apiNamespaceGoals.discardDiscussion(input),
+    useDiscardDiscussion: () =>
+      useMutation<GoalsDiscardDiscussionInput, GoalsDiscardDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceGoals.discardDiscussion(input),
+      ),
+    discardDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: GoalsDiscardDiscussionInput) => defaultApiClient.apiNamespaceGoals.discardDiscussion(input),
+      }),
+
     close: (input: GoalsCloseInput) => defaultApiClient.apiNamespaceGoals.close(input),
     useClose: () =>
       useMutation<GoalsCloseInput, GoalsCloseResult>((input) => defaultApiClient.apiNamespaceGoals.close(input)),
@@ -13285,6 +13372,17 @@ export default {
       mutationOptions({
         mutationFn: (input: GoalsCreateAccessMembersInput) =>
           defaultApiClient.apiNamespaceGoals.createAccessMembers(input),
+      }),
+
+    publishDiscussion: (input: GoalsPublishDiscussionInput) =>
+      defaultApiClient.apiNamespaceGoals.publishDiscussion(input),
+    usePublishDiscussion: () =>
+      useMutation<GoalsPublishDiscussionInput, GoalsPublishDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceGoals.publishDiscussion(input),
+      ),
+    publishDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: GoalsPublishDiscussionInput) => defaultApiClient.apiNamespaceGoals.publishDiscussion(input),
       }),
 
     createCheck: (input: GoalsCreateCheckInput) => defaultApiClient.apiNamespaceGoals.createCheck(input),

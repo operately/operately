@@ -7,6 +7,7 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussionTest do
   import Operately.GoalsFixtures
 
   alias Operately.Access.Binding
+  alias Operately.Support.Api.UnpublishedDiscussions
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -81,6 +82,34 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussionTest do
     assert {200, _} = request(ctx.conn, ctx.discussion)
     assert_discussion_edited(ctx.discussion)
     assert is_nil(Repo.reload!(ctx.discussion).author_id)
+  end
+
+  test "another editor cannot change, publish, or discard a draft", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_space_member(:author, :space)
+      |> Factory.add_goal(:goal, :space, space_access: Binding.no_access(), company_access: Binding.no_access())
+
+    ctx = UnpublishedDiscussions.setup(ctx, :goal_id, ctx.goal)
+    UnpublishedDiscussions.assert_other_editor_cannot_write(ctx, :goals, :discussion_id)
+  end
+
+  test "external clients can edit a scheduled discussion and publish its draft", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space) |> Factory.add_api_token(:token, :creator, read_only: false)
+    time = Operately.Time.days_from_now(1) |> DateTime.to_iso8601()
+    attrs = %{goal_id: Paths.goal_id(ctx.goal), title: "Planned", message: rich_text("Original", :as_string), scheduled_at: time}
+    assert {200, %{discussion: %{state: "scheduled", id: id}}} = external_mutation(ctx.conn, ctx.token, "goals/create_discussion", attrs)
+
+    assert {400, _} = external_mutation(ctx.conn, ctx.token, "goals/create_discussion", Map.put(attrs, :post_as_draft, true))
+    assert {400, _} = external_mutation(ctx.conn, ctx.token, "goals/update_discussion", %{discussion_id: id, state: "draft", scheduled_at: time})
+    assert {400, _} = external_mutation(ctx.conn, ctx.token, "goals/update_discussion", %{discussion_id: id, scheduled_at: "2020-01-01T00:00:00Z"})
+    assert {200, _} = external_mutation(ctx.conn, ctx.token, "goals/update_discussion", %{discussion_id: id, state: "draft"})
+    edited = rich_text("Edited", :as_string)
+    assert {200, _} = external_mutation(ctx.conn, ctx.token, "goals/update_discussion", %{discussion_id: id, message: edited})
+    assert {200, %{discussion: %{id: ^id, state: "draft", scheduled_at: nil, body: ^edited}}} = external_query(ctx.conn, ctx.token, "goals/get_discussion", %{id: id})
+    assert {200, %{discussion: %{id: ^id, state: "published"}}} = external_mutation(ctx.conn, ctx.token, "goals/publish_discussion", %{id: id})
   end
 
   test "external clients can edit and read using the returned discussion ID", ctx do
