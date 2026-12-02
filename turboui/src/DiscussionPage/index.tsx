@@ -15,6 +15,7 @@ import type { RichTextHandlers } from "../RichContent/types";
 import { OngoingDraftActions } from "../OngoingDraftActions";
 import { DiscardDiscussionDraftModal } from "../DiscardDiscussionDraftModal";
 import { IconEdit, IconTrash } from "../icons";
+import { Trans } from "../Translate";
 
 export namespace DiscussionPage {
   export interface Props {
@@ -43,6 +44,9 @@ export namespace DiscussionPage {
 export function DiscussionPage(props: DiscussionPage.Props) {
   const { t } = useTranslation();
   const [discardOpen, setDiscardOpen] = React.useState(false);
+  const date = (
+    <FormattedTime {...props.formattedTimePreferences} time={props.discussion.insertedAt} format="long-date" />
+  );
   const options: Page.Option[] = [];
   if (props.draft?.onDiscard) {
     options.push({
@@ -82,14 +86,16 @@ export function DiscussionPage(props: DiscussionPage.Props) {
             {props.discussion.author && <Avatar person={props.discussion.author} size={50} />}
             <div>
               <h1 className="text-content-accent text-2xl font-bold leading-tight">{props.discussion.title}</h1>
-              <div className="inline-flex items-center gap-1 text-content-dimmed">
-                {props.discussion.author?.fullName && <span>{props.discussion.author.fullName}</span>}
-                {props.discussion.author && <span>{t("on")}</span>}
-                <FormattedTime
-                  {...props.formattedTimePreferences}
-                  time={props.discussion.insertedAt}
-                  format="long-date"
-                />
+              <div className="text-content-dimmed">
+                {props.discussion.author ? (
+                  <Trans
+                    i18nKey="<author>{{name}}</author> on <date/>"
+                    values={{ name: props.discussion.author.fullName }}
+                    components={{ author: <span />, date }}
+                  />
+                ) : (
+                  date
+                )}
               </div>
             </div>
           </div>

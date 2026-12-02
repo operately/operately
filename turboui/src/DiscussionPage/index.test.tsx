@@ -9,6 +9,9 @@ import { createMockRichTextHandlers } from "../utils/storybook/richEditor";
 import { asRichText } from "../utils/storybook/richContent";
 import { DiscussionPage } from ".";
 import type { CommentSectionProps } from "../CommentSection";
+import { i18n, setupTestCatalog } from "../../test/i18n";
+
+setupTestCatalog();
 
 function renderPage(overrides: Partial<DiscussionPage.Props> = {}) {
   const props: DiscussionPage.Props = {
@@ -38,6 +41,21 @@ function renderPage(overrides: Partial<DiscussionPage.Props> = {}) {
 }
 
 describe("DiscussionPage", () => {
+  it("uses the translated author and date phrase", async () => {
+    await i18n.changeLanguage("pt-BR");
+    renderPage({
+      discussion: {
+        title: "Release plan",
+        body: asRichText("Coordinate the launch."),
+        author: { id: "author-1", fullName: "Ana & Rui", avatarUrl: null },
+        insertedAt: new Date("2020-08-11T12:00:00Z"),
+      },
+      formattedTimePreferences: { ...defaultFormattedTimePreferences, locale: "pt-BR", timezone: "UTC" },
+    });
+
+    expect(screen.getByText("Ana & Rui").parentElement).toHaveTextContent("Ana & Rui em 11 de agosto de 2020");
+  });
+
   it("places the Edit link in the page options menu", async () => {
     renderPage({ editLink: "/templates/template-1/discussions/discussion-1/edit" });
     const user = userEvent.setup();
