@@ -516,13 +516,15 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
     run_step(multi, :files, fn %{template: template, me: author} ->
       validate_resource_parent!(template, parent_folder_id)
 
-      Enum.map(files, fn attrs ->
-        position = insert_position!(template.id, parent_folder_id)
-        node = persist!(ResourceNode.changeset(%{project_template_id: template.id, parent_folder_id: parent_folder_id, type: :file, position: position}))
+      created_files =
+        Enum.map(files, fn attrs ->
+          position = insert_position!(template.id, parent_folder_id)
+          node = persist!(ResourceNode.changeset(%{project_template_id: template.id, parent_folder_id: parent_folder_id, type: :file, position: position}))
 
-        create_resource_content!(:file, node.id, author.id, template.company_id, attrs)
-        |> preload_resource()
-      end)
+          create_resource_content!(:file, node.id, author.id, template.company_id, attrs)
+        end)
+
+      Repo.preload(created_files, [:node, :author, :blob, :preview_blob])
     end)
   end
 
