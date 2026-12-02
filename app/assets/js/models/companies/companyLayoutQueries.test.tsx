@@ -1,15 +1,17 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React from "react";
+import { createRoot } from "react-dom/client";
 import axios from "axios";
 import Api from "@/api";
 import { queryClient, useLoadedQuery } from "@/api/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, focusManager, onlineManager } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
 import {
   companyLayoutInputs,
   fetchCompany,
   prefetchCompanyLayout,
   useCompanyLayoutQueries,
+  useCompanyLayoutState,
   useRefreshCompanyLayout,
 } from "./companyLayoutQueries";
 import { useEditCompany } from "./companyLifecycle";
@@ -161,3 +163,57 @@ it("keeps optional failures nonfatal on the first load", async () => {
   expect(result.current.billingAccessState).toBeNull();
   expect(axios.get).toHaveBeenCalledTimes(4);
 });
+
+it.each(["focus", "reconnect"])(
+  "suppresses cached private children after a failed %s access refresh",
+  async (event) => {
+    responses("Private", "active", 1);
+    const inputs = companyLayoutInputs();
+    await prefetchCompanyLayout(inputs);
+    class ErrorBoundary extends React.Component<React.PropsWithChildren, { failed: boolean }> {
+      state = { failed: false };
+      static getDerivedStateFromError() {
+        return { failed: true };
+      }
+      render() {
+        return this.state.failed ? <div data-test-id="access-error" /> : this.props.children;
+      }
+    }
+    function PrivateLayout() {
+      const layout = useCompanyLayoutState(inputs);
+      return layout ? <div data-test-id="private-content">{layout.company.name}</div> : null;
+    }
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      act(() =>
+        root.render(
+          <QueryClientProvider client={queryClient}>
+            <ErrorBoundary>
+              <PrivateLayout />
+            </ErrorBoundary>
+          </QueryClientProvider>,
+        ),
+      );
+      expect(container.querySelector('[data-test-id="private-content"]')).not.toBeNull();
+      jest.mocked(axios.get).mockRejectedValue({ status: 404 });
+      await act(async () => {
+        if (event === "focus") {
+          focusManager.setFocused(false);
+          focusManager.setFocused(true);
+        } else {
+          onlineManager.setOnline(false);
+          onlineManager.setOnline(true);
+        }
+      });
+      await waitFor(() => expect(container.querySelector('[data-test-id="access-error"]')).not.toBeNull());
+      expect(container.querySelector('[data-test-id="private-content"]')).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      consoleError.mockRestore();
+      focusManager.setFocused(undefined);
+      onlineManager.setOnline(true);
+    }
+  },
+);
