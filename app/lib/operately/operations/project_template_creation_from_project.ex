@@ -49,11 +49,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
   end
 
   defp load_project_discussions(repo, project_id) do
-    from(discussion in Message.published_project_discussions(),
-      where: discussion.project_id == ^project_id,
-      order_by: [desc: discussion.inserted_at, desc: discussion.id],
-      preload: [:author]
-    )
+    Message.for_project(project_id)
     |> repo.all()
   end
 
