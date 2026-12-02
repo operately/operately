@@ -33,7 +33,7 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
     source_path = temp_path("blob-io-existing-source.txt")
     File.write!(source_path, "existing blob content")
 
-    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
+    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("existing blob content")})
 
     on_exit(fn ->
       cleanup_paths([source_path, storage_path(blob)])
@@ -44,6 +44,17 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
     assert uploaded_blob.id == blob.id
     assert uploaded_blob.status == :uploaded
     assert File.read!(storage_path(uploaded_blob)) == "existing blob content"
+  end
+
+  test "upload_to_blob/2 leaves a mismatched server upload pending", ctx do
+    source_path = temp_path("blob-io-mismatched-source.txt")
+    File.write!(source_path, "short")
+    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: 6})
+
+    on_exit(fn -> cleanup_paths([source_path, storage_path(blob)]) end)
+
+    assert {:error, :invalid_upload} = BlobIO.upload_to_blob(blob, source_path)
+    assert Operately.Repo.reload(blob).status == :pending
   end
 
   test "download_to_path/2 copies a blob into a destination file", ctx do
@@ -94,7 +105,8 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
         put_file: fn path, incoming_source_path, headers ->
           send(self(), {:put_file, path, incoming_source_path, headers})
           :ok
-        end do
+        end,
+        object_size: fn _path -> {:ok, File.stat!(source_path).size} end do
         assert {:ok, blob} = BlobIO.create_and_upload_company_file(ctx.company, ctx.creator, source_path, "text/plain")
 
         assert blob.storage_type == :s3
@@ -120,7 +132,7 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
     test "upload_to_blob/2 uploads through the S3 HTTP wrapper", ctx do
       source_path = temp_path("blob-io-s3-existing-source.txt")
       File.write!(source_path, "existing blob content")
-      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("existing blob content")})
 
       expected_headers = [
         {"Content-Type", blob.content_type},
@@ -135,7 +147,8 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
         put_file: fn path, incoming_source_path, headers ->
           send(self(), {:put_file, path, incoming_source_path, headers})
           :ok
-        end do
+        end,
+        object_size: fn _path -> {:ok, File.stat!(source_path).size} end do
         assert {:ok, uploaded_blob} = BlobIO.upload_to_blob(blob, source_path)
 
         assert uploaded_blob.id == blob.id

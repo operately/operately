@@ -84,6 +84,19 @@ defmodule OperatelyWeb.Api.People.UpdatePictureTest do
                  avatar_url: Operately.Blobs.Blob.url(ctx.blob)
                })
     end
+
+    test "returns a client error for an incomplete upload", ctx do
+      File.rm!(Path.join("/media", Operately.Blobs.Blob.path(ctx.blob)))
+
+      assert {400, _} = mutation(ctx.conn, [:people, :update_picture], %{
+        person_id: Paths.person_id(ctx.creator),
+        avatar_blob_id: ctx.blob.id,
+        avatar_url: Operately.Blobs.Blob.url(ctx.blob)
+      })
+
+      assert Repo.reload(ctx.creator).avatar_blob_id == nil
+      assert Repo.reload(ctx.blob).status == :pending
+    end
   end
 
   describe "updating another person's picture" do
@@ -118,7 +131,7 @@ defmodule OperatelyWeb.Api.People.UpdatePictureTest do
     test "admins can update the picture", ctx do
       promote_me_to_admin(ctx)
 
-      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id})
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id}) |> store_blob!()
 
       assert {200, %{person: person}} =
                mutation(ctx.conn, [:people, :update_picture], %{
@@ -142,7 +155,7 @@ defmodule OperatelyWeb.Api.People.UpdatePictureTest do
     setup :register_and_log_in_account
 
     test "sets avatar blob and url", ctx do
-      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id})
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id}) |> store_blob!()
 
       assert {200, %{person: person}} =
                mutation(ctx.conn, [:people, :update_picture], %{
@@ -164,12 +177,19 @@ defmodule OperatelyWeb.Api.People.UpdatePictureTest do
     test "does not enqueue a limit email for avatar uploads", ctx do
       enable_billing()
 
+      blob_fixture(%{
+        company_id: ctx.company.id,
+        author_id: ctx.person.id,
+        status: :uploaded,
+        size: Operately.Billing.Plans.storage_limit_bytes(:free) - 1
+      })
+
       blob =
         blob_fixture(%{
           company_id: ctx.company.id,
           author_id: ctx.person.id,
-          size: Operately.Billing.Plans.storage_limit_bytes(:free)
-        })
+          size: 1
+        }) |> store_blob!()
 
       Oban.Testing.with_testing_mode(:manual, fn ->
         assert {200, _res} =

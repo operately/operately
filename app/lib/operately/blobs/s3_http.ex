@@ -4,6 +4,7 @@ defmodule Operately.Blobs.S3Http do
   alias Operately.Blobs.S3Config
 
   @download_recv_timeout_ms 60_000
+  @metadata_timeout_ms 10_000
   @upload_chunk_size_bytes 64 * 1024
   @upload_connect_timeout_ms 30_000
   @upload_recv_timeout_ms 3_600_000
@@ -14,6 +15,38 @@ defmodule Operately.Blobs.S3Http do
     retry: false,
     redirect: false
   ]
+
+  def object_size(path) when is_binary(path) do
+    with {:ok, url} <- S3Config.presigned_url(:head, path, [], [], expires_in: 3600) do
+      case Req.head(url,
+             connect_options: [timeout: @metadata_timeout_ms],
+             pool_timeout: @metadata_timeout_ms,
+             receive_timeout: @metadata_timeout_ms,
+             retry: false,
+             redirect: false
+           ) do
+        {:ok, %Req.Response{status: 200, headers: headers}} -> content_length(headers)
+        {:ok, %Req.Response{status: 404}} -> {:error, :not_found}
+        {:ok, %Req.Response{status: status}} -> {:error, {:http_error, status}}
+        {:error, reason} -> {:error, reason}
+      end
+    end
+  end
+
+  defp content_length(headers) when is_map(headers) do
+    case Map.get(headers, "content-length") do
+      [value] when is_binary(value) ->
+        case Integer.parse(value) do
+          {size, ""} when size >= 0 -> {:ok, size}
+          _ -> {:error, :invalid_metadata}
+        end
+
+      _ ->
+        {:error, :invalid_metadata}
+    end
+  end
+
+  defp content_length(_headers), do: {:error, :invalid_metadata}
 
   def put_file(path, source_path, headers) when is_binary(path) and is_binary(source_path) and is_list(headers) do
     with {:ok, url} <- S3Config.presigned_url(:put, path, headers, [], expires_in: 3600) do
