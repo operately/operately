@@ -19,7 +19,7 @@ defmodule Operately.CompanyTransfers.BlobIO do
 
   def upload_to_blob(%Blob{} = blob, source_path) do
     with {:ok, blob} <- Operately.Blobs.Upload.upload(blob, source_path),
-         {:ok, blob} <- Blobs.update_blob(blob, %{status: :uploaded}) do
+         {:ok, blob} <- Blobs.finalize_upload(blob) do
       {:ok, blob}
     end
   end

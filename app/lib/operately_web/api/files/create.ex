@@ -41,6 +41,7 @@ defmodule OperatelyWeb.Api.Files.Create do
       {:error, :parent_folder, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
       {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
+      {:error, :operation, %{error: :invalid_upload}} -> {:error, :bad_request}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end
