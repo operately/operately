@@ -172,6 +172,19 @@ defmodule OperatelyWeb.Api.Files.CreateTest do
 
       assert Repo.reload(ctx.preview).status == :uploaded
     end
+
+    test "returns a client error and leaves the file unattached when preview bytes are missing", ctx do
+      File.rm!(Path.join("/media", Operately.Blobs.Blob.path(ctx.preview)))
+
+      assert {400, _} = mutation(ctx.conn, [:files, :create], %{
+        resource_hub_id: Paths.resource_hub_id(ctx.hub),
+        files: [%{blob_id: ctx.blob.id, preview_blob_id: ctx.preview.id, name: "File", description: RichText.rich_text("description", :as_string)}]
+      })
+
+      assert ResourceHubs.list_files(ctx.hub) == []
+      assert Repo.reload(ctx.blob).status == :pending
+      assert Repo.reload(ctx.preview).status == :pending
+    end
   end
 
   describe "permissions" do
@@ -197,7 +210,7 @@ defmodule OperatelyWeb.Api.Files.CreateTest do
       test "if caller has levels company=#{@test.company} and space=#{@test.space}, then expect code=#{@test.expected}", ctx do
         space = create_space(ctx, @test.company, @test.space)
         resource_hub = resource_hub_fixture(ctx.creator, space)
-        blob = blob_fixture(%{author_id: ctx.person.id, company_id: ctx.company.id})
+        blob = blob_fixture(%{author_id: ctx.person.id, company_id: ctx.company.id}) |> store_blob!()
 
         assert {code, res} = mutation(ctx.conn, [:files, :create], %{
           resource_hub_id: Paths.resource_hub_id(resource_hub),

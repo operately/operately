@@ -4,6 +4,7 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploadedTest do
 
   import Operately.BlobsFixtures
   import Operately.PeopleFixtures
+  import Mock
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -14,8 +15,17 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploadedTest do
   describe "mark_blob_uploaded functionality" do
     setup :register_and_log_in_account
 
+    test "leaves a missing upload pending and does not change usage", ctx do
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id, size: 5})
+      before_usage = Operately.Billing.company_storage_bytes(ctx.company)
+
+      assert {400, _} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
+      assert Operately.Blobs.get_blob!(blob.id).status == :pending
+      assert Operately.Billing.company_storage_bytes(ctx.company) == before_usage
+    end
+
     test "marks a pending blob as uploaded", ctx do
-      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id})
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id}) |> store_blob!()
 
       assert {200, res} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
 
@@ -47,12 +57,28 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploadedTest do
         size: threshold - 1
       })
 
-      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id, size: 1})
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id, size: 1}) |> store_blob!()
 
       Oban.Testing.with_testing_mode(:manual, fn ->
         assert {200, _res} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
         assert length(all_enqueued(worker: Operately.Billing.NearLimitAlertEmailWorker)) == 1
+        assert {200, _res} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
+        assert length(all_enqueued(worker: Operately.Billing.NearLimitAlertEmailWorker)) == 1
       end)
+    end
+
+    test "returns a controlled server error when storage metadata cannot be read", ctx do
+      previous_storage_type = Application.get_env(:operately, :storage_type)
+      Application.put_env(:operately, :storage_type, "s3")
+      on_exit(fn -> Application.put_env(:operately, :storage_type, previous_storage_type) end)
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id, size: 5})
+
+      with_mock Operately.Blobs.S3Http, object_size: fn _path -> {:error, :timeout} end do
+        assert {500, _} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
+      end
+
+      assert Operately.Blobs.get_blob!(blob.id).status == :pending
+      assert Operately.Billing.company_storage_bytes(ctx.company) == 0
     end
 
     test "does not allow marking another person's blob", ctx do
@@ -85,7 +111,7 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploadedTest do
           account_id: ctx.account.id,
           author_id: nil,
           company_id: nil
-        })
+        }) |> store_blob!()
 
       assert {200, res} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
 

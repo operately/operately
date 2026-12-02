@@ -33,6 +33,7 @@ export async function uploadToSignedUrl(args: SignedUploadArgs): Promise<void> {
 
       await axios.put(args.signedUploadUrl, formData, {
         timeout: args.timeoutMs,
+        headers: process.env.OPERATELY_E2E_USER_AGENT ? { "User-Agent": process.env.OPERATELY_E2E_USER_AGENT } : {},
       });
 
       return;
