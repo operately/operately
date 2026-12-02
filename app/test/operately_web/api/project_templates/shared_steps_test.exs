@@ -1,6 +1,7 @@
 defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   use Operately.DataCase
 
+  alias Operately.Blobs.Blob
   alias Operately.ProjectTemplates.{Milestone, ProjectTemplate, Task}
   alias Operately.Support.QueryCounter
   alias Operately.Tasks.Status
@@ -158,6 +159,38 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
     assert small_reads == large_reads
     assert Map.fetch!(small_reads, "project_template_milestones") > 0
     assert Map.fetch!(small_reads, "project_template_tasks") > 0
+  end
+
+  test "file association reads stay constant across batches", ctx do
+    uploaded = %{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded}
+
+    files =
+      for name <- ["First", "Second", "Third"] do
+        blob = Operately.BlobsFixtures.blob_fixture(uploaded)
+        preview = Operately.BlobsFixtures.blob_fixture(uploaded)
+        %{name: name, blob_id: blob.id, preview_blob_id: preview.id}
+      end
+
+    sources = ["project_template_resource_nodes", "people", "blobs"]
+    {{:ok, [_]}, single_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, Enum.take(files, 1)) end)
+    {{:ok, [_, _, _]}, batch_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, files) end)
+
+    assert %{"project_template_resource_nodes" => 1, "people" => 1} = batch_reads
+
+    # Each extra file validates its upload and preview. Association reads must stay constant.
+    assert Map.fetch!(batch_reads, "blobs") <= Map.fetch!(single_reads, "blobs") + 2 * (length(files) - 1)
+  end
+
+  test "file batch keeps parent placement and persisted positions", ctx do
+    ctx = ctx |> Factory.add_project_template_resource_folder(:folder, :template) |> Factory.add_blob(:blob)
+    ctx.blob |> Blob.changeset(%{status: :uploaded}) |> Repo.update!()
+    ctx = Factory.add_project_template_resource_file(ctx, :existing, :template, :blob, parent_folder: :folder, position: 0)
+
+    assert {:ok, files} = create_files(ctx, [%{name: "First", blob_id: ctx.blob.id}, %{name: "Second", blob_id: ctx.blob.id}], ctx.folder.id)
+    assert Enum.map(files, & &1.name) == ["First", "Second"]
+    assert Enum.map(files, & &1.node.position) == [1, 0]
+    assert Enum.map(files, & &1.node.parent_folder_id) == [ctx.folder.id, ctx.folder.id]
+    assert Repo.reload!(ctx.existing.node).position == 2
   end
 
   test "workflow rebuild preserves ordering and scopes board and milestone tasks", ctx do
@@ -390,6 +423,10 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   end
 
   defp create_task(template, attrs), do: run_step(template, &Steps.create_task(&1, attrs), :task)
+
+  defp create_files(ctx, files, parent_folder_id \\ nil) do
+    run_step(ctx.template, &(&1 |> Ecto.Multi.put(:me, ctx.creator) |> Steps.create_files(parent_folder_id, files)), :files)
+  end
 
   defp update_task(template, task, attrs) do
     run_step(template, &(&1 |> Ecto.Multi.put(:task, task) |> Steps.update_task(attrs)), :updated_task)
