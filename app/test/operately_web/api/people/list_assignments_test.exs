@@ -56,6 +56,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
       assert p1.due
       assert p1.type == "check_in"
       assert p1.role == "owner"
+      assert p1.task_status == nil
       assert p1.action_label == "Submit weekly check-in"
       assert p1.path
       assert p1.origin
