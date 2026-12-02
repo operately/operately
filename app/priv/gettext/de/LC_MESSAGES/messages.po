@@ -5671,7 +5671,7 @@ msgstr "Laufende Arbeit"
 
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
-#: ../turboui/src/GoalPage/index.tsx:257
+#: ../turboui/src/GoalPage/index.tsx:260
 #: ../turboui/src/ProfilePage/index.tsx:190
 #: ../turboui/src/ProjectPage/index.tsx:347
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:57
@@ -7240,8 +7240,6 @@ msgstr "Inhalt"
 #.frontend
 #: ../turboui/src/DiscussionForm/index.tsx:31
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:39
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:88
-#: assets/js/pages/GoalDiscussionNewPage/useForm.tsx:28
 msgid "Body is required"
 msgstr "Inhalt ist erforderlich"
 
@@ -7452,8 +7450,6 @@ msgstr "Darf nicht dieselbe Person wie der Champion sein"
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:114
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:83
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:60
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:68
 #: assets/js/pages/GoalReopenPage/Form.tsx:34
 #: assets/js/pages/ProjectCheckInPage/page.tsx:231
 #: assets/js/pages/SpacePage/page.tsx:256
@@ -7865,7 +7861,7 @@ msgstr "Check-in überfällig"
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/CheckIns.tsx:17
-#: ../turboui/src/GoalPage/index.tsx:240
+#: ../turboui/src/GoalPage/index.tsx:243
 #: ../turboui/src/ProjectPage/CheckIns.tsx:18
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:40
 #: assets/js/pages/GoalCheckInNewPage/navigation.tsx:21
@@ -10173,6 +10169,7 @@ msgstr "Wenn du die Freigabe deaktivierst, funktioniert dieser Link nicht mehr. 
 #.frontend
 #: ../turboui/src/CheckInHeader/index.stories.tsx:106
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
+#: ../turboui/src/DiscussionPage/index.tsx:51
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:205
 #: assets/js/pages/DiscussionEditPage/index.tsx:153
 #: assets/js/pages/DiscussionPage/page.tsx:210
@@ -10238,7 +10235,7 @@ msgstr "Diskussion nicht aktualisiert"
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/Discussions.tsx:29
-#: ../turboui/src/GoalPage/index.tsx:246
+#: ../turboui/src/GoalPage/index.tsx:249
 #: ../turboui/src/MilestonePage/index.tsx:212
 #: ../turboui/src/ProjectPage/Discussions.tsx:27
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:46
@@ -10250,7 +10247,7 @@ msgstr "Diskussion nicht aktualisiert"
 #: ../turboui/src/TemplateProjectPage/index.tsx:34
 #: assets/js/features/SpaceTools/Discussions/RegularState.tsx:21
 #: assets/js/features/SpaceTools/Discussions/ZeroState.tsx:21
-#: assets/js/features/goals/GoalSubpageNavigation/index.tsx:20
+#: assets/js/features/goals/useGoalDiscussionNavigation.ts:18
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:38
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:60
 #: assets/js/pages/DiscussionEditPage/index.tsx:174
@@ -10315,7 +10312,7 @@ msgstr "Dokument"
 #.frontend
 #: ../turboui/src/DocsAndFiles/PageDocsAndFiles.tsx:75
 #: ../turboui/src/DocsAndFiles/index.tsx:121
-#: ../turboui/src/GoalPage/index.tsx:252
+#: ../turboui/src/GoalPage/index.tsx:255
 #: ../turboui/src/MilestonePage/index.tsx:218
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:52
 #: ../turboui/src/ResourceHub/DraftNodesList.tsx:39
@@ -10642,7 +10639,7 @@ msgstr "Frühere Version"
 #: ../turboui/src/Checklist/index.tsx:548
 #: ../turboui/src/CommentSection/CommentItem.tsx:271
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:68
-#: ../turboui/src/DiscussionPage/index.tsx:47
+#: ../turboui/src/DiscussionPage/index.tsx:57
 #: ../turboui/src/DocumentPage/InlineComments.stories.tsx:304
 #: ../turboui/src/GoalTargetList/EditButton.tsx:24
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:176
@@ -10657,6 +10654,7 @@ msgstr "Frühere Version"
 #: assets/js/pages/DiscussionPage/page.tsx:201
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:123
 #: assets/js/pages/GoalCheckInPage/Options.tsx:34
+#: assets/js/pages/GoalDiscussionEditPage/index.tsx:36
 #: assets/js/pages/ProjectAddPage/page.tsx:263
 #: assets/js/pages/ProjectCheckInPage/page.tsx:175
 #: assets/js/pages/ProjectDiscussionEditPage/page.tsx:36
@@ -11250,6 +11248,7 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/models/tasks/useTaskArchiveChange.ts:25
 #: assets/js/pages/AccountNotificationSettingsPage/index.tsx:73
 #: assets/js/pages/CompanyAdminPage/page.tsx:27
+#: assets/js/pages/GoalDiscussionPage/index.tsx:88
 #: assets/js/pages/HomePage/index.tsx:74
 #: assets/js/pages/MilestonePage/index.tsx:74
 #: assets/js/pages/MilestonePage/useComments.tsx:78
@@ -12191,8 +12190,6 @@ msgstr "Dateien nicht hochgeladen"
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:164
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:66
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:78
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:56
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:59
 msgid "Fill out all the required fields"
 msgstr "Fülle alle Pflichtfelder aus"
 
@@ -14883,8 +14880,7 @@ msgstr "Neues Unternehmen"
 #.frontend
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:85
 #: assets/js/pages/DiscussionNewPage/index.tsx:22
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:26
-#: assets/js/pages/GoalDiscussionNewPage/index.tsx:18
+#: assets/js/pages/GoalDiscussionNewPage/index.tsx:39
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:41
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:40
 msgid "New Discussion"
@@ -16365,7 +16361,7 @@ msgstr[1] "Seit %{count} Tagen überfällig"
 
 #.elixir
 #.frontend
-#: ../turboui/src/GoalPage/index.tsx:237
+#: ../turboui/src/GoalPage/index.tsx:240
 #: ../turboui/src/MilestonePage/index.tsx:208
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:31
 #: ../turboui/src/TemplateProjectPage/index.tsx:30
@@ -16817,8 +16813,6 @@ msgstr "Tarife"
 #: ../turboui/src/DiscussionForm/index.tsx:63
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:38
 #: assets/js/features/DiscussionForm/Form.tsx:21
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:39
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:38
 msgid "Please add a title"
 msgstr "Füge einen Titel hinzu"
 
@@ -16930,7 +16924,6 @@ msgstr "Ankündigungen veröffentlichen"
 
 #.frontend
 #: ../turboui/src/NewDiscussionPage/index.tsx:34
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:63
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:44
 msgid "Post Discussion"
 msgstr "Diskussion veröffentlichen"
@@ -18904,7 +18897,6 @@ msgstr "Wie System"
 #: assets/js/features/ProjectRetrospective/Form.tsx:82
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:173
 #: assets/js/pages/CompanyRenamePage/index.tsx:48
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:59
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:30
 #: assets/js/pages/SpaceEditPage/index.tsx:54
 msgid "Save"
@@ -20103,6 +20095,7 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
+#: assets/js/pages/GoalDiscussionPage/index.tsx:88
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:96
 #: assets/js/pages/SpaceKpisPage/page.tsx:245
 msgid "Something went wrong. Please try again."
@@ -20327,8 +20320,6 @@ msgstr "Starte einen neuen Chat, öffne + → Konnektoren und aktiviere Operatel
 #.frontend
 #: ../turboui/src/NewDiscussionPage/index.tsx:27
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:56
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:45
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:44
 msgid "Start a new discussion..."
 msgstr "Neue Diskussion starten …"
 
@@ -22656,8 +22647,6 @@ msgstr "Titel ist erforderlich"
 #: ../turboui/src/NewDocumentPage/index.tsx:82
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:51
 #: assets/js/features/DiscussionForm/Form.tsx:18
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:36
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:35
 msgid "Title..."
 msgstr "Titel …"
 
@@ -24387,8 +24376,8 @@ msgstr "Geschäftliche E-Mail-Adresse"
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:98
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:112
 #: ../turboui/src/WorkMapV2/index.tsx:104
-#: assets/js/features/goals/GoalSubpageNavigation/index.tsx:15
-#: assets/js/features/goals/GoalSubpageNavigation/index.tsx:17
+#: assets/js/features/goals/useGoalDiscussionNavigation.ts:13
+#: assets/js/features/goals/useGoalDiscussionNavigation.ts:15
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:59
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:61
 #: assets/js/pages/GoalActivityPage/index.tsx:78
@@ -25771,6 +25760,7 @@ msgid "noreply@yourcompany.com"
 msgstr "noreply@yourcompany.com"
 
 #.frontend
+#: ../turboui/src/DiscussionPage/index.tsx:86
 #: ../turboui/src/TemplateDiscussionPage/index.tsx:60
 #: assets/js/pages/ProjectActivityPage/index.tsx:101
 msgid "on"

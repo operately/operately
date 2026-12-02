@@ -3,7 +3,12 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
-import { useCreateGoalDiscussion, useEditGoalDiscussion } from "./goalDiscussionLifecycle";
+import {
+  useCreateGoalDiscussion,
+  useEditGoalDiscussion,
+  usePublishGoalDiscussion,
+  useDiscardGoalDiscussion,
+} from "./goalDiscussionLifecycle";
 import Api from "@/api";
 import { QueryClient } from "@tanstack/react-query";
 import { invalidateGoalDiscussionQueries } from "./goalDiscussionLifecycle";
@@ -20,7 +25,7 @@ it("refreshes the discussion's goal, list and detail variants without touching a
     Api.goals.getQueryKey({ id: "goal1" }),
     Api.goals.countChildrenQueryKey({ id: "renamed-goal1" }),
     Api.goals.listDiscussionsQueryKey({ goalId: "goal1" }),
-    Api.goals.listDiscussionsQueryKey({ goalId: "old-goal1" }),
+    Api.goals.listDiscussionsQueryKey({ goalId: "old-goal1", includeMyDrafts: true }),
     Api.goals.getDiscussionQueryKey({ id: "discussion1" }),
     Api.goals.getDiscussionQueryKey({ id: "old-discussion1" }),
     Api.companies.listActivitiesQueryKey({ scopeType: "goal", scopeId: "goal1", actions: [] }),
@@ -47,6 +52,8 @@ beforeEach(() => {
 
 const mutations = [
   ["create", useCreateGoalDiscussion, { goalId: "goal1", title: "Title", message: "{}" }],
+  ["publish", () => usePublishGoalDiscussion("goal1"), { id: "discussion1" }],
+  ["discard", () => useDiscardGoalDiscussion("goal1"), { id: "discussion1" }],
   ["edit", () => useEditGoalDiscussion("goal1"), { discussionId: "discussion1", title: "Title", message: "{}" }],
 ] as const;
 
