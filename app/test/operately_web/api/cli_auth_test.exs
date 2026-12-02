@@ -30,6 +30,29 @@ defmodule OperatelyWeb.Api.CliAuthTest do
   end
 
   describe "auth_password" do
+    test "an established invited account accepts a new personal link only after password authentication", ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      {:ok, %{member_account: account}} = Operately.Operations.PasswordFirstTimeChanging.run(%{password: "VictimPassword123!"}, invites.invitation_b)
+
+      invite =
+        Operately.InviteLinksFixtures.personal_invite_link_fixture(%{
+          company_id: invites.member_a.company_id,
+          person_id: invites.member_a.id,
+          author_id: invites.invitation_a.author_id
+        })
+
+      payload = %{email: account.email, password: "WrongPassword123!", invite_token: invite.token}
+      count = Repo.aggregate(CliAuthSession, :count)
+      assert {401, _} = mutation(ctx.conn, [:cli_auth, :auth_password], payload)
+      assert Repo.aggregate(CliAuthSession, :count) == count
+      assert Repo.reload!(invite).is_active
+      assert {200, res} = mutation(ctx.conn, [:cli_auth, :auth_password], %{payload | password: "VictimPassword123!"})
+      assert res.bootstrap_token
+      assert Repo.reload!(account).hashed_password == account.hashed_password
+      assert Repo.reload!(account).first_login_at == account.first_login_at
+      refute Repo.reload!(invite).is_active
+    end
+
     test "returns bootstrap token and one company for a single-company account", ctx do
       assert {200, res} =
                mutation(ctx.conn, [:cli_auth, :auth_password], %{
@@ -849,6 +872,20 @@ end
       assert Operately.People.get_person(ctx.lonely_account, ctx.company)
     end
 
+    test "personal acceptance verifies the bootstrap account and completes onboarding without changing credentials", ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      {:ok, _, wrong_token} = CliAuthSession.create_authenticated_session(ctx.account, :password, :signup)
+      assert {400, _} = bootstrap_mutation(ctx.conn, wrong_token, [:cli_auth, :join_with_invite], %{token: invites.invitation_a.token})
+      assert Repo.reload!(invites.invitation_a).is_active
+      {:ok, _, token} = CliAuthSession.create_authenticated_session(invites.account, :google, :signup)
+      assert {200, _} = bootstrap_mutation(ctx.conn, token, [:cli_auth, :join_with_invite], %{token: invites.invitation_b.token})
+      assert Repo.reload!(invites.account).hashed_password == invites.account.hashed_password
+      assert Repo.reload!(invites.account).first_login_at
+      refute Repo.reload!(invites.invitation_a).is_active
+      refute Repo.reload!(invites.invitation_b).is_active
+      assert {400, _} = bootstrap_mutation(ctx.conn, token, [:cli_auth, :join_with_invite], %{token: invites.invitation_a.token})
+    end
+
     test "joins a personal invite using an authenticated bootstrap session for the invited account", ctx do
       {:ok, account} = Operately.People.Account.create("Invited Member", "invited@example.com", :crypto.strong_rand_bytes(32) |> Base.encode64())
 
@@ -986,6 +1023,52 @@ end
   end
 
   describe "join_company" do
+    test "rejects an active provisioning invitation for an established account", ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      account = invites.account |> Ecto.Changeset.change(first_login_at: ~U[2026-01-01 00:00:00Z]) |> Repo.update!()
+      sessions = Repo.aggregate(CliAuthSession, :count)
+
+      assert {400, %{message: "Invalid token"}} =
+               mutation(ctx.conn, [:cli_auth, :join_company], %{
+                 token: invites.invitation_a.token,
+                 password: "ReplacementPassword123!",
+                 password_confirmation: "ReplacementPassword123!"
+               })
+
+      assert Repo.reload!(account).hashed_password == account.hashed_password
+      assert Repo.reload!(account).first_login_at == account.first_login_at
+      assert Repo.aggregate(CliAuthSession, :count) == sessions
+    end
+
+    test "a retained invitation cannot replace credentials or issue a session", ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      password = "VictimPassword123!"
+      payload = %{token: invites.invitation_b.token, password: password, password_confirmation: password}
+      assert {200, _} = mutation(ctx.conn, [:cli_auth, :join_company], payload)
+      account = Repo.reload!(invites.account)
+      sessions = Repo.aggregate(Operately.People.AccountToken, :count)
+      bootstrap_sessions = Repo.aggregate(Operately.People.CliAuthSession, :count)
+      activities = Repo.aggregate(Operately.Activities.Activity, :count)
+      refute Repo.reload!(invites.invitation_a).is_active
+      refute Repo.reload!(invites.invitation_b).is_active
+
+      assert {400, response} =
+               mutation(ctx.conn, [:cli_auth, :join_company], %{
+                 token: invites.invitation_a.token,
+                 password: "ReplacementPassword123!",
+                 password_confirmation: "ReplacementPassword123!"
+               })
+
+      refute Map.has_key?(response, :bootstrap_token)
+      assert Repo.reload!(account).hashed_password == account.hashed_password
+      assert Repo.reload!(account).first_login_at == account.first_login_at
+      assert Operately.People.get_account_by_email_and_password(account.email, password)
+      refute Operately.People.get_account_by_email_and_password(account.email, "ReplacementPassword123!")
+      assert Repo.aggregate(Operately.People.AccountToken, :count) == sessions
+      assert Repo.aggregate(Operately.People.CliAuthSession, :count) == bootstrap_sessions
+      assert Repo.aggregate(Operately.Activities.Activity, :count) == activities
+    end
+
     test "sets password and joins company for a personal invite link", ctx do
       {:ok, account} = Operately.People.Account.create("Invited Member", "invited@example.com", :crypto.strong_rand_bytes(32) |> Base.encode64())
 

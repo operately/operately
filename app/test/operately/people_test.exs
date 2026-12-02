@@ -695,4 +695,18 @@ defmodule Operately.PeopleTest do
       end)
     end
   end
+
+  describe "mark_account_first_login/1" do
+    test "reloads stale accounts, preserves the established timestamp and revokes provisioning links" do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      {:ok, account} = People.mark_account_first_login(invites.account)
+      assert account.first_login_at
+      refute Repo.reload!(invites.invitation_a).is_active
+      refute Repo.reload!(invites.invitation_b).is_active
+      established = account |> Ecto.Changeset.change(first_login_at: ~U[2026-01-01 00:00:00Z]) |> Repo.update!()
+      assert {:ok, reloaded} = People.mark_account_first_login(invites.account)
+      assert reloaded.first_login_at == established.first_login_at
+      assert reloaded.hashed_password == invites.account.hashed_password
+    end
+  end
 end

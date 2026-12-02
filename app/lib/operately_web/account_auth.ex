@@ -24,9 +24,8 @@ defmodule OperatelyWeb.AccountAuth do
   """
   def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil) do
     context = analytics_context || OperatelyWeb.Analytics.context(conn)
+    {:ok, account} = People.mark_account_first_login(account)
     Operately.Analytics.on_login(account, context)
-
-    People.mark_account_first_login(account)
 
     token = People.generate_account_session_token(account)
     path = params["redirect_to"] || get_session(conn, :redirect_to) || get_session(conn, :account_return_to) || after_login_path(account)
