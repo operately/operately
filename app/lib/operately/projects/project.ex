@@ -415,12 +415,7 @@ defmodule Operately.Projects.Project do
   end
 
   def list_discussions(project_id, draft_author \\ nil) do
-    from(m in Message,
-      where: m.project_id == ^project_id,
-      order_by: [desc: m.inserted_at, desc: m.id],
-      preload: [:author]
-    )
-    |> Message.published_or_authored_by(draft_author)
+    Message.for_project(project_id, draft_author)
     |> Repo.all()
     |> Message.load_comments_count()
   end

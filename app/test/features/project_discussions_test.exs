@@ -78,6 +78,39 @@ defmodule Operately.Features.ProjectDiscussionTest do
     |> Steps.assert_new_discussion_email_sent()
   end
 
+  feature "an author reopens, edits, and discards a private draft", ctx do
+    ctx
+    |> Steps.visit_project_page()
+    |> Steps.click_new_discussion()
+    |> Steps.fill_in_discussion_title("Private draft")
+    |> Steps.save_as_draft()
+    |> Steps.reopen_unpublished_discussion(%{title: "Private draft", badge: "Draft"})
+    |> Steps.edit_draft_body("Revised idea")
+    |> Steps.discard_draft("Private draft")
+  end
+
+  feature "an author reschedules a discussion and returns it to draft", ctx do
+    ctx
+    |> Steps.visit_project_page()
+    |> Steps.click_new_discussion()
+    |> Steps.fill_in_discussion_title("Launch date")
+    |> Steps.fill_in_discussion_content("Launch details")
+    |> Steps.schedule_discussion(7)
+    |> Steps.reopen_unpublished_discussion(%{title: "Launch date", badge: "Scheduled"})
+    |> Steps.assert_scheduled_for(7)
+    |> Steps.reschedule_discussion(9)
+    |> Steps.assert_scheduled_for(9)
+    |> Steps.return_to_draft()
+  end
+
+  feature "other members see an unpublished discussion only after the author publishes it", ctx do
+    ctx
+    |> Steps.given_draft_and_scheduled_discussions()
+    |> Steps.assert_hidden_from_reviewer()
+    |> Steps.publish_as_author()
+    |> Steps.assert_published_once()
+  end
+
   feature "editing a discussion", ctx do
     ctx
     |> Steps.given_a_discussion_exists()
