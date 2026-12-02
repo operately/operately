@@ -24,6 +24,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateDiscussionTest do
 
     discussion = Operately.Repo.get!(Message, ToolConnHelper.decode_id!(discussion.id))
 
+    assert discussion.state == :published
     assert discussion.title == "Project discussion"
     assert ToolConnHelper.rich_text_to_string(discussion.body) == "Project discussion content"
 
@@ -31,6 +32,19 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateDiscussionTest do
 
     refute list.send_to_everyone
     assert Enum.map(list.subscriptions, & &1.person_id) == [ctx.creator.id]
+  end
+
+  test "creates drafts and scheduled discussions" do
+    ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_project(:project, :space)
+    conn = ToolConnHelper.conn(ctx)
+    inputs = %{"project_id" => Paths.project_id(ctx.project), "title" => "Planning", "content" => "Agenda"}
+    time = Operately.Time.days_from_now(1) |> DateTime.truncate(:second)
+
+    assert {:ok, %{discussion: draft}} = CreateDiscussion.call(conn, Map.put(inputs, "post_as_draft", true))
+    assert Operately.Repo.get!(Message, ToolConnHelper.decode_id!(draft.id)).state == :draft
+
+    assert {:ok, %{discussion: scheduled}} = CreateDiscussion.call(conn, Map.put(inputs, "scheduled_at", DateTime.to_iso8601(time)))
+    assert %{state: :scheduled, scheduled_at: ^time} = Operately.Repo.get!(Message, ToolConnHelper.decode_id!(scheduled.id))
   end
 
   test "subscribes selected people from notify_person_ids" do
