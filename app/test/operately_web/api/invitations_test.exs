@@ -131,6 +131,39 @@ defmodule OperatelyWeb.Api.InvitationsTest do
       mutation(ctx.conn, [:invitations, :join_company_via_invite_link], params)
     end
 
+    test "personal acceptance requires the invited account and preserves its password", ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      account = invites.account
+      assert {401, _} = mutation(Phoenix.ConnTest.build_conn(), [:invitations, :join_company_via_invite_link], %{token: invites.invitation_a.token})
+      assert {400, _} = execute(ctx, %{token: invites.invitation_a.token})
+      assert Repo.reload!(invites.invitation_a).is_active
+      conn = log_in_account(ctx.conn, account, hd(invites.companies))
+      assert {200, _} = mutation(conn, [:invitations, :join_company_via_invite_link], %{token: invites.invitation_b.token})
+      assert Repo.reload!(account).hashed_password == account.hashed_password
+      assert Repo.reload!(account).first_login_at
+      refute Repo.reload!(invites.invitation_a).is_active
+      refute Repo.reload!(invites.invitation_b).is_active
+      assert {400, _} = mutation(conn, [:invitations, :join_company_via_invite_link], %{token: invites.invitation_a.token})
+    end
+
+    test "an established account accepts a new personal invitation without changing credentials", ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      {:ok, account} = Operately.People.mark_account_first_login(invites.account)
+
+      invite =
+        Operately.InviteLinksFixtures.personal_invite_link_fixture(%{
+          company_id: invites.member_a.company_id,
+          person_id: invites.member_a.id,
+          author_id: invites.invitation_a.author_id
+        })
+
+      conn = log_in_account(ctx.conn, account, hd(invites.companies))
+      assert {200, _} = mutation(conn, [:invitations, :join_company_via_invite_link], %{token: invite.token})
+      assert Repo.reload!(account).hashed_password == account.hashed_password
+      assert Repo.reload!(account).first_login_at == account.first_login_at
+      refute Repo.reload!(invite).is_active
+    end
+
     test "returns error when token is unknown", ctx do
       assert {400, res} = execute(ctx, %{token: "bad-token"})
       assert res.message == "Invalid invite link"

@@ -14,12 +14,27 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompany do
   end
 
   def call(conn, inputs) do
-    case validate(inputs) do
-      {:ok, invite_link} ->
-        Operately.Operations.PasswordFirstTimeChanging.run(inputs, invite_link, OperatelyWeb.Analytics.context(conn))
-        {:ok, %{result: gettext("Password successfully changed")}}
-      {:error, reason} ->
+    with {:ok, invite_link} <- validate(inputs),
+         {:ok, _} <- Operately.Operations.PasswordFirstTimeChanging.run(inputs, invite_link, OperatelyWeb.Analytics.context(conn)) do
+      {:ok, %{result: gettext("Password successfully changed")}}
+    else
+      {:error, reason} when is_binary(reason) ->
         {:error, :bad_request, reason}
+
+      {:error, :provisioning, :invalid_invitation, _} ->
+        {:error, :bad_request, gettext("Invalid token")}
+
+      {:error, :member_account, changeset, _} ->
+        message =
+          changeset
+          |> Ecto.Changeset.traverse_errors(&Operately.I18n.ValidationErrors.translate/1)
+          |> Enum.flat_map(fn {_field, messages} -> messages end)
+          |> Enum.at(0, gettext("The request was malformed"))
+
+        {:error, :bad_request, message}
+
+      {:error, _step, _reason, _} ->
+        {:error, :internal_server_error}
     end
   end
 
