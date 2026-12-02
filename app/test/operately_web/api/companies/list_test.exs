@@ -99,6 +99,61 @@ defmodule OperatelyWeb.Api.Companies.ListTest do
     end
   end
 
+  test "retained sessions select only active companies, including owner and billing lists", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_company_owner(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
+    ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
+    other = Factory.add_company(ctx, :other, ctx.member.account).other
+    conn = delete_req_header(ctx.conn, "x-company-id")
+    filters = [%{}, %{is_company_owner: true}, %{can_manage_billing: true}]
+
+    for filter <- filters do
+      assert {200, %{companies: companies}} = query(conn, [:companies, :list], filter)
+      assert Enum.any?(companies, &(&1.id == Paths.company_id(ctx.company)))
+    end
+
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
+
+    for filter <- filters do
+      assert {200, %{companies: companies}} = query(conn, [:companies, :list], filter)
+      assert Enum.map(companies, & &1.id) == [Paths.company_id(other)]
+    end
+
+    other_conn = put_req_header(conn, "x-company-id", Paths.company_id(other))
+    assert {200, _} = query(other_conn, [:companies, :get], %{})
+    assert Operately.People.get_account_by_session_token(get_session(conn, :account_token)).id == ctx.member.account_id
+
+    other_person = Operately.People.get_person(ctx.member.account, other)
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(other_person, other_person)
+    assert {200, %{companies: []}} = query(conn, [:companies, :list], %{})
+    assert {200, _} = query(conn, [:people, :get_account], %{})
+  end
+
+  test "an account session remains usable in another company after its person is deleted", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
+    assert is_nil(ctx.member.account.first_login_at)
+    other = Factory.add_company(ctx, :other, ctx.member.account).other
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, ctx.member)
+    refute Repo.get(Operately.People.Person, ctx.member.id)
+    assert {404, _} = query(ctx.conn, [:companies, :get], %{})
+    conn = delete_req_header(ctx.conn, "x-company-id")
+    assert {200, %{companies: [company]}} = query(conn, [:companies, :list], %{})
+    assert company.id == Paths.company_id(other)
+    assert {200, _} = query(put_req_header(conn, "x-company-id", Paths.company_id(other)), [:companies, :get], %{})
+  end
+
+  test "company selection excludes either inactive membership field", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
+    conn = delete_req_header(ctx.conn, "x-company-id")
+
+    for attrs <- [%{suspended: true, suspended_at: nil}, %{suspended: false, suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)}] do
+      ctx.creator |> Ecto.Changeset.change(attrs) |> Repo.update!()
+
+      for filter <- [%{}, %{is_company_owner: true}, %{can_manage_billing: true}] do
+        assert {200, %{companies: []}} = query(conn, [:companies, :list], filter)
+      end
+    end
+  end
+
   defp find_in_response(res, company) do
     Enum.find(res.companies, fn c -> c.id == OperatelyWeb.Paths.company_id(company) end)
   end
