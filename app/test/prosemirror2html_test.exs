@@ -85,6 +85,30 @@ defmodule Prosemirror2HtmlTest do
     end
   end
 
+  test "renders integer heading levels one through six" do
+    for level <- 1..6 do
+      heading = %{"type" => "heading", "attrs" => %{"level" => level}, "content" => [%{"type" => "text", "text" => "Title"}]}
+      assert Prosemirror2Html.convert_node(heading, @opts) == "<h#{level}>Title</h#{level}>"
+    end
+  end
+
+  test "preserves escaped, formatted children for invalid or missing heading levels" do
+    child = %{"type" => "text", "text" => "<Safe & readable>", "marks" => [%{"type" => "bold"}]}
+    invalid_attrs = [
+      %{},
+      %{"level" => 0},
+      %{"level" => 7},
+      %{"level" => "1"},
+      %{"level" => 1.0},
+      %{"level" => ~s(1><img src="https://example.invalid/pixel"><h1)}
+    ]
+
+    for attrs <- invalid_attrs do
+      heading = %{"type" => "heading", "attrs" => attrs, "content" => [child]}
+      assert Prosemirror2Html.convert_node(heading, @opts) == "<strong>&lt;Safe &amp; readable&gt;</strong>"
+    end
+  end
+
   @fullExample %{
     "type" => "doc",
     "content" => [
