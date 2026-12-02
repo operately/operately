@@ -1,4 +1,4 @@
-<%= title(OperatelyEmail.Emails.CommentAddedEmail.heading(@author, @comment_context)) %>
+<%= title(OperatelyEmail.Emails.CommentAddedEmail.heading(@author, @parent_action)) %>
 
 <%= spacer() %>
 

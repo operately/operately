@@ -3917,7 +3917,6 @@
   "commented on the project resumption": "hat die Fortsetzung des Projekts kommentiert",
   "commented on the project retrospective": "hat den Projektrückblick kommentiert",
   "commented on the task \"{{task_name}}\"": "hat die Aufgabe „{{task_name}}“ kommentiert",
-  "commented on: {{title}}": "hat kommentiert: {{title}}",
   "completed": "abgeschlossen",
   "completed the milestone \"{{milestone_title}}\"": "hat den Meilenstein „{{milestone_title}}“ abgeschlossen",
   "concrete actions or deliverables": "konkrete Aktionen oder Ergebnisse",

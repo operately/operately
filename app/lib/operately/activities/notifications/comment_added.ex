@@ -1,5 +1,5 @@
 defmodule Operately.Activities.Notifications.CommentAdded do
-  alias Operately.{Goals, Messages, Projects, Repo}
+  alias Operately.{Goals, Projects, Repo}
   alias Operately.Updates.Comment
 
   def dispatch(activity) do
@@ -15,11 +15,8 @@ defmodule Operately.Activities.Notifications.CommentAdded do
   end
 
   defp get_subscribers(%{content: content, author_id: author_id}) do
-    case Repo.get(Comment, content["comment_id"]) do
-      %Comment{entity_type: :message, entity_id: message_id} ->
-        Messages.Notifications.get_subscribers(message_id, ignore: [author_id])
-
-      %Comment{entity_type: :comment_thread, entity_id: thread_id} ->
+    case Repo.get_by(Comment, id: content["comment_id"], entity_type: :comment_thread) do
+      %Comment{entity_id: thread_id} ->
         thread_subscribers(content, thread_id, author_id)
 
       nil ->

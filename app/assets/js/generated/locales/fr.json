@@ -4017,7 +4017,6 @@
   "commented on the project resumption": "a commenté la reprise du projet",
   "commented on the project retrospective": "a commenté le bilan du projet",
   "commented on the task \"{{task_name}}\"": "a commenté la tâche « {{task_name}} »",
-  "commented on: {{title}}": "a ajouté un commentaire sur : {{title}}",
   "completed": "terminé",
   "completed the milestone \"{{milestone_title}}\"": "a terminé le jalon « {{milestone_title}} »",
   "concrete actions or deliverables": "des actions concrètes ou des livrables",

@@ -234,7 +234,16 @@ defmodule Operately.Notifications.DigestItemsTest do
     Map.merge(ctx, %{kpi: kpi, check_in: check_in, update: update, retrospective: retrospective, goal_closing: closing, activity_thread: thread})
   end
 
-  defp localized_activity(ctx, action, overrides \\ %{}) do
+  defp localized_activity(ctx, action, overrides \\ %{})
+
+  defp localized_activity(ctx, "comment_added", overrides) do
+    thread = ctx.activity_thread
+    comment = Operately.CommentsFixtures.comment_fixture(ctx.creator, entity_id: thread.id, entity_type: :comment_thread)
+    content = %{"goal_id" => ctx.goal.id, "activity_id" => ctx.goal_closing.id, "comment_thread_id" => thread.id, "comment_id" => comment.id}
+    activity_fixture(author_id: ctx.creator.id, action: "comment_added", content: Map.merge(content, overrides))
+  end
+
+  defp localized_activity(ctx, action, overrides) do
     discussion_id =
       case action do
         "project_discussion_submitted" -> ctx.project_discussion.id
@@ -254,15 +263,7 @@ defmodule Operately.Notifications.DigestItemsTest do
       "description" => Operately.Support.RichText.rich_text("Literal content"),
       "new_description" => Operately.Support.RichText.rich_text("Literal content")
     }
-    content =
-      if action == "comment_added" do
-        creation = Repo.one!(from a in Operately.Activities.Activity, where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^ctx.project_discussion.id)
-        content |> Map.delete("goal_id") |> Map.put("activity_id", creation.id)
-      else
-        content
-      end
-    thread_id = if action == "comment_added", do: nil, else: thread.id
-    activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread_id)
+    activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread.id)
   end
 
   test "skips items when a related task has been deleted", ctx do
