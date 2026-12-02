@@ -100,7 +100,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
   step :reopen_draft, ctx do
     ctx
     |> UI.click(testid: UI.testid(["nav-item", "Discussions"]))
-    |> UI.assert_text("Draft")
+    |> UI.assert_has(css: "[data-discussion-state='draft']")
     |> UI.refute_text("1", testid: "tab-discussions")
     |> UI.click_link(ctx.draft.title)
     |> UI.click(testid: "continue-editing")
@@ -168,7 +168,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
       |> UI.click(testid: "publish-now")
       |> UI.assert_has(testid: "continue-editing")
       |> UI.click(testid: UI.testid(["nav-item", "Discussions"]))
-      |> UI.assert_text("Scheduled")
+      |> UI.assert_has(css: "[data-discussion-state='scheduled']")
       |> UI.click_link(ctx.draft.title)
       |> UI.assert_has(testid: "continue-editing")
 
