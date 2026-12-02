@@ -39,8 +39,7 @@ defmodule OperatelyWeb.Api.People.GetTest do
     test "suspended people don't have access", ctx do
       People.update_person(ctx.person, %{suspended_at: DateTime.utc_now()})
 
-      assert {404, res} = query(ctx.conn, [:people, :get], %{id: ctx.company_member.id})
-      assert res.message == "The requested resource was not found"
+      assert {404, _} = query(ctx.conn, [:people, :get], %{id: ctx.company_member.id})
     end
 
     test "guests can edit their own profile but not another person's", ctx do

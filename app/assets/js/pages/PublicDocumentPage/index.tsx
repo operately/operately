@@ -1,3 +1,4 @@
+import { clearCompanyContext } from "@/routes/clearCompanyContext";
 import React from "react";
 import { useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -35,4 +36,9 @@ function Page() {
   );
 }
 
-export default { name: "PublicDocumentPage", loader: async () => null, Page } as PageModule;
+export default {
+  name: "PublicDocumentPage",
+  loader: async () => null,
+  Page,
+  onNavigate: clearCompanyContext,
+} as PageModule;

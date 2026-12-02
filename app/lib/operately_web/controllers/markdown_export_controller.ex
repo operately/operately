@@ -127,8 +127,10 @@ defmodule OperatelyWeb.MarkdownExportController do
 
       _ ->
         with account when not is_nil(account) <- Map.get(conn.assigns, :current_account),
-             %Companies.Company{} = company <- conn.assigns[:current_company] do
-          Plug.Conn.assign(conn, :current_person, People.get_person!(account, company))
+             %Companies.Company{} = company <- conn.assigns[:current_company],
+             person <- People.get_person(account, company),
+             true <- People.Person.active?(person) do
+          Plug.Conn.assign(conn, :current_person, person)
         else
           _ -> conn
         end

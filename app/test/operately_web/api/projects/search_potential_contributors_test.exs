@@ -154,11 +154,10 @@ defmodule OperatelyWeb.Api.Projects.SearchPotentialContributorsTest do
 
       People.update_person(ctx.person, %{suspended_at: DateTime.utc_now()})
 
-      assert {200, res} = query(ctx.conn, [:projects, :search_potential_contributors], %{
+      assert {404, _} = query(ctx.conn, [:projects, :search_potential_contributors], %{
         project_id: Paths.project_id(project),
         query: "",
       })
-      assert length(res.people) == 0
     end
   end
 

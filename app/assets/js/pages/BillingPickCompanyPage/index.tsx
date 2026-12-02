@@ -1,3 +1,4 @@
+import { clearCompanyContext } from "@/routes/clearCompanyContext";
 import { loader, useLoadedData } from "./loader";
 import * as React from "react";
 
@@ -5,7 +6,7 @@ import { BillingPickCompanyPage } from "turboui";
 import { PageModule } from "@/routes/types";
 import { Paths } from "@/routes/paths";
 
-export default { name: "BillingPickCompanyPage", loader, Page } as PageModule;
+export default { name: "BillingPickCompanyPage", loader, Page, onNavigate: clearCompanyContext } as PageModule;
 
 function Page() {
   const { companies } = useLoadedData();
