@@ -3,8 +3,9 @@ defmodule OperatelyWeb.PageHTML do
 
   embed_templates "page.html"
 
-  def js_files do
-    js_manifest()
+  def js_files(manifest \\ js_manifest()) do
+    manifest
+    |> Enum.filter(fn {_, asset} -> asset["isEntry"] == true end)
     |> Enum.map(fn {_, asset} -> asset["file"] end)
     |> Enum.filter(fn path -> String.ends_with?(path, ".js") end)
     |> Enum.map(fn path -> "/" <> path end)
