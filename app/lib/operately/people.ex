@@ -261,7 +261,7 @@ defmodule Operately.People do
     Account.password_changeset(account, attrs, hash_password: false)
   end
 
-  def update_account_password(account, password, attrs) do
+  def update_account_password(account, password, attrs, session_token \\ nil) do
     changeset =
       account
       |> Account.password_changeset(attrs)
@@ -270,12 +270,16 @@ defmodule Operately.People do
     Ecto.Multi.new()
     |> Ecto.Multi.update(:account, changeset)
     |> Ecto.Multi.delete_all(:tokens, AccountToken.account_and_contexts_query(account, :all))
+    |> maybe_insert_session_token(session_token)
     |> Repo.transaction()
     |> case do
       {:ok, %{account: account}} -> {:ok, account}
-      {:error, :account, changeset, _} -> {:error, changeset}
+      {:error, _step, changeset, _} -> {:error, changeset}
     end
   end
+
+  defp maybe_insert_session_token(multi, nil), do: multi
+  defp maybe_insert_session_token(multi, session_token), do: Ecto.Multi.insert(multi, :session_token, session_token)
 
   def create_api_token(%Person{} = person, attrs \\ %{}) when is_map(attrs) do
     raw_token = ApiToken.generate_raw_token()

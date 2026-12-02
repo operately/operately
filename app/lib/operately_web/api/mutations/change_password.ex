@@ -13,8 +13,7 @@ defmodule OperatelyWeb.Api.Mutations.ChangePassword do
       account <- conn.assigns[:current_account],
       :ok <- verify_presence_of_fields(inputs),
       :ok <- verify_password_confirmation(inputs),
-      :ok <- verify_current_password(account, inputs),
-      :ok <- change_password(conn, inputs)
+      {:ok, _result} <- Operately.People.update_account_password(account, inputs.current_password, %{password: inputs.new_password}, conn.assigns.password_change_session_token)
     ) do
       {:ok, %{}}
     else
@@ -29,13 +28,6 @@ defmodule OperatelyWeb.Api.Mutations.ChangePassword do
     end
   end
 
-  defp verify_current_password(account, inputs) do
-    case Operately.People.Account.valid_password?(account, inputs[:current_password]) do
-      true -> :ok
-      false -> {:error, :forbidden}
-    end
-  end
-
   defp verify_presence_of_fields(inputs) do
     with(
       true <- verify_non_empty_string?(inputs[:current_password]),
@@ -45,19 +37,6 @@ defmodule OperatelyWeb.Api.Mutations.ChangePassword do
       :ok
     else
       _ -> {:error, :forbidden}
-    end
-  end
-
-  defp change_password(conn, inputs) do
-    account = conn.assigns[:current_account]
-
-    changeset = Operately.People.Account.password_changeset(account, %{
-      password: inputs.new_password
-    })
-
-    case Operately.Repo.update(changeset) do
-      {:ok, _} -> :ok
-      {:error, _} -> {:error, :forbidden}
     end
   end
 
