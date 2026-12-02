@@ -27,7 +27,8 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
           %{suspended: true, suspended_at: nil},
           %{suspended: false, suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)}
         ] do
-      ctx.person |> Ecto.Changeset.change(attrs) |> Operately.Repo.update!()
+      ctx.person |> Operately.Repo.reload!() |> Ecto.Changeset.change(attrs) |> Operately.Repo.update!()
+      assert Map.take(Operately.Repo.reload!(ctx.person), [:suspended, :suspended_at]) == attrs
 
       for path <- paths do
         response = get(conn, path)

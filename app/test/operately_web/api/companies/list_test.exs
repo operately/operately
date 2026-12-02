@@ -146,7 +146,8 @@ defmodule OperatelyWeb.Api.Companies.ListTest do
     conn = delete_req_header(ctx.conn, "x-company-id")
 
     for attrs <- [%{suspended: true, suspended_at: nil}, %{suspended: false, suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)}] do
-      ctx.creator |> Ecto.Changeset.change(attrs) |> Repo.update!()
+      ctx.creator |> Repo.reload!() |> Ecto.Changeset.change(attrs) |> Repo.update!()
+      assert Map.take(Repo.reload!(ctx.creator), [:suspended, :suspended_at]) == attrs
 
       for filter <- [%{}, %{is_company_owner: true}, %{can_manage_billing: true}] do
         assert {200, %{companies: []}} = query(conn, [:companies, :list], filter)

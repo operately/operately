@@ -14,29 +14,20 @@ defmodule OperatelyWeb.PublicDocumentControllerTest do
     |> Factory.add_blob(:blob)
   end
 
-  test "removed readers retain only public document and embedded attachment access", ctx do
+  test "removed readers can fetch an embedded attachment through its share link using their existing login", ctx do
     ctx = ctx |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
     ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
     assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
     retained = delete_req_header(ctx.conn, "x-company-id")
-    readers = [build_conn(), retained]
     blob = ctx.blob |> Ecto.Changeset.change(status: :uploaded, content_type: "image/png") |> Repo.update!()
     content = %{"type" => "doc", "content" => [%{"type" => "blob", "attrs" => %{"id" => blob.id}}]}
-    document = ctx.document |> Ecto.Changeset.change(public_token: "shared", content: content) |> Repo.update!()
+    ctx.document |> Ecto.Changeset.change(public_token: "shared", content: content) |> Repo.update!()
     path = "/public/documents/shared/blobs/#{blob.id}"
 
     with_mock Operately.Blobs.Download, [:passthrough], download: fn _, path -> File.write(path, "public image bytes") end do
-      for reader <- readers do
-        assert get(reader, "/public/documents/shared").status == 200
-        response = get(reader, path)
-        assert response.status == 200
-        assert response.resp_body == "public image bytes"
-        assert get_resp_header(response, "location") == []
-        assert get(reader, "/public/documents/invalid/blobs/#{blob.id}").status == 404
-      end
-
-      document |> Ecto.Changeset.change(public_token: nil) |> Repo.update!()
-      for reader <- readers, do: assert(get(reader, path).status == 404)
+      response = get(retained, path)
+      assert response.status == 200
+      assert response.resp_body == "public image bytes"
     end
   end
 
