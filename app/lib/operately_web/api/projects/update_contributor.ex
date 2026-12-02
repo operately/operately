@@ -32,9 +32,10 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
     |> run(:project, fn ctx -> Project.get(ctx.me, id: ctx.contrib.project_id, company_id: ctx.me.company_id) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.contrib.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
     |> run(:company_member, fn ctx -> validate_company_member(ctx.project, ctx.attrs[:person_id] || ctx.contrib.person_id) end)
-    |> run(:contrib_access_level, fn ctx -> get_contributor_current_access_level(ctx.contrib) end)
+    |> run(:contrib_access_level, fn ctx -> get_person_current_access_level(ctx.contrib.person, ctx.contrib.project_id) end)
+    |> run(:replacement_access_level, fn ctx -> get_replacement_current_access_level(ctx.contrib, ctx.attrs) end)
     |> run(:change_plan, fn ctx -> {:ok, ProjectContributorEdited.plan(ctx.contrib, ctx.attrs)} end)
-    |> run(:authorize_change, fn ctx -> authorize_change(ctx.contrib.request_info.access_level, ctx.contrib_access_level, ctx.change_plan) end)
+    |> run(:authorize_change, fn ctx -> authorize_change(ctx.contrib.request_info.access_level, [ctx.contrib_access_level, ctx.replacement_access_level], ctx.change_plan) end)
     |> run(:operation, fn ctx -> ProjectContributorEdited.run(ctx.me, ctx.contrib, ctx.attrs, ctx.change_plan) end)
     |> run(:serialized, fn ctx -> {:ok, %{contributor: Serializer.serialize(ctx.operation)}} end)
     |> respond()
@@ -70,8 +71,8 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
     end
   end
 
-  defp get_contributor_current_access_level(contributor) do
-    access_level = case Project.get(contributor.person, id: contributor.project_id) do
+  defp get_person_current_access_level(person, project_id) do
+    access_level = case Project.get(person, id: project_id) do
       {:ok, project} -> project.request_info.access_level
       {:error, _} -> Binding.no_access()
     end
@@ -79,9 +80,7 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
     {:ok, access_level}
   end
 
-  defp authorize_change(caller_access_level, contributor_access_level, plan) do
-    {:ok, replacement_access_level} = get_replacement_current_access_level(plan)
-
+  defp authorize_change(caller_access_level, current_access_levels, plan) do
     required_level =
       if plan.granted_role in [:champion, :reviewer] do
         Binding.full_access()
@@ -89,18 +88,19 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
         plan.granted_access_level
       end
 
-    if caller_access_level >= contributor_access_level and caller_access_level >= replacement_access_level and caller_access_level >= required_level do
+    if Enum.all?([required_level | current_access_levels], &(caller_access_level >= &1)) do
       {:ok, :allowed}
     else
       {:error, :forbidden}
     end
   end
 
-  defp get_replacement_current_access_level(%{replacement: :existing, target: target}) do
-    target
-    |> Repo.preload(:person)
-    |> get_contributor_current_access_level()
+  defp get_replacement_current_access_level(contributor, attrs) do
+    if attrs[:person_id] && attrs.person_id != contributor.person_id do
+      person = People.get_person!(attrs.person_id)
+      get_person_current_access_level(person, contributor.project_id)
+    else
+      {:ok, Binding.no_access()}
+    end
   end
-
-  defp get_replacement_current_access_level(_plan), do: {:ok, Binding.no_access()}
 end
