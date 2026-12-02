@@ -29,6 +29,20 @@ defmodule OperatelyWeb.PageControllerTest do
     assert conn.resp_body =~ ~s("configured":true)
   end
 
+  test "GET /sign_up loads only the application entry as a production module script", %{conn: conn} do
+    manifest_path = Path.join(:code.priv_dir(:operately), "static/.vite/manifest.json")
+    manifest = manifest_path |> File.read!() |> Jason.decode!()
+    app_entry = manifest["assets/js/app.tsx"]["file"]
+    stylesheet = manifest |> Map.values() |> Enum.find(&String.ends_with?(&1["file"], ".css")) |> Map.fetch!("file")
+
+    conn = get(conn, "/sign_up")
+    html = html_response(conn, 200)
+    module_scripts = Regex.scan(~r/<script type="module" src="([^"]+)"><\/script>/, html, capture: :all_but_first) |> List.flatten()
+
+    assert module_scripts == ["/" <> app_entry]
+    assert html =~ ~s(<link rel="stylesheet" href="/#{stylesheet}")
+  end
+
   describe "vite_dev_url/0" do
     setup do
       original_dev_host = System.get_env("OPERATELY_DEV_HOST")
