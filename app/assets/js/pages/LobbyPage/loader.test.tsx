@@ -45,7 +45,7 @@ it("prefetches account and companies and observes company-list invalidation", as
   jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
   const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
   await loader();
-  expect(axios.get).toHaveBeenCalledTimes(2);
+  expect(axios.get).toHaveBeenCalledTimes(3);
   expect(result.current?.account.fullName).toBe("Person");
   jest.mocked(axios.get).mockResolvedValue({ data: { companies: [{ id: "new", name: "After" }] } });
   await act(() => queryClient.invalidateQueries({ queryKey: Api.companies.listQueryKeyPrefix() }));
@@ -158,4 +158,22 @@ it("propagates a failed account request", async () => {
   });
 
   await expect(loader()).rejects.toBe(failure);
+});
+
+it("refreshes cached memberships on lobby reentry and preserves the empty-company experience", async () => {
+  let companies = [
+    { id: "revoked", name: "Revoked" },
+    { id: "other", name: "Other" },
+  ];
+  jest.mocked(axios.get).mockImplementation(async (url) => ({
+    data: url.endsWith("get_account") ? { account: { fullName: "Person" } } : { companies },
+  }));
+  await loader();
+  companies = [{ id: "other", name: "Other" }];
+  expect(await loader()).toEqual({ location: "/other" });
+  companies = [];
+  jest.mocked(Pages.useLoadedData).mockReturnValue(await loader());
+  const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(result.current?.companies).toEqual([]);
+  expect(result.current?.account.fullName).toBe("Person");
 });

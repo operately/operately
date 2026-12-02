@@ -14,7 +14,19 @@ import { companyLoader } from "./companyLoader";
 
 jest.mock("@/pages", () => ({
   __esModule: true,
-  default: new Proxy({}, { get: (_, name) => ({ name, Page: () => null, loader: jest.fn() }) }),
+  default: new Proxy(
+    {},
+    {
+      get: (_, name) => ({
+        name,
+        Page: () => null,
+        loader: jest.fn(),
+        onNavigate: ["LobbyPage", "PublicDocumentPage", "BillingPickCompanyPage"].includes(String(name))
+          ? jest.requireActual(`@/pages/${String(name)}/index`).default.onNavigate
+          : undefined,
+      }),
+    },
+  ),
 }));
 jest.mock("@/ee/pages", () => ({
   __esModule: true,
@@ -134,3 +146,36 @@ it("gates the production company layout after profile loading outlives its prefe
     mockProfileReady = false;
   }
 });
+
+it("revalidates membership on sibling, search, and previously visited private routes", () => {
+  const route = routes().find(({ id }) => id === "companyRoot");
+  const revalidate = route?.shouldRevalidate;
+  if (typeof revalidate !== "function") throw new Error("Missing membership revalidation");
+  const args = {
+    currentUrl: new URL("https://example.test/acme/projects/project"),
+    currentParams: { companyId: "acme" },
+    nextParams: { companyId: "acme" },
+    defaultShouldRevalidate: false,
+  };
+  for (const path of ["/acme/documents/doc", "/acme/projects/project?tab=tasks", "/acme/projects/project"]) {
+    expect(revalidate({ ...args, nextUrl: new URL(path, args.currentUrl) })).toBe(true);
+  }
+});
+
+it.each(["/", "/public/documents/shared", "/billing/pick-company"])(
+  "clears revoked-company headers before navigating to %s",
+  async (url) => {
+    window.appConfig = { ...window.appConfig, configured: true, account: { id: "account" } } as typeof window.appConfig;
+    Api.default.setHeaders({ "x-company-id": "revoked" });
+    const route = matchRoutes(routes(), url)?.at(-1)?.route;
+    if (typeof route?.loader !== "function") throw new Error("Missing navigation loader");
+    await route.loader({
+      request: { url: new URL(url, "http://localhost").href } as Request,
+      params: {},
+      context: {},
+      url: new URL(url, "http://localhost"),
+      pattern: route.path ?? "",
+    });
+    expect(Api.default.getHeaders()).toEqual({});
+  },
+);

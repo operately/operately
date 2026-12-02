@@ -45,7 +45,7 @@ afterEach(() => {
   focusManager.setFocused(undefined);
 });
 
-it("prefetches once across concurrent loads, route reentry, and mounting", async () => {
+it("deduplicates concurrent loads and rechecks membership on route reentry", async () => {
   const [inputs] = await Promise.all([load(), load()]);
   expect(inputs).toMatchObject({ companyId: "canonical-company" });
   expect(inputs).not.toHaveProperty("company");
@@ -53,7 +53,7 @@ it("prefetches once across concurrent loads, route reentry, and mounting", async
   jest.mocked(useRouteLoaderData).mockReturnValue(inputs);
   const { result } = renderHook(useCompanyLoaderData, { initialProps: undefined, wrapper });
   await load();
-  expect(axios.get).toHaveBeenCalledTimes(4);
+  expect(axios.get).toHaveBeenCalledTimes(5);
   expect(result.current.company.name).toBe("company");
   expect(result.current.canAddProject).toBe(true);
   expect(result.current.canAddGoal).toBe(true);
@@ -151,7 +151,7 @@ it("keeps the home page's cached data when navigating from an old company name",
   expect(inputs.companyId).toBe(company.id);
   expect(Api.default.getHeaders()).toEqual({ "x-company-id": "0b0k" });
   expect(Socket.setHeaders).toHaveBeenLastCalledWith({ "x-company-id": "0b0k" });
-  expect(axios.get).not.toHaveBeenCalled();
+  expect(axios.get).toHaveBeenCalledTimes(1);
 });
 
 it("skips billing entirely when disabled", async () => {
@@ -247,4 +247,15 @@ it("does not fetch the interrupted company's billing under new headers", async (
   const billingRequests = jest.mocked(axios.get).mock.calls.filter(([url]) => url.endsWith("/get_access_state"));
   expect(billingRequests).toHaveLength(1);
   expect(billingRequests[0]?.[1]?.headers).toEqual({ "x-company-id": "destination" });
+});
+
+it("rejects a cached company after removal while allowing another company", async () => {
+  await load();
+  jest.mocked(axios.get).mockImplementation(async (url, config) => {
+    const companyId = config?.headers?.["x-company-id"] as string;
+    if (url.endsWith("/companies/get") && companyId === "company") throw { status: 404 };
+    return { data: respond(url, companyId) };
+  });
+  await expect(load()).rejects.toMatchObject({ status: 404 });
+  await expect(load("other")).resolves.toMatchObject({ companyId: "canonical-other" });
 });
