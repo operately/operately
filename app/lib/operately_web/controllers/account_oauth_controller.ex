@@ -157,6 +157,7 @@ defmodule OperatelyWeb.AccountOauthController do
 
   defp complete_cli_auth_without_browser_login(conn, account, invite_token, cli_auth_session_id, redirect_params, account_source) do
     maybe_join_via_invite(account, invite_token)
+    {:ok, account} = People.mark_account_first_login(account)
     maybe_complete_cli_auth(cli_auth_session_id, account, account_source)
 
     redirect_to = redirect_params["redirect_to"] || Paths.cli_login_success_path(cli_auth_session_id)
