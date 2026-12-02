@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
     Definition.new!(
       name: "update_project_discussion",
       title: "Update Project Discussion",
-      description: "Updates the title and body of one existing project discussion.",
+      description: "Edits a project discussion or changes its publication schedule. Omit title and content to keep them.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:write"],
       safety_classification: :write,
@@ -19,20 +19,15 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
       discovery_metadata: %{"category" => "projects"},
       examples: [
         %{
+          "title" => "Schedule a project discussion draft",
+          "arguments" => %{"discussion_id" => "discussion_123", "scheduled_at" => "2030-05-14T09:00:00-04:00"}
+        },
+        %{
           "title" => "Edit a project discussion",
           "arguments" => %{
             "discussion_id" => "discussion_123",
             "title" => "Updated title",
             "content" => "Updated body"
-          }
-        },
-        %{
-          "title" => "Edit a discussion and notify people",
-          "arguments" => %{
-            "discussion_id" => "discussion_123",
-            "title" => "Updated title",
-            "content" => "Updated body",
-            "notify_person_ids" => ["person_123"]
           }
         }
       ],
@@ -40,19 +35,21 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
         JsonSchema.object(
           %{
             "discussion_id" => JsonSchema.string("The project discussion identifier."),
+            "state" => JsonSchema.string("Use draft to cancel scheduling or published to publish immediately.", enum: ["draft", "published"]),
+            "scheduled_at" => JsonSchema.string("Schedule or reschedule publication at a future instant with an explicit timezone offset.", format: "date-time"),
             "title" => JsonSchema.string("The updated discussion title."),
             "content" => JsonSchema.string("The updated discussion body in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this update. Defaults to none beyond the author."
+                description: "Accepted for compatibility and ignored on update. Set recipients when creating the discussion."
               ),
             "notify_everyone" =>
               JsonSchema.boolean(
-                "When true, notify everyone eligible for this discussion. Defaults to false."
+                "Accepted for compatibility and ignored on update. Set this option when creating the discussion."
               )
           },
-          required: ["discussion_id", "title", "content"]
+          required: ["discussion_id"]
         ),
       output_schema:
         JsonSchema.object(
@@ -63,17 +60,13 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
   end
 
   @impl true
-  def call(conn, %{"discussion_id" => discussion_id, "title" => title, "content" => content} = arguments) do
+  def call(conn, %{"discussion_id" => discussion_id} = arguments) do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
-         {:ok, content} <- Helpers.markdown_to_rich_text(content),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
-      # Project discussion updates only accept subscriber_ids (no everyone flag).
-      ProjectUpdateDiscussion.call(conn, %{
-        id: discussion_id,
-        title: title,
-        message: content,
-        subscriber_ids: notification_inputs.subscriber_ids
-      })
+         {:ok, inputs} <- Helpers.decode_update_publishing_inputs(arguments),
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title),
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text/1),
+         {:ok, notifications} <- Helpers.decode_notification_inputs(arguments) do
+      ProjectUpdateDiscussion.call(conn, Map.merge(inputs, %{id: discussion_id, subscriber_ids: notifications.subscriber_ids}))
     end
   end
 end

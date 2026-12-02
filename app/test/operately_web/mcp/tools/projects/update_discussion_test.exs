@@ -6,6 +6,29 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
+  test "changes the schedule without resending content" do
+    ctx =
+      %{}
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_project_discussion(:draft, :project, post_as_draft: true)
+
+    conn = ToolConnHelper.conn(ctx)
+    inputs = %{"discussion_id" => Paths.message_id(ctx.draft)}
+
+    for days <- [1, 2] do
+      time = Operately.Time.days_from_now(days) |> DateTime.truncate(:second)
+      assert {:ok, _} = UpdateDiscussion.call(conn, Map.put(inputs, "scheduled_at", DateTime.to_iso8601(time)))
+      assert %{state: :scheduled, scheduled_at: ^time} = scheduled = ToolConnHelper.reload(ctx.draft)
+      assert scheduled.title == ctx.draft.title
+      assert scheduled.body == ctx.draft.body
+    end
+
+    assert {:ok, _} = UpdateDiscussion.call(conn, Map.put(inputs, "state", "draft"))
+    assert %{state: :draft, scheduled_at: nil} = ToolConnHelper.reload(ctx.draft)
+  end
+
   test "call/2 updates a project discussion" do
     ctx =
       %{}
