@@ -6,6 +6,52 @@ defmodule Operately.Blobs.S3HttpTest do
 
   alias Operately.Blobs.S3Http
 
+  test "object_size/1 returns a valid Content-Length from a bounded HEAD request" do
+    with_mocks([
+      {Operately.Blobs.S3Config, [], [presigned_url: fn :head, "some/path", [], [], [expires_in: 3600] -> {:ok, "https://storage.example/head"} end]},
+      {Req, [], [head: fn "https://storage.example/head", opts ->
+        assert opts[:receive_timeout] == 10_000
+        assert opts[:retry] == false
+        assert opts[:redirect] == false
+        {:ok, %Req.Response{status: 200, headers: %{"content-length" => ["5"]}}}
+      end]}
+    ]) do
+      assert {:ok, 5} = S3Http.object_size("some/path")
+    end
+  end
+
+  test "object_size/1 rejects missing objects and malformed metadata" do
+    for {response, expected} <- [
+          {%Req.Response{status: 404}, {:error, :not_found}},
+          {%Req.Response{status: 200, headers: %{}}, {:error, :invalid_metadata}},
+          {%Req.Response{status: 200, headers: %{"content-length" => ["-1"]}}, {:error, :invalid_metadata}},
+          {%Req.Response{status: 200, headers: %{"content-length" => ["bad"]}}, {:error, :invalid_metadata}}
+        ] do
+      with_mocks([
+        {Operately.Blobs.S3Config, [], [presigned_url: fn :head, "some/path", [], [], [expires_in: 3600] -> {:ok, "https://storage.example/head"} end]},
+        {Req, [], [head: fn _url, _opts -> {:ok, response} end]}
+      ]) do
+        assert ^expected = S3Http.object_size("some/path")
+      end
+    end
+  end
+
+  test "object_size/1 returns provider errors" do
+    with_mocks([
+      {Operately.Blobs.S3Config, [], [presigned_url: fn :head, "some/path", [], [], [expires_in: 3600] -> {:ok, "https://storage.example/head"} end]},
+      {Req, [], [head: fn _url, _opts -> {:error, :timeout} end]}
+    ]) do
+      assert {:error, :timeout} = S3Http.object_size("some/path")
+    end
+
+    with_mocks([
+      {Operately.Blobs.S3Config, [], [presigned_url: fn :head, "some/path", [], [], [expires_in: 3600] -> {:ok, "https://storage.example/head"} end]},
+      {Req, [], [head: fn _url, _opts -> {:ok, %Req.Response{status: 503}} end]}
+    ]) do
+      assert {:error, {:http_error, 503}} = S3Http.object_size("some/path")
+    end
+  end
+
   test "put_file/3 streams a file with a Unicode name through a presigned PUT url" do
     source_path = temp_path("Κωδικός QR για SCIROCCO AE.png")
     payload = <<0, 255, 1, 2, 3>>

@@ -246,6 +246,17 @@ defmodule Operately.Billing.EnforceLimitsTest do
 
       assert :ok = Billing.check_storage_limit(paid_company, 1)
     end
+
+    test "counts verified bytes when enforcing the next upload", ctx do
+      company = enable_billing(ctx.company)
+      author = person_fixture_with_account(%{company_id: company.id})
+      blob_fixture(%{company_id: company.id, author_id: author.id, status: :uploaded, size: Plans.storage_limit_bytes(:free) - 5})
+      pending = blob_fixture(%{company_id: company.id, author_id: author.id, size: 5}) |> store_blob!("hello")
+
+      assert :ok = Billing.check_storage_limit(company, 5)
+      assert {:ok, %{size: 5}} = Operately.Blobs.finalize_upload(pending)
+      assert {:error, %LimitError{code: :storage_limit_exceeded}} = Billing.check_storage_limit(company, 1)
+    end
   end
 
   defp enable_billing(company) do

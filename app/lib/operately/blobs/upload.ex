@@ -29,7 +29,7 @@ defmodule Operately.Blobs.Upload do
              content_type: content_type
            }),
          {:ok, blob} <- upload(blob, file_path),
-         {:ok, blob} <- Operately.Blobs.update_blob(blob, %{status: :uploaded}) do
+         {:ok, blob} <- Operately.Blobs.finalize_upload(blob) do
       Billing.maybe_enqueue_near_limit_warning_email(company, :storage_bytes, previous_storage_usage, current_usage: Billing.company_storage_bytes(company))
 
       {:ok, blob}
