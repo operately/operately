@@ -64,6 +64,8 @@ defmodule Operately.Support.Factory.Goals do
 
     {:ok, discussion} =
       Operately.Operations.DiscussionPosting.run(ctx.creator, goal, %{
+        post_as_draft: opts[:post_as_draft],
+        scheduled_at: opts[:scheduled_at],
         title: title,
         content: message,
         send_notifications_to_everyone: false,

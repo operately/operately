@@ -107,6 +107,8 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
       field :project_id, :id
       field :title, :string
       field :message, :json
+      field? :post_as_draft, :boolean, null: false, default: false
+      field? :scheduled_at, :datetime, null: true
       field? :send_notifications_to_everyone, :boolean, null: false, default: false, external_default: true
       field? :subscriber_ids, list_of(:id), null: false, default: []
     end
@@ -119,8 +121,10 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
       attrs = %{
         title: inputs.title,
         content: inputs.message,
-        subscriber_ids: inputs.subscriber_ids,
-        send_to_everyone: inputs.send_notifications_to_everyone
+        post_as_draft: inputs[:post_as_draft],
+        scheduled_at: inputs[:scheduled_at],
+        send_to_everyone: inputs[:send_notifications_to_everyone],
+        subscriber_ids: inputs[:subscriber_ids]
       }
 
       with {:ok, project} <- Discussions.find_project(conn, inputs.project_id, :can_edit) do
@@ -131,7 +135,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
 
   defmodule Update do
     @moduledoc """
-    Updates an existing project discussion's title and/or message.
+    Updates the content or publication state of a project discussion.
     """
 
     use TurboConnect.Mutation
@@ -139,8 +143,10 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
 
     inputs do
       field :id, :id
-      field :title, :string
-      field :message, :json
+      field? :title, :string, null: false
+      field? :message, :json, null: false
+      field? :state, :discussion_state, null: true
+      field? :scheduled_at, :datetime, null: true
       field? :subscriber_ids, list_of(:id), default: []
     end
 
@@ -149,9 +155,75 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     def call(conn, inputs) do
+      attrs = %{title: inputs[:title], body: inputs[:message], state: inputs[:state], scheduled_at: inputs[:scheduled_at]}
+
       with {:ok, message} <- Discussions.find_discussion_for_edit(conn, inputs.id) do
-        DiscussionEditing.run(me(conn), message, %{title: inputs.title, body: inputs.message})
+        DiscussionEditing.run(me(conn), message, attrs)
         |> Discussions.write_response()
+      end
+    end
+  end
+
+  defmodule Publish do
+    @moduledoc """
+    Publishes a draft or scheduled project discussion.
+    """
+
+    use TurboConnect.Mutation
+    use OperatelyWeb.Api.Helpers
+
+    alias Operately.Messages
+    alias Operately.Messages.Permissions
+    alias Operately.Operations.DiscussionPublishing
+
+    inputs do
+      field :id, :id, null: false
+    end
+
+    outputs do
+      field :discussion, :discussion, null: false
+    end
+
+    def call(conn, inputs) do
+      person = me(conn)
+
+      with {:ok, %{project_id: project_id} = message} when not is_nil(project_id) <- Messages.get_discussion(person, id: inputs.id),
+           {:ok, :allowed} <- Permissions.check(message.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)),
+           {:ok, published} <- DiscussionPublishing.run(person, message) do
+        {:ok, %{discussion: Serializer.serialize(published)}}
+      else
+        {:ok, %Messages.Message{}} -> {:error, :not_found}
+        error -> error
+      end
+    end
+  end
+
+  defmodule Discard do
+    @moduledoc """
+    Discards a draft or scheduled project discussion.
+    """
+
+    use TurboConnect.Mutation
+    use OperatelyWeb.Api.Helpers
+
+    alias Operately.Messages
+    alias Operately.Messages.Permissions
+    alias Operately.Operations.MessageArchiving
+
+    inputs do
+      field :id, :id, null: false
+    end
+
+    def call(conn, inputs) do
+      person = me(conn)
+
+      with {:ok, %{project_id: project_id} = message} when not is_nil(project_id) <- Messages.get_discussion(person, id: inputs.id),
+           {:ok, :allowed} <- Permissions.check_archive(person, message, company_read_only: company_read_only(conn)),
+           {:ok, _} <- MessageArchiving.run(person, message) do
+        {:ok, %{}}
+      else
+        {:ok, %Messages.Message{}} -> {:error, :not_found}
+        error -> error
       end
     end
   end
@@ -168,9 +240,9 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
   end
 
   def find_discussion_for_edit(conn, id) do
-    case Message.get(me(conn), id: id, opts: [getter_profile: :project_discussion]) do
-      {:ok, message} -> authorize(conn, message, :can_edit)
-      {:error, :not_found} -> {:error, :not_found, gettext("Discussion not found")}
+    case Operately.Messages.get_discussion(me(conn), id: id) do
+      {:ok, %{project_id: project_id} = message} when not is_nil(project_id) -> authorize(conn, message, :can_edit)
+      _ -> {:error, :not_found, gettext("Discussion not found")}
     end
   end
 
@@ -182,6 +254,8 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
   end
 
   def write_response({:ok, message}), do: {:ok, %{discussion: Serializer.serialize(message)}}
+  def write_response({:error, :scheduled_at_must_be_in_the_future}), do: {:error, :bad_request, gettext("Scheduled time must be in the future")}
+  def write_response({:error, :invalid_schedule}), do: {:error, :bad_request}
   def write_response({:error, %Ecto.Changeset{}}), do: {:error, :bad_request}
   def write_response({:error, :forbidden}), do: {:error, :not_found}
   def write_response({:error, :not_found} = error), do: error

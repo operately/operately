@@ -46,17 +46,13 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert res.discussion.permissions.can_edit
     end
 
-    test "project reads exclude space messages and updates require a published project discussion", ctx do
+    test "project reads and updates exclude space messages", ctx do
       ctx = ctx |> Factory.log_in_person(:creator) |> Factory.add_project_discussion(:discussion, :project)
       ctx = ctx |> Factory.add_messages_board(:board, :marketing) |> Factory.add_message(:space_post, :board)
-      draft = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, project_id: ctx.project.id, state: :draft)
 
       assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: Paths.message_id(ctx.space_post)})
 
-      for message <- [draft, ctx.space_post] do
-        id = Paths.message_id(message)
-        assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, title: "Edited", message: RichText.rich_text("Edited", :as_string)})
-      end
+      assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: Paths.message_id(ctx.space_post), title: "Edited", message: RichText.rich_text("Edited", :as_string)})
 
       assert {200, %{discussions: [discussion]}} = query(ctx.conn, [:projects, :list_discussions], %{project_id: Paths.project_id(ctx.project)})
       assert discussion.id == Paths.comment_thread_id(ctx.discussion)
@@ -181,6 +177,10 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       UnpublishedDiscussions.assert_get_access(ctx, :projects)
     end
 
+    test "another editor cannot change, publish, or discard a draft", ctx do
+      UnpublishedDiscussions.assert_other_editor_cannot_write(ctx, :projects, :id)
+    end
+
     test "lists include only the reader's unpublished discussions on request", ctx do
       UnpublishedDiscussions.assert_list_access(ctx, :projects, %{project_id: Paths.project_id(ctx.private_project)}, ctx.published)
     end
@@ -303,11 +303,11 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert {401, _} = mutation(ctx.conn, [:projects, :update_discussion], %{})
     end
 
-    test "it requires id, title, and body", ctx do
+    test "it requires a discussion id", ctx do
       ctx = Factory.log_in_person(ctx, :creator)
 
       assert {400, res} = mutation(ctx.conn, [:projects, :update_discussion], %{})
-      assert res.message == "Missing required fields: id, title, message"
+      assert res.message == "Missing required fields: id"
     end
 
     test "it returns 404 if the discussion does not exist", ctx do
@@ -323,6 +323,22 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
 
       assert {404, res} = mutation(ctx.conn, [:projects, :update_discussion], inputs)
       assert res.message == "Discussion not found"
+    end
+
+    test "schedules, reschedules, returns to draft, and publishes without resending content", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+      body = RichText.rich_text("Original", :as_string)
+      attrs = %{project_id: Paths.project_id(ctx.project), title: "Draft", message: body, post_as_draft: true}
+      assert {200, %{discussion: %{state: "draft", id: id}}} = mutation(ctx.conn, [:projects, :create_discussion], attrs)
+
+      for days <- [1, 2] do
+        time = Operately.Time.days_from_now(days) |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+        assert {200, %{discussion: scheduled}} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, scheduled_at: time})
+        assert %{id: ^id, state: "scheduled", scheduled_at: ^time, body: ^body} = scheduled
+      end
+
+      assert {200, %{discussion: %{state: "draft", scheduled_at: nil}}} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, state: "draft"})
+      assert {200, %{discussion: %{id: ^id, state: "published", body: ^body}}} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, state: "published"})
     end
 
     test "it updates the discussion", ctx do

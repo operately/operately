@@ -312,7 +312,14 @@ defmodule Operately.Support.Factory.Projects do
     author = Keyword.get(opts, :author, ctx.creator)
 
     contributors = Operately.Repo.preload(project, :contributors).contributors
-    attrs = %{title: title, content: message, send_to_everyone: true, subscriber_ids: Enum.map(contributors, & &1.person_id)}
+    attrs = %{
+      title: title,
+      content: message,
+      post_as_draft: opts[:post_as_draft],
+      scheduled_at: opts[:scheduled_at],
+      send_to_everyone: true,
+      subscriber_ids: Enum.map(contributors, & &1.person_id)
+    }
     {:ok, discussion} = Operately.Operations.DiscussionPosting.run(author, project, attrs)
     Map.put(ctx, testid, %{discussion | project: project})
   end
