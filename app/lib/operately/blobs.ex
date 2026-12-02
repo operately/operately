@@ -51,6 +51,25 @@ defmodule Operately.Blobs do
     end
   end
 
+  @doc """
+  Serializes stored-byte writes and upload finalization using the persisted blob.
+  The lock is held until the surrounding transaction commits.
+  """
+  def with_locked_blob(id, callback) do
+    result =
+      Repo.transaction(fn ->
+        case Repo.one(from b in Blob, where: b.id == ^id, lock: "FOR UPDATE") do
+          nil -> {:error, :not_found}
+          blob -> callback.(blob)
+        end
+      end)
+
+    case result do
+      {:ok, result} -> result
+      {:error, _reason} = error -> error
+    end
+  end
+
   def create_blob(attrs \\ %{}) do
     %Blob{}
     |> Blob.changeset(attrs)
@@ -70,6 +89,8 @@ defmodule Operately.Blobs do
   def change_blob(%Blob{} = blob, attrs \\ %{}) do
     Blob.changeset(blob, attrs)
   end
+
+  def finalize_upload(%Blob{} = blob), do: Operately.Blobs.FinalizeUpload.run(blob)
 
   defdelegate get_signed_get_url(blob, disposition), to: Operately.Blobs.SignedUrls
   defdelegate get_signed_upload_url(blob), to: Operately.Blobs.SignedUrls

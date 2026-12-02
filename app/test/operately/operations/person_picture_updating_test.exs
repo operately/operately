@@ -37,4 +37,13 @@ defmodule Operately.Operations.PersonPictureUpdatingTest do
     assert Repo.reload(ctx.blob).status == :pending
     assert Repo.reload(ctx.person).avatar_blob_id == nil
   end
+
+  test "does not change the picture when the upload is missing", ctx do
+    File.rm!(Path.join("/media", Blob.path(ctx.blob)))
+    attrs = %{avatar_blob_id: ctx.blob.id, avatar_url: Blob.url(ctx.blob)}
+
+    assert {:error, :invalid_upload} = PersonPictureUpdating.run(ctx.creator, ctx.person, attrs)
+    assert Repo.reload(ctx.blob).status == :pending
+    assert Repo.reload(ctx.person).avatar_blob_id == nil
+  end
 end

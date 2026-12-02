@@ -4,6 +4,7 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
   use Operately.Support.Notifications
 
   alias Operately.Access.Binding
+  alias Operately.Blobs.Blob
   alias Operately.Support.RichText
   alias Operately.Operations.ResourceHubFileCreating
   alias Operately.Notifications.{SubscriptionList, Subscription}
@@ -64,9 +65,25 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
       end)
     end
 
+    test "rolls back file creation when a preview has no stored bytes", ctx do
+      File.rm!(Path.join("/media", Blob.path(ctx.blob2)))
+
+      attrs = %{
+        files: [%{blob_id: ctx.blob1.id, preview_blob_id: ctx.blob2.id, name: "File", description: RichText.rich_text("Content")}],
+        send_to_everyone: false,
+        subscriber_ids: []
+      }
+
+      assert {:error, :invalid_upload} = ResourceHubFileCreating.run(ctx.creator, ctx.hub, attrs)
+      assert Repo.reload(ctx.blob1).status == :pending
+      assert Repo.reload(ctx.blob2).status == :pending
+      assert Repo.aggregate(Operately.ResourceHubs.File, :count) == 0
+    end
+
     test "does not enqueue a limit-reached email when file creation hits the storage limit", ctx do
       enable_billing(ctx.company)
       {:ok, _blob} = Operately.Blobs.update_blob(ctx.blob1, %{size: 1})
+      Operately.BlobsFixtures.store_blob!(ctx.blob1, "x")
 
       blob_fixture(%{
         company_id: ctx.company.id,
@@ -86,6 +103,7 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
       threshold = Operately.Billing.EnforceLimits.near_limit_threshold(Operately.Billing.Plans.storage_limit_bytes(:free))
 
       {:ok, _blob} = Operately.Blobs.update_blob(ctx.blob1, %{size: 1})
+      Operately.BlobsFixtures.store_blob!(ctx.blob1, "x")
 
       blob_fixture(%{
         company_id: ctx.company.id,

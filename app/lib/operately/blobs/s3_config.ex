@@ -99,7 +99,7 @@ defmodule Operately.Blobs.S3Config do
   @doc """
   Returns a presigned URL for an S3-compatible object request.
   """
-  def presigned_url(method, path, headers \\ [], query_params \\ [], opts \\ []) when method in [:get, :put, :delete] do
+  def presigned_url(method, path, headers \\ [], query_params \\ [], opts \\ []) when method in [:get, :put, :head, :delete] do
     time = Keyword.get(opts, :time, NaiveDateTime.utc_now() |> NaiveDateTime.to_erl())
     expires_in = Keyword.get(opts, :expires_in, 3600)
 
