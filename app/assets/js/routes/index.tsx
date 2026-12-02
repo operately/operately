@@ -225,15 +225,5 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
   ]);
 }
 
-/**
- * Prevents the company loader from rerunning when only the search parameters change.
- * This applies to all routes that use CompanyLayout.
- */
-const companyShouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, defaultShouldRevalidate }) => {
-  // If only search params changed but pathname is the same, don't revalidate
-  if (currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search) {
-    return false;
-  }
-
-  return defaultShouldRevalidate;
-};
+// Recheck membership on every private navigation, including search changes and cached routes.
+const companyShouldRevalidate: ShouldRevalidateFunction = () => true;

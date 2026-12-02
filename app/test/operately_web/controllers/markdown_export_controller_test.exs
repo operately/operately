@@ -11,6 +11,33 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
 
   setup :register_and_log_in_account
 
+  test "private exports reject removed members and either inactive membership field", ctx do
+    space = group_fixture(ctx.person, company_id: ctx.company.id)
+    goal = goal_fixture(ctx.person, company_id: ctx.company.id, space_id: space.id)
+    project = project_fixture(%{company_id: ctx.company.id, creator_id: ctx.person.id, group_id: space.id})
+    conn = delete_req_header(ctx.conn, "x-company-id")
+    paths = [Paths.export_goal_markdown_path(ctx.company, goal), Paths.export_project_markdown_path(ctx.company, project)]
+    for path <- paths, do: assert(get(conn, path).status == 200)
+
+    ctx.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Operately.Repo.update!()
+    assert {:ok, removed} = Operately.Operations.CompanyMemberRemoving.run(ctx.company_creator, ctx.person)
+
+    for attrs <- [
+          %{suspended: removed.suspended, suspended_at: removed.suspended_at},
+          %{suspended: true, suspended_at: nil},
+          %{suspended: false, suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+        ] do
+      ctx.person |> Operately.Repo.reload!() |> Ecto.Changeset.change(attrs) |> Operately.Repo.update!()
+      assert Map.take(Operately.Repo.reload!(ctx.person), [:suspended, :suspended_at]) == attrs
+
+      for path <- paths do
+        response = get(conn, path)
+        assert response.status == 404
+        assert response.resp_body == ""
+      end
+    end
+  end
+
   test "export resolves the URL company language and reflects language preference changes", ctx do
     {:ok, _} = Operately.People.update_person(ctx.person, %{language: "pt-BR"})
     space = group_fixture(ctx.person, company_id: ctx.company.id, name: "Literal Space")
