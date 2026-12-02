@@ -102,8 +102,7 @@ defmodule OperatelyWeb.Api.Spaces.SearchPotentialMembersTest do
 
       People.update_person(ctx.person, %{suspended_at: DateTime.utc_now()})
 
-      assert {200, res} = query(ctx.conn, [:spaces, :search_potential_members], %{space_id: Paths.space_id(space)})
-      assert length(res.people) == 0
+      assert {404, _} = query(ctx.conn, [:spaces, :search_potential_members], %{space_id: Paths.space_id(space)})
     end
   end
 
