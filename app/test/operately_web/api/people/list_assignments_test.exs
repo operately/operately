@@ -651,7 +651,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
           status: :pending
         })
 
-      Repo.soft_delete(deleted_milestone)
+      Repo.delete!(deleted_milestone)
 
       assert {200, %{due_soon: due_soon} = _res} = query(ctx.conn, [:people, :list_assignments], %{})
 
