@@ -22,7 +22,7 @@ defmodule Operately.Features.Projects.PagePermissionsTest do
       |> Steps.assert_add_dicussion_visible()
     end
 
-    feature "Person with comment access can see correct actions", ctx do
+    feature "Person with comment access cannot edit the overview", ctx do
       ctx
       |> Steps.given_project_with_comment_access_member_logged_in()
       |> Steps.assert_member_has_comment_access()
@@ -31,8 +31,20 @@ defmodule Operately.Features.Projects.PagePermissionsTest do
       |> Steps.refute_pause_and_close_actions_visible()
       |> Steps.refute_manage_access_visible()
       |> Steps.refute_add_milestone_visible()
+    end
+
+    feature "Person with comment access cannot add tasks or milestones", ctx do
+      ctx
+      |> Steps.given_project_with_comment_access_member_logged_in()
+      |> Steps.visit_project_page()
       |> Steps.refute_add_task_and_milestone_visible_in_tasks_tab()
       |> Steps.refute_add_task_visible_in_kanban_view()
+    end
+
+    feature "Person with comment access cannot add check-ins or discussions", ctx do
+      ctx
+      |> Steps.given_project_with_comment_access_member_logged_in()
+      |> Steps.visit_project_page()
       |> Steps.refute_add_check_in_visible()
       |> Steps.refute_add_dicussion_visible()
     end

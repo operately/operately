@@ -1,3 +1,4 @@
+import { clearCompanyContext } from "@/routes/clearCompanyContext";
 import { loader, useLoadedData } from "./loader";
 import * as People from "@/models/people";
 import * as React from "react";
@@ -7,7 +8,7 @@ import { ContentListSkeleton, LobbyPage } from "turboui";
 import { Paths } from "@/routes/paths";
 import { PageModule } from "@/routes/types";
 
-export default { name: "LobbyPage", loader, Page } as PageModule;
+export default { name: "LobbyPage", loader, Page, onNavigate: clearCompanyContext } as PageModule;
 
 function Page() {
   const data = useLoadedData();

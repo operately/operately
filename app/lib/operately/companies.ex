@@ -6,6 +6,7 @@ defmodule Operately.Companies do
 
   alias Operately.Companies.{AddPersonToGeneralSpace, Company}
   alias Operately.Access.Fetch
+  alias Operately.People.Person
 
   def list_companies do
     Repo.all(from c in Company, order_by: [desc: c.inserted_at])
@@ -16,16 +17,18 @@ defmodule Operately.Companies do
 
   def list_companies(account = %Operately.People.Account{}) do
     Repo.all(
-      from c in Company,
-        join: p in assoc(c, :people),
+      from p in Person.scope_active(Person),
+        join: c in assoc(p, :company),
+        select: c,
         where: p.account_id == ^account.id
     )
   end
 
   def list_companies_by_owner(account = %Operately.People.Account{}) do
     Repo.all(
-      from c in Company,
-        join: p in assoc(c, :people),
+      from p in Person.scope_active(Person),
+        join: c in assoc(p, :company),
+        select: c,
         join: m in Operately.Access.GroupMembership, on: m.person_id == p.id,
         join: g in Operately.Access.Group, on: g.id == m.group_id,
         join: b in Operately.Access.Binding, on: b.group_id == g.id,
@@ -38,8 +41,9 @@ defmodule Operately.Companies do
 
   def list_companies_by_billing_manager(account = %Operately.People.Account{}) do
     Repo.all(
-      from c in Company,
-        join: p in assoc(c, :people),
+      from p in Person.scope_active(Person),
+        join: c in assoc(p, :company),
+        select: c,
         join: m in Operately.Access.GroupMembership, on: m.person_id == p.id,
         join: g in Operately.Access.Group, on: g.id == m.group_id,
         join: b in Operately.Access.Binding, on: b.group_id == g.id,

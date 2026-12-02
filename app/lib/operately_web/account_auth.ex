@@ -216,7 +216,8 @@ defmodule OperatelyWeb.AccountAuth do
         person
 
       {:error, :not_support_session} ->
-        Operately.People.get_person(account, company)
+        person = Operately.People.get_person(account, company)
+        if Operately.People.Person.active?(person), do: person, else: nil
     end
   end
 end

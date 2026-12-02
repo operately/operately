@@ -67,8 +67,7 @@ defmodule OperatelyWeb.Api.People.ListTest do
 
       People.update_person(ctx.person, %{suspended_at: DateTime.utc_now()})
 
-      assert {200, res} = query(ctx.conn, [:people, :list], %{})
-      assert length(res.people) == 0
+      assert {404, _} = query(ctx.conn, [:people, :list], %{})
     end
   end
 

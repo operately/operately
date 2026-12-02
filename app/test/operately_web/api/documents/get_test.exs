@@ -12,6 +12,26 @@ defmodule OperatelyWeb.Api.Documents.GetTest do
     end
   end
 
+  test "private documents reject an established member's retained session after removal", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_resource_hub(:hub, :space, :creator)
+      |> Factory.add_document(:document, :hub, state: :published)
+      |> Factory.add_space_member(:member, :space)
+      |> Factory.preload(:member, :account)
+      |> Factory.log_in_person(:member)
+
+    ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
+    input = %{id: Paths.document_id(ctx.document)}
+    assert {200, %{document: document}} = query(ctx.conn, [:documents, :get], input)
+    assert document.id == input.id
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
+    assert {404, response} = query(ctx.conn, [:documents, :get], input)
+    refute Jason.encode!(response) =~ ctx.document.name
+  end
+
   describe "permissions" do
     setup ctx do
       ctx

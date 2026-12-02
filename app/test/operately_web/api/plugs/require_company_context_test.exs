@@ -37,6 +37,24 @@ defmodule OperatelyWeb.Api.Plugs.RequireCompanyContextTest do
     assert RequireCompanyContext.call(conn, []) == conn
   end
 
+  test "inactive memberships are rejected even when a person was assigned", %{conn: conn} do
+    for person <- [
+          %Operately.People.Person{suspended: true},
+          %Operately.People.Person{suspended_at: ~U[2026-01-01 00:00:00Z]}
+        ] do
+      rejected =
+        conn
+        |> assign(:current_company, %Operately.Companies.Company{})
+        |> assign(:current_person, person)
+        |> RequireCompanyContext.call([])
+
+      assert rejected.status == 404
+      assert rejected.halted
+      assert Jason.decode!(rejected.resp_body)["error"] == "Not found"
+      assert RequireCompanyContext.call(assign(conn, :current_person, person), except: [{:query, "comments/list"}]).halted == false
+    end
+  end
+
   test "explicitly exempt endpoints do not require company context", %{conn: conn} do
     assert RequireCompanyContext.call(conn, except: [{:query, "comments/list"}]) == conn
   end

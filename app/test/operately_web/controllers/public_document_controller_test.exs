@@ -14,6 +14,23 @@ defmodule OperatelyWeb.PublicDocumentControllerTest do
     |> Factory.add_blob(:blob)
   end
 
+  test "removed readers can fetch an embedded attachment through its share link using their existing login", ctx do
+    ctx = ctx |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
+    ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
+    retained = delete_req_header(ctx.conn, "x-company-id")
+    blob = ctx.blob |> Ecto.Changeset.change(status: :uploaded, content_type: "image/png") |> Repo.update!()
+    content = %{"type" => "doc", "content" => [%{"type" => "blob", "attrs" => %{"id" => blob.id}}]}
+    ctx.document |> Ecto.Changeset.change(public_token: "shared", content: content) |> Repo.update!()
+    path = "/public/documents/shared/blobs/#{blob.id}"
+
+    with_mock Operately.Blobs.Download, [:passthrough], download: fn _, path -> File.write(path, "public image bytes") end do
+      response = get(retained, path)
+      assert response.status == 200
+      assert response.resp_body == "public image bytes"
+    end
+  end
+
   test "the public page loads without login and forbids caching and indexing", ctx do
     conn = get(ctx.conn, "/public/documents/token")
     assert conn.status == 200
