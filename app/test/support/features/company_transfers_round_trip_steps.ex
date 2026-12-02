@@ -1258,6 +1258,7 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
   end
 
   defp upload_blob_payload!(blob, content) do
+    blob = blob |> Ecto.Changeset.change(size: byte_size(content)) |> Repo.update!()
     source_path = Path.join(System.tmp_dir!(), "blob-payload-#{blob.id}")
     File.write!(source_path, content)
     assert {:ok, _blob} = Operately.CompanyTransfers.BlobIO.upload_to_blob(blob, source_path)

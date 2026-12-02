@@ -1,8 +1,89 @@
 defmodule OperatelyLocalMediaStorage.PlugTest do
-  use ExUnit.Case, async: true
+  use Operately.DataCase
   import Plug.Test
 
   alias Operately.Blobs.Tokens
+  alias Ecto.Adapters.SQL.Sandbox
+
+  import Mock
+
+  test "pending uploads can be retried, but finalized bytes and usage cannot be replaced" do
+    ctx = Factory.setup(%{})
+    blob = Operately.BlobsFixtures.blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: 5})
+    destination = "/media/#{Operately.Blobs.Blob.path(blob)}"
+    on_exit(fn -> File.rm(destination) end)
+
+    assert upload(blob, "first").status == 200
+    assert upload(blob, "hello").status == 200
+    assert {:ok, _uploaded} = Operately.Blobs.finalize_upload(blob)
+    usage = Operately.Billing.company_storage_bytes(ctx.company)
+    assert usage == 5
+
+    assert upload(blob, "replacement").status == 409
+    assert File.read!(destination) == "hello"
+    assert Repo.reload(blob).status == :uploaded
+    assert Repo.reload(blob).size == 5
+    assert Operately.Billing.company_storage_bytes(ctx.company) == usage
+  end
+
+  test "a write racing with finalization cannot replace verified bytes" do
+    Sandbox.unboxed_run(Repo, fn ->
+      ctx = Factory.setup(%{})
+      blob = Operately.BlobsFixtures.blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: 5})
+      destination = "/media/#{Operately.Blobs.Blob.path(blob)}"
+      parent = self()
+
+      try do
+        assert upload(blob, "hello").status == 200
+
+        with_mock File, [:passthrough],
+          lstat: fn path ->
+            result = :meck.passthrough([path])
+
+            if path == destination do
+              send(parent, {:verified, self()})
+
+              receive do
+                :continue -> :ok
+              after
+                5_000 -> raise "finalizer was not released"
+              end
+            end
+
+            result
+          end do
+          finalizer = Task.async(fn -> Sandbox.unboxed_run(Repo, fn -> Operately.Blobs.finalize_upload(blob) end) end)
+          assert_receive {:verified, pid}, 5_000
+
+          writer =
+            Task.async(fn ->
+              Sandbox.unboxed_run(Repo, fn ->
+                send(parent, :writing)
+                upload(blob, "replacement")
+              end)
+            end)
+
+          try do
+            assert_receive :writing, 5_000
+            assert Task.yield(writer, 100) == nil
+          after
+            send(pid, :continue)
+          end
+
+          assert {:ok, _} = Task.await(finalizer)
+          assert Task.await(writer).status == 409
+        end
+
+        assert File.read!(destination) == "hello"
+        assert Repo.reload(blob).size == 5
+        assert Operately.Billing.company_storage_bytes(ctx.company) == 5
+      after
+        File.rm(destination)
+        Repo.delete!(ctx.company)
+        Repo.delete!(ctx.account)
+      end
+    end)
+  end
 
   describe "GET requests" do
     test "returns 404 for a missing file without file cache or disposition headers" do
@@ -133,28 +214,29 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
     end
 
     test "PUT requests upload files to nested paths" do
-      source = Path.join(System.tmp_dir!(), "local-media-upload-#{System.unique_integer([:positive])}.txt")
-      path = "company-transfer-import-artifacts/account/blob"
-      destination = "/media/#{path}"
-      token = Tokens.gen_upload_token(path)
+      ctx = Factory.setup(%{})
+      blob = Operately.BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.account.id})
 
-      File.write!(source, "hello")
+      destination = "/media/#{Operately.Blobs.Blob.path(blob)}"
+      on_exit(fn -> File.rm(destination) end)
 
-      on_exit(fn ->
-        File.rm(source)
-        File.rm(destination)
-        File.rmdir(Path.dirname(destination))
-      end)
-
-      conn =
-        conn(:put, "/#{path}?token=#{token}")
-        |> Plug.Conn.fetch_query_params()
-
-      conn = %{conn | body_params: %{"file" => %{path: source}}}
-      conn = OperatelyLocalMediaStorage.Plug.call(conn, OperatelyLocalMediaStorage.Plug.init([]))
-
-      assert conn.status == 200
+      assert upload(blob, "hello").status == 200
       assert File.read!(destination) == "hello"
+    end
+  end
+
+  defp upload(blob, contents) do
+    source = Path.join(System.tmp_dir!(), "local-media-upload-#{Ecto.UUID.generate()}")
+    path = Operately.Blobs.Blob.path(blob)
+    token = Tokens.gen_upload_token(path)
+    File.write!(source, contents)
+
+    try do
+      conn = conn(:put, "/#{path}?token=#{token}") |> Plug.Conn.fetch_query_params()
+      conn = %{conn | body_params: %{"file" => %{path: source}}}
+      OperatelyLocalMediaStorage.Plug.call(conn, OperatelyLocalMediaStorage.Plug.init([]))
+    after
+      File.rm(source)
     end
   end
 end
