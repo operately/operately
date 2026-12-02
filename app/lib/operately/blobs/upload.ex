@@ -59,12 +59,40 @@ defmodule Operately.Blobs.Upload do
     alias Operately.Blobs.Blob
 
     def upload(%Blob{} = blob, source_path) do
-      filename = Blob.path(blob)
-      dest_path = "/media/#{filename}"
+      upload_path(Blob.path(blob), source_path)
+    end
+
+    def upload_path(path, source_path) do
+      with {:ok, id} <- blob_id(path) do
+        Operately.Blobs.with_locked_blob(id, fn blob ->
+          cond do
+            blob.storage_type != :local or Blob.path(blob) != path -> {:error, :not_found}
+            blob.status != :pending -> {:error, :invalid_status}
+            true -> copy_file(blob, source_path)
+          end
+        end)
+      else
+        :error -> {:error, :not_found}
+      end
+    end
+
+    defp copy_file(blob, source_path) do
+      dest_path = Path.join("/media", Blob.path(blob))
       File.mkdir_p!(Path.dirname(dest_path))
       File.cp!(source_path, dest_path)
       {:ok, blob}
     end
+
+    defp blob_id(<<_company_id::binary-size(36), "-", id::binary-size(36)>>), do: Ecto.UUID.cast(id)
+
+    defp blob_id("company-transfer-import-artifacts/" <> rest) do
+      case String.split(rest, "/") do
+        [_account_id, id] -> Ecto.UUID.cast(id)
+        _ -> :error
+      end
+    end
+
+    defp blob_id(_path), do: :error
   end
 
   defmodule S3 do

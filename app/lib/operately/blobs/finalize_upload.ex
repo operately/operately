@@ -8,9 +8,13 @@ defmodule Operately.Blobs.FinalizeUpload do
   alias Operately.Blobs.Blob
   alias Operately.Blobs.S3Http
 
-  def run(%Blob{status: :uploaded} = blob), do: {:ok, blob}
+  def run(%Blob{} = blob) do
+    Operately.Blobs.with_locked_blob(blob.id, &finalize/1)
+  end
 
-  def run(%Blob{status: :pending} = blob) do
+  defp finalize(%Blob{status: :uploaded} = blob), do: {:ok, blob}
+
+  defp finalize(%Blob{status: :pending} = blob) do
     with :ok <- valid_declared_size(blob.size),
          {:ok, stored_size} <- stored_size(blob),
          :ok <- matching_size(blob.size, stored_size) do
@@ -20,7 +24,7 @@ defmodule Operately.Blobs.FinalizeUpload do
     end
   end
 
-  def run(%Blob{}), do: {:error, :invalid_status}
+  defp finalize(%Blob{}), do: {:error, :invalid_status}
 
   defp valid_declared_size(size) when is_integer(size) and size >= 0, do: :ok
   defp valid_declared_size(_size), do: {:error, :invalid_upload}

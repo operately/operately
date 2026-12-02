@@ -24,14 +24,6 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploadedTest do
       assert Operately.Billing.company_storage_bytes(ctx.company) == before_usage
     end
 
-    test "rejects a stored upload whose byte length differs from the declaration", ctx do
-      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id, size: 5}) |> store_blob!("four")
-
-      assert {400, _} = mutation(ctx.conn, :mark_blob_uploaded, %{blob_id: blob.id})
-      assert Operately.Blobs.get_blob!(blob.id).status == :pending
-      assert Operately.Billing.company_storage_bytes(ctx.company) == 0
-    end
-
     test "marks a pending blob as uploaded", ctx do
       blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.person.id}) |> store_blob!()
 

@@ -47,7 +47,8 @@ defmodule Operately.Blobs.FinalizeUploadTest do
 
   test "a negative pending declaration cannot transition to uploaded", ctx do
     blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
-    assert {:error, :invalid_upload} = Blobs.finalize_upload(%{blob | size: -1})
+    blob = blob |> Ecto.Changeset.change(size: -1) |> Repo.update!()
+    assert {:error, :invalid_upload} = Blobs.finalize_upload(blob)
     assert Repo.reload(blob).status == :pending
   end
 
