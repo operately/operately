@@ -79,6 +79,7 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
         assert Operately.Billing.company_storage_bytes(ctx.company) == 5
       after
         File.rm(destination)
+        Repo.delete!(blob)
         Repo.delete!(ctx.company)
         Repo.delete!(ctx.account)
       end
