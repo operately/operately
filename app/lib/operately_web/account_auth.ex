@@ -38,6 +38,33 @@ defmodule OperatelyWeb.AccountAuth do
     |> redirect(to: path)
   end
 
+  @doc """
+  Renews the requesting browser's session only when a password change succeeds.
+
+  Register after fetching the session and before dispatching the mutation so
+  renewal runs before Plug.Session persists the response cookies. Read the
+  signed remember-me cookie before the password transaction revokes its token.
+  """
+  def renew_session_on_password_change(conn, account) do
+    conn = fetch_cookies(conn, signed: [@remember_me_cookie])
+    remembered_token = conn.cookies[@remember_me_cookie]
+    remembered_account = remembered_token && People.get_account_by_session_token(remembered_token)
+    params = if remembered_account && remembered_account.id == account.id, do: %{"remember_me" => "true"}, else: %{}
+
+    register_before_send(conn, fn
+      %{status: 200} = conn ->
+        token = People.generate_account_session_token(account)
+
+        conn
+        |> renew_session()
+        |> put_token_in_session(token)
+        |> maybe_write_remember_me_cookie(token, params)
+
+      conn ->
+        conn
+    end)
+  end
+
   def log_in_desktop_account(conn, account) do
     conn
     |> put_resp_cookie("_operately_desktop", "1", max_age: @max_age, same_site: "Lax")
