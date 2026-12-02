@@ -5461,7 +5461,7 @@ msgid "API tokens"
 msgstr "Jetons API"
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:179
+#: ../turboui/src/ProfilePage/index.tsx:181
 msgid "About"
 msgstr "À propos"
 
@@ -5671,7 +5671,7 @@ msgstr "Travail en cours"
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
 #: ../turboui/src/GoalPage/index.tsx:257
-#: ../turboui/src/ProfilePage/index.tsx:178
+#: ../turboui/src/ProfilePage/index.tsx:190
 #: ../turboui/src/ProjectPage/index.tsx:347
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:57
 #: assets/js/pages/SpacePage/page.tsx:108
@@ -5722,7 +5722,7 @@ msgstr "L’activité de vos espaces, objectifs et projets apparaîtra ici."
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:266
 #: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:91
 #: ../turboui/src/WorkMap/components/TableRow/ActionButtons.tsx:31
-#: ../turboui/src/WorkMap/components/TableRow/ItemNameCell.tsx:216
+#: ../turboui/src/WorkMap/components/TableRow/ItemNameCell.tsx:254
 #: ../turboui/src/WorkMapV2/AddWork.tsx:76
 #: assets/js/pages/CompanyAdminTrustedEmailDomainsPage/page.tsx:102
 msgid "Add"
@@ -6749,7 +6749,7 @@ msgid "Assign task"
 msgstr "Assigner la tâche"
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:159
+#: ../turboui/src/ProfilePage/index.tsx:161
 msgid "Assigned"
 msgstr "Assignée"
 
@@ -6764,7 +6764,7 @@ msgid "Assigned goals and projects will appear here."
 msgstr "Les objectifs et projets assignés apparaîtront ici."
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:102
+#: ../turboui/src/ProfilePage/index.tsx:104
 msgid "Assigned tasks will appear here."
 msgstr "Les tâches assignées apparaîtront ici."
 
@@ -8619,10 +8619,11 @@ msgstr "Terminer « %{name} » ?"
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:124
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:144
 #: ../turboui/src/MilestonePage/index.tsx:363
-#: ../turboui/src/ProfilePage/index.tsx:174
+#: ../turboui/src/ProfilePage/index.tsx:176
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:276
 #: ../turboui/src/SearchPage/index.tsx:340
 #: ../turboui/src/StatusBadge/index.tsx:111
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:43
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:90
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
@@ -11198,7 +11199,8 @@ msgstr "Saisissez zéro ou un nombre positif de jours."
 #.frontend
 #: ../turboui/src/DiscussionForm/index.tsx:41
 #: ../turboui/src/ProfilePage/index.tsx:75
-#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:38
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:52
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:61
 #: assets/js/models/comments/useDeleteComment.tsx:34
 #: assets/js/models/comments/useEditComment.tsx:36
 #: assets/js/models/comments/useOptimisticCommentUpdates.ts:124
@@ -12071,7 +12073,8 @@ msgid "Failed to update task status"
 msgstr "Impossible de modifier le statut de la tâche"
 
 #.frontend
-#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:38
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:52
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:61
 #: assets/js/pages/TaskPage/index.tsx:93
 msgid "Failed to update task status."
 msgstr "Impossible de modifier le statut de la tâche."
@@ -14245,6 +14248,11 @@ msgstr "Les administrateurs de l’espace disposent d’un accès complet à ses
 #: ../turboui/src/WorkMapV2/Toolbar.tsx:40
 msgid "Map order"
 msgstr "Ordre de la carte"
+
+#.frontend
+#: ../turboui/src/WorkMap/components/TableRow/index.tsx:94
+msgid "Mark %{task} as done"
+msgstr "Marquer « %{task} » comme terminée"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:102
@@ -16537,7 +16545,7 @@ msgid "Pause this project?"
 msgstr "Mettre ce projet en pause ?"
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:170
+#: ../turboui/src/ProfilePage/index.tsx:172
 #: ../turboui/src/SearchPage/index.tsx:344
 #: ../turboui/src/SmallStatusIndicator/constants.ts:22
 #: ../turboui/src/StatusBadge/index.tsx:119
@@ -17821,7 +17829,7 @@ msgid "Receive a daily email with your upcoming check-ins, reviews, and other wo
 msgstr "Recevez chaque jour un e-mail récapitulant vos prochains points d’avancement, examens et autres éléments qui nécessitent votre attention."
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:192
+#: ../turboui/src/ProfilePage/index.tsx:194
 msgid "Recent activity"
 msgstr "Activité récente"
 
@@ -18725,7 +18733,7 @@ msgid "Reviewer: Not Assigned"
 msgstr "Référent : aucun"
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:166
+#: ../turboui/src/ProfilePage/index.tsx:168
 msgid "Reviewing"
 msgstr "Examen"
 
@@ -20949,7 +20957,7 @@ msgstr "La tâche a été retirée du jalon « %{title} »"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:87
 #: ../turboui/src/MilestonePage/components/TaskSectionLayout.tsx:34
 #: ../turboui/src/MilestonePage/index.tsx:209
-#: ../turboui/src/ProfilePage/index.tsx:155
+#: ../turboui/src/ProfilePage/index.tsx:157
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:34
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:261
 #: ../turboui/src/SearchPage/filterOptions.ts:13
@@ -22998,6 +23006,7 @@ msgstr "Inchangé"
 #.frontend
 #: ../turboui/src/RichEditor/components/UndoButton.tsx:14
 #: ../turboui/src/RichEditor/components/useTableControls.ts:206
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:46
 msgid "Undo"
 msgstr "Annuler"
 
@@ -24669,7 +24678,7 @@ msgid "You have been removed as a company owner by %{author}."
 msgstr "%{author} vous a retiré le rôle de propriétaire de l’entreprise."
 
 #.frontend
-#: ../turboui/src/WorkMap/components/TableRow/ItemNameCell.tsx:210
+#: ../turboui/src/WorkMap/components/TableRow/ItemNameCell.tsx:248
 msgid "You need Edit access to this space to add goals and projects."
 msgstr "Vous devez pouvoir modifier cet espace pour y ajouter des objectifs et des projets."
 
