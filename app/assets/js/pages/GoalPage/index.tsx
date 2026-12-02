@@ -486,6 +486,8 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
 function prepareDiscussions(paths: Paths, discussions: Discussion[]): GoalPage.Props["discussions"] {
   return discussions.map((discussion) => ({
     id: discussion.id,
+    state: discussion.state,
+    scheduledAt: discussion.scheduledAt,
     date: Time.parse(discussion.publishedAt ?? discussion.insertedAt),
     title: discussion.title,
     author: People.parsePersonForTurboUi(paths, discussion.author),
