@@ -44,6 +44,7 @@ defmodule OperatelyWeb.AccountAuth do
   Register after fetching the session and before dispatching the mutation so
   renewal runs before Plug.Session persists the response cookies. Read the
   signed remember-me cookie before the password transaction revokes its token.
+  Prepare the replacement token here; the mutation inserts it in that transaction.
   """
   def renew_session_on_password_change(conn, account) do
     conn = fetch_cookies(conn, signed: [@remember_me_cookie])
@@ -51,10 +52,12 @@ defmodule OperatelyWeb.AccountAuth do
     remembered_account = remembered_token && People.get_account_by_session_token(remembered_token)
     params = if remembered_account && remembered_account.id == account.id, do: %{"remember_me" => "true"}, else: %{}
 
-    register_before_send(conn, fn
-      %{status: 200} = conn ->
-        token = People.generate_account_session_token(account)
+    {token, session_token} = People.AccountToken.build_session_token(account)
 
+    conn
+    |> assign(:password_change_session_token, session_token)
+    |> register_before_send(fn
+      %{status: 200} = conn ->
         conn
         |> renew_session()
         |> put_token_in_session(token)
