@@ -33,8 +33,7 @@ defmodule OperatelyWeb.Api.People.SearchTest do
 
       People.update_person(ctx.person, %{suspended_at: DateTime.utc_now()})
 
-      assert {200, res} = query(ctx.conn, [:people, :search], query: "Doe", ignored_ids: [], search_scope_type: "company")
-      assert res.people == []
+      assert {404, _} = query(ctx.conn, [:people, :search], query: "Doe", ignored_ids: [], search_scope_type: "company")
     end
   end
 

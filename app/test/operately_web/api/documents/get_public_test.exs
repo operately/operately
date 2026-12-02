@@ -9,6 +9,28 @@ defmodule OperatelyWeb.Api.Documents.GetPublicTest do
     |> Factory.add_document(:document, :hub, state: :published)
   end
 
+  test "anonymous and removed readers share the same public access rules", ctx do
+    ctx = ctx |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
+    ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
+    document = ctx.document |> Ecto.Changeset.change(public_token: "shared") |> Repo.update!()
+    anonymous = Phoenix.ConnTest.build_conn()
+    retained = delete_req_header(ctx.conn, "x-company-id")
+
+    for conn <- [anonymous, retained] do
+      assert {200, %{document: public}} = query(conn, [:documents, :get_public], %{token: "shared"})
+      assert public.name == document.name
+      assert Enum.sort(Map.keys(public)) == Enum.sort([:__typename, :name, :content, :published_at, :updated_at])
+      assert {404, _} = query(conn, [:documents, :get_public], %{token: "invalid"})
+    end
+
+    document |> Ecto.Changeset.change(public_token: nil) |> Repo.update!()
+
+    for conn <- [anonymous, retained] do
+      assert {404, _} = query(conn, [:documents, :get_public], %{token: "shared"})
+    end
+  end
+
   test "inline review threads are never included in public responses", ctx do
     content = Operately.Support.RichText.rich_text("Hello world")
     document = ctx.document |> Ecto.Changeset.change(public_token: "shared", content: content) |> Repo.update!()

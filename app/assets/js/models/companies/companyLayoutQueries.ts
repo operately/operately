@@ -58,7 +58,8 @@ export async function fetchCompany() {
 export async function prefetchCompanyLayout(inputs: CompanyLayoutInputs) {
   const options = companyLayoutOptions(inputs);
   const [{ company }] = await Promise.all([
-    queryClient.fetchQuery(options.company),
+    // Membership can change while the account session and resource caches remain valid.
+    queryClient.fetchQuery({ ...options.company, staleTime: 0 }),
     queryClient.fetchQuery(options.spaces),
     queryClient.fetchQuery(options.siteMessages).catch(() => undefined),
   ]);
@@ -73,7 +74,7 @@ export async function prefetchCompanyLayout(inputs: CompanyLayoutInputs) {
 
 export function useCompanyLayoutState(inputs: CompanyLayoutInputs) {
   const options = useMemo(() => companyLayoutOptions(inputs), [inputs]);
-  const company = useLoadedQuery(options.company);
+  const company = useLoadedQuery({ ...options.company, throwOnError: true });
   const spaces = useLoadedQuery(options.spaces);
   const siteMessages = useLoadedQuery({ ...options.siteMessages, throwOnError: false });
   const billing = useLoadedQuery({ ...options.billing, throwOnError: false });

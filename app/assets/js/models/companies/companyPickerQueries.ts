@@ -16,7 +16,12 @@ type CompanyPickerInputs = ReturnType<typeof companyPickerInputs>;
 function companyPickerOptions({ context, accountInput, companiesInput }: CompanyPickerInputs) {
   return {
     account: scopeCompanyQuery(Api.people.getAccountQueryOptions(accountInput), context),
-    companies: scopeCompanyQuery(Api.companies.listQueryOptions(companiesInput), context),
+    companies: {
+      ...scopeCompanyQuery(Api.companies.listQueryOptions(companiesInput), context),
+      refetchOnWindowFocus: "always" as const,
+      refetchOnReconnect: "always" as const,
+      throwOnError: true,
+    },
   };
 }
 
@@ -24,7 +29,8 @@ export async function prefetchCompanyPicker(inputs: CompanyPickerInputs) {
   const options = companyPickerOptions(inputs);
   const [, { companies }] = await Promise.all([
     queryClient.fetchQuery({ ...options.account, staleTime: Infinity }),
-    queryClient.fetchQuery({ ...options.companies, staleTime: Infinity }),
+    // Recheck memberships whenever the account returns to company selection.
+    queryClient.fetchQuery({ ...options.companies, staleTime: 0 }),
   ]);
   return companies;
 }
