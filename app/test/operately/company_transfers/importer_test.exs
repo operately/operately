@@ -1487,6 +1487,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
   defp upload_blob_payload!(blob, content) do
     source_path = Path.join(System.tmp_dir!(), "blob-payload-#{blob.id}")
     File.write!(source_path, content)
+    {:ok, blob} = Blobs.update_blob(blob, %{size: byte_size(content)})
     assert {:ok, _blob} = BlobIO.upload_to_blob(blob, source_path)
     File.rm!(source_path)
   end

@@ -29,11 +29,11 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
     assert File.read!(storage_path(blob)) == "blob io upload content"
   end
 
-  test "upload_to_blob/2 writes to an existing blob and marks it uploaded", ctx do
+  test "upload_to_blob/2 accepts matching bytes for an imported uploaded blob", ctx do
     source_path = temp_path("blob-io-existing-source.txt")
     File.write!(source_path, "existing blob content")
 
-    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("existing blob content")})
+    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded, size: byte_size("existing blob content")})
 
     on_exit(fn ->
       cleanup_paths([source_path, storage_path(blob)])
@@ -55,6 +55,24 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
 
     assert {:error, :invalid_upload} = BlobIO.upload_to_blob(blob, source_path)
     assert Operately.Repo.reload(blob).status == :pending
+  end
+
+  test "upload_to_blob/2 verifies newly written bytes for imported uploaded blobs", ctx do
+    source_path = temp_path("blob-io-imported-source.txt")
+    File.write!(source_path, "short")
+    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded, size: 6})
+
+    on_exit(fn -> cleanup_paths([source_path, storage_path(blob)]) end)
+
+    assert {:error, :invalid_upload} = BlobIO.upload_to_blob(blob, source_path)
+    assert Operately.Repo.reload(blob).status == :pending
+
+    File.write!(source_path, "longer")
+
+    assert {:ok, uploaded_blob} = BlobIO.upload_to_blob(Operately.Repo.reload(blob), source_path)
+    assert uploaded_blob.status == :uploaded
+    assert uploaded_blob.size == 6
+    assert File.read!(storage_path(uploaded_blob)) == "longer"
   end
 
   test "download_to_path/2 copies a blob into a destination file", ctx do
@@ -158,6 +176,22 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
         assert path == Blob.path(blob)
         assert headers == expected_headers
       end
+    end
+
+    test "upload_to_blob/2 rejects mismatched S3 bytes for an imported uploaded blob", ctx do
+      source_path = temp_path("blob-io-s3-mismatched-source.txt")
+      File.write!(source_path, "longer")
+      blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded, size: 6})
+
+      on_exit(fn -> cleanup_paths([source_path]) end)
+
+      with_mock Operately.Blobs.S3Http,
+        put_file: fn _path, _source_path, _headers -> :ok end,
+        object_size: fn _path -> {:ok, 5} end do
+        assert {:error, :invalid_upload} = BlobIO.upload_to_blob(blob, source_path)
+      end
+
+      assert Operately.Repo.reload(blob).status == :pending
     end
 
     test "download_to_path/2 downloads through the S3 HTTP wrapper", ctx do
