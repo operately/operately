@@ -4117,7 +4117,6 @@
   "commented on the project resumption": "— комментарий к возобновлению проекта",
   "commented on the project retrospective": "— комментарий к итогам проекта",
   "commented on the task \"{{task_name}}\"": "— комментарий к задаче «{{task_name}}»",
-  "commented on: {{title}}": "— комментарий к «{{title}}»",
   "completed": "завершено",
   "completed the milestone \"{{milestone_title}}\"": "— веха «{{milestone_title}}» завершена",
   "concrete actions or deliverables": "Конкретные действия или результаты",
