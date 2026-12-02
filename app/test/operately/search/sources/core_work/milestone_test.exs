@@ -48,14 +48,12 @@ defmodule Operately.Search.Sources.CoreWork.MilestoneTest do
     {:ok, remaining} = MilestoneSource.fetch_batch(first.id, 10)
     assert Enum.all?(remaining, &(&1.id > first.id))
 
-    Repo.soft_delete!(ctx.milestone)
+    Repo.soft_delete!(ctx.project)
     assert {:ok, [record]} = MilestoneSource.fetch_by_ids([ctx.milestone.id])
     assert MilestoneSource.to_entry(record) == :skip
 
-    restored = ctx.milestone |> Repo.reload!(with_deleted: true) |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
-    Repo.soft_delete!(ctx.project)
-    assert {:ok, [record]} = MilestoneSource.fetch_by_ids([restored.id])
-    assert MilestoneSource.to_entry(record) == :skip
+    Repo.delete!(ctx.milestone)
+    assert {:ok, []} = MilestoneSource.fetch_by_ids([ctx.milestone.id])
   end
 
   defp update_milestone(ctx, attrs) do

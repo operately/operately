@@ -120,7 +120,7 @@ defmodule Operately.Assignments.Loader do
       join: champion in assoc(project, :champion),
       where: m.status == :pending,
       where: champion.id == ^person.id,
-      where: is_nil(project.deleted_at) and is_nil(m.deleted_at),
+      where: is_nil(project.deleted_at),
       where: project.status == "active" and is_nil(project.closed_at)
     )
   end

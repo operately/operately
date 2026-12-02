@@ -180,7 +180,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
   end
 
   test "excludes archived owners, deleted milestones, and suspended people", ctx do
-    Repo.soft_delete!(ctx.milestone)
+    Repo.delete!(ctx.milestone)
     ctx.teammate |> Ecto.Changeset.change(suspended: true, suspended_at: DateTime.utc_now(:second)) |> Repo.update!()
 
     result_ids = ctx.company.id |> CoreWorkItems.query() |> Repo.all(with_deleted: true) |> Enum.map(& &1.source_id)

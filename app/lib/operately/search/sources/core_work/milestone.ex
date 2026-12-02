@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
     |> order_by([milestone], asc: milestone.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,12 +30,11 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
     |> where([milestone], milestone.id in ^ids)
     |> order_by([milestone], asc: milestone.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
   @impl true
-  def to_entry(%{resource: %{deleted_at: deleted_at}}) when not is_nil(deleted_at), do: :skip
   def to_entry(%{project_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
   def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
 
