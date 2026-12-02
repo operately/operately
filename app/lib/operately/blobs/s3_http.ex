@@ -33,7 +33,7 @@ defmodule Operately.Blobs.S3Http do
     end
   end
 
-  defp content_length(headers) when is_map(headers) do
+  defp content_length(headers) do
     case Map.get(headers, "content-length") do
       [value] when is_binary(value) ->
         case Integer.parse(value) do
@@ -45,8 +45,6 @@ defmodule Operately.Blobs.S3Http do
         {:error, :invalid_metadata}
     end
   end
-
-  defp content_length(_headers), do: {:error, :invalid_metadata}
 
   def put_file(path, source_path, headers) when is_binary(path) and is_binary(source_path) and is_list(headers) do
     with {:ok, url} <- S3Config.presigned_url(:put, path, headers, [], expires_in: 3600) do

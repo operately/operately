@@ -1011,6 +1011,7 @@ defmodule Operately.Operations.CommentAddingTest do
 
   defp create_file(ctx, send_to_everyone, people_list, description \\ nil) do
     blob = Operately.BlobsFixtures.blob_fixture(%{author_id: ctx.creator.id, company_id: ctx.company.id})
+    Operately.BlobsFixtures.store_blob!(blob)
 
     {:ok, files} =
       Operately.Operations.ResourceHubFileCreating.run(ctx.creator, ctx.hub, %{
