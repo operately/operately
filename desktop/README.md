@@ -20,6 +20,10 @@ The builds use development signing settings. macOS can prompt for approval becau
 2. Choose **Sign in with your browser**. Sign in and approve the account shown. Return to the desktop window to use your workspace.
 3. Quit and relaunch to reopen the saved server. To choose another, open **Operately → Switch server…**. Closing the chooser keeps the current workspace open. You can also start the executable with `--choose-instance`.
 
+## Share a page
+
+Open the page you want to share and choose **Operately → Copy link**. You can also press **⌘L** on macOS or **Ctrl+L** on Windows and Linux. Paste the link into a message to share the same page, including the selected task or comment when its ID is in the URL.
+
 ## Develop and build locally
 
 Install Node.js, stable Rust, and the [Tauri prerequisites for your OS](https://v2.tauri.app/start/prerequisites/). Run the following on the host from the repository root:
@@ -50,4 +54,5 @@ Local bundles appear under `src-tauri/target/release/bundle/` by default. To req
 2. Paste a clipboard image into a test task, save it, and reopen it.
 3. Quit and relaunch. Check that the workspace, session, and saved image are available.
 4. Use **Switch server…** to try an unavailable server. Close the chooser and verify that your working workspace is still open and the next launch uses the previous server.
-5. Switch to a second working server and relaunch to check the new selection. Sign out and confirm the app offers browser sign-in again.
+5. Open a task within a milestone. Copy the link using the menu and the shortcut. Paste each into a signed-in browser and check that it opens the same task.
+6. Switch to a second working server and relaunch to check the new selection. Sign out and confirm the app offers browser sign-in again.
