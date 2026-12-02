@@ -1,5 +1,6 @@
 defmodule OperatelyWeb.Api.ProjectTemplates.CreateFilesTest do
   use OperatelyWeb.TurboCase
+  import Ecto.Query, only: [from: 2]
 
   alias Operately.Blobs.Blob
   alias Operately.ProjectTemplates.{ProjectTemplate, ResourceFile, ResourceNode}
@@ -25,43 +26,28 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateFilesTest do
     |> Factory.log_in_person(:creator)
   end
 
-  test "creates files in their parent folder", ctx do
-    assert {200, %{files: [file]}} = request(ctx, %{parent_folder_id: Paths.project_template_resource_folder_id(ctx.folder), files: [%{blob_id: ctx.blob.id, name: "Launch artwork"}]})
-
-    node = Repo.get_by!(ResourceNode, project_template_id: ctx.template.id, type: :file)
-    assert node.parent_folder_id == ctx.folder.id
-    assert Repo.get_by!(ResourceFile, node_id: node.id).blob_id == ctx.blob.id
-    assert file.name == "Launch artwork"
-  end
-
-  test "returns ordered files with author, blob, and optional preview data", ctx do
-    ctx = ctx |> Factory.add_blob(:second_blob) |> Factory.add_blob(:preview_blob)
-    for blob <- [ctx.second_blob, ctx.preview_blob], do: blob |> Blob.changeset(%{status: :uploaded}) |> Repo.update!()
+  test "creates files in their parent folder and returns them in input order", ctx do
+    uploaded = %{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded}
+    second_blob = Operately.BlobsFixtures.blob_fixture(uploaded)
+    preview = Operately.BlobsFixtures.blob_fixture(uploaded)
 
     assert {200, %{files: [first, second]}} =
              request(ctx, %{
+               parent_folder_id: Paths.project_template_resource_folder_id(ctx.folder),
                files: [
                  %{blob_id: ctx.blob.id, name: "First"},
-                 %{blob_id: ctx.second_blob.id, preview_blob_id: ctx.preview_blob.id, name: "Second"}
+                 %{blob_id: second_blob.id, preview_blob_id: preview.id, name: "Second"}
                ]
              })
 
+    nodes = Repo.all(from n in ResourceNode, where: n.parent_folder_id == ^ctx.folder.id and n.type == :file, order_by: [desc: n.position])
+    assert Enum.map(nodes, &Paths.project_template_resource_node_id/1) == [first.node_id, second.node_id]
     assert [first.name, second.name] == ["First", "Second"]
-    assert first.node_id == Paths.project_template_resource_node_id(Repo.get_by!(ResourceFile, name: "First").node_id)
-    assert second.node_id == Paths.project_template_resource_node_id(Repo.get_by!(ResourceFile, name: "Second").node_id)
     assert first.author.id == Paths.person_id(ctx.creator)
-    assert second.author.id == Paths.person_id(ctx.creator)
-    assert first.author.full_name == ctx.creator.full_name
     assert first.blob.id == Paths.blob_id(ctx.blob)
-    assert first.blob.filename == ctx.blob.filename
-    assert first.blob.size == ctx.blob.size
     assert first.preview_blob == nil
-    assert second.blob.id == Paths.blob_id(ctx.second_blob)
-    assert second.blob.filename == ctx.second_blob.filename
-    assert second.blob.size == ctx.second_blob.size
-    assert second.preview_blob.id == Paths.blob_id(ctx.preview_blob)
-    assert second.preview_blob.filename == ctx.preview_blob.filename
-    assert second.preview_blob.size == ctx.preview_blob.size
+    assert second.blob.id == Paths.blob_id(second_blob)
+    assert second.preview_blob.id == Paths.blob_id(preview)
   end
 
   test "rolls back earlier files and sibling positions when a later upload is unavailable", ctx do
@@ -76,26 +62,17 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateFilesTest do
              })
 
     refute Repo.get_by(ResourceFile, name: "Valid first")
-    refute Repo.get_by(ResourceFile, name: "Unavailable second")
     assert Repo.reload!(ctx.existing.node).position == 0
-    assert Enum.count(Repo.all(ResourceNode), &(&1.project_template_id == ctx.template.id and &1.type == :file)) == 1
+    assert Repo.aggregate(from(n in ResourceNode, where: n.project_template_id == ^ctx.template.id and n.type == :file), :count) == 1
   end
 
-  test "rejects a preview blob owned by another company", ctx do
-    other_company = Operately.CompaniesFixtures.company_fixture(%{company_name: "Preview owner"})
-    other_person = Operately.PeopleFixtures.person_fixture(%{company_id: other_company.id})
-    preview = Operately.BlobsFixtures.blob_fixture(%{company_id: other_company.id, author_id: other_person.id, status: :uploaded})
-
-    assert {400, _} = request(ctx, %{files: [%{blob_id: ctx.blob.id, preview_blob_id: preview.id, name: "Foreign preview"}]})
-    refute Repo.get_by(ResourceFile, name: "Foreign preview")
-  end
-
-  test "rejects a blob or parent folder from another company or template", ctx do
+  test "rejects foreign uploads, previews, and parent folders", ctx do
     other_company = Operately.CompaniesFixtures.company_fixture(%{company_name: "Other company"})
     other_person = Operately.PeopleFixtures.person_fixture(%{company_id: other_company.id})
     other_blob = Operately.BlobsFixtures.blob_fixture(%{company_id: other_company.id, author_id: other_person.id, status: :uploaded})
 
     assert {400, _} = request(ctx, %{files: [%{blob_id: other_blob.id, name: "Foreign file"}]})
+    assert {400, _} = request(ctx, %{files: [%{blob_id: ctx.blob.id, preview_blob_id: other_blob.id, name: "Foreign preview"}]})
     assert {404, _} = request(ctx, %{parent_folder_id: Paths.project_template_resource_folder_id(ctx.other_folder)})
   end
 

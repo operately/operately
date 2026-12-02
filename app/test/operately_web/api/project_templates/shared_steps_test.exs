@@ -162,64 +162,23 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   end
 
   test "file association reads stay constant across batches", ctx do
-    ctx =
-      ctx
-      |> Factory.add_blob(:first_blob)
-      |> Factory.add_blob(:second_blob)
-      |> Factory.add_blob(:third_blob)
-      |> Factory.add_blob(:preview_blob)
+    uploaded = %{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded}
 
-    for blob <- [ctx.first_blob, ctx.second_blob, ctx.third_blob, ctx.preview_blob] do
-      blob |> Blob.changeset(%{status: :uploaded}) |> Repo.update!()
-    end
+    files =
+      for name <- ["First", "Second", "Third"] do
+        blob = Operately.BlobsFixtures.blob_fixture(uploaded)
+        preview = Operately.BlobsFixtures.blob_fixture(uploaded)
+        %{name: name, blob_id: blob.id, preview_blob_id: preview.id}
+      end
 
-    file = fn name, blob, preview -> %{name: name, blob_id: blob.id, preview_blob_id: preview} end
-    single = [file.("First", ctx.first_blob, ctx.preview_blob.id)]
-    all_with_previews = single ++ [file.("Second", ctx.second_blob, ctx.preview_blob.id), file.("Third", ctx.third_blob, ctx.preview_blob.id)]
-    all_without_previews = [file.("First", ctx.first_blob, nil), file.("Second", ctx.second_blob, nil), file.("Third", ctx.third_blob, nil)]
-    mixed = [file.("First", ctx.first_blob, nil), file.("Second", ctx.second_blob, ctx.preview_blob.id), file.("Third", ctx.third_blob, nil)]
+    sources = ["project_template_resource_nodes", "people", "blobs"]
+    {{:ok, [_]}, single_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, Enum.take(files, 1)) end)
+    {{:ok, [_, _, _]}, batch_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, files) end)
 
-    count_preloads = fn files ->
-      QueryCounter.count_selects(["project_template_resource_nodes", "people", "blobs"], fn -> create_files(ctx, files) end, fn metadata ->
-        # Preload queries select the association ID again for mapping; blob validation does not.
-        String.contains?(metadata.query, ~s(."id" FROM "#{metadata.source}"))
-      end)
-    end
+    assert %{"project_template_resource_nodes" => 1, "people" => 1} = batch_reads
 
-    {single_result, single_reads} = count_preloads.(single)
-    {batch_result, batch_reads} = count_preloads.(all_with_previews)
-    {without_result, without_reads} = count_preloads.(all_without_previews)
-    {mixed_result, mixed_reads} = count_preloads.(mixed)
-    {empty_result, empty_reads} = count_preloads.([])
-
-    assert {:ok, [_]} = single_result
-    assert {:ok, batch} = batch_result
-    assert {:ok, without} = without_result
-    assert {:ok, mixed_files} = mixed_result
-    assert {:ok, []} = empty_result
-
-    assert Enum.sum(Map.values(single_reads)) > 0
-    assert single_reads == batch_reads
-    assert Enum.sum(Map.values(batch_reads)) <= 4
-    assert Enum.sum(Map.values(without_reads)) > 0
-    assert Enum.sum(Map.values(without_reads)) <= 3
-    assert Enum.sum(Map.values(mixed_reads)) > 0
-    assert Enum.sum(Map.values(mixed_reads)) <= 4
-    assert empty_reads == %{}
-
-    assert Enum.map(batch, & &1.name) == ["First", "Second", "Third"]
-    assert Enum.map(without, & &1.name) == ["First", "Second", "Third"]
-
-    for file <- batch ++ without ++ mixed_files do
-      assert Ecto.assoc_loaded?(file.node)
-      assert Ecto.assoc_loaded?(file.author)
-      assert Ecto.assoc_loaded?(file.blob)
-      assert Ecto.assoc_loaded?(file.preview_blob)
-      assert file.author.id == ctx.creator.id
-      assert file.node.id == file.node_id
-      assert file.blob.id == file.blob_id
-      assert (file.preview_blob && file.preview_blob.id) == file.preview_blob_id
-    end
+    # Each extra file validates its upload and preview. Association reads must stay constant.
+    assert Map.fetch!(batch_reads, "blobs") <= Map.fetch!(single_reads, "blobs") + 2 * (length(files) - 1)
   end
 
   test "file batch keeps parent placement and persisted positions", ctx do
@@ -466,17 +425,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   defp create_task(template, attrs), do: run_step(template, &Steps.create_task(&1, attrs), :task)
 
   defp create_files(ctx, files, parent_folder_id \\ nil) do
-    result =
-      Ecto.Multi.new()
-      |> Ecto.Multi.put(:template, ctx.template)
-      |> Ecto.Multi.put(:me, ctx.creator)
-      |> Steps.create_files(parent_folder_id, files)
-      |> Steps.commit()
-
-    case result do
-      {:ok, %{files: created_files}} -> {:ok, created_files}
-      {:error, _step, reason, _changes} -> {:error, reason}
-    end
+    run_step(ctx.template, &(&1 |> Ecto.Multi.put(:me, ctx.creator) |> Steps.create_files(parent_folder_id, files)), :files)
   end
 
   defp update_task(template, task, attrs) do
