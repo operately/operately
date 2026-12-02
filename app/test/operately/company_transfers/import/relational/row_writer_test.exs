@@ -208,6 +208,17 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("companies", %{"id" => fake_id, "name" => "Should Not Exist"})
     end
 
+    test "accepts a legacy deletion column only for live imported milestones", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_project(:project, :space) |> Factory.add_project_milestone(:milestone, :project)
+      row = %{"id" => ctx.milestone.id, "title" => "Imported milestone", "deleted_at" => nil}
+
+      assert :ok = RowWriter.update_row("project_milestones", row)
+      assert Repo.reload!(ctx.milestone).title == "Imported milestone"
+
+      assert {:error, {:unknown_columns, "project_milestones", ["deleted_at"]}} =
+               RowWriter.update_row("project_milestones", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
     test "updates soft-deleted rows", ctx do
       ctx =
         ctx

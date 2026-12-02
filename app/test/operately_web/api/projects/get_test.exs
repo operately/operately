@@ -503,8 +503,7 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
       assert Enum.find(res.project.milestones, &(&1.id == Paths.milestone_id(ctx.milestone1)))
       assert Enum.find(res.project.milestones, &(&1.id == Paths.milestone_id(ctx.milestone2)))
 
-      # doesn't include archived milestones
-      {:ok, _} = Repo.soft_delete(ctx.milestone1)
+      Repo.delete!(ctx.milestone1)
 
       assert {200, res} = query(ctx.conn, [:projects, :get], %{
         id: Paths.project_id(ctx.project),

@@ -9,6 +9,7 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
   alias Operately.Repo
 
   def insert_row(table, row) when is_binary(table) and is_map(row) do
+    row = drop_legacy_milestone_column(table, row)
     columns = Map.keys(row)
 
     with {:ok, schema, fields} <- schema_metadata(table),
@@ -26,6 +27,7 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
   end
 
   def update_row(table, row) when is_binary(table) and is_map(row) do
+    row = drop_legacy_milestone_column(table, row)
     columns = Map.keys(row) -- ["id"]
 
     with {:ok, schema, fields} <- schema_metadata(table),
@@ -42,6 +44,11 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
       end
     end
   end
+
+  # Earlier exports include a null marker on live milestones. Keep rejecting
+  # marked rows so a transfer cannot bring a deleted milestone back.
+  defp drop_legacy_milestone_column("project_milestones", %{"deleted_at" => nil} = row), do: Map.delete(row, "deleted_at")
+  defp drop_legacy_milestone_column(_table, row), do: row
 
   defp schema_metadata(table) do
     cond do
