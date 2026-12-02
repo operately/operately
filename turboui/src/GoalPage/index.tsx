@@ -1,3 +1,4 @@
+import type { DiscussionState } from "../ApiTypes";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import type { Checklist } from "../Checklist";
@@ -91,6 +92,8 @@ export namespace GoalPage {
   }
 
   export interface Discussion {
+    state?: DiscussionState;
+    scheduledAt?: string | null;
     id: string;
     title: string;
     author: Person | null;

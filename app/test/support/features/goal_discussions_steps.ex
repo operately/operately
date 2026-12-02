@@ -82,6 +82,143 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.sleep(300)
   end
 
+  step :save_private_draft, ctx do
+    ctx =
+      ctx
+      |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "discussions"))
+      |> UI.click(testid: "start-discussion")
+      |> UI.fill(testid: "discussion-title", with: "Launch date")
+      |> UI.click(testid: "save-as-draft")
+      |> UI.assert_has(testid: "continue-editing")
+      |> UI.refute_has(testid: "publish-now")
+      |> UI.refute_has(testid: "share-link")
+      |> UI.refute_has(testid: "add-comment")
+
+    Map.put(ctx, :draft, Operately.Repo.get_by!(Operately.Messages.Message, goal_id: ctx.goal.id, state: :draft))
+  end
+
+  step :reopen_draft, ctx do
+    ctx
+    |> UI.click(testid: UI.testid(["nav-item", "Discussions"]))
+    |> UI.assert_has(css: "[data-discussion-state='draft']")
+    |> UI.refute_text("1", testid: "tab-discussions")
+    |> UI.click_link(ctx.draft.title)
+    |> UI.click(testid: "continue-editing")
+    |> UI.fill_rich_text("Launch details")
+    |> UI.click(testid: "save-changes")
+    |> UI.assert_text("Launch details")
+  end
+
+  step :discard_draft, ctx do
+    ctx =
+      ctx
+      |> UI.click(testid: "options-button")
+      |> UI.click(testid: "discard-draft")
+      |> UI.click(testid: "submit")
+      |> UI.assert_has(testid: "start-discussion")
+      |> UI.refute_text(ctx.draft.title)
+
+    refute Operately.Repo.get(Operately.Messages.Message, ctx.draft.id)
+    ctx
+  end
+
+  step :create_scheduled_discussion, ctx do
+    ctx =
+      ctx
+      |> UI.visit(Paths.new_goal_discussion_path(ctx.company, ctx.goal))
+      |> UI.fill(testid: "discussion-title", with: "Launch date")
+      |> UI.fill_rich_text("Launch details")
+      |> UI.click(testid: "post-discussion-options")
+      |> UI.click(testid: "schedule-for-later")
+      |> select_schedule_date(7)
+      |> UI.click(testid: "post-discussion")
+      |> UI.assert_has(testid: "continue-editing")
+
+    Map.put(ctx, :draft, Operately.Repo.get_by!(Operately.Messages.Message, goal_id: ctx.goal.id, state: :scheduled))
+  end
+
+  step :schedule_draft, ctx, day do
+    ctx
+    |> UI.click(testid: "continue-editing")
+    |> UI.click(testid: "publish-now-options")
+    |> UI.click(testid: "schedule-for-later")
+    |> confirm_schedule(day)
+  end
+
+  step :reschedule_discussion, ctx, day do
+    ctx
+    |> UI.click(testid: "continue-editing")
+    |> UI.click(testid: "edit-schedule")
+    |> confirm_schedule(day)
+  end
+
+  defp select_schedule_date(ctx, day) do
+    date = Date.utc_today() |> Date.end_of_month() |> Date.add(day)
+
+    ctx
+    |> UI.DateField.select_day_in_inline_calendar(date)
+    |> UI.click(testid: "confirm-schedule")
+    |> UI.refute_has(testid: "confirm-schedule")
+  end
+
+  defp confirm_schedule(ctx, day) do
+    ctx =
+      ctx
+      |> select_schedule_date(day)
+      |> UI.click(testid: "publish-now")
+      |> UI.assert_has(testid: "continue-editing")
+      |> UI.click(testid: UI.testid(["nav-item", "Discussions"]))
+      |> UI.assert_has(css: "[data-discussion-state='scheduled']")
+      |> UI.click_link(ctx.draft.title)
+      |> UI.assert_has(testid: "continue-editing")
+
+    discussion = Operately.Repo.reload!(ctx.draft)
+    assert DateTime.to_date(discussion.scheduled_at) == Date.add(Date.end_of_month(Date.utc_today()), day)
+    ctx
+  end
+
+  step :return_to_draft, ctx do
+    ctx =
+      ctx
+      |> UI.click(testid: "continue-editing")
+      |> UI.click(testid: "publish-now-options")
+      |> UI.click(testid: "save-as-draft-option")
+      |> UI.assert_has(testid: "continue-editing")
+
+    assert %{state: :draft, scheduled_at: nil} = Operately.Repo.reload!(ctx.draft)
+    ctx
+  end
+
+  step :verify_private_as_reviewer, ctx do
+    ctx
+    |> UI.login_as(ctx.reviewer)
+    |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "discussions"))
+    |> UI.assert_has(testid: "start-discussion")
+    |> UI.refute_text(ctx.draft.title)
+    |> UI.visit(Paths.goal_discussion_path(ctx.company, ctx.draft))
+    |> UI.assert_has(css: "[data-test-id='error-page'][data-status='404']")
+    |> UI.login_as(ctx.champion)
+    |> UI.visit(Paths.goal_discussion_path(ctx.company, ctx.draft))
+    |> UI.assert_has(testid: "continue-editing")
+  end
+
+  step :publish_and_verify_delivery, ctx do
+    ctx =
+      ctx
+      |> UI.click(testid: "publish-now")
+      |> UI.assert_has(testid: "add-comment")
+      |> UI.login_as(ctx.reviewer)
+      |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "discussions"))
+      |> UI.click_link(ctx.draft.title)
+      |> UI.assert_text("Launch details")
+
+    [activity] = Operately.Repo.all(from a in Operately.Activities.Activity,
+      where: a.action == "goal_discussion_creation" and a.content["discussion_id"] == ^ctx.draft.id)
+    assert Operately.Repo.all(from n in Operately.Notifications.Notification,
+      where: n.activity_id == ^activity.id, select: n.person_id) == [ctx.reviewer.id]
+    ctx
+  end
+
   step :assert_discussion_submitted, ctx, params do
     ctx
     |> UI.assert_text(params.title)
@@ -145,7 +282,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.click(testid: "edit")
     |> UI.fill(testid: "discussion-title", with: params.title)
     |> UI.fill_rich_text(params.message)
-    |> UI.click(testid: "save")
+    |> UI.click(testid: "post-discussion")
     |> UI.sleep(100)
   end
 

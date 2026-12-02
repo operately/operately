@@ -5,8 +5,7 @@ import * as Pages from "@/components/Pages";
 export async function loader({ params }) {
   const queryInput = {
     id: params.goalId,
-    includeChampion: true,
-    includeReviewer: true,
+    includePermissions: true,
     includeSpace: true,
     includePotentialSubscribers: true,
   };
