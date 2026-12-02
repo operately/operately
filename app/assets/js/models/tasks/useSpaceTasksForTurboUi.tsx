@@ -24,7 +24,7 @@ import { serializeTaskDescription } from "./descriptionSerialization";
 
 interface Attrs {
   backendTasks: Tasks.Task[];
-  space: Spaces.Space;
+  space: Pick<Spaces.Space, "id">;
   boardId: string;
 }
 

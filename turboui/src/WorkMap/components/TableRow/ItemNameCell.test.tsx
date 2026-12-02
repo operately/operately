@@ -5,6 +5,7 @@ import React from "react";
 import { MemoryRouter } from "react-router";
 import { setupTestCatalog } from "../../../../test/i18n";
 import { mockSingleItem } from "../../tests/mockData";
+import { defaultFormattedTimePreferences } from "../../../FormattedTime";
 import { ItemNameCell } from "./ItemNameCell";
 
 setupTestCatalog();
@@ -21,6 +22,7 @@ describe("Work Map goal creation permissions", () => {
             <tbody>
               <tr>
                 <ItemNameCell
+                  formattedTimePreferences={defaultFormattedTimePreferences}
                   item={goal}
                   level={0}
                   showIndentation={false}

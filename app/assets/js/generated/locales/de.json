@@ -1933,6 +1933,7 @@
   "Mark complete": "Als abgeschlossen markieren",
   "Mark it done": "Als erledigt markieren",
   "Mark task as done": "Aufgabe als erledigt markieren",
+  "Mark {{task}} as done": "„{{task}}“ als erledigt markieren",
   "Markdown shortcuts": "Markdown-Kürzel",
   "Marked as accomplished": "Als erreicht markiert",
   "Marked as not accomplished": "Als nicht erreicht markiert",

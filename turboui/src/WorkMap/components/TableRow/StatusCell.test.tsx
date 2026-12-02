@@ -1,13 +1,13 @@
 import React from "react";
 import "@testing-library/jest-dom";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { StatusCell } from "./StatusCell";
+import { StatusCell, useTaskStatusEditor } from "./StatusCell";
 import { mockTasksTabItems } from "../../tests/mockData";
 import { WorkMap } from "..";
 import { StatusSelector } from "../../../StatusSelector";
 import { showErrorToast } from "../../../Toasts";
 
-jest.mock("../../../Toasts", () => ({ showErrorToast: jest.fn() }));
+jest.mock("../../../Toasts", () => ({ showErrorToast: jest.fn(), showSuccessToast: jest.fn() }));
 
 const initialStatus: StatusSelector.StatusOption = {
   id: "todo",
@@ -49,12 +49,17 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = jest.fn();
 });
 
+function EditableStatusCell({ item, save }: { item: WorkMap.Item; save?: WorkMap.TaskStatusChangeFn }) {
+  const editor = useTaskStatusEditor(item, save);
+  return <StatusCell item={item} editor={editor} />;
+}
+
 function renderCell(item: WorkMap.Item, onTaskStatusChange?: WorkMap.TaskStatusChangeFn) {
   return render(
     <table>
       <tbody>
         <tr>
-          <StatusCell item={item} onTaskStatusChange={onTaskStatusChange} />
+          <EditableStatusCell item={item} save={onTaskStatusChange} />
         </tr>
       </tbody>
     </table>,
@@ -84,7 +89,7 @@ test.each([nextStatus, doneStatus])(
       <table>
         <tbody>
           <tr>
-            <StatusCell item={item} onTaskStatusChange={save} />
+            <EditableStatusCell item={item} save={save} />
           </tr>
         </tbody>
       </table>
