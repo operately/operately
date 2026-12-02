@@ -18,8 +18,10 @@ defmodule Operately.CompanyTransfers.BlobIO do
   end
 
   def upload_to_blob(%Blob{} = blob, source_path) do
-    with {:ok, blob} <- Operately.Blobs.Upload.upload(blob, source_path),
-         {:ok, blob} <- Blobs.update_blob(blob, %{status: :uploaded}) do
+    # Imported rows retain their exported status, but these bytes are a new upload.
+    with {:ok, blob} <- Blobs.update_blob(blob, %{status: :pending}),
+         {:ok, blob} <- Operately.Blobs.Upload.upload(blob, source_path),
+         {:ok, blob} <- Blobs.finalize_upload(blob) do
       {:ok, blob}
     end
   end

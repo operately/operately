@@ -13,7 +13,7 @@ defmodule Operately.CompanyTransfers.Import.FileImporterTest do
   end
 
   test "import/3 skips files whose payload is missing from the package", ctx do
-    first_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
+    first_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("first payload")})
     second_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
 
     files_root = Path.join(System.tmp_dir!(), "company-transfer-files-#{System.unique_integer([:positive])}")

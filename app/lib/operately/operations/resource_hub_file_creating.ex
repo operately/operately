@@ -42,6 +42,8 @@ defmodule Operately.Operations.ResourceHubFileCreating do
   end
 
   defp extract_result({:error, :blobs, :not_found, _}), do: {:error, :not_found}
+  defp extract_result({:error, _step, :invalid_upload, _}), do: {:error, :invalid_upload}
+  defp extract_result({:error, _step, {:storage_error, _} = error, _}), do: {:error, error}
   defp extract_result(result), do: Repo.extract_result(result, :result)
 
   defp insert_subscriptions_list(multi, index, attrs) do
@@ -108,11 +110,11 @@ defmodule Operately.Operations.ResourceHubFileCreating do
   defp update_blobs(multi, file, index) do
     multi
     |> Multi.run(blob_name(index), fn _, changes ->
-      Blobs.update_blob(Map.fetch!(changes.blobs, Ecto.UUID.cast!(file.blob_id)), %{status: :uploaded})
+      Blobs.finalize_upload(Map.fetch!(changes.blobs, Ecto.UUID.cast!(file.blob_id)))
     end)
     |> Multi.run(blob_preview_name(index), fn _, changes ->
       if file[:preview_blob_id] do
-        Blobs.update_blob(Map.fetch!(changes.blobs, Ecto.UUID.cast!(file.preview_blob_id)), %{status: :uploaded})
+        Blobs.finalize_upload(Map.fetch!(changes.blobs, Ecto.UUID.cast!(file.preview_blob_id)))
       else
         {:ok, nil}
       end

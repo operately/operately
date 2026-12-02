@@ -35,6 +35,7 @@ defmodule OperatelyWeb.Api.People.UpdatePicture do
       {:error, :person, _} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :forbidden}
       {:error, :updated_person, %{error: :not_found}} -> {:error, :not_found}
+      {:error, :updated_person, %{error: :invalid_upload}} -> {:error, :bad_request}
       _ -> {:error, :internal_server_error}
     end
   end
