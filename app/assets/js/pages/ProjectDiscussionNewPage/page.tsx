@@ -1,104 +1,62 @@
-import * as Pages from "@/components/Pages";
-import * as Paper from "@/components/PaperContainer";
+import * as Projects from "@/models/projects";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
-import { DimmedLink, Forms, SubscribersSelector } from "turboui";
-import { useSubscriptionsAdapter } from "@/models/subscriptions";
-import { usePaths } from "../../routes/paths";
-import { useForm } from "./useForm";
+import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
+import { useScheduleFlow } from "@/hooks/useScheduleFlow";
+import { NewDiscussionPage } from "turboui";
+import { usePaths } from "@/routes/paths";
 import { useLoadedData } from "./loader";
+import { Navigate, useNavigate } from "react-router";
+import { useSubscriptionsAdapter } from "@/models/subscriptions";
 
 export function Page() {
   const { t } = useTranslation();
   const { project } = useLoadedData();
-
-  return (
-    <Pages.Page title={[t("New Discussion"), project.name]}>
-      <Paper.Root>
-        <Nav />
-        <Paper.Body>
-          <Form />
-        </Paper.Body>
-      </Paper.Root>
-    </Pages.Page>
-  );
-}
-
-function Nav() {
-  const { t } = useTranslation();
   const paths = usePaths();
-  const { project } = useLoadedData();
-  const items: Paper.NavigationItem[] = [];
-
-  if (project.space) {
-    items.push({ to: paths.spacePath(project.space.id), label: project.space.name });
-    items.push({ to: paths.spaceWorkMapPath(project.space.id, "projects"), label: t("Work Map") });
-  } else {
-    items.push({ to: paths.workMapPath("projects"), label: t("Work Map") });
-  }
-
-  items.push({ to: paths.projectPath(project.id, { tab: "overview" }), label: project.name });
-  items.push({ to: paths.projectPath(project.id, { tab: "discussions" }), label: t("Discussions") });
-
-  return <Paper.Navigation items={items} />;
-}
-
-function Form() {
-  const { t } = useTranslation();
-  const { project } = useLoadedData();
-  const paths = usePaths();
-
-  const subscriptionsState = useSubscriptionsAdapter(project.potentialSubscribers || [], {
+  const navigate = useNavigate();
+  const create = Projects.useCreateProjectDiscussion();
+  const subscribers = useSubscriptionsAdapter(project.potentialSubscribers ?? [], {
     ignoreMe: true,
     projectName: project.name,
   });
-
-  const form = useForm({ project, subscriptionsState });
+  const scheduleFlow = useScheduleFlow();
   const richTextHandlers = useRichEditorHandlers({ scope: { type: "project", id: project.id } });
+  const formattedTimePreferences = useFormattedTimePreferences();
+
+  const discussionsPath = paths.projectPath(project.id, { tab: "discussions" });
+  if (!project.permissions?.canEdit) return <Navigate replace to={discussionsPath} />;
+  const navigation: NewDiscussionPage.Props["navigation"] = [];
+  if (project.space) {
+    navigation.push({ to: paths.spacePath(project.space.id), label: project.space.name });
+    navigation.push({ to: paths.spaceWorkMapPath(project.space.id, "projects"), label: t("Work Map") });
+  } else {
+    navigation.push({ to: paths.workMapPath("projects"), label: t("Work Map") });
+  }
+  navigation.push({ to: paths.projectPath(project.id, { tab: "overview" }), label: project.name });
+  navigation.push({ to: discussionsPath, label: t("Discussions") });
 
   return (
-    <Forms.Form form={form}>
-      <Forms.FieldGroup>
-        <div>
-          <Forms.TitleInput
-            field="title"
-            placeholder={t("Title...")}
-            autoFocus
-            testId="discussion-title"
-            errorMessage={t("Please add a title")}
-          />
-          <div className="mt-2 border-y border-stroke-base text-content-base font-medium">
-            <Forms.RichTextArea
-              field="message"
-              richTextHandlers={richTextHandlers}
-              placeholder={t("Start a new discussion...")}
-              hideBorder
-              height="min-h-[350px]"
-              fontSize="text-lg"
-              horizontalPadding="px-0"
-              verticalPadding="py-2"
-            />
-          </div>
-        </div>
-      </Forms.FieldGroup>
-
-      <div className="my-10">
-        <SubscribersSelector {...subscriptionsState} />
-      </div>
-
-      <Forms.FormError message={t("Fill out all the required fields")} className="mt-4" />
-
-      <div className="flex items-center gap-4 mt-4">
-        <Forms.Submit
-          saveText={t("Post Discussion")}
-          buttonSize="base"
-          testId="post-discussion"
-          containerClassName="mt-0"
-        />
-        <DimmedLink to={paths.projectPath(project.id)}>{t("Cancel")}</DimmedLink>
-      </div>
-    </Forms.Form>
+    <NewDiscussionPage
+      pageTitle={[t("New Discussion"), project.name]}
+      navigation={navigation}
+      subscribers={subscribers}
+      cancelPath={discussionsPath}
+      richTextHandlers={richTextHandlers}
+      formattedTimePreferences={formattedTimePreferences}
+      scheduleFlow={scheduleFlow}
+      onSubmit={async ({ title, message, state, scheduledAt }) => {
+        const { discussion } = await create.mutateAsync({
+          projectId: project.id,
+          title,
+          message: JSON.stringify(message),
+          scheduledAt,
+          postAsDraft: state === "draft",
+          sendNotificationsToEveryone: subscribers.notifyEveryone,
+          subscriberIds: subscribers.currentSubscribersList,
+        });
+        navigate(paths.projectDiscussionPath(discussion.id));
+      }}
+    />
   );
 }

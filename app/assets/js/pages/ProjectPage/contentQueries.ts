@@ -10,7 +10,7 @@ const EMPTY_DISCUSSIONS: Discussion[] = [];
 export function projectContentInputs(projectId: string) {
   return {
     checkInsInput: { projectId, includeAuthor: true },
-    discussionsInput: { projectId },
+    discussionsInput: { projectId, includeMyDrafts: true },
     tasksInput: { projectId },
   };
 }

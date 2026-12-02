@@ -739,7 +739,9 @@ function prepareDiscussions(paths: Paths, discussions: Projects.Discussion[]): P
   return discussions.map((discussion) => {
     return {
       id: discussion.id,
-      date: Time.parse(discussion.insertedAt)!,
+      date: Time.parse(discussion.publishedAt ?? discussion.insertedAt),
+      state: discussion.state,
+      scheduledAt: discussion.scheduledAt,
       title: discussion.title || "",
       author: People.parsePersonForTurboUi(paths, discussion.author),
       link: paths.projectDiscussionPath(discussion.id),

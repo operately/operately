@@ -137,21 +137,21 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert res.message == "Project not found"
     end
 
-    test "it returns discussions for the project", ctx do
-      ctx = Factory.log_in_person(ctx, :creator)
-      ctx = Factory.add_project_discussion(ctx, :discussion1, :project)
-      ctx = Factory.add_project_discussion(ctx, :discussion2, :project)
+    test "orders discussions by publication time, using creation time for drafts", ctx do
+      ctx =
+        ctx
+        |> Factory.log_in_person(:creator)
+        |> Factory.add_project_discussion(:published_later, :project)
+        |> Factory.add_project_discussion(:posted_immediately, :project)
+        |> Factory.add_project_discussion(:draft, :project, post_as_draft: true)
 
-      # inserted_at is second-precision; pin times so newest-first order is deterministic
-      set_inserted_at(ctx.discussion1, ~N[2024-01-01 12:00:00])
-      set_inserted_at(ctx.discussion2, ~N[2024-01-01 12:00:01])
+      set_discussion_times(ctx.published_later, ~N[2024-01-01 12:00:00], ~U[2024-01-04 12:00:00Z])
+      set_discussion_times(ctx.posted_immediately, ~N[2024-01-02 12:00:00], ~U[2024-01-02 12:00:00Z])
+      set_discussion_times(ctx.draft, ~N[2024-01-03 12:00:00], nil)
 
-      assert {200, res} = query(ctx.conn, [:projects, :list_discussions], %{project_id: Paths.project_id(ctx.project)})
-      assert length(res.discussions) == 2
-      assert Enum.map(res.discussions, & &1.id) == [
-        Paths.comment_thread_id(ctx.discussion2),
-        Paths.comment_thread_id(ctx.discussion1)
-      ]
+      inputs = %{project_id: Paths.project_id(ctx.project), include_my_drafts: true}
+      assert {200, res} = query(ctx.conn, [:projects, :list_discussions], inputs)
+      assert Enum.map(res.discussions, & &1.id) == Enum.map([ctx.published_later, ctx.draft, ctx.posted_immediately], &Paths.message_id/1)
     end
 
     test "it returns empty list when no discussions exist", ctx do
@@ -391,10 +391,10 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
     |> Repo.one()
   end
 
-  defp set_inserted_at(discussion, inserted_at) do
+  defp set_discussion_times(discussion, inserted_at, published_at) do
     Repo.update_all(
       from(m in Message, where: m.id == ^discussion.id),
-      set: [inserted_at: inserted_at]
+      set: [inserted_at: inserted_at, published_at: published_at]
     )
   end
 end

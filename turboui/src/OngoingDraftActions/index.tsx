@@ -15,7 +15,9 @@ export namespace OngoingDraftActions {
     state: "draft" | "scheduled";
     updatedAt: string;
     scheduledAt?: string | null;
-    editPath: string;
+    editPath?: string;
+    canShare?: boolean;
+    publishing?: boolean;
     onPublish?: () => void;
     formattedTimePreferences: FormattedTimePreferences;
     shareUrl?: string;
@@ -42,6 +44,8 @@ function ContinueEditingActions({
   scheduledAt,
   editPath,
   onPublish,
+  publishing,
+  canShare = true,
   formattedTimePreferences,
   setLinkVisible,
 }: OngoingDraftActions.Props & { setLinkVisible: () => void }) {
@@ -81,21 +85,25 @@ function ContinueEditingActions({
         )}
       </div>
       <div className="flex items-center justify-center gap-2 mt-4">
-        <PrimaryButton linkTo={editPath} size="base" testId="continue-editing">
-          {t("Continue editing")}
-        </PrimaryButton>
+        {editPath && (
+          <PrimaryButton linkTo={editPath} size="base" testId="continue-editing">
+            {t("Continue editing")}
+          </PrimaryButton>
+        )}
         {onPublish && (
-          <GhostButton onClick={onPublish} size="base" testId="publish-now">
+          <GhostButton loading={publishing} onClick={onPublish} size="base" testId="publish-now">
             {t("Publish now")}
           </GhostButton>
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-2 mt-4">
-        <ActionLink className="font-medium" onClick={setLinkVisible} testId="share-link">
-          {t("Share a link")}
-        </ActionLink>
-      </div>
+      {canShare && (
+        <div className="flex items-center justify-center gap-2 mt-4">
+          <ActionLink className="font-medium" onClick={setLinkVisible} testId="share-link">
+            {t("Share a link")}
+          </ActionLink>
+        </div>
+      )}
     </div>
   );
 }
