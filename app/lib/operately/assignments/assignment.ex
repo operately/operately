@@ -76,7 +76,7 @@ defmodule Operately.Assignments.Assignment do
       action_label: task.name,
       path: Paths.project_task_path(company, task),
       origin: origin,
-      task_status: String.to_atom(task.task_status.value),
+      task_status: task.task_status.value,
       reminders: task.reminders
     })
   end
@@ -95,7 +95,7 @@ defmodule Operately.Assignments.Assignment do
       action_label: task.name,
       path: Paths.space_task_path(company, task.space, task),
       origin: origin,
-      task_status: String.to_atom(task.task_status.value),
+      task_status: task.task_status.value,
       reminders: task.reminders
     })
   end
