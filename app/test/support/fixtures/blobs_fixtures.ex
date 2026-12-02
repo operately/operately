@@ -22,4 +22,14 @@ defmodule Operately.BlobsFixtures do
 
     blob
   end
+
+  @doc "Stores matching bytes for a local blob in an isolated test."
+  def store_blob!(blob, contents \\ nil) do
+    path = Path.join("/media", Operately.Blobs.Blob.path(blob))
+    contents = contents || :binary.copy(<<0>>, blob.size)
+    File.mkdir_p!(Path.dirname(path))
+    File.write!(path, contents)
+    ExUnit.Callbacks.on_exit(fn -> File.rm(path) end)
+    blob
+  end
 end

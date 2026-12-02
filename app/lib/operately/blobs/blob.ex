@@ -30,6 +30,8 @@ defmodule Operately.Blobs.Blob do
     |> cast(attrs, [:filename, :author_id, :company_id, :account_id, :purpose, :status, :size, :content_type, :height, :width])
     |> set_storage_type()
     |> validate_required([:filename, :purpose, :status, :storage_type, :size, :content_type])
+    |> validate_number(:size, greater_than_or_equal_to: 0)
+    |> validate_uploaded_size()
     |> validate_owner_shape()
     |> assoc_constraint(:company)
     |> assoc_constraint(:author)
@@ -89,5 +91,15 @@ defmodule Operately.Blobs.Blob do
     validate_change(changeset, field, fn ^field, value ->
       if is_nil(value), do: [], else: [{field, message}]
     end)
+  end
+
+  defp validate_uploaded_size(changeset) do
+    size = get_field(changeset, :size)
+
+    if get_change(changeset, :status) == :uploaded and not changed?(changeset, :size) and (not is_integer(size) or size < 0) do
+      add_error(changeset, :size, "must be a non-negative integer")
+    else
+      changeset
+    end
   end
 end

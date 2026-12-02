@@ -33,6 +33,7 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploaded do
       {:error, :blob, %{error: :not_found}} -> {:error, :not_found}
       {:error, :permissions, %{error: :forbidden}} -> {:error, :forbidden}
       {:error, :updated_blob, %{error: :invalid_status}} -> {:error, :bad_request, gettext("Blob cannot be marked as uploaded from its current state")}
+      {:error, :updated_blob, %{error: :invalid_upload}} -> {:error, :bad_request}
       _ -> {:error, :internal_server_error}
     end
   end
@@ -62,9 +63,7 @@ defmodule OperatelyWeb.Api.Mutations.MarkBlobUploaded do
 
   defp authorize(_blob, _account, _person), do: {:error, :forbidden}
 
-  defp mark_uploaded(%Blob{status: :pending} = blob), do: Blobs.update_blob(blob, %{status: :uploaded})
-  defp mark_uploaded(%Blob{status: :uploaded} = blob), do: {:ok, blob}
-  defp mark_uploaded(%Blob{}), do: {:error, :invalid_status}
+  defp mark_uploaded(%Blob{} = blob), do: Blobs.finalize_upload(blob)
 
   defp previous_storage_usage(%Blob{company_id: company_id, purpose: :company_file, status: :pending}, %{id: company_id} = company) do
     {:ok, Billing.company_storage_bytes(company)}
