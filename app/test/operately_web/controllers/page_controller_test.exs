@@ -30,6 +30,10 @@ defmodule OperatelyWeb.PageControllerTest do
   end
 
   test "GET /sign_up loads only the application entry as a production module script", %{conn: conn} do
+    original_ci = System.get_env("CI")
+    on_exit(fn -> restore_system_env("CI", original_ci) end)
+    System.put_env("CI", "true")
+
     manifest_path = Path.join(:code.priv_dir(:operately), "static/.vite/manifest.json")
     manifest = manifest_path |> File.read!() |> Jason.decode!()
     app_entry = manifest["assets/js/app.tsx"]["file"]
