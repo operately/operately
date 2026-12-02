@@ -45,6 +45,8 @@ export {
 export {
   invalidateProjectDiscussionQueries,
   useCreateProjectDiscussion,
+  usePublishProjectDiscussion,
+  useDiscardProjectDiscussion,
   useUpdateProjectDiscussion,
 } from "./projectDiscussionLifecycle";
 

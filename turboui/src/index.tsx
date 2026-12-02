@@ -173,6 +173,8 @@ export { ProjectPage } from "./ProjectPage";
 export { TemplateProjectPage } from "./TemplateProjectPage";
 export { DiscussionPage } from "./DiscussionPage";
 export { TemplateResourcePage } from "./TemplateResourcePage";
+export { NewDiscussionPage } from "./NewDiscussionPage";
+export { DiscussionEditPage } from "./DiscussionEditPage";
 export { TemplateDiscussionForm } from "./TemplateDiscussionForm";
 export { ProjectCheckInFormPage } from "./ProjectCheckInFormPage";
 export { NewDocumentPage } from "./NewDocumentPage";

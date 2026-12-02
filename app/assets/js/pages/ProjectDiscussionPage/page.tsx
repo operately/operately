@@ -1,3 +1,7 @@
+import { useNavigate } from "react-router";
+import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
+import { usePublishProjectDiscussion, useDiscardProjectDiscussion } from "@/models/projects/projectDiscussionLifecycle";
+import { assertPresent } from "@/utils/assertions";
 import type { Discussion } from "@/api";
 import { useTaskList } from "@/models/richContent/taskListLifecycle";
 import * as Pages from "@/components/Pages";
@@ -11,7 +15,18 @@ import { Comments } from "./Comments";
 
 import { useReadNotificationsOnLoad } from "@/models/notifications/notificationLifecycle";
 import { invalidateProjectInteractionQueries } from "@/models/projects/projectInteractionQueries";
-import { Avatar, IconEdit, CurrentSubscriptions, RichContent, FormattedTime } from "turboui";
+import {
+  Avatar,
+  IconEdit,
+  CurrentSubscriptions,
+  RichContent,
+  FormattedTime,
+  OngoingDraftActions,
+  DiscardDiscussionDraftModal,
+  IconTrash,
+  showErrorToast,
+  isContentEmpty,
+} from "turboui";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
@@ -41,21 +56,76 @@ export function Page() {
       : undefined,
   );
 
+  const { state } = discussion;
+  const unpublished = state === "draft" || state === "scheduled";
   return (
     <Pages.Page title={[discussion.title || t("Discussion"), discussion.project?.name || ""]}>
       <Paper.Root>
         <Nav />
 
         <Paper.Body>
-          <Options />
+          {unpublished ? <DraftActions discussion={discussion} state={state} /> : <Options />}
           <Title />
           <Content />
-          <DiscussionReactions />
-          <Comments />
-          <Subscriptions />
+          {!unpublished && (
+            <>
+              <DiscussionReactions />
+              <Comments />
+              <Subscriptions />
+            </>
+          )}
         </Paper.Body>
       </Paper.Root>
     </Pages.Page>
+  );
+}
+
+function DraftActions({ discussion, state }: { discussion: Discussion; state: "draft" | "scheduled" }) {
+  const { t } = useTranslation();
+  const paths = usePaths();
+  const navigate = useNavigate();
+  const formattedTimePreferences = useFormattedTimePreferences();
+  const { billingAccessState } = useCompanyLoaderData();
+  const [discardOpen, setDiscardOpen] = React.useState(false);
+  const publish = usePublishProjectDiscussion();
+  const discard = useDiscardProjectDiscussion();
+  const canEdit = canEditDiscussion(discussion);
+  const canPublish = canEdit && !isContentEmpty(discussion.body);
+  const project = discussion.project;
+  assertPresent(project, "Project must be present for draft actions");
+  const onError = () => showErrorToast(t("Error"), t("Something went wrong. Please try again."));
+
+  return (
+    <>
+      {billingAccessState?.accessState !== "read_only" && (
+        <PageOptions.Root testId="options">
+          <PageOptions.Action
+            icon={IconTrash}
+            title={t("Discard draft")}
+            testId="discard-draft"
+            onClick={() => setDiscardOpen(true)}
+          />
+        </PageOptions.Root>
+      )}
+      <OngoingDraftActions
+        state={state}
+        updatedAt={discussion.updatedAt}
+        scheduledAt={discussion.scheduledAt}
+        formattedTimePreferences={formattedTimePreferences}
+        canShare={false}
+        editPath={canEdit ? paths.projectDiscussionEditPath(discussion.id) : undefined}
+        publishing={publish.isPending}
+        onPublish={canPublish ? () => publish.mutate({ id: discussion.id }, { onError }) : undefined}
+      />
+      <DiscardDiscussionDraftModal
+        isOpen={discardOpen}
+        onClose={() => setDiscardOpen(false)}
+        onDiscard={async () => {
+          await discard.mutateAsync({ id: discussion.id }, { onError });
+        }}
+        onSuccess={() => navigate(paths.projectPath(project.id, { tab: "discussions" }))}
+      />
+    </>
   );
 }
 
@@ -134,7 +204,13 @@ function Title() {
             values={{ name: discussion.author?.fullName ?? "" }}
             components={{
               author: <span />,
-              date: <FormattedTime {...formattedTimePreferences} time={discussion.insertedAt} format="long-date" />,
+              date: (
+                <FormattedTime
+                  {...formattedTimePreferences}
+                  time={discussion.publishedAt ?? discussion.insertedAt}
+                  format="long-date"
+                />
+              ),
             }}
           />
         </div>

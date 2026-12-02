@@ -58,7 +58,9 @@ export namespace ProjectPage {
     id: string;
     title: string;
     author: Person | null;
-    date: Date;
+    date: Date | null;
+    state?: "published" | "draft" | "scheduled";
+    scheduledAt?: string | null;
     link: string;
     content: string;
     commentCount: number;

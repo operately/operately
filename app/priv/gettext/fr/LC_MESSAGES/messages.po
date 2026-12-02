@@ -5211,7 +5211,7 @@ msgstr "<author/> a mis à jour la description de la tâche %{taskName}"
 
 #.frontend
 #: assets/js/pages/GoalActivityPage/index.tsx:103
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:132
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:202
 msgid "<author>%{name}</author> on <date/>"
 msgstr "<author>%{name}</author> le <date/>"
 
@@ -5671,8 +5671,8 @@ msgstr "Travail en cours"
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
 #: ../turboui/src/GoalPage/index.tsx:257
-#: ../turboui/src/ProfilePage/index.tsx:180
-#: ../turboui/src/ProjectPage/index.tsx:345
+#: ../turboui/src/ProfilePage/index.tsx:190
+#: ../turboui/src/ProjectPage/index.tsx:347
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:57
 #: assets/js/pages/SpacePage/page.tsx:108
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:59
@@ -7237,11 +7237,10 @@ msgid "Body"
 msgstr "Contenu"
 
 #.frontend
+#: ../turboui/src/DiscussionForm/index.tsx:31
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:39
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:88
 #: assets/js/pages/GoalDiscussionNewPage/useForm.tsx:28
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:148
-#: assets/js/pages/ProjectDiscussionNewPage/useForm.tsx:30
 msgid "Body is required"
 msgstr "Le contenu est requis"
 
@@ -7392,6 +7391,7 @@ msgstr "Cette personne ne peut pas être aussi responsable"
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:114
 #: ../turboui/src/DateField/components/ActionButtons.tsx:23
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
+#: ../turboui/src/DiscussionEditPage/index.tsx:74
 #: ../turboui/src/DocumentEditPage/index.tsx:97
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:143
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:155
@@ -7408,6 +7408,7 @@ msgstr "Cette personne ne peut pas être aussi responsable"
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:131
 #: ../turboui/src/MilestonePage/components/DeleteModal.tsx:51
 #: ../turboui/src/Modal/MoveModal.tsx:73
+#: ../turboui/src/NewDiscussionPage/index.tsx:49
 #: ../turboui/src/PageDescription/index.tsx:209
 #: ../turboui/src/PrivacyField/index.tsx:117
 #: ../turboui/src/ProfileEditPage/index.tsx:147
@@ -7454,8 +7455,6 @@ msgstr "Cette personne ne peut pas être aussi responsable"
 #: assets/js/pages/GoalDiscussionNewPage/Form.tsx:68
 #: assets/js/pages/GoalReopenPage/Form.tsx:34
 #: assets/js/pages/ProjectCheckInPage/page.tsx:231
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:101
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:100
 #: assets/js/pages/SpacePage/page.tsx:256
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
@@ -8888,7 +8887,7 @@ msgid "Continue ->"
 msgstr "Continuer →"
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:85
+#: ../turboui/src/OngoingDraftActions/index.tsx:90
 msgid "Continue editing"
 msgstr "Continuer la modification"
 
@@ -10180,6 +10179,7 @@ msgstr "La désactivation du partage rend ce lien inutilisable. Sa réactivation
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
 #: assets/js/pages/ProjectCheckInPage/page.tsx:184
 #: assets/js/pages/ProjectCheckInPage/page.tsx:230
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:104
 msgid "Discard draft"
 msgstr "Supprimer le brouillon"
 
@@ -10215,7 +10215,7 @@ msgstr "Discuter des idées"
 
 #.frontend
 #: ../turboui/src/SearchPage/index.tsx:325
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:45
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:62
 msgid "Discussion"
 msgstr "Discussion"
 
@@ -10255,8 +10255,8 @@ msgstr "Discussion non mise à jour"
 #: assets/js/pages/DiscussionEditPage/index.tsx:174
 #: assets/js/pages/DiscussionPage/page.tsx:163
 #: assets/js/pages/GoalActivityPage/index.tsx:82
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:43
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:116
+#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:37
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:186
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:55
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:55
 #: assets/js/pages/ProjectTemplateDiscussionPage/index.tsx:58
@@ -10658,8 +10658,8 @@ msgstr "Version précédente"
 #: assets/js/pages/GoalCheckInPage/Options.tsx:34
 #: assets/js/pages/ProjectAddPage/page.tsx:263
 #: assets/js/pages/ProjectCheckInPage/page.tsx:175
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:24
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:72
+#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:36
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:142
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:25
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:61
 #: assets/js/pages/ProjectTemplateFilePage/index.tsx:71
@@ -11197,6 +11197,7 @@ msgid "Enter zero or a positive number of days."
 msgstr "Saisissez zéro ou un nombre positif de jours."
 
 #.frontend
+#: ../turboui/src/DiscussionForm/index.tsx:41
 #: ../turboui/src/ProfilePage/index.tsx:75
 #: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:52
 #: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:61
@@ -11252,10 +11253,11 @@ msgstr "Saisissez zéro ou un nombre positif de jours."
 #: assets/js/pages/MilestonePage/index.tsx:74
 #: assets/js/pages/MilestonePage/useComments.tsx:78
 #: assets/js/pages/ProfilePage/index.tsx:89
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:96
 #: assets/js/pages/ProjectPage/index.tsx:215
 #: assets/js/pages/ProjectPage/index.tsx:292
-#: assets/js/pages/ProjectPage/index.tsx:793
-#: assets/js/pages/ProjectPage/index.tsx:822
+#: assets/js/pages/ProjectPage/index.tsx:799
+#: assets/js/pages/ProjectPage/index.tsx:828
 #: assets/js/pages/SpaceKanbanPage/useSpaceTaskStatuses.tsx:67
 #: assets/js/pages/SpaceKpisPage/page.tsx:107
 #: assets/js/pages/SpacePage/page.tsx:119
@@ -11687,7 +11689,7 @@ msgstr "Impossible de copier le lien du commentaire dans le presse-papiers"
 #~ msgstr "Impossible de créer le compte"
 
 #.frontend
-#: assets/js/pages/ProjectPage/index.tsx:793
+#: assets/js/pages/ProjectPage/index.tsx:799
 msgid "Failed to create milestone"
 msgstr "Impossible de créer le jalon"
 
@@ -11955,7 +11957,7 @@ msgid "Failed to update due date."
 msgstr "Impossible de modifier l’échéance."
 
 #.frontend
-#: assets/js/pages/ProjectPage/index.tsx:822
+#: assets/js/pages/ProjectPage/index.tsx:828
 msgid "Failed to update milestone"
 msgstr "Impossible de mettre à jour le jalon"
 
@@ -12184,13 +12186,12 @@ msgid "Files not uploaded"
 msgstr "Fichiers non ajoutés"
 
 #.frontend
+#: ../turboui/src/DiscussionForm/index.tsx:77
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:164
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:66
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:78
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:56
 #: assets/js/pages/GoalDiscussionNewPage/Form.tsx:59
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:97
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:91
 msgid "Fill out all the required fields"
 msgstr "Remplissez tous les champs obligatoires"
 
@@ -13362,7 +13363,7 @@ msgid "It was likely deleted."
 msgstr "Il a probablement été supprimé."
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:59
+#: ../turboui/src/OngoingDraftActions/index.tsx:63
 msgid "It will be posted on <date/> at <time/>."
 msgstr "La publication est prévue le <date/> à <time/>."
 
@@ -13675,7 +13676,7 @@ msgid "Last day"
 msgstr "Dernier jour"
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:73
+#: ../turboui/src/OngoingDraftActions/index.tsx:77
 msgid "Last edit was made <date/>."
 msgstr "Dernière modification le <date/>."
 
@@ -14837,9 +14838,9 @@ msgstr "Besoin d’aide ? <guides>Guides de configuration</guides>"
 #: assets/js/pages/ProjectPage/index.tsx:127
 #: assets/js/pages/ProjectPage/index.tsx:133
 #: assets/js/pages/ProjectPage/index.tsx:139
-#: assets/js/pages/ProjectPage/index.tsx:670
-#: assets/js/pages/ProjectPage/index.tsx:676
-#: assets/js/pages/ProjectPage/index.tsx:682
+#: assets/js/pages/ProjectPage/index.tsx:674
+#: assets/js/pages/ProjectPage/index.tsx:680
+#: assets/js/pages/ProjectPage/index.tsx:686
 msgid "Network Error"
 msgstr "Erreur réseau"
 
@@ -14883,7 +14884,7 @@ msgstr "Nouvelle entreprise"
 #: assets/js/pages/DiscussionNewPage/index.tsx:22
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:26
 #: assets/js/pages/GoalDiscussionNewPage/index.tsx:18
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:18
+#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:41
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:40
 msgid "New Discussion"
 msgstr "Nouvelle discussion"
@@ -16812,12 +16813,11 @@ msgid "Plans"
 msgstr "Forfaits"
 
 #.frontend
+#: ../turboui/src/DiscussionForm/index.tsx:63
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:38
 #: assets/js/features/DiscussionForm/Form.tsx:21
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:39
 #: assets/js/pages/GoalDiscussionNewPage/Form.tsx:38
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:78
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:70
 msgid "Please add a title"
 msgstr "Ajoutez un titre"
 
@@ -16928,8 +16928,8 @@ msgid "Post Announcements"
 msgstr "Publier des annonces"
 
 #.frontend
+#: ../turboui/src/NewDiscussionPage/index.tsx:34
 #: assets/js/pages/GoalDiscussionNewPage/Form.tsx:63
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:95
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:44
 msgid "Post Discussion"
 msgstr "Publier la discussion"
@@ -17520,13 +17520,15 @@ msgid "Publish"
 msgstr "Publier"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:41
 #: ../turboui/src/DocumentEditPage/index.tsx:92
 #: assets/js/pages/DiscussionEditPage/index.tsx:68
 msgid "Publish Now"
 msgstr "Publier maintenant"
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:89
+#: ../turboui/src/DiscussionEditPage/index.tsx:52
+#: ../turboui/src/OngoingDraftActions/index.tsx:95
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:473
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:163
 #: assets/js/pages/DiscussionEditPage/index.tsx:88
@@ -18566,7 +18568,7 @@ msgstr "Les niveaux d’accès précédents ont été rétablis."
 
 #.frontend
 #: assets/js/pages/GoalPage/index.tsx:118
-#: assets/js/pages/ProjectPage/index.tsx:676
+#: assets/js/pages/ProjectPage/index.tsx:680
 msgid "Reverted the champion to its previous value."
 msgstr "Le responsable précédent a été rétabli."
 
@@ -18602,13 +18604,13 @@ msgstr "Le nom précédent du projet a été rétabli."
 
 #.frontend
 #: assets/js/pages/GoalPage/index.tsx:124
-#: assets/js/pages/ProjectPage/index.tsx:682
+#: assets/js/pages/ProjectPage/index.tsx:686
 msgid "Reverted the reviewer to its previous value."
 msgstr "Le référent précédent a été rétabli."
 
 #.frontend
 #: assets/js/pages/GoalPage/index.tsx:100
-#: assets/js/pages/ProjectPage/index.tsx:670
+#: assets/js/pages/ProjectPage/index.tsx:674
 msgid "Reverted the space to its previous value."
 msgstr "L’espace précédent a été rétabli."
 
@@ -18886,6 +18888,7 @@ msgstr "Suivre le système"
 #.frontend
 #: ../turboui/src/AccountApiTokensPage/index.tsx:478
 #: ../turboui/src/Checklist/index.tsx:410
+#: ../turboui/src/DiscussionEditPage/index.tsx:36
 #: ../turboui/src/FileEditPage/index.tsx:52
 #: ../turboui/src/Forms/Submit.tsx:23
 #: ../turboui/src/GoalTargetList/index.tsx:354
@@ -18901,7 +18904,6 @@ msgstr "Suivre le système"
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:173
 #: assets/js/pages/CompanyRenamePage/index.tsx:48
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:59
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:100
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:30
 #: assets/js/pages/SpaceEditPage/index.tsx:54
 msgid "Save"
@@ -18911,6 +18913,8 @@ msgstr "Enregistrer"
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:155
 #: ../turboui/src/AccountSettingsPage/index.tsx:89
 #: ../turboui/src/CommentSection/CommentItem.tsx:401
+#: ../turboui/src/DiscussionEditPage/index.tsx:42
+#: ../turboui/src/DiscussionEditPage/index.tsx:67
 #: ../turboui/src/DocumentEditPage/index.tsx:84
 #: ../turboui/src/ProfileEditPage/index.tsx:142
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:446
@@ -18935,6 +18939,9 @@ msgid "Save annotation"
 msgstr "Enregistrer l’annotation"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:57
+#: ../turboui/src/DiscussionEditPage/index.tsx:67
+#: ../turboui/src/NewDiscussionPage/index.tsx:43
 #: ../turboui/src/NewDocumentPage/index.tsx:138
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:428
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:474
@@ -19032,6 +19039,8 @@ msgid "Schedule Check-in"
 msgstr "Programmer le point d’avancement"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:43
+#: ../turboui/src/NewDiscussionPage/index.tsx:35
 #: assets/js/pages/DiscussionEditPage/index.tsx:75
 #: assets/js/pages/DiscussionNewPage/index.tsx:61
 msgid "Schedule Discussion"
@@ -19722,7 +19731,7 @@ msgid "Settings"
 msgstr "Paramètres"
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:96
+#: ../turboui/src/OngoingDraftActions/index.tsx:103
 msgid "Share a link"
 msgstr "Partager un lien"
 
@@ -19763,7 +19772,7 @@ msgid "Share this URL with %{name} to invite them to the company:"
 msgstr "Partagez cette URL avec %{name} pour l’inviter dans l’entreprise :"
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:115
+#: ../turboui/src/OngoingDraftActions/index.tsx:123
 msgid "Share this link to this draft with anyone who has access to this space:"
 msgstr "Partagez ce lien vers le brouillon avec toute personne ayant accès à cet espace :"
 
@@ -20072,6 +20081,7 @@ msgstr "Une erreur s’est produite lors de l’utilisation de ce lien d’invit
 #.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
+#: ../turboui/src/DiscussionForm/index.tsx:41
 #: ../turboui/src/KpiGoalLinks/index.tsx:121
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:55
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:83
@@ -20087,6 +20097,7 @@ msgstr "Une erreur s’est produite lors de l’utilisation de ce lien d’invit
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:96
 #: assets/js/pages/SpaceKpisPage/page.tsx:245
 msgid "Something went wrong. Please try again."
 msgstr "Une erreur s’est produite. Réessayez."
@@ -20308,10 +20319,10 @@ msgid "Start a new chat, open + → Connectors, and enable Operately. Then copy 
 msgstr "Démarrez une nouvelle conversation, ouvrez + → Connecteurs et activez Operately. Copiez ensuite l’une de ces requêtes et lancez-la."
 
 #.frontend
+#: ../turboui/src/NewDiscussionPage/index.tsx:27
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:56
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:45
 #: assets/js/pages/GoalDiscussionNewPage/Form.tsx:44
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:76
 msgid "Start a new discussion..."
 msgstr "Lancer une nouvelle discussion…"
 
@@ -22243,7 +22254,7 @@ msgid "This is already your current email. Enter a different address."
 msgstr "Il s’agit déjà de votre adresse e-mail actuelle. Saisissez une autre adresse."
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:71
+#: ../turboui/src/OngoingDraftActions/index.tsx:75
 msgid "This is an unpublished draft."
 msgstr "Il s’agit d’un brouillon non publié."
 
@@ -22336,7 +22347,7 @@ msgid "This person's activity will appear here once they start sharing updates."
 msgstr "L’activité de cette personne apparaîtra ici dès qu’elle commencera à publier des mises à jour."
 
 #.frontend
-#: ../turboui/src/OngoingDraftActions/index.tsx:56
+#: ../turboui/src/OngoingDraftActions/index.tsx:60
 msgid "This post is scheduled."
 msgstr "La publication de ce message est programmée."
 
@@ -22627,6 +22638,7 @@ msgid "Title is required"
 msgstr "Le titre est requis"
 
 #.frontend
+#: ../turboui/src/DiscussionForm/index.tsx:60
 #: ../turboui/src/DocumentEditPage/index.tsx:49
 #: ../turboui/src/FileEditPage/index.tsx:43
 #: ../turboui/src/NewDocumentPage/index.tsx:82
@@ -22634,8 +22646,6 @@ msgstr "Le titre est requis"
 #: assets/js/features/DiscussionForm/Form.tsx:18
 #: assets/js/pages/GoalDiscussionEditPage/index.tsx:36
 #: assets/js/pages/GoalDiscussionNewPage/Form.tsx:35
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:75
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:67
 msgid "Title..."
 msgstr "Titre…"
 
@@ -23205,7 +23215,7 @@ msgid "Update badge setting saved"
 msgstr "Paramètre de l’indicateur de nouvelle version enregistré"
 
 #.frontend
-#: assets/js/pages/ProjectPage/index.tsx:637
+#: assets/js/pages/ProjectPage/index.tsx:641
 #: assets/js/pages/TaskPage/index.tsx:332
 msgid "Update failed"
 msgstr "Échec de la mise à jour"
@@ -24382,10 +24392,10 @@ msgstr "E-mail professionnel"
 #: assets/js/pages/ProjectCheckInNewPage/page.tsx:97
 #: assets/js/pages/ProjectCheckInPage/page.tsx:146
 #: assets/js/pages/ProjectCheckInPage/page.tsx:148
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:37
-#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:39
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:109
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:111
+#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:32
+#: assets/js/pages/ProjectDiscussionNewPage/page.tsx:34
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:179
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:181
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 msgid "Work Map"
@@ -24455,13 +24465,13 @@ msgid "Write down the next steps..."
 msgstr "Décrivez les prochaines étapes…"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:33
 #: ../turboui/src/DocumentEditPage/index.tsx:54
 #: ../turboui/src/FileEditPage/index.tsx:47
 #: ../turboui/src/NewDocumentPage/index.tsx:87
 #: assets/js/features/DiscussionForm/Form.tsx:26
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:378
 #: assets/js/pages/GoalReopenPage/useForm.tsx:23
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:84
 #: assets/js/pages/ProjectPausePage/Form.tsx:60
 #: assets/js/pages/ProjectResumePage/Form.tsx:60
 msgid "Write here..."
