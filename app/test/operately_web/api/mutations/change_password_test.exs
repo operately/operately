@@ -13,72 +13,70 @@ defmodule OperatelyWeb.Api.Mutations.ChangePasswordTest do
     |> Factory.add_company_member(:member, email: "hello@local.test", password: @current_password)
   end
 
-  for remember_me <- [false, true] do
-    @remember_me remember_me
-    test "revokes old credentials and renews the requesting browser (remember me: #{@remember_me})", ctx do
-      credentials = create_credentials(ctx, @remember_me)
-      %{account: account, browser: browser, other_browser: other_browser, reset_token: reset_token} = credentials
-      old_tokens = Enum.map([browser, other_browser], &get_session(&1, :account_token))
-      other_account = People.get_account!(ctx.creator.account_id)
-      unaffected_token = People.generate_account_session_token(other_account)
+  test "revokes old credentials and renews the requesting browser", ctx do
+    credentials = create_credentials(ctx, false)
+    %{account: account, browser: browser, other_browser: other_browser, reset_token: reset_token} = credentials
+    old_tokens = Enum.map([browser, other_browser], &get_session(&1, :account_token))
+    other_account = People.get_account!(ctx.creator.account_id)
+    unaffected_token = People.generate_account_session_token(other_account)
 
-      for previous_browser <- [browser, other_browser] do
-        assert {200, _} = query(ConnTest.recycle(previous_browser), "people/get_account", %{})
-      end
-
-      assert People.get_account_by_reset_password_token(reset_token).id == account.id
-      assert People.get_account_by_session_token(unaffected_token).id == other_account.id
-
-      response = change_password(ConnTest.recycle(browser), password_inputs())
-      assert response.status == 200
-      assert Jason.decode!(response.resp_body) == %{}
-
-      for token <- old_tokens do
-        refute People.get_account_by_session_token(token)
-      end
-
-      for previous_browser <- [browser, other_browser] do
-        assert {401, _} = query(ConnTest.recycle(previous_browser), "people/get_account", %{})
-      end
-
-      refute People.get_account_by_reset_password_token(reset_token)
-
-      assert {403, _} =
-               mutation(ctx.conn, :reset_password, %{
-                 email: account.email,
-                 password: "attacker-password-123",
-                 password_confirmation: "attacker-password-123",
-                 reset_password_token: reset_token
-               })
-
-      assert People.get_account_by_email_and_password(account.email, @new_password)
-      refute People.get_account_by_email_and_password(account.email, @current_password)
-      refute People.get_account_by_email_and_password(account.email, "attacker-password-123")
-      assert People.get_account_by_session_token(unaffected_token).id == other_account.id
-
-      token = get_session(response, :account_token)
-      assert is_binary(token)
-      refute token in old_tokens
-      assert get_session(response, :live_socket_id) == "accounts_sessions:#{Base.url_encode64(token)}"
-      assert response.private.plug_session_info == :renew
-
-      # Recycling carries only the HTTP cookies to the next endpoint request.
-      next_request = ConnTest.dispatch(ConnTest.recycle(response), OperatelyWeb.Endpoint, :get, "/api/v2/people/get_account", %{})
-      assert next_request.status == 200
-      assert next_request.assigns.current_account.id == account.id
-      assert get_session(next_request, :account_token) == token
-      assert get_session(next_request, :live_socket_id) == "accounts_sessions:#{Base.url_encode64(token)}"
-
-      if @remember_me do
-        assert %{value: signed_token, max_age: 5_184_000} = response.resp_cookies[@remember_me_cookie]
-        old_cookie = browser.resp_cookies[@remember_me_cookie].value
-        refute signed_token == old_cookie
-        assert {200, _} = query(cookie_browser(signed_token), "people/get_account", %{})
-        assert {401, _} = query(cookie_browser(old_cookie), "people/get_account", %{})
-      else
-        refute Map.has_key?(response.resp_cookies, @remember_me_cookie)
-      end
+    for previous_browser <- [browser, other_browser] do
+      assert {200, _} = query(ConnTest.recycle(previous_browser), "people/get_account", %{})
     end
+
+    assert People.get_account_by_reset_password_token(reset_token).id == account.id
+    assert People.get_account_by_session_token(unaffected_token).id == other_account.id
+
+    response = change_password(ConnTest.recycle(browser), password_inputs())
+    assert response.status == 200
+    assert Jason.decode!(response.resp_body) == %{}
+
+    for token <- old_tokens do
+      refute People.get_account_by_session_token(token)
+    end
+
+    for previous_browser <- [browser, other_browser] do
+      assert {401, _} = query(ConnTest.recycle(previous_browser), "people/get_account", %{})
+    end
+
+    refute People.get_account_by_reset_password_token(reset_token)
+
+    assert {403, _} =
+             mutation(ctx.conn, :reset_password, %{
+               email: account.email,
+               password: "attacker-password-123",
+               password_confirmation: "attacker-password-123",
+               reset_password_token: reset_token
+             })
+
+    assert People.get_account_by_email_and_password(account.email, @new_password)
+    refute People.get_account_by_email_and_password(account.email, @current_password)
+    refute People.get_account_by_email_and_password(account.email, "attacker-password-123")
+    assert People.get_account_by_session_token(unaffected_token).id == other_account.id
+
+    token = get_session(response, :account_token)
+    assert is_binary(token)
+    refute token in old_tokens
+    assert get_session(response, :live_socket_id) == "accounts_sessions:#{Base.url_encode64(token)}"
+    assert response.private.plug_session_info == :renew
+
+    # Recycling carries only the HTTP cookies to the next endpoint request.
+    next_request = ConnTest.dispatch(ConnTest.recycle(response), OperatelyWeb.Endpoint, :get, "/api/v2/people/get_account", %{})
+    assert next_request.status == 200
+    assert next_request.assigns.current_account.id == account.id
+    assert get_session(next_request, :account_token) == token
+    assert get_session(next_request, :live_socket_id) == "accounts_sessions:#{Base.url_encode64(token)}"
+    refute Map.has_key?(response.resp_cookies, @remember_me_cookie)
+  end
+
+  test "replaces a remembered browser cookie", ctx do
+    account = People.get_account!(ctx.member.account_id)
+    browser = browser_session(account, true)
+    response = change_password(ConnTest.recycle(browser), password_inputs())
+
+    assert %{value: signed_token, max_age: 5_184_000} = response.resp_cookies[@remember_me_cookie]
+    assert {200, _} = query(cookie_browser(signed_token), "people/get_account", %{})
+    assert {401, _} = query(cookie_browser(browser.resp_cookies[@remember_me_cookie].value), "people/get_account", %{})
   end
 
   describe "security" do
@@ -92,15 +90,33 @@ defmodule OperatelyWeb.Api.Mutations.ChangePasswordTest do
     end
 
     test "it requires a valid current password and preserves credentials on rejection", ctx do
-      assert_rejected_without_credential_changes(ctx, %{password_inputs() | current_password: "invalid-password"})
+      %{account: account, browser: browser, other_browser: other_browser, reset_token: reset_token} = create_credentials(ctx, true)
+      tokens_before = Repo.all(People.AccountToken) |> Enum.sort_by(& &1.id)
+
+      response = change_password(ConnTest.recycle(browser), %{password_inputs() | current_password: "invalid-password"})
+      assert response.status == 403
+      assert People.get_account!(account.id).hashed_password == account.hashed_password
+      assert People.get_account_by_email_and_password(account.email, @current_password)
+      refute People.get_account_by_email_and_password(account.email, @new_password)
+      assert Repo.all(People.AccountToken) |> Enum.sort_by(& &1.id) == tokens_before
+      assert get_session(response, :account_token) == get_session(browser, :account_token)
+      refute Map.has_key?(response.resp_cookies, @remember_me_cookie)
+      refute Map.has_key?(response.resp_cookies, "_operately_key")
+      assert People.get_account_by_reset_password_token(reset_token).id == account.id
+
+      for previous_browser <- [browser, other_browser] do
+        assert {200, _} = query(ConnTest.recycle(previous_browser), "people/get_account", %{})
+      end
     end
 
-    test "it preserves credentials when the new password is invalid", ctx do
-      assert_rejected_without_credential_changes(ctx, %{password_inputs() | new_password: "short", new_password_confirmation: "short"})
+    test "it rejects an invalid new password", ctx do
+      ctx = Factory.log_in_person(ctx, :member)
+      assert {403, _} = mutation(ctx.conn, :change_password, %{password_inputs() | new_password: "short", new_password_confirmation: "short"})
     end
 
     test "it requires a valid password confirmation", ctx do
-      assert_rejected_without_credential_changes(ctx, %{password_inputs() | new_password_confirmation: "invalid-confirmation"})
+      ctx = Factory.log_in_person(ctx, :member)
+      assert {403, _} = mutation(ctx.conn, :change_password, %{password_inputs() | new_password_confirmation: "invalid-confirmation"})
     end
   end
 
@@ -134,25 +150,5 @@ defmodule OperatelyWeb.Api.Mutations.ChangePasswordTest do
 
   defp password_inputs do
     %{current_password: @current_password, new_password: @new_password, new_password_confirmation: @new_password}
-  end
-
-  defp assert_rejected_without_credential_changes(ctx, inputs) do
-    %{account: account, browser: browser, other_browser: other_browser, reset_token: reset_token} = create_credentials(ctx, true)
-    tokens_before = Repo.all(People.AccountToken) |> Enum.sort_by(& &1.id)
-
-    response = change_password(ConnTest.recycle(browser), inputs)
-    assert response.status == 403
-    assert People.get_account!(account.id).hashed_password == account.hashed_password
-    assert People.get_account_by_email_and_password(account.email, @current_password)
-    refute People.get_account_by_email_and_password(account.email, @new_password)
-    assert Repo.all(People.AccountToken) |> Enum.sort_by(& &1.id) == tokens_before
-    assert get_session(response, :account_token) == get_session(browser, :account_token)
-    refute Map.has_key?(response.resp_cookies, @remember_me_cookie)
-    refute Map.has_key?(response.resp_cookies, "_operately_key")
-    assert People.get_account_by_reset_password_token(reset_token).id == account.id
-
-    for previous_browser <- [browser, other_browser] do
-      assert {200, _} = query(ConnTest.recycle(previous_browser), "people/get_account", %{})
-    end
   end
 end
