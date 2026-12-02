@@ -1,5 +1,9 @@
 import { useTranslation } from "react-i18next";
 import React from "react";
+import { useSearchParams } from "react-router";
+import { TaskCalendar } from "../TaskCalendar";
+import { TaskDisplayMenu } from "../TaskBoard/components/TaskDisplayMenu";
+import type { FormattedTimePreferences } from "../FormattedTime";
 
 import type { TaskBoard } from "../ApiTypes";
 import { InfoCallout } from "../Callouts";
@@ -30,6 +34,7 @@ export namespace SpaceKanbanPage {
     board: Pick<TaskBoard, "name" | "archivedAt">;
 
     navigation: Navigation.Item[];
+    formattedTimePreferences: FormattedTimePreferences;
 
     // Kanban data
     tasks: Types.Task[];
@@ -64,35 +69,64 @@ export namespace SpaceKanbanPage {
 }
 
 export function SpaceKanbanPage(props: SpaceKanbanPage.Props) {
+  const [params, setParams] = useSearchParams();
+  const mode = params.get("taskDisplay") === "calendar" ? "calendar" : "board";
+  const canEdit = props.canEdit && !props.board.archivedAt;
+  function changeView(next: Types.TaskDisplayMode) {
+    setParams(
+      (current) => {
+        const params = new URLSearchParams(current);
+        if (next === "calendar") params.set("taskDisplay", next);
+        else params.delete("taskDisplay");
+        return params;
+      },
+      { replace: true },
+    );
+  }
+  const layout = { mode, onChange: changeView, calendarEnabled: true, listEnabled: false } as const;
   const title = `${props.space.name} · ${props.board.name}`;
 
   return (
     <PageNew title={title} size="fullwidth" testId={createTestId("space-kanban-page", props.space.id)} fillHeight>
-      <KanbanBoard
-        fillHeight
-        renderHeader={(actions) => (
-          <SpaceKanbanPageHeader navigation={props.navigation} actions={actions} board={props.board} />
-        )}
-        tasks={props.tasks}
-        statuses={props.statuses}
-        kanbanState={props.kanbanState}
-        onTaskKanbanChange={props.onTaskKanbanChange}
-        onTaskCreate={props.onTaskCreate}
-        onTaskNameChange={props.onTaskNameChange}
-        onTaskAssigneeChange={props.onTaskAssigneeChange}
-        onTaskDueDateChange={props.onTaskDueDateChange}
-        onTaskRemindersChange={props.onTaskRemindersChange}
-        onTaskStatusChange={props.onTaskStatusChange}
-        onTaskArchiveChange={props.onTaskArchiveChange}
-        onTaskDelete={props.onTaskDelete}
-        onTaskDescriptionChange={props.onTaskDescriptionChange}
-        richTextHandlers={props.richTextHandlers}
-        assigneePersonSearch={props.assigneePersonSearch}
-        getTaskPageProps={props.getTaskPageProps}
-        canEdit={props.canEdit && !props.board.archivedAt}
-        onStatusesChange={props.onStatusesChange}
-        unstyled
-      />
+      {mode === "calendar" ? (
+        <>
+          <SpaceKanbanPageHeader
+            navigation={props.navigation}
+            actions={<TaskDisplayMenu {...layout} />}
+            board={props.board}
+          />
+          <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+            <TaskCalendar {...props} canEdit={canEdit} />
+          </div>
+        </>
+      ) : (
+        <KanbanBoard
+          toolbarActions={(controls) => <TaskDisplayMenu {...controls} {...layout} />}
+          fillHeight
+          renderHeader={(actions) => (
+            <SpaceKanbanPageHeader navigation={props.navigation} actions={actions} board={props.board} />
+          )}
+          tasks={props.tasks}
+          statuses={props.statuses}
+          kanbanState={props.kanbanState}
+          onTaskKanbanChange={props.onTaskKanbanChange}
+          onTaskCreate={props.onTaskCreate}
+          onTaskNameChange={props.onTaskNameChange}
+          onTaskAssigneeChange={props.onTaskAssigneeChange}
+          onTaskDueDateChange={props.onTaskDueDateChange}
+          onTaskRemindersChange={props.onTaskRemindersChange}
+          onTaskStatusChange={props.onTaskStatusChange}
+          onTaskArchiveChange={props.onTaskArchiveChange}
+          onTaskDelete={props.onTaskDelete}
+          onTaskDescriptionChange={props.onTaskDescriptionChange}
+          richTextHandlers={props.richTextHandlers}
+          assigneePersonSearch={props.assigneePersonSearch}
+          getTaskPageProps={props.getTaskPageProps}
+          canEdit={canEdit}
+          onStatusesChange={props.onStatusesChange}
+          unstyled
+        />
+      )}
     </PageNew>
   );
 }

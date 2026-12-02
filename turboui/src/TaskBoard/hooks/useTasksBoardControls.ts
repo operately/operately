@@ -9,15 +9,17 @@ const TASK_DISPLAY_MODE_PARAM = "taskDisplay";
 export function useTaskDisplayMode({
   tasksView,
   canPersistTasksView,
+  calendarEnabled = false,
   onTasksViewChange,
 }: {
   tasksView: TaskDisplayMode;
   canPersistTasksView: boolean;
+  calendarEnabled?: boolean;
   onTasksViewChange?: (mode: TaskDisplayMode) => void | Promise<void>;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [urlOverride, setUrlOverride] = React.useState<TaskDisplayMode | null>(() =>
-    parseTaskDisplayMode(searchParams.get(TASK_DISPLAY_MODE_PARAM)),
+    parseTaskDisplayMode(searchParams.get(TASK_DISPLAY_MODE_PARAM), calendarEnabled),
   );
   const [localMode, setLocalMode] = React.useState<TaskDisplayMode | null>(null);
 
@@ -32,7 +34,7 @@ export function useTaskDisplayMode({
       return;
     }
 
-    const urlMode = parseTaskDisplayMode(rawUrlValue);
+    const urlMode = parseTaskDisplayMode(rawUrlValue, calendarEnabled);
 
     if (urlMode) {
       setUrlOverride(urlMode);
@@ -41,7 +43,7 @@ export function useTaskDisplayMode({
     const next = new URLSearchParams(searchParams);
     next.delete(TASK_DISPLAY_MODE_PARAM);
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams]);
+  }, [calendarEnabled, searchParams, setSearchParams]);
 
   const mode = urlOverride ?? localMode ?? tasksView;
 
@@ -60,8 +62,8 @@ export function useTaskDisplayMode({
   return [mode, setMode] as const;
 }
 
-export function parseTaskDisplayMode(value: unknown): TaskDisplayMode | null {
-  if (value === "list" || value === "board") return value;
+export function parseTaskDisplayMode(value: unknown, calendarEnabled = false): TaskDisplayMode | null {
+  if (value === "list" || value === "board" || (calendarEnabled && value === "calendar")) return value;
   return null;
 }
 

@@ -260,10 +260,10 @@ const docsAndFilesStoryData: ProjectPageWithDocsAndFilesStoryData = {
 };
 
 export const Default: Story = {
-  render: (args) => {
+  render: ({ tasks: initialTasks, ...args }) => {
     const championSearch = usePersonFieldSearch(people);
     const reviewerSearch = usePersonFieldSearch(people);
-    const [tasks, setTasks] = useState([...mockTasks("project")]);
+    const [tasks, setTasks] = useState(initialTasks ?? mockTasks("project"));
     // Use dynamic, short-horizon milestones to encourage manageable scopes
     const initialMilestones: TaskBoardTypes.Milestone[] = [
       {
@@ -458,6 +458,20 @@ export const BoardView: Story = {
     },
   },
   render: Default.render,
+};
+
+export const CalendarView: Story = {
+  ...BoardView,
+  args: {
+    tasks: mockTasks("project").map((task, index) => ({
+      ...task,
+      dueDate: index % 4 === 0 ? null : createContextualDate(addDays(new Date(), index - 3), "day"),
+      assignees: people.slice(0, index % 4),
+    })),
+  },
+  parameters: {
+    reactRouter: { path: "/projects/project-1?tab=tasks&taskDisplay=calendar", routePath: "/projects/:id" },
+  },
 };
 
 export const OverdueCheckIn: Story = {

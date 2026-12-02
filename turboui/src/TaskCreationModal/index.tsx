@@ -37,7 +37,9 @@ function ProjectTaskCreationForm({
   isOpen,
   onClose,
   onCreateTask,
-  milestones = [],
+  initialDueDate = null,
+  statuses,
+  milestones,
   currentMilestoneId,
   assigneePersonSearch,
   onMilestoneSearch,
@@ -47,7 +49,9 @@ function ProjectTaskCreationForm({
 }: TaskCreationModal.ProjectProps) {
   const { t } = useTranslation();
   const [title, setTitle] = useState("");
-  const [dueDate, setDueDate] = useState<DateField.ContextualDate | null>(null);
+  const [dueDate, setDueDate] = useState<DateField.ContextualDate | null>(initialDueDate);
+  const defaultStatus = statuses?.find((option) => !option.legacy && !option.closed);
+  const [status, setStatus] = useState(defaultStatus);
   const [assignees, setAssignees] = useState<Types.Person[]>([]);
   const [milestone, setMilestone] = useState<Types.Milestone | null>(null);
   const [description, setDescription] = useState<RichTextJSON | null>(null);
@@ -61,7 +65,7 @@ function ProjectTaskCreationForm({
       if (currentMilestoneId === "no-milestone") {
         setMilestone(null);
       } else if (currentMilestoneId) {
-        const selectedMilestone = milestones.find((item) => item.id === currentMilestoneId);
+        const selectedMilestone = milestones?.find((item) => item.id === currentMilestoneId);
         setMilestone(selectedMilestone || null);
       } else {
         setMilestone(null);
@@ -71,7 +75,8 @@ function ProjectTaskCreationForm({
 
   const resetForm = () => {
     setTitle("");
-    setDueDate(null);
+    setDueDate(initialDueDate);
+    setStatus(defaultStatus);
     setAssignees([]);
     setDescription(null);
     setDescriptionEditorKey((key) => key + 1);
@@ -92,6 +97,7 @@ function ProjectTaskCreationForm({
       milestone: milestone,
       dueDate: dueDate || null,
       assignees,
+      ...(status && { status }),
     };
 
     if (description && !isContentEmpty(description)) {
@@ -117,6 +123,7 @@ function ProjectTaskCreationForm({
           onChange={setTitle}
           placeholder={translationText(t("Enter task title"))}
           autofocus
+          onChangeOnType
           testId="task-title"
         />
 
@@ -157,33 +164,47 @@ function ProjectTaskCreationForm({
           </div>
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-content-base mb-1">{t("Milestone")}</label>
-          <div className="min-w-0 overflow-hidden w-full">
-            <div className="w-full">
-              <MilestoneField
-                milestone={milestone ? { ...milestone, title: milestone.name } : null}
-                setMilestone={(newMilestone) => {
-                  if (newMilestone) {
-                    const convertedMilestone: Types.Milestone = {
-                      ...newMilestone,
-                      name: newMilestone.name || newMilestone.title || "",
-                      status: "pending",
-                    };
-                    setMilestone(convertedMilestone);
-                  } else {
-                    setMilestone(null);
-                  }
-                }}
-                milestones={milestones.map((item) => ({ ...item, title: item.name }))}
-                onSearch={onMilestoneSearch}
-                emptyStateMessage={translationText(t("Select milestone"))}
-                readonly={milestoneReadOnly}
-                formattedTimePreferences={formattedTimePreferences}
-              />
+        {statuses && (
+          <div>
+            <label className="block text-sm font-medium text-content-base mb-1">{t("Status")}</label>
+            <StatusSelector
+              statusOptions={statuses}
+              status={status ?? null}
+              onChange={setStatus}
+              showFullBadge
+              testId="task-create-status"
+            />
+          </div>
+        )}
+        {milestones && onMilestoneSearch && (
+          <div>
+            <label className="block text-sm font-medium text-content-base mb-1">{t("Milestone")}</label>
+            <div className="min-w-0 overflow-hidden w-full">
+              <div className="w-full">
+                <MilestoneField
+                  milestone={milestone ? { ...milestone, title: milestone.name } : null}
+                  setMilestone={(newMilestone) => {
+                    if (newMilestone) {
+                      const convertedMilestone: Types.Milestone = {
+                        ...newMilestone,
+                        name: newMilestone.name || newMilestone.title || "",
+                        status: "pending",
+                      };
+                      setMilestone(convertedMilestone);
+                    } else {
+                      setMilestone(null);
+                    }
+                  }}
+                  milestones={milestones.map((item) => ({ ...item, title: item.name }))}
+                  onSearch={onMilestoneSearch}
+                  emptyStateMessage={translationText(t("Select milestone"))}
+                  readonly={milestoneReadOnly}
+                  formattedTimePreferences={formattedTimePreferences}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {richTextHandlers && (
           <div className="min-w-0">

@@ -218,6 +218,7 @@ export { SpaceTemplatesTool } from "./SpaceTemplatesTool";
 export { SwitchToggle } from "./SwitchToggle";
 export { SaveProjectAsTemplateModal } from "./SaveProjectAsTemplateModal";
 export { Tabs, useTabs } from "./Tabs";
+export { TaskCalendar, type TaskCalendarProps } from "./TaskCalendar";
 export { TaskBoard } from "./TaskBoard";
 export { TaskCreationModal } from "./TaskCreationModal";
 export { StatusSelector } from "./StatusSelector";
