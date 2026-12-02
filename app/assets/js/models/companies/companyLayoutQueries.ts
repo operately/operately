@@ -58,8 +58,7 @@ export async function fetchCompany() {
 export async function prefetchCompanyLayout(inputs: CompanyLayoutInputs) {
   const options = companyLayoutOptions(inputs);
   const [{ company }] = await Promise.all([
-    // Membership can change while the account session and resource caches remain valid.
-    queryClient.fetchQuery({ ...options.company, staleTime: 0 }),
+    queryClient.fetchQuery(options.company),
     queryClient.fetchQuery(options.spaces),
     queryClient.fetchQuery(options.siteMessages).catch(() => undefined),
   ]);

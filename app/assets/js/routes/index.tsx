@@ -1,4 +1,5 @@
 import React from "react";
+import Api from "@/api";
 import ErrorPage from "./ErrorPage";
 
 import pages from "@/pages";
@@ -6,6 +7,7 @@ import { legacyLoader as legacyKanbanLoader } from "@/pages/SpaceKanbanPage/lega
 
 import { createBrowserRouter, ShouldRevalidateFunction } from "react-router";
 import { companyLoader } from "./companyLoader";
+import { compareIds } from "./paths";
 import { pageRoute } from "./pageRoute";
 import { useLogoutTransition } from "./logoutTransition";
 import { CompanyDataBoundary } from "./useCompanyLoaderData";
@@ -225,5 +227,18 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
   ]);
 }
 
-// Recheck membership on every private navigation, including search changes and cached routes.
-const companyShouldRevalidate: ShouldRevalidateFunction = () => true;
+const companyShouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  nextParams,
+  defaultShouldRevalidate,
+}) => {
+  // An interrupted navigation may have already changed or cleared the company header.
+  if (!compareIds(Api.default.getHeaders()["x-company-id"], nextParams.companyId)) return true;
+
+  if (currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search) {
+    return false;
+  }
+
+  return defaultShouldRevalidate;
+};

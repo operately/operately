@@ -147,19 +147,23 @@ it("gates the production company layout after profile loading outlives its prefe
   }
 });
 
-it("revalidates membership on sibling, search, and previously visited private routes", () => {
+it.each([
+  ["acme", false],
+  ["other", true],
+] as const)("revalidates a tab change only if the active company header needs restoring (%s)", (header, expected) => {
+  Api.default.setHeaders({ "x-company-id": header });
   const route = routes().find(({ id }) => id === "companyRoot");
   const revalidate = route?.shouldRevalidate;
-  if (typeof revalidate !== "function") throw new Error("Missing membership revalidation");
-  const args = {
-    currentUrl: new URL("https://example.test/acme/projects/project"),
-    currentParams: { companyId: "acme" },
-    nextParams: { companyId: "acme" },
-    defaultShouldRevalidate: false,
-  };
-  for (const path of ["/acme/documents/doc", "/acme/projects/project?tab=tasks", "/acme/projects/project"]) {
-    expect(revalidate({ ...args, nextUrl: new URL(path, args.currentUrl) })).toBe(true);
-  }
+  if (typeof revalidate !== "function") throw new Error("Missing company revalidation policy");
+  expect(
+    revalidate({
+      currentUrl: new URL("https://example.test/acme/projects/project"),
+      nextUrl: new URL("https://example.test/acme/projects/project?tab=tasks"),
+      currentParams: { companyId: "acme" },
+      nextParams: { companyId: "acme" },
+      defaultShouldRevalidate: true,
+    }),
+  ).toBe(expected);
 });
 
 it.each(["/", "/public/documents/shared", "/billing/pick-company"])(
