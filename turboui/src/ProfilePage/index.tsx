@@ -20,6 +20,7 @@ import type { FormattedTimePreferences } from "../FormattedTime";
 import { WorkMap, WorkMapTable } from "../WorkMap";
 import { processPersonalItems } from "../WorkMap/utils/itemProcessor";
 import { sortItemsByClosedDate, sortItemsByDueDate } from "../WorkMap/utils/sort";
+import { useTaskSlideInSelection } from "../TaskBoard/hooks/useTaskSlideInSelection";
 import { sortPersonalTasks } from "./taskOrdering";
 import { compareIds } from "../utils/ids";
 import { showErrorToast } from "../Toasts";
@@ -46,6 +47,7 @@ export namespace ProfilePage {
     taskOrderingSaving: boolean;
     onTaskStatusChange?: WorkMap.TaskStatusChangeFn;
 
+    renderTaskSlideIn?: (taskId: string, close: () => void) => React.ReactNode;
     activityFeed: React.ReactNode;
 
     editProfilePath: string;
@@ -65,6 +67,12 @@ export namespace ProfilePage {
 export function ProfilePage(props: ProfilePage.Props) {
   const { t } = useTranslation();
   const { tabs, items } = useTabsWithItems(props.workMap, props.reviewerWorkMap, props.taskOrdering);
+  const showTaskPanel = tabs.active === "tasks" && Boolean(props.renderTaskSlideIn);
+  const { selectedTaskId, setSelectedTaskId } = useTaskSlideInSelection({ tasks: items.tasks, enabled: showTaskPanel });
+  const closeTask = React.useCallback(() => setSelectedTaskId(null), [setSelectedTaskId]);
+  const visibleItems = showTaskPanel
+    ? items.tasks.map((item) => ({ ...item, itemPath: `?tab=tasks&taskId=${encodeURIComponent(item.id)}` }))
+    : items[tabs.active];
   const canReorder = tabs.active === "tasks" && compareIds(props.viewer?.id, props.person.id);
 
   const saveOrdering = async (ids: string[]) => {
@@ -93,6 +101,9 @@ export function ProfilePage(props: ProfilePage.Props) {
         hideNextStep: true,
         hideRole: true,
         hideAssignedDate: false,
+        hideProject: true,
+        hideSpace: true,
+        personalTaskLayout: true,
       }))
       .otherwise(() => ({ hideOwner: true, hideProject: true, hideAssignedDate: true }));
   }, [tabs.active]);
@@ -113,7 +124,7 @@ export function ProfilePage(props: ProfilePage.Props) {
           onReorder={canReorder ? reorderTask : undefined}
           onTaskStatusChange={tabs.active === "tasks" ? props.onTaskStatusChange : undefined}
           reorderingDisabled={props.taskOrderingSaving}
-          items={items[tabs.active]}
+          items={visibleItems}
           tab={["completed", "paused"].includes(tabs.active) ? (tabs.active as WorkMap.Filter) : "all"}
           profileUser={props.person}
           viewer={props.viewer || undefined}
@@ -122,6 +133,7 @@ export function ProfilePage(props: ProfilePage.Props) {
           formattedTimePreferences={props.formattedTimePreferences}
         />
       )}
+      {showTaskPanel && selectedTaskId && props.renderTaskSlideIn?.(selectedTaskId, closeTask)}
       {tabs.active === "activity" && <ActivityFeed {...props} />}
       {tabs.active === "about" && <About {...props} />}
     </PageNew>

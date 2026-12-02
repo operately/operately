@@ -6,10 +6,11 @@ import { useWindowSizeBiggerOrEqualTo } from "../../utils/useWindowSizeBreakpoin
 interface TaskSlideInProps {
   isOpen: boolean;
   onClose: () => void;
+  fallback?: React.ReactNode;
   taskPageProps: TaskPage.ContentProps | null;
 }
 
-export function TaskSlideIn({ isOpen, onClose, taskPageProps }: TaskSlideInProps) {
+export function TaskSlideIn({ isOpen, onClose, taskPageProps, fallback }: TaskSlideInProps) {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = React.useState(false);
   const [isMoveModalOpen, setIsMoveModalOpen] = React.useState(false);
   const isLargeScreen = useWindowSizeBiggerOrEqualTo("sm");
@@ -19,9 +20,9 @@ export function TaskSlideIn({ isOpen, onClose, taskPageProps }: TaskSlideInProps
     setIsMoveModalOpen(false);
   }, [isOpen]);
 
-  if (!taskPageProps) return null;
+  if (!taskPageProps && !fallback) return null;
 
-  const state: TaskPage.ContentState = {
+  const state: TaskPage.ContentState | null = taskPageProps && {
     ...taskPageProps,
     isDeleteModalOpen,
     openDeleteModal: () => setIsDeleteModalOpen(true),
@@ -34,9 +35,7 @@ export function TaskSlideIn({ isOpen, onClose, taskPageProps }: TaskSlideInProps
 
   return (
     <SlideIn isOpen={isOpen} onClose={onClose} width={isLargeScreen ? "70%" : "100%"} testId="task-slide-in">
-      <div className="px-6 pb-20 pt-4">
-        <TaskContent {...state} />
-      </div>
+      <div className="px-6 pb-20 pt-4">{state ? <TaskContent {...state} /> : fallback}</div>
     </SlideIn>
   );
 }

@@ -2079,6 +2079,7 @@
   "Mark complete": "Отметить как завершённое",
   "Mark it done": "Отметить как выполненное",
   "Mark task as done": "Отметить задачу как выполненную",
+  "Mark {{task}} as done": "Отметить задачу «{{task}}» как выполненную",
   "Markdown shortcuts": "Сочетания символов Markdown",
   "Marked as accomplished": "Цель отмечена как достигнутая",
   "Marked as not accomplished": "Цель отмечена как не достигнутая",

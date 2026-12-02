@@ -219,6 +219,7 @@ export { Tabs, useTabs } from "./Tabs";
 export { TaskBoard } from "./TaskBoard";
 export { TaskCreationModal } from "./TaskCreationModal";
 export { StatusSelector } from "./StatusSelector";
+export { TaskSlideIn } from "./TaskBoard/KanbanView/TaskSlideIn";
 export { TaskPage } from "./TaskPage";
 export { TextField } from "./TextField";
 export { PersonField } from "./PersonField";

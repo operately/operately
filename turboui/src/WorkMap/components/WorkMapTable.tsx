@@ -120,7 +120,7 @@ export function WorkMapTable({
   );
 
   return (
-    <div className="overflow-x-auto bg-surface-base rounded-b-lg">
+    <div className="overflow-x-auto bg-surface-base rounded-b-lg" tabIndex={onTaskStatusChange ? -1 : undefined}>
       {emptyWorkMap ? (
         <ZeroState
           addingEnabled={addingEnabled}
@@ -192,26 +192,38 @@ export function TableHeader({ tab, columnOptions = {}, viewer, profileUser }: He
   const isCompletedPage = tab === "completed";
   const roleLabel = getRoleLabel(viewer, profileUser);
 
+  const dueDateHeader = (
+    <HeaderCell
+      hide={columnOptions.hideDueDate}
+      className={isCompletedPage ? "md:px-4" : "hidden lg:table-cell md:px-4"}
+    >
+      {isCompletedPage ? t("Completed On") : t("Due date")}
+    </HeaderCell>
+  );
+
   return (
     <thead>
       <tr className="border-b-2 border-surface-outline dark:border-gray-600 bg-surface-dimmed dark:bg-gray-800/80 text-content-base dark:text-gray-200 text-xs sm:text-sm sticky top-0">
         <HeaderCell
-          className={isCompletedPage ? "w-[65%] md:w-[58%] md:px-4" : "w-[65%] lg:w-[55%] xl:w-[40%] md:px-4"}
+          className={classNames(
+            "md:px-4",
+            !columnOptions.personalTaskLayout && "w-[65%]",
+            isCompletedPage ? "md:w-[58%]" : "lg:w-[55%] xl:w-[40%]",
+          )}
         >
           {t("Name")}
         </HeaderCell>
-        <HeaderCell hide={columnOptions.hideStatus} className={isCompletedPage ? "md:px-4" : "md:px-4"}>
+        {columnOptions.personalTaskLayout && dueDateHeader}
+        <HeaderCell
+          hide={columnOptions.hideStatus}
+          className={classNames("md:px-4", columnOptions.personalTaskLayout && "hidden lg:table-cell")}
+        >
           {t("Status")}
         </HeaderCell>
         <HeaderCell hide={isCompletedPage || columnOptions.hideProgress} className="pr-6 lg:px-4">
           {t("Progress")}
         </HeaderCell>
-        <HeaderCell
-          hide={columnOptions.hideDueDate}
-          className={isCompletedPage ? "md:px-4" : "hidden lg:table-cell md:px-4"}
-        >
-          {isCompletedPage ? t("Completed On") : t("Due date")}
-        </HeaderCell>
+        {!columnOptions.personalTaskLayout && dueDateHeader}
         <HeaderCell hide={columnOptions.hideAssignedDate} className="hidden lg:table-cell md:px-4">
           {t("Assigned On")}
         </HeaderCell>

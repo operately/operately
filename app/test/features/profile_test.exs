@@ -279,7 +279,7 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.refute_item_visible(name: closed_status_task_name)
   end
 
-  feature "clicking on a project task redirects to the task page", ctx do
+  feature "clicking on a project task opens a slide-in over My Work", ctx do
     task_name = "Project Task"
 
     ctx
@@ -287,10 +287,11 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.visit_profile_page()
     |> Steps.click_tasks_tab()
     |> Steps.click_task(task_name: task_name)
-    |> Steps.assert_on_task_page()
+    |> Steps.assert_task_slide_in_open(task_name: task_name)
+    |> Steps.close_task_and_assert_back_on_profile(task_name: task_name)
   end
 
-  feature "clicking on a space task redirects to the space kanban page with the task open", ctx do
+  feature "clicking on a space task opens a slide-in over My Work", ctx do
     task_name = "Space Task"
 
     ctx
@@ -298,8 +299,8 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.visit_profile_page()
     |> Steps.click_tasks_tab()
     |> Steps.click_task(task_name: task_name)
-    |> Steps.assert_on_space_kanban_page()
     |> Steps.assert_task_slide_in_open(task_name: task_name)
+    |> Steps.close_task_and_assert_back_on_profile(task_name: task_name)
   end
 
   feature "assignments email toggle controls cron emails", ctx do
@@ -321,17 +322,17 @@ defmodule Operately.Features.ProfileTest do
       |> Steps.assert_person_cant_see_space()
       |> Steps.visit_profile_page()
       |> Steps.click_tasks_tab()
-      |> Steps.assert_task_space_hidden()
+      |> Steps.assert_project_task_context()
     end
 
-    feature "Task space is visible when user has access", ctx do
+    feature "Project tasks show their project even when the user can also see its space", ctx do
       ctx
       |> Steps.given_task_and_project_assigned_to_person()
       |> Steps.given_person_is_member_of_space()
       |> Steps.assert_person_can_see_space()
       |> Steps.visit_profile_page()
       |> Steps.click_tasks_tab()
-      |> Steps.assert_task_space_visible()
+      |> Steps.assert_project_task_context()
     end
 
     feature "Project space is hidden when user has no access", ctx do
