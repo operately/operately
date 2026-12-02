@@ -1222,27 +1222,27 @@ msgid "%{author} commented on the following task: %{name}."
 msgstr "%{author} comentó sobre la siguiente tarea: %{name}."
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:88
+#: lib/operately_email/emails/comment_added_email.ex:54
 msgid "%{author} commented on the goal closing"
 msgstr "%{author} comentó sobre el cierre del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:91
+#: lib/operately_email/emails/comment_added_email.ex:57
 msgid "%{author} commented on the goal reopening"
 msgstr "%{author} comentó sobre la reapertura del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:85
+#: lib/operately_email/emails/comment_added_email.ex:51
 msgid "%{author} commented on the goal timeframe change"
 msgstr "%{author} comentó sobre el cambio de período del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:97
+#: lib/operately_email/emails/comment_added_email.ex:63
 msgid "%{author} commented on the project pausing"
 msgstr "%{author} comentó sobre la pausa del proyecto"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:94
+#: lib/operately_email/emails/comment_added_email.ex:60
 msgid "%{author} commented on the project resumption"
 msgstr "%{author} comentó sobre la reanudación del proyecto"
 
@@ -1267,7 +1267,6 @@ msgid "%{author} commented on: %{name}"
 msgstr "%{author} comentó sobre: %{name}"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:100
 #: lib/operately_email/templates/discussion_comment_submitted.html.eex:1
 #: lib/operately_email/templates/discussion_comment_submitted.text.eex:1
 msgid "%{author} commented on: %{title}"
@@ -3484,27 +3483,27 @@ msgid "(%{location}) %{author} commented on the check-in"
 msgstr "(%{location}) %{author} comentó sobre el check-in"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:66
+#: lib/operately_email/emails/comment_added_email.ex:35
 msgid "(%{location}) %{author} commented on the goal closing"
 msgstr "(%{location}) %{author} comentó sobre el cierre del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:69
+#: lib/operately_email/emails/comment_added_email.ex:38
 msgid "(%{location}) %{author} commented on the goal reopening"
 msgstr "(%{location}) %{author} comentó sobre la reapertura del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:63
+#: lib/operately_email/emails/comment_added_email.ex:32
 msgid "(%{location}) %{author} commented on the goal timeframe change"
 msgstr "(%{location}) %{author} comentó sobre el cambio de período del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:75
+#: lib/operately_email/emails/comment_added_email.ex:44
 msgid "(%{location}) %{author} commented on the project pausing"
 msgstr "(%{location}) %{author} comentó sobre la pausa del proyecto"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:72
+#: lib/operately_email/emails/comment_added_email.ex:41
 msgid "(%{location}) %{author} commented on the project resumption"
 msgstr "(%{location}) %{author} comentó sobre la reanudación del proyecto"
 
@@ -3535,7 +3534,6 @@ msgid "(%{location}) %{author} commented on: %{task_name}"
 msgstr "(%{location}) %{author} comentó sobre: %{task_name}"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:78
 #: lib/operately_email/emails/discussion_comment_submitted_email.ex:22
 msgid "(%{location}) %{author} commented on: %{title}"
 msgstr "(%{location}) %{author} comentó sobre: %{title}"
@@ -25308,17 +25306,17 @@ msgid "commented on the file \"%{file_name}\""
 msgstr "comentó sobre el archivo «%{file_name}»"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:128
+#: lib/operately_email/emails/comment_added_email.ex:83
 msgid "commented on the goal closing"
 msgstr "comentó sobre el cierre del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:136
+#: lib/operately_email/emails/comment_added_email.ex:84
 msgid "commented on the goal reopening"
 msgstr "comentó sobre la reapertura del objetivo"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:125
+#: lib/operately_email/emails/comment_added_email.ex:82
 msgid "commented on the goal timeframe change"
 msgstr "comentó sobre el cambio de período del objetivo"
 
@@ -25333,12 +25331,12 @@ msgid "commented on the milestone \"%{milestone_title}\""
 msgstr "comentó sobre el hito «%{milestone_title}»"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:145
+#: lib/operately_email/emails/comment_added_email.ex:86
 msgid "commented on the project pausing"
 msgstr "comentó sobre la pausa del proyecto"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:142
+#: lib/operately_email/emails/comment_added_email.ex:85
 msgid "commented on the project resumption"
 msgstr "comentó sobre la reanudación del proyecto"
 
@@ -25353,11 +25351,11 @@ msgstr "comentó sobre el balance final del proyecto"
 msgid "commented on the task \"%{task_name}\""
 msgstr "comentó sobre la tarea «%{task_name}»"
 
-#.elixir
-#: lib/operately_email/emails/comment_added_email.ex:133
-#: lib/operately_email/emails/comment_added_email.ex:139
-msgid "commented on: %{title}"
-msgstr "comentó sobre: %{title}"
+#~ #.elixir
+#~ #: lib/operately_email/emails/comment_added_email.ex:133
+#~ #: lib/operately_email/emails/comment_added_email.ex:139
+#~ msgid "commented on: %{title}"
+#~ msgstr "comentó sobre: %{title}"
 
 #.frontend
 #: ../turboui/src/CompanyExportPage/index.tsx:217

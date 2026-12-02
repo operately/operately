@@ -79,7 +79,7 @@ defmodule Operately.Features.GoalDiscussionsTest do
   @tag login_as: :champion
   feature "historical notifications open the migrated discussion and its original reply", ctx do
     ctx
-    |> Steps.migrate_discussion_with_pending_reply()
+    |> Steps.migrate_discussion_with_existing_notifications()
     |> Steps.open_migrated_discussion_notifications()
   end
 

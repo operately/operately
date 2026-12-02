@@ -373,7 +373,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     })
   end
 
-  step :migrate_discussion_with_pending_reply, ctx do
+  step :migrate_discussion_with_existing_notifications, ctx do
     owner = %{"company_id" => ctx.company.id, "space_id" => ctx.group.id, "goal_id" => ctx.goal.id}
     creation = Operately.ActivitiesFixtures.activity_fixture(
       action: "goal_discussion_creation", author_id: ctx.reviewer.id,
@@ -390,9 +390,9 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
       access_context_id: creation.access_context_id,
       content: Map.merge(owner, %{"activity_id" => creation.id, "comment_thread_id" => thread.id, "comment_id" => comment.id})
     )
+    Operately.NotificationsFixtures.notification_fixture(activity_id: reply.id, person_id: ctx.champion.id, read: false, read_at: nil)
+
     :ok = Operately.Data.Change125MigratePublishedGoalDiscussions.run()
-    assert {:ok, [notification]} = Operately.Activities.Notifications.CommentAdded.dispatch(reply)
-    assert notification.person_id == ctx.champion.id
 
     Map.merge(ctx, %{comment: comment, discussion: Operately.Repo.get!(Operately.Messages.Message, thread.id)})
   end
