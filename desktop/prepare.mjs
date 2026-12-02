@@ -17,6 +17,7 @@ const html = await render("launcher/index.html.eex", (text) =>
 await mkdir("dist", { recursive: true });
 await Promise.all([
   writeFile("dist/index.html", html),
+  writeFile("dist/copy-link.txt", await render("launcher/copy-link.txt.eex")),
   writeFile("dist/switch-server.txt", await render("launcher/switch-server.txt.eex")),
   cp("launcher/launcher.js", "dist/launcher.js"),
   cp("launcher/launcher.css", "dist/launcher.css"),
