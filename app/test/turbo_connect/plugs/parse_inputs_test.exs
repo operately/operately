@@ -12,6 +12,16 @@ defmodule TurboConnect.Plugs.ParseInputsTest do
     end)
   end
 
+  test "rejects malformed scheduling inputs as bad requests" do
+    types = %{primitives: %{}, objects: %{}, enums: %{discussion_state: [:draft, :scheduled, :published]}, int_enums: %{}}
+
+    assert {:error, 400, _} = ParseInputs.parse_input(:datetime, types, "tomorrow", true)
+
+    for value <- [42, %{"state" => "draft"}] do
+      assert {:error, 400, _} = ParseInputs.parse_input(:discussion_state, types, value, true)
+    end
+  end
+
   test "rejects malformed query integers without returning a server error" do
     types = %{primitives: %{}, objects: %{}, enums: %{}, int_enums: %{}}
 

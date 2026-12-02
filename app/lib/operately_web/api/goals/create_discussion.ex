@@ -3,6 +3,7 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussion do
   Creates a new discussion for a goal.
   """
 
+  use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
@@ -14,6 +15,8 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussion do
     field :goal_id, :id, null: false
     field :title, :string, null: false
     field :message, :json, null: false
+    field? :post_as_draft, :boolean, null: false, default: false
+    field? :scheduled_at, :datetime, null: true
     field? :send_notifications_to_everyone, :boolean, null: false, default: false, external_default: true
     field? :subscriber_ids, list_of(:id), null: false, default: []
   end
@@ -26,6 +29,8 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussion do
     attrs = %{
       title: inputs.title,
       content: inputs.message,
+      post_as_draft: inputs[:post_as_draft],
+      scheduled_at: inputs[:scheduled_at],
       send_to_everyone: inputs[:send_notifications_to_everyone],
       subscriber_ids: inputs[:subscriber_ids]
     }
@@ -35,6 +40,8 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussion do
          {:ok, message} <- DiscussionPosting.run(me(conn), goal, attrs) do
       {:ok, %{discussion: Serializer.serialize(message)}}
     else
+      {:error, :scheduled_at_must_be_in_the_future} -> {:error, :bad_request, gettext("Scheduled time must be in the future")}
+      {:error, :invalid_schedule} -> {:error, :bad_request}
       {:error, %Ecto.Changeset{}} -> {:error, :bad_request}
       error -> error
     end
