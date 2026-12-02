@@ -4,7 +4,7 @@ defmodule Operately.Blobs.FinalizeUpload do
   making it visible to storage accounting.
   """
 
-  alias Operately.Blobs
+  alias Operately.Repo
   alias Operately.Blobs.Blob
   alias Operately.Blobs.S3Http
 
@@ -14,7 +14,9 @@ defmodule Operately.Blobs.FinalizeUpload do
     with :ok <- valid_declared_size(blob.size),
          {:ok, stored_size} <- stored_size(blob),
          :ok <- matching_size(blob.size, stored_size) do
-      Blobs.update_blob(blob, %{status: :uploaded, size: stored_size})
+      blob
+      |> Ecto.Changeset.change(status: :uploaded, size: stored_size)
+      |> Repo.update()
     end
   end
 

@@ -35,6 +35,16 @@ defmodule Operately.Blobs.FinalizeUploadTest do
     assert Billing.company_storage_bytes(ctx.company) == before_usage + 5
   end
 
+  test "matching bytes can be finalized after the author was deleted", ctx do
+    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: 5}) |> store_blob!("hello")
+    blob = blob |> Ecto.Changeset.change(author_id: nil) |> Repo.update!()
+
+    assert {:ok, uploaded} = Blobs.finalize_upload(blob)
+    assert uploaded.status == :uploaded
+    assert uploaded.author_id == nil
+    assert uploaded.size == 5
+  end
+
   test "a negative pending declaration cannot transition to uploaded", ctx do
     blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
     assert {:error, :invalid_upload} = Blobs.finalize_upload(%{blob | size: -1})

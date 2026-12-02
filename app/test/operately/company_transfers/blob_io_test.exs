@@ -46,6 +46,20 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
     assert File.read!(storage_path(uploaded_blob)) == "existing blob content"
   end
 
+  test "upload_to_blob/2 imports verified bytes after the author was deleted", ctx do
+    source_path = temp_path("blob-io-deleted-author.txt")
+    File.write!(source_path, "hello")
+    blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded, size: 5})
+    blob = blob |> Ecto.Changeset.change(author_id: nil) |> Repo.update!()
+
+    on_exit(fn -> cleanup_paths([source_path, storage_path(blob)]) end)
+
+    assert {:ok, uploaded} = BlobIO.upload_to_blob(blob, source_path)
+    assert uploaded.author_id == nil
+    assert uploaded.status == :uploaded
+    assert File.read!(storage_path(uploaded)) == "hello"
+  end
+
   test "upload_to_blob/2 leaves a mismatched server upload pending", ctx do
     source_path = temp_path("blob-io-mismatched-source.txt")
     File.write!(source_path, "short")
@@ -67,6 +81,7 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
     assert {:error, :invalid_upload} = BlobIO.upload_to_blob(blob, source_path)
     assert Operately.Repo.reload(blob).status == :pending
 
+    refute File.exists?(storage_path(blob))
     File.write!(source_path, "longer")
 
     assert {:ok, uploaded_blob} = BlobIO.upload_to_blob(Operately.Repo.reload(blob), source_path)
@@ -187,8 +202,14 @@ defmodule Operately.CompanyTransfers.BlobIOTest do
 
       with_mock Operately.Blobs.S3Http,
         put_file: fn _path, _source_path, _headers -> :ok end,
-        object_size: fn _path -> {:ok, 5} end do
+        object_size: fn _path -> {:ok, 5} end,
+        delete_object: fn path ->
+          send(self(), {:deleted_failed_upload, path})
+          :ok
+        end do
         assert {:error, :invalid_upload} = BlobIO.upload_to_blob(blob, source_path)
+        expected_path = Blob.path(blob)
+        assert_received {:deleted_failed_upload, ^expected_path}
       end
 
       assert Operately.Repo.reload(blob).status == :pending

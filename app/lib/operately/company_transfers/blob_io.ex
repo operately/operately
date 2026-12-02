@@ -7,6 +7,9 @@ defmodule Operately.CompanyTransfers.BlobIO do
   talk to low-level blob modules directly.
   """
 
+  require Logger
+
+  alias Operately.Repo
   alias Operately.Blobs
   alias Operately.Blobs.Blob
   alias Operately.Blobs.S3Http
@@ -19,10 +22,24 @@ defmodule Operately.CompanyTransfers.BlobIO do
 
   def upload_to_blob(%Blob{} = blob, source_path) do
     # Imported rows retain their exported status, but these bytes are a new upload.
-    with {:ok, blob} <- Blobs.update_blob(blob, %{status: :pending}),
-         {:ok, blob} <- Operately.Blobs.Upload.upload(blob, source_path),
-         {:ok, blob} <- Blobs.finalize_upload(blob) do
-      {:ok, blob}
+    with {:ok, blob} <- blob |> Ecto.Changeset.change(status: :pending) |> Repo.update(),
+         {:ok, blob} <- Operately.Blobs.Upload.upload(blob, source_path) do
+      finalize_imported_upload(blob)
+    end
+  end
+
+  defp finalize_imported_upload(blob) do
+    case Blobs.finalize_upload(blob) do
+      {:ok, blob} ->
+        {:ok, blob}
+
+      {:error, _reason} = error ->
+        case delete(blob) do
+          :ok -> :ok
+          {:error, reason} -> Logger.warning("Failed to delete imported blob #{blob.id} after verification failed: #{inspect(reason)}")
+        end
+
+        error
     end
   end
 
