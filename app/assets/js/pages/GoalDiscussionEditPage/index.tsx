@@ -1,103 +1,55 @@
-import * as Pages from "@/components/Pages";
-import * as Paper from "@/components/PaperContainer";
 import * as Goals from "@/models/goals";
-import { PageModule } from "@/routes/types";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
-
-import { GoalSubpageNavigation } from "@/features/goals/GoalSubpageNavigation";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
-import { DimmedLink, Forms, emptyContent, isContentEmpty } from "turboui";
-
-import { loader, useLoadedData } from "../GoalDiscussionPage/loader";
-
+import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
+import { useScheduleFlow } from "@/hooks/useScheduleFlow";
+import { DiscussionEditPage } from "turboui";
 import { usePaths } from "@/routes/paths";
+import { loader, useLoadedData } from "../GoalDiscussionPage/loader";
+import { Navigate, useNavigate } from "react-router";
+import { useGoalDiscussionNavigation } from "@/features/goals/useGoalDiscussionNavigation";
+import type { PageModule } from "@/routes/types";
+
 export default { name: "GoalDiscussionEditPage", loader, Page } as PageModule;
 
 function Page() {
-  const { t } = useTranslation();
-  const paths = usePaths();
   const { discussion, goal } = useLoadedData();
-  const form = useForm({ discussion, goal });
-  const richTextHandlers = useRichEditorHandlers({ scope: { type: "goal", id: goal.id } });
-
-  return (
-    <Pages.Page title={[t("New Discussion"), goal.name]}>
-      <Paper.Root>
-        <GoalSubpageNavigation goal={goal} />
-
-        <Paper.Body>
-          <Forms.Form form={form}>
-            <Forms.FieldGroup>
-              <div>
-                <Forms.TitleInput
-                  field="title"
-                  placeholder={t("Title...")}
-                  autoFocus
-                  testId="discussion-title"
-                  errorMessage={t("Please add a title")}
-                />
-                <div className="mt-2 border-y border-stroke-base text-content-base font-medium">
-                  <Forms.RichTextArea
-                    field="message"
-                    richTextHandlers={richTextHandlers}
-                    placeholder={t("Start a new discussion...")}
-                    hideBorder
-                    height="min-h-[350px]"
-                    fontSize="text-lg"
-                    horizontalPadding="px-0"
-                    verticalPadding="py-2"
-                  />
-                </div>
-              </div>
-            </Forms.FieldGroup>
-
-            <Forms.FormError message={t("Fill out all the required fields")} className="mt-4" />
-
-            <div className="flex items-center gap-4 mt-4">
-              <Forms.Submit saveText={t("Save")} buttonSize="base" testId="save" containerClassName="mt-0" />
-              <DimmedLink to={paths.goalDiscussionPath(discussion.id)}>{t("Cancel")}</DimmedLink>
-            </div>
-          </Forms.Form>
-        </Paper.Body>
-      </Paper.Root>
-    </Pages.Page>
-  );
+  const paths = usePaths();
+  if (!goal.permissions?.canEdit) return <Navigate replace to={paths.goalDiscussionPath(discussion.id)} />;
+  return <EditPage key={discussion.id} discussion={discussion} goal={goal} />;
 }
 
-type FormValues = {
-  title: string;
-  message: any;
-};
-
-function useForm({ discussion, goal }: ReturnType<typeof useLoadedData>) {
+function EditPage({ discussion, goal }: ReturnType<typeof useLoadedData>) {
   const { t } = useTranslation();
   const paths = usePaths();
   const navigate = useNavigate();
-  const edit = Goals.useEditGoalDiscussion(goal.id);
-  const initialMessage = discussion.body ? JSON.parse(discussion.body) : emptyContent();
+  const update = Goals.useEditGoalDiscussion(goal.id);
+  const scheduleFlow = useScheduleFlow({ initialScheduledAt: discussion.scheduledAt });
+  const richTextHandlers = useRichEditorHandlers({ scope: { type: "goal", id: goal.id } });
+  const formattedTimePreferences = useFormattedTimePreferences();
 
-  const form = Forms.useForm<FormValues>({
-    fields: {
-      title: discussion.title || "",
-      message: initialMessage,
-    },
-    validate: (addError) => {
-      if (isContentEmpty(form.values.message)) {
-        addError("message", t("Body is required"));
-      }
-    },
-    submit: async () => {
-      await edit.mutateAsync({
-        discussionId: discussion.id,
-        title: form.values.title,
-        message: JSON.stringify(form.values.message),
-      });
+  const navigation = useGoalDiscussionNavigation(goal);
 
-      navigate(paths.goalDiscussionPath(discussion.id));
-    },
-  });
-
-  return form;
+  return (
+    <DiscussionEditPage
+      pageTitle={[t("Edit"), discussion.title, goal.name]}
+      navigation={navigation}
+      discussion={discussion}
+      cancelPath={paths.goalDiscussionPath(discussion.id)}
+      richTextHandlers={richTextHandlers}
+      formattedTimePreferences={formattedTimePreferences}
+      scheduleFlow={scheduleFlow}
+      onSubmit={async ({ title, message, state, scheduledAt }) => {
+        await update.mutateAsync({
+          discussionId: discussion.id,
+          title,
+          message: JSON.stringify(message),
+          state,
+          scheduledAt,
+        });
+        navigate(paths.goalDiscussionPath(discussion.id));
+      }}
+    />
+  );
 }

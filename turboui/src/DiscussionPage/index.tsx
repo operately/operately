@@ -12,7 +12,9 @@ import RichContent from "../RichContent";
 import FormattedTime, { type FormattedTimePreferences } from "../FormattedTime";
 import type { PersonField } from "../PersonField";
 import type { RichTextHandlers } from "../RichContent/types";
-import { IconEdit } from "../icons";
+import { OngoingDraftActions } from "../OngoingDraftActions";
+import { DiscardDiscussionDraftModal } from "../DiscardDiscussionDraftModal";
+import { IconEdit, IconTrash } from "../icons";
 
 export namespace DiscussionPage {
   export interface Props {
@@ -27,6 +29,9 @@ export namespace DiscussionPage {
     };
     editLink?: string;
     editOption: Pick<Page.Option, "testId" | "keepOutsideOnBigScreen">;
+    draft?: Pick<OngoingDraftActions.Props, "state" | "updatedAt" | "scheduledAt" | "publishing" | "onPublish"> & {
+      onDiscard?: () => Promise<void>;
+    };
     reactions?: Reactions.Props;
     comments?: CommentSectionProps;
     subscriptions?: CurrentSubscriptions.Props;
@@ -37,25 +42,41 @@ export namespace DiscussionPage {
 
 export function DiscussionPage(props: DiscussionPage.Props) {
   const { t } = useTranslation();
-  const options = React.useMemo<Page.Option[]>(
-    () =>
-      props.editLink
-        ? [
-            {
-              type: "link",
-              icon: IconEdit,
-              label: t("Edit"),
-              link: props.editLink,
-              ...props.editOption,
-            },
-          ]
-        : [],
-    [props.editLink, props.editOption, t],
-  );
+  const [discardOpen, setDiscardOpen] = React.useState(false);
+  const options: Page.Option[] = [];
+  if (props.draft?.onDiscard) {
+    options.push({
+      type: "action",
+      icon: IconTrash,
+      label: t("Discard draft"),
+      testId: "discard-draft",
+      onClick: () => setDiscardOpen(true),
+    });
+  }
+  if (!props.draft && props.editLink) {
+    options.push({ type: "link", icon: IconEdit, label: t("Edit"), link: props.editLink, ...props.editOption });
+  }
 
   return (
     <Page title={props.pageTitle} navigation={props.navigation} options={options} testId={props.testId}>
       <main className="px-8 py-6 sm:px-10 sm:py-8">
+        {props.draft && (
+          <OngoingDraftActions
+            {...props.draft}
+            editPath={props.editLink}
+            canShare={false}
+            formattedTimePreferences={props.formattedTimePreferences}
+          />
+        )}
+        {props.draft?.onDiscard && discardOpen && (
+          <DiscardDiscussionDraftModal
+            isOpen
+            onClose={() => setDiscardOpen(false)}
+            onDiscard={props.draft.onDiscard}
+            onSuccess={() => setDiscardOpen(false)}
+          />
+        )}
+
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             {props.discussion.author && <Avatar person={props.discussion.author} size={50} />}

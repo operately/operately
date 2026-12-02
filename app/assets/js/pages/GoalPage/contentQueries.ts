@@ -10,7 +10,7 @@ export function goalContentInputs(goalId: string) {
   return {
     workMapInput: { parentGoalId: goalId, includeAssignees: true },
     checkInsInput: { goalId },
-    discussionsInput: { goalId },
+    discussionsInput: { goalId, includeMyDrafts: true },
   };
 }
 

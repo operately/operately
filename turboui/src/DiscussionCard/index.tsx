@@ -43,7 +43,7 @@ export function DiscussionCard({ discussion, mentionedPersonLookup, formattedTim
 
   return (
     <DivLink to={discussion.link} className={className}>
-      <div className="flex gap-4 flex-1">
+      <div className="flex gap-4 flex-1" data-discussion-state={discussion.state}>
         {discussion.author && (
           <div className="shrink-0">
             <Avatar person={discussion.author} size="large" />
