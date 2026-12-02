@@ -11,6 +11,7 @@ import { PageModule } from "@/routes/types";
 import { assertPresentOr404 } from "@/utils/assertions";
 import { ProfilePage, WorkMap } from "turboui";
 
+import { ProfileTaskSlideIn } from "./ProfileTaskSlideIn";
 import { loader, useLoadedData } from "./loader";
 
 import { compareIds, usePaths } from "@/routes/paths";
@@ -67,6 +68,9 @@ function Page() {
     onTaskOrderingChange: taskOrderingMutation.save,
     taskOrderingSaving: taskOrderingMutation.isPending,
     onTaskStatusChange,
+    renderTaskSlideIn: (taskId: string, close: () => void) => (
+      <ProfileTaskSlideIn key={taskId} taskId={taskId} close={close} />
+    ),
 
     canEditProfile: canEditProfile(person),
     editProfilePath: paths.profileEditPath(person.id),

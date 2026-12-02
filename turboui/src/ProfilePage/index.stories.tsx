@@ -1,5 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
+import { useSearchParams } from "react-router";
+import { TaskSlideIn } from "../TaskBoard/KanbanView/TaskSlideIn";
+import type { Task } from "../TaskBoard/types";
+import { useMockTaskBoardActions } from "../utils/storybook/tasks";
+import { useMockSubscriptions } from "../utils/storybook/subscriptions";
+import { usePersonFieldSearch } from "../utils/storybook/usePersonFieldSearch";
 
 import { ProfilePage } from "./index";
 
@@ -7,7 +13,7 @@ import { PersonCard } from "../PersonCard";
 import { WorkMap } from "../WorkMap";
 import { genPeople } from "../utils/storybook/genPeople";
 import { mockItems, mockTasksTabItems, mockTaskStatusOptions } from "../WorkMap/tests/mockData";
-import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
+import { createMockRichEditorHandlers, createMockRichTextHandlers } from "../utils/storybook/richEditor";
 import { defaultFormattedTimePreferences } from "../utils/storybook/formattedTime";
 import { asRichText } from "../utils/storybook/richContent";
 
@@ -96,26 +102,70 @@ export const ReorderTasks: Story = {
 export const ChangeTaskStatus: Story = {
   args: { ...defaultArgs, viewer: defaultArgs.person },
   render: function ChangeTaskStatusStory(args) {
-    const [tasks, setTasks] = React.useState<WorkMap.Item[]>(() =>
+    const [params] = useSearchParams();
+    const [ordering, setOrdering] = React.useState<string[]>([]);
+    const [tasks, setTasks] = React.useState<Task[]>(() =>
       mockTasksTabItems
-        .filter((task) => !task.taskStatus?.closed)
-        .map((task) => ({
-          ...task,
-          taskStatuses: [...mockTaskStatusOptions],
-          canEditTask: true,
+        .filter((item) => !item.taskStatus?.closed)
+        .map((item) => ({
+          id: item.id,
+          title: item.name,
+          status: item.taskStatus,
+          description: null,
+          milestone: null,
+          type: item.project ? "project" : "space",
+          dueDate: item.timeframe?.endDate ?? null,
+          link: `?tab=tasks&taskId=${item.id}`,
+          assignees: [args.person],
         })),
     );
+    const selected = mockTasksTabItems.find((task) => task.id === params.get("taskId"));
+    const subscriptions = useMockSubscriptions({ entityType: selected?.project ? "project_task" : "space_task" });
+    const statuses = [...mockTaskStatusOptions];
+    const actions = useMockTaskBoardActions({ tasks, setTasks, statuses, subscriptions });
+    const assigneePersonSearch = usePersonFieldSearch([args.person]);
+    const details =
+      selected &&
+      actions.getTaskPageProps(selected.id, {
+        ...actions,
+        tasks,
+        statuses,
+        assigneePersonSearch,
+        richTextHandlers: createMockRichTextHandlers(),
+      });
+
+    const workMap = args.workMap.flatMap((item) => {
+      if (item.type !== "task") return [item];
+      const task = tasks.find((task) => task.id === item.id);
+      if (!task || task.status?.closed) return [];
+      return [
+        {
+          ...item,
+          name: task.title,
+          taskStatus: task.status,
+          taskStatuses: statuses,
+          itemPath: task.link,
+          timeframe: { startDate: item.timeframe?.startDate ?? null, endDate: task.dueDate },
+          canEditTask: true,
+        },
+      ];
+    });
     return (
       <ProfilePage
         {...args}
-        workMap={tasks}
-        onTaskStatusChange={async (task, status) => {
-          setTasks((items) =>
-            status.closed
-              ? items.filter((item) => item.id !== task.id)
-              : items.map((item) => (item.id === task.id ? { ...item, taskStatus: status } : item)),
-          );
-        }}
+        workMap={workMap}
+        taskOrdering={ordering}
+        onTaskOrderingChange={async (ids) => setOrdering(ids)}
+        onTaskStatusChange={async (item, status) => actions.onTaskStatusChange(item.id, status)}
+        renderTaskSlideIn={(_, close) =>
+          details && (
+            <TaskSlideIn
+              isOpen
+              onClose={close}
+              taskPageProps={{ ...details, variant: selected?.project ? "project-task" : "space-task" }}
+            />
+          )
+        }
       />
     );
   },

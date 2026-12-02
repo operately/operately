@@ -1,3 +1,6 @@
+import { addDays } from "../../utils/time";
+import { dateInTimezone } from "../../utils/timezone";
+import { defaultFormattedTimePreferences } from "../../FormattedTime";
 import { createContextualDate } from "../../DateField/mockData";
 import { PrivacyIndicator } from "../../PrivacyIndicator";
 import { currentMonth, currentQuarter, currentYear } from "../../utils/timeframes";
@@ -106,6 +109,7 @@ export const mockTaskStatusOptions = [
 ] as const satisfies StatusSelector.StatusOption[];
 
 export const mockTasksTabItems: WorkMap.Item[] = (() => {
+  const today = dateInTimezone(new Date(), defaultFormattedTimePreferences.timezone);
   const [notStarted, inProgress, done, canceled] = mockTaskStatusOptions;
 
   const onboardingProject = { id: "project-onboarding", name: "Improve onboarding" };
@@ -127,7 +131,7 @@ export const mockTasksTabItems: WorkMap.Item[] = (() => {
       assignedAt: "2025-01-05T00:00:00.000Z",
       timeframe: {
         startDate: createContextualDate("2025-01-10T00:00:00.000Z", "day"),
-        endDate: createContextualDate("2025-01-20T00:00:00.000Z", "day"),
+        endDate: createContextualDate(today, "day"),
       },
     }),
     withDefaults({
@@ -146,7 +150,7 @@ export const mockTasksTabItems: WorkMap.Item[] = (() => {
       isNew: true,
       timeframe: {
         startDate: createContextualDate("2025-01-12T00:00:00.000Z", "day"),
-        endDate: createContextualDate("2025-01-28T00:00:00.000Z", "day"),
+        endDate: createContextualDate(addDays(today, -2), "day"),
       },
     }),
     withDefaults({
@@ -166,6 +170,17 @@ export const mockTasksTabItems: WorkMap.Item[] = (() => {
         startDate: createContextualDate("2025-02-01T00:00:00.000Z", "day"),
         endDate: createContextualDate("2025-02-05T00:00:00.000Z", "day"),
       },
+    }),
+    withDefaults({
+      id: "task-team-offsite",
+      parentId: "space-product",
+      type: "task",
+      name: "Share the team offsite agenda and collect feedback",
+      status: "pending",
+      taskStatus: notStarted,
+      progress: 0,
+      space: { id: "space-product", name: "Product", link: "#" },
+      assignedAt: "2025-01-25T00:00:00.000Z",
     }),
     withDefaults({
       id: "task-4",

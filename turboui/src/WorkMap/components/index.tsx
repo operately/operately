@@ -216,6 +216,7 @@ export namespace WorkMap {
   export interface ColumnOptions {
     hideSpace?: boolean;
     hideProject?: boolean;
+    personalTaskLayout?: boolean;
     hideStatus?: boolean;
     hideProgress?: boolean;
     hideDueDate?: boolean;
