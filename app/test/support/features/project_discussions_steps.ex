@@ -105,6 +105,143 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
     end)
   end
 
+  step :save_as_draft, ctx do
+    UI.click(ctx, testid: "save-as-draft")
+  end
+
+  step :edit_draft_body, ctx, content do
+    ctx
+    |> UI.click(testid: "continue-editing")
+    |> fill_in_discussion_content(content)
+    |> UI.click(testid: "save-changes")
+    |> UI.assert_text(content)
+  end
+
+  step :discard_draft, ctx, title do
+    ctx =
+      ctx
+      |> UI.click(testid: "options")
+      |> UI.click(testid: "discard-draft")
+      |> UI.click(testid: "submit")
+      |> UI.assert_has(testid: "start-discussion")
+      |> UI.refute_text(title)
+
+    refute Repo.get_by(Operately.Messages.Message, project_id: ctx.project.id, title: title)
+    ctx
+  end
+
+  step :reopen_unpublished_discussion, ctx, %{title: title, badge: badge} do
+    ctx
+    |> UI.assert_has(testid: "continue-editing")
+    |> UI.refute_has(testid: "share-link")
+    |> UI.refute_has(testid: "add-comment")
+    |> UI.click(testid: UI.testid(["nav-item", "Discussions"]))
+    |> UI.assert_text(badge, testid: "project-discussions-section")
+    |> UI.refute_text("1", testid: "tab-discussions")
+    |> UI.click_link(title)
+    |> UI.assert_has(testid: "continue-editing")
+  end
+
+  step :schedule_discussion, ctx, day do
+    ctx
+    |> UI.click(testid: "post-discussion-options")
+    |> UI.click(testid: "schedule-for-later")
+    |> choose_schedule_date(day)
+    |> submit_discussion()
+  end
+
+  step :reschedule_discussion, ctx, day do
+    ctx
+    |> UI.click(testid: "continue-editing")
+    |> UI.click(testid: "edit-schedule")
+    |> choose_schedule_date(day)
+    |> UI.click(testid: "publish-now")
+  end
+
+  defp choose_schedule_date(ctx, day) do
+    date = Date.utc_today() |> Date.end_of_month() |> Date.add(day)
+
+    ctx
+    |> UI.DateField.select_day_in_inline_calendar(date)
+    |> UI.click(testid: "confirm-schedule")
+    |> UI.refute_has(testid: "confirm-schedule")
+  end
+
+  step :assert_scheduled_for, ctx, day do
+    ctx = UI.assert_has(ctx, testid: "continue-editing")
+    discussion = Repo.get_by!(Operately.Messages.Message, project_id: ctx.project.id, title: "Launch date")
+    assert discussion.state == :scheduled
+    assert DateTime.to_date(discussion.scheduled_at) == Date.add(Date.end_of_month(Date.utc_today()), day)
+    Map.put(ctx, :discussion, discussion)
+  end
+
+  step :return_to_draft, ctx do
+    ctx =
+      ctx
+      |> UI.click(testid: "continue-editing")
+      |> UI.click(testid: "publish-now-options")
+      |> UI.click(testid: "save-as-draft-option")
+      |> UI.assert_has(testid: "continue-editing")
+
+    discussion = Repo.reload!(ctx.discussion)
+    assert discussion.state == :draft
+    assert is_nil(discussion.scheduled_at)
+    assert publication_activity_ids(discussion) == []
+    ctx
+  end
+
+  step :given_draft_and_scheduled_discussions, ctx do
+    ctx
+    |> Factory.add_project_discussion(:draft, :project, title: "Private draft", post_as_draft: true)
+    |> Factory.add_project_discussion(:discussion, :project,
+      title: "Launch date", message: "Launch details", scheduled_at: Operately.Time.days_from_now(1))
+  end
+
+  step :assert_hidden_from_reviewer, ctx do
+    ctx
+    |> login_as_reviewer()
+    |> visit_project_page()
+    |> UI.assert_has(testid: "start-discussion")
+    |> UI.refute_text(ctx.draft.title)
+    |> UI.refute_text(ctx.discussion.title)
+    |> UI.visit(Paths.project_discussion_path(ctx.company, ctx.draft))
+    |> UI.assert_has(css: "[data-test-id='error-page'][data-status='404']")
+    |> visit_discussion_page()
+    |> UI.assert_has(css: "[data-test-id='error-page'][data-status='404']")
+  end
+
+  step :publish_as_author, ctx do
+    ctx
+    |> UI.login_as(ctx.creator)
+    |> visit_project_page()
+    |> UI.click_link(ctx.discussion.title)
+    |> UI.click(testid: "publish-now")
+    |> UI.assert_has(testid: "add-comment")
+  end
+
+  step :assert_published_once, ctx do
+    import Ecto.Query
+    [activity_id] = publication_activity_ids(ctx.discussion)
+    recipients = from(n in Operately.Notifications.Notification, where: n.activity_id == ^activity_id, select: n.person_id)
+    assert Repo.all(recipients) == [ctx.reviewer.person_id]
+
+    ctx
+    |> login_as_reviewer()
+    |> visit_project_page()
+    |> UI.click_link(ctx.discussion.title)
+    |> UI.assert_text("Launch details")
+  end
+
+  defp publication_activity_ids(discussion) do
+    import Ecto.Query
+
+    from(a in Operately.Activities.Activity,
+      where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^discussion.id,
+      select: a.id
+    )
+    |> Repo.all()
+  end
+
   step :click_edit_discussion, ctx do
     ctx
     |> UI.click(testid: "edit")

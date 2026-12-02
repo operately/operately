@@ -17,11 +17,11 @@ export function useHtmlTitle(title: string | string[]) {
     throw new Error("Page title cannot contain null or undefined");
   }
 
-  titleArray.push("Operately");
+  const documentTitle = [...titleArray, "Operately"].join(" · ");
 
   React.useEffect(() => {
     if (embedding?.manageDocumentTitle === false) return;
     const ownerDocument = embedding?.portalContainer.ownerDocument ?? document;
-    ownerDocument.title = titleArray.join(" · ");
-  }, [titleArray, embedding]);
+    ownerDocument.title = documentTitle;
+  }, [documentTitle, embedding]);
 }
