@@ -459,7 +459,7 @@ defmodule Operately.Assignments.LoaderTest do
 
       assert Loader.load(ctx.reviewer, ctx.company) == []
 
-      Repo.soft_delete(ctx.space)
+      assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
       assert Loader.load(ctx.champion, ctx.company) == []
     end
 

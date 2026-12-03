@@ -62,7 +62,6 @@ defmodule Operately.Search.Sources.CoreWork.Goal do
     from(goal in GoalRecord,
       join: space in assoc(goal, :group),
       join: context in assoc(goal, :access_context),
-      where: is_nil(space.deleted_at),
       select: %{
         id: goal.id,
         resource: goal,

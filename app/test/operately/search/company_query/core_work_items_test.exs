@@ -132,7 +132,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
   end
 
   test "excludes every source when its owning space is deleted", ctx do
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
 
     assert ctx.company.id
            |> CoreWorkItems.query()

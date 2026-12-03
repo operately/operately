@@ -4,6 +4,7 @@ defmodule Operately.Data.Change121BackfillTaskBoardsTest do
   alias Operately.Data.Change121BackfillTaskBoards, as: Change
   alias Operately.Groups.Group
   alias Operately.Tasks.{Task, TaskBoard}
+  alias Operately.Support.DataMigrations.LegacySpace
 
   setup ctx do
     Repo.query!("ALTER TABLE tasks ALTER COLUMN board_id DROP NOT NULL")
@@ -58,7 +59,8 @@ defmodule Operately.Data.Change121BackfillTaskBoardsTest do
       |> Factory.add_project_task(:project_task, :milestone)
 
     remove_runtime_boards()
-    Repo.soft_delete!(ctx.deleted_space)
+    LegacySpace.restore_deletion_column()
+    LegacySpace.mark_deleted!(ctx.deleted_space)
     project_task = Repo.reload!(ctx.project_task)
 
     Change.run()

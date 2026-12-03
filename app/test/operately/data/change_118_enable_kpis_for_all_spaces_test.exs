@@ -5,6 +5,7 @@ defmodule Operately.Data.Change118EnableKpisForAllSpacesTest do
 
   alias Operately.Data.Change118EnableKpisForAllSpaces, as: Change
   alias Operately.Support.Factory
+  alias Operately.Support.DataMigrations.LegacySpace
 
   setup ctx do
     ctx
@@ -51,8 +52,8 @@ defmodule Operately.Data.Change118EnableKpisForAllSpacesTest do
   test "includes soft-deleted spaces", ctx do
     set_tools(ctx.space.id, %{"kpis_enabled" => false})
 
-    from(s in Operately.Groups.Group, where: s.id == ^ctx.space.id)
-    |> Repo.update_all(set: [deleted_at: DateTime.utc_now()])
+    LegacySpace.restore_deletion_column()
+    LegacySpace.mark_deleted!(ctx.space)
 
     Change.run()
 

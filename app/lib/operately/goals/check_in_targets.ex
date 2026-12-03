@@ -20,7 +20,7 @@ defmodule Operately.Goals.CheckInTargets do
         join: k in assoc(t, :kpi),
         join: s in assoc(k, :space),
         where: t.goal_id == ^goal_id and not is_nil(t.baseline_period),
-        where: s.company_id == as(:target_goal).company_id and is_nil(s.deleted_at),
+        where: s.company_id == as(:target_goal).company_id,
         order_by: [t.index, t.id]
       )
       |> repo.all()

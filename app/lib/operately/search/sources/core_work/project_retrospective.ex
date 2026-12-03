@@ -35,8 +35,6 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospective do
   end
 
   @impl true
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-
   def to_entry(%{resource: retrospective} = record) do
     {:ok,
      %{
@@ -77,7 +75,6 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospective do
         project_status: project.status,
         project_closed_at: project.closed_at,
         project_updated_at: project.updated_at,
-        space_deleted_at: space.deleted_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
       }

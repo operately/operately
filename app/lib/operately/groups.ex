@@ -8,12 +8,6 @@ defmodule Operately.Groups do
   alias Operately.People.Person
   alias Operately.Activities
 
-  def archive(group) do
-    group
-    |> Group.changeset(%{deleted_at: DateTime.utc_now()})
-    |> Repo.update()
-  end
-
   def list_groups_for_company(company_id) do
     query = from(group in Group, where: group.company_id == ^company_id)
 

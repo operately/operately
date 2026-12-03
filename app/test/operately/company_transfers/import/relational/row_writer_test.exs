@@ -220,6 +220,17 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("project_milestones", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
+    test "accepts live spaces from older exports and rejects archived ones", ctx do
+      ctx = ctx |> Factory.add_space(:space)
+      row = %{"id" => ctx.space.id, "deleted_at" => nil, "name" => "Imported space"}
+
+      assert :ok = RowWriter.update_row("groups", row)
+      assert Repo.reload!(ctx.space).name == "Imported space"
+
+      assert {:error, {:unknown_columns, "groups", ["deleted_at"]}} =
+               RowWriter.update_row("groups", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
     test "accepts live goals from older exports and rejects archived ones", ctx do
       ctx = ctx |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space)
       row = %{"id" => ctx.goal.id, "deleted_at" => nil, "name" => "Imported goal"}
