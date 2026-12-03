@@ -14,7 +14,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CheckInInputs do
             },
             required: ["id", "value"]
           ),
-          description: "Complete target snapshot for this check-in. Omit to preserve progress."
+          description: "Manual target values. Omit to preserve progress. KPI readings are captured automatically at publication."
         ),
       "checklist" =>
         JsonSchema.array(

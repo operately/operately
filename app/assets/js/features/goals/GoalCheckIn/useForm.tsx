@@ -47,11 +47,14 @@ export function useForm(props: EditProps | NewProps) {
 
   const showKpiTargets = useWorkMapV2Enabled();
 
+  const savedTargets = (props.mode === "edit" ? props.update.goalTargetUpdates : goal.targets) ?? [];
+  const readingSource = props.mode === "edit" && !canSchedule ? savedTargets : (goal.targets ?? []);
+
   const form = Forms.useForm({
     fields: {
       status: mode === "edit" ? props.update.status : null,
       dueDate: parseContextualDate(timeframe?.contextualEndDate),
-      targets: mode === "edit" ? props.update.goalTargetUpdates : goal.targets,
+      targets: savedTargets.filter((target) => !isKpiTarget(target)),
       description: mode === "edit" && props.update.message ? JSON.parse(props.update.message) : emptyContent(),
       checklist: mode === "edit" ? sortByIndex(props.update.checklist || []) : sortByIndex(props.goal.checklist || []),
     },
@@ -63,7 +66,7 @@ export function useForm(props: EditProps | NewProps) {
       }
     },
     validate: (addErrors) => {
-      validateTargets(manualTargets(), addErrors);
+      validateTargets(form.values.targets, addErrors);
     },
     submit: async (
       action:
@@ -78,7 +81,7 @@ export function useForm(props: EditProps | NewProps) {
       const status = form.values.status;
       if (!status) return;
 
-      const targets = manualTargets();
+      const targets = form.values.targets;
       const checklist = form.values.checklist || [];
 
       const commonAttrs = {
@@ -151,20 +154,20 @@ export function useForm(props: EditProps | NewProps) {
     },
   });
 
-  function manualTargets() {
-    return (form.values.targets ?? []).filter((target) => !isKpiTarget(target));
-  }
+  const visibleTargets = showKpiTargets
+    ? sortByIndex([...form.values.targets, ...readingSource.filter(isKpiTarget)])
+    : form.values.targets;
 
   return {
     ...form,
-    visibleTargets: showKpiTargets ? (form.values.targets ?? []) : manualTargets(),
+    visibleTargets,
     scheduleFlow,
     canSchedule,
     isScheduled: mode === "edit" && props.update.state === "scheduled",
   };
 }
 
-function sortByIndex(items: any[]) {
+function sortByIndex<T extends { index?: number | null }>(items: T[]) {
   return [...items].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
 }
 

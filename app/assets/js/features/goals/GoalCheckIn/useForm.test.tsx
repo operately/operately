@@ -33,7 +33,7 @@ jest.mock("turboui", () => ({
   Forms: {
     useForm: (options) => {
       mockSubmit = options.submit;
-      mockValues = { ...options.fields, status: "on_track" };
+      [mockValues] = jest.requireActual("react").useState(() => ({ ...options.fields, status: "on_track" }));
       return { values: mockValues };
     },
   },
@@ -41,9 +41,9 @@ jest.mock("turboui", () => ({
 
 const goal = { id: "goal1", targets: [], checklist: [] };
 
-async function withForm(props: any, run: () => Promise<void>) {
-  function Harness() {
-    visibleTargets = useForm(props).visibleTargets;
+async function withForm(props: any, run: (rerender: (props: any) => Promise<void>) => Promise<void>) {
+  function Harness({ formProps }) {
+    visibleTargets = useForm(formProps).visibleTargets;
 
     return null;
   }
@@ -51,8 +51,9 @@ async function withForm(props: any, run: () => Promise<void>) {
   const root = createRoot(document.createElement("div"));
 
   try {
-    await act(async () => root.render(<Harness />));
-    await act(run);
+    const rerender = async (formProps) => act(async () => root.render(<Harness formProps={formProps} />));
+    await rerender(props);
+    await run(rerender);
   } finally {
     await act(async () => root.unmount());
   }
@@ -129,6 +130,34 @@ it.each([true, false])(
     });
   },
 );
+
+it.each([
+  ["scheduled", true, [20, 150]],
+  ["published", true, [20, 120]],
+  ["published", false, [20]],
+] as const)("displays %s readings with rollout %s", async (state, enabled, expected) => {
+  mockWorkMapV2 = enabled;
+  const manual = { id: "manual", index: 0, value: 20 };
+  const measured = { id: "measured", index: 1, value: 120, baselinePeriod: "2026-10-01" };
+  const update = { id: "check1", state, goalTargetUpdates: state === "published" ? [manual, measured] : [manual] };
+  await withForm({ mode: "edit", goal: { ...goal, targets: [{ ...measured, value: 150 }] }, update }, async () => {
+    expect(visibleTargets.map((target) => target.value)).toEqual(expected);
+    await mockSubmit();
+    expect(JSON.parse(mockEdit.mock.calls[0][0].newTargetValues)).toEqual([{ id: "manual", value: 20 }]);
+  });
+});
+
+it("removes a saved reading when refreshed access changes", async () => {
+  const measured = { id: "measured", baselinePeriod: "2026-10-01", value: 120 };
+  const update = { id: "check1", state: "published", goalTargetUpdates: [measured] };
+  const props = { mode: "edit", goal, update };
+
+  await withForm(props, async (rerender) => {
+    expect(visibleTargets.map((target) => target.id)).toEqual(["measured"]);
+    await rerender({ ...props, update: { ...update, goalTargetUpdates: [] } });
+    expect(visibleTargets).toEqual([]);
+  });
+});
 
 it.each(["new", "edit"])("keeps the %s form and draft on failed submission", async (mode) => {
   mockPost.mockRejectedValue(new Error("failed"));

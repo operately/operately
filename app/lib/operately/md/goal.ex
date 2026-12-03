@@ -2,8 +2,11 @@ defmodule Operately.MD.Goal do
   use Gettext, backend: OperatelyWeb.Gettext
   alias Operately.Drafts
 
-  def render(goal) do
+  def render(goal, viewer \\ nil) do
     goal = Operately.Repo.preload(goal, updates: [:author], targets: [], checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
+    updates = published_updates(goal.updates)
+    updates = if viewer, do: Operately.Goals.CheckInTargets.load_visibility(updates, viewer), else: updates
+
     discussions =
       Operately.Messages.Message.for_goal(goal.id)
       |> Operately.Repo.all()
@@ -19,7 +22,7 @@ defmodule Operately.MD.Goal do
     #{render_targets(goal.targets)}
     #{Operately.MD.Goal.Checklist.render(goal)}
     #{render_projects(goal.projects)}
-    #{Operately.MD.Goal.CheckIns.render(published_updates(goal.updates))}
+    #{Operately.MD.Goal.CheckIns.render(updates)}
     #{Operately.MD.Goal.Discussions.render(discussions)}
     #{render_retrospective(goal.retrospective)}
     """

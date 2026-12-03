@@ -957,6 +957,28 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert {:error, {:missing_reference_translation, "messages", "author_id", "people", ^missing_author_id}} = Importer.run(import_run)
   end
 
+  test "imported check-in readings reference the imported target and source KPI", ctx do
+    ctx = ctx |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space, targets: [])
+    kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, space_id: ctx.space.id)
+    entry = Operately.KpisFixtures.kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-10-01], value: 120)
+
+    ctx
+    |> Factory.add_goal_target(:target, :goal, kpi_id: kpi.id, baseline_period: entry.period)
+    |> Factory.add_goal_update(:update, :goal, :creator)
+
+    assert {:ok, run} = export_and_stage_import(ctx)
+    assert {:ok, run} = CompanyTransfers.mark_import_run_running(run)
+    assert {:ok, imported} = Importer.run(run)
+    goal = Repo.get_by!(Goal, company_id: imported.company_id, name: ctx.goal.name)
+    [target] = Operately.Goals.list_targets(goal.id)
+    [snapshot] = Repo.get_by!(Update, goal_id: goal.id).targets
+
+    assert snapshot.value == 120
+    assert snapshot.kpi_id == target.kpi_id
+    assert snapshot.kpi_id != kpi.id
+    assert snapshot.id == target.id
+  end
+
   test "run/1 fails when a goal update author_id cannot be translated", ctx do
     ctx =
       ctx
