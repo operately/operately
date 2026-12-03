@@ -61,6 +61,14 @@ const baseProps: TaskPage.ContentProps = {
 };
 
 describe("TaskSlideIn", () => {
+  it("links to the task parent when opened with parent context", () => {
+    const parent = { name: "Improve onboarding", path: "/projects/onboarding" };
+    const { getByRole } = renderSlideIn(
+      <TaskSlideIn isOpen onClose={() => undefined} taskPageProps={{ ...baseProps, parent }} />,
+    );
+    expect(getByRole("link", { name: parent.name })).toHaveAttribute("href", parent.path);
+  });
+
   it("renders backend-resolved task links", async () => {
     const href = `${window.location.origin}/acme-0abc/projects/project-xyz`;
     const description = {

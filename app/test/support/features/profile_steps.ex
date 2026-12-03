@@ -516,11 +516,21 @@ defmodule Operately.Support.Features.ProfileSteps do
     |> UI.assert_text(task_name)
   end
 
-  step :assert_task_slide_in_open, ctx, task_name: task_name do
+  step :assert_task_slide_in_open, ctx, task_name: task_name, parent: parent do
+    parent_path =
+      case parent do
+        :task_project -> Paths.project_path(ctx.company, ctx.task_project)
+        :space -> Paths.space_work_map_path(ctx.company, ctx.space)
+      end
+
+    parent_link = Wallaby.Query.css("a[href='#{parent_path}']", text: ctx[parent].name)
+
     ctx
     |> UI.assert_has(testid: "task-slide-in")
     |> UI.find([testid: "task-slide-in"], fn ctx ->
-      UI.assert_text(ctx, task_name)
+      ctx
+      |> UI.assert_text(task_name)
+      |> UI.assert_has(parent_link)
     end)
   end
 

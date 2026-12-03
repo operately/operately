@@ -17,6 +17,8 @@ import { Tabs, useTabs } from "../Tabs";
 import { AboutMe, Colleagues, Contact, PageHeader } from "./components";
 
 import type { FormattedTimePreferences } from "../FormattedTime";
+import type { TaskPage } from "../TaskPage";
+import { getTaskParent } from "../WorkMap/utils/taskParent";
 import { WorkMap, WorkMapTable } from "../WorkMap";
 import { processPersonalItems } from "../WorkMap/utils/itemProcessor";
 import { sortItemsByClosedDate, sortItemsByDueDate } from "../WorkMap/utils/sort";
@@ -47,7 +49,7 @@ export namespace ProfilePage {
     taskOrderingSaving: boolean;
     onTaskStatusChange?: WorkMap.TaskStatusChangeFn;
 
-    renderTaskSlideIn?: (taskId: string, close: () => void) => React.ReactNode;
+    renderTaskSlideIn?: (taskId: string, close: () => void, parent?: TaskPage.Parent) => React.ReactNode;
     activityFeed: React.ReactNode;
 
     editProfilePath: string;
@@ -69,6 +71,7 @@ export function ProfilePage(props: ProfilePage.Props) {
   const { tabs, items } = useTabsWithItems(props.workMap, props.reviewerWorkMap, props.taskOrdering);
   const showTaskPanel = tabs.active === "tasks" && Boolean(props.renderTaskSlideIn);
   const { selectedTaskId, setSelectedTaskId } = useTaskSlideInSelection({ tasks: items.tasks, enabled: showTaskPanel });
+  const selectedTask = selectedTaskId ? items.tasks.find((task) => compareIds(task.id, selectedTaskId)) : undefined;
   const closeTask = React.useCallback(() => setSelectedTaskId(null), [setSelectedTaskId]);
   const visibleItems = showTaskPanel
     ? items.tasks.map((item) => ({ ...item, itemPath: `?tab=tasks&taskId=${encodeURIComponent(item.id)}` }))
@@ -133,7 +136,9 @@ export function ProfilePage(props: ProfilePage.Props) {
           formattedTimePreferences={props.formattedTimePreferences}
         />
       )}
-      {showTaskPanel && selectedTaskId && props.renderTaskSlideIn?.(selectedTaskId, closeTask)}
+      {showTaskPanel &&
+        selectedTask &&
+        props.renderTaskSlideIn?.(selectedTask.id, closeTask, getTaskParent(selectedTask))}
       {tabs.active === "activity" && <ActivityFeed {...props} />}
       {tabs.active === "about" && <About {...props} />}
     </PageNew>
