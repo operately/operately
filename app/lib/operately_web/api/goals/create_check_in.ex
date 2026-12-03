@@ -34,7 +34,7 @@ defmodule OperatelyWeb.Api.Goals.CreateCheckIn do
   def call(conn, inputs) do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
-    |> run(:goal, fn ctx -> Goal.get(ctx.me, id: inputs.goal_id, opts: [preload: [:targets, :checks]]) end)
+    |> run(:goal, fn ctx -> Goal.get(ctx.me, id: inputs.goal_id, opts: [preload: [:checks, targets: Operately.Goals.visible_targets(ctx.me)]]) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.goal.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
     |> run(:attrs, fn ctx -> parse_inputs(inputs, ctx.goal) end)
     |> run(:operation, fn ctx -> GoalCheckIn.run(ctx.me, ctx.goal, ctx.attrs) end)

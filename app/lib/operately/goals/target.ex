@@ -3,7 +3,10 @@ defmodule Operately.Goals.Target do
 
   schema "targets" do
     belongs_to(:goal, Operately.Goals.Goal)
+    belongs_to(:kpi, Operately.Kpis.Kpi)
 
+    # A dated baseline survives deletion of its source KPI. Manual targets have no baseline period.
+    field(:baseline_period, :date)
     field(:from, :float)
     field(:name, :string)
     field(:to, :float)
@@ -21,10 +24,21 @@ defmodule Operately.Goals.Target do
 
   def changeset(target, attrs) do
     target
-    |> cast(attrs, [:name, :from, :to, :unit, :goal_id, :index, :value])
+    |> cast(attrs, [:name, :from, :to, :unit, :goal_id, :index, :value, :kpi_id, :baseline_period])
     |> validate_required([:name, :from, :to, :unit, :goal_id, :index, :value])
+    |> validate_kpi_source()
     |> validate_length(:name, max: 255, count: :codepoints)
     |> validate_length(:unit, max: 255, count: :codepoints)
+    |> foreign_key_constraint(:kpi_id)
+    |> check_constraint(:baseline_period, name: :targets_kpi_baseline_required)
+  end
+
+  defp validate_kpi_source(changeset) do
+    if changed?(changeset, :kpi_id) or changed?(changeset, :baseline_period) do
+      validate_required(changeset, [:kpi_id, :baseline_period])
+    else
+      changeset
+    end
   end
 
   @doc """

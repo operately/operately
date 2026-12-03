@@ -56,7 +56,7 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmail do
     Update.get(person,
       id: update_id,
       opts: [
-        preload: [goal: [:company, :reviewer, :targets, :checks], author: []]
+        preload: [goal: [:company, :reviewer, :checks, targets: Operately.Goals.visible_targets(person)], author: []]
       ]
     )
   end
