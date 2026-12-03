@@ -3,14 +3,16 @@ import React from "react";
 import axios from "axios";
 import Api from "@/api";
 import { queryClient } from "@/api/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, focusManager } from "@tanstack/react-query";
 import * as Pages from "@/components/Pages";
+import { clearCompanyContext } from "@/routes/clearCompanyContext";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
 import { loader, useLoadedData } from "./loader";
 
 jest.mock("axios");
 jest.mock("react-router", () => ({}));
 jest.mock("turboui", () => ({}));
+jest.mock("@/api/socket", () => ({ setHeaders: jest.fn() }));
 jest.mock("@/components/Pages", () => ({ useLoadedData: jest.fn() }));
 
 const response = {
@@ -27,7 +29,86 @@ beforeEach(() => {
   Api.default.setHeaders({ "x-company-id": "company1" });
   jest.mocked(axios.get).mockResolvedValue({ data: response });
 });
-afterEach(() => queryClient.clear());
+afterEach(() => {
+  queryClient.clear();
+  focusManager.setFocused(undefined);
+});
+
+it("keeps the loaded company and spaces while navigation clears company headers", async () => {
+  const spaces = [{ id: "space1", name: "Company space" }];
+  jest.mocked(axios.get).mockResolvedValue({ data: { ...response, spaces } });
+  const inputs = await loader();
+  jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
+  const companyKey = Api.companies.getQueryKey(inputs.companyInput);
+  const spacesKey = Api.spaces.listQueryKey(inputs.spacesInput);
+  const { result, rerender } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  jest.mocked(axios.get).mockClear();
+
+  clearCompanyContext();
+  await act(async () => {
+    await queryClient.invalidateQueries({ queryKey: companyKey });
+    await queryClient.invalidateQueries({ queryKey: spacesKey });
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+  });
+  rerender(undefined);
+
+  expect(result.current.company).toEqual(response.company);
+  expect(result.current.spaces).toEqual(spaces);
+  expect(queryClient.getQueryData(companyKey)).toEqual({ company: response.company, spaces });
+  expect(queryClient.getQueryData(spacesKey)).toEqual({ company: response.company, spaces });
+  expect(axios.get).not.toHaveBeenCalled();
+});
+
+it("uses the loader's company before first mount and selects the destination after its loader completes", async () => {
+  jest.mocked(axios.get).mockImplementation(async (_url, config) => {
+    const id = config?.headers?.["x-company-id"];
+    return { data: { company: { ...response.company, id, name: String(id) }, spaces: [{ id: `space-${id}` }] } };
+  });
+  const sourceInputs = await loader();
+  const sourceKey = Api.companies.getQueryKey(sourceInputs.companyInput);
+  jest.mocked(Pages.useLoadedData).mockReturnValue(sourceInputs);
+  Api.default.setHeaders({ "x-company-id": "company2" });
+  const { result, unmount } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(result.current.company.id).toBe("company1");
+  expect(result.current.spaces).toEqual([{ id: "space-company1" }]);
+  unmount();
+  const remount = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(remount.result.current.company.id).toBe("company1");
+  expect(axios.get).toHaveBeenCalledTimes(2);
+  expect(queryClient.getQueryData(sourceKey)).toMatchObject({ company: { id: "company1" } });
+
+  const destinationInputs = await loader();
+  jest.mocked(Pages.useLoadedData).mockReturnValue(destinationInputs);
+  remount.rerender(undefined);
+  expect(remount.result.current.company.id).toBe("company2");
+  expect(remount.result.current.spaces).toEqual([{ id: "space-company2" }]);
+  expect(queryClient.getQueryData(sourceKey)).toMatchObject({ company: { id: "company1" } });
+});
+
+it("keeps the work-map request on its loader company when headers change between requests", async () => {
+  let resolveCompany: (value: { data: unknown }) => void = () => {};
+  jest.mocked(axios.get).mockImplementation((url) => {
+    if (url.endsWith("/companies/get")) {
+      return new Promise((resolve) => {
+        resolveCompany = resolve;
+      });
+    }
+    return Promise.resolve({ data: { spaces: [], workMap: [{ id: "project1" }] } });
+  });
+  const loading = loader();
+  await waitFor(() =>
+    expect(axios.get).toHaveBeenCalledWith(expect.stringContaining("/companies/get"), expect.anything()),
+  );
+  Api.default.setHeaders({ "x-company-id": "company2" });
+  resolveCompany({ data: { company: { ...response.company, setupCompleted: false } } });
+  const inputs = await loading;
+  jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
+  const workMapRequest = jest.mocked(axios.get).mock.calls.find(([url]) => url.endsWith("/companies/get_work_map"));
+  expect(workMapRequest?.[1]?.headers).toMatchObject({ "x-company-id": "company1" });
+  const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(result.current.hasWorkItems).toBe(true);
+});
 
 it("reuses prefetched data on mount and route re-entry", async () => {
   const inputs = await loader();
