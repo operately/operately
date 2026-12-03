@@ -26,7 +26,8 @@ defmodule OperatelyWeb.Api.Goals.TargetInputs do
     kpi_id = inputs[:kpi_id] || target.kpi_id
 
     with true <- is_nil(target.id) or not is_nil(target.baseline_period),
-         true <- is_nil(inputs[:start_value]) and is_nil(inputs[:unit]) and not is_nil(kpi_id),
+         true <- not is_nil(kpi_id),
+         true <- baseline_fields_match?(target, inputs),
          {:ok, kpi} <- GoalLinks.visible_kpi(person, kpi_id),
          {:ok, baseline} <- baseline(target, kpi, inputs[:baseline_entry_id]),
          {:ok, objective} <- objective(baseline.from, inputs[:percentage_change], inputs[:target_value], target.to),
@@ -38,6 +39,12 @@ defmodule OperatelyWeb.Api.Goals.TargetInputs do
       false -> {:error, :bad_request}
       error -> error
     end
+  end
+
+  # The web editor submits the saved baseline and unit even for a name-only edit.
+  defp baseline_fields_match?(target, inputs) do
+    (is_nil(inputs[:start_value]) or inputs[:start_value] == target.from) and
+      (is_nil(inputs[:unit]) or inputs[:unit] == target.unit)
   end
 
   defp baseline(%{kpi_id: id} = target, %{id: id}, nil), do: {:ok, Map.take(target, [:from, :unit, :baseline_period])}

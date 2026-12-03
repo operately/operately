@@ -29,8 +29,15 @@ defmodule OperatelyWeb.Api.Goals.UpdateTargetTest do
     assert %{from: 100.0, to: 125.0, baseline_period: ~D[2026-11-01]} = Repo.reload!(ctx.target)
   end
 
-  test "guards measured targets when the caller uses manual fields or lacks source access", ctx do
+  test "accepts the web editor's saved baseline and unit when updating a measured target", ctx do
+    inputs = Map.merge(ctx.inputs, %{name: "Growth", start_value: 120, target_value: 150, unit: "teams"})
+    assert {200, _} = mutation(ctx.conn, [:goals, :update_target], inputs)
+    assert %{name: "Growth", from: 120.0, to: 150.0, value: 128.0, unit: "teams"} = Repo.reload!(ctx.target)
+  end
+
+  test "guards measured targets when the caller changes baseline fields or lacks source access", ctx do
     assert {400, _} = mutation(ctx.conn, [:goals, :update_target], Map.put(ctx.inputs, :start_value, 110))
+    assert {400, _} = mutation(ctx.conn, [:goals, :update_target], Map.put(ctx.inputs, :unit, "people"))
     assert {400, _} = mutation(ctx.conn, [:goals, :update_target], Map.put(ctx.inputs, :target_value, 120))
     conn = Factory.log_in_person(ctx, :editor).conn
     assert {404, _} = mutation(conn, [:goals, :update_target], Map.put(ctx.inputs, :target_value, 150))
