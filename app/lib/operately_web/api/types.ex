@@ -3006,6 +3006,7 @@ defmodule OperatelyWeb.Api.Types do
   end
 
   object :goal_target_updates do
+    field? :baseline_period, :date, null: true
     field? :id, :string, null: true
     field? :index, :integer, null: true
     field? :name, :string, null: true
