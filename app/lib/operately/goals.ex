@@ -3,6 +3,7 @@ defmodule Operately.Goals do
 
   alias Operately.Repo
   alias Operately.Goals.{Goal, Target}
+  alias Operately.Kpis.KpiEntry
   alias Operately.People.Person
   alias Operately.Access.Fetch
   alias Operately.Access.Binding
@@ -102,19 +103,48 @@ defmodule Operately.Goals do
 
   @doc """
   Preloads visible goal targets for display. An open KPI-backed target reads its
-  current value from the latest measurement period, or nil when no readings remain.
+  current value from the latest measurement period. Closed goals use the value
+  captured at closure. A missing reading is returned as nil in either case.
   """
   def targets_with_current_values(person) do
-    latest_value =
-      from e in Operately.Kpis.KpiEntry,
-        where: e.kpi_id == parent_as(:target).kpi_id,
-        order_by: [desc: e.period, desc: e.inserted_at, desc: e.id],
-        limit: 1,
-        select: e.value
+    latest_value = from e in latest_target_reading(), select: e.value
 
     from t in visible_targets(person), as: :target,
       join: g in assoc(t, :goal), as: :target_goal,
-      select_merge: %{value: fragment("CASE WHEN ? IS NOT NULL AND ? IS NULL THEN ? ELSE ? END", t.baseline_period, g.closed_at, subquery(latest_value), t.value)}
+      select_merge: %{
+        value: fragment("""
+        CASE WHEN ? IS NULL THEN ?
+             WHEN ? IS NOT NULL THEN ?
+             ELSE ? END
+        """, t.baseline_period, t.value, g.closed_at, t.closing_value, subquery(latest_value))
+      }
+  end
+
+  @doc "Copies each measured target's latest value and period in a single update when closing its goal."
+  def capture_closing_readings_query(goal_id) do
+    latest_id = from e in latest_target_reading(), select: e.id
+
+    from t in measured_targets_for_closure(goal_id),
+      join: e in KpiEntry, on: e.kpi_id == t.kpi_id,
+      where: e.id == subquery(latest_id),
+      update: [set: [closing_value: e.value, closing_period: e.period]]
+  end
+
+  def measured_targets_for_closure(goal_id) do
+    # Reordering locks sibling targets by ID. Take the same locks in that order
+    # before writing any readings, both when closing and when reopening.
+    locked_ids =
+      from t in Target, where: t.goal_id == ^goal_id and not is_nil(t.baseline_period),
+        order_by: t.id, lock: "FOR UPDATE", select: t.id
+
+    from t in Target, as: :target, where: t.id in subquery(locked_ids)
+  end
+
+  defp latest_target_reading do
+    from e in KpiEntry,
+      where: e.kpi_id == parent_as(:target).kpi_id,
+      order_by: [desc: e.period, desc: e.inserted_at, desc: e.id],
+      limit: 1
   end
 
   def list_targets(goal_id) do
