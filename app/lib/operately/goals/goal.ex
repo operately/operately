@@ -118,7 +118,7 @@ defmodule Operately.Goals.Goal do
 
     pending_target =
       goal.targets
-      |> Enum.filter(&Target.done?/1)
+      |> Enum.filter(&Target.pending?/1)
       |> Enum.sort_by(fn target -> target.index end)
       |> List.first()
 

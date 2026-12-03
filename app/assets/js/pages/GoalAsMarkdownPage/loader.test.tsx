@@ -3,11 +3,14 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
+import { fetchCompany } from "@/models/companies/companyLayoutQueries";
 import Api from "@/api";
 import { queryClient } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { loader, useLoadedData } from "./loader";
 
+jest.mock("@/routes/useCompanyLoaderData", () => ({ useCompanyLoaderData: () => ({ company: {} }) }));
+jest.mock("@/models/companies/companyLayoutQueries", () => ({ fetchCompany: jest.fn(async () => ({})) }));
 jest.mock("axios");
 jest.mock("turboui", () => ({}));
 jest.mock("@/components/Pages", () => ({ useLoadedData: jest.fn() }));
@@ -54,6 +57,25 @@ it("prefetches and reads cached data without a duplicate request", async () => {
   await visit();
   expect(axios.get).toHaveBeenCalledTimes(1);
   expect(inputs.queryInput.includeSpace).toBe(true);
+});
+
+it("selects the Markdown target set using the company Work Map flag", async () => {
+  jest.mocked(axios.get)
+    .mockResolvedValueOnce({ data: { markdown: "Manual only" } })
+    .mockResolvedValueOnce({ data: { markdown: "Includes measured targets" } });
+  expect((await visit()).queryInput.includeKpiTargets).toBe(false);
+  jest.mocked(fetchCompany).mockResolvedValueOnce({
+    __typename: "company",
+    id: "company-1",
+    name: "Acme",
+    setupCompleted: true,
+    enabledExperimentalFeatures: ["work_map_v2"],
+  });
+  const flaggedInputs = await visit();
+  expect(flaggedInputs.queryInput.includeKpiTargets).toBe(true);
+  // A still-mounted page must use the current company flag after a rollback.
+  expect((await readLoadedData(flaggedInputs))?.markdown).toBe("Manual only");
+  expect(axios.get).toHaveBeenCalledTimes(2);
 });
 
 it("fetches fresh data after invalidation and re-entry", async () => {

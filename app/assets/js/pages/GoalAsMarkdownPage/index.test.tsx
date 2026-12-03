@@ -8,6 +8,8 @@ import { queryClient } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import page from "./index";
 
+jest.mock("@/routes/useCompanyLoaderData", () => ({ useCompanyLoaderData: () => ({ company: {} }) }));
+jest.mock("@/models/companies/companyLayoutQueries", () => ({ fetchCompany: jest.fn(async () => ({})) }));
 jest.mock("axios");
 jest.mock("@/components/Pages", () => ({ useLoadedData: jest.fn(), Page: ({ children }) => children }));
 jest.mock("@/components/PaperContainer", () => ({

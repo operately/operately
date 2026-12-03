@@ -2,7 +2,7 @@ import React from "react";
 
 import classNames from "classnames";
 
-import { Target } from "./types";
+import { isKpiTarget, Target } from "./types";
 import { ExpandIcon, TargetDetails, TargetNameSection, TargetValue } from "./components";
 
 interface Props {
@@ -16,7 +16,7 @@ export function DefaultTargetCard(props: Props) {
   const [open, setOpen] = React.useState(false);
   const { index, target, readonly } = props;
 
-  const readonlyValue = Boolean(readonly || !props.editValue);
+  const readonlyValue = Boolean(readonly || !props.editValue || isKpiTarget(target));
   const containerClass = classNames("max-w-full py-2 px-px border-t last:border-b border-stroke-base");
 
   const handleToggle = () => {

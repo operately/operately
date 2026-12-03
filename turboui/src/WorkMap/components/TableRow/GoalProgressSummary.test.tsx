@@ -22,6 +22,17 @@ describe("GoalProgressSummary", () => {
     expect(screen.getByText("40% → 100%")).toBeInTheDocument();
   });
 
+  it("shows when the source KPI has no readings", () => {
+    render(
+      <GoalProgressSummary
+        targets={[{ __typename: "target", baselinePeriod: "2026-10-01", value: null }]}
+        checklist={[]}
+      />,
+    );
+
+    expect(screen.getByText("Unavailable")).toBeInTheDocument();
+  });
+
   it("renders checklist completion summary and item states", () => {
     render(<GoalProgressSummary targets={[]} checklist={mockGoalChecklist} />);
 

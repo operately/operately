@@ -3890,6 +3890,7 @@ export interface GoalsGetInput {
   includeUnreadNotifications?: boolean | null;
   includeRetrospective?: boolean | null;
   includeChecklist?: boolean;
+  includeKpiTargets?: boolean;
   includeMarkdown?: boolean;
 }
 

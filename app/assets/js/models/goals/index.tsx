@@ -37,32 +37,7 @@ export {
   useUpdateGoalCheckIndex,
 } from "./goalItemLifecycle";
 
-export function targetProgressPercentage(
-  target: Pick<Target, "from" | "to" | "value">,
-  clamped: boolean = true,
-): number {
-  const from = target.from!;
-  const to = target.to!;
-  const value = target.value!;
-
-  let percentage: number;
-  if (from === to) {
-    // When from and to are equal, there's no progress to be made, so return 0%
-    percentage = 0;
-  } else if (from < to) {
-    // Ascending target: progress = (current - start) / (end - start) * 100
-    percentage = ((value - from) / (to - from)) * 100;
-  } else {
-    // Descending target: progress = (start - current) / (start - end) * 100
-    percentage = ((from - value) / (from - to)) * 100;
-  }
-
-  if (clamped) {
-    return Math.max(0, Math.min(100, percentage));
-  }
-
-  return percentage;
-}
+export { calculateTargetProgress as targetProgressPercentage } from "turboui";
 
 export function accessLevelsAsStrings(levels: api.AccessLevels): {
   company: "no_access" | "view" | "comment" | "edit" | "full";

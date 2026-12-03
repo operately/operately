@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
 import * as React from "react";
-import { SecondaryButton } from "turboui";
+import { ContentListSkeleton, SecondaryButton } from "turboui";
 
 import { PageModule } from "@/routes/types";
 import { loader, useLoadedData } from "./loader";
@@ -13,6 +13,8 @@ function Page() {
   const { markdown } = useLoadedData();
 
   const [copied, setCopied] = React.useState(false);
+
+  if (markdown === null) return <ContentListSkeleton />;
 
   return (
     <Pages.Page title={t("Goal As Markdown")}>

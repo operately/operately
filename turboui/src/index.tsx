@@ -316,6 +316,7 @@ export { ErrorPage } from "./ErrorPage";
 export { BillingPickCompanyPage } from "./BillingPickCompanyPage";
 export { CompanyPickerPage } from "./CompanyPickerPage";
 
+export { calculateTargetProgress } from "./utils/goalTargetProgress";
 export { browserLocale, formatDate, formatNumber, formatTime } from "./utils/formatting";
 export type { TimeFormat } from "./utils/formatting";
 

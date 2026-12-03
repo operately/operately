@@ -28,6 +28,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
     field? :include_unread_notifications, :boolean, null: true
     field? :include_retrospective, :boolean, null: true
     field? :include_checklist, :boolean
+    field? :include_kpi_targets, :boolean, default: true
     field? :include_markdown, :boolean, default: false
   end
 
@@ -81,6 +82,9 @@ defmodule OperatelyWeb.Api.Goals.Get do
   end
 
   defp preload(inputs, person) do
+    targets = Operately.Goals.targets_with_current_values(person)
+    targets = if inputs[:include_kpi_targets] == false, do: from(t in targets, where: is_nil(t.baseline_period)), else: targets
+
     Inputs.parse_includes(inputs,
       include_champion: :champion,
       include_closed_by: :closed_by,
@@ -89,7 +93,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
       include_last_check_in: [last_update: [:author, [reactions: :person]]],
       include_resource_hub: :resource_hub,
       include_checklist: [:checks],
-      always_include: [targets: from(t in Operately.Goals.visible_targets(person), order_by: [t.index, t.id])],
+      always_include: [targets: from(t in targets, order_by: [t.index, t.id])],
       always_include: [checks: from(c in Operately.Goals.Check, order_by: c.index)]
     )
   end

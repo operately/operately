@@ -99,6 +99,23 @@ defmodule Operately.Goals do
 
   def visible_targets(_requester), do: from(t in Target, where: false)
 
+  @doc """
+  Preloads visible goal targets for display. An open KPI-backed target reads its
+  current value from the latest measurement period, or nil when no readings remain.
+  """
+  def targets_with_current_values(person) do
+    latest_value =
+      from e in Operately.Kpis.KpiEntry,
+        where: e.kpi_id == parent_as(:target).kpi_id,
+        order_by: [desc: e.period, desc: e.inserted_at, desc: e.id],
+        limit: 1,
+        select: e.value
+
+    from t in visible_targets(person), as: :target,
+      join: g in assoc(t, :goal), as: :target_goal,
+      select_merge: %{value: fragment("CASE WHEN ? IS NOT NULL AND ? IS NULL THEN ? ELSE ? END", t.baseline_period, g.closed_at, subquery(latest_value), t.value)}
+  end
+
   def list_targets(goal_id) do
     from(target in Target, where: target.goal_id == ^goal_id, order_by: target.index)
     |> Repo.all()

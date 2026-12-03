@@ -4,6 +4,7 @@ import React from "react";
 import { WorkMap } from "turboui";
 import { invalidateWorkMapQueries } from "./workMapLifecycle";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { manualTargetSummary } from "../goals/manualTargetSummary";
 import { accessLevelAsNumber } from "../goals";
 import { parseContextualDate } from "../contextualDates";
 import { parseTaskStatusForTurboUi, parseTaskStatusesForTurboUi } from "../tasks";
@@ -19,11 +20,18 @@ export function convertToWorkMapItems(
   paths: Paths,
   items: WorkMapItem[],
   editableSpaceIds: string[] = [],
+  showKpiTargets = false,
 ): WorkMap.Item[] {
-  return items.map((item) => convertToWorkMapItem(paths, item, editableSpaceIds));
+  return items.map((item) => convertToWorkMapItem(paths, item, editableSpaceIds, showKpiTargets));
 }
 
-function convertToWorkMapItem(paths: Paths, item: WorkMapItem, editableSpaceIds: string[]): WorkMap.Item {
+function convertToWorkMapItem(
+  paths: Paths,
+  item: WorkMapItem,
+  editableSpaceIds: string[],
+  showKpiTargets: boolean,
+): WorkMap.Item {
+  const manual = showKpiTargets ? null : manualTargetSummary(item.targets, item.checklist);
   return {
     ...item,
     // Creating children requires access to the destination space, independently of access to the goal.
@@ -41,9 +49,11 @@ function convertToWorkMapItem(paths: Paths, item: WorkMapItem, editableSpaceIds:
       dueDate: parseContextualDate(milestone.timeframe?.contextualEndDate),
       link: paths.projectMilestonePath(milestone.id),
     })),
-    targets: item.targets || [],
+    targets: manual?.targets ?? item.targets ?? [],
+    progress: manual?.progress ?? item.progress,
+    nextStep: manual?.nextStep ?? item.nextStep,
     checklist: item.checklist || [],
-    children: item.children.map((c) => convertToWorkMapItem(paths, c, editableSpaceIds)),
+    children: item.children.map((c) => convertToWorkMapItem(paths, c, editableSpaceIds, showKpiTargets)),
   };
 }
 

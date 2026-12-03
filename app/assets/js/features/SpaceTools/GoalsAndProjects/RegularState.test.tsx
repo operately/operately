@@ -6,6 +6,7 @@ import { PieChart } from "turboui";
 import { Goal, Project, Space } from "@/api";
 import { RegularState } from "./RegularState";
 
+jest.mock("@/hooks/useWorkMapV2Enabled", () => ({ useWorkMapV2Enabled: () => false }));
 jest.mock("react-router", () => ({}));
 jest.mock("turboui", () => ({ PieChart: jest.fn(() => null) }));
 

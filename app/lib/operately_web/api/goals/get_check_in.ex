@@ -70,7 +70,7 @@ defmodule OperatelyWeb.Api.Goals.GetCheckIn do
       include_acknowledged_by: :acknowledged_by,
       include_reactions: [reactions: :person],
       include_goal: :goal,
-      include_goal_targets: [goal: [targets: Operately.Goals.visible_targets(person)]],
+      include_goal_targets: [goal: [targets: Operately.Goals.targets_with_current_values(person)]],
       include_champion: [goal: :champion],
       include_reviewer: [goal: :reviewer],
       include_subscriptions_list: :subscription_list,

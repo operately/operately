@@ -7,8 +7,10 @@ import * as Pages from "@/components/Pages";
 import { parseContextualDate, serializeContextualDate } from "@/models/contextualDates";
 
 import { SubscriptionsState } from "@/models/subscriptions";
+import { isKpiTarget } from "../GoalTargetsV2/types";
 import { validateTargets } from "../GoalTargetsV2/targetErrors";
 
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { usePaths } from "@/routes/paths";
 import { Forms, emptyContent } from "turboui";
 import type { ScheduleFlow } from "@/hooks/useScheduleFlow";
@@ -43,6 +45,8 @@ export function useForm(props: EditProps | NewProps) {
 
   const timeframe = props.mode === "edit" ? props.update.timeframe : props.goal.timeframe;
 
+  const showKpiTargets = useWorkMapV2Enabled();
+
   const form = Forms.useForm({
     fields: {
       status: mode === "edit" ? props.update.status : null,
@@ -59,7 +63,7 @@ export function useForm(props: EditProps | NewProps) {
       }
     },
     validate: (addErrors) => {
-      validateTargets(form.values.targets || [], addErrors);
+      validateTargets(manualTargets(), addErrors);
     },
     submit: async (
       action:
@@ -74,7 +78,7 @@ export function useForm(props: EditProps | NewProps) {
       const status = form.values.status;
       if (!status) return;
 
-      const targets = form.values.targets || [];
+      const targets = manualTargets();
       const checklist = form.values.checklist || [];
 
       const commonAttrs = {
@@ -147,8 +151,13 @@ export function useForm(props: EditProps | NewProps) {
     },
   });
 
+  function manualTargets() {
+    return (form.values.targets ?? []).filter((target) => !isKpiTarget(target));
+  }
+
   return {
     ...form,
+    visibleTargets: showKpiTargets ? (form.values.targets ?? []) : manualTargets(),
     scheduleFlow,
     canSchedule,
     isScheduled: mode === "edit" && props.update.state === "scheduled",
