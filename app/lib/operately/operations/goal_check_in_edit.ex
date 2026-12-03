@@ -84,7 +84,7 @@ defmodule Operately.Operations.GoalCheckInEdit do
     end, stale_error_field: :state)
   end
 
-  defp maybe_update_targets(multi, _targets, nil), do: multi
+  defp maybe_update_targets(multi, _targets, values) when values in [nil, []], do: multi
 
   defp maybe_update_targets(multi, targets, _values) do
     Multi.merge(multi, fn changes ->
