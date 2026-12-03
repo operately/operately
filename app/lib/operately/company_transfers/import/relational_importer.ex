@@ -150,12 +150,31 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
     |> handle_blob_storage_type(table)
     |> handle_company_short_id(table)
     |> reset_public_sharing(table)
+    |> translate_check_in_targets(table, plan)
     |> PolymorphicReferenceTranslator.translate_row(table, plan)
     |> case do
       {:ok, row} -> {:ok, translate_plain_references(row, table, plan)}
       other -> other
     end
   end
+
+  defp translate_check_in_targets(%{"targets" => targets} = row, "goal_updates", plan) when is_list(targets) do
+    targets =
+      for target <- targets do
+        id = TranslationPlan.translate(plan, "targets", target["id"]) || target["id"]
+        target = Map.put(target, "id", id)
+
+        if target["kpi_id"] do
+          Map.put(target, "kpi_id", TranslationPlan.translate(plan, "kpis", target["kpi_id"]) || target["kpi_id"])
+        else
+          target
+        end
+      end
+
+    Map.put(row, "targets", targets)
+  end
+
+  defp translate_check_in_targets(row, _table, _plan), do: row
 
   defp translate_primary_key(row, table, %TranslationPlan{} = plan) do
     case row["id"] do

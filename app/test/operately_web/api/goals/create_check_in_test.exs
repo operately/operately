@@ -541,9 +541,89 @@ defmodule OperatelyWeb.Api.Goals.CreateCheckInTest do
     end
   end
 
+  describe "KPI target snapshots" do
+    setup ctx do
+      ctx =
+        ctx
+        |> Factory.setup()
+        |> Factory.add_space(:metrics, company_permissions: Binding.no_access())
+        |> Factory.add_space(:planning)
+        |> Factory.add_company_member(:editor)
+        |> Factory.add_goal(:goal, :planning, champion: :editor, targets: [])
+        |> Factory.add_goal_target(:manual, :goal, name: "Manual", index: 1)
+        |> Factory.log_in_person(:creator)
+
+      kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, space_id: ctx.metrics.id)
+      entry = Operately.KpisFixtures.kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-10-01], value: 120)
+      ctx = Factory.add_goal_target(ctx, :measured, :goal, name: "Private KPI target", kpi_id: kpi.id, baseline_period: entry.period, index: 2)
+      values = Jason.encode!([%{id: ctx.manual.id, value: 130}, %{id: ctx.measured.id, value: 999}])
+      inputs = %{goal_id: Paths.goal_id(ctx.goal), status: "on_track", content: RichText.rich_text("Update", :as_string), new_target_values: values}
+      Map.merge(ctx, %{kpi: kpi, entry: entry, inputs: inputs})
+    end
+
+    test "published check-ins keep the server reading through later edits and restrict it to source viewers", ctx do
+      assert {200, %{update: update}} = mutation(ctx.conn, [:goals, :create_check_in], ctx.inputs)
+      assert [%{value: 130.0}, %{value: 120.0, baseline_period: "2026-10-01"}] = update.goal_target_updates
+      assert {:ok, _} = Operately.Kpis.edit_entry(ctx.creator, ctx.kpi, ctx.entry, %{value: 180})
+      edit = %{id: update.id, content: ctx.inputs.content, new_target_values: ctx.inputs.new_target_values}
+      assert {200, %{update: edited}} = mutation(ctx.conn, [:goals, :update_check_in], edit)
+      assert edited.goal_target_updates == update.goal_target_updates
+      assert Goals.get_target(ctx.measured.id).value == ctx.measured.value
+      assert {200, %{update: saved}} = query(ctx.conn, [:goals, :get_check_in], %{id: update.id})
+      assert saved.goal_target_updates == update.goal_target_updates
+
+      viewer = Factory.log_in_person(ctx, :editor)
+      assert {200, %{check_ins: [listed]}} = query(viewer.conn, [:goals, :list_check_ins], %{goal_id: ctx.inputs.goal_id})
+      assert [%{value: 130.0}] = listed.goal_target_updates
+      manual_edit = %{edit | new_target_values: Jason.encode!([%{id: ctx.manual.id, value: 135}])}
+      assert {200, %{update: edited}} = mutation(viewer.conn, [:goals, :update_check_in], manual_edit)
+      assert [%{value: 135.0}] = edited.goal_target_updates
+      assert {:ok, _} = Repo.delete(ctx.measured)
+      assert {200, %{markdown: markdown}} = query(ctx.conn, [:goals, :get], %{id: ctx.inputs.goal_id, include_markdown: true})
+      assert markdown =~ "#{ctx.measured.name} - 120"
+      assert {200, %{markdown: markdown}} = query(viewer.conn, [:goals, :get], %{id: ctx.inputs.goal_id, include_markdown: true})
+      refute markdown =~ ctx.measured.name
+      assert {200, %{markdown: markdown}} = query(ctx.conn, [:goals, :get], %{id: ctx.inputs.goal_id, include_markdown: true, include_kpi_targets: false})
+      refute markdown =~ ctx.measured.name
+    end
+
+    for mode <- [:draft, :scheduled] do
+      @mode mode
+      test "#{mode} captures the reading at publication, including an unavailable reading", ctx do
+        assert_publication_snapshot(ctx, @mode)
+      end
+    end
+  end
+
   #
   # Helpers
   #
+
+  defp assert_publication_snapshot(ctx, mode) do
+    scheduling = if mode == :draft, do: %{post_as_draft: true}, else: %{scheduled_at: DateTime.to_iso8601(Operately.Time.days_from_now(1))}
+    assert {200, %{update: pending}} = mutation(ctx.conn, [:goals, :create_check_in], Map.merge(ctx.inputs, scheduling))
+    assert {:ok, _} = Operately.Kpis.delete_entry(ctx.creator, ctx.kpi, ctx.entry)
+
+    if mode == :draft do
+      assert {200, _} = mutation(ctx.conn, [:goals, :update_check_in], %{id: pending.id, content: ctx.inputs.content, state: "published"})
+    else
+      [scheduled] = Goals.list_updates(ctx.goal)
+      assert {:ok, _} = Operately.AsyncPublishing.ScheduledPostPublishing.run("goal_update", scheduled.id)
+      assert {:ok, :skipped} = Operately.AsyncPublishing.ScheduledPostPublishing.run("goal_update", scheduled.id)
+      goal = Repo.preload(ctx.goal, [:targets, :checks])
+      stale = %{scheduled | goal: goal}
+      edit = %{state: :published, status: stale.status, content: stale.message, new_target_values: [], checklist: []}
+      assert {:error, :stale_state} = Operately.Operations.GoalCheckInEdit.run(ctx.creator, goal, stale, edit)
+    end
+
+    Operately.KpisFixtures.kpi_entry_fixture(ctx.creator, ctx.kpi, period: ~D[2026-11-01], value: 150)
+    assert {200, %{update: published}} = query(ctx.conn, [:goals, :get_check_in], %{id: pending.id})
+    assert [%{value: 130.0}, measured] = published.goal_target_updates
+    assert measured.baseline_period == "2026-10-01"
+    assert is_nil(measured[:value])
+    assert Goals.get_target(ctx.manual.id).value == 130
+    assert Goals.get_target(ctx.measured.id).value == ctx.measured.value
+  end
 
   defp fetch_subscriptions(res) do
     {:ok, id} = OperatelyWeb.Api.Helpers.decode_id(res.update.id)

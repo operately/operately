@@ -90,14 +90,15 @@ defmodule Operately.Goals do
   def visible_targets(:system), do: Target
 
   def visible_targets(%Person{} = person) do
-    kpi_ids =
-      from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id, select: k.id)
-      |> Operately.Access.Filters.filter_by_view_access(person.id, named_binding: :space)
-
-    from t in Target, where: is_nil(t.baseline_period) or t.kpi_id in subquery(kpi_ids)
+    from t in Target, where: is_nil(t.baseline_period) or t.kpi_id in subquery(visible_kpi_ids(person))
   end
 
   def visible_targets(_requester), do: from(t in Target, where: false)
+
+  def visible_kpi_ids(%Person{} = person) do
+    from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id, select: k.id)
+    |> Operately.Access.Filters.filter_by_view_access(person.id, named_binding: :space)
+  end
 
   @doc """
   Preloads visible goal targets for display. An open KPI-backed target reads its

@@ -23,6 +23,25 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmailTest do
     {:ok, ctx}
   end
 
+  test "email includes manual targets and the saved reading visible to the recipient", ctx do
+    ctx = Factory.add_space(ctx, :metrics, company_permissions: Binding.no_access())
+    kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, space_id: ctx.metrics.id)
+    entry = Operately.KpisFixtures.kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-10-01], value: 120)
+
+    ctx =
+      ctx
+      |> Factory.add_goal_target(:measured, :goal, name: "Private reading", kpi_id: kpi.id, baseline_period: entry.period)
+      |> Factory.add_goal_target(:manual, :goal, name: "Manual progress")
+      |> Factory.add_goal_update(:published, :goal, :champion)
+
+    assert {:ok, _} = Operately.Kpis.edit_entry(ctx.creator, kpi, entry, %{value: 180})
+    send_check_in_email(ctx, ctx.creator, ctx.published)
+    assert_email_sent(fn email -> email.html_body =~ "Private reading - 120" and email.html_body =~ ctx.manual.name end)
+
+    send_check_in_email(ctx, ctx.champion, ctx.published)
+    assert_email_sent(fn email -> email.html_body =~ ctx.manual.name and not (email.html_body =~ ctx.measured.name) end)
+  end
+
   test "reviewer gets an Acknowledge CTA with the auto-ack URL", ctx do
     send_check_in_email(ctx, ctx.reviewer)
     assert_acknowledge_email()

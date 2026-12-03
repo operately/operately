@@ -2,7 +2,8 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmail do
   use Gettext, backend: OperatelyWeb.Gettext
   import OperatelyEmail.Mailers.ActivityMailer
 
-  alias Operately.Goals.Update
+  require Ecto.Query
+  alias Operately.Goals.{CheckInTargets, Target, Update}
   alias Operately.ContextualDates.Timeframe
 
   alias OperatelyWeb.Paths
@@ -35,9 +36,14 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmail do
     |> assign(:cta_url, cta_url)
     |> assign(:cta_text, cta_text)
     |> assign(:overview, CheckInOverview.construct(:goal, update.status, goal.reviewer, Timeframe.end_date(update.timeframe)))
-    |> assign(:targets, update.goal.targets)
+    |> assign(:targets, email_targets(update, person))
     |> assign(:checks, sort_by_index(update.checks))
     |> render("goal_check_in")
+  end
+
+  defp email_targets(update, person) do
+    measured = update |> CheckInTargets.load_visibility(person) |> CheckInTargets.visible_targets() |> Enum.filter(&CheckInTargets.measured?/1)
+    Enum.sort_by(update.goal.targets ++ measured, & &1.index)
   end
 
   defp construct_cta_text_and_url(company, update, person) do
@@ -56,7 +62,7 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmail do
     Update.get(person,
       id: update_id,
       opts: [
-        preload: [goal: [:company, :reviewer, :checks, targets: Operately.Goals.targets_with_current_values(person)], author: []]
+        preload: [goal: [:company, :reviewer, :checks, targets: Ecto.Query.from(t in Target, where: is_nil(t.baseline_period))], author: []]
       ]
     )
   end
@@ -79,6 +85,7 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmail do
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(update.message)
 
     %{
+      goal_check_in_id: update.id,
       parent_id: goal.id,
       parent_type: :goal,
       parent_name: goal.name,

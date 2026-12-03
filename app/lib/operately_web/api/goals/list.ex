@@ -8,6 +8,7 @@ defmodule OperatelyWeb.Api.Goals.List do
 
   import Operately.Access.Filters, only: [filter_by_view_access: 2]
 
+  alias Operately.Goals.CheckInTargets
   alias OperatelyWeb.Api.Serializer
   alias Operately.Goals.Goal
 
@@ -42,6 +43,7 @@ defmodule OperatelyWeb.Api.Goals.List do
     |> include_requested(include_filters)
     |> filter_by_view_access(person.id)
     |> Repo.all()
+    |> CheckInTargets.load_last_check_in_visibility(person)
   end
 
   defp include_requested(query, requested) do
