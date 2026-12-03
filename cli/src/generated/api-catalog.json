@@ -16711,31 +16711,9 @@
           },
           {
             "default": null,
-            "name": "is_archived",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
             "name": "is_closed",
             "type": {
               "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "archived_at",
-            "type": {
-              "name": "date",
               "kind": "named"
             },
             "optional": true,

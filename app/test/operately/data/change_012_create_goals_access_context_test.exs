@@ -14,7 +14,11 @@ defmodule Operately.Data.Change012CreateGoalsAccessContextTest do
   alias Operately.Access.Context
   alias Operately.Data.Change012CreateGoalsAccessContext
 
+  alias Operately.Support.DataMigrations.LegacyGoal
+
   setup do
+    LegacyGoal.restore_deletion_column()
+
     company = company_fixture()
     person = person_fixture_with_account(%{company_id: company.id})
     group = group_fixture(person)
@@ -51,7 +55,7 @@ defmodule Operately.Data.Change012CreateGoalsAccessContextTest do
 
   test "creates access_context for soft-deleted goals", ctx do
     create_goal(ctx.company.id, ctx.group.id, ctx.person.id)
-    |> Repo.soft_delete()
+    |> LegacyGoal.mark_deleted!()
 
     create_goal(ctx.company.id, ctx.group.id, ctx.person.id)
 

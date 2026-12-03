@@ -187,7 +187,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
       join: space in assoc(goal, :group),
       join: context in assoc(goal, :access_context),
       where: goal.company_id == ^company_id,
-      where: is_nil(goal.deleted_at) and is_nil(space.deleted_at),
+      where: is_nil(space.deleted_at),
       select: %{
         source_type: type(^"goal", :string),
         source_id: goal.id,
@@ -267,7 +267,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
       join: context in assoc(goal, :access_context),
       where: goal.company_id == ^company_id,
       where: check_in.state == :published,
-      where: is_nil(goal.deleted_at) and is_nil(space.deleted_at),
+      where: is_nil(space.deleted_at),
       select: %{
         source_type: type(^"goal_check_in", :string),
         source_id: check_in.id,

@@ -87,7 +87,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListDraftsTest do
       |> Factory.add_document(:deleted_node, :hub, state: :draft)
 
     Repo.soft_delete!(ctx.parent)
-    Repo.soft_delete!(ctx.deleted)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.deleted)
     Repo.soft_delete!(Repo.get!(Node, ctx.deleted_node.node_id))
     assert {200, %{draft_nodes: []}} = list_drafts(ctx)
   end

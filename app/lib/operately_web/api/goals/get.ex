@@ -72,7 +72,6 @@ defmodule OperatelyWeb.Api.Goals.Get do
       id: inputs.id,
       company_id: ctx.me.company_id,
       opts: [
-        with_deleted: true,
         preload: preload(inputs, ctx.me),
         auth_preload: auth_preload(inputs),
         after_load: after_load(inputs, ctx.me, company_read_only)
