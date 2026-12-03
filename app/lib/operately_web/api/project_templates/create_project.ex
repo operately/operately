@@ -26,6 +26,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateProject do
     |> Steps.check_space_permissions(:can_edit)
     |> Steps.load_template(inputs.template_id)
     |> Steps.ensure_template_belongs_to_space()
+    |> Steps.load_parent_goal(inputs[:goal_id])
     |> Steps.create_project_from_template(inputs)
     |> Steps.commit()
     |> Steps.respond(fn changes ->
