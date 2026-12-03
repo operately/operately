@@ -64,13 +64,13 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckInTest do
     assert entry_attrs(ctx.check_in.id).body == ""
   end
 
-  test "skips drafts, scheduled records, and deleted spaces", ctx do
+  test "skips unpublished check-ins and excludes check-ins in deleted spaces", ctx do
     assert :skip = ctx.check_in |> update_state(:draft) |> to_entry()
     assert :skip = ctx.check_in |> update_state(:scheduled) |> to_entry()
 
     ctx.check_in |> Repo.reload!() |> update_state(:published)
-    ctx.space |> Repo.soft_delete!()
-    assert :skip = ctx.check_in |> fetch_record() |> ProjectCheckInSource.to_entry()
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
+    assert {:ok, []} = ProjectCheckInSource.fetch_by_ids([ctx.check_in.id])
   end
 
   test "uses stable UUID keyset pagination", ctx do

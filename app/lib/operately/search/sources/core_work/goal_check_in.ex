@@ -36,7 +36,6 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckIn do
 
   @impl true
   def to_entry(%{resource: %{state: state}}) when state != :published, do: :skip
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
 
   def to_entry(%{resource: check_in} = record) do
     {:ok,
@@ -76,7 +75,6 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckIn do
         goal_id: goal.id,
         goal_closed_at: goal.closed_at,
         goal_updated_at: goal.updated_at,
-        space_deleted_at: space.deleted_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
       }

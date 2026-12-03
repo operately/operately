@@ -91,7 +91,7 @@ defmodule Operately.Goals do
 
   def visible_targets(%Person{} = person) do
     kpi_ids =
-      from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id and is_nil(s.deleted_at), select: k.id)
+      from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id, select: k.id)
       |> Operately.Access.Filters.filter_by_view_access(person.id, named_binding: :space)
 
     from t in Target, where: is_nil(t.baseline_period) or t.kpi_id in subquery(kpi_ids)
