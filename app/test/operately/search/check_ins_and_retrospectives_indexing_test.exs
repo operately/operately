@@ -177,23 +177,6 @@ defmodule Operately.Search.CheckInsAndRetrospectivesIndexingTest do
     end)
   end
 
-  test "reindexing excludes check-ins and retrospectives of historically archived projects", ctx do
-    ctx =
-      ctx
-      |> Factory.add_project_check_in(:check_in, :project, :creator)
-      |> Factory.add_project_retrospective(:retrospective, :project, :creator)
-
-    sync("project_check_in", ctx.check_in.id)
-    sync("project_retrospective", ctx.retrospective.id)
-
-    Repo.soft_delete!(ctx.project)
-    sync("project_check_in", ctx.check_in.id)
-    sync("project_retrospective", ctx.retrospective.id)
-
-    refute_entry(:project_check_in, ctx.check_in.id)
-    refute_entry(:project_retrospective, ctx.retrospective.id)
-  end
-
   test "hard parent deletion synchronously removes every scoped check-in and retrospective entry", ctx do
     ctx =
       ctx

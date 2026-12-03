@@ -75,7 +75,6 @@ defmodule Operately.Projects.Project do
     field :notifications, :any, virtual: true, default: []
 
     timestamps()
-    soft_delete()
     requester_access_level()
     request_info()
   end
@@ -97,7 +96,6 @@ defmodule Operately.Projects.Project do
       :company_id,
       :creator_id,
       :private,
-      :deleted_at,
       :status,
       :closed_at,
       :success_status,

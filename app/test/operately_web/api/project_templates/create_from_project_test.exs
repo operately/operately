@@ -141,7 +141,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateFromProjectTest do
   end
 
   test "does not copy deleted projects", ctx do
-    Repo.soft_delete!(ctx.source)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.source)
 
     assert {404, _} = request(ctx)
     assert Repo.aggregate(ProjectTemplate, :count) == 0

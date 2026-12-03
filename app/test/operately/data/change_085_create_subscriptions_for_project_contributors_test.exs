@@ -7,7 +7,11 @@ defmodule Operately.Data.Change085CreateSubscriptionsForProjectContributorsTest 
   alias Operately.Support.Factory
   alias Operately.Data.Change085CreateSubscriptionsForProjectContributors
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup ctx do
+    LegacyProject.restore_deletion_column()
+
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
@@ -76,7 +80,7 @@ defmodule Operately.Data.Change085CreateSubscriptionsForProjectContributorsTest 
   test "handles soft-deleted projects", ctx do
     # Soft delete a project
     project = Repo.get!(Operately.Projects.Project, ctx.project_1.id)
-    {:ok, _} = Repo.soft_delete(project)
+    LegacyProject.mark_deleted!(project)
 
     # Delete subscriptions
     delete_subscription(ctx.project_1.subscription_list_id, ctx.contributor_1.person_id)

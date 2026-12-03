@@ -31,13 +31,13 @@ defmodule Operately.Search.MaintenanceTest do
         |> limit(^limit)
         |> Source.lock_for_maintenance()
 
-      {:ok, Repo.all(query, with_deleted: true)}
+      {:ok, Repo.all(query)}
     end
 
     @impl true
     def fetch_by_ids(ids) do
       query = Project |> where([project], project.id in ^ids) |> Source.lock_for_maintenance()
-      {:ok, Repo.all(query, with_deleted: true)}
+      {:ok, Repo.all(query)}
     end
 
     @impl true
@@ -45,7 +45,6 @@ defmodule Operately.Search.MaintenanceTest do
     def to_entry(%Project{name: "adapter-error"}), do: {:error, {:invalid, :deliberate_test_error}}
     def to_entry(%Project{name: "retryable-error"}), do: {:error, {:temporary_failure, "private source content"}}
     def to_entry(%Project{name: "raised-error"}), do: raise("private source content")
-    def to_entry(%Project{deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
 
     def to_entry(project) do
       context = Access.get_context!(project_id: project.id)

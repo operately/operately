@@ -23022,28 +23022,6 @@
           },
           {
             "default": null,
-            "name": "is_archived",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "archived_at",
-            "type": {
-              "name": "date",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
             "name": "champion",
             "type": {
               "name": "person",
@@ -38976,17 +38954,6 @@
         {
           "default": null,
           "name": "include_goal",
-          "type": {
-            "name": "boolean",
-            "kind": "named"
-          },
-          "optional": true,
-          "nullable": true,
-          "has_default": false
-        },
-        {
-          "default": null,
-          "name": "include_archived",
           "type": {
             "name": "boolean",
             "kind": "named"
