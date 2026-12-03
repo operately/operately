@@ -76,11 +76,11 @@ test("shows loading feedback until required home data is ready", () => {
   jest.mocked(useLoadedData).mockReturnValueOnce(null);
   renderPage();
   expect(container.querySelector('[data-test-id="content-list-skeleton"]')).not.toBeNull();
-  expect(container.textContent).not.toContain("No spaces yet");
+  expect(container.querySelector('[data-test-id="spaces-zero-state"]')).toBeNull();
 
   renderPage();
   expect(container.querySelector('[data-test-id="content-list-skeleton"]')).toBeNull();
-  expect(container.textContent).toContain("No spaces yet");
+  expect(container.querySelector('[data-test-id="spaces-zero-state"]')).not.toBeNull();
 });
 
 test.each([
