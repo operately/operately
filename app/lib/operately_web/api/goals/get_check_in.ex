@@ -57,20 +57,20 @@ defmodule OperatelyWeb.Api.Goals.GetCheckIn do
     Update.get(ctx.me,
       id: inputs.id,
       opts: [
-        preload: preload(inputs),
+        preload: preload(inputs, ctx.me),
         auth_preload: auth_preload(inputs),
         after_load: after_load(inputs, ctx.me, company_read_only)
       ]
     )
   end
 
-  defp preload(inputs) do
+  defp preload(inputs, person) do
     Inputs.parse_includes(inputs,
       include_author: :author,
       include_acknowledged_by: :acknowledged_by,
       include_reactions: [reactions: :person],
       include_goal: :goal,
-      include_goal_targets: [goal: :targets],
+      include_goal_targets: [goal: [targets: Operately.Goals.visible_targets(person)]],
       include_champion: [goal: :champion],
       include_reviewer: [goal: :reviewer],
       include_subscriptions_list: :subscription_list,

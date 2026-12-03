@@ -32,20 +32,8 @@ const GoalEditing: ActivityHandler = {
     return null;
   },
 
-  FeedItemTitle({ activity, page, paths }: FeedItemProps) {
-    if (page === "goal") {
-      return <Trans i18nKey="{{author}} edited the goal" values={{ author: activityAuthorName(activity) }} />;
-    } else {
-      const goal = content(activity).goal;
-      assertPresent(goal, "Goal is required for an editing activity");
-      return (
-        <Trans
-          i18nKey="{{author}} edited the <goal>{{goalName}}</goal> goal"
-          values={{ author: activityAuthorName(activity), goalName: goal.name }}
-          components={{ goal: goalLink(paths, goal) }}
-        />
-      );
-    }
+  FeedItemTitle(props: FeedItemProps) {
+    return goalEditTitle(props, content(props.activity).goal);
   },
 
   FeedItemContent({ activity }: { activity: Activity }) {
@@ -83,6 +71,21 @@ const GoalEditing: ActivityHandler = {
     return content(activity).goal!.name!;
   },
 };
+
+export function goalEditTitle({ activity, page, paths }: FeedItemProps, goal: ActivityContentGoalEditing["goal"]) {
+  if (page === "goal") {
+    return <Trans i18nKey="{{author}} edited the goal" values={{ author: activityAuthorName(activity) }} />;
+  } else {
+    assertPresent(goal, "Goal is required for an editing activity");
+    return (
+      <Trans
+        i18nKey="{{author}} edited the <goal>{{goalName}}</goal> goal"
+        values={{ author: activityAuthorName(activity), goalName: goal.name }}
+        components={{ goal: goalLink(paths, goal) }}
+      />
+    );
+  }
+}
 
 function content(activity: Activity): ActivityContentGoalEditing {
   return activity.content as ActivityContentGoalEditing;
