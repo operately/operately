@@ -21,8 +21,7 @@ export function useBoardTaskSlideIn(props: BoardTaskSlideInProps, selectableTask
 
   const task = selectedTaskId ? selectableTasks.find((task) => compareIds(task.id, selectedTaskId)) : undefined;
   const page = selectedTaskId ? props.getTaskPageProps(selectedTaskId, props) : null;
-  const canEdit = props.canEdit && page?.canEdit;
-  const changeArchive = canEdit && task && props.onTaskArchiveChange;
+  const changeArchive = props.canEdit && page?.canEdit && props.onTaskArchiveChange;
   async function saveArchive(archived: boolean) {
     if (!task || !changeArchive) return;
     const saved = await changeArchive(task.id, archived);
@@ -34,7 +33,8 @@ export function useBoardTaskSlideIn(props: BoardTaskSlideInProps, selectableTask
     setSelectedTaskId,
     taskPageProps: page && {
       ...page,
-      canEdit: Boolean(canEdit && !task?.archivedAt),
+      // Archived boards still allow task notes. TaskContent locks the other fields.
+      canEdit: page.canEdit && !task?.archivedAt && (props.canEdit || Boolean(page.boardArchived)),
       onArchive: changeArchive && !task?.archivedAt && task?.status?.closed ? () => saveArchive(true) : undefined,
       onRestore: changeArchive && task?.archivedAt ? () => saveArchive(false) : undefined,
     },

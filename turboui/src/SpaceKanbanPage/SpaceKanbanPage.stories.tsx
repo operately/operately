@@ -98,6 +98,7 @@ const buildTaskPageProps = (
   opts: {
     timelineItems: TimelineItemType[];
     boardArchived?: boolean;
+    canEdit: boolean;
     currentUser: NonNullable<TaskPage.ContentProps["currentUser"]>;
     onAddComment: (taskId: string, content: any) => void;
     onEditComment: (taskId: string, commentId: string, content: any) => void;
@@ -150,7 +151,7 @@ const buildTaskPageProps = (
     onArchive: undefined,
     assigneePersonSearch: ctx.assigneePersonSearch!,
     richTextHandlers: ctx.richTextHandlers!,
-    canEdit: true,
+    canEdit: opts.canEdit,
     boardArchived: opts.boardArchived,
     timelineItems: opts.timelineItems,
     currentUser: opts.currentUser,
@@ -300,6 +301,7 @@ export const Default: Story = {
           kanbanState={taskActions.kanbanState}
           getTaskPageProps={(taskId, ctx) =>
             buildTaskPageProps(taskId, ctx, subscriptions, {
+              canEdit: args.canEdit ?? false,
               timelineItems: timelineByTaskId[taskId] ?? [],
               boardArchived: Boolean(args.board?.archivedAt),
               currentUser,
@@ -572,6 +574,7 @@ export const WithStatusManagement: Story = {
           kanbanState={taskActions.kanbanState}
           getTaskPageProps={(taskId, ctx) =>
             buildTaskPageProps(taskId, ctx, subscriptions, {
+              canEdit: true,
               timelineItems: timelineByTaskId[taskId] ?? [],
               currentUser,
               onAddComment,
