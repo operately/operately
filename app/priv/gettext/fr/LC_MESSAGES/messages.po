@@ -1252,7 +1252,7 @@ msgid "%{author} commented on the retrospective for the %{project_name} project"
 msgstr "%{author} a commenté le bilan du projet %{project_name}"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:13
+#: lib/operately_email/digest_subject.ex:17
 msgid "%{author} commented on “%{document_title}”"
 msgstr "%{author} a commenté « %{document_title} »"
 
@@ -2909,6 +2909,13 @@ msgid_plural "%{count} days ago"
 msgstr[0] "Il y a %{count} jour"
 msgstr[1] "Il y a %{count} jours"
 
+#.elixir
+#: lib/operately_email/digest_subject.ex:5
+msgid "%{count} goal check-in needs your review"
+msgid_plural "%{count} goal check-ins need your review"
+msgstr[0] "Vous avez %{count} point d’avancement d’objectif à examiner"
+msgstr[1] "Vous avez %{count} points d’avancement d’objectifs à examiner"
+
 #.frontend
 #: ../turboui/src/WorkMap/components/WorkMapTimeline.tsx:129
 msgid "%{count} hidden without dates"
@@ -2930,7 +2937,7 @@ msgid "%{count} min. ago"
 msgstr "Il y a %{count} min"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:24
+#: lib/operately_email/digest_subject.ex:28
 msgid "%{count} new comment on “%{document_title}”"
 msgid_plural "%{count} new comments on “%{document_title}”"
 msgstr[0] "%{count} nouveau commentaire sur « %{document_title} »"
@@ -2970,35 +2977,35 @@ msgstr[0] "%{count} sous-objectif"
 msgstr[1] "%{count} sous-objectifs"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:34
+#: lib/operately_email/digest_subject.ex:38
 msgid "%{count} task created in %{place}"
 msgid_plural "%{count} tasks created in %{place}"
 msgstr[0] "%{count} tâche créée dans %{place}"
 msgstr[1] "%{count} tâches créées dans %{place}"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:52
+#: lib/operately_email/digest_subject.ex:56
 msgid "%{count} update across %{first_place} and %{second_place}"
 msgid_plural "%{count} updates across %{first_place} and %{second_place}"
 msgstr[0] "%{count} mise à jour dans %{first_place} et %{second_place}"
 msgstr[1] "%{count} mises à jour dans %{first_place} et %{second_place}"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:63
+#: lib/operately_email/digest_subject.ex:67
 msgid "%{count} update across %{first_place}, %{second_place}, and %{remaining_places} others"
 msgid_plural "%{count} updates across %{first_place}, %{second_place}, and %{remaining_places} others"
 msgstr[0] "%{count} mise à jour dans %{first_place}, %{second_place} et %{remaining_places} autres"
 msgstr[1] "%{count} mises à jour dans %{first_place}, %{second_place} et %{remaining_places} autres"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:56
+#: lib/operately_email/digest_subject.ex:60
 msgid "%{count} update across %{first_place}, %{second_place}, and 1 other"
 msgid_plural "%{count} updates across %{first_place}, %{second_place}, and 1 other"
 msgstr[0] "%{count} mise à jour dans %{first_place}, %{second_place} et 1 autre"
 msgstr[1] "%{count} mises à jour dans %{first_place}, %{second_place} et 1 autre"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:43
+#: lib/operately_email/digest_subject.ex:47
 msgid "%{count} update in %{place}"
 msgid_plural "%{count} updates in %{place}"
 msgstr[0] "%{count} mise à jour dans %{place}"
@@ -3163,7 +3170,7 @@ msgstr[0] "Le compte de %{names} n’est plus actif."
 msgstr[1] "Les comptes de %{names} ne sont plus actifs."
 
 #.elixir
-#: lib/operately_email/templates.ex:100
+#: lib/operately_email/templates.ex:96
 msgid "%{name} (1 update)"
 msgid_plural "%{name} (%{count} updates)"
 msgstr[0] "%{name} (%{count} mise à jour)"
@@ -3257,7 +3264,7 @@ msgid "%{person} added a new goal and assigned you as the reviewer"
 msgstr "%{person} a ajouté un objectif et vous a confié le rôle de référent"
 
 #.elixir
-#: lib/operately_email/digest_subject.ex:17
+#: lib/operately_email/digest_subject.ex:21
 msgid "%{place}: %{author} %{headline}"
 msgstr "%{place} : %{author} %{headline}"
 
@@ -14163,7 +14170,7 @@ msgid "Manage and revoke your active API tokens."
 msgstr "Gérez et révoquez vos jetons API actifs."
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:50
+#: lib/operately_email/mailers/digest_mailer.ex:53
 msgid "Manage email settings"
 msgstr "Gérer les paramètres des e-mails"
 
@@ -15436,7 +15443,7 @@ msgid "No mission provided."
 msgstr "Aucune mission fournie."
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:48
+#: lib/operately_email/mailers/digest_mailer.ex:51
 msgid "No new updates."
 msgstr "Aucune nouvelle mise à jour."
 
@@ -18673,6 +18680,11 @@ msgstr "Consultez la facturation pour changer de forfait et ajouter ou réactive
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:280
 msgid "Review cancellation"
 msgstr "Examiner la résiliation"
+
+#.elixir
+#: lib/operately_email/mailers/digest_mailer.ex:59
+msgid "Review check-in"
+msgstr "Examiner le point d’avancement"
 
 #.elixir
 #.frontend
@@ -23990,7 +24002,7 @@ msgid "View the project to read the updated details."
 msgstr "Consultez le projet pour lire les détails mis à jour."
 
 #.elixir
-#: lib/operately_email/templates.ex:96
+#: lib/operately_email/mailers/digest_mailer.ex:61
 msgid "View update"
 msgstr "Voir la mise à jour"
 
@@ -24645,7 +24657,7 @@ msgid "You don’t have any drafts in this Resource Hub."
 msgstr "Vous n’avez aucun brouillon dans cet espace de ressources."
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:63
+#: lib/operately_email/digest_subject.ex:14
 msgid "You have 0 new updates"
 msgstr "Vous avez 0 nouvelle mise à jour"
 
@@ -24791,12 +24803,12 @@ msgstr "L’archive sera disponible ici une fois le traitement terminé."
 #.elixir
 #.frontend
 #: ../turboui/src/ReviewPage/index.tsx:193
-#: lib/operately_email/mailers/digest_mailer.ex:47
+#: lib/operately_email/mailers/digest_mailer.ex:50
 msgid "You're all caught up"
 msgstr "Tout est à jour"
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:49
+#: lib/operately_email/mailers/digest_mailer.ex:52
 msgid "You're all caught up."
 msgstr "Tout est à jour."
 
@@ -25953,25 +25965,25 @@ msgid "started the project discussion \"%{discussion_title}\""
 msgstr "a lancé la discussion de projet « %{discussion_title} »"
 
 #.elixir
-#: lib/operately_email/emails/goal_check_in_email.ex:98
+#: lib/operately_email/emails/goal_check_in_email.ex:99
 #: lib/operately_email/emails/project_check_in_submitted_email.ex:70
 msgid "submitted a check-in with status \"%{status}\""
 msgstr "a publié un point d’avancement avec le statut « %{status} »"
 
 #.elixir
-#: lib/operately_email/emails/goal_check_in_email.ex:97
+#: lib/operately_email/emails/goal_check_in_email.ex:98
 #: lib/operately_email/emails/project_check_in_submitted_email.ex:69
 msgid "submitted a check-in with status \"caution\""
 msgstr "a publié un point d’avancement avec le statut « à risque »"
 
 #.elixir
-#: lib/operately_email/emails/goal_check_in_email.ex:96
+#: lib/operately_email/emails/goal_check_in_email.ex:97
 #: lib/operately_email/emails/project_check_in_submitted_email.ex:68
 msgid "submitted a check-in with status \"off track\""
 msgstr "a publié un point d’avancement avec le statut « en difficulté »"
 
 #.elixir
-#: lib/operately_email/emails/goal_check_in_email.ex:95
+#: lib/operately_email/emails/goal_check_in_email.ex:96
 #: lib/operately_email/emails/project_check_in_submitted_email.ex:67
 msgid "submitted a check-in with status \"on track\""
 msgstr "a publié un point d’avancement avec le statut « en bonne voie »"

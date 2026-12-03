@@ -318,6 +318,16 @@ defmodule Operately.Assignments.Loader do
     |> default_zero()
   end
 
+  def goal_check_in_ids_pending_review(_person, []), do: MapSet.new()
+
+  def goal_check_in_ids_pending_review(person, update_ids) do
+    base_query = pending_goal_update_acknowledgements_query(person)
+
+    from([update: u] in base_query, where: u.id in ^update_ids, select: u.id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
   defp pending_goal_update_acknowledgements_query(person) do
     latest_reviewer_change_subquery =
       from(a in Operately.Activities.Activity,

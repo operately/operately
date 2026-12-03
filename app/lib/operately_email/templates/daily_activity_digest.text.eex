@@ -17,7 +17,7 @@
 <%= if item.excerpt_text do %>
     <%= item.excerpt_text %>
 <% end %>
-    <%= item.item_url %>
+    <%= item.link_label %>: <%= item.item_url %>
 
 <% end %>
 <% else %>
@@ -28,7 +28,7 @@
 <%= if item.excerpt_text do %>
     <%= item.excerpt_text %>
 <% end %>
-    <%= item.item_url %>
+    <%= item.link_label %>: <%= item.item_url %>
 
 <% end %>
 <% end %>
