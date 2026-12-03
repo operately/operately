@@ -33,30 +33,37 @@ export function createSentryAxiosClient(): AxiosInstance {
   return installSentryAxiosInterceptor(client);
 }
 
-function shouldCaptureAxiosError(error: unknown): boolean {
-  if (!isSentryEnabled()) {
-    return false;
-  }
+export function filterExpectedRequestErrors(
+  event: Sentry.ErrorEvent,
+  hint: Sentry.EventHint,
+): Sentry.ErrorEvent | null {
+  return isExpectedRequestError(hint.originalException) ? null : event;
+}
 
+function shouldCaptureAxiosError(error: unknown): boolean {
+  return isSentryEnabled() && !isExpectedRequestError(error);
+}
+
+function isExpectedRequestError(error: unknown): boolean {
   if (axios.isCancel(error)) {
-    return false;
+    return true;
   }
 
   if (!axios.isAxiosError(error)) {
-    return true;
+    return false;
   }
 
   const status = error.response?.status;
   if (status === undefined) {
-    return true;
+    return false;
   }
 
   // The server reports the original exception with its database stack.
   if (status === 503 && error.response?.data?.code === "database_connection_queue_timeout") {
-    return false;
+    return true;
   }
 
-  return !IGNORED_AXIOS_STATUSES.has(status);
+  return IGNORED_AXIOS_STATUSES.has(status);
 }
 
 function captureAxiosError(error: unknown) {

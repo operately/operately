@@ -89,4 +89,14 @@ describe("handleStaleClientError", () => {
 
     expect(reload).toHaveBeenCalledTimes(1);
   });
+
+  it("does not reload again when the target version is already recorded", () => {
+    sessionStorage.setItem("operately.stale-client-reload-version", "v2");
+
+    handleStaleClientError(createAxiosError(404, "v2"));
+    jest.advanceTimersByTime(1500);
+
+    expect(showErrorToast).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+  });
 });
