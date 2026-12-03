@@ -79,6 +79,7 @@ defmodule OperatelyEmail.Emails.GoalCheckInEmail do
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(update.message)
 
     %{
+      goal_check_in_id: update.id,
       parent_id: goal.id,
       parent_type: :goal,
       parent_name: goal.name,
