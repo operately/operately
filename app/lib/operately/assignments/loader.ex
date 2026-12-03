@@ -334,7 +334,7 @@ defmodule Operately.Assignments.Loader do
       as: :author,
       left_join: reviewer_change in subquery(latest_reviewer_change_subquery),
       on: reviewer_change.goal_id == goal.id,
-      where: is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: is_nil(goal.closed_at),
       where: is_nil(u.acknowledged_by_id),
       where: u.state == :published,
       where:
@@ -400,7 +400,7 @@ defmodule Operately.Assignments.Loader do
       join: space in assoc(goal, :group),
       where: a.action == "goal_closing",
       where: is_nil(thread.acknowledged_by_id),
-      where: not is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: not is_nil(goal.closed_at),
       where:
         (goal.reviewer_id == ^person.id and author.id != goal.reviewer_id) or
           (goal.champion_id == ^person.id and author.id != goal.champion_id),
@@ -422,7 +422,7 @@ defmodule Operately.Assignments.Loader do
       join: author in assoc(a, :author),
       where: a.action == "goal_closing",
       where: is_nil(thread.acknowledged_by_id),
-      where: not is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: not is_nil(goal.closed_at),
       where:
         (goal.reviewer_id == ^person.id and author.id != goal.reviewer_id) or
           (goal.champion_id == ^person.id and author.id != goal.champion_id),

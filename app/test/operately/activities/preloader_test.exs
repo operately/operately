@@ -161,19 +161,17 @@ defmodule Operately.Activities.PreloaderTest do
     assert ActivitySerializer.serialize(loaded) == ActivitySerializer.serialize(individually_loaded)
   end
 
-  test "missing activity references and soft-deleted content resources keep their lookup behavior", ctx do
+  test "loads nested activity content when another activity reference is missing", ctx do
     ctx = ctx |> Factory.add_goal(:goal, :space) |> add_activity_thread(:thread) |> Factory.add_comment(:comment, :thread)
     missing = insert_comment_activity(ctx, ctx.thread, ctx.comment, Ecto.UUID.generate())
     terminal = insert_goal_activity(ctx, ctx.thread)
     parent = insert_comment_activity(ctx, ctx.thread, ctx.comment, terminal.id)
-    Repo.soft_delete!(ctx.goal)
 
     [missing_loaded, parent_loaded] = load_activities([missing, parent])
 
     refute Ecto.assoc_loaded?(missing_loaded.content.activity)
     assert parent_loaded.content.activity.id == terminal.id
     assert parent_loaded.content.activity.content.goal.id == ctx.goal.id
-    assert parent_loaded.content.activity.content.goal.deleted_at
   end
 
   test "activities without activity references terminate after their own content loads", ctx do

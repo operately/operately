@@ -106,7 +106,7 @@ function permissionData(): PermissionData {
         ),
         space: i18n.t("Has full access to all resources in the space, including team and access management."),
         goal: i18n.t(
-          "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and archiving the goal.",
+          "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and deleting the goal.",
         ),
       },
     },
@@ -137,7 +137,7 @@ function permissionData(): PermissionData {
         space: i18n.t(
           "Can comment all resources in the space, but cannot add or remove members or resources in the space.",
         ),
-        goal: i18n.t("Can comment on the goal updates and discussions. Cannot edit, close, or archive the goal."),
+        goal: i18n.t("Can comment on the goal updates and discussions. Cannot edit, close, or delete the goal."),
       },
     },
 
@@ -151,7 +151,7 @@ function permissionData(): PermissionData {
         ),
         space: i18n.t("Can view all resources in the space, but cannot edit, comment, or add new resources."),
         goal: i18n.t(
-          "Can view the goal, including its details and updates. Cannot edit, comment, close, or archive the goal.",
+          "Can view the goal, including its details and updates. Cannot edit, comment, close, or delete the goal.",
         ),
       },
     },

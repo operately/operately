@@ -386,7 +386,7 @@ defmodule Operately.Search.CompanyQueryTest do
     ctx.paused_project |> Ecto.Changeset.change(status: "paused") |> Repo.update!()
     assert {:ok, _} = Operately.Projects.delete_project(ctx.removed_project)
     ctx.closed_goal |> Ecto.Changeset.change(closed_at: DateTime.utc_now(:second)) |> Repo.update!()
-    Repo.soft_delete!(ctx.deleted_goal)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.deleted_goal)
     Repo.soft_delete!(ctx.archived_discussion)
 
     Enum.each(

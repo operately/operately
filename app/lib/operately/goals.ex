@@ -59,8 +59,8 @@ defmodule Operately.Goals do
     if condition, do: fun.(query), else: query
   end
 
-  def get_goal(id), do: Repo.get(Goal, id, with_deleted: true)
-  def get_goal!(id), do: Repo.get_by_id(Goal, id, :with_deleted)
+  def get_goal(id), do: Repo.get(Goal, id)
+  def get_goal!(id), do: Repo.get_by_id(Goal, id)
 
   defdelegate create_goal(creator, attrs), to: Operately.Operations.GoalCreation, as: :run
 
@@ -124,7 +124,6 @@ defmodule Operately.Goals do
 
       cond do
         goal.closed_at != nil -> false
-        goal.deleted_at != nil -> false
         update_missed_by > 3 -> true
         true -> false
       end
