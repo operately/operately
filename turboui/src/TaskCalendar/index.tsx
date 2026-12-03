@@ -1,10 +1,8 @@
 import React from "react";
 import type { FormattedTimePreferences } from "../FormattedTime";
-import type { GetTaskPageProps, TaskSlideInContext } from "../TaskBoard/KanbanView/types";
+import type { BoardTaskSlideInProps } from "../TaskBoard/hooks/useBoardTaskSlideIn";
 
-export interface TaskCalendarProps extends TaskSlideInContext {
-  canEdit: boolean;
-  getTaskPageProps: GetTaskPageProps;
+export interface TaskCalendarProps extends BoardTaskSlideInProps {
   formattedTimePreferences: FormattedTimePreferences;
 }
 

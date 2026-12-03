@@ -39,18 +39,36 @@ test("C opens one calendar task form and Enter creates a task with the default s
   await title.waitFor();
   assert.equal(await title.evaluate((el) => el === document.activeElement), true);
   assert.equal(await form.locator('[data-test-id="task-create-status"]').count(), 0);
+  assert.equal(await form.locator('[contenteditable="true"]').count(), 1);
   await page.keyboard.type("Check copy");
   assert.equal(await title.inputValue(), "Check copy");
   await page.keyboard.press("Enter");
   await form.waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: /No due date/ }).click();
-  const task = page.locator("[data-undated-task]").filter({ has: page.getByText("Check copy", { exact: true }) });
+  await page.locator('[data-test-id="calendar-undated-toggle"]').click();
+  const task = page.locator('[data-undated-task^="mock-task-"] [data-task-status]');
   await task.waitFor();
-  assert.match(await task.innerText(), /Draft/);
+  assert.equal(await task.getAttribute("data-task-status"), "pending");
 
   url.searchParams.set("id", "pages-spacekanbanpage--read-only-calendar");
   await page.goto(url.href);
   await page.locator('[data-test-id="calendar-task-editorial-0"]').waitFor();
   await page.keyboard.press("c");
   assert.equal(await form.count(), 0);
+});
+
+test("archiving a completed task removes its calendar card and closes the panel", async () => {
+  const url = new URL("iframe.html", process.env.TARGET_URL);
+  url.searchParams.set("id", "pages-spacekanbanpage--content-calendar");
+  url.searchParams.set("viewMode", "story");
+  await page.goto(url.href);
+  const card = page.locator('[data-test-id="calendar-task-editorial-2"]');
+  await card.click();
+  const panel = page.locator('[data-test-id="task-slide-in"]');
+  await panel.waitFor();
+  const archive = panel.locator('[data-test-id="archive-task"]');
+  assert.equal(await archive.count(), 1);
+  await archive.click();
+  await page.locator('[data-test-id="archive-task-confirmation-confirm"]').click();
+  await panel.waitFor({ state: "hidden" });
+  await card.waitFor({ state: "detached" });
 });

@@ -88,7 +88,7 @@ export function useMockTaskBoardActions(opts: {
           title: payload.title,
           status: payload.status ?? statuses[0] ?? null,
           dueDate: payload.dueDate,
-          description: null,
+          description: payload.description ? JSON.stringify(payload.description) : null,
           assignees: payload.assignees,
           link: "#",
           milestone: payload.milestone,

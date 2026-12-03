@@ -312,6 +312,12 @@ export const Default: Story = {
           }
           assigneePersonSearch={assigneeSearch}
           richTextHandlers={createMockRichTextHandlers()}
+          onTaskArchiveChange={async (id, archived) => {
+            setTasks((tasks) =>
+              tasks.map((task) => (task.id === id ? { ...task, archivedAt: archived ? new Date() : null } : task)),
+            );
+            return true;
+          }}
           onTaskCreate={taskActions.onTaskCreate}
           onTaskNameChange={taskActions.onTaskNameChange}
           onTaskAssigneeChange={taskActions.onTaskAssigneeChange}

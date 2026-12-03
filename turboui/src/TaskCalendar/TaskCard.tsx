@@ -23,6 +23,7 @@ export function TaskCard({ task, expanded }: { task: Task; expanded?: boolean })
 
   return (
     <div
+      data-task-status={status?.value}
       data-test-id={`calendar-task-${task.id}`}
       title={[task.title, label, names].filter(Boolean).join(" · ")}
       className={classNames(

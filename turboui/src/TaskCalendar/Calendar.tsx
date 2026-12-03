@@ -13,11 +13,12 @@ import "@fullcalendar/react/themes/classic/theme.css";
 import { useTranslation } from "react-i18next";
 
 import { PrimaryButton, SecondaryButton } from "../Button";
+import { UnstyledButton } from "../Button/UnstalyedButton";
 import type { DateField } from "../DateField";
 import { IconChevronLeft, IconChevronRight, IconCalendarMinus, IconPlus } from "../icons";
 import { TaskSlideIn } from "../TaskBoard/KanbanView/TaskSlideIn";
 import { useTaskCreateShortcut } from "../TaskBoard/hooks/useTaskCreateShortcut";
-import { useTaskSlideInSelection } from "../TaskBoard/hooks/useTaskSlideInSelection";
+import { useBoardTaskSlideIn } from "../TaskBoard/hooks/useBoardTaskSlideIn";
 import { TaskCreationModal } from "../TaskCreationModal";
 import { ViewToggle } from "../ViewToggle";
 import { formatDate } from "../utils/formatting";
@@ -77,8 +78,7 @@ export function Calendar(props: TaskCalendarProps) {
     [tasks],
   );
   const undated = tasks.filter((task) => !task.dueDate);
-  const { selectedTaskId, setSelectedTaskId } = useTaskSlideInSelection({ tasks, enabled: true });
-  const taskPageProps = selectedTaskId ? props.getTaskPageProps(selectedTaskId, props) : null;
+  const { selectedTaskId, setSelectedTaskId, taskPageProps } = useBoardTaskSlideIn(props, tasks);
   const editable = props.canEdit && Boolean(props.onTaskDueDateChange);
   const canCreate = props.canEdit && Boolean(props.onTaskCreate);
   const today = React.useCallback(() => toDateWithoutTime(dateInTimezone(new Date(), timezone)), [timezone]);
@@ -141,6 +141,7 @@ export function Calendar(props: TaskCalendarProps) {
         />
         <SecondaryButton
           size="xs"
+          testId="calendar-undated-toggle"
           icon={IconCalendarMinus}
           aria-expanded={trayOpen}
           onClick={() => setTrayOpen(!trayOpen)}
@@ -164,15 +165,11 @@ export function Calendar(props: TaskCalendarProps) {
             </h3>
             {undated.length === 0 && <p className="text-sm text-content-dimmed">{t("No tasks without a due date.")}</p>}
             {undated.map((task) => (
-              <button
-                key={task.id}
-                type="button"
-                className="mb-2 block w-full"
-                data-undated-task={task.id}
-                onClick={() => setSelectedTaskId(task.id)}
-              >
-                <TaskCard task={task} expanded />
-              </button>
+              <div key={task.id} data-undated-task={task.id}>
+                <UnstyledButton className="mb-2 block w-full" onClick={() => setSelectedTaskId(task.id)}>
+                  <TaskCard task={task} expanded />
+                </UnstyledButton>
+              </div>
             ))}
           </aside>
         )}
@@ -250,13 +247,14 @@ export function Calendar(props: TaskCalendarProps) {
           onMilestoneSearch={props.onMilestoneSearch}
           onCreateTask={props.onTaskCreate}
           assigneePersonSearch={props.assigneePersonSearch}
+          richTextHandlers={props.richTextHandlers}
           formattedTimePreferences={props.formattedTimePreferences}
         />
       )}
       <TaskSlideIn
         isOpen={Boolean(selectedTaskId)}
         onClose={() => setSelectedTaskId(null)}
-        taskPageProps={taskPageProps && { ...taskPageProps, canEdit: props.canEdit && taskPageProps.canEdit }}
+        taskPageProps={taskPageProps}
       />
     </section>
   );
