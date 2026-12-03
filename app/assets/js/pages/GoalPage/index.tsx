@@ -1,3 +1,4 @@
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { useKpiGoalLinks } from "@/models/kpis/useKpiGoalLinks";
 import i18n from "@/i18n";
 import { useSpaceSearch } from "@/models/spaces";
@@ -53,7 +54,8 @@ function Page() {
     await Promise.all([docs.refresh(), refresh()]);
   }, [docs.refresh, refresh]);
   const currentUser = useMe();
-  const kpiLinks = useKpiGoalLinks(goal.id);
+  const showKpiTargets = useWorkMapV2Enabled();
+  const kpiLinks = useKpiGoalLinks(goal.id, showKpiTargets);
 
   const updateName = Goals.useUpdateGoalName();
   const updateDescription = Goals.useUpdateGoalDescription();
@@ -180,7 +182,7 @@ function Page() {
   const initialTargets = React.useMemo(() => prepareTargets(goal.targets), [goal.targets]);
 
   const { targets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex } = Goals.useGoalTargets(
-    { goalId: goal.id, initialTargets },
+    { goalId: goal.id, initialTargets, showKpiTargets },
   );
 
   const deleteGoal = async () => {
@@ -466,7 +468,6 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
     assertPresent(target.name);
     assertPresent(target.from);
     assertPresent(target.to);
-    assertPresent(target.value);
     assertPresent(target.unit);
     assertPresent(target.index);
 
@@ -475,7 +476,8 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
       id: target.id,
       from: target.from,
       to: target.to,
-      value: target.value,
+      value: target.value ?? null,
+      canUpdateValue: !target.baselinePeriod,
       unit: target.unit,
       index: target.index,
       mode: "view" as const,

@@ -1,5 +1,6 @@
 import Api from "@/api";
 import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateWorkMapQueries } from "../workMap/workMapLifecycle";
 
 export async function invalidateKpiQueries(queryClient: QueryClient): Promise<void> {
   await Promise.all([
@@ -7,6 +8,17 @@ export async function invalidateKpiQueries(queryClient: QueryClient): Promise<vo
     queryClient.invalidateQueries({ queryKey: Api.kpis.listKpisQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.work_maps.getKpiPinsQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.work_maps.searchKpisQueryKeyPrefix() }),
+  ]);
+}
+
+export async function invalidateKpiReadingQueries(queryClient: QueryClient): Promise<void> {
+  await Promise.all([
+    invalidateKpiQueries(queryClient),
+    invalidateWorkMapQueries(queryClient),
+    queryClient.invalidateQueries({ queryKey: Api.goals.getQueryKeyPrefix() }),
+    queryClient.invalidateQueries({ queryKey: Api.goals.listQueryKeyPrefix() }),
+    queryClient.invalidateQueries({ queryKey: Api.goals.getCheckInQueryKeyPrefix() }),
+    queryClient.invalidateQueries({ queryKey: Api.spaces.listToolsQueryKeyPrefix() }),
   ]);
 }
 
@@ -37,9 +49,7 @@ export function useDeleteKpi() {
 
   return useMutation({
     ...Api.kpis.deleteKpiMutationOptions(),
-    onSuccess: () => {
-      void invalidateKpiQueries(queryClient);
-    },
+    onSuccess: () => invalidateKpiReadingQueries(queryClient),
   });
 }
 
@@ -48,9 +58,7 @@ export function useLogKpiEntry() {
 
   return useMutation({
     ...Api.kpis.logKpiEntryMutationOptions(),
-    onSuccess: () => {
-      void invalidateKpiQueries(queryClient);
-    },
+    onSuccess: () => invalidateKpiReadingQueries(queryClient),
   });
 }
 
@@ -59,9 +67,7 @@ export function useEditKpiEntry() {
 
   return useMutation({
     ...Api.kpis.editKpiEntryMutationOptions(),
-    onSuccess: () => {
-      void invalidateKpiQueries(queryClient);
-    },
+    onSuccess: () => invalidateKpiReadingQueries(queryClient),
   });
 }
 
@@ -70,9 +76,7 @@ export function useDeleteKpiEntry() {
 
   return useMutation({
     ...Api.kpis.deleteKpiEntryMutationOptions(),
-    onSuccess: () => {
-      void invalidateKpiQueries(queryClient);
-    },
+    onSuccess: () => invalidateKpiReadingQueries(queryClient),
   });
 }
 

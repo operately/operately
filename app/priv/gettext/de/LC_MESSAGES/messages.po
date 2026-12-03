@@ -22997,11 +22997,19 @@ msgstr "Nicht zugewiesen"
 msgid "Unauthorized"
 msgstr "Nicht autorisiert"
 
+#.elixir
 #.frontend
 #: ../turboui/src/CompanyBilling/formatting.ts:50
 #: ../turboui/src/CompanyBilling/storageFormatting.ts:12
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:68
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:115
+#: ../turboui/src/GoalTargetList/index.tsx:590
+#: ../turboui/src/GoalTargetList/index.tsx:635
+#: ../turboui/src/WorkMap/components/TableRow/GoalProgressSummary.tsx:59
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:118
+#: assets/js/features/goals/GoalTargetsV2/components/TargetDetails.tsx:47
+#: assets/js/features/goals/GoalTargetsV2/components/TargetValue.tsx:36
+#: lib/operately/goals/target.ex:49
+#: lib/operately/md/goal.ex:95
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
 

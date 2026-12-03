@@ -1006,6 +1006,38 @@ defmodule Operately.WorkMaps.GetWorkMapQueryTest do
     end
   end
 
+  test "goals sharing a KPI calculate Work Map progress against their own targets", ctx do
+    import Operately.KpisFixtures
+
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_space(:metrics, company_permissions: Binding.no_access())
+      |> Factory.add_space_member(:reader, :metrics, permissions: :view_access)
+      |> Factory.add_goal(:growth, :space, targets: [])
+      |> Factory.add_goal(:launch, :space, targets: [])
+
+    kpi = kpi_fixture(ctx.creator, space_id: ctx.metrics.id)
+    baseline = kpi_entry_fixture(ctx.creator, kpi, value: 100)
+    launch_baseline = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-02-01], value: 110)
+    kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-03-01], value: 120)
+    Factory.add_goal_target(ctx, :growth_target, :growth, kpi_id: kpi.id, baseline_period: baseline.period, from: 100, to: 200, value: 100)
+    Factory.add_goal_target(ctx, :launch_target, :launch, kpi_id: kpi.id, baseline_period: launch_baseline.period, from: 110, to: 130, value: 110)
+
+    {:ok, items} = GetWorkMapQuery.execute(ctx.reader, %{company_id: ctx.company.id})
+    by_id = Map.new(items, &{&1.id, &1})
+    assert by_id[ctx.growth.id].progress == 20
+    assert by_id[ctx.launch.id].progress == 50
+    assert [%{value: 120.0}] = by_id[ctx.launch.id].resource.targets
+
+    assert {:ok, _} = Operately.Operations.GroupMemberRemoving.run(ctx.creator, ctx.metrics, ctx.reader.id)
+
+    {:ok, items} = GetWorkMapQuery.execute(ctx.reader, %{company_id: ctx.company.id})
+    assert length(items) == 2
+    assert Enum.all?(items, &(&1.progress == 0 and &1.resource.targets == []))
+  end
+
   defp complete_progress_task(ctx, key) do
     task = Map.fetch!(ctx, key)
     status = Enum.find(Operately.Tasks.Status.default_task_statuses(), &(&1.value == "done"))

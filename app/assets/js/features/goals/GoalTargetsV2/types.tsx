@@ -9,6 +9,10 @@ export type TargetFields = TargetNumericFields | TargetTextFields;
 
 export const REQUIRED_FIELDS = ["from", "to", "value", "name", "unit"] as const;
 
+export function isKpiTarget(target: Target): boolean {
+  return "baselinePeriod" in target && target.baselinePeriod != null;
+}
+
 export function isCheckInTarget(target: Target): target is GoalCheckIns.Target {
   return "previousValue" in target;
 }

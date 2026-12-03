@@ -1,3 +1,4 @@
+import { workMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { fetchCompany } from "@/models/companies/companyLayoutQueries";
 import { PageModule } from "@/routes/types";
 import { shouldRevalidate } from "@/pages/WorkMapV2Page/routing";
@@ -11,6 +12,6 @@ export default {
   shouldRevalidate,
   preload: async (args) => {
     const company = await fetchCompany();
-    return preload(args, company.enabledExperimentalFeatures?.includes("work_map_v2"));
+    return preload(args, workMapV2Enabled(company));
   },
 } satisfies PageModule;

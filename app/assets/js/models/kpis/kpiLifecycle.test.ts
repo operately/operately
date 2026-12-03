@@ -1,6 +1,6 @@
 import Api from "@/api";
 import { QueryClient } from "@tanstack/react-query";
-import { invalidateKpiQueries } from "./kpiLifecycle";
+import { invalidateKpiQueries, invalidateKpiReadingQueries } from "./kpiLifecycle";
 
 describe("KPI lifecycle queries", () => {
   beforeAll(() => {
@@ -23,6 +23,20 @@ describe("KPI lifecycle queries", () => {
     expect(queryClient.getQueryState(getKpiKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(listKpisKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(spacesKey)?.isInvalidated).toBe(false);
+  });
+
+  it("refreshes cached goal and Work Map progress after a KPI reading changes", async () => {
+    const client = createQueryClient();
+    const keys = [
+      Api.goals.getQueryKey({ id: "goal" }),
+      Api.companies.getWorkMapQueryKey({}),
+      Api.companies.getFlatWorkMapQueryKey({}),
+    ];
+    keys.forEach((key) => client.setQueryData(key, {}));
+
+    await invalidateKpiReadingQueries(client);
+
+    keys.forEach((key) => expect(client.getQueryState(key)?.isInvalidated).toBe(true));
   });
 });
 

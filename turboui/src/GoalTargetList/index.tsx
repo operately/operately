@@ -35,7 +35,8 @@ export namespace GoalTargetList {
     id: string;
     from: number;
     to: number;
-    value: number;
+    value: number | null;
+    canUpdateValue?: boolean;
     unit: string;
     name: string;
     index: number;
@@ -309,7 +310,7 @@ function TargetUpdate({ state, target }: { state: State; target: TargetState }) 
     formState: { errors },
   } = useForm({
     defaultValues: {
-      value: target.value.toString(),
+      value: target.value?.toString() ?? "",
     },
   });
 
@@ -582,9 +583,12 @@ function NameView({ name, truncate }: { name: string; truncate?: boolean }) {
 }
 
 function TargetValue({ target }: { target: GoalTargetList.Target }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center">
-      <div className="py-1 text-right text-sm font-extrabold">{formatValueAndUnit(target.value, target.unit)}</div>
+      <div className="py-1 text-right text-sm font-extrabold">
+        {target.value == null ? t("Unavailable") : formatValueAndUnit(target.value, target.unit)}
+      </div>
     </div>
   );
 }
@@ -627,8 +631,14 @@ function TargetDetails({ state, target }: { state: State; target: TargetState })
       <div className="flex items-center gap-2 mt-1">
         <div className="w-20 font-semibold">{t("Current")}</div>
         <div>
-          {formatValueAndUnit(value, unit)}{" "}
-          <span className={progress < 0 ? "text-red-500" : ""}>({progress.toFixed(1)}%)</span>
+          {value == null ? (
+            t("Unavailable")
+          ) : (
+            <>
+              {formatValueAndUnit(value, unit)}{" "}
+              <span className={progress < 0 ? "text-red-500" : ""}>({progress.toFixed(1)}%)</span>
+            </>
+          )}
         </div>
       </div>
 

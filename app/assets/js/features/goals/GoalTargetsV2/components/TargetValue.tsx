@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 import * as GoalCheckIns from "@/models/goalCheckIns";
 
@@ -31,11 +32,13 @@ export function TargetValue(props: Props) {
 
 function ValueDisplay({ target }: { target: Target }) {
   const locale = useLocale();
+  const { t } = useTranslation();
+  if (!isPresent(target.value)) return <span>{t("Unavailable")}</span>;
 
   return (
     <div className="flex items-center">
       <div className="py-1 text-right text-sm">
-        <span className="font-extrabold">{isPresent(target.value) ? formatNumber(target.value, locale) : ""}</span>
+        <span className="font-extrabold">{formatNumber(target.value, locale)}</span>
         {target.unit === "%" ? "%" : ` ${target.unit}`}
       </div>
       <ValueDifference target={target} />

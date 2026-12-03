@@ -1,5 +1,6 @@
 defmodule Operately.Goals.Target do
   use Operately.Schema
+  use Gettext, backend: OperatelyWeb.Gettext
 
   schema "targets" do
     belongs_to(:goal, Operately.Goals.Goal)
@@ -45,6 +46,8 @@ defmodule Operately.Goals.Target do
   Formats a target value according to its type and unit.
   Handles both integer and float values, ensuring consistent display.
   """
+  def format_value(%__MODULE__{value: nil}), do: gettext("Unavailable")
+
   def format_value(%__MODULE__{value: value, unit: unit}) when is_number(value) do
     formatted_value =
       cond do
@@ -56,13 +59,17 @@ defmodule Operately.Goals.Target do
     if unit == "%", do: "#{formatted_value}%", else: "#{formatted_value} #{unit}"
   end
 
-  def done?(target = %__MODULE__{}) do
+  def pending?(%__MODULE__{value: nil}), do: true
+
+  def pending?(target = %__MODULE__{}) do
     cond do
       target.from < target.to -> target.value < target.to
       target.from > target.to -> target.value > target.to
       true -> false
     end
   end
+
+  def target_progress_percentage(%__MODULE__{value: nil}), do: 0
 
   def target_progress_percentage(target = %__MODULE__{}) do
     from = target.from

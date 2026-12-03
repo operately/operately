@@ -29,9 +29,12 @@ beforeEach(() => {
   Object.defineProperty(globalThis.crypto, "randomUUID", { configurable: true, value: jest.fn(() => "temporary-id") });
 });
 afterEach(() => client.clear());
-const setup = (targets = [target("one"), target("two", 1)]) =>
+const setup = (
+  targets: Parameters<typeof useGoalTargets>[0]["initialTargets"] = [target("one"), target("two", 1)],
+  showKpiTargets = true,
+) =>
   renderHook(useGoalTargets, {
-    initialProps: { goalId: "goal1", initialTargets: targets },
+    initialProps: { goalId: "goal1", initialTargets: targets, showKpiTargets },
     wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
   });
 
@@ -63,6 +66,23 @@ it("replaces temporary IDs and sends queued edits with the saved ID", async () =
   });
   expect(result.current.targets).toMatchObject([{ id: "saved", value: 5 }]);
   expect(jest.mocked(axios.post).mock.calls.at(-1)?.[1]).toMatchObject({ target_id: "saved", value: 5 });
+});
+
+it("reorders manual targets around a hidden KPI target using the full list position", async () => {
+  const items = [target("one"), { ...target("measured", 1), canUpdateValue: false }, target("two", 2)];
+  const { result, rerender } = setup(items, false);
+  expect(result.current.targets.map((item) => [item.id, item.index])).toEqual([
+    ["one", 0],
+    ["two", 1],
+  ]);
+  jest.mocked(axios.post).mockResolvedValueOnce({ data: { success: true } });
+  await act(async () => {
+    await result.current.updateTargetIndex("one", 1);
+  });
+  expect(jest.mocked(axios.post).mock.calls[0]?.[1]).toMatchObject({ target_id: "one", index: 2 });
+  expect(result.current.targets.map((item) => item.id)).toEqual(["two", "one"]);
+  rerender({ goalId: "goal1", initialTargets: items, showKpiTargets: true });
+  expect(result.current.targets.map((item) => item.id)).toContain("measured");
 });
 
 it("normalizes ordering without mutating input, and rolls back failed saves", async () => {
@@ -98,9 +118,9 @@ it("accepts server changes after edits and resets when visiting another goal", a
   await act(async () => {
     await result.current.updateTargetValue("one", 4);
   });
-  rerender({ goalId: "goal1", initialTargets: [{ ...target("one"), value: 7 }] });
+  rerender({ showKpiTargets: true, goalId: "goal1", initialTargets: [{ ...target("one"), value: 7 }] });
   expect(result.current.targets[0]?.value).toBe(7);
-  rerender({ goalId: "goal2", initialTargets: [target("other")] });
+  rerender({ showKpiTargets: true, goalId: "goal2", initialTargets: [target("other")] });
   expect(result.current.targets.map((item) => item.id)).toEqual(["other"]);
 });
 
