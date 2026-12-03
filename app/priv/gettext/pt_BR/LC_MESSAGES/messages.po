@@ -691,12 +691,12 @@ msgid "%{author} added the %{project_name} project"
 msgstr "%{author} adicionou o projeto %{project_name}"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetAdding/index.tsx:38
+#: assets/js/features/activities/GoalTargetAdding/index.tsx:39
 msgid "%{author} added the %{targetName} target"
 msgstr "%{author} adicionou a meta %{targetName}"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetAdding/index.tsx:45
+#: assets/js/features/activities/GoalTargetAdding/index.tsx:46
 msgid "%{author} added the %{targetName} target to <goal>%{goalName}</goal>"
 msgstr "%{author} adicionou a meta %{targetName} ao objetivo <goal>%{goalName}</goal>"
 
@@ -1630,12 +1630,12 @@ msgid "%{author} deleted the \"%{milestoneName}\" milestone in <project>%{projec
 msgstr "%{author} excluiu o marco \"%{milestoneName}\" no projeto <project>%{projectName}</project>"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetDeleting/index.tsx:38
+#: assets/js/features/activities/GoalTargetDeleting/index.tsx:39
 msgid "%{author} deleted the %{targetName} target"
 msgstr "%{author} excluiu a meta %{targetName}"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetDeleting/index.tsx:45
+#: assets/js/features/activities/GoalTargetDeleting/index.tsx:46
 msgid "%{author} deleted the %{targetName} target to <goal>%{goalName}</goal>"
 msgstr "%{author} excluiu a meta %{targetName} do objetivo <goal>%{goalName}</goal>"
 
@@ -1824,12 +1824,12 @@ msgid "%{author} edited the %{goal_name} goal"
 msgstr "%{author} editou o objetivo %{goal_name}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:42
+#: assets/js/features/activities/GoalEditing/index.tsx:82
 msgid "%{author} edited the <goal>%{goalName}</goal> goal"
 msgstr "%{author} editou o objetivo <goal>%{goalName}</goal>"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:37
+#: assets/js/features/activities/GoalEditing/index.tsx:78
 msgid "%{author} edited the goal"
 msgstr "%{author} editou o objetivo"
 
@@ -12873,7 +12873,7 @@ msgstr "O nome do objetivo não pode ficar em branco"
 
 #.elixir
 #: lib/operately_web/api/goal_checks.ex:188
-#: lib/operately_web/api/goals.ex:739
+#: lib/operately_web/api/goals.ex:748
 #: lib/operately_web/api/queries/list_goal_check_ins.ex:26
 msgid "Goal not found"
 msgstr "Objetivo não encontrado"
@@ -21220,7 +21220,7 @@ msgid "Target"
 msgstr "Meta"
 
 #.elixir
-#: lib/operately_web/api/goals.ex:1005
+#: lib/operately_web/api/goals.ex:1001
 msgid "Target not found"
 msgstr "Meta não encontrada"
 
@@ -21727,7 +21727,7 @@ msgid "The champion was changed from %{old_champion} to %{new_champion}"
 msgstr "O responsável foi alterado de %{old_champion} para %{new_champion}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:124
+#: assets/js/features/activities/GoalEditing/index.tsx:128
 msgid "The champion was changed to %{personName}."
 msgstr "O champion foi alterado para %{personName}."
 
@@ -21908,17 +21908,17 @@ msgid "The following measurements were updated:"
 msgstr "As seguintes medidas foram atualizadas:"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:151
+#: assets/js/features/activities/GoalEditing/index.tsx:155
 msgid "The following measures were added:"
 msgstr "As seguintes metas foram adicionadas:"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:184
+#: assets/js/features/activities/GoalEditing/index.tsx:188
 msgid "The following measures were removed:"
 msgstr "As seguintes metas foram removidas:"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:168
+#: assets/js/features/activities/GoalEditing/index.tsx:172
 msgid "The following measures were updated:"
 msgstr "As seguintes metas foram atualizadas:"
 
@@ -22003,7 +22003,7 @@ msgid "The name was changed from %{content_old_name} to %{content_new_name}."
 msgstr "O nome foi alterado de %{content_old_name} para %{content_new_name}."
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:98
+#: assets/js/features/activities/GoalEditing/index.tsx:102
 msgid "The name was changed to %{name}."
 msgstr "O nome foi alterado para %{name}."
 
@@ -22114,7 +22114,7 @@ msgid "The reviewer was changed from %{old_reviewer} to %{new_reviewer}"
 msgstr "O reviewer foi alterado de %{old_reviewer} para %{new_reviewer}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:137
+#: assets/js/features/activities/GoalEditing/index.tsx:141
 msgid "The reviewer was changed to %{personName}."
 msgstr "O reviewer foi alterado para %{personName}."
 
@@ -22246,7 +22246,7 @@ msgid "The timeframe was changed from %{content_old_timeframe} to %{content_new_
 msgstr "O período foi alterado de %{content_old_timeframe} para %{content_new_timeframe}."
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:111
+#: assets/js/features/activities/GoalEditing/index.tsx:115
 msgid "The timeframe was changed to %{timeframe}."
 msgstr "O período foi alterado para %{timeframe}."
 
@@ -25814,7 +25814,7 @@ msgstr "cancelado"
 
 #.elixir
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:208
+#: assets/js/features/activities/GoalEditing/index.tsx:212
 #: assets/js/features/activities/ProjectContributorEdited/index.tsx:171
 #: lib/operately_email/emails/goal_created_email.ex:27
 #: lib/operately_email/emails/project_contributor_addition_email.ex:28
@@ -25847,7 +25847,7 @@ msgid "changed the due date of the task \"%{task_name}\" to %{date}"
 msgstr "alterou a data de conclusão da tarefa \"%{task_name}\" para %{date}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:216
+#: assets/js/features/activities/GoalEditing/index.tsx:220
 msgid "changed the goal's %{changes}"
 msgstr "alterou %{changes} do objetivo"
 
@@ -26355,7 +26355,7 @@ msgid "less than a minute"
 msgstr "menos de um minuto"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:210
+#: assets/js/features/activities/GoalEditing/index.tsx:214
 msgid "measurements"
 msgstr "metas"
 
@@ -26380,7 +26380,7 @@ msgid "must have the @ sign and no spaces"
 msgstr "deve conter @ e não pode ter espaços"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:206
+#: assets/js/features/activities/GoalEditing/index.tsx:210
 msgid "name"
 msgstr "nome"
 
@@ -26519,7 +26519,7 @@ msgstr "retomou o projeto"
 
 #.elixir
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:209
+#: assets/js/features/activities/GoalEditing/index.tsx:213
 #: assets/js/features/activities/ProjectContributorEdited/index.tsx:173
 #: lib/operately_email/emails/goal_created_email.ex:28
 #: lib/operately_email/emails/project_contributor_addition_email.ex:29
@@ -26684,7 +26684,7 @@ msgid "this task"
 msgstr "esta tarefa"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:207
+#: assets/js/features/activities/GoalEditing/index.tsx:211
 msgid "timeframe"
 msgstr "período"
 

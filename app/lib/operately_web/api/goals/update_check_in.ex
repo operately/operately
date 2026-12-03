@@ -31,7 +31,7 @@ defmodule OperatelyWeb.Api.Goals.UpdateCheckIn do
   def call(conn, inputs) do
     Action.new()
     |> Action.run(:me, fn -> find_me(conn) end)
-    |> Action.run(:update, fn ctx -> Update.get(ctx.me, id: inputs.id, opts: [preload: [goal: [:targets, :checks]]]) end)
+    |> Action.run(:update, fn ctx -> Update.get(ctx.me, id: inputs.id, opts: [preload: [goal: [:checks, targets: Operately.Goals.visible_targets(ctx.me)]]]) end)
     |> Action.run(:check_draft_access, fn ctx -> check_draft_access(ctx.update, ctx.me) end)
     |> Action.run(:check_permissions, fn ctx -> Permissions.check(ctx.update.request_info.access_level, ctx.update, ctx.me.id, :can_edit, company_read_only: company_read_only(conn)) end)
     |> Action.run(:attrs, fn ctx -> parse_inputs(inputs, ctx.update) end)

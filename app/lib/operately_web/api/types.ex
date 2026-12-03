@@ -391,14 +391,14 @@ defmodule OperatelyWeb.Api.Types do
     field :company, :company
     field :space, :space
     field :goal, :goal
-    field :target_name, :string
+    field? :target_name, :string, null: true
   end
 
   object :activity_content_goal_target_adding, for: Operately.Activities.Content.GoalTargetAdding do
     field :company, :company
     field :space, :space
     field :goal, :goal
-    field :target_name, :string
+    field? :target_name, :string, null: true
   end
 
   object :activity_content_goal_space_updating, for: Operately.Activities.Content.GoalSpaceUpdating do
@@ -1170,6 +1170,8 @@ defmodule OperatelyWeb.Api.Types do
   object :target, for: Operately.Goals.Target do
     field? :id, :id, null: true
     field? :index, :integer, null: true
+    field? :kpi_id, :id, null: true
+    field? :baseline_period, :date, null: true
     field? :name, :string, null: true
     field? :from, :float, null: true
     field? :to, :float, null: true

@@ -14,6 +14,18 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateTargetTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
+  test "call/2 maps a selected KPI reading and percentage change" do
+    ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space, targets: [])
+    kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, space_id: ctx.space.id, unit: "teams")
+    entry = Operately.KpisFixtures.kpi_entry_fixture(ctx.creator, kpi, value: 120)
+    assert {:ok, %{target_id: id}} = CreateTarget.call(ToolConnHelper.conn(ctx), %{
+      "goal_id" => Paths.goal_id(ctx.goal), "name" => "Adoption", "kpi_id" => Paths.kpi_id(kpi),
+      "baseline_entry_id" => Paths.kpi_entry_id(entry), "percentage_change" => 20
+    })
+
+    assert %{from: 120.0, to: 144.0, unit: "teams"} = Repo.get!(Target, ToolConnHelper.decode_id!(id))
+  end
+
   test "call/2 adds a target to a goal" do
     ctx =
       %{}

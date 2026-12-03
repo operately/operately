@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateTargetValue do
     Definition.new!(
       name: "update_goal_target_value",
       title: "Update Goal Target Value",
-      description: "Updates the current value of one goal target.",
+      description: "Updates the current value of a manual goal target. Use log_kpi_entry to record KPI measurements.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:write"],
       safety_classification: :write,

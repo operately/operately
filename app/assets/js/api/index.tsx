@@ -442,7 +442,7 @@ export interface ActivityContentGoalTargetAdding {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetDeleting {
@@ -450,7 +450,7 @@ export interface ActivityContentGoalTargetDeleting {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetUpdating {
@@ -2858,6 +2858,8 @@ export interface Target {
   __typename: "target";
   id?: Id | null;
   index?: number | null;
+  kpiId?: Id | null;
+  baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
   to?: number | null;
@@ -5527,9 +5529,12 @@ export interface GoalsCreateDiscussionResult {
 export interface GoalsCreateTargetInput {
   goalId: Id;
   name: string;
-  startValue: number;
-  targetValue: number;
-  unit: string;
+  startValue?: number;
+  targetValue?: number;
+  unit?: string;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsCreateTargetResult {
@@ -5757,6 +5762,9 @@ export interface GoalsUpdateTargetInput {
   startValue?: number | null;
   targetValue?: number | null;
   unit?: string | null;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsUpdateTargetResult {
