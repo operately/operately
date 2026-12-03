@@ -61,10 +61,10 @@ defmodule Operately.ResourceHubs.PublicDocumentTest do
       |> Factory.add_document(:project_document, :project_hub)
       |> Factory.add_document(:goal_document, :goal_hub)
 
-    for {document, parent} <- [{ctx.project_document, ctx.project}, {ctx.goal_document, ctx.goal}] do
+    for {document, delete_parent} <- [{ctx.project_document, fn -> Operately.Projects.delete_project(ctx.project) end}, {ctx.goal_document, fn -> Repo.soft_delete(ctx.goal) end}] do
       document |> Ecto.Changeset.change(public_token: document.id) |> Repo.update!()
       assert {:ok, _} = PublicDocument.get(document.id)
-      Repo.soft_delete!(parent)
+      assert {:ok, _} = delete_parent.()
       assert {:error, :not_found} = PublicDocument.get(document.id)
     end
   end

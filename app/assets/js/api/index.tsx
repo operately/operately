@@ -2160,8 +2160,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;
@@ -4393,7 +4391,6 @@ export interface ProjectsListInput {
   includeChampion?: boolean | null;
   includeReviewer?: boolean | null;
   includeGoal?: boolean | null;
-  includeArchived?: boolean | null;
   includePrivacy?: boolean | null;
   includeRetrospective?: boolean | null;
 }

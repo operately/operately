@@ -4,7 +4,11 @@ defmodule Operately.Data.Change036AddSpaceToProjectActivitiesTest do
 
   alias Operately.Repo
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup ctx do
+    LegacyProject.restore_deletion_column()
+
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
@@ -26,7 +30,7 @@ defmodule Operately.Data.Change036AddSpaceToProjectActivitiesTest do
       projects = [ctx.p1, ctx.p2, ctx.p3]
 
       Enum.each(projects, fn p ->
-        Repo.soft_delete!(p)
+        LegacyProject.mark_deleted!(p)
 
         Operately.ActivitiesFixtures.activity_fixture(%{
           action: "project_archived",

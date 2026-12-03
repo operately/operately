@@ -4,6 +4,7 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
   alias Operately.Blobs.Blob
   alias Operately.Companies.Company
   alias Operately.CompanyTransfers.Import.Relational.RowWriter
+  alias Operately.Messages.Message
   alias Operately.People.Person
   alias Operately.Projects.Project
 
@@ -219,31 +220,43 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("project_milestones", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
+    test "accepts live projects from older exports and rejects archived ones", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_project(:project, :space)
+      row = %{"id" => ctx.project.id, "deleted_at" => nil, "name" => "Imported project"}
+
+      assert :ok = RowWriter.update_row("projects", row)
+      assert Repo.reload!(ctx.project).name == "Imported project"
+
+      assert {:error, {:unknown_columns, "projects", ["deleted_at"]}} =
+               RowWriter.update_row("projects", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
     test "updates soft-deleted rows", ctx do
       ctx =
         ctx
         |> Factory.add_space(:space)
-        |> Factory.add_project(:project, :space)
+        |> Factory.add_messages_board(:board, :space)
+        |> Factory.add_message(:message, :board)
 
-      {:ok, deleted_project} = Repo.soft_delete(ctx.project)
+      {:ok, deleted_message} = Repo.soft_delete(ctx.message)
 
-      refute Repo.get(Project, deleted_project.id)
+      refute Repo.get(Message, deleted_message.id)
 
       assert :ok =
                RowWriter.update_row(
-                 "projects",
+                 "messages",
                  %{
-                   "id" => deleted_project.id,
-                   "name" => "Updated Archived Project"
+                   "id" => deleted_message.id,
+                   "title" => "Updated Archived Discussion"
                  }
                )
 
-      refute Repo.get(Project, deleted_project.id)
+      refute Repo.get(Message, deleted_message.id)
 
-      project = Repo.get!(Project, deleted_project.id, with_deleted: true)
+      message = Repo.get!(Message, deleted_message.id, with_deleted: true)
 
-      assert project.name == "Updated Archived Project"
-      assert project.deleted_at == deleted_project.deleted_at
+      assert message.title == "Updated Archived Discussion"
+      assert message.deleted_at == deleted_message.deleted_at
     end
 
     test "casts maps and embeds", ctx do

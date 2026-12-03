@@ -6,7 +6,11 @@ defmodule Operately.Data.Change122BackfillProjectTaskBoardsTest do
   alias Operately.Tasks.Task
   alias OperatelyWeb.Paths
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup ctx do
+    LegacyProject.restore_deletion_column()
+
     # Restore the schema this historical backfill ran against; sandbox rollback undoes it.
     Repo.query!("ALTER TABLE projects ADD COLUMN task_statuses jsonb[] DEFAULT '{}', ADD COLUMN tasks_kanban_state jsonb DEFAULT '{}'")
     Repo.query!("ALTER TABLE tasks ALTER COLUMN board_id DROP NOT NULL")
@@ -72,7 +76,7 @@ defmodule Operately.Data.Change122BackfillProjectTaskBoardsTest do
 
     ctx = Factory.add_project_task(ctx, :deleted_task, nil, project_id: ctx.deleted.id)
     ctx.closed |> change(status: "closed", closed_at: ~U[2021-01-01 00:00:00Z]) |> Repo.update!()
-    Repo.soft_delete!(ctx.deleted)
+    LegacyProject.mark_deleted!(ctx.deleted)
     ctx = Factory.create_space_task(ctx, :space_task, :space)
     space_boards = Repo.all(from b in Change.Board, where: not is_nil(b.space_id), order_by: b.id)
     space_task = Repo.reload!(ctx.space_task)

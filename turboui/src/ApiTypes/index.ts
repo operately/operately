@@ -2064,8 +2064,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;

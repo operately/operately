@@ -26,7 +26,6 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Projects.Project do
       updated_at: OperatelyWeb.Api.Serializer.serialize(project.updated_at),
       closed_at: OperatelyWeb.Api.Serializer.serialize(project.closed_at),
       timeframe: OperatelyWeb.Api.Serializer.serialize(project.timeframe),
-      is_archived: project.deleted_at != nil,
       is_outdated: Operately.Projects.outdated?(project),
       space: OperatelyWeb.Api.Serializer.serialize(project.group),
       resource_hub: OperatelyWeb.Api.Serializer.serialize(project.resource_hub),

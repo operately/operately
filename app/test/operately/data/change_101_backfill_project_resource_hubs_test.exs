@@ -8,7 +8,11 @@ defmodule Operately.Data.Change101BackfillProjectResourceHubsTest do
   alias Operately.ResourceHubs.ResourceHub
   alias Operately.Support.Factory
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup ctx do
+    LegacyProject.restore_deletion_column()
+
     ctx =
       Factory.setup(ctx)
       |> Factory.add_space(:space)
@@ -18,7 +22,7 @@ defmodule Operately.Data.Change101BackfillProjectResourceHubsTest do
 
     remove_project_resource_hub(ctx.project_without_hub)
     remove_project_resource_hub(ctx.soft_deleted_project_without_hub)
-    {:ok, _} = Repo.soft_delete(ctx.soft_deleted_project_without_hub)
+    LegacyProject.mark_deleted!(ctx.soft_deleted_project_without_hub)
 
     {:ok, ctx}
   end

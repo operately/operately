@@ -25,7 +25,6 @@ defmodule OperatelyWeb.Api.Projects.List do
     field? :include_champion, :boolean, null: true
     field? :include_reviewer, :boolean, null: true
     field? :include_goal, :boolean, null: true
-    field? :include_archived, :boolean, null: true
     field? :include_privacy, :boolean, null: true
     field? :include_retrospective, :boolean, null: true
   end
@@ -53,7 +52,7 @@ defmodule OperatelyWeb.Api.Projects.List do
     |> apply_role_filter(person, inputs)
     |> include_requested(include_filters)
     |> Project.order_by_name()
-    |> Repo.all(with_deleted: inputs[:include_archived] == true)
+    |> Repo.all()
     |> Project.after_load_hooks()
     |> load_privacy(inputs[:include_privacy])
   end

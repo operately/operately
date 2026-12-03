@@ -13,7 +13,7 @@ defmodule Operately.Projects.ListOperation do
     query = apply_company_filter(query, filters[:company_id])
     query = apply_role_filter(query, person, filters[:filter])
 
-    Repo.all(query, [with_deleted: filters[:include_archived]])
+    Repo.all(query)
   end
 
   defp apply_visibility_filter(query, person) do

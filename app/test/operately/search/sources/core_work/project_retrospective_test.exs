@@ -52,11 +52,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospectiveTest do
     assert entry_attrs(ctx.retrospective.id).body == ""
   end
 
-  test "skips retrospectives whose project or space is deleted", ctx do
-    ctx.project |> Repo.soft_delete!()
-    assert :skip = ctx.retrospective |> fetch_record() |> ProjectRetrospectiveSource.to_entry()
-
-    ctx.project |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
+  test "skips retrospectives whose space is deleted", ctx do
     ctx.space |> Repo.soft_delete!()
     assert :skip = ctx.retrospective |> fetch_record() |> ProjectRetrospectiveSource.to_entry()
   end

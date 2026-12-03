@@ -123,19 +123,6 @@ defmodule Operately.Notifications.DigestItemsTest do
     end
   end
 
-  test "project check-in digest includes soft-deleted projects", ctx do
-    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
-    check_in = with_check_in_description(ctx.check_in)
-    notification = check_in_notification(ctx.creator, ctx.project, check_in)
-    Repo.soft_delete!(ctx.project)
-
-    {items, included} = DigestItems.build([notification], ctx.creator)
-
-    assert [item] = items
-    assert item.parent_id == ctx.project.id
-    assert included == [notification]
-  end
-
   test "a check-in activity without a check-in ID is skipped while the remaining notification is included", ctx do
     ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
     valid = check_in_notification(ctx.creator, ctx.project, with_check_in_description(ctx.check_in))

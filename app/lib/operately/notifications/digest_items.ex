@@ -40,7 +40,7 @@ defmodule Operately.Notifications.DigestItems do
         project_ids = activities |> Enum.map(& &1.content["project_id"]) |> Enum.uniq()
         check_in_ids = activities |> Enum.map(& &1.content["check_in_id"]) |> Enum.uniq()
 
-        projects = Repo.all(from(p in Project, where: p.id in ^project_ids), with_deleted: true) |> Map.new(&{&1.id, &1})
+        projects = Repo.all(from(p in Project, where: p.id in ^project_ids)) |> Map.new(&{&1.id, &1})
         check_ins = Repo.all(from(c in CheckIn, where: c.id in ^check_in_ids)) |> Map.new(&{&1.id, &1})
         activities = Repo.preload(activities, author: :company) |> Map.new(&{&1.id, &1})
 

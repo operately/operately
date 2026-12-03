@@ -80,7 +80,6 @@ defmodule Operately.Assignments.Loader do
       as: :project,
       where: assignee.person_id == ^person.id,
       where: fragment("not (?->>'closed')::boolean", t.task_status),
-      where: is_nil(project.deleted_at),
       where: project.status == "active" and is_nil(project.closed_at)
     )
   end
@@ -120,7 +119,6 @@ defmodule Operately.Assignments.Loader do
       join: champion in assoc(project, :champion),
       where: m.status == :pending,
       where: champion.id == ^person.id,
-      where: is_nil(project.deleted_at),
       where: project.status == "active" and is_nil(project.closed_at)
     )
   end
@@ -194,7 +192,6 @@ defmodule Operately.Assignments.Loader do
       where: p.next_check_in_scheduled_at <= ^DateTime.utc_now(),
       where: p.status == "active",
       where: champion.id == ^person.id,
-      where: is_nil(p.deleted_at),
       where:
         fragment(
           "(p0.timeframe->'contextual_start_date'->>'date' <= ? OR p0.timeframe->'contextual_start_date'->>'date' IS NULL)",
@@ -249,7 +246,7 @@ defmodule Operately.Assignments.Loader do
       on: reviewer_change.project_id == project.id,
       where: is_nil(c.acknowledged_by_id),
       where: c.state == :published,
-      where: project.status == "active" and is_nil(project.deleted_at),
+      where: project.status == "active",
       where:
         (reviewer.id == ^person.id and author.id != reviewer.id) or
           (champion.id == ^person.id and author.id != champion.id),
@@ -382,7 +379,7 @@ defmodule Operately.Assignments.Loader do
       left_join: champion in assoc(project, :champion),
       left_join: reviewer in assoc(project, :reviewer),
       where: is_nil(r.acknowledged_by_id),
-      where: project.status == "closed" and is_nil(project.deleted_at),
+      where: project.status == "closed",
       where:
         (reviewer.id == ^person.id and author.id != reviewer.id) or
           (champion.id == ^person.id and author.id != champion.id)

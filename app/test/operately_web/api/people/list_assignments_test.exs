@@ -496,7 +496,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
         due_date: ContextualDate.create_day_date(past_date_as_date())
       })
 
-      Repo.soft_delete(project)
+      assert {:ok, _} = Operately.Projects.delete_project(project)
 
       assert {200, %{due_soon: due_soon, needs_review: needs_review, upcoming: upcoming} = _res} = query(ctx.conn, [:people, :list_assignments], %{})
 
@@ -584,8 +584,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
         status: :pending
       })
 
-      # Soft delete the project
-      Repo.soft_delete(project)
+      assert {:ok, _} = Operately.Projects.delete_project(project)
 
       assert {200, %{due_soon: due_soon, needs_review: needs_review, upcoming: upcoming} = _res} = query(ctx.conn, [:people, :list_assignments], %{})
 
