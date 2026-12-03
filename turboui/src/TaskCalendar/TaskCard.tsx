@@ -1,0 +1,56 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
+import { AvatarList } from "../Avatar";
+import { IconCircleDashed } from "../icons";
+import { StatusSelector } from "../StatusSelector";
+import type { Task } from "../TaskBoard/types";
+import classNames from "../utils/classnames";
+
+const colors = {
+  gray: "border-content-subtle bg-surface-dimmed text-content-dimmed",
+  blue: "border-callout-info-content bg-callout-info-bg text-callout-info-content",
+  green: "border-callout-success-content bg-callout-success-bg text-callout-success-content",
+  red: "border-callout-error-content bg-callout-error-bg text-callout-error-content",
+};
+
+export function TaskCard({ task, expanded }: { task: Task; expanded?: boolean }) {
+  const { t } = useTranslation();
+  const people = task.assignees ?? [];
+  const status = task.status;
+  const Icon = status ? StatusSelector.STATUS_ICON_COMPONENTS[status.icon] : IconCircleDashed;
+  const label = status?.label ?? t("No status");
+  const names = people.map((person) => person.fullName).join(", ");
+
+  return (
+    <div
+      data-task-status={status?.value}
+      data-test-id={`calendar-task-${task.id}`}
+      title={[task.title, label, names].filter(Boolean).join(" · ")}
+      className={classNames(
+        "w-full min-w-0 rounded border-l-2 px-1.5 text-left",
+        expanded ? "py-2" : "py-1",
+        colors[status?.color ?? "gray"],
+      )}
+    >
+      <div
+        className={classNames(
+          "font-semibold text-content-accent",
+          expanded ? "whitespace-normal text-sm" : "truncate text-xs",
+        )}
+      >
+        {task.title}
+      </div>
+      <div className="mt-0.5 flex min-w-0 items-center justify-between gap-1">
+        <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium">
+          <Icon size={12} className="shrink-0" />
+          <span className="truncate">{label}</span>
+        </span>
+        {people.length > 0 && (
+          <span className="shrink-0" role="img" aria-label={names}>
+            <AvatarList people={people} size={16} maxElements={2} stacked stackSpacing="-space-x-1.5" wrap={false} />
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

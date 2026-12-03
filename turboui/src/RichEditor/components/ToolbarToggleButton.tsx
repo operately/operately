@@ -23,7 +23,14 @@ export function ToolbarToggleButton({ children, isActive, title, onClick }): JSX
 
   return (
     <Tooltip content={title} size="sm" disableHoverableContent>
-      <button onClick={handleClick} className={className} aria-label={title} data-test-id={testId} tabIndex={-1}>
+      <button
+        type="button"
+        onClick={handleClick}
+        className={className}
+        aria-label={title}
+        data-test-id={testId}
+        tabIndex={-1}
+      >
         {children}
       </button>
     </Tooltip>

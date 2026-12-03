@@ -30,6 +30,7 @@ function LoadedTasksSection({ state }: { state: ProjectPage.State }) {
   const canPersistTasksView = state.permissions.canEdit || false;
   const [taskDisplayMode, setTaskDisplayMode] = useTaskDisplayMode({
     tasksView: state.tasksView,
+    calendarEnabled: true,
     canPersistTasksView,
     onTasksViewChange: state.onTasksViewChange,
   });
@@ -72,9 +73,10 @@ function LoadedTasksSection({ state }: { state: ProjectPage.State }) {
 
   const canEdit = state.permissions.canEdit || false;
 
-  if (taskDisplayMode === "board") {
+  if (taskDisplayMode !== "list") {
     return (
       <TasksBoardView
+        formattedTimePreferences={state.formattedTimePreferences}
         displayMode={taskDisplayMode}
         onDisplayModeChange={handleDisplayModeChange}
         selectedMilestone={selectedMilestone}
@@ -111,6 +113,7 @@ function LoadedTasksSection({ state }: { state: ProjectPage.State }) {
   return (
     <div className="flex-1 flex flex-col overflow-hidden pt-1">
       <TaskBoard
+        calendarEnabled
         tasks={tasks.filter((task) => !task.archivedAt)}
         milestones={state.milestones}
         searchableMilestones={state.searchableMilestones}

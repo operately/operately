@@ -1,5 +1,5 @@
 import React from "react";
-import hotkeys from "hotkeys-js";
+import { useTaskCreateShortcut } from "./useTaskCreateShortcut";
 import { InlineTaskCreatorHandle } from "../components/InlineTaskCreator";
 
 export interface UseInlineTaskCreatorOptions {
@@ -52,32 +52,12 @@ export function useInlineTaskCreator(options: UseInlineTaskCreatorOptions = {}) 
     return { onMouseEnter: enter, onMouseLeave: leave };
   }, []);
 
-  React.useEffect(() => {
-    if (!enabled) return;
-
-    const handler = (evt: KeyboardEvent) => {
-      const target = evt.target as HTMLElement | null;
-      const tag = target?.tagName;
-      const isEditable =
-        !!target && (target.isContentEditable || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT");
-      if (isEditable) return;
-      if (requireHoverRef.current && !isHoveredRef.current && !isActive?.()) return;
-
-      evt.preventDefault();
-      // Stop other handlers from also reacting to this key
-      try {
-        // KeyboardEvent extends Event and supports stopImmediatePropagation in modern browsers
-        (evt as Event).stopImmediatePropagation();
-      } catch {
-        evt.stopPropagation();
-      }
-
-      openCreator();
-    };
-
-    hotkeys(hotkey, handler);
-    return () => hotkeys.unbind(hotkey, handler);
-  }, [enabled, hotkey, isActive, openCreator, requireHover]);
+  useTaskCreateShortcut({
+    enabled,
+    hotkey,
+    isActive: () => !requireHover || isHoveredRef.current || Boolean(isActive?.()),
+    onOpen: openCreator,
+  });
 
   return { open, openCreator, closeCreator, focusCreator, creatorRef, hoverBind } as const;
 }
