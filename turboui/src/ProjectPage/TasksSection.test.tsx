@@ -29,7 +29,7 @@ jest.mock("../TaskBoard", () => ({
 }));
 const state = { tasks: [], milestones: [], permissions: {}, tasksView: "list" } as unknown as ProjectPage.State;
 
-it.each(["list", "board"])("shows a skeleton instead of an empty %s while tasks load", (tasksView) => {
+it.each(["list", "board", "calendar"])("shows a skeleton instead of an empty %s while tasks load", (tasksView) => {
   const props = { ...state, tasksView } as ProjectPage.State;
   const { rerender } = render(<TasksSection state={{ ...props, tasksLoading: true }} />);
   expect(screen.getByRole("status")).toHaveAttribute("aria-label", "Loading tasks");

@@ -198,7 +198,7 @@ function LoadedPage() {
   const { statuses, handleSaveStatuses } = Projects.useTaskStatuses(board.id, board.taskStatuses, refresh);
 
   const handleTasksViewChange = React.useCallback(
-    async (tasksView: "list" | "board") => {
+    async (tasksView: NonNullable<typeof project.tasksView>) => {
       try {
         await updateTasksView.mutateAsync({
           projectId: project.id,
@@ -480,7 +480,7 @@ function LoadedPage() {
 
     statuses,
     onSaveCustomStatuses: handleSaveStatuses,
-    tasksView: project.tasksView === "board" ? "board" : "list",
+    tasksView: project.tasksView ?? "list",
     onTasksViewChange: handleTasksViewChange,
 
     richTextHandlers,

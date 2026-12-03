@@ -1,0 +1,36 @@
+.task-calendar {
+  --fc-classic-background: var(--color-surface-base);
+  --fc-classic-border: var(--color-surface-outline);
+  --fc-classic-strong-border: var(--color-content-subtle);
+  --fc-classic-faint: var(--color-surface-accent);
+  --fc-classic-muted: var(--color-surface-dimmed);
+  --fc-classic-strong: var(--color-surface-subtle);
+  --fc-classic-foreground: var(--color-content-base);
+  --fc-classic-muted-foreground: var(--color-content-dimmed);
+  --fc-classic-faint-foreground: var(--color-content-subtle);
+  --fc-classic-primary: var(--color-brand-1);
+  --fc-classic-highlight: var(--color-surface-highlight);
+  --fc-classic-today: var(--color-surface-highlight);
+  --fc-classic-small-dot-width: 6px;
+  font-size: 0.875rem;
+}
+
+.task-calendar .calendar-date {
+  justify-content: flex-start;
+}
+.task-calendar .calendar-event {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.task-calendar .calendar-event-inner {
+  padding: 0;
+}
+.task-calendar .calendar-today {
+  min-width: 1.45rem;
+  text-align: center;
+  border-radius: 1rem;
+  background: var(--color-brand-1);
+  color: var(--color-white-1);
+}
