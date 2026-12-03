@@ -423,8 +423,8 @@
         "goal",
         "milestone",
         "document",
-        "project_check_in",
         "kpi",
+        "project_check_in",
         "project_retrospective",
         "project_discussion",
         "goal_discussion",
@@ -14760,6 +14760,17 @@
       },
       "goal_target_updates": {
         "fields": [
+          {
+            "default": null,
+            "name": "baseline_period",
+            "type": {
+              "name": "date",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
           {
             "default": null,
             "name": "id",
