@@ -10,6 +10,8 @@ defmodule OperatelyWeb.Api.Goals.List do
 
   alias OperatelyWeb.Api.Serializer
   alias Operately.Goals.Goal
+  alias Operately.Projects.Project
+  alias Operately.Groups.Group
 
   inputs do
     field? :space_id, :id, null: true
@@ -35,24 +37,38 @@ defmodule OperatelyWeb.Api.Goals.List do
 
   defp load(person, inputs) do
     include_filters = extract_include_filters(inputs)
+    visible_parents = from(g in Goal, as: :goal) |> filter_by_view_access(person.id)
 
-    from(p in Goal, as: :goal, preload: [:parent_goal, :checks, targets: ^Operately.Goals.visible_targets(person)])
+    from(p in Goal, as: :goal, preload: [:checks, parent_goal: ^visible_parents, targets: ^Operately.Goals.visible_targets(person)])
     |> Goal.scope_space(inputs[:space_id])
     |> Goal.scope_company(person.company_id)
-    |> include_requested(include_filters)
+    |> include_requested(include_filters, person)
     |> filter_by_view_access(person.id)
     |> Repo.all()
   end
 
-  defp include_requested(query, requested) do
+  defp include_requested(query, requested, person) do
     Enum.reduce(requested, query, fn include, q ->
       case include do
-        :include_projects -> from p in q, preload: [projects: [:champion, :reviewer]]
-        :include_space -> from p in q, preload: [:group]
-        :include_champion -> from p in q, preload: [:champion]
-        :include_reviewer -> from p in q, preload: [:reviewer]
-        :include_last_check_in -> from p in q, preload: [last_update: [:author, [reactions: :person]]]
-        _ -> q
+        :include_projects ->
+          projects = from(p in Project, preload: [:champion, :reviewer]) |> filter_by_view_access(person.id)
+          from p in q, preload: [projects: ^projects]
+
+        :include_space ->
+          spaces = from(s in Group, as: :space) |> filter_by_view_access(person.id)
+          from p in q, preload: [group: ^spaces]
+
+        :include_champion ->
+          from p in q, preload: [:champion]
+
+        :include_reviewer ->
+          from p in q, preload: [:reviewer]
+
+        :include_last_check_in ->
+          from p in q, preload: [last_update: [:author, [reactions: :person]]]
+
+        _ ->
+          q
       end
     end)
   end
