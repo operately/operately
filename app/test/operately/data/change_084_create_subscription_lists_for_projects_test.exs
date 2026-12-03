@@ -6,7 +6,11 @@ defmodule Operately.Data.Change084CreateSubscriptionListsForProjectsTest do
   alias Operately.Notifications.SubscriptionList
   alias Operately.Support.Factory
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup ctx do
+    LegacyProject.restore_deletion_column()
+
     ctx =
       Factory.setup(ctx)
       |> Factory.add_space(:space)

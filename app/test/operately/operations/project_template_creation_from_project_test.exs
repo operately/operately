@@ -609,9 +609,9 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
 
     assert {:error, :creator_scope_mismatch} = create_template(%{ctx | source: source}, creator_id: other_creator.id)
 
-    deleted = source |> update_project!(%{deleted_at: DateTime.utc_now()})
+    assert {:ok, _} = Operately.Projects.delete_project(source)
 
-    assert {:error, :project_not_active} = create_template(%{ctx | source: deleted})
+    assert {:error, :project_not_found} = create_template(ctx)
     assert Repo.aggregate(ProjectTemplate, :count) == 0
   end
 

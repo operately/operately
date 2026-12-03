@@ -11,7 +11,7 @@ defmodule Operately.Projects.CheckIn do
 
   schema "project_check_ins" do
     belongs_to :author, Operately.People.Person, foreign_key: :author_id
-    belongs_to :project, Operately.Projects.Project, foreign_key: :project_id, where: [deleted_at: nil]
+    belongs_to :project, Operately.Projects.Project, foreign_key: :project_id
     belongs_to :subscription_list, Notifications.SubscriptionList, foreign_key: :subscription_list_id
 
     field :status, Ecto.Enum, values: @valid_statuses

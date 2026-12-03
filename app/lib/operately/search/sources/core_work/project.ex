@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.Project do
     |> order_by([project], asc: project.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,7 +30,7 @@ defmodule Operately.Search.Sources.CoreWork.Project do
     |> where([project], project.id in ^ids)
     |> order_by([project], asc: project.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -80,7 +80,6 @@ defmodule Operately.Search.Sources.CoreWork.Project do
   defp after_cursor(query, nil), do: query
   defp after_cursor(query, cursor), do: where(query, [project], project.id > ^cursor)
 
-  defp state(%{deleted_at: deleted_at}) when not is_nil(deleted_at), do: :archived
   defp state(%{closed_at: closed_at}) when not is_nil(closed_at), do: :closed
   defp state(%{status: "closed"}), do: :closed
   defp state(%{status: "paused"}), do: :paused

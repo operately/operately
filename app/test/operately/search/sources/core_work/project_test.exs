@@ -32,15 +32,15 @@ defmodule Operately.Search.Sources.CoreWork.ProjectTest do
     assert NaiveDateTime.compare(attrs.source_updated_at, ctx.project.updated_at) in [:eq, :gt]
   end
 
-  test "indexes archived, closed, and paused projects with deterministic state precedence", ctx do
+  test "indexes closed and paused projects with deterministic state precedence", ctx do
     paused = update_project(ctx, %{status: "paused"}).project
     assert entry_attrs(paused.id).state == :paused
 
     closed = update_project(%{ctx | project: paused}, %{status: "closed", closed_at: DateTime.utc_now()}).project
     assert entry_attrs(closed.id).state == :closed
 
-    Repo.soft_delete!(closed)
-    assert entry_attrs(closed.id).state == :archived
+    assert {:ok, _} = Operately.Projects.delete_project(closed)
+    assert {:ok, []} = ProjectSource.fetch_by_ids([closed.id])
   end
 
   test "uses stable UUID keyset pagination and excludes projects in deleted spaces", ctx do

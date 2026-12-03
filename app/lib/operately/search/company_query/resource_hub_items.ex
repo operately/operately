@@ -174,7 +174,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
       from(hub in ResourceHub,
         join: project in assoc(hub, :project),
         join: context in assoc(project, :access_context),
-        where: project.company_id == ^company_id and is_nil(project.deleted_at),
+        where: project.company_id == ^company_id,
         select: %{
           resource_hub_id: hub.id,
           company_id: project.company_id,

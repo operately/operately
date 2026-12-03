@@ -1047,8 +1047,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :permissions, :project_permissions, null: true
     field? :next_milestone, :milestone, null: true
     field? :is_pinned, :boolean, null: true
-    field? :is_archived, :boolean, null: true
-    field? :archived_at, :date, null: true
     field? :champion, :person, null: true
     field? :reviewer, :person, null: true
     field? :access_levels, :access_levels, null: true

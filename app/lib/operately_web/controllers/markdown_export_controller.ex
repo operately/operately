@@ -15,7 +15,7 @@ defmodule OperatelyWeb.MarkdownExportController do
 
     with {:ok, person} <- find_me(conn),
          {:ok, project_id} <- decode_id(id_without_comments(id)),
-         {:ok, project} <- ProjectSchema.get(person, id: project_id, opts: [with_deleted: true]) do
+         {:ok, project} <- ProjectSchema.get(person, id: project_id) do
       markdown = Project.render(project)
       filename = sanitize_filename(project.name || "project")
 

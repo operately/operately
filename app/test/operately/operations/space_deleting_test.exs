@@ -31,7 +31,7 @@ defmodule Operately.Operations.SpaceDeletingTest do
         Operately.CommentsFixtures.comment_fixture(ctx.creator, %{entity_id: discussion.id, entity_type: :message})
       end
 
-    Repo.soft_delete!(ctx.project)
+    Repo.soft_delete!(ctx.project_discussion)
 
     assert {:ok, _} = ctx.space |> Repo.preload(:company) |> SpaceDeleting.run()
     for reply <- replies, do: refute(Repo.get(Comment, reply.id))

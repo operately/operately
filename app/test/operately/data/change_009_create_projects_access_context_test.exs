@@ -14,7 +14,11 @@ defmodule Operately.Data.Change009CreateProjectsAccessContextTest do
   alias Operately.Projects.Project
   alias Operately.Data.Change009CreateProjectsAccessContext
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup do
+    LegacyProject.restore_deletion_column()
+
     company = company_fixture()
     creator = person_fixture_with_account(%{company_id: company.id})
     group = group_fixture(creator)
@@ -54,7 +58,7 @@ defmodule Operately.Data.Change009CreateProjectsAccessContextTest do
 
   test "creates access_context for soft-deleted projects", ctx do
     project_soft_deleted = create_project(%{company_id: ctx.company.id, group_id: ctx.group.id, creator_id: ctx.creator.id})
-    Repo.soft_delete(project_soft_deleted)
+    LegacyProject.mark_deleted!(project_soft_deleted)
 
     create_project(%{company_id: ctx.company.id, group_id: ctx.group.id, creator_id: ctx.creator.id})
 
