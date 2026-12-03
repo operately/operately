@@ -5840,8 +5840,8 @@ msgid "Active members"
 msgstr "Активные участники"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:124
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:131
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:122
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:129
 msgid "Active tasks"
 msgstr "Активные задачи"
 
@@ -6189,7 +6189,7 @@ msgid "Add new team members, update profiles, or remove access as needed."
 msgstr "Добавляйте участников команды, обновляйте профили или отзывайте доступ при необходимости."
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:408
+#: ../turboui/src/TaskCreationModal/index.tsx:429
 #: ../turboui/src/TaskPage/Overview.tsx:18
 msgid "Add notes about this task..."
 msgstr "Добавьте заметки об этой задаче..."
@@ -6270,7 +6270,8 @@ msgstr "Добавьте показатели для отслеживания к
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:293
 #: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:85
 #: ../turboui/src/TaskBoard/components/MilestoneCard.tsx:242
-#: ../turboui/src/TaskBoard/components/index.tsx:377
+#: ../turboui/src/TaskBoard/components/index.tsx:379
+#: ../turboui/src/TaskCalendar/Calendar.tsx:141
 #: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:540
 msgid "Add task"
 msgstr "Добавить задачу"
@@ -6292,7 +6293,7 @@ msgid "Add the first task to define the work."
 msgstr "Добавьте первую задачу, чтобы определить работу."
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/index.tsx:331
+#: ../turboui/src/TaskBoard/components/index.tsx:333
 msgid "Add the first task to start breaking down the work."
 msgstr "Добавьте первую задачу, чтобы начать разбивать работу на части."
 
@@ -6808,8 +6809,8 @@ msgid "Archived task board"
 msgstr "Доска задач архивирована"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:124
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:134
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:122
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:132
 msgid "Archived tasks"
 msgstr "Архивные задачи"
 
@@ -6921,7 +6922,7 @@ msgid "Assign as reviewer"
 msgstr "Назначить куратором"
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:345
+#: ../turboui/src/TaskCreationModal/index.tsx:366
 msgid "Assign people"
 msgstr "Назначить людей"
 
@@ -6987,8 +6988,8 @@ msgstr "Исполнитель — не %{name}"
 
 #.elixir
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:137
-#: ../turboui/src/TaskCreationModal/index.tsx:339
+#: ../turboui/src/TaskCreationModal/index.tsx:144
+#: ../turboui/src/TaskCreationModal/index.tsx:360
 #: ../turboui/src/TaskPage/Sidebar.tsx:302
 #: ../turboui/src/TaskPage/Sidebar.tsx:349
 #: lib/operately/md/task.ex:58
@@ -7411,7 +7412,7 @@ msgid "Blocked or intentionally stopped"
 msgstr "Заблокировано или намеренно остановлено"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:85
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:65
 msgid "Board"
 msgstr "Доска"
 
@@ -7494,6 +7495,12 @@ msgstr "УЧАСТНИК ПРОЕКТА"
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:82
 msgid "Cadence"
 msgstr "Периодичность"
+
+#.frontend
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:66
+#: ../turboui/src/TaskCalendar/Calendar.tsx:124
+msgid "Calendar"
+msgstr "Календарь"
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:137
@@ -7627,7 +7634,7 @@ msgstr "Куратор и ответственный не могут быть о
 #: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:104
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:109
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:596
-#: ../turboui/src/TaskCreationModal/index.tsx:387
+#: ../turboui/src/TaskCreationModal/index.tsx:408
 #: ../turboui/src/TaskPage/DeleteModal.tsx:75
 #: ../turboui/src/TaskPage/MoveModal.tsx:197
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:75
@@ -8507,8 +8514,8 @@ msgid "Color Mode"
 msgstr "Цветовой режим"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:157
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:169
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:155
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:167
 msgid "Column colors"
 msgstr "Цвета столбцов"
 
@@ -9484,8 +9491,8 @@ msgid "Create Space"
 msgstr "Создать пространство"
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:111
-#: ../turboui/src/TaskCreationModal/index.tsx:285
+#: ../turboui/src/TaskCreationModal/index.tsx:117
+#: ../turboui/src/TaskCreationModal/index.tsx:306
 msgid "Create Task"
 msgstr "Создать задачу"
 
@@ -9569,7 +9576,7 @@ msgstr "Создать веху"
 #: ../turboui/src/GoalTargetList/index.tsx:284
 #: ../turboui/src/MilestoneList/AddMilestoneForm.tsx:103
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:105
-#: ../turboui/src/TaskCreationModal/index.tsx:382
+#: ../turboui/src/TaskCreationModal/index.tsx:403
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:76
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:177
 msgid "Create more"
@@ -9605,7 +9612,7 @@ msgid "Create project"
 msgstr "Создать проект"
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:390
+#: ../turboui/src/TaskCreationModal/index.tsx:411
 msgid "Create task"
 msgstr "Создать задачу"
 
@@ -10471,7 +10478,7 @@ msgid "Dismiss message"
 msgstr "Закрыть сообщение"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:42
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:52
 #: ../turboui/src/WorkMapV2/Toolbar.tsx:82
 msgid "Display"
 msgstr "Отображение"
@@ -10483,7 +10490,7 @@ msgid "Display Name"
 msgstr "Отображаемое название"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:37
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:47
 msgid "Display options"
 msgstr "Настройки отображения"
 
@@ -10723,10 +10730,10 @@ msgstr "Срок: <date/>"
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:146
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:93
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:102
-#: ../turboui/src/TaskCreationModal/index.tsx:125
-#: ../turboui/src/TaskPage/Sidebar.tsx:74
+#: ../turboui/src/TaskCreationModal/index.tsx:132
 #: ../turboui/src/TaskPage/Sidebar.tsx:257
 #: ../turboui/src/TaskPage/Sidebar.tsx:332
+#: ../turboui/src/TaskPage/Sidebar.tsx:74
 #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:213
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:38
 #: ../turboui/src/WorkMapV2/Table.tsx:22
@@ -11334,8 +11341,8 @@ msgid "Enter password"
 msgstr "Введите пароль"
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:118
-#: ../turboui/src/TaskCreationModal/index.tsx:292
+#: ../turboui/src/TaskCreationModal/index.tsx:124
+#: ../turboui/src/TaskCreationModal/index.tsx:313
 msgid "Enter task title"
 msgstr "Введите название задачи"
 
@@ -11399,11 +11406,11 @@ msgstr "Введите нулевое или положительное числ
 #: assets/js/models/comments/useDeleteComment.tsx:34
 #: assets/js/models/comments/useEditComment.tsx:36
 #: assets/js/models/comments/useOptimisticCommentUpdates.ts:124
+#: assets/js/models/comments/useOptimisticComments.tsx:110
+#: assets/js/models/comments/useOptimisticComments.tsx:133
 #: assets/js/models/comments/useOptimisticComments.tsx:42
 #: assets/js/models/comments/useOptimisticComments.tsx:77
 #: assets/js/models/comments/useOptimisticComments.tsx:94
-#: assets/js/models/comments/useOptimisticComments.tsx:110
-#: assets/js/models/comments/useOptimisticComments.tsx:133
 #: assets/js/models/goals/useGoalTargets.ts:65
 #: assets/js/models/goals/useGoalTargets.ts:89
 #: assets/js/models/kpis/useKpiGoalLinks.ts:23
@@ -11452,18 +11459,18 @@ msgstr "Введите нулевое или положительное числ
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/ProjectPage/index.tsx:215
 #: assets/js/pages/ProjectPage/index.tsx:292
-#: assets/js/pages/ProjectPage/index.tsx:799
-#: assets/js/pages/ProjectPage/index.tsx:828
+#: assets/js/pages/ProjectPage/index.tsx:795
+#: assets/js/pages/ProjectPage/index.tsx:824
 #: assets/js/pages/SpaceKanbanPage/useSpaceTaskStatuses.tsx:67
 #: assets/js/pages/SpaceKpisPage/page.tsx:107
 #: assets/js/pages/SpacePage/page.tsx:119
-#: assets/js/pages/TaskPage/index.tsx:84
-#: assets/js/pages/TaskPage/index.tsx:93
 #: assets/js/pages/TaskPage/index.tsx:102
 #: assets/js/pages/TaskPage/index.tsx:115
 #: assets/js/pages/TaskPage/index.tsx:132
 #: assets/js/pages/TaskPage/index.tsx:140
 #: assets/js/pages/TaskPage/index.tsx:170
+#: assets/js/pages/TaskPage/index.tsx:84
+#: assets/js/pages/TaskPage/index.tsx:93
 msgid "Error"
 msgstr "Ошибка"
 
@@ -11887,7 +11894,7 @@ msgstr "Не удалось скопировать ссылку на комме�
 #~ msgstr "Не удалось создать учётную запись"
 
 #.frontend
-#: assets/js/pages/ProjectPage/index.tsx:799
+#: assets/js/pages/ProjectPage/index.tsx:795
 msgid "Failed to create milestone"
 msgstr "Не удалось создать веху"
 
@@ -12155,7 +12162,7 @@ msgid "Failed to update due date."
 msgstr "Не удалось обновить срок выполнения."
 
 #.frontend
-#: assets/js/pages/ProjectPage/index.tsx:828
+#: assets/js/pages/ProjectPage/index.tsx:824
 msgid "Failed to update milestone"
 msgstr "Не удалось обновить веху"
 
@@ -13924,7 +13931,7 @@ msgid "Latest value"
 msgstr "Последнее значение"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:51
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:61
 msgid "Layout"
 msgstr "Расположение"
 
@@ -14120,7 +14127,7 @@ msgid "Links"
 msgstr "Ссылки"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:67
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:64
 msgid "List"
 msgstr "Список"
 
@@ -14561,8 +14568,8 @@ msgstr "Упомянутый человек"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:94
 #: ../turboui/src/SearchPage/index.tsx:319
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:89
-#: ../turboui/src/TaskCreationModal/index.tsx:161
-#: ../turboui/src/TaskCreationModal/index.tsx:319
+#: ../turboui/src/TaskCreationModal/index.tsx:181
+#: ../turboui/src/TaskCreationModal/index.tsx:340
 #: ../turboui/src/TaskPage/Sidebar.tsx:369
 #: lib/operately/md/task.ex:106
 #: lib/operately/md/task.ex:113
@@ -14737,6 +14744,7 @@ msgstr "Следите за индексированием и исправляй
 
 #.frontend
 #: ../turboui/src/DateField/index.tsx:30
+#: ../turboui/src/TaskCalendar/Calendar.tsx:127
 msgid "Month"
 msgstr "Месяц"
 
@@ -15016,15 +15024,15 @@ msgid "Need help? <guides>Setup guides</guides>"
 msgstr "Нужна помощь? <guides>Руководства по настройке</guides>"
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:74
-#: assets/js/pages/GoalPage/index.tsx:83
-#: assets/js/pages/GoalPage/index.tsx:90
 #: assets/js/pages/GoalPage/index.tsx:100
 #: assets/js/pages/GoalPage/index.tsx:106
 #: assets/js/pages/GoalPage/index.tsx:112
 #: assets/js/pages/GoalPage/index.tsx:118
 #: assets/js/pages/GoalPage/index.tsx:124
 #: assets/js/pages/GoalPage/index.tsx:130
+#: assets/js/pages/GoalPage/index.tsx:74
+#: assets/js/pages/GoalPage/index.tsx:83
+#: assets/js/pages/GoalPage/index.tsx:90
 #: assets/js/pages/InviteTeamPage/index.tsx:63
 #: assets/js/pages/InviteTeamPage/index.tsx:75
 #: assets/js/pages/InviteTeamPage/index.tsx:88
@@ -15034,9 +15042,9 @@ msgstr "Нужна помощь? <guides>Руководства по настр�
 #: assets/js/pages/ProjectPage/index.tsx:127
 #: assets/js/pages/ProjectPage/index.tsx:133
 #: assets/js/pages/ProjectPage/index.tsx:139
-#: assets/js/pages/ProjectPage/index.tsx:674
-#: assets/js/pages/ProjectPage/index.tsx:680
-#: assets/js/pages/ProjectPage/index.tsx:686
+#: assets/js/pages/ProjectPage/index.tsx:670
+#: assets/js/pages/ProjectPage/index.tsx:676
+#: assets/js/pages/ProjectPage/index.tsx:682
 msgid "Network Error"
 msgstr "Ошибка сети"
 
@@ -15177,7 +15185,7 @@ msgid "New invitation URL"
 msgstr "Новая ссылка-приглашение"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/index.tsx:487
+#: ../turboui/src/TaskBoard/components/index.tsx:491
 #: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:301
 msgid "New milestone"
 msgstr "Новая веха"
@@ -15208,7 +15216,7 @@ msgid "New space"
 msgstr "Новое пространство"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/index.tsx:481
+#: ../turboui/src/TaskBoard/components/index.tsx:485
 #: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:298
 msgid "New task"
 msgstr "Новая задача"
@@ -15230,6 +15238,7 @@ msgstr "Новый период: %{new_start_date} → %{new_end_date}"
 
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:97
+#: ../turboui/src/TaskCalendar/Calendar.tsx:113
 #: ../turboui/src/WorkMapV2/PinManager.tsx:261
 #: ../turboui/src/WorkMapV2/Timeline.tsx:248
 #: ../turboui/src/WorkMapV2/Timeline.tsx:249
@@ -15499,6 +15508,8 @@ msgid "No discussions yet."
 msgstr "Никаких обсуждений."
 
 #.elixir
+#: ../turboui/src/TaskCalendar/Calendar.tsx:137
+#: ../turboui/src/TaskCalendar/Calendar.tsx:152
 #: lib/operately_email/emails/assignments_email.ex:209
 msgid "No due date"
 msgstr "Без срока выполнения"
@@ -15598,8 +15609,8 @@ msgstr "Участники не указаны."
 
 #.frontend
 #: ../turboui/src/MilestoneField/index.tsx:96
-#: ../turboui/src/TaskBoard/components/index.tsx:371
-#: ../turboui/src/TaskCreationModal/index.tsx:326
+#: ../turboui/src/TaskBoard/components/index.tsx:373
+#: ../turboui/src/TaskCreationModal/index.tsx:347
 #: ../turboui/src/TaskPage/Sidebar.tsx:377
 #: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:352
 msgid "No milestone"
@@ -15822,8 +15833,9 @@ msgid "No spaces yet"
 msgstr "Пространств пока нет"
 
 #.frontend
-#: ../turboui/src/StatusSelector/index.tsx:61
 #: ../turboui/src/StatusSelector/index.tsx:233
+#: ../turboui/src/StatusSelector/index.tsx:61
+#: ../turboui/src/TaskCalendar/TaskCard.tsx:21
 msgid "No status"
 msgstr "Нет статуса"
 
@@ -15847,10 +15859,15 @@ msgstr "Нет показателей или чек-листа"
 #~ msgid "No task boards yet."
 #~ msgstr "Досок задач пока нет."
 
+#.frontend
+#: ../turboui/src/TaskCalendar/Calendar.tsx:154
+msgid "No tasks without a due date."
+msgstr "Нет задач без срока выполнения."
+
 #.elixir
 #.frontend
 #: ../turboui/src/TaskBoard/components/TaskListEmptyState.tsx:15
-#: ../turboui/src/TaskBoard/components/index.tsx:331
+#: ../turboui/src/TaskBoard/components/index.tsx:333
 #: lib/operately/md/milestone.ex:59
 msgid "No tasks yet."
 msgstr "Задач пока нет."
@@ -15994,8 +16011,8 @@ msgstr "Примечание: вы можете возобновить прое�
 
 #.frontend
 #: ../turboui/src/MilestonePage/index.tsx:285
-#: ../turboui/src/TaskCreationModal/index.tsx:190
-#: ../turboui/src/TaskCreationModal/index.tsx:333
+#: ../turboui/src/TaskCreationModal/index.tsx:211
+#: ../turboui/src/TaskCreationModal/index.tsx:354
 #: ../turboui/src/TaskPage/Overview.tsx:16
 msgid "Notes"
 msgstr "Заметки"
@@ -17241,6 +17258,7 @@ msgid "Preview: %{size}"
 msgstr "Предпросмотр: %{size}"
 
 #.frontend
+#: ../turboui/src/TaskCalendar/Calendar.tsx:110
 #: ../turboui/src/WorkMapV2/PinManager.tsx:258
 #: ../turboui/src/WorkMapV2/Timeline.tsx:245
 #: ../turboui/src/WorkMapV2/Timeline.tsx:246
@@ -18132,9 +18150,9 @@ msgstr "Связанные проекты"
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:66
 #: ../turboui/src/MilestonePage/index.tsx:313
-#: ../turboui/src/TaskCreationModal/index.tsx:301
-#: ../turboui/src/TaskPage/Sidebar.tsx:61
+#: ../turboui/src/TaskCreationModal/index.tsx:322
 #: ../turboui/src/TaskPage/Sidebar.tsx:320
+#: ../turboui/src/TaskPage/Sidebar.tsx:61
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:63
 msgid "Relative due date"
 msgstr "Срок относительно начала проекта"
@@ -18764,7 +18782,7 @@ msgstr "Уровни доступа вернулись к своим прежн�
 
 #.frontend
 #: assets/js/pages/GoalPage/index.tsx:118
-#: assets/js/pages/ProjectPage/index.tsx:680
+#: assets/js/pages/ProjectPage/index.tsx:676
 msgid "Reverted the champion to its previous value."
 msgstr "Восстановлено прежнее назначение ответственного."
 
@@ -18800,13 +18818,13 @@ msgstr "Восстановлено прежнее название проект�
 
 #.frontend
 #: assets/js/pages/GoalPage/index.tsx:124
-#: assets/js/pages/ProjectPage/index.tsx:686
+#: assets/js/pages/ProjectPage/index.tsx:682
 msgid "Reverted the reviewer to its previous value."
 msgstr "Восстановлено прежнее назначение куратора."
 
 #.frontend
 #: assets/js/pages/GoalPage/index.tsx:100
-#: assets/js/pages/ProjectPage/index.tsx:674
+#: assets/js/pages/ProjectPage/index.tsx:670
 msgid "Reverted the space to its previous value."
 msgstr "Восстановлено прежнее пространство."
 
@@ -19577,8 +19595,8 @@ msgid "Select an option"
 msgstr "Выберите опцию"
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:143
-#: ../turboui/src/TaskCreationModal/index.tsx:152
+#: ../turboui/src/TaskCreationModal/index.tsx:150
+#: ../turboui/src/TaskCreationModal/index.tsx:159
 msgid "Select assignees"
 msgstr "Выберите исполнителей"
 
@@ -19622,7 +19640,7 @@ msgstr "Выберите руководителя"
 
 #.frontend
 #: ../turboui/src/MilestoneField/index.tsx:95
-#: ../turboui/src/TaskCreationModal/index.tsx:180
+#: ../turboui/src/TaskCreationModal/index.tsx:200
 #: ../turboui/src/TaskPage/Sidebar.tsx:376
 msgid "Select milestone"
 msgstr "Выберите веху"
@@ -19847,9 +19865,9 @@ msgstr "Сделать видом по умолчанию для %{name}"
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:277
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:296
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:301
-#: ../turboui/src/TaskCreationModal/index.tsx:130
-#: ../turboui/src/TaskPage/Sidebar.tsx:80
+#: ../turboui/src/TaskCreationModal/index.tsx:137
 #: ../turboui/src/TaskPage/Sidebar.tsx:338
+#: ../turboui/src/TaskPage/Sidebar.tsx:80
 msgid "Set due date"
 msgstr "Задать срок выполнения"
 
@@ -19886,9 +19904,9 @@ msgstr "Установить продолжительность проекта"
 #: ../turboui/src/MilestonePage/index.tsx:318
 #: ../turboui/src/RelativeDayField/index.tsx:24
 #: ../turboui/src/RelativeDayField/index.tsx:35
-#: ../turboui/src/TaskCreationModal/index.tsx:304
-#: ../turboui/src/TaskPage/Sidebar.tsx:66
+#: ../turboui/src/TaskCreationModal/index.tsx:325
 #: ../turboui/src/TaskPage/Sidebar.tsx:325
+#: ../turboui/src/TaskPage/Sidebar.tsx:66
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:68
 msgid "Set relative date"
 msgstr "Установить относительную дату"
@@ -20049,8 +20067,8 @@ msgstr "Показать все"
 #~ msgstr "Показать все комментарии"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:96
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:100
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:94
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:98
 msgid "Show closed statuses"
 msgstr "Показать закрытые статусы"
 
@@ -20656,7 +20674,8 @@ msgstr "Статистика"
 #.frontend
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:110
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:68
-#: ../turboui/src/TaskCreationModal/index.tsx:307
+#: ../turboui/src/TaskCreationModal/index.tsx:169
+#: ../turboui/src/TaskCreationModal/index.tsx:328
 #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:204
 #: ../turboui/src/WorkMapV2/Table.tsx:20
 #: ../turboui/src/WorkMapV2/Toolbar.tsx:43
@@ -20669,8 +20688,8 @@ msgstr "Статистика"
 #: lib/operately/md/goal/check_ins.ex:68
 #: lib/operately/md/milestone.ex:18
 #: lib/operately/md/milestone.ex:74
-#: lib/operately/md/project.ex:43
 #: lib/operately/md/project.ex:119
+#: lib/operately/md/project.ex:43
 #: lib/operately/md/task.ex:19
 #: lib/operately/md/workmap.ex:102
 msgid "Status"
@@ -21138,8 +21157,8 @@ msgid "Task status values must be unique"
 msgstr "Значения статусов задач должны быть уникальными"
 
 #.frontend
-#: ../turboui/src/TaskCreationModal/index.tsx:115
-#: ../turboui/src/TaskCreationModal/index.tsx:289
+#: ../turboui/src/TaskCreationModal/index.tsx:121
+#: ../turboui/src/TaskCreationModal/index.tsx:310
 msgid "Task title"
 msgstr "Название задачи"
 
@@ -21169,8 +21188,8 @@ msgstr "Задача убрана из вехи «%{title}»"
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:261
 #: ../turboui/src/SearchPage/filterOptions.ts:13
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:78
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:124
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:128
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:122
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:126
 #: ../turboui/src/TemplateProjectPage/index.tsx:31
 #: lib/operately/md/milestone.ex:57
 #: lib/operately/md/milestone.ex:65
@@ -22167,7 +22186,7 @@ msgid "This billing interval is not available right now"
 msgstr "Эта периодичность оплаты сейчас недоступна"
 
 #.frontend
-#: ../turboui/src/SpaceKanbanPage/index.tsx:110
+#: ../turboui/src/SpaceKanbanPage/index.tsx:144
 #: ../turboui/src/TaskPage/index.tsx:148
 msgid "This board is archived."
 msgstr "Эта доска в архиве."
@@ -22897,6 +22916,7 @@ msgstr "Чтобы удалить статус <strong>%{label}</strong>, выб
 #.frontend
 #: ../turboui/src/FormattedTime/RelativeWeekdayOrDate.tsx:12
 #: ../turboui/src/FormattedTime/ShortDate.tsx:33
+#: ../turboui/src/TaskCalendar/Calendar.tsx:117
 #: ../turboui/src/WorkMapV2/Timeline.tsx:252
 #: ../turboui/src/utils/time.tsx:198
 #: assets/js/utils/time.tsx:134
@@ -23454,7 +23474,7 @@ msgid "Update badge setting saved"
 msgstr "Настройка уведомления о новой версии сохранена"
 
 #.frontend
-#: assets/js/pages/ProjectPage/index.tsx:641
+#: assets/js/pages/ProjectPage/index.tsx:637
 #: assets/js/pages/TaskPage/index.tsx:332
 msgid "Update failed"
 msgstr "Не удалось обновить"
@@ -24415,6 +24435,11 @@ msgstr "Мы отправили %{name} ссылку по электронной
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:465
 msgid "We've sent you a 6-character code to <email>%{email}</email>. The code expires in 5 minutes, so please enter it soon."
 msgstr "Мы отправили код из 6 символов на <email>%{email}</email>. Код действителен 5 минут — введите его до истечения этого срока."
+
+#.frontend
+#: ../turboui/src/TaskCalendar/Calendar.tsx:128
+msgid "Week"
+msgstr "Неделя"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:44
@@ -26468,25 +26493,25 @@ msgid "Sep"
 msgstr "сент."
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:146
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:144
 msgctxt "column colors"
 msgid "Bordered"
 msgstr "Только рамки"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:147
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:145
 msgctxt "column colors"
 msgid "None"
 msgstr "Без цвета"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:145
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:143
 msgctxt "column colors"
 msgid "Soft"
 msgstr "Мягкие"
 
 #.frontend
-#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:144
+#: ../turboui/src/TaskBoard/components/TaskDisplayMenu.tsx:142
 msgctxt "column colors"
 msgid "Vivid"
 msgstr "Яркие"

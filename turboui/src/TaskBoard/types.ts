@@ -158,7 +158,7 @@ export interface FilterCondition {
 
 export type StatusCustomizationStatus = StatusSelector.StatusOption;
 
-export type TaskDisplayMode = "list" | "board";
+export type TaskDisplayMode = "list" | "board" | "calendar";
 
 export interface TaskListSlideInContext {
   tasks: Task[];
@@ -221,6 +221,7 @@ export interface TaskBoardProps {
   canCreateMilestone: boolean;
   canCreateTask: boolean;
 
+  calendarEnabled?: boolean;
   displayMode: TaskDisplayMode;
   onDisplayModeChange: (mode: TaskDisplayMode) => void;
   formattedTimePreferences: FormattedTimePreferences;

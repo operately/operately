@@ -110,7 +110,8 @@
       ],
       "project_tasks_view": [
         "list",
-        "board"
+        "board",
+        "calendar"
       ],
       "subscription_parent_type": [
         "project_check_in",
