@@ -1,7 +1,7 @@
 defmodule Operately.Operations.GoalCheckIn do
   alias Ecto.Multi
   alias Operately.{Repo, Activities}
-  alias Operately.Goals.{Goal, Update, Target}
+  alias Operately.Goals.{CheckInTargets, Goal, Update}
   alias Operately.Operations.Notifications.{Subscription, SubscriptionList}
   alias Operately.Search.IndexUpdates
 
@@ -78,14 +78,8 @@ defmodule Operately.Operations.GoalCheckIn do
   defp maybe_update_targets(multi, _targets, _new_target_values, %{scheduled_at: scheduled_at}) when not is_nil(scheduled_at), do: multi
   defp maybe_update_targets(multi, _targets, nil, _attrs), do: multi
 
-  defp maybe_update_targets(multi, targets, new_target_values, _attrs) do
-    Enum.reduce(new_target_values, multi, fn target_value, multi ->
-      target = Enum.find(targets, fn target -> target.id == target_value["id"] end)
-      changeset = Target.changeset(target, %{value: target_value["value"]})
-      id = "target-#{target.id}"
-
-      Multi.update(multi, id, changeset)
-    end)
+  defp maybe_update_targets(multi, targets, _values, _attrs) do
+    Multi.merge(multi, fn %{update: update} -> CheckInTargets.apply_manual_values(targets, update.targets) end)
   end
 
   defp maybe_update_checklist(multi, _goal, _checklist, %{post_as_draft: true}), do: multi
@@ -141,15 +135,11 @@ defmodule Operately.Operations.GoalCheckIn do
   #
 
   defp encode_new_target_values(targets, new_target_values) do
-    Enum.map(new_target_values, fn target_value ->
-      target = Enum.find(targets, fn target -> target.id == target_value["id"] end)
+    values = Map.new(new_target_values, &{&1["id"], &1["value"]})
 
-      Map.from_struct(target)
-      |> Map.merge(%{
-        value: target_value["value"],
-        previous_value: target.value
-      })
-    end)
+    for target <- targets, not CheckInTargets.measured?(target), Map.has_key?(values, target.id) do
+      Map.merge(Map.from_struct(target), %{value: Map.fetch!(values, target.id), previous_value: target.value})
+    end
   end
 
   defp state(%{post_as_draft: true}), do: :draft
