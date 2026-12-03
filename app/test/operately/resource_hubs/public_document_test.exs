@@ -39,7 +39,7 @@ defmodule Operately.ResourceHubs.PublicDocumentTest do
     document |> Ecto.Changeset.change(name: "Updated") |> Repo.update!()
     assert {:ok, %{name: "Updated"}} = PublicDocument.get("shared")
 
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
     assert {:error, :not_found} = PublicDocument.get("shared")
   end
 

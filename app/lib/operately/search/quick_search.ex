@@ -159,8 +159,7 @@ defmodule Operately.Search.QuickSearch do
         as: :task,
         join: space in assoc(task, :space),
         as: :space,
-        where: space.company_id == ^person.company_id,
-        where: is_nil(space.deleted_at)
+        where: space.company_id == ^person.company_id
       )
       |> maybe_exclude_completed_tasks(include_completed)
       |> filter_by_view_access(person.id, named_binding: :space)

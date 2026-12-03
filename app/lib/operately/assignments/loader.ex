@@ -154,7 +154,6 @@ defmodule Operately.Assignments.Loader do
         (k.cadence == :weekly and entry.period >= ^weekly_start and entry.period <= ^weekly_end) or
           (k.cadence == :monthly and entry.period >= ^monthly_start and entry.period <= ^monthly_end),
       where: k.champion_id == ^person.id,
-      where: is_nil(space.deleted_at),
       where: is_nil(entry.id)
     )
   end
@@ -467,8 +466,7 @@ defmodule Operately.Assignments.Loader do
       join: space in assoc(t, :space),
       as: :space,
       where: assignee.person_id == ^person.id,
-      where: fragment("not (?->>'closed')::boolean", t.task_status),
-      where: is_nil(space.deleted_at)
+      where: fragment("not (?->>'closed')::boolean", t.task_status)
     )
   end
 

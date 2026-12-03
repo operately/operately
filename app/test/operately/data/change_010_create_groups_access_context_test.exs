@@ -12,6 +12,7 @@ defmodule Operately.Data.Change010CreateGroupsAccessContextTest do
   alias Operately.Groups.Group
   alias Operately.Access.Context
   alias Operately.Data.Change010CreateGroupsAccessContext
+  alias Operately.Support.DataMigrations.LegacySpace
 
   setup do
     company = company_fixture()
@@ -50,7 +51,8 @@ defmodule Operately.Data.Change010CreateGroupsAccessContextTest do
 
   test "creates access_context for soft-deleted groups", ctx do
     group_soft_deleted = create_group(ctx.company.id)
-    Repo.soft_delete(group_soft_deleted)
+    LegacySpace.restore_deletion_column()
+    LegacySpace.mark_deleted!(group_soft_deleted)
 
     create_group(ctx.company.id)
 

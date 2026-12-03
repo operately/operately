@@ -16,7 +16,7 @@ defmodule Operately.Data.Change128PurgeDeletedGoals do
     |> Enum.each(&purge_goal/1)
   end
 
-  defp purge_goal(goal_id) do
+  def purge_goal(goal_id) do
     hub_ids = child_ids("resource_hubs", :goal_id, [goal_id])
     node_ids = child_ids("resource_nodes", :resource_hub_id, hub_ids)
     document_ids = child_ids("resource_documents", :node_id, node_ids)
