@@ -9,9 +9,17 @@ defmodule Operately.Operations.GoalClosing do
   alias Operately.Search.CoreWorkIndexUpdates
 
   def run(author, goal, attrs) do
+    Multi.new()
+    |> Multi.run(:locked_goal, fn repo, _ -> Repo.Locking.lock_for_update(repo, goal) end)
+    |> Multi.merge(fn %{locked_goal: locked} -> close(author, locked, attrs) end)
+    |> Repo.transaction()
+    |> Repo.extract_result(:goal)
+  end
+
+  defp close(author, goal, attrs) do
     changeset = Goals.Goal.changeset(goal, %{
-      closed_at: DateTime.utc_now(),
-      closed_by_id: author.id,
+      closed_at: goal.closed_at || DateTime.utc_now(),
+      closed_by_id: goal.closed_by_id || author.id,
       success: attrs.success,
       success_status: attrs.success_status
     })
@@ -20,6 +28,7 @@ defmodule Operately.Operations.GoalClosing do
     |> SubscriptionList.insert(attrs)
     |> Subscription.insert(author, attrs)
     |> Multi.update(:goal, changeset)
+    |> capture_readings_on_close(goal)
     |> Activities.insert_sync(author.id, :goal_closing, fn _changes ->
       %{
         company_id: author.company_id,
@@ -44,7 +53,11 @@ defmodule Operately.Operations.GoalClosing do
     |> Activities.dispatch_notification()
     |> IndexUpdates.enqueue(:search_goal, "goal", goal.id)
     |> CoreWorkIndexUpdates.enqueue_goal(goal.id)
-    |> Repo.transaction()
-    |> Repo.extract_result(:goal)
   end
+
+  defp capture_readings_on_close(multi, %{closed_at: nil} = goal) do
+    Multi.update_all(multi, :closing_readings, Goals.capture_closing_readings_query(goal.id), [])
+  end
+
+  defp capture_readings_on_close(multi, _closed_goal), do: multi
 end
