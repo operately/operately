@@ -13,11 +13,12 @@ export namespace TaskCreationModal {
 
   export type ProjectProps = Base & {
     variant: "project";
+    initialDueDate?: NewTaskPayload["dueDate"];
     onCreateTask: (task: NewTaskPayload) => void;
     milestones?: Milestone[];
     currentMilestoneId?: string;
     assigneePersonSearch?: PersonField.SearchData;
-    onMilestoneSearch: (query: string) => Promise<void>;
+    onMilestoneSearch?: (query: string) => Promise<void>;
     milestoneReadOnly?: boolean;
     richTextHandlers?: RichEditorHandlers;
     formattedTimePreferences: FormattedTimePreferences;

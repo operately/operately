@@ -290,6 +290,7 @@ export const Default: Story = {
     return (
       <div className="relative h-screen bg-surface-base">
         <SpaceKanbanPage
+          formattedTimePreferences={defaultFormattedTimePreferences}
           canEdit={args.canEdit ?? false}
           board={args.board ?? { name: "Tasks", archivedAt: null }}
           space={space}
@@ -361,6 +362,64 @@ export const Default: Story = {
       </div>
     );
   },
+};
+
+const editorialStatuses = [
+  { ...PENDING_STATUS, label: "Draft" },
+  { ...IN_PROGRESS_STATUS, label: "In review" },
+  { ...DONE_STATUS, label: "Published" },
+];
+
+function editorialTasks(): Types.Task[] {
+  const today = new Date();
+  const people = Object.values(mockPeople);
+  return [
+    ["Customer stories", 2],
+    ["The monthly edit", 4],
+    ["Meet the makers", 7],
+    ["Field Notes", 11],
+    ["Inside the new portal", 11],
+    ["Check final links", 11],
+    ["Release recap", 11],
+    ["Reader questions", 15],
+    ["The research reading list", 19],
+    ["Interview the design team", 0],
+    ["Draft next month's newsletter", 0],
+  ].map(([title, day], index) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), Number(day));
+    return {
+      id: `editorial-${index}`,
+      title: String(title),
+      status: editorialStatuses[index % editorialStatuses.length] ?? null,
+      description: null,
+      link: "#",
+      assignees: people.slice(0, index % 5),
+      milestone: null,
+      dueDate: day ? { date, dateType: "day", value: String(day) } : null,
+      type: "space",
+    };
+  });
+}
+
+export const ContentCalendar: Story = {
+  ...Default,
+  parameters: { reactRouter: { path: "/?taskDisplay=calendar" } },
+  args: {
+    canEdit: true,
+    board: { name: "Editorial calendar", archivedAt: null },
+    tasks: editorialTasks(),
+    statuses: editorialStatuses,
+  },
+};
+
+export const ReadOnlyCalendar: Story = {
+  ...ContentCalendar,
+  args: { ...ContentCalendar.args, canEdit: false },
+};
+
+export const EmptyCalendar: Story = {
+  ...ContentCalendar,
+  args: { ...ContentCalendar.args, tasks: [] },
 };
 
 export const Empty: Story = {
@@ -498,6 +557,7 @@ export const WithStatusManagement: Story = {
     return (
       <div className="relative h-screen bg-surface-base">
         <SpaceKanbanPage
+          formattedTimePreferences={defaultFormattedTimePreferences}
           board={{ name: "Tasks", archivedAt: null }}
           space={space}
           navigation={[{ to: "/spaces/demo-space", label: "Demo Space" }]}
