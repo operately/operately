@@ -62,7 +62,6 @@ defmodule Operately.Search.Sources.CoreWork.Project do
     from(project in ProjectRecord,
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
-      where: is_nil(space.deleted_at),
       select: %{
         id: project.id,
         resource: project,

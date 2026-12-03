@@ -59,9 +59,9 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckInTest do
     assert :skip = ctx.check_in |> update_state(:scheduled) |> to_entry()
   end
 
-  test "skips published check-ins in deleted spaces", ctx do
-    Repo.soft_delete!(ctx.space)
-    assert :skip = ctx.check_in |> fetch_record() |> GoalCheckInSource.to_entry()
+  test "excludes check-ins in deleted spaces", ctx do
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
+    assert {:ok, []} = GoalCheckInSource.fetch_by_ids([ctx.check_in.id])
   end
 
   test "excludes check-ins from deleted goals", ctx do

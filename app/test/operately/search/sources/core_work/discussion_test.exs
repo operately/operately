@@ -56,7 +56,7 @@ defmodule Operately.Search.Sources.CoreWork.DiscussionTest do
 
     assert Enum.map([first | remaining], & &1.id) == ids
 
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
     assert {:ok, []} = Discussion.fetch_by_ids(ids)
   end
 

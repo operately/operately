@@ -56,7 +56,7 @@ defmodule Operately.WorkMaps.MapKpis do
   defp visible(scope), do: Filters.filter_by_view_access(scoped(scope), scope.person.id, named_binding: :space)
 
   defp scoped(scope) do
-    query = from k in Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^scope.person.company_id and is_nil(s.deleted_at)
+    query = from k in Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^scope.person.company_id
 
     if scope.space_id, do: where(query, [k], k.space_id == ^scope.space_id), else: query
   end
