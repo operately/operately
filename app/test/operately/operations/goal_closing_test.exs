@@ -3,6 +3,7 @@ defmodule Operately.Operations.GoalClosingTest do
   use Operately.Support.Notifications
 
   import Ecto.Query, only: [from: 2]
+  import Operately.KpisFixtures
 
   alias Operately.Repo
   alias Operately.Support.RichText
@@ -82,6 +83,59 @@ defmodule Operately.Operations.GoalClosingTest do
 
     assert goal.closed_at != nil
     assert goal.closed_by_id == ctx.creator.id
+  end
+
+  test "closing freezes a shared KPI for this goal and reopening resumes live progress", ctx do
+    kpi = kpi_fixture(ctx.creator, space_id: ctx.space.id)
+    baseline = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-10-01], value: 100)
+    reading = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-12-01], value: 130)
+    kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-11-01], value: 120)
+    attrs = [kpi_id: kpi.id, baseline_period: baseline.period, from: 100, value: 100, to: 160]
+
+    ctx =
+      ctx
+      |> Factory.add_goal(:other, :space)
+      |> Factory.add_goal_target(:launch, :goal, attrs)
+      |> Factory.add_goal_target(:growth, :other, attrs)
+
+    closed = Factory.close_goal(ctx, :goal)
+    assert displayed_target(ctx.launch, ctx.creator).value == 130
+    assert Repo.reload!(ctx.launch).closing_period == reading.period
+
+    assert {:ok, _} = Operately.Kpis.delete_entry(ctx.creator, kpi, reading)
+    latest = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2027-01-01], value: 145)
+    updated = Factory.close_goal(ctx, :goal, success_status: "missed")
+    assert updated.goal.success_status == :missed
+    assert updated.goal.closed_at == closed.goal.closed_at
+    assert displayed_target(ctx.launch, ctx.creator).value == 130
+    assert displayed_target(ctx.growth, ctx.creator).value == 145
+
+    reopened = Factory.reopen_goal(closed, :goal)
+    assert %{value: 145.0, from: 100.0, baseline_period: ~D[2026-10-01]} = displayed_target(ctx.launch, ctx.creator)
+    Factory.close_goal(reopened, :goal)
+    assert displayed_target(ctx.launch, ctx.creator).value == 145
+    assert Repo.reload!(ctx.launch).closing_period == latest.period
+  end
+
+  test "closing with no KPI reading keeps the value unavailable when new readings arrive", ctx do
+    kpi = kpi_fixture(ctx.creator, space_id: ctx.space.id)
+    baseline = kpi_entry_fixture(ctx.creator, kpi)
+    ctx =
+      ctx
+      |> Factory.add_goal_target(:measured, :goal, kpi_id: kpi.id, baseline_period: baseline.period)
+      |> Factory.close_goal(:goal)
+      |> Factory.reopen_goal(:goal)
+
+    assert {:ok, _} = Operately.Kpis.delete_entry(ctx.creator, kpi, baseline)
+
+    Factory.close_goal(ctx, :goal)
+    kpi_entry_fixture(ctx.creator, kpi)
+    assert is_nil(displayed_target(ctx.measured, ctx.creator).value)
+    assert is_nil(Repo.reload!(ctx.measured).closing_period)
+  end
+
+  defp displayed_target(target, viewer) do
+    Operately.Goals.targets_with_current_values(viewer) |> Repo.get!(target.id)
   end
 
   defp close_goal(ctx, send_to_everyone, subscriber_ids) do

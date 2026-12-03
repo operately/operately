@@ -8,6 +8,8 @@ defmodule Operately.Goals.Target do
 
     # A dated baseline survives deletion of its source KPI. Manual targets have no baseline period.
     field(:baseline_period, :date)
+    field(:closing_value, :float)
+    field(:closing_period, :date)
     field(:from, :float)
     field(:name, :string)
     field(:to, :float)
@@ -28,10 +30,20 @@ defmodule Operately.Goals.Target do
     |> cast(attrs, [:name, :from, :to, :unit, :goal_id, :index, :value, :kpi_id, :baseline_period])
     |> validate_required([:name, :from, :to, :unit, :goal_id, :index, :value])
     |> validate_kpi_source()
+    |> clear_previous_source_reading()
     |> validate_length(:name, max: 255, count: :codepoints)
     |> validate_length(:unit, max: 255, count: :codepoints)
     |> foreign_key_constraint(:kpi_id)
     |> check_constraint(:baseline_period, name: :targets_kpi_baseline_required)
+  end
+
+  defp clear_previous_source_reading(changeset) do
+    if changeset.data.id && changed?(changeset, :kpi_id) do
+      # A concurrent close may have saved a reading since this target was loaded.
+      changeset |> force_change(:closing_value, nil) |> force_change(:closing_period, nil)
+    else
+      changeset
+    end
   end
 
   defp validate_kpi_source(changeset) do
