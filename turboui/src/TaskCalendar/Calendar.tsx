@@ -16,6 +16,7 @@ import { PrimaryButton, SecondaryButton } from "../Button";
 import type { DateField } from "../DateField";
 import { IconChevronLeft, IconChevronRight, IconCalendarMinus, IconPlus } from "../icons";
 import { TaskSlideIn } from "../TaskBoard/KanbanView/TaskSlideIn";
+import { useTaskCreateShortcut } from "../TaskBoard/hooks/useTaskCreateShortcut";
 import { useTaskSlideInSelection } from "../TaskBoard/hooks/useTaskSlideInSelection";
 import { TaskCreationModal } from "../TaskCreationModal";
 import { ViewToggle } from "../ViewToggle";
@@ -82,6 +83,16 @@ export function Calendar(props: TaskCalendarProps) {
   const canCreate = props.canEdit && Boolean(props.onTaskCreate);
   const today = React.useCallback(() => toDateWithoutTime(dateInTimezone(new Date(), timezone)), [timezone]);
 
+  const openTaskCreator = () => setDraft({ dueDate: null });
+  useTaskCreateShortcut({
+    enabled: canCreate && !draft && !selectedTaskId,
+    isActive: () =>
+      !document.querySelector(
+        '[aria-modal="true"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"]',
+      ),
+    onOpen: openTaskCreator,
+  });
+
   function dueDate(date: Date): DateField.ContextualDate {
     return {
       date,
@@ -137,7 +148,7 @@ export function Calendar(props: TaskCalendarProps) {
           {t("No due date")} · {undated.length}
         </SecondaryButton>
         {canCreate && (
-          <PrimaryButton size="xs" icon={IconPlus} onClick={() => setDraft({ dueDate: null })}>
+          <PrimaryButton size="xs" icon={IconPlus} onClick={openTaskCreator}>
             {t("Add task")}
           </PrimaryButton>
         )}
@@ -233,7 +244,6 @@ export function Calendar(props: TaskCalendarProps) {
           isOpen
           onClose={() => setDraft(null)}
           initialDueDate={draft.dueDate}
-          statuses={props.statuses}
           milestones={props.milestones}
           currentMilestoneId={props.milestone?.id}
           milestoneReadOnly={Boolean(props.milestone)}

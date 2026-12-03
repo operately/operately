@@ -38,7 +38,6 @@ function ProjectTaskCreationForm({
   onClose,
   onCreateTask,
   initialDueDate = null,
-  statuses,
   milestones,
   currentMilestoneId,
   assigneePersonSearch,
@@ -50,8 +49,6 @@ function ProjectTaskCreationForm({
   const { t } = useTranslation();
   const [title, setTitle] = useState("");
   const [dueDate, setDueDate] = useState<DateField.ContextualDate | null>(initialDueDate);
-  const defaultStatus = statuses?.find((option) => !option.legacy && !option.closed);
-  const [status, setStatus] = useState(defaultStatus);
   const [assignees, setAssignees] = useState<Types.Person[]>([]);
   const [milestone, setMilestone] = useState<Types.Milestone | null>(null);
   const [description, setDescription] = useState<RichTextJSON | null>(null);
@@ -76,7 +73,6 @@ function ProjectTaskCreationForm({
   const resetForm = () => {
     setTitle("");
     setDueDate(initialDueDate);
-    setStatus(defaultStatus);
     setAssignees([]);
     setDescription(null);
     setDescriptionEditorKey((key) => key + 1);
@@ -97,7 +93,6 @@ function ProjectTaskCreationForm({
       milestone: milestone,
       dueDate: dueDate || null,
       assignees,
-      ...(status && { status }),
     };
 
     if (description && !isContentEmpty(description)) {
@@ -164,18 +159,6 @@ function ProjectTaskCreationForm({
           </div>
         </div>
 
-        {statuses && (
-          <div>
-            <label className="block text-sm font-medium text-content-base mb-1">{t("Status")}</label>
-            <StatusSelector
-              statusOptions={statuses}
-              status={status ?? null}
-              onChange={setStatus}
-              showFullBadge
-              testId="task-create-status"
-            />
-          </div>
-        )}
         {milestones && onMilestoneSearch && (
           <div>
             <label className="block text-sm font-medium text-content-base mb-1">{t("Milestone")}</label>

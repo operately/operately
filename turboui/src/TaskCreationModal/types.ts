@@ -14,7 +14,6 @@ export namespace TaskCreationModal {
   export type ProjectProps = Base & {
     variant: "project";
     initialDueDate?: NewTaskPayload["dueDate"];
-    statuses?: StatusSelector.StatusOption[];
     onCreateTask: (task: NewTaskPayload) => void;
     milestones?: Milestone[];
     currentMilestoneId?: string;
