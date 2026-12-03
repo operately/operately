@@ -49,7 +49,6 @@ defmodule Operately.Goals.Goal do
     field :retrospective, :any, virtual: true
 
     timestamps()
-    soft_delete()
     requester_access_level()
     request_info()
   end

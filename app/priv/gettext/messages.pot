@@ -6467,12 +6467,6 @@ msgstr ""
 msgid "Archived"
 msgstr ""
 
-#.elixir
-#: lib/operately/md/goal.ex:43
-#: lib/operately/md/project.ex:346
-msgid "Archived At"
-msgstr ""
-
 #.frontend
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:142
 msgid "Archived boards"
@@ -7170,7 +7164,7 @@ msgstr ""
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:140
-msgid "Can comment on the goal updates and discussions. Cannot edit, close, or archive the goal."
+msgid "Can comment on the goal updates and discussions. Cannot edit, close, or delete the goal."
 msgstr ""
 
 #.frontend
@@ -7200,7 +7194,7 @@ msgstr ""
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:153
-msgid "Can view the goal, including its details and updates. Cannot edit, comment, close, or archive the goal."
+msgid "Can view the goal, including its details and updates. Cannot edit, comment, close, or delete the goal."
 msgstr ""
 
 #.frontend
@@ -12401,7 +12395,7 @@ msgstr ""
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:108
-msgid "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and archiving the goal."
+msgid "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and deleting the goal."
 msgstr ""
 
 #.frontend
@@ -21726,11 +21720,6 @@ msgstr ""
 #.frontend
 #: ../turboui/src/PrivacyIndicator/index.tsx:61
 msgid "This goal is visible to anyone on the internet who has the link."
-msgstr ""
-
-#.frontend
-#: assets/js/features/goals/GoalPageHeader/Banner.tsx:32
-msgid "This goal was archived on <date/>"
 msgstr ""
 
 #.frontend

@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckIn do
     |> order_by([check_in], asc: check_in.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,13 +30,12 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckIn do
     |> where([check_in], check_in.id in ^ids)
     |> order_by([check_in], asc: check_in.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
   @impl true
   def to_entry(%{resource: %{state: state}}) when state != :published, do: :skip
-  def to_entry(%{goal_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
   def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
 
   def to_entry(%{resource: check_in} = record) do
@@ -76,7 +75,6 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckIn do
         space_id: goal.group_id,
         goal_id: goal.id,
         goal_closed_at: goal.closed_at,
-        goal_deleted_at: goal.deleted_at,
         goal_updated_at: goal.updated_at,
         space_deleted_at: space.deleted_at,
         space_updated_at: space.updated_at,
