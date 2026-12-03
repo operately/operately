@@ -151,7 +151,7 @@ function mergeTargets(previous: TargetState[], props: GoalTargetList.Props): Tar
       ...target,
       expanded: prev?.expanded ?? false,
       editButtonVisible: !!props.showEditButton,
-      updateButtonVisible: !!props.showUpdateButton,
+      updateButtonVisible: !!props.showUpdateButton && target.canUpdateValue !== false,
       mode: prev?.mode ?? target.mode,
     };
   });

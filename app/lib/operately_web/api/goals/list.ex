@@ -36,7 +36,7 @@ defmodule OperatelyWeb.Api.Goals.List do
   defp load(person, inputs) do
     include_filters = extract_include_filters(inputs)
 
-    from(p in Goal, as: :goal, preload: [:parent_goal, :checks, targets: ^Operately.Goals.visible_targets(person)])
+    from(p in Goal, as: :goal, preload: [:parent_goal, :checks, targets: ^Operately.Goals.targets_with_current_values(person)])
     |> Goal.scope_space(inputs[:space_id])
     |> Goal.scope_company(person.company_id)
     |> include_requested(include_filters)

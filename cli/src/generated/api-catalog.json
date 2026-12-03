@@ -423,13 +423,13 @@
         "goal",
         "milestone",
         "document",
-        "space_discussion",
-        "kpi",
         "project_check_in",
+        "kpi",
         "project_retrospective",
         "project_discussion",
         "goal_discussion",
         "goal_check_in",
+        "space_discussion",
         "message",
         "comment",
         "person",
@@ -31165,6 +31165,17 @@
           "optional": true,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "true",
+          "name": "include_kpi_targets",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         },
         {
           "default": "false",

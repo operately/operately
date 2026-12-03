@@ -92,19 +92,20 @@ defmodule Operately.MD.Goal do
 
     #{targets |> Enum.sort_by(& &1.index) |> Enum.map_join("\n", fn target ->
       progress = calculate_target_progress(target)
+      current_value = if is_nil(target.value), do: gettext("Unavailable"), else: "#{target.value} #{target.unit}"
 
       """
       #{target.index + 1}. #{target.name}
-        - #{gettext("Current Value")}: #{target.value} #{target.unit}
+        - #{gettext("Current Value")}: #{current_value}
         - #{gettext("Target")}: #{target.to} #{target.unit}
         - #{gettext("Starting From")}: #{target.from} #{target.unit}
-        - #{gettext("Progress")}: #{progress}%"
+        - #{gettext("Progress")}: #{progress}%
       """
     end)}
     """
   end
 
-  defp calculate_target_progress(%{value: value, from: from, to: to}) when from != to do
+  defp calculate_target_progress(%{value: value, from: from, to: to}) when is_number(value) and from != to do
     progress = (value - from) / (to - from) * 100
     Float.round(progress, 1)
   end

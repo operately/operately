@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
+import { manualTargetSummary } from "@/models/goals/manualTargetSummary";
 import { Goal } from "@/models/goals";
 import { Project } from "@/models/projects";
 import { Space } from "@/models/spaces";
@@ -47,6 +49,7 @@ function calcOpenProjects(props: Props) {
 }
 
 function Goals({ goals, projectsCount }: { goals: Goal[]; projectsCount: number }) {
+  const showKpiTargets = useWorkMapV2Enabled();
   if (goals.length < 1) return <></>;
 
   // Limiting the number of goals to ensure that the component
@@ -60,13 +63,13 @@ function Goals({ goals, projectsCount }: { goals: Goal[]; projectsCount: number 
       <Header goals={goals} type="goals" />
 
       {slicedGoals.map((goal) => (
-        <GoalItem goal={goal} key={goal.id} />
+        <GoalItem goal={goal} key={goal.id} showKpiTargets={showKpiTargets} />
       ))}
     </div>
   );
 }
 
-function GoalItem({ goal }: { goal: Goal }) {
+function GoalItem({ goal, showKpiTargets }: { goal: Goal; showKpiTargets: boolean }) {
   assertPresent(goal.progressPercentage, "progressPercentage must be present in goal");
 
   const status = useMemo(() => {
@@ -77,6 +80,7 @@ function GoalItem({ goal }: { goal: Goal }) {
   }, [goal.isOutdated, goal.lastCheckIn]);
 
   const color = statusColor(status);
+  const manual = showKpiTargets ? null : manualTargetSummary(goal.targets ?? [], goal.checklist ?? []);
 
   return (
     <div className="flex gap-2 items-center">
@@ -86,7 +90,12 @@ function GoalItem({ goal }: { goal: Goal }) {
         {/* Extra div is necessary to ensure all bars have the same size */}
         <div className="truncate ml-1">{goal.name}</div>
         <div>
-          <ProgressBar percentage={goal.progressPercentage} width="w-[50px]" height="h-[9px]" color={color} />
+          <ProgressBar
+            percentage={manual?.progress ?? goal.progressPercentage}
+            width="w-[50px]"
+            height="h-[9px]"
+            color={color}
+          />
         </div>
       </div>
     </div>

@@ -53,8 +53,10 @@ function TargetsSection({ targets }: { targets: Target[] }) {
 }
 
 function TargetRow({ target }: { target: Target }) {
+  const { t } = useTranslation();
   const progress = calculateTargetProgress(target);
-  const valueSummary = formatTargetValueSummary(target);
+  const valueSummary =
+    target.value == null && target.baselinePeriod ? t("Unavailable") : formatTargetValueSummary(target);
 
   return (
     <div className="flex items-start gap-2 text-sm">

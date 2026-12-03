@@ -3,10 +3,12 @@ import React from "react";
 import { AddTargetButton } from "./AddTargetButton";
 import { DefaultTargetCard } from "./DefaultTargetCard";
 import { EditTargetCard } from "./EditTargetCard";
-import { TargetsContextProvider, useTargetsContext } from "./TargetsContext";
+import type { Target } from "./types";
+import { TargetsContextProvider } from "./TargetsContext";
 
 interface Props {
   field: string;
+  targets: Target[];
   label?: string;
   readonly?: boolean;
   editValue?: boolean;
@@ -31,7 +33,7 @@ export function GoalTargetsField(props: Props) {
 
 function Targets(props: Props) {
   const editDefinition = Boolean(!props.readonly && props.editDefinition);
-  const { targets } = useTargetsContext();
+  const { targets } = props;
 
   if (editDefinition) {
     return (
