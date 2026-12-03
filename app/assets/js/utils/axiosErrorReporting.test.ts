@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/react";
 import axios, { AxiosError, AxiosHeaders, CanceledError } from "axios";
 
-import { installSentryAxiosInterceptor } from "./axiosErrorReporting";
+import { filterExpectedRequestErrors, installSentryAxiosInterceptor } from "./axiosErrorReporting";
 
 jest.mock("@sentry/react", () => ({
   captureException: jest.fn(),
@@ -191,5 +191,55 @@ describe("installSentryAxiosInterceptor", () => {
     installSentryAxiosInterceptor(client);
 
     expect(getResponseHandlers(client)).toHaveLength(1);
+  });
+});
+
+describe("filterExpectedRequestErrors", () => {
+  const event = { type: undefined, event_id: "automatic-browser-event" };
+
+  function axiosError(status: number, code?: string) {
+    const config = { headers: new AxiosHeaders() };
+    return new AxiosError("Request failed", undefined, config, undefined, {
+      data: code ? { code } : {},
+      status,
+      statusText: "",
+      headers: new AxiosHeaders(),
+      config,
+    });
+  }
+
+  it.each([401, 403, 404, 410])("drops an automatic browser event for an Axios %s response", (status) => {
+    expect(
+      filterExpectedRequestErrors(event, {
+        originalException: axiosError(status),
+        mechanism: { type: "auto.browser.browserapierrors.addEventListener" },
+      }),
+    ).toBeNull();
+  });
+
+  it("drops cancellation and the confirmed database queue timeout", () => {
+    expect(filterExpectedRequestErrors(event, { originalException: new CanceledError() })).toBeNull();
+    expect(
+      filterExpectedRequestErrors(event, {
+        originalException: axiosError(503, "database_connection_queue_timeout"),
+      }),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["Axios 500", axiosError(500)],
+    ["other Axios 503", axiosError(503, "other_error")],
+    ["queue timeout code on Axios 500", axiosError(500, "database_connection_queue_timeout")],
+    ["network failure", new AxiosError("Network Error", AxiosError.ERR_NETWORK)],
+    ["JavaScript exception", new Error("Unexpected failure")],
+  ])("passes through %s", (_name, error) => {
+    expect(filterExpectedRequestErrors(event, { originalException: error })).toBe(event);
+  });
+
+  it("passes through events without a classifiable original exception", () => {
+    expect(filterExpectedRequestErrors(event, {})).toBe(event);
+    expect(filterExpectedRequestErrors(event, { originalException: "Request failed with status code 404" })).toBe(
+      event,
+    );
   });
 });
