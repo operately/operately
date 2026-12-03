@@ -53,7 +53,7 @@ function Page() {
 
   assertPresentOr404(parsedPerson);
 
-  const props = {
+  const props: ProfilePage.Props = {
     title: [person.fullName, t("Profile")],
 
     viewer,
@@ -68,8 +68,8 @@ function Page() {
     onTaskOrderingChange: taskOrderingMutation.save,
     taskOrderingSaving: taskOrderingMutation.isPending,
     onTaskStatusChange,
-    renderTaskSlideIn: (taskId: string, close: () => void) => (
-      <ProfileTaskSlideIn key={taskId} taskId={taskId} close={close} />
+    renderTaskSlideIn: (taskId, close, parent) => (
+      <ProfileTaskSlideIn key={taskId} taskId={taskId} close={close} parent={parent} />
     ),
 
     canEditProfile: canEditProfile(person),

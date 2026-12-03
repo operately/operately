@@ -1,7 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { showErrorToast, TaskBoard, TaskSlideIn } from "turboui";
+import { showErrorToast, TaskBoard, type TaskPage, TaskSlideIn } from "turboui";
 
 import Api, { type Person, type Task } from "@/api";
 import { useMe } from "@/contexts/CurrentCompanyContext";
@@ -13,7 +13,13 @@ import { useSpaceSearch } from "@/models/spaces";
 import * as Tasks from "@/models/tasks";
 import { usePaths } from "@/routes/paths";
 
-export function ProfileTaskSlideIn({ taskId, close }: { taskId: string; close: () => void }) {
+interface SlideInProps {
+  taskId: string;
+  close: () => void;
+  parent?: TaskPage.Parent;
+}
+
+export function ProfileTaskSlideIn({ taskId, close, parent }: SlideInProps) {
   const { t } = useTranslation();
   const query = useQuery(
     Api.tasks.getQueryOptions({
@@ -32,7 +38,7 @@ export function ProfileTaskSlideIn({ taskId, close }: { taskId: string; close: (
   const refresh = async () => {
     await query.refetch();
   };
-  const props = { backendTasks, close, refresh };
+  const props = { backendTasks, close, refresh, parent };
   if (task?.project) return <ProjectTask {...props} task={task} projectId={task.project.id} />;
   if (task?.type === "space" && task.spaceId && task.boardId) {
     return <SpaceTask {...props} task={task} spaceId={task.spaceId} boardId={task.boardId} />;
@@ -48,6 +54,7 @@ export function ProfileTaskSlideIn({ taskId, close }: { taskId: string; close: (
 }
 
 interface TaskProps {
+  parent?: TaskPage.Parent;
   task: Task;
   backendTasks: Task[];
   close: () => void;
@@ -120,6 +127,7 @@ type TaskActions = Pick<
 
 function TaskDetails({
   task,
+  parent,
   scope,
   actions,
   backendTasks,
@@ -186,5 +194,5 @@ function TaskDetails({
       }
     },
   });
-  return <TaskSlideIn isOpen onClose={close} taskPageProps={details} />;
+  return <TaskSlideIn isOpen onClose={close} taskPageProps={details && { ...details, parent }} />;
 }
