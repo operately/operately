@@ -2425,9 +2425,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :last_check_in_id, :id, null: true
     field? :last_check_in, :goal_progress_update, null: true
     field? :permissions, :goal_permissions, null: true
-    field? :is_archived, :boolean, null: true
     field? :is_closed, :boolean, null: true
-    field? :archived_at, :date, null: true
     field? :is_outdated, :boolean, null: true
     field? :space, :space, null: true
     field? :my_role, :string, null: true

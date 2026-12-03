@@ -186,7 +186,6 @@ export interface SelectGoalGoal {
   name: string;
   parentGoalId?: string | null;
   isClosed?: boolean | null;
-  isArchived?: boolean | null;
 }
 
 export interface SelectGoalProps {

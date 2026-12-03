@@ -6706,12 +6706,6 @@ msgstr "Arquivar “%{name}”?"
 msgid "Archived"
 msgstr "Arquivado"
 
-#.elixir
-#: lib/operately/md/goal.ex:43
-#: lib/operately/md/project.ex:346
-msgid "Archived At"
-msgstr "Arquivado em"
-
 #.frontend
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:142
 msgid "Archived boards"
@@ -7430,8 +7424,8 @@ msgstr "Pode comentar em todos os recursos do espaço, mas não pode adicionar o
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:140
-msgid "Can comment on the goal updates and discussions. Cannot edit, close, or archive the goal."
-msgstr "Pode comentar nas atualizações e discussões do objetivo. Não pode editar, encerrar ou arquivar o objetivo."
+msgid "Can comment on the goal updates and discussions. Cannot edit, close, or delete the goal."
+msgstr "Pode comentar nas atualizações e discussões do objetivo. Não pode editar, encerrar ou excluir o objetivo."
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:134
@@ -7460,8 +7454,8 @@ msgstr "Pode visualizar todos os recursos do espaço, mas não pode editar, come
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:153
-msgid "Can view the goal, including its details and updates. Cannot edit, comment, close, or archive the goal."
-msgstr "Pode visualizar o objetivo, incluindo seus detalhes e atualizações. Não pode editar, comentar, encerrar ou arquivar o objetivo."
+msgid "Can view the goal, including its details and updates. Cannot edit, comment, close, or delete the goal."
+msgstr "Pode visualizar o objetivo, incluindo seus detalhes e atualizações. Não pode editar, comentar, encerrar ou excluir o objetivo."
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:149
@@ -12983,8 +12977,8 @@ msgstr "Tem acesso total a todos os recursos do espaço, incluindo o gerenciamen
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:108
-msgid "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and archiving the goal."
-msgstr "Tem acesso total ao objetivo e pode realizar qualquer ação, incluindo editar, comentar, fazer check-ins, encerrar e arquivar o objetivo."
+msgid "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and deleting the goal."
+msgstr "Tem acesso total ao objetivo e pode realizar qualquer ação, incluindo editar, comentar, fazer check-ins, encerrar e excluir o objetivo."
 
 #.frontend
 #: assets/js/components/Badges/AccessLevelBadges.tsx:104
@@ -22715,11 +22709,6 @@ msgstr "Este objetivo é visível apenas para membros do espaço %{spaceName}."
 #: ../turboui/src/PrivacyIndicator/index.tsx:61
 msgid "This goal is visible to anyone on the internet who has the link."
 msgstr "Este objetivo é visível para qualquer pessoa na internet que tenha o link."
-
-#.frontend
-#: assets/js/features/goals/GoalPageHeader/Banner.tsx:32
-msgid "This goal was archived on <date/>"
-msgstr "Este objetivo foi arquivado em <date/>"
 
 #.frontend
 #: assets/js/features/goals/GoalPageHeader/Banner.tsx:19

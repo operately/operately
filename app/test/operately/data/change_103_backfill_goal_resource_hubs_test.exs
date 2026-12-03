@@ -8,7 +8,11 @@ defmodule Operately.Data.Change103BackfillGoalResourceHubsTest do
   alias Operately.ResourceHubs.ResourceHub
   alias Operately.Support.Factory
 
+  alias Operately.Support.DataMigrations.LegacyGoal
+
   setup ctx do
+    LegacyGoal.restore_deletion_column()
+
     ctx =
       Factory.setup(ctx)
       |> Factory.add_space(:space)
@@ -18,7 +22,7 @@ defmodule Operately.Data.Change103BackfillGoalResourceHubsTest do
 
     remove_goal_resource_hub(ctx.goal_without_hub)
     remove_goal_resource_hub(ctx.soft_deleted_goal_without_hub)
-    {:ok, _} = Repo.soft_delete(ctx.soft_deleted_goal_without_hub)
+    LegacyGoal.mark_deleted!(ctx.soft_deleted_goal_without_hub)
 
     {:ok, ctx}
   end

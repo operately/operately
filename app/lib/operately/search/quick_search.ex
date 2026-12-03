@@ -107,7 +107,6 @@ defmodule Operately.Search.QuickSearch do
     ranked_goals =
       from(goal in Goal, as: :goal)
       |> Goal.scope_company(person.company_id)
-      |> where([goal], is_nil(goal.deleted_at))
       |> maybe_exclude_completed_goals(include_completed)
       |> filter_by_view_access(person.id)
       |> rank_matches(:goal, :name, search_term)

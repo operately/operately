@@ -219,7 +219,6 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
         join: space in assoc(goal, :group),
         where: goal.company_id == ^person.company_id,
         where: is_nil(goal.closed_at),
-        where: is_nil(goal.deleted_at),
         where: is_nil(space.deleted_at)
       )
       |> filter_by_view_access(person.id, named_binding: :goal)
