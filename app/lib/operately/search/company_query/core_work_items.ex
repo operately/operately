@@ -36,7 +36,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
       where: project.company_id == ^company_id,
-      where: is_nil(milestone.deleted_at) and is_nil(project.deleted_at) and is_nil(space.deleted_at),
+      where: is_nil(space.deleted_at),
       select: %{
         source_type: type(^"milestone", :string),
         source_id: milestone.id,
@@ -72,7 +72,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
       where: project.company_id == ^company_id,
-      where: is_nil(project.deleted_at) and is_nil(space.deleted_at),
+      where: is_nil(space.deleted_at),
       select: %{
         source_type: type(^"task", :string),
         source_id: task.id,
@@ -232,7 +232,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
       join: context in assoc(project, :access_context),
       where: project.company_id == ^company_id,
       where: check_in.state == :published,
-      where: is_nil(project.deleted_at) and is_nil(space.deleted_at),
+      where: is_nil(space.deleted_at),
       select: %{
         source_type: type(^"project_check_in", :string),
         source_id: check_in.id,
@@ -296,7 +296,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItems do
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
       where: project.company_id == ^company_id,
-      where: is_nil(project.deleted_at) and is_nil(space.deleted_at),
+      where: is_nil(space.deleted_at),
       select: %{
         source_type: type(^"project_retrospective", :string),
         source_id: retrospective.id,

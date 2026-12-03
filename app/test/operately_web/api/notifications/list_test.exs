@@ -32,6 +32,59 @@ defmodule OperatelyWeb.Api.Notifications.ListTest do
     Map.merge(ctx, %{kpi: kpi, entry: entry, activity: activity, notification: notification})
   end
 
+  test "removal rejects retained browser sessions before hydrating current check-in content", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project(:project, :space)
+      |> Factory.submit_project_check_in(:check_in, :project, :creator)
+      |> Factory.preload(:recipient, :account)
+      |> Factory.log_in_person(:recipient)
+
+    ctx.recipient.account
+    |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
+    |> Repo.update!()
+
+    activity =
+      Repo.one!(
+        from(a in Operately.Activities.Activity,
+          where: a.action == "project_check_in_submitted" and a.content["check_in_id"] == ^ctx.check_in.id
+        )
+      )
+
+    notification = Repo.insert!(%Operately.Notifications.Notification{activity_id: activity.id, person_id: ctx.recipient.id})
+    control = Repo.insert!(%Operately.Notifications.Notification{activity_id: activity.id, person_id: ctx.creator.id})
+    token = get_session(ctx.conn, :account_token)
+
+    assert {200, %{notifications: notifications}} = query(ctx.conn, [:notifications, :list], %{})
+    assert Enum.any?(notifications, &(&1.id == notification.id))
+    assert ctx.check_in.state == :published
+
+    assert {:ok, removed} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.recipient))
+    refute Operately.People.Person.active?(removed)
+    assert Repo.get!(Operately.People.Person, ctx.recipient.id)
+    assert Repo.get!(Operately.Notifications.Notification, notification.id)
+    assert Operately.People.get_account_by_session_token(token).id == ctx.recipient.account_id
+
+    author = Factory.log_in_person(ctx, :creator)
+    marker = "fresh-private-description-after-removal"
+
+    assert {200, _} =
+             mutation(author.conn, [:projects, :update_check_in], %{
+               check_in_id: Paths.project_check_in_id(ctx.check_in),
+               status: "on_track",
+               description: Operately.Support.RichText.rich_text(marker, :as_string)
+             })
+
+    assert {200, %{notifications: active_notifications}} = query(author.conn, [:notifications, :list], %{})
+    updated = Enum.find(active_notifications, &(&1.id == control.id))
+    assert updated.activity.content.check_in.id == Paths.project_check_in_id(ctx.check_in)
+    assert Jason.encode!(updated.activity.content.check_in.description) =~ marker
+
+    assert {404, response} = query(ctx.conn, [:notifications, :list], %{})
+    refute is_map(response) and Map.has_key?(response, :notifications)
+    refute Jason.encode!(response) =~ marker
+  end
+
   test "requires authentication", ctx do
     assert {401, _} = query(ctx.conn, [:notifications, :list], %{page: 1, per_page: 100})
   end

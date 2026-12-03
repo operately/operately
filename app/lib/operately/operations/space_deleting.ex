@@ -54,7 +54,7 @@ defmodule Operately.Operations.SpaceDeleting do
 
     Multi.run(multi, :sub_resources, fn _, _ ->
       # Get all projects in the space
-      project_ids = from(p in Project, where: p.group_id == ^space.id, select: p.id) |> Repo.all(with_deleted: true)
+      project_ids = from(p in Project, where: p.group_id == ^space.id, select: p.id) |> Repo.all()
 
       # Get all goals in the space
       goal_ids = from(g in Goal, where: g.group_id == ^space.id, select: g.id) |> Repo.all(with_deleted: true)

@@ -42,6 +42,11 @@ defmodule Operately.Blobs.S3ConfigTest do
     assert decoded_url =~ "/us-east-005/s3/aws4_request"
   end
 
+  test "presigned_url signs HEAD object metadata requests" do
+    assert {:ok, url} = S3Config.presigned_url(:head, "some/path")
+    assert URI.decode(url) =~ "/test-bucket/some/path?"
+  end
+
   defp s3_env do
     [
       {"OPERATELY_STORAGE_S3_HOST", "localhost"},

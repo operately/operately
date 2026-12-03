@@ -442,7 +442,7 @@ export interface ActivityContentGoalTargetAdding {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetDeleting {
@@ -450,7 +450,7 @@ export interface ActivityContentGoalTargetDeleting {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetUpdating {
@@ -2160,8 +2160,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;
@@ -2858,6 +2856,8 @@ export interface Target {
   __typename: "target";
   id?: Id | null;
   index?: number | null;
+  kpiId?: Id | null;
+  baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
   to?: number | null;
@@ -4391,7 +4391,6 @@ export interface ProjectsListInput {
   includeChampion?: boolean | null;
   includeReviewer?: boolean | null;
   includeGoal?: boolean | null;
-  includeArchived?: boolean | null;
   includePrivacy?: boolean | null;
   includeRetrospective?: boolean | null;
 }
@@ -5527,9 +5526,12 @@ export interface GoalsCreateDiscussionResult {
 export interface GoalsCreateTargetInput {
   goalId: Id;
   name: string;
-  startValue: number;
-  targetValue: number;
-  unit: string;
+  startValue?: number;
+  targetValue?: number;
+  unit?: string;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsCreateTargetResult {
@@ -5757,6 +5759,9 @@ export interface GoalsUpdateTargetInput {
   startValue?: number | null;
   targetValue?: number | null;
   unit?: string | null;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsUpdateTargetResult {

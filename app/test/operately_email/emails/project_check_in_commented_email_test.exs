@@ -26,6 +26,34 @@ defmodule OperatelyEmail.Emails.ProjectCheckInCommentedEmailTest do
     assert Notifications.get_notification!(ctx.notification.id).email_sent
   end
 
+  test "renders a stored comment with an invalid heading level safely in the notification", ctx do
+    content = %{
+      "type" => "doc",
+      "content" => [
+        %{
+          "type" => "heading",
+          "attrs" => %{"level" => ~s(1><img src="https://example.invalid/pixel"><h1)},
+          "content" => [%{"type" => "text", "text" => "Stored heading text"}]
+        }
+      ]
+    }
+
+    ctx = ctx |> Factory.add_comment(:comment, :check_in, content: content) |> add_notification()
+
+    assert {:ok, :sent} = EmailWorker.deliver(ctx.notification)
+    assert Notifications.get_notification!(ctx.notification.id).email_sent
+
+    assert_email_sent(fn email ->
+      dom = Floki.parse_document!(email.html_body)
+
+      assert Enum.any?(email.to, fn {_name, address} -> address == ctx.creator.email end)
+      assert Floki.text(dom) =~ "Stored heading text"
+      assert Floki.find(dom, ~s(img[src="https://example.invalid/pixel"])) == []
+      refute email.html_body =~ "https://example.invalid/pixel"
+      true
+    end)
+  end
+
   test "skips individual delivery when the comment is deleted after notification creation", ctx do
     {:ok, _} = Operately.Updates.delete_comment(ctx.comment)
 

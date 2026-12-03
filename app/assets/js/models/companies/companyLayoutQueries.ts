@@ -73,7 +73,7 @@ export async function prefetchCompanyLayout(inputs: CompanyLayoutInputs) {
 
 export function useCompanyLayoutState(inputs: CompanyLayoutInputs) {
   const options = useMemo(() => companyLayoutOptions(inputs), [inputs]);
-  const company = useLoadedQuery(options.company);
+  const company = useLoadedQuery({ ...options.company, throwOnError: true });
   const spaces = useLoadedQuery(options.spaces);
   const siteMessages = useLoadedQuery({ ...options.siteMessages, throwOnError: false });
   const billing = useLoadedQuery({ ...options.billing, throwOnError: false });

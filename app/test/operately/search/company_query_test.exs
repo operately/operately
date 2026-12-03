@@ -376,7 +376,7 @@ defmodule Operately.Search.CompanyQueryTest do
     ctx =
       ctx
       |> Factory.add_project(:paused_project, :space, name: "Paused marker")
-      |> Factory.add_project(:archived_project, :space, name: "Archived marker")
+      |> Factory.add_project(:removed_project, :space, name: "Removed project marker")
       |> Factory.add_goal(:closed_goal, :space, name: "Closed marker")
       |> Factory.add_goal(:deleted_goal, :space, name: "Deleted marker")
       |> Factory.add_messages_board(:board, :space)
@@ -384,7 +384,7 @@ defmodule Operately.Search.CompanyQueryTest do
       |> Factory.add_message(:draft_discussion, :board, title: "Draft marker", state: :draft)
 
     ctx.paused_project |> Ecto.Changeset.change(status: "paused") |> Repo.update!()
-    Repo.soft_delete!(ctx.archived_project)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.removed_project)
     ctx.closed_goal |> Ecto.Changeset.change(closed_at: DateTime.utc_now(:second)) |> Repo.update!()
     Repo.soft_delete!(ctx.deleted_goal)
     Repo.soft_delete!(ctx.archived_discussion)
@@ -392,7 +392,7 @@ defmodule Operately.Search.CompanyQueryTest do
     Enum.each(
       [
         {:project, ctx.paused_project.id},
-        {:project, ctx.archived_project.id},
+        {:project, ctx.removed_project.id},
         {:goal, ctx.closed_goal.id},
         {:goal, ctx.deleted_goal.id},
         {:discussion, ctx.archived_discussion.id},
@@ -402,7 +402,7 @@ defmodule Operately.Search.CompanyQueryTest do
     )
 
     assert [%{state: :paused}] = Search.search_company(ctx.creator, "Paused marker")
-    assert Enum.any?(Search.search_company(ctx.creator, "Archived marker"), &(&1.id == ctx.archived_project.id and &1.state == :archived))
+    assert [] = Search.search_company(ctx.creator, "Removed project marker")
     assert [%{state: :closed}] = Search.search_company(ctx.creator, "Closed marker")
     assert [%{state: :archived}] = Search.search_company(ctx.creator, "Archived discussion marker")
     assert [] = Search.search_company(ctx.creator, "Deleted marker")

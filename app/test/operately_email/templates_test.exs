@@ -211,7 +211,7 @@ defmodule OperatelyEmail.TemplatesTest do
       comment: %{content: assigns.message},
       content: assigns.message,
       comment_action: "none",
-      comment_context: {:goal_closing, nil}
+      parent_action: "goal_closing"
     })
 
     assigns = if template == "discussion_posting", do: %{assigns | message: %{body: assigns.message}}, else: assigns

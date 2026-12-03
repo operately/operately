@@ -685,12 +685,12 @@ msgid "%{author} added the %{project_name} project"
 msgstr "%{author} a ajouté le projet %{project_name}"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetAdding/index.tsx:38
+#: assets/js/features/activities/GoalTargetAdding/index.tsx:39
 msgid "%{author} added the %{targetName} target"
 msgstr "%{author} a ajouté l’indicateur %{targetName}"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetAdding/index.tsx:45
+#: assets/js/features/activities/GoalTargetAdding/index.tsx:46
 msgid "%{author} added the %{targetName} target to <goal>%{goalName}</goal>"
 msgstr "%{author} a ajouté l’indicateur %{targetName} à l’objectif <goal>%{goalName}</goal>"
 
@@ -1222,27 +1222,27 @@ msgid "%{author} commented on the following task: %{name}."
 msgstr "%{author} a commenté la tâche suivante : %{name}."
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:88
+#: lib/operately_email/emails/comment_added_email.ex:54
 msgid "%{author} commented on the goal closing"
 msgstr "%{author} a commenté la clôture de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:91
+#: lib/operately_email/emails/comment_added_email.ex:57
 msgid "%{author} commented on the goal reopening"
 msgstr "%{author} a commenté la réouverture de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:85
+#: lib/operately_email/emails/comment_added_email.ex:51
 msgid "%{author} commented on the goal timeframe change"
 msgstr "%{author} a commenté le changement de période de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:97
+#: lib/operately_email/emails/comment_added_email.ex:63
 msgid "%{author} commented on the project pausing"
 msgstr "%{author} a commenté la mise en pause du projet"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:94
+#: lib/operately_email/emails/comment_added_email.ex:60
 msgid "%{author} commented on the project resumption"
 msgstr "%{author} a commenté la reprise du projet"
 
@@ -1267,7 +1267,6 @@ msgid "%{author} commented on: %{name}"
 msgstr "%{author} a ajouté un commentaire sur : %{name}"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:100
 #: lib/operately_email/templates/discussion_comment_submitted.html.eex:1
 #: lib/operately_email/templates/discussion_comment_submitted.text.eex:1
 msgid "%{author} commented on: %{title}"
@@ -1625,12 +1624,12 @@ msgid "%{author} deleted the \"%{milestoneName}\" milestone in <project>%{projec
 msgstr "%{author} a supprimé le jalon « %{milestoneName} » dans le projet <project>%{projectName}</project>"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetDeleting/index.tsx:38
+#: assets/js/features/activities/GoalTargetDeleting/index.tsx:39
 msgid "%{author} deleted the %{targetName} target"
 msgstr "%{author} a supprimé l’indicateur %{targetName}"
 
 #.frontend
-#: assets/js/features/activities/GoalTargetDeleting/index.tsx:45
+#: assets/js/features/activities/GoalTargetDeleting/index.tsx:46
 msgid "%{author} deleted the %{targetName} target to <goal>%{goalName}</goal>"
 msgstr "%{author} a supprimé l’indicateur %{targetName} de l’objectif <goal>%{goalName}</goal>"
 
@@ -1819,12 +1818,12 @@ msgid "%{author} edited the %{goal_name} goal"
 msgstr "%{author} a modifié l’objectif %{goal_name}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:42
+#: assets/js/features/activities/GoalEditing/index.tsx:82
 msgid "%{author} edited the <goal>%{goalName}</goal> goal"
 msgstr "%{author} a modifié l’objectif <goal>%{goalName}</goal>"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:37
+#: assets/js/features/activities/GoalEditing/index.tsx:78
 msgid "%{author} edited the goal"
 msgstr "%{author} a modifié l’objectif"
 
@@ -3484,27 +3483,27 @@ msgid "(%{location}) %{author} commented on the check-in"
 msgstr "(%{location}) %{author} a commenté le point d’avancement"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:66
+#: lib/operately_email/emails/comment_added_email.ex:35
 msgid "(%{location}) %{author} commented on the goal closing"
 msgstr "(%{location}) %{author} a commenté la clôture de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:69
+#: lib/operately_email/emails/comment_added_email.ex:38
 msgid "(%{location}) %{author} commented on the goal reopening"
 msgstr "(%{location}) %{author} a commenté la réouverture de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:63
+#: lib/operately_email/emails/comment_added_email.ex:32
 msgid "(%{location}) %{author} commented on the goal timeframe change"
 msgstr "(%{location}) %{author} a commenté le changement de période de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:75
+#: lib/operately_email/emails/comment_added_email.ex:44
 msgid "(%{location}) %{author} commented on the project pausing"
 msgstr "(%{location}) %{author} a commenté la mise en pause du projet"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:72
+#: lib/operately_email/emails/comment_added_email.ex:41
 msgid "(%{location}) %{author} commented on the project resumption"
 msgstr "(%{location}) %{author} a commenté la reprise du projet"
 
@@ -3535,7 +3534,6 @@ msgid "(%{location}) %{author} commented on: %{task_name}"
 msgstr "(%{location}) %{author} a ajouté un commentaire sur : %{task_name}"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:78
 #: lib/operately_email/emails/discussion_comment_submitted_email.ex:22
 msgid "(%{location}) %{author} commented on: %{title}"
 msgstr "(%{location}) %{author} a ajouté un commentaire sur : %{title}"
@@ -5210,8 +5208,8 @@ msgid "<author/> updated the description of %{taskName}"
 msgstr "<author/> a mis à jour la description de la tâche %{taskName}"
 
 #.frontend
+#: ../turboui/src/DiscussionPage/index.tsx:91
 #: assets/js/pages/GoalActivityPage/index.tsx:103
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:202
 msgid "<author>%{name}</author> on <date/>"
 msgstr "<author>%{name}</author> le <date/>"
 
@@ -5670,7 +5668,7 @@ msgstr "Travail en cours"
 
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
-#: ../turboui/src/GoalPage/index.tsx:257
+#: ../turboui/src/GoalPage/index.tsx:260
 #: ../turboui/src/ProfilePage/index.tsx:190
 #: ../turboui/src/ProjectPage/index.tsx:347
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:57
@@ -7240,8 +7238,6 @@ msgstr "Contenu"
 #.frontend
 #: ../turboui/src/DiscussionForm/index.tsx:31
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:39
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:88
-#: assets/js/pages/GoalDiscussionNewPage/useForm.tsx:28
 msgid "Body is required"
 msgstr "Le contenu est requis"
 
@@ -7458,8 +7454,6 @@ msgstr "Cette personne ne peut pas être aussi responsable"
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:114
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:83
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:60
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:68
 #: assets/js/pages/GoalReopenPage/Form.tsx:34
 #: assets/js/pages/ProjectCheckInPage/page.tsx:231
 #: assets/js/pages/SpacePage/page.tsx:256
@@ -7871,7 +7865,7 @@ msgstr "Point d’avancement en retard"
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/CheckIns.tsx:17
-#: ../turboui/src/GoalPage/index.tsx:240
+#: ../turboui/src/GoalPage/index.tsx:243
 #: ../turboui/src/ProjectPage/CheckIns.tsx:18
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:40
 #: assets/js/pages/GoalCheckInNewPage/navigation.tsx:21
@@ -9041,7 +9035,9 @@ msgstr "Copier la configuration"
 msgid "Copy failed"
 msgstr "Échec de la copie"
 
+#.elixir
 #.frontend
+#: ../desktop/launcher/copy-link.txt.eex:1
 #: ../turboui/src/CommentSection/CommentItem.tsx:260
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:42
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:49
@@ -10179,6 +10175,7 @@ msgstr "La désactivation du partage rend ce lien inutilisable. Sa réactivation
 #.frontend
 #: ../turboui/src/CheckInHeader/index.stories.tsx:106
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
+#: ../turboui/src/DiscussionPage/index.tsx:55
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:205
 #: assets/js/pages/DiscussionEditPage/index.tsx:153
 #: assets/js/pages/DiscussionPage/page.tsx:210
@@ -10186,7 +10183,6 @@ msgstr "La désactivation du partage rend ce lien inutilisable. Sa réactivation
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
 #: assets/js/pages/ProjectCheckInPage/page.tsx:184
 #: assets/js/pages/ProjectCheckInPage/page.tsx:230
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:104
 msgid "Discard draft"
 msgstr "Supprimer le brouillon"
 
@@ -10222,7 +10218,7 @@ msgstr "Discuter des idées"
 
 #.frontend
 #: ../turboui/src/SearchPage/index.tsx:325
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:62
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:52
 msgid "Discussion"
 msgstr "Discussion"
 
@@ -10244,7 +10240,7 @@ msgstr "Discussion non mise à jour"
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/Discussions.tsx:29
-#: ../turboui/src/GoalPage/index.tsx:246
+#: ../turboui/src/GoalPage/index.tsx:249
 #: ../turboui/src/MilestonePage/index.tsx:212
 #: ../turboui/src/ProjectPage/Discussions.tsx:27
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:46
@@ -10256,14 +10252,14 @@ msgstr "Discussion non mise à jour"
 #: ../turboui/src/TemplateProjectPage/index.tsx:34
 #: assets/js/features/SpaceTools/Discussions/RegularState.tsx:21
 #: assets/js/features/SpaceTools/Discussions/ZeroState.tsx:21
-#: assets/js/features/goals/GoalSubpageNavigation/index.tsx:20
+#: assets/js/features/goals/useGoalDiscussionNavigation.ts:18
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:38
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:60
 #: assets/js/pages/DiscussionEditPage/index.tsx:174
 #: assets/js/pages/DiscussionPage/page.tsx:163
 #: assets/js/pages/GoalActivityPage/index.tsx:82
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:37
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:186
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:38
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:55
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:55
 #: assets/js/pages/ProjectTemplateDiscussionPage/index.tsx:58
@@ -10321,7 +10317,7 @@ msgstr "Document"
 #.frontend
 #: ../turboui/src/DocsAndFiles/PageDocsAndFiles.tsx:75
 #: ../turboui/src/DocsAndFiles/index.tsx:121
-#: ../turboui/src/GoalPage/index.tsx:252
+#: ../turboui/src/GoalPage/index.tsx:255
 #: ../turboui/src/MilestonePage/index.tsx:218
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:52
 #: ../turboui/src/ResourceHub/DraftNodesList.tsx:39
@@ -10648,7 +10644,7 @@ msgstr "Version précédente"
 #: ../turboui/src/Checklist/index.tsx:548
 #: ../turboui/src/CommentSection/CommentItem.tsx:271
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:68
-#: ../turboui/src/DiscussionPage/index.tsx:47
+#: ../turboui/src/DiscussionPage/index.tsx:61
 #: ../turboui/src/DocumentPage/InlineComments.stories.tsx:304
 #: ../turboui/src/GoalTargetList/EditButton.tsx:24
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:176
@@ -10663,10 +10659,10 @@ msgstr "Version précédente"
 #: assets/js/pages/DiscussionPage/page.tsx:201
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:123
 #: assets/js/pages/GoalCheckInPage/Options.tsx:34
+#: assets/js/pages/GoalDiscussionEditPage/index.tsx:36
 #: assets/js/pages/ProjectAddPage/page.tsx:263
 #: assets/js/pages/ProjectCheckInPage/page.tsx:175
 #: assets/js/pages/ProjectDiscussionEditPage/page.tsx:36
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:142
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:25
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:61
 #: assets/js/pages/ProjectTemplateFilePage/index.tsx:71
@@ -11256,11 +11252,12 @@ msgstr "Saisissez zéro ou un nombre positif de jours."
 #: assets/js/models/tasks/useTaskArchiveChange.ts:25
 #: assets/js/pages/AccountNotificationSettingsPage/index.tsx:73
 #: assets/js/pages/CompanyAdminPage/page.tsx:27
+#: assets/js/pages/GoalDiscussionPage/index.tsx:88
 #: assets/js/pages/HomePage/index.tsx:74
 #: assets/js/pages/MilestonePage/index.tsx:74
 #: assets/js/pages/MilestonePage/useComments.tsx:78
 #: assets/js/pages/ProfilePage/index.tsx:89
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:96
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/ProjectPage/index.tsx:215
 #: assets/js/pages/ProjectPage/index.tsx:292
 #: assets/js/pages/ProjectPage/index.tsx:795
@@ -12197,8 +12194,6 @@ msgstr "Fichiers non ajoutés"
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:164
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:66
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:78
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:56
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:59
 msgid "Fill out all the required fields"
 msgstr "Remplissez tous les champs obligatoires"
 
@@ -12586,7 +12581,7 @@ msgstr "Le nom de l’objectif ne peut pas être vide"
 
 #.elixir
 #: lib/operately_web/api/goal_checks.ex:188
-#: lib/operately_web/api/goals.ex:739
+#: lib/operately_web/api/goals.ex:748
 #: lib/operately_web/api/queries/list_goal_check_ins.ex:26
 msgid "Goal not found"
 msgstr "Objectif introuvable"
@@ -14890,8 +14885,7 @@ msgstr "Nouvelle entreprise"
 #.frontend
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:85
 #: assets/js/pages/DiscussionNewPage/index.tsx:22
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:26
-#: assets/js/pages/GoalDiscussionNewPage/index.tsx:18
+#: assets/js/pages/GoalDiscussionNewPage/index.tsx:39
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:41
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:40
 msgid "New Discussion"
@@ -16381,7 +16375,7 @@ msgstr[1] "En retard de %{count} jours"
 
 #.elixir
 #.frontend
-#: ../turboui/src/GoalPage/index.tsx:237
+#: ../turboui/src/GoalPage/index.tsx:240
 #: ../turboui/src/MilestonePage/index.tsx:208
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:31
 #: ../turboui/src/TemplateProjectPage/index.tsx:30
@@ -16833,8 +16827,6 @@ msgstr "Forfaits"
 #: ../turboui/src/DiscussionForm/index.tsx:63
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:38
 #: assets/js/features/DiscussionForm/Form.tsx:21
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:39
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:38
 msgid "Please add a title"
 msgstr "Ajoutez un titre"
 
@@ -16946,7 +16938,6 @@ msgstr "Publier des annonces"
 
 #.frontend
 #: ../turboui/src/NewDiscussionPage/index.tsx:34
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:63
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:44
 msgid "Post Discussion"
 msgstr "Publier la discussion"
@@ -18921,7 +18912,6 @@ msgstr "Suivre le système"
 #: assets/js/features/ProjectRetrospective/Form.tsx:82
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:173
 #: assets/js/pages/CompanyRenamePage/index.tsx:48
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:59
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:30
 #: assets/js/pages/SpaceEditPage/index.tsx:54
 msgid "Save"
@@ -20115,7 +20105,8 @@ msgstr "Une erreur s’est produite lors de l’utilisation de ce lien d’invit
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:96
+#: assets/js/pages/GoalDiscussionPage/index.tsx:88
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/SpaceKpisPage/page.tsx:245
 msgid "Something went wrong. Please try again."
 msgstr "Une erreur s’est produite. Réessayez."
@@ -20339,8 +20330,6 @@ msgstr "Démarrez une nouvelle conversation, ouvrez + → Connecteurs et activez
 #.frontend
 #: ../turboui/src/NewDiscussionPage/index.tsx:27
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:56
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:45
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:44
 msgid "Start a new discussion..."
 msgstr "Lancer une nouvelle discussion…"
 
@@ -20779,7 +20768,7 @@ msgid "Target"
 msgstr "Valeur cible"
 
 #.elixir
-#: lib/operately_web/api/goals.ex:1005
+#: lib/operately_web/api/goals.ex:1001
 msgid "Target not found"
 msgstr "Indicateur introuvable"
 
@@ -21281,7 +21270,7 @@ msgid "The champion was changed from %{old_champion} to %{new_champion}"
 msgstr "Le rôle de responsable est passé de %{old_champion} à %{new_champion}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:124
+#: assets/js/features/activities/GoalEditing/index.tsx:128
 msgid "The champion was changed to %{personName}."
 msgstr "Le rôle de responsable a été confié à %{personName}."
 
@@ -21452,17 +21441,17 @@ msgid "The following measurements were updated:"
 msgstr "Les indicateurs suivants ont été mis à jour :"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:151
+#: assets/js/features/activities/GoalEditing/index.tsx:155
 msgid "The following measures were added:"
 msgstr "Les indicateurs suivants ont été ajoutés :"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:184
+#: assets/js/features/activities/GoalEditing/index.tsx:188
 msgid "The following measures were removed:"
 msgstr "Les indicateurs suivants ont été retirés :"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:168
+#: assets/js/features/activities/GoalEditing/index.tsx:172
 msgid "The following measures were updated:"
 msgstr "Les indicateurs suivants ont été mis à jour :"
 
@@ -21547,7 +21536,7 @@ msgid "The name was changed from %{content_old_name} to %{content_new_name}."
 msgstr "Le nom est passé de %{content_old_name} à %{content_new_name}."
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:98
+#: assets/js/features/activities/GoalEditing/index.tsx:102
 msgid "The name was changed to %{name}."
 msgstr "Le nom est devenu %{name}."
 
@@ -21658,7 +21647,7 @@ msgid "The reviewer was changed from %{old_reviewer} to %{new_reviewer}"
 msgstr "Le rôle de référent est passé de %{old_reviewer} à %{new_reviewer}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:137
+#: assets/js/features/activities/GoalEditing/index.tsx:141
 msgid "The reviewer was changed to %{personName}."
 msgstr "Le rôle de référent a été confié à %{personName}."
 
@@ -21785,7 +21774,7 @@ msgid "The timeframe was changed from %{content_old_timeframe} to %{content_new_
 msgstr "La période est passée de %{content_old_timeframe} à %{content_new_timeframe}."
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:111
+#: assets/js/features/activities/GoalEditing/index.tsx:115
 msgid "The timeframe was changed to %{timeframe}."
 msgstr "La période est désormais %{timeframe}."
 
@@ -22663,8 +22652,6 @@ msgstr "Le titre est requis"
 #: ../turboui/src/NewDocumentPage/index.tsx:82
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:51
 #: assets/js/features/DiscussionForm/Form.tsx:18
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:36
-#: assets/js/pages/GoalDiscussionNewPage/Form.tsx:35
 msgid "Title..."
 msgstr "Titre…"
 
@@ -24400,8 +24387,8 @@ msgstr "E-mail professionnel"
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:98
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:112
 #: ../turboui/src/WorkMapV2/index.tsx:104
-#: assets/js/features/goals/GoalSubpageNavigation/index.tsx:15
-#: assets/js/features/goals/GoalSubpageNavigation/index.tsx:17
+#: assets/js/features/goals/useGoalDiscussionNavigation.ts:13
+#: assets/js/features/goals/useGoalDiscussionNavigation.ts:15
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:59
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:61
 #: assets/js/pages/GoalActivityPage/index.tsx:78
@@ -24419,8 +24406,8 @@ msgstr "E-mail professionnel"
 #: assets/js/pages/ProjectCheckInPage/page.tsx:148
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:32
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:34
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:179
-#: assets/js/pages/ProjectDiscussionPage/page.tsx:181
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:33
+#: assets/js/pages/ProjectDiscussionPage/page.tsx:35
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 msgid "Work Map"
@@ -25243,7 +25230,7 @@ msgstr "annulé"
 
 #.elixir
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:208
+#: assets/js/features/activities/GoalEditing/index.tsx:212
 #: assets/js/features/activities/ProjectContributorEdited/index.tsx:171
 #: lib/operately_email/emails/goal_created_email.ex:27
 #: lib/operately_email/emails/project_contributor_addition_email.ex:28
@@ -25266,7 +25253,7 @@ msgid "changed the due date of the task \"%{task_name}\" to %{date}"
 msgstr "a fixé l’échéance de la tâche « %{task_name} » au %{date}"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:216
+#: assets/js/features/activities/GoalEditing/index.tsx:220
 msgid "changed the goal's %{changes}"
 msgstr "a modifié les éléments suivants de l’objectif : %{changes}"
 
@@ -25344,17 +25331,17 @@ msgid "commented on the file \"%{file_name}\""
 msgstr "a commenté le fichier « %{file_name} »"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:128
+#: lib/operately_email/emails/comment_added_email.ex:83
 msgid "commented on the goal closing"
 msgstr "a commenté la clôture de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:136
+#: lib/operately_email/emails/comment_added_email.ex:84
 msgid "commented on the goal reopening"
 msgstr "a commenté la réouverture de l’objectif"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:125
+#: lib/operately_email/emails/comment_added_email.ex:82
 msgid "commented on the goal timeframe change"
 msgstr "a commenté le changement de période de l’objectif"
 
@@ -25369,12 +25356,12 @@ msgid "commented on the milestone \"%{milestone_title}\""
 msgstr "a commenté le jalon « %{milestone_title} »"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:145
+#: lib/operately_email/emails/comment_added_email.ex:86
 msgid "commented on the project pausing"
 msgstr "a commenté la mise en pause du projet"
 
 #.elixir
-#: lib/operately_email/emails/comment_added_email.ex:142
+#: lib/operately_email/emails/comment_added_email.ex:85
 msgid "commented on the project resumption"
 msgstr "a commenté la reprise du projet"
 
@@ -25389,11 +25376,11 @@ msgstr "a commenté le bilan du projet"
 msgid "commented on the task \"%{task_name}\""
 msgstr "a commenté la tâche « %{task_name} »"
 
-#.elixir
-#: lib/operately_email/emails/comment_added_email.ex:133
-#: lib/operately_email/emails/comment_added_email.ex:139
-msgid "commented on: %{title}"
-msgstr "a ajouté un commentaire sur : %{title}"
+#~ #.elixir
+#~ #: lib/operately_email/emails/comment_added_email.ex:133
+#~ #: lib/operately_email/emails/comment_added_email.ex:139
+#~ msgid "commented on: %{title}"
+#~ msgstr "a ajouté un commentaire sur : %{title}"
 
 #.frontend
 #: ../turboui/src/CompanyExportPage/index.tsx:217
@@ -25739,7 +25726,7 @@ msgid "less than a minute"
 msgstr "moins d’une minute"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:210
+#: assets/js/features/activities/GoalEditing/index.tsx:214
 msgid "measurements"
 msgstr "indicateurs"
 
@@ -25764,7 +25751,7 @@ msgid "must have the @ sign and no spaces"
 msgstr "doit contenir le signe @ et aucun espace"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:206
+#: assets/js/features/activities/GoalEditing/index.tsx:210
 msgid "name"
 msgstr "nom"
 
@@ -25878,7 +25865,7 @@ msgstr "a repris le projet"
 
 #.elixir
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:209
+#: assets/js/features/activities/GoalEditing/index.tsx:213
 #: assets/js/features/activities/ProjectContributorEdited/index.tsx:173
 #: lib/operately_email/emails/goal_created_email.ex:28
 #: lib/operately_email/emails/project_contributor_addition_email.ex:29
@@ -26030,7 +26017,7 @@ msgid "this task"
 msgstr "cette tâche"
 
 #.frontend
-#: assets/js/features/activities/GoalEditing/index.tsx:207
+#: assets/js/features/activities/GoalEditing/index.tsx:211
 msgid "timeframe"
 msgstr "période"
 

@@ -3,6 +3,7 @@ import React from "react";
 import type { ActivityContentGoalTargetAdding } from "@/api";
 import type { Activity } from "@/models/activities";
 import { Paths } from "@/routes/paths";
+import { goalEditTitle } from "../GoalEditing";
 import { Trans } from "../i18n";
 import { activityAuthorName, goalLink } from "../feedItemLinks";
 import type { ActivityHandler, FeedItemProps } from "../interfaces";
@@ -30,8 +31,8 @@ const GoalTargetAdding: ActivityHandler = {
 
   FeedItemTitle(props: FeedItemProps) {
     const { paths } = props;
-    const goal = content(props.activity).goal!;
-    const targetName = content(props.activity).targetName!;
+    const { goal, targetName } = content(props.activity);
+    if (!targetName) return goalEditTitle(props, goal);
 
     if (props.page === "goal") {
       return (

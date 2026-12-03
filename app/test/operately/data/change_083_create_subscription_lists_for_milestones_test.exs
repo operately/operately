@@ -7,6 +7,8 @@ defmodule Operately.Data.Change083CreateSubscriptionListsForMilestonesTest do
   alias Operately.Support.Factory
 
   setup ctx do
+    Repo.query!("ALTER TABLE project_milestones ADD COLUMN deleted_at timestamp(6)")
+
     ctx =
       Factory.setup(ctx)
       |> Factory.add_space(:space)

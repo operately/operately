@@ -86,6 +86,19 @@ defmodule Operately.Goals do
 
   def get_target(id), do: Repo.get(Target, id)
 
+  # Goal access alone does not grant access to a baseline copied from another space.
+  def visible_targets(:system), do: Target
+
+  def visible_targets(%Person{} = person) do
+    kpi_ids =
+      from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id and is_nil(s.deleted_at), select: k.id)
+      |> Operately.Access.Filters.filter_by_view_access(person.id, named_binding: :space)
+
+    from t in Target, where: is_nil(t.baseline_period) or t.kpi_id in subquery(kpi_ids)
+  end
+
+  def visible_targets(_requester), do: from(t in Target, where: false)
+
   def list_targets(goal_id) do
     from(target in Target, where: target.goal_id == ^goal_id, order_by: target.index)
     |> Repo.all()

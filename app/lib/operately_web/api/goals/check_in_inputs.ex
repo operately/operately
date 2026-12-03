@@ -7,7 +7,7 @@ defmodule OperatelyWeb.Api.Goals.CheckInInputs do
     with {:ok, values} when is_list(values) <- Jason.decode(encoded),
          {:ok, values} <- decode_values(values),
          :ok <- validate_ids(Enum.map(values, & &1["id"]), targets) do
-      {:ok, values}
+      {:ok, manual_target_values(values, targets)}
     else
       _ -> {:error, :bad_request}
     end
@@ -17,6 +17,16 @@ defmodule OperatelyWeb.Api.Goals.CheckInInputs do
 
   def validate_checklist(nil, _checks), do: :ok
   def validate_checklist(items, checks), do: validate_ids(Enum.map(items, & &1.id), checks)
+
+  # Older clients submit every displayed target, including KPI readings.
+  defp manual_target_values(values, targets) do
+    manual_ids =
+      targets
+      |> Enum.filter(fn target -> is_nil(Map.get(target, :baseline_period)) end)
+      |> MapSet.new(& &1.id)
+
+    Enum.filter(values, fn value -> MapSet.member?(manual_ids, value["id"]) end)
+  end
 
   defp decode_values(values) do
     Enum.reduce_while(values, {:ok, []}, fn

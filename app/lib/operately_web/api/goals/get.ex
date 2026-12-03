@@ -7,7 +7,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
   use OperatelyWeb.Api.Helpers
 
   alias OperatelyWeb.Api.Serializer
-  alias Operately.Goals.{Goal, Permissions, Target}
+  alias Operately.Goals.{Goal, Permissions}
   alias Operately.Notifications.UnreadNotificationsLoader
 
   inputs do
@@ -73,14 +73,14 @@ defmodule OperatelyWeb.Api.Goals.Get do
       company_id: ctx.me.company_id,
       opts: [
         with_deleted: true,
-        preload: preload(inputs),
+        preload: preload(inputs, ctx.me),
         auth_preload: auth_preload(inputs),
         after_load: after_load(inputs, ctx.me, company_read_only)
       ]
     )
   end
 
-  defp preload(inputs) do
+  defp preload(inputs, person) do
     Inputs.parse_includes(inputs,
       include_champion: :champion,
       include_closed_by: :closed_by,
@@ -89,7 +89,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
       include_last_check_in: [last_update: [:author, [reactions: :person]]],
       include_resource_hub: :resource_hub,
       include_checklist: [:checks],
-      always_include: [targets: from(t in Target, order_by: t.index)],
+      always_include: [targets: from(t in Operately.Goals.visible_targets(person), order_by: [t.index, t.id])],
       always_include: [checks: from(c in Operately.Goals.Check, order_by: c.index)]
     )
   end

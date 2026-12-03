@@ -8,6 +8,33 @@ defmodule Operately.Features.GoalDiscussionsTest do
   @discussion_params %{title: "New goal discussion", message: "Let's do this!"}
 
   @tag login_as: :champion
+  feature "author saves, reopens, edits and discards a private draft", ctx do
+    ctx
+    |> Steps.save_private_draft()
+    |> Steps.verify_private_as_reviewer()
+    |> Steps.reopen_draft()
+    |> Steps.discard_draft()
+  end
+
+  @tag login_as: :champion
+  feature "author schedules, reschedules and returns to draft", ctx do
+    ctx
+    |> Steps.save_private_draft()
+    |> Steps.reopen_draft()
+    |> Steps.schedule_draft(7)
+    |> Steps.reschedule_discussion(9)
+    |> Steps.return_to_draft()
+  end
+
+  @tag login_as: :champion
+  feature "a scheduled discussion becomes visible and notifies its recipients once on publication", ctx do
+    ctx
+    |> Steps.create_scheduled_discussion()
+    |> Steps.verify_private_as_reviewer()
+    |> Steps.publish_and_verify_delivery()
+  end
+
+  @tag login_as: :champion
   feature "start a new goal discussion", ctx do
     ctx
     |> Steps.start_new_discussion(@discussion_params)
@@ -52,7 +79,7 @@ defmodule Operately.Features.GoalDiscussionsTest do
   @tag login_as: :champion
   feature "historical notifications open the migrated discussion and its original reply", ctx do
     ctx
-    |> Steps.migrate_discussion_with_pending_reply()
+    |> Steps.migrate_discussion_with_existing_notifications()
     |> Steps.open_migrated_discussion_notifications()
   end
 

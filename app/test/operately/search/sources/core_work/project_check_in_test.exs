@@ -64,14 +64,11 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckInTest do
     assert entry_attrs(ctx.check_in.id).body == ""
   end
 
-  test "skips drafts, scheduled records, archived parents, and deleted spaces", ctx do
+  test "skips drafts, scheduled records, and deleted spaces", ctx do
     assert :skip = ctx.check_in |> update_state(:draft) |> to_entry()
     assert :skip = ctx.check_in |> update_state(:scheduled) |> to_entry()
 
-    ctx.project |> Repo.soft_delete!()
-    assert :skip = ctx.check_in |> fetch_record() |> ProjectCheckInSource.to_entry()
-
-    ctx.project |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
+    ctx.check_in |> Repo.reload!() |> update_state(:published)
     ctx.space |> Repo.soft_delete!()
     assert :skip = ctx.check_in |> fetch_record() |> ProjectCheckInSource.to_entry()
   end

@@ -204,7 +204,6 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
         join: space in assoc(project, :group),
         where: project.company_id == ^person.company_id,
         where: project.status != "closed",
-        where: is_nil(project.deleted_at),
         where: is_nil(space.deleted_at)
       )
       |> filter_by_view_access(person.id, named_binding: :project)

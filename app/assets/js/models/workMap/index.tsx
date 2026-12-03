@@ -2,7 +2,8 @@ import Api, { WorkMapItem } from "@/api";
 import { includesId, Paths, usePaths } from "@/routes/paths";
 import React from "react";
 import { WorkMap } from "turboui";
-import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+import { invalidateWorkMapQueries } from "./workMapLifecycle";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { accessLevelAsNumber } from "../goals";
 import { parseContextualDate } from "../contextualDates";
 import { parseTaskStatusForTurboUi, parseTaskStatusesForTurboUi } from "../tasks";
@@ -58,13 +59,7 @@ const convertTimeframe = (timeframe: WorkMapItem["timeframe"]) => {
 export type { WorkMapItem };
 export * from "./workMapSettingsLifecycle";
 export * from "./useSaveWorkMapDefaultView";
-
-export async function invalidateWorkMapQueries(queryClient: QueryClient): Promise<void> {
-  await Promise.all([
-    queryClient.invalidateQueries({ queryKey: Api.companies.getWorkMapQueryKeyPrefix() }),
-    queryClient.invalidateQueries({ queryKey: Api.companies.getFlatWorkMapQueryKeyPrefix() }),
-  ]);
-}
+export { invalidateWorkMapQueries };
 
 interface WorkMapItemOptions {
   projectChampionId?: string;

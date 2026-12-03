@@ -89,7 +89,6 @@ defmodule Operately.Search.QuickSearch do
     ranked_projects =
       from(project in Project, as: :project)
       |> Project.scope_company(person.company_id)
-      |> where([project], is_nil(project.deleted_at))
       |> maybe_exclude_completed_projects(include_completed)
       |> filter_by_view_access(person.id)
       |> rank_matches(:project, :name, search_term)
@@ -202,7 +201,7 @@ defmodule Operately.Search.QuickSearch do
         )
       end
 
-    where(query, [project: project], project.company_id == ^person.company_id and is_nil(project.deleted_at))
+    where(query, [project: project], project.company_id == ^person.company_id)
   end
 
   defp maybe_exclude_completed_projects(query, true), do: query

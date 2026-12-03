@@ -94,7 +94,7 @@ defmodule Prosemirror2Html do
     end
   end
 
-  def convert_node(%{"type" => "heading", "attrs" => %{"level" => level}, "content" => content}, opts) do
+  def convert_node(%{"type" => "heading", "attrs" => %{"level" => level}, "content" => content}, opts) when is_integer(level) and level in 1..6 do
     content
     |> Enum.map(fn node -> convert_node(node, opts) end)
     |> Enum.join("")

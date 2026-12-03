@@ -3920,7 +3920,6 @@
   "commented on the project resumption": "commented on the project resumption",
   "commented on the project retrospective": "commented on the project retrospective",
   "commented on the task \"{{task_name}}\"": "commented on the task \"{{task_name}}\"",
-  "commented on: {{title}}": "commented on: {{title}}",
   "completed": "completed",
   "completed the milestone \"{{milestone_title}}\"": "completed the milestone \"{{milestone_title}}\"",
   "concrete actions or deliverables": "concrete actions or deliverables",

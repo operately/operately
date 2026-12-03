@@ -130,7 +130,7 @@ defmodule OperatelyWeb.Api.RichContent.ResolveLinksTest do
     ctx = ctx |> Factory.add_company_member(:viewer) |> Factory.log_in_person(:viewer)
     url = Paths.project_path(ctx.company, ctx.project)
     assert {200, %{links: [%{url: ^url, title: "Website"}]}} = query(ctx.conn, [:rich_content, :resolve_links], %{urls: [url]})
-    Repo.soft_delete!(ctx.project)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
     assert {200, %{links: []}} = query(ctx.conn, [:rich_content, :resolve_links], %{urls: [url]})
   end
 

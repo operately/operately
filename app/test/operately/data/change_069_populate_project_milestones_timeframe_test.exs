@@ -5,6 +5,8 @@ defmodule Operately.Data.Change069PopulateProjectMilestonesTimeframeTest do
   alias Operately.Data.Change069PopulateProjectMilestonesTimeframe
 
   setup ctx do
+    Repo.query!("ALTER TABLE project_milestones ADD COLUMN deleted_at timestamp(6)")
+
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)

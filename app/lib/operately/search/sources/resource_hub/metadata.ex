@@ -60,7 +60,7 @@ defmodule Operately.Search.Sources.ResourceHub.Metadata do
       access_context_id: context && context.id,
       resource_hub_id: hub.id,
       scope_updated_at: Source.latest_timestamp([hub.updated_at, parent && parent.updated_at, context && context.updated_at]),
-      owning_parent_deleted?: is_nil(parent) or not is_nil(parent.deleted_at)
+      owning_parent_deleted?: is_nil(parent) or not is_nil(Map.get(parent, :deleted_at))
     })
   end
 
