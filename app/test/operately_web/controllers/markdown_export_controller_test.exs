@@ -3,6 +3,7 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
 
   import Operately.GoalsFixtures
   import Operately.GroupsFixtures
+  import Operately.KpisFixtures
   import Operately.PeopleFixtures
   import Operately.ProjectsFixtures
 
@@ -127,4 +128,27 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     assert conn.resp_body =~ "Funnel Optimization"
     assert conn.resp_body =~ "## Check-ins"
   end
+
+  test "goal downloads include live and saved readings only with the rollout and source access", ctx do
+    private_space = group_fixture(ctx.company_creator, company_permissions: Binding.no_access())
+    kpi = kpi_fixture(ctx.company_creator, space_id: private_space.id)
+    entry = kpi_entry_fixture(ctx.company_creator, kpi, period: ~D[2026-10-01], value: 120)
+    goal = goal_fixture(ctx.person, space_id: ctx.company.company_space_id)
+    target = goal_target_fixture(goal, name: "Measured adoption", kpi_id: kpi.id, baseline_period: entry.period)
+    goal_update_fixture(ctx.person, goal)
+    kpi_entry_fixture(ctx.company_creator, kpi, period: ~D[2026-11-01], value: 135)
+
+    path = Paths.export_goal_markdown_path(ctx.company, goal)
+    owner = Operately.Repo.preload(ctx.company_creator, :account)
+    owner_conn = log_in_account(build_conn(), owner.account, ctx.company)
+    refute download_markdown(owner_conn, path) =~ target.name
+
+    {:ok, _} = Operately.Companies.enable_experimental_feature(ctx.company, "work_map_v2")
+    markdown = download_markdown(owner_conn, path)
+    assert markdown =~ "Current Value: 135.0 users"
+    assert markdown =~ "#{target.name} - 120 users"
+    refute download_markdown(ctx.conn, path) =~ target.name
+  end
+
+  defp download_markdown(conn, path), do: conn |> get(path) |> response(200)
 end

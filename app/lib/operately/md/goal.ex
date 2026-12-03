@@ -1,9 +1,11 @@
 defmodule Operately.MD.Goal do
   use Gettext, backend: OperatelyWeb.Gettext
-  alias Operately.Drafts
+  import Ecto.Query, only: [from: 2]
+  alias Operately.{Drafts, Goals}
 
   def render(goal, viewer \\ nil) do
-    goal = Operately.Repo.preload(goal, updates: [:author], targets: [], checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
+    targets = if viewer, do: Goals.targets_with_current_values(viewer), else: from(t in Goals.Target, where: is_nil(t.baseline_period))
+    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
     updates = published_updates(goal.updates)
     updates = if viewer, do: Operately.Goals.CheckInTargets.load_visibility(updates, viewer), else: updates
 
