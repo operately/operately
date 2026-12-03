@@ -102,6 +102,7 @@ defmodule OperatelyWeb.Api.Spaces.ListTools do
       |> Goal.scope_space(space_id)
       |> Filters.filter_by_view_access(me.id)
       |> Repo.all()
+      |> Operately.Goals.CheckInTargets.load_last_check_in_visibility(me)
 
     {:ok, goals}
   end
