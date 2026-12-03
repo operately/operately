@@ -47,13 +47,6 @@ defmodule Operately.MD.Goal do
       end
     end)
     |> then(fn info ->
-      if goal.deleted_at do
-        info <> "#{gettext("Archived At")}: #{render_date(goal.deleted_at)}"
-      else
-        info
-      end
-    end)
-    |> then(fn info ->
       if goal.parent_goal do
         info <> "#{gettext("Parent Goal")}: #{goal.parent_goal.name}"
       else

@@ -114,7 +114,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
   test "includes published discussions while excluding deleted projects, goals and unpublished discussions", ctx do
     assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
     Repo.soft_delete!(ctx.discussion)
-    Repo.soft_delete!(ctx.goal)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
 
     draft = Factory.add_message(ctx, :draft, :board, state: :draft).draft
     scheduled = Factory.add_message(ctx, :scheduled, :board, state: :scheduled).scheduled
@@ -214,7 +214,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
     assert [%{source_type: "project_retrospective", expected_state: "closed"}] = items
 
     assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
-    Repo.soft_delete!(ctx.goal)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
 
     remaining_parent_owned_items =
       ctx.company.id

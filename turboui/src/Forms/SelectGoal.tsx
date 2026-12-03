@@ -192,7 +192,7 @@ function ExpandToggle({
 }
 
 function buildGoalTree(goals: SelectGoalGoal[]): GoalTreeNode[] {
-  const activeGoals = goals.filter((goal) => !goal.isClosed && !goal.isArchived);
+  const activeGoals = goals.filter((goal) => !goal.isClosed);
   const byId = new Map(activeGoals.map((goal) => [goal.id, goal]));
   const childrenByParent = new Map<string | null, SelectGoalGoal[]>();
 

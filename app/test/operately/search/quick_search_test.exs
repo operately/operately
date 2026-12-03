@@ -168,7 +168,7 @@ defmodule Operately.Search.QuickSearchTest do
       |> Factory.add_project(:project, :space, name: "Other Searchable Project")
 
     assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
-    Repo.soft_delete!(ctx.goal)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
     results = QuickSearch.search(ctx.viewer, "Searchable", include_completed: true)
     assert results.projects == []
     assert results.goals == []
