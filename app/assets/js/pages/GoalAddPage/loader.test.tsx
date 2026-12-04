@@ -120,7 +120,7 @@ it("refetches invalidated parent data on re-entry", async () => {
   expect((await readLoadedData(await visit("?parentGoalId=goal-1")))?.parentGoal?.name).toBe("After");
 });
 
-it.each(["?spaceId=missing", "?parentGoalId=missing"])("rejects missing requested context: %s", async (query) => {
+it.each(["", "?spaceId=missing", "?parentGoalId=missing"])("rejects missing requested context: %s", async (query) => {
   jest.mocked(axios.get).mockResolvedValue({ data: {} });
   const error = jest.spyOn(console, "error").mockImplementation(() => {});
   try {

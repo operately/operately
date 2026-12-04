@@ -1,6 +1,7 @@
 import Api, { Goal, Space } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
+import { assertPresent } from "@/utils/assertions";
 
 const DISABLED_SPACE_INPUT = { id: "" };
 const DISABLED_GOAL_INPUT = { id: "" };
@@ -46,8 +47,8 @@ export function useLoadedData(): { space: Space | null; parentGoal: Goal | null 
   if (parentGoalInput && !parentGoalData?.goal) {
     throw new Error(`Goal data is unavailable for goal "${parentGoalInput.id}"`);
   }
-  if (spacesInput && !spacesData?.spaces) {
-    throw new Error("Space list is unavailable");
+  if (spacesInput) {
+    assertPresent(spacesData?.spaces, "Space list is unavailable");
   }
 
   const editableSpaces = spacesData?.spaces ?? [];
