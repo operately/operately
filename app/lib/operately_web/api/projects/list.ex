@@ -9,6 +9,7 @@ defmodule OperatelyWeb.Api.Projects.List do
   import Operately.Access.Filters, only: [filter_by_view_access: 2]
 
   alias OperatelyWeb.Api.Serializer
+  alias Operately.Goals.Goal
   alias Operately.Projects.Project
 
   inputs do
@@ -55,6 +56,7 @@ defmodule OperatelyWeb.Api.Projects.List do
     |> Repo.all()
     |> Project.after_load_hooks()
     |> load_privacy(inputs[:include_privacy])
+    |> authorize_linked_goals(person, inputs)
   end
 
   defp apply_role_filter(query, person, inputs) do
@@ -69,7 +71,6 @@ defmodule OperatelyWeb.Api.Projects.List do
     Enum.reduce(requested, query, fn include, q ->
       case include do
         :include_closed_by -> from p in q, preload: [:closed_by]
-        :include_goal -> from p in q, preload: [:goal]
         :include_space -> from p in q, preload: [:group]
         :include_contributors -> from p in q, preload: [contributors: :person]
         :include_last_check_in -> from p in q, preload: [last_check_in: :author]
@@ -85,4 +86,32 @@ defmodule OperatelyWeb.Api.Projects.List do
 
   defp load_privacy(projects, true), do: Project.load_privacy(projects)
   defp load_privacy(projects, _), do: projects
+
+  defp authorize_linked_goals(projects, person, inputs) do
+    visible_goals = load_visible_goals(projects, person)
+
+    projects
+    |> filter_by_visible_goal(inputs[:goal_id], visible_goals)
+    |> Enum.map(fn project ->
+      case Map.get(visible_goals, project.goal_id) do
+        nil -> %{project | goal_id: nil, goal: nil}
+        goal -> %{project | goal: if(inputs[:include_goal], do: goal, else: nil)}
+      end
+    end)
+  end
+
+  defp load_visible_goals(projects, person) do
+    ids = projects |> Enum.map(& &1.goal_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
+
+    case ids do
+      [] -> %{}
+      ids -> Goal.list(person, company_id: person.company_id, opts: [ids: ids]) |> Map.new(&{&1.id, &1})
+    end
+  end
+
+  defp filter_by_visible_goal(projects, nil, _visible_goals), do: projects
+
+  defp filter_by_visible_goal(projects, goal_id, visible_goals) do
+    if Map.has_key?(visible_goals, goal_id), do: projects, else: []
+  end
 end
