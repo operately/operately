@@ -2,7 +2,7 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
   use Operately.FeatureCase
   import Operately.KpisFixtures
 
-  def setup(ctx) do
+  def setup(ctx, actor \\ :editor) do
     ctx =
       ctx
       |> Factory.setup()
@@ -11,7 +11,7 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
       |> Factory.add_goal(:goal, :planning)
       |> Factory.add_space_member(:editor, :metrics)
       |> Factory.enable_feature("work_map_v2")
-      |> Factory.log_in_person(:editor)
+      |> Factory.log_in_person(actor)
 
     Map.put(ctx, :kpi, kpi_fixture(ctx.creator, space_id: ctx.metrics.id))
   end
@@ -27,6 +27,54 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
     |> UI.click(testid: "link-resource")
     |> UI.click(testid: "choose-#{id}")
     |> UI.assert_has(testid: "linked-#{id}")
+  end
+
+  step :record_reading, ctx do
+    kpi_entry_fixture(ctx.creator, ctx.kpi, value: 120)
+    ctx
+  end
+
+  step :add_measured_target, ctx do
+    ctx
+    |> UI.click(testid: "link-kpi-target")
+    |> UI.assert_has(css: "[role='dialog'] input:focus")
+    |> UI.send_keys([:escape])
+    |> UI.assert_has(css: "button[data-test-id='link-kpi-target']:focus")
+    |> UI.send_keys([:enter])
+    |> UI.click(testid: "choose-target-#{Paths.kpi_id(ctx.kpi)}")
+    |> UI.fill(testid: "kpi-amount", with: "20")
+    |> UI.click(testid: "save-kpi-target")
+    |> UI.assert_has(testid: UI.testid(["target", ctx.kpi.name]))
+
+    assert %{from: 120.0, to: 144.0} = Operately.Repo.get_by!(Operately.Goals.Target, goal_id: ctx.goal.id, kpi_id: ctx.kpi.id)
+    ctx
+  end
+
+  step :edit_measured_target, ctx do
+    ctx
+    |> UI.click(testid: UI.testid(["target", ctx.kpi.name]))
+    |> UI.click(testid: UI.testid(["edit-target", ctx.kpi.name]))
+    |> UI.fill(testid: "kpi-amount", with: "160")
+    |> UI.click(testid: "save-kpi-target")
+    |> UI.refute_has(testid: "kpi-target-form")
+
+    assert %{from: 120.0, to: 160.0} = Operately.Repo.get_by!(Operately.Goals.Target, goal_id: ctx.goal.id, kpi_id: ctx.kpi.id)
+    ctx
+  end
+
+  step :open_measured_target_from_reference, ctx do
+    ctx
+    |> UI.click(testid: "link-target-#{Paths.kpi_id(ctx.kpi)}")
+    |> UI.assert_has(testid: "kpi-start")
+  end
+
+  step :verify_flag_off, ctx do
+    ctx
+    |> Factory.disable_feature("work_map_v2")
+    |> visit_goal()
+    |> UI.assert_has(testid: "add-target")
+    |> UI.refute_has(testid: "link-kpi-target")
+    |> UI.refute_has(testid: UI.testid(["target", ctx.kpi.name]))
   end
 
   step :visit_linked_kpi, ctx do
