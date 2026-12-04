@@ -1814,6 +1814,7 @@
   "Has full access to all resources in the space, including team and access management.": "Имеет полный доступ ко всем материалам пространства, включая управление командой и доступом.",
   "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and deleting the goal.": "Имеет полный доступ к цели и может выполнять любые действия, включая редактирование, комментирование, публикацию отчётов, закрытие и удаление цели.",
   "Has full access to the project and can perform any action, including editing, commenting, checking-in, closing, and archiving the project.": "Имеет полный доступ к проекту и может выполнять любые действия, включая редактирование, комментирование, публикацию отчётов, завершение и архивацию проекта.",
+  "Heading": "Заголовок",
   "Heading {{level}}": "Заголовок {{level}}",
   "Help": "Справка",
   "Help your teammates put a face to your name.": "Помогите коллегам узнавать вас по фотографии.",

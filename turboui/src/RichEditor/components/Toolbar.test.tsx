@@ -123,7 +123,7 @@ it("keeps table insertion and Markdown help reachable in the compact toolbar pop
   expect(screen.getByRole("button", { name: "Close" })).toBeVisible();
 });
 
-it.each(["Code Block", "Table", "Insert diagram", "Highlight", "Markdown shortcuts"])(
+it.each(["Code Block", "Table", "Heading", "Highlight", "Markdown shortcuts"])(
   "shows one tooltip for %s without a native title",
   async (name) => {
     const user = userEvent.setup();
