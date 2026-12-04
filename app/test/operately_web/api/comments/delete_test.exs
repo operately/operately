@@ -4,6 +4,7 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
   alias Operately.Repo
   alias Operately.Activities.Activity
   alias Operately.Updates.Comment
+  alias Operately.Updates.Reaction
 
   setup ctx do
     ctx |> Factory.setup()
@@ -29,6 +30,7 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
 
     test "author can delete comment", ctx do
       ctx = Factory.log_in_person(ctx, :creator)
+      ctx = Factory.add_reactions(ctx, :reaction, :comment)
 
       assert {200, res} =
                mutation(ctx.conn, [:comments, :delete], %{
@@ -38,6 +40,7 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
 
       assert res.comment.id == Paths.comment_id(ctx.comment)
       refute Repo.get(Comment, ctx.comment.id)
+      refute Repo.get(Reaction, ctx.reaction.id)
     end
 
     test "deleting a project task comment leaves a task activity trace", ctx do
@@ -46,6 +49,7 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
         |> Factory.add_project_task(:task, nil, project_id: ctx.project.id, name: "Launch task")
         |> Factory.preload(:task, :project)
         |> Factory.add_comment(:task_comment, :task)
+        |> Factory.add_reactions(:task_comment_reaction, :task_comment)
         |> Factory.log_in_person(:creator)
 
       assert {200, _res} =
@@ -63,6 +67,7 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
       assert activity.content["task_id"] == ctx.task.id
       assert activity.content["task_name"] == "Launch task"
       assert activity.content["comment_id"] == ctx.task_comment.id
+      refute Repo.get(Reaction, ctx.task_comment_reaction.id)
     end
 
     test "deleting a space task comment leaves a task activity trace", ctx do
@@ -76,6 +81,8 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
           entity_id: ctx.space_task.id,
           entity_type: :space_task
         })
+
+      reaction = ctx |> Map.put(:comment, comment) |> Factory.add_reactions(:reaction, :comment) |> Map.fetch!(:reaction)
 
       assert {200, _res} =
                mutation(ctx.conn, [:comments, :delete], %{
@@ -92,6 +99,7 @@ defmodule OperatelyWeb.Api.Comments.DeleteTest do
       assert activity.content["task_id"] == ctx.space_task.id
       assert activity.content["task_name"] == "Inbox task"
       assert activity.content["comment_id"] == comment.id
+      refute Repo.get(Reaction, reaction.id)
     end
 
     test "non-author cannot delete comment", ctx do
