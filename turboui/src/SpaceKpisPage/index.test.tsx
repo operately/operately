@@ -125,6 +125,18 @@ function renderPage(overrides: Partial<SpaceKpisPageNS.Props> = {}) {
 }
 
 describe("SpaceKpisPage layout", () => {
+  test.each([
+    { measuredGoals: [], visible: true },
+    { measuredGoals: undefined, visible: false },
+  ])("shows the linked-goals empty state only when the feature is enabled ($visible)", ({ measuredGoals, visible }) => {
+    const kpi = mockKpis[0];
+    assertPresent(kpi);
+    renderPage({ selectedKpi: { ...kpi, measuredGoals } });
+
+    const empty = document.querySelector('[data-test-id="measured-goals-empty"]');
+    expect(Boolean(empty)).toBe(visible);
+  });
+
   test("shows each measured goal and its parent, with the saved reading for a completed goal", () => {
     const kpi = mockKpis.find((kpi) => kpi.id === "kpi-mrr");
     assertPresent(kpi);

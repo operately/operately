@@ -5656,7 +5656,7 @@ msgid "Active Company Criteria"
 msgstr "Kriterien für aktive Unternehmen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:21
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Active goals"
 msgstr "Aktive Ziele"
 
@@ -7084,12 +7084,12 @@ msgid "Baseline"
 msgstr "Ausgangswert"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:93
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:129
 msgid "Baseline %{baseline} on <start/> · Target %{target}"
 msgstr "Ausgangswert %{baseline} am <start/> · Zielwert %{target}"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:79
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:115
 msgid "Baseline %{baseline} on <start/> · Target %{target} by <end/>"
 msgstr "Ausgangswert %{baseline} am <start/> · Zielwert %{target} bis <end/>"
 
@@ -8669,12 +8669,12 @@ msgid "Completed <date/>"
 msgstr "Am <date/> abgeschlossen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:68
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:102
 msgid "Completed <date/> at %{value}"
 msgstr "Am <date/> mit %{value} abgeschlossen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:66
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:100
 msgid "Completed <date/> · Reading unavailable"
 msgstr "Am <date/> abgeschlossen · Messwert nicht verfügbar"
 
@@ -8711,7 +8711,7 @@ msgid "Completed date between"
 msgstr "Abschlussdatum zwischen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:23
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:48
 msgid "Completed goals"
 msgstr "Abgeschlossene Ziele"
 
@@ -13991,7 +13991,8 @@ msgid "Linked goal"
 msgstr "Verknüpftes Ziel"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:21
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:29
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Linked goals"
 msgstr "Verknüpfte Ziele"
 
@@ -15447,6 +15448,7 @@ msgstr "Noch keine Ziele oder Projekte"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/WorkMapTimeline.tsx:564
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
 msgid "No goals to show."
 msgstr "Keine Ziele anzuzeigen."
 
@@ -16549,7 +16551,7 @@ msgstr "Übergeordnetes Ziel: Keines (oberstes Ziel)"
 #: ../turboui/src/GoalPage/Sidebar.tsx:122
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:117
 #: ../turboui/src/WorkMapV2/Table.tsx:165
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:40
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:67
 msgid "Parent goal"
 msgstr "Übergeordnetes Ziel"
 
@@ -22813,6 +22815,11 @@ msgstr "Gib zur Bestätigung „%{confirmationValue}“ in das Feld unten ein"
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:67
 msgid "To delete the <strong>%{label}</strong> status, select a replacement status. All tasks currently in <strong2>%{label2}</strong2> will be moved to the replacement status."
 msgstr "Um den Status <strong>%{label}</strong> zu löschen, wähle einen Ersatzstatus aus. Alle Aufgaben, die derzeit den Status <strong2>%{label2}</strong2> haben, werden in den Ersatzstatus verschoben."
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
+msgid "To link this KPI, open a goal you can edit and select Link KPI under Targets."
+msgstr "Öffnen Sie zum Verknüpfen dieses KPI ein Ziel, das Sie bearbeiten können, und wählen Sie unter „Messgrößen“ die Option „KPI verknüpfen“."
 
 #.frontend
 #: ../turboui/src/FormattedTime/RelativeWeekdayOrDate.tsx:12

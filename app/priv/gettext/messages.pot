@@ -5543,7 +5543,7 @@ msgid "Active Company Criteria"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:21
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Active goals"
 msgstr ""
 
@@ -6940,12 +6940,12 @@ msgid "Baseline"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:93
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:129
 msgid "Baseline %{baseline} on <start/> · Target %{target}"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:79
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:115
 msgid "Baseline %{baseline} on <start/> · Target %{target} by <end/>"
 msgstr ""
 
@@ -8455,12 +8455,12 @@ msgid "Completed <date/>"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:68
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:102
 msgid "Completed <date/> at %{value}"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:66
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:100
 msgid "Completed <date/> · Reading unavailable"
 msgstr ""
 
@@ -8497,7 +8497,7 @@ msgid "Completed date between"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:23
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:48
 msgid "Completed goals"
 msgstr ""
 
@@ -13662,7 +13662,8 @@ msgid "Linked goal"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:21
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:29
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Linked goals"
 msgstr ""
 
@@ -15093,6 +15094,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/WorkMap/components/WorkMapTimeline.tsx:564
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
 msgid "No goals to show."
 msgstr ""
 
@@ -16185,7 +16187,7 @@ msgstr ""
 #: ../turboui/src/GoalPage/Sidebar.tsx:122
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:117
 #: ../turboui/src/WorkMapV2/Table.tsx:165
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:40
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:67
 msgid "Parent goal"
 msgstr ""
 
@@ -22330,6 +22332,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:67
 msgid "To delete the <strong>%{label}</strong> status, select a replacement status. All tasks currently in <strong2>%{label2}</strong2> will be moved to the replacement status."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
+msgid "To link this KPI, open a goal you can edit and select Link KPI under Targets."
 msgstr ""
 
 #.frontend

@@ -22,6 +22,21 @@ function isMeasuredTarget(target: Target): target is MeasuredTarget {
 
 export function MeasuredGoals({ goals, goalPath }: Props) {
   const { t } = useTranslation();
+
+  if (goals.length === 0) {
+    return (
+      <section>
+        <h2 className="font-bold">{t("Linked goals")}</h2>
+        <p
+          className="mt-3 rounded-lg border border-stroke-base px-4 py-3 text-sm text-content-dimmed"
+          data-test-id="measured-goals-empty"
+        >
+          {t("No goals to show.")} {t("To link this KPI, open a goal you can edit and select Link KPI under Targets.")}
+        </p>
+      </section>
+    );
+  }
+
   const active = goals.filter((goal) => !goal.closedAt);
   const completed = goals.filter((goal) => goal.closedAt);
 

@@ -5846,7 +5846,7 @@ msgid "Active Company Criteria"
 msgstr "Критерии активной компании"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:21
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Active goals"
 msgstr "Активные цели"
 
@@ -7276,12 +7276,12 @@ msgid "Baseline"
 msgstr "Начальное значение"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:93
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:129
 msgid "Baseline %{baseline} on <start/> · Target %{target}"
 msgstr "Начальное значение на <start/> — %{baseline} · Целевое значение — %{target}"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:79
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:115
 msgid "Baseline %{baseline} on <start/> · Target %{target} by <end/>"
 msgstr "Начальное значение на <start/> — %{baseline} · Целевое значение к <end/> — %{target}"
 
@@ -8863,12 +8863,12 @@ msgid "Completed <date/>"
 msgstr "Завершено <date/>"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:68
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:102
 msgid "Completed <date/> at %{value}"
 msgstr "Закрыта <date/> со значением %{value}"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:66
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:100
 msgid "Completed <date/> · Reading unavailable"
 msgstr "Закрыта <date/> · Значение недоступно"
 
@@ -8905,7 +8905,7 @@ msgid "Completed date between"
 msgstr "Дата завершения между"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:23
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:48
 msgid "Completed goals"
 msgstr "Закрытые цели"
 
@@ -14193,7 +14193,8 @@ msgid "Linked goal"
 msgstr "Связанная цель"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:21
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:29
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Linked goals"
 msgstr "Связанные цели"
 
@@ -15649,6 +15650,7 @@ msgstr "Пока нет целей и проектов"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/WorkMapTimeline.tsx:564
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
 msgid "No goals to show."
 msgstr "Нет целей, чтобы показать."
 
@@ -16753,7 +16755,7 @@ msgstr "Родительская цель: нет (цель верхнего у�
 #: ../turboui/src/GoalPage/Sidebar.tsx:122
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:117
 #: ../turboui/src/WorkMapV2/Table.tsx:165
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:40
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:67
 msgid "Parent goal"
 msgstr "Родительская цель"
 
@@ -23051,6 +23053,11 @@ msgstr "Чтобы подтвердить, введите «%{confirmationValue}
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:67
 msgid "To delete the <strong>%{label}</strong> status, select a replacement status. All tasks currently in <strong2>%{label2}</strong2> will be moved to the replacement status."
 msgstr "Чтобы удалить статус <strong>%{label}</strong>, выберите статус замены. Все задачи, находящиеся в настоящее время в <strong2>%{label2}</strong2>, будут перенесены в статус замены."
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
+msgid "To link this KPI, open a goal you can edit and select Link KPI under Targets."
+msgstr "Чтобы привязать этот KPI, откройте цель, которую можете редактировать, и выберите «Привязать KPI» в разделе «Показатели»."
 
 #.frontend
 #: ../turboui/src/FormattedTime/RelativeWeekdayOrDate.tsx:12

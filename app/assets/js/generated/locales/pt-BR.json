@@ -3623,6 +3623,7 @@
   "Title|resource": "Título",
   "To confirm, type \"{{confirmationValue}}\" in the box below": "Para confirmar, digite \"{{confirmationValue}}\" no campo abaixo",
   "To delete the <strong>{{label}}</strong> status, select a replacement status. All tasks currently in <strong2>{{label2}}</strong2> will be moved to the replacement status.": "Para excluir o status <strong>{{label}}</strong>, selecione um status substituto. Todas as tarefas atualmente em <strong2>{{label2}}</strong2> serão movidas para o status substituto.",
+  "To link this KPI, open a goal you can edit and select Link KPI under Targets.": "Para vincular este KPI, abra um objetivo que você possa editar e selecione “Vincular KPI” em “Metas”.",
   "Today": "Hoje",
   "Today · {{date}}": "Hoje · {{date}}",
   "Toggle {{feature}}": "Alternar {{feature}}",
