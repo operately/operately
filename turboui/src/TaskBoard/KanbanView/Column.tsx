@@ -15,7 +15,6 @@ import { OPEN_TASK_CREATE_EVENT } from "../hooks/useTaskKeyboardNavigation";
 import { columnColorClass, type ColumnColorMode } from "../columnColors";
 
 interface Props {
-  fillHeight?: boolean;
   colorMode?: ColumnColorMode;
   status: StatusSelector.StatusOption;
   tasks: TaskBoard.Task[];
@@ -42,7 +41,6 @@ interface Props {
 }
 
 export function Column({
-  fillHeight = false,
   colorMode = "soft",
   status,
   tasks,
@@ -122,7 +120,6 @@ export function Column({
       ref={!disableDnD ? columnRef : null}
       className={classNames(
         "relative flex flex-col gap-3 flex-shrink-0 p-3 rounded-lg",
-        !fillHeight && "min-h-[72vh]",
         columnColorClass(status.color, colorMode),
       )}
       style={{ width: columnWidth }}
@@ -132,7 +129,7 @@ export function Column({
       <div
         ref={dragHandleRef}
         className={classNames(
-          "flex items-center justify-between px-1 min-h-[28px]",
+          "flex shrink-0 items-center justify-between px-1 min-h-[28px]",
           isStatusDraggable && "cursor-grab active:cursor-grabbing",
         )}
         data-test-id={createTestId("kanban-column-header", status.value)}
@@ -158,8 +155,8 @@ export function Column({
         />
       </div>
 
-      <div className="flex-1 flex flex-col">
-        <div className="space-y-2 flex-1">
+      <div className="-mx-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3">
+        <div className="space-y-2">
           {visibleTasks.map((task, index) => (
             <React.Fragment key={task.id}>
               {effectivePlaceholderIndex === index && (

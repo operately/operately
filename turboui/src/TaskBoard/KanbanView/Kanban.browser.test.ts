@@ -55,16 +55,45 @@ describe("Board height in a browser", () => {
     }
     assert.ok(bounds.columns.every((bottom) => Math.abs(bottom - bounds.bottom) <= 1));
     assert.ok(bounds.documentHeight <= height, "The page should not scroll when the board fits");
-
-    if (story !== "pages-spacekanbanpage--empty") {
-      const scroll = await scrollContainer.evaluate((element) => {
-        element.scrollTop = element.scrollHeight;
-        return { top: element.scrollTop, height: element.clientHeight, contentHeight: element.scrollHeight };
-      });
-      assert.ok(scroll.top > 0, "A populated board must scroll to reach the remaining tasks");
-      assert.equal(scroll.top + scroll.height, scroll.contentHeight);
-    }
   });
+  test.each(["pages-projectpage--board-view", "pages-spacekanbanpage--default"])(
+    "scrolls task cards independently and pans between statuses in %s",
+    async (story) => {
+      await page.setViewportSize({ width: 1000, height: 600 });
+      const url = new URL("iframe.html", process.env.TARGET_URL);
+      url.searchParams.set("id", story);
+      url.searchParams.set("viewMode", "story");
+      await page.goto(url.href);
+      await waitForPageReady(page);
+
+      const byId = (id: string) => page.locator(`[data-test-id="${id}"]`);
+      const board = byId("kanban-scroll-container");
+      const header = byId("kanban-column-header-in-progress");
+      const cards = byId("kanban-column-in-progress").locator("[data-task-row-id]");
+      const neighbor = byId("kanban-column-pending").locator("[data-task-row-id]").first();
+      await cards.first().hover();
+      const top = (element: typeof board) => element.evaluate((node) => node.getBoundingClientRect().top);
+      const headerTop = await top(header);
+      const neighborTop = await top(neighbor);
+      const firstTop = await top(cards.first());
+      await page.mouse.wheel(0, 350);
+      await page.waitForFunction((before) => {
+        const card = document.querySelector('[data-test-id="kanban-column-in-progress"] [data-task-row-id]');
+        return card && card.getBoundingClientRect().top < before - 100;
+      }, firstTop);
+      await cards.last().hover();
+      assert.equal(await top(header), headerTop);
+      assert.equal(await top(neighbor), neighborTop);
+      assert.equal(await board.evaluate((node) => node.scrollTop), 0);
+
+      const left = await board.evaluate((node) => node.scrollLeft);
+      await page.mouse.wheel(400, 0);
+      await page.waitForFunction(
+        (before) => (document.querySelector('[data-test-id="kanban-scroll-container"]')?.scrollLeft ?? 0) > before,
+        left,
+      );
+    },
+  );
 });
 
 describe("Board column colors in a browser", () => {
