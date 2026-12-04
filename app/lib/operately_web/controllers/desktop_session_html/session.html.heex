@@ -41,6 +41,7 @@
           </form>
         </div>
         <a data-action="login" href={"/desktop/browser?challenge=" <> @challenge}><%= gettext("Sign in with your browser") %></a>
+        <a :if={@signup? && @step != :add} class="secondary" href={"/desktop/browser?challenge=" <> @challenge <> "&intent=signup"}><%= gettext("Create an account") %></a>
         <a :if={@conn.assigns.current_account} class="secondary" href="/"><%= gettext("Back") %></a>
         <script :if={@step == :add}>window.location.assign(document.querySelector('[data-action="login"]').href);</script>
       </section>
@@ -55,6 +56,7 @@
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="port" value={@port} />
         <input type="hidden" name="challenge" value={@challenge} />
+        <input type="hidden" name="intent" value={@intent} />
         <button type="submit" class="secondary"><%= gettext("Sign out in this browser and use another account") %></button>
       </form>
       <p :if={@step == :done}><%= gettext("Return to the Operately desktop app.") %></p>
