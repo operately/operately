@@ -131,7 +131,7 @@ function DiscardDraftLink({
   const { t } = useTranslation();
   const paths = usePaths();
   const navigate = useNavigate();
-  const { mutateAsync: archive } = Discussions.useArchiveMessage(discussion.space.id);
+  const { mutateAsync: deleteDiscussion } = Discussions.useDeleteDiscussion(discussion.space.id);
   const [showDiscardModal, toggleDiscardModal] = useBoolState(false);
 
   const handleRedirect = () => {
@@ -156,7 +156,7 @@ function DiscardDraftLink({
         isOpen={showDiscardModal}
         onClose={toggleDiscardModal}
         onDiscard={async () => {
-          await archive({ id: discussion.id });
+          await deleteDiscussion({ id: discussion.id });
         }}
         onSuccess={handleRedirect}
       />

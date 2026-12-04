@@ -36,7 +36,7 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
       |> build_query.()
       |> order_by([discussion: message], asc: message.id)
       |> lock_owner(owner)
-      |> Repo.all(with_deleted: true)
+      |> Repo.all()
     end)
   end
 
@@ -55,7 +55,7 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
        title: message.title,
        body: RichContent.to_plain_text(message.body),
        body_kind: "content",
-       state: if(message.deleted_at, do: :archived),
+       state: nil,
        source_inserted_at: message.inserted_at,
        source_updated_at:
          Source.latest_timestamp([

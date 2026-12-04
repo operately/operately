@@ -67,7 +67,7 @@ defmodule Operately.Operations.SpaceDeleting do
           where: m.messages_board_id in ^message_board_ids or m.project_id in ^project_ids or m.goal_id in ^goal_ids,
           select: m.id
         )
-        |> Repo.all(with_deleted: true)
+        |> Repo.all()
 
       # Get all project check-ins
       project_check_in_ids = from(c in CheckIn, where: c.project_id in ^project_ids, select: c.id) |> Repo.all()

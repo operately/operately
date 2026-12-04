@@ -87,12 +87,13 @@ defmodule Operately.Access.FiltersTest do
   end
 
   test "root soft deletion and with_deleted retain their behavior", ctx do
-    ctx = ctx |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:discussion, :board)
-    Repo.soft_delete!(ctx.discussion)
-    query = from(p in Operately.Messages.Message, where: p.id == ^ctx.discussion.id) |> Filters.filter_by_view_access(ctx.creator.id)
+    ctx = ctx |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
+    Repo.soft_delete!(ctx.document)
+    query = from(d in Operately.ResourceHubs.Document, join: c in assoc(d, :space_access_context), as: :context, where: d.id == ^ctx.document.id)
+    query = Filters.filter_by_view_access(query, ctx.creator.id, use_joined_context: true)
     assert Repo.all(query) == []
     assert [%{id: id}] = Repo.all(query, with_deleted: true)
-    assert id == ctx.discussion.id
+    assert id == ctx.document.id
   end
 
   test "forbidden_or_not_found distinguishes viewable resources", ctx do

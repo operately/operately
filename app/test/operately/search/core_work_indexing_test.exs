@@ -7,7 +7,7 @@ defmodule Operately.Search.CoreWorkIndexingTest do
     GoalClosing,
     GoalDeleting,
     GoalReopening,
-    MessageArchiving,
+    MessageDeleting,
     SpaceDeleting
   }
 
@@ -74,7 +74,7 @@ defmodule Operately.Search.CoreWorkIndexingTest do
     end)
   end
 
-  test "discussion edits and archives refresh content while preserving archived results", ctx do
+  test "discussion edits refresh indexed content and deletion removes the entry", ctx do
     sync("discussion", ctx.discussion.id)
     discussion = Repo.preload(ctx.discussion, :space)
 
@@ -90,9 +90,8 @@ defmodule Operately.Search.CoreWorkIndexingTest do
       run_refresh_jobs()
       assert_entry(:discussion, edited.id, title: "Renamed discussion", body: "Updated findings")
 
-      assert {:ok, _changes} = MessageArchiving.run(ctx.creator, edited)
-      run_refresh_jobs()
-      assert_entry(:discussion, edited.id, state: :archived)
+      assert {:ok, _changes} = MessageDeleting.run(ctx.creator, edited)
+      refute_entry(:discussion, edited.id)
     end)
   end
 

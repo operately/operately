@@ -6,24 +6,16 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Spaces.ArchiveDiscussion 
   def mutation_name, do: "spaces/archive_discussion"
 
   @impl true
-  def setup(ctx) do
-    ctx
-    |> Factory.setup()
-    |> Factory.add_space(:space)
-    |> Factory.add_messages_board(:messages_board, :space)
-    |> Factory.add_message(:message, :messages_board)
-  end
+  def expected_status, do: 410
 
   @impl true
-  def inputs(ctx) do
-    %{
-      id: Paths.message_id(ctx.message)
-    }
-  end
+  def setup(ctx), do: Factory.setup(ctx)
+
+  @impl true
+  def inputs(_ctx), do: %{id: "invalid-discussion-id"}
 
   @impl true
   def assert(response, _ctx) do
-    assert is_map(response)
-    refute Map.has_key?(response, :error)
+    assert response.error == "Gone"
   end
 end
