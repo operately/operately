@@ -40,6 +40,7 @@ export function TaskCard({ task, expanded, timezone }: { task: Task; expanded?: 
           "font-semibold text-content-accent",
           expanded ? "whitespace-normal text-sm" : "truncate text-xs",
         )}
+        style={expanded ? { overflowWrap: "anywhere" } : undefined}
       >
         {task.title}
       </div>

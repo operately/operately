@@ -460,22 +460,42 @@ export const BoardView: Story = {
   render: Default.render,
 };
 
+function firstWeekdayOfMonth(weekday: number): Date {
+  const today = new Date();
+  const first = new Date(today.getFullYear(), today.getMonth(), 1);
+  first.setDate(1 + ((weekday - first.getDay() + 7) % 7));
+  return first;
+}
+
+const firstFriday = firstWeekdayOfMonth(5);
+const firstSunday = firstWeekdayOfMonth(0);
+
 export const CalendarView: Story = {
   ...BoardView,
   args: {
-    tasks: mockTasks("project").map((task, index) => ({
-      ...task,
-      dueDate: index % 4 === 0 ? null : createContextualDate(addDays(new Date(), index - 3), "day"),
-      assignees: people.slice(0, index % 4),
-    })),
+    tasks: [
+      ...mockTasks("project").map((task, index) => ({
+        ...task,
+        dueDate: index % 4 === 0 ? null : createContextualDate(addDays(new Date(), index - 3), "day"),
+        assignees: people.slice(0, index % 4),
+      })),
+      ...mockTasks("project")
+        .slice(0, 4)
+        .map((task, index) => ({
+          ...task,
+          id: `mobile-calendar-${index}`,
+          title:
+            index === 3
+              ? "A long weekend task title with anunbrokenidentifierthatmustwrapinsidethephoneagenda"
+              : `Calendar agenda task ${index + 1}`,
+          dueDate: createContextualDate(index === 3 ? firstSunday : firstFriday, "day"),
+        })),
+    ],
   },
   parameters: {
     reactRouter: { path: "/projects/project-1?tab=tasks&taskDisplay=calendar", routePath: "/projects/:id" },
   },
 };
-
-const firstSunday = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-firstSunday.setDate(firstSunday.getDate() + ((7 - firstSunday.getDay()) % 7));
 
 export const CrowdedCalendarView: Story = {
   ...CalendarView,
