@@ -16407,6 +16407,7 @@ msgid "Outside collaborators"
 msgstr "Externe Personen"
 
 #.frontend
+#: ../turboui/src/TaskCalendar/TaskCard.tsx:25
 #: ../turboui/src/TaskPage/Sidebar.tsx:258
 msgid "Overdue"
 msgstr "Überfällig"

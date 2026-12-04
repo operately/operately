@@ -3,6 +3,31 @@ import type { Page } from "playwright";
 
 declare const page: Page;
 
+test("overdue tasks remain marked in month, week, and the overflow list", async () => {
+  await page.clock.setFixedTime(new Date(2026, 11, 15, 12));
+  const url = new URL("iframe.html", process.env.TARGET_URL);
+  url.searchParams.set("id", "pages-spacekanbanpage--content-calendar");
+  url.searchParams.set("viewMode", "story");
+  await page.goto(url.href);
+
+  const card = page.locator('[data-test-id="calendar-task-editorial-3"]');
+  await card.waitFor();
+  await card.locator('[data-test-id="calendar-task-overdue"]').waitFor();
+  await card.locator('[data-test-id="calendar-task-status-label"]').waitFor();
+  assert.equal(await card.getAttribute("data-task-status"), "pending");
+
+  const cell = page.locator('[role="cell"][data-date]').filter({ has: card });
+  await cell.locator(".calendar-more").click();
+  const overflowCard = page.locator('[data-test-id="calendar-task-editorial-4"]').last();
+  await overflowCard.locator('[data-test-id="calendar-task-overdue"]').waitFor();
+
+  await page.getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Week" }).click();
+  await page.getByRole("button", { name: "Previous" }).click();
+  await card.locator('[data-test-id="calendar-task-overdue"]').waitFor();
+  await card.locator('[data-test-id="calendar-task-status-label"]').waitFor();
+  assert.equal(await card.getAttribute("data-task-status"), "pending");
+});
+
 test("a crowded day opens its extra tasks while dragging is enabled", async () => {
   const url = new URL("iframe.html", process.env.TARGET_URL);
   url.searchParams.set("id", "pages-spacekanbanpage--content-calendar");

@@ -382,7 +382,7 @@ function editorialTasks(): Types.Task[] {
   const today = new Date();
   const people = Object.values(mockPeople);
   return [
-    ["Customer stories", 2],
+    ["Review customer stories and confirm all editorial changes before publication", 2],
     ["The monthly edit", 4],
     ["Meet the makers", 7],
     ["Field Notes", 11],
@@ -401,7 +401,7 @@ function editorialTasks(): Types.Task[] {
       status: editorialStatuses[index % editorialStatuses.length] ?? null,
       description: null,
       link: "#",
-      assignees: people.slice(0, index % 5),
+      assignees: people.slice(0, index === 0 ? 3 : index % 5),
       milestone: null,
       dueDate: day ? { date, dateType: "day", value: String(day) } : null,
       type: "space",
