@@ -219,7 +219,7 @@ defmodule OperatelyWeb.Api do
         mutation(:update_members_permissions, OperatelyWeb.Api.Spaces.UpdateMembersPermissions)
         mutation(:update_permissions, OperatelyWeb.Api.Spaces.UpdatePermissions)
         mutation(:update_tools, OperatelyWeb.Api.Spaces.UpdateTools)
-        mutation(:archive_discussion, OperatelyWeb.Api.Spaces.ArchiveDiscussion)
+        mutation(:delete_discussion, OperatelyWeb.Api.Spaces.DeleteDiscussion)
         mutation(:create_discussion, OperatelyWeb.Api.Spaces.CreateDiscussion)
         mutation(:publish_discussion, OperatelyWeb.Api.Spaces.PublishDiscussion)
         mutation(:update_discussion, OperatelyWeb.Api.Spaces.UpdateDiscussion)
@@ -568,6 +568,10 @@ defmodule OperatelyWeb.Api do
   defmacro external_endpoints do
     quote do
       common_endpoints()
+
+      namespace(:spaces) do
+        mutation(:archive_discussion, OperatelyWeb.Api.RetiredEndpoint, catalog: :omit)
+      end
 
       namespace(:companies) do
         query(:global_search, OperatelyWeb.Api.Wrappers.Companies.GlobalSearch)

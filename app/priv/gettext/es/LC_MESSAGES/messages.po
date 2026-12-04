@@ -6484,10 +6484,10 @@ msgid "An unexpected error has occurred."
 msgstr "Ha ocurrido un error inesperado."
 
 #.elixir
-#: lib/turbo_connect/plugs/dispatch.ex:50
 #: lib/turbo_connect/plugs/dispatch.ex:55
 #: lib/turbo_connect/plugs/dispatch.ex:60
-#: lib/turbo_connect/plugs/dispatch.ex:74
+#: lib/turbo_connect/plugs/dispatch.ex:65
+#: lib/turbo_connect/plugs/dispatch.ex:79
 msgid "An unexpected error occurred"
 msgstr "Se produjo un error inesperado"
 
@@ -6915,7 +6915,7 @@ msgid "Authentication is still in progress. Please complete the authentication i
 msgstr "La autenticación sigue en curso. Complétala en tu navegador."
 
 #.elixir
-#: lib/turbo_connect/plugs/dispatch.ex:44
+#: lib/turbo_connect/plugs/dispatch.ex:49
 msgid "Authentication required"
 msgstr "Autenticación necesaria"
 
@@ -21316,6 +21316,11 @@ msgid "The \"%{title}\" milestone due date was updated"
 msgstr "Se actualizó la fecha de vencimiento del hito «%{title}»"
 
 #.elixir
+#: lib/operately_web/api/retired_endpoint.ex:18
+msgid "The %{endpoint} endpoint has been retired. Update the Operately CLI and use %{command}."
+msgstr "El endpoint %{endpoint} ya no está disponible. Actualiza la CLI de Operately y usa %{command}."
+
+#.elixir
 #: lib/operately_web/mcp/executor.ex:95
 msgid "The %{name} tool is not implemented yet."
 msgstr "La herramienta %{name} aún no está implementada."
@@ -21757,7 +21762,7 @@ msgstr "El proyecto avanza <highlight>según lo previsto</highlight> y conforme 
 #.elixir
 #: lib/operately_web/api/cli_auth.ex:328
 #: lib/operately_web/api/plugs/require_company_context.ex:20
-#: lib/turbo_connect/plugs/dispatch.ex:29
+#: lib/turbo_connect/plugs/dispatch.ex:34
 msgid "The request was malformed"
 msgstr "La solicitud tiene un formato incorrecto"
 
@@ -24809,7 +24814,7 @@ msgid "You don't have permission to create goals or projects in this space. Choo
 msgstr "No tienes permiso para crear objetivos o proyectos en este espacio. Elige otro espacio o pide permiso de edición a un administrador del espacio."
 
 #.elixir
-#: lib/turbo_connect/plugs/dispatch.ex:38
+#: lib/turbo_connect/plugs/dispatch.ex:43
 msgid "You don't have permission to perform this action"
 msgstr "No tienes permiso para realizar esta acción"
 

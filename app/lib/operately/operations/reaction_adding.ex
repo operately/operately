@@ -10,6 +10,16 @@ defmodule Operately.Operations.ReactionAdding do
       emoji: emoji
     })
 
-    Repo.insert(changeset)
+    case Ecto.Changeset.get_field(changeset, :entity_type) do
+      :message -> insert_with_parent(changeset, %Operately.Messages.Message{id: entity_id})
+      :comment -> insert_with_parent(changeset, %Operately.Updates.Comment{id: entity_id})
+      _ -> Repo.insert(changeset)
+    end
+  end
+
+  defp insert_with_parent(changeset, parent) do
+    Repo.transact(fn ->
+      with {:ok, _} <- Operately.Repo.Locking.lock_for_update(Repo, parent), do: Repo.insert(changeset)
+    end)
   end
 end

@@ -94,6 +94,7 @@ defmodule OperatelyWeb.Api.Serializers.Activity do
   def serialize_content("discussion_posting", content) do
     %{
       space: serialize_space(content["space"]),
+      title: content["title"],
       discussion: serialize_discussion(content["discussion"])
     }
   end
@@ -333,6 +334,9 @@ defmodule OperatelyWeb.Api.Serializers.Activity do
       name: space.name
     })
   end
+
+  def serialize_discussion(nil), do: nil
+  def serialize_discussion(%Ecto.Association.NotLoaded{}), do: nil
 
   def serialize_discussion(message) do
     TypeNames.tag_module(Operately.Messages.Message, %{

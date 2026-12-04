@@ -179,6 +179,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations do
       Mutations.Projects.Discussions.Publish,
       Mutations.Projects.Discussions.Update,
       Mutations.Spaces.ArchiveDiscussion,
+      Mutations.Spaces.DeleteDiscussion,
       Mutations.Spaces.CreateDiscussion,
       Mutations.Spaces.PublishDiscussion,
       Mutations.Spaces.UpdateDiscussion,

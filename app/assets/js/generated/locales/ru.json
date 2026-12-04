@@ -3434,6 +3434,7 @@
   "The tool could not complete the request.": "Инструмент не смог выполнить запрос.",
   "The uploaded file is unavailable": "Загруженный файл недоступен",
   "The value was recorded, but the note wasn't saved.": "Значение записано, но заметка не сохранена.",
+  "The {{endpoint}} endpoint has been retired. Update the Operately CLI and use {{command}}.": "Эндпоинт {{endpoint}} больше недоступен. Обновите CLI Operately и используйте команду {{command}}.",
   "The {{name}} tool is not implemented yet.": "Инструмент {{name}} пока не реализован.",
   "Their 1 task will be left unassigned._few": "Задачи этого человека ({{count}}) останутся без исполнителя.",
   "Their 1 task will be left unassigned._many": "Задачи этого человека ({{count}}) останутся без исполнителя.",

@@ -3352,6 +3352,7 @@
   "The tool could not complete the request.": "La herramienta no pudo completar la solicitud.",
   "The uploaded file is unavailable": "El archivo subido no está disponible",
   "The value was recorded, but the note wasn't saved.": "Se registró el valor, pero no se guardó la nota.",
+  "The {{endpoint}} endpoint has been retired. Update the Operately CLI and use {{command}}.": "El endpoint {{endpoint}} ya no está disponible. Actualiza la CLI de Operately y usa {{command}}.",
   "The {{name}} tool is not implemented yet.": "La herramienta {{name}} aún no está implementada.",
   "Their 1 task will be left unassigned._many": "Sus {{count}} tareas quedarán sin asignar.",
   "Their 1 task will be left unassigned._one": "Su {{count}} tarea quedará sin asignar.",

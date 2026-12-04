@@ -4,7 +4,6 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
   alias Operately.Blobs.Blob
   alias Operately.Companies.Company
   alias Operately.CompanyTransfers.Import.Relational.RowWriter
-  alias Operately.Messages.Message
   alias Operately.People.Person
   alias Operately.Projects.Project
 
@@ -253,32 +252,26 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("projects", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
+    test "accepts live legacy messages and rejects marked messages", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:message, :board)
+      row = %{"id" => ctx.message.id, "title" => "Imported message", "deleted_at" => nil}
+
+      assert :ok = RowWriter.update_row("messages", row)
+      assert Repo.reload!(ctx.message).title == "Imported message"
+
+      assert {:error, {:unknown_columns, "messages", ["deleted_at"]}} =
+               RowWriter.insert_row("messages", %{row | "id" => Ecto.UUID.generate(), "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
     test "updates soft-deleted rows", ctx do
-      ctx =
-        ctx
-        |> Factory.add_space(:space)
-        |> Factory.add_messages_board(:board, :space)
-        |> Factory.add_message(:message, :board)
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
+      deleted = Repo.soft_delete!(ctx.document)
 
-      {:ok, deleted_message} = Repo.soft_delete(ctx.message)
-
-      refute Repo.get(Message, deleted_message.id)
-
-      assert :ok =
-               RowWriter.update_row(
-                 "messages",
-                 %{
-                   "id" => deleted_message.id,
-                   "title" => "Updated Archived Discussion"
-                 }
-               )
-
-      refute Repo.get(Message, deleted_message.id)
-
-      message = Repo.get!(Message, deleted_message.id, with_deleted: true)
-
-      assert message.title == "Updated Archived Discussion"
-      assert message.deleted_at == deleted_message.deleted_at
+      assert :ok = RowWriter.update_row("resource_documents", %{"id" => deleted.id, "content" => %{"updated" => true}})
+      refute Repo.reload(deleted)
+      restored = Repo.reload!(deleted, with_deleted: true)
+      assert restored.content == %{"updated" => true}
+      assert restored.deleted_at == deleted.deleted_at
     end
 
     test "casts maps and embeds", ctx do
