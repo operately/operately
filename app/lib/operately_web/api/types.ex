@@ -1188,6 +1188,7 @@ defmodule OperatelyWeb.Api.Types do
     field :space_id, :id, null: false
     field? :description, :string, null: true
     field? :champion, :person, null: true
+    field? :measured_goals, list_of(:goal), null: false
     field? :latest_entry, :kpi_entry, null: true
     field? :entries, list_of(:kpi_entry), null: true
     field? :annotations, list_of(:kpi_annotation), null: true
