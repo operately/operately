@@ -2701,6 +2701,7 @@
   "Read-only preview of the last saved content.": "Предпросмотр последнего сохранённого содержимого без возможности редактирования.",
   "Read-only tokens are limited to queries. Full-access tokens can execute both queries and mutations.": "Токены только для чтения ограничены запросами. Токены полного доступа могут выполнять как запросы, так и мутации.",
   "Read-only tokens can call queries only. Full-access tokens can call both queries and mutations.": "Токены только для чтения могут вызывать запросы. Токены полного доступа могут вызывать как запросы, так и мутации.",
+  "Reading on <date/>": "Измерение за <date/>",
   "Ready for your first document": "Готовы к первому документу",
   "Ready to resume project?": "Готовы возобновить проект?",
   "Reassign to member": "Переназначить участнику",

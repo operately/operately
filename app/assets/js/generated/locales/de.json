@@ -2551,6 +2551,7 @@
   "Read-only preview of the last saved content.": "Schreibgeschützte Vorschau des zuletzt gespeicherten Inhalts.",
   "Read-only tokens are limited to queries. Full-access tokens can execute both queries and mutations.": "Tokens mit Lesezugriff sind auf Abfragen beschränkt. Tokens mit Vollzugriff können Abfragen und Änderungen ausführen.",
   "Read-only tokens can call queries only. Full-access tokens can call both queries and mutations.": "Tokens mit Lesezugriff können nur Abfragen aufrufen. Tokens mit Vollzugriff können Abfragen und Änderungen aufrufen.",
+  "Reading on <date/>": "Messwert vom <date/>",
   "Ready for your first document": "Bereit für dein erstes Dokument",
   "Ready to resume project?": "Bereit, das Projekt fortzusetzen?",
   "Reassign to member": "Als Mitglied zuweisen",

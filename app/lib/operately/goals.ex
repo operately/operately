@@ -103,20 +103,22 @@ defmodule Operately.Goals do
 
   @doc """
   Preloads visible goal targets for display. An open KPI-backed target reads its
-  current value from the latest measurement period. Closed goals use the value
+  value and period from the latest reading. Closed goals use the reading
   captured at closure. A missing reading is returned as nil in either case.
   """
   def targets_with_current_values(person) do
-    latest_value = from e in latest_target_reading(), select: e.value
+    latest = from e in latest_target_reading(), select: %{value: e.value, period: e.period}
 
     from t in visible_targets(person), as: :target,
       join: g in assoc(t, :goal), as: :target_goal,
+      left_lateral_join: reading in subquery(latest), on: is_nil(g.closed_at),
       select_merge: %{
         value: fragment("""
         CASE WHEN ? IS NULL THEN ?
              WHEN ? IS NOT NULL THEN ?
              ELSE ? END
-        """, t.baseline_period, t.value, g.closed_at, t.closing_value, subquery(latest_value))
+        """, t.baseline_period, t.value, g.closed_at, t.closing_value, reading.value),
+        reading_period: fragment("CASE WHEN ? IS NULL THEN ? ELSE ? END", g.closed_at, reading.period, t.closing_period)
       }
   end
 

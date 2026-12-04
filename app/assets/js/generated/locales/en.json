@@ -2551,6 +2551,7 @@
   "Read-only preview of the last saved content.": "Read-only preview of the last saved content.",
   "Read-only tokens are limited to queries. Full-access tokens can execute both queries and mutations.": "Read-only tokens are limited to queries. Full-access tokens can execute both queries and mutations.",
   "Read-only tokens can call queries only. Full-access tokens can call both queries and mutations.": "Read-only tokens can call queries only. Full-access tokens can call both queries and mutations.",
+  "Reading on <date/>": "Reading on <date/>",
   "Ready for your first document": "Ready for your first document",
   "Ready to resume project?": "Ready to resume project?",
   "Reassign to member": "Reassign to member",

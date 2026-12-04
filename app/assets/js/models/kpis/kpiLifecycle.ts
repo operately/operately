@@ -38,9 +38,11 @@ export function useEditKpi() {
 
   return useMutation({
     ...Api.kpis.editKpiMutationOptions(),
-    onSuccess: () => {
-      void invalidateKpiQueries(queryClient);
-    },
+    onSuccess: () =>
+      Promise.all([
+        invalidateKpiQueries(queryClient),
+        queryClient.invalidateQueries({ queryKey: Api.goals.getQueryKeyPrefix() }),
+      ]),
   });
 }
 

@@ -14,6 +14,18 @@ defmodule Operately.Features.KpiGoalLinksTest do
     |> Steps.verify_flag_off()
   end
 
+  feature "follow the target source, correct its reading, and delete only the target", ctx do
+    ctx
+    |> Steps.setup(:creator)
+    |> Steps.setup_measured_target()
+    |> Steps.visit_goal()
+    |> Steps.link_kpi()
+    |> Steps.visit_target_source()
+    |> Operately.Support.Features.KpiEntriesSteps.edit_latest_update(value: "128")
+    |> Steps.visit_linked_goal()
+    |> Steps.delete_measured_target()
+  end
+
   feature "manage a cross-space link from either detail page", ctx do
     ctx
     |> Steps.setup()

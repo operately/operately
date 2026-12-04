@@ -17,6 +17,9 @@ defmodule Operately.Goals.Target do
     field(:index, :integer)
 
     field(:value, :float)
+    field(:reading_period, :date, virtual: true)
+    field(:kpi_name, :string, virtual: true)
+    field(:kpi_space_id, :binary_id, virtual: true)
 
     timestamps()
   end

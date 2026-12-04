@@ -5808,7 +5808,7 @@ msgstr "Ajouter un espace"
 
 #.frontend
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:273
-#: ../turboui/src/GoalTargetList/index.tsx:300
+#: ../turboui/src/GoalTargetList/index.tsx:304
 msgid "Add Target"
 msgstr "Ajouter un indicateur"
 
@@ -7368,12 +7368,12 @@ msgstr "Peut consulter le projet, y compris ses détails, tâches et commentaire
 #: ../turboui/src/Forms/validation.ts:24
 #: ../turboui/src/Forms/validation.ts:42
 #: assets/js/features/goals/GoalTargetsV2/targetErrors.tsx:76
-#: ../turboui/src/GoalTargetList/index.tsx:262
-#: ../turboui/src/GoalTargetList/index.tsx:272
-#: ../turboui/src/GoalTargetList/index.tsx:339
-#: ../turboui/src/GoalTargetList/index.tsx:408
-#: ../turboui/src/GoalTargetList/index.tsx:417
-#: ../turboui/src/GoalTargetList/index.tsx:456
+#: ../turboui/src/GoalTargetList/index.tsx:266
+#: ../turboui/src/GoalTargetList/index.tsx:276
+#: ../turboui/src/GoalTargetList/index.tsx:343
+#: ../turboui/src/GoalTargetList/index.tsx:412
+#: ../turboui/src/GoalTargetList/index.tsx:421
+#: ../turboui/src/GoalTargetList/index.tsx:460
 msgid "Can't be empty"
 msgstr "Ce champ ne peut pas être vide"
 
@@ -7468,10 +7468,10 @@ msgstr "Cette personne ne peut pas être aussi responsable"
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:99
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:96
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:264
-#: ../turboui/src/GoalTargetList/index.tsx:297
-#: ../turboui/src/GoalTargetList/index.tsx:355
-#: ../turboui/src/GoalTargetList/index.tsx:440
-#: ../turboui/src/GoalTargetList/index.tsx:483
+#: ../turboui/src/GoalTargetList/index.tsx:301
+#: ../turboui/src/GoalTargetList/index.tsx:359
+#: ../turboui/src/GoalTargetList/index.tsx:444
+#: ../turboui/src/GoalTargetList/index.tsx:487
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -9399,7 +9399,7 @@ msgstr "Créer un jalon"
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:76
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:177
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:260
-#: ../turboui/src/GoalTargetList/index.tsx:288
+#: ../turboui/src/GoalTargetList/index.tsx:292
 msgid "Create more"
 msgstr "Créer d’autres éléments"
 
@@ -9591,7 +9591,7 @@ msgstr "Modèles sélectionnés"
 
 #.frontend
 #: assets/js/features/goals/GoalTargetsV2/components/TargetDetails.tsx:44
-#: ../turboui/src/GoalTargetList/index.tsx:635
+#: ../turboui/src/GoalTargetList/index.tsx:654
 msgid "Current"
 msgstr "Actuel"
 
@@ -9632,7 +9632,7 @@ msgid "Current plan kept"
 msgstr "Forfait actuel conservé"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:186
+#: ../turboui/src/GoalTargetList/index.tsx:190
 msgid "Current value"
 msgstr "Valeur actuelle"
 
@@ -9806,7 +9806,7 @@ msgid "Delete %{name}"
 msgstr "Supprimer %{name}"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:468
+#: ../turboui/src/GoalTargetList/index.tsx:472
 msgid "Delete %{name} target?"
 msgstr "Supprimer l’indicateur %{name} ?"
 
@@ -12395,13 +12395,13 @@ msgstr "De"
 
 #.frontend
 #: assets/js/features/goals/GoalTargetsV2/components/TargetDetails.tsx:28
-#: ../turboui/src/GoalTargetList/index.tsx:611
+#: ../turboui/src/GoalTargetList/index.tsx:629
 msgid "From <from>%{from}</from> down to <to>%{to}</to>%{unit}"
 msgstr "De <from>%{from}</from> à <to>%{to}</to>%{unit}, à la baisse"
 
 #.frontend
 #: assets/js/features/goals/GoalTargetsV2/components/TargetDetails.tsx:34
-#: ../turboui/src/GoalTargetList/index.tsx:621
+#: ../turboui/src/GoalTargetList/index.tsx:639
 msgid "From <from>%{from}</from> to <to>%{to}</to>%{unit}"
 msgstr "De <from>%{from}</from> à <to>%{to}</to>%{unit}"
 
@@ -14714,11 +14714,11 @@ msgid "Moved the project from %{oldSpace} to %{newSpace}"
 msgstr "A déplacé le projet de %{oldSpace} vers %{newSpace}"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:263
-#: ../turboui/src/GoalTargetList/index.tsx:273
-#: ../turboui/src/GoalTargetList/index.tsx:340
-#: ../turboui/src/GoalTargetList/index.tsx:409
-#: ../turboui/src/GoalTargetList/index.tsx:418
+#: ../turboui/src/GoalTargetList/index.tsx:267
+#: ../turboui/src/GoalTargetList/index.tsx:277
+#: ../turboui/src/GoalTargetList/index.tsx:344
+#: ../turboui/src/GoalTargetList/index.tsx:413
+#: ../turboui/src/GoalTargetList/index.tsx:422
 msgid "Must be a number"
 msgstr "Saisissez un nombre"
 
@@ -14737,7 +14737,7 @@ msgstr "Doit comporter au moins %{minLength} caractères"
 #: ../turboui/src/Checklist/index.tsx:425
 #: ../turboui/src/Forms/validation.ts:62
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:234
-#: ../turboui/src/GoalTargetList/index.tsx:458
+#: ../turboui/src/GoalTargetList/index.tsx:462
 msgid "Must be at most %{maxLength} characters long"
 msgstr "Doit comporter au maximum %{maxLength} caractères"
 
@@ -14802,9 +14802,9 @@ msgstr "Score NPS"
 #: ../turboui/src/WorkMapV2/Toolbar.tsx:41
 #: assets/js/pages/SpaceEditPage/index.tsx:51
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:184
-#: ../turboui/src/GoalTargetList/index.tsx:185
-#: ../turboui/src/GoalTargetList/index.tsx:250
-#: ../turboui/src/GoalTargetList/index.tsx:396
+#: ../turboui/src/GoalTargetList/index.tsx:189
+#: ../turboui/src/GoalTargetList/index.tsx:254
+#: ../turboui/src/GoalTargetList/index.tsx:400
 msgid "Name"
 msgstr "Nom"
 
@@ -14979,7 +14979,7 @@ msgid "New Resource Hub"
 msgstr "Nouvel espace de ressources"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:334
+#: ../turboui/src/GoalTargetList/index.tsx:338
 msgid "New Value"
 msgstr "Nouvelle valeur"
 
@@ -17873,6 +17873,11 @@ msgid "Read-only tokens can call queries only. Full-access tokens can call both 
 msgstr "Les jetons en lecture seule peuvent uniquement appeler des requêtes. Les jetons avec accès complet peuvent appeler des requêtes et des mutations."
 
 #.frontend
+#: ../turboui/src/GoalTargetList/index.tsx:674
+msgid "Reading on <date/>"
+msgstr "Mesure du <date/>"
+
+#.frontend
 #: ../turboui/src/DocsAndFiles/index.tsx:443
 #: ../turboui/src/ResourceHub/ZeroNodes.tsx:11
 msgid "Ready for your first document"
@@ -18976,8 +18981,8 @@ msgstr "Suivre le système"
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:30
 #: assets/js/pages/SpaceEditPage/index.tsx:54
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:273
-#: ../turboui/src/GoalTargetList/index.tsx:358
-#: ../turboui/src/GoalTargetList/index.tsx:443
+#: ../turboui/src/GoalTargetList/index.tsx:362
+#: ../turboui/src/GoalTargetList/index.tsx:447
 msgid "Save"
 msgstr "Enregistrer"
 
@@ -20216,6 +20221,7 @@ msgstr "Tri dans chaque objectif"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:113
+#: ../turboui/src/GoalTargetList/index.tsx:669
 msgid "Source"
 msgstr "Source"
 
@@ -20363,8 +20369,8 @@ msgstr "Entreprises spécifiques"
 
 #.frontend
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:63
-#: ../turboui/src/GoalTargetList/index.tsx:259
-#: ../turboui/src/GoalTargetList/index.tsx:405
+#: ../turboui/src/GoalTargetList/index.tsx:263
+#: ../turboui/src/GoalTargetList/index.tsx:409
 msgid "Start"
 msgstr "Valeur initiale"
 
@@ -20839,9 +20845,9 @@ msgstr "Appuyez sur + pour ajouter une tâche."
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:64
 #: assets/js/features/goals/GoalTargetsV2/components/TargetDetails.tsx:25
 #: lib/operately/md/goal.ex:96
-#: ../turboui/src/GoalTargetList/index.tsx:269
-#: ../turboui/src/GoalTargetList/index.tsx:414
-#: ../turboui/src/GoalTargetList/index.tsx:608
+#: ../turboui/src/GoalTargetList/index.tsx:273
+#: ../turboui/src/GoalTargetList/index.tsx:418
+#: ../turboui/src/GoalTargetList/index.tsx:626
 msgid "Target"
 msgstr "Valeur cible"
 
@@ -22610,7 +22616,7 @@ msgid "This will remove %{name}'s team-member permissions. They will have access
 msgstr "Les autorisations de membre de l’équipe de %{name} seront retirées. Cette personne aura uniquement accès au travail auquel elle est explicitement invitée."
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:470
+#: ../turboui/src/GoalTargetList/index.tsx:474
 msgid "This will remove your target and all associated progress tracking."
 msgstr "Cette action supprimera votre indicateur et tout le suivi d’avancement associé."
 
@@ -23090,8 +23096,8 @@ msgstr "Non autorisé"
 #: assets/js/features/goals/GoalTargetsV2/components/TargetValue.tsx:36
 #: lib/operately/goals/target.ex:49
 #: lib/operately/md/goal.ex:95
-#: ../turboui/src/GoalTargetList/index.tsx:593
-#: ../turboui/src/GoalTargetList/index.tsx:638
+#: ../turboui/src/GoalTargetList/index.tsx:597
+#: ../turboui/src/GoalTargetList/index.tsx:657
 msgid "Unavailable"
 msgstr "Indisponible"
 
@@ -23132,8 +23138,8 @@ msgstr "Erreur inattendue"
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:258
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:79
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:66
-#: ../turboui/src/GoalTargetList/index.tsx:279
-#: ../turboui/src/GoalTargetList/index.tsx:423
+#: ../turboui/src/GoalTargetList/index.tsx:283
+#: ../turboui/src/GoalTargetList/index.tsx:427
 msgid "Unit"
 msgstr "Unité"
 
@@ -23292,7 +23298,7 @@ msgid "Update"
 msgstr "Mettre à jour"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:327
+#: ../turboui/src/GoalTargetList/index.tsx:331
 msgid "Update %{name}"
 msgstr "Mettre à jour %{name}"
 
@@ -24637,7 +24643,7 @@ msgid "Yes"
 msgstr "Oui"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:492
+#: ../turboui/src/GoalTargetList/index.tsx:496
 msgid "Yes, Delete"
 msgstr "Oui, supprimer"
 
@@ -25597,12 +25603,12 @@ msgid "e.g Product Manager, Designer, CEO"
 msgstr "Par exemple : responsable produit, designer, PDG"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:265
+#: ../turboui/src/GoalTargetList/index.tsx:269
 msgid "e.g. 10000"
 msgstr "Par exemple : 10000"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:275
+#: ../turboui/src/GoalTargetList/index.tsx:279
 msgid "e.g. 15000"
 msgstr "Par exemple : 15000"
 
@@ -25639,7 +25645,7 @@ msgid "e.g. Implement new website design"
 msgstr "Par exemple : mettre en place le nouveau design du site"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:252
+#: ../turboui/src/GoalTargetList/index.tsx:256
 msgid "e.g. Increase monthly signup count"
 msgstr "Par exemple : augmenter le nombre d’inscriptions mensuelles"
 
@@ -25719,7 +25725,7 @@ msgid "e.g. john@yourcompany.com"
 msgstr "Par exemple : jean@votreentreprise.com"
 
 #.frontend
-#: ../turboui/src/GoalTargetList/index.tsx:282
+#: ../turboui/src/GoalTargetList/index.tsx:286
 msgid "e.g. users"
 msgstr "Par exemple : utilisateurs"
 

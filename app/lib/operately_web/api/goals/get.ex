@@ -47,7 +47,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
   end
 
   defp serialize(ctx, inputs) do
-    viewer = if inputs[:include_kpi_targets] != false, do: ctx.me
+    viewer = if inputs[:include_kpi_targets], do: ctx.me
     goal = CheckInTargets.load_last_check_in_visibility(ctx.goal, viewer)
     json = Serializer.serialize(goal, level: :full)
 
@@ -84,7 +84,12 @@ defmodule OperatelyWeb.Api.Goals.Get do
 
   defp preload(inputs, person) do
     targets = Operately.Goals.targets_with_current_values(person)
-    targets = if inputs[:include_kpi_targets] == false, do: from(t in targets, where: is_nil(t.baseline_period)), else: targets
+    targets =
+      if inputs[:include_kpi_targets] do
+        from t in targets, left_join: k in assoc(t, :kpi), select_merge: %{kpi_name: k.name, kpi_space_id: k.space_id}
+      else
+        from t in targets, where: is_nil(t.baseline_period)
+      end
 
     Inputs.parse_includes(inputs,
       include_champion: :champion,

@@ -182,7 +182,7 @@ function Page() {
     onRefresh: refreshDocsAndGoal,
   });
 
-  const initialTargets = React.useMemo(() => prepareTargets(goal.targets), [goal.targets]);
+  const initialTargets = React.useMemo(() => prepareTargets(paths, goal.targets), [paths, goal.targets]);
 
   const { targets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex } = Goals.useGoalTargets(
     { goalId: goal.id, initialTargets, showKpiTargets },
@@ -464,7 +464,7 @@ function GoalFeedItems({ goalId }: { goalId: string }) {
   return <Feed pagination={pagination} items={data?.activities || []} page="goal" testId="goal-feed" />;
 }
 
-function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["targets"] {
+function prepareTargets(paths: Paths, targets: Target[] | null | undefined): GoalPage.Props["targets"] {
   if (!targets) return [];
 
   return targets.map((target) => {
@@ -484,6 +484,14 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
       canUpdateValue: !target.baselinePeriod,
       kpiId: target.kpiId,
       baselinePeriod: target.baselinePeriod,
+      kpiSource:
+        target.kpiId && target.kpiName && target.kpiSpaceId
+          ? {
+              name: target.kpiName,
+              href: paths.spaceKpiPath(target.kpiSpaceId, target.kpiId),
+              readingPeriod: target.readingPeriod ?? null,
+            }
+          : undefined,
       unit: target.unit,
       index: target.index,
       mode: "view" as const,

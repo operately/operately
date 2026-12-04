@@ -1169,6 +1169,9 @@ defmodule OperatelyWeb.Api.Types do
     field? :id, :id, null: true
     field? :index, :integer, null: true
     field? :kpi_id, :id, null: true
+    field? :kpi_name, :string, null: true
+    field? :kpi_space_id, :id, null: true
+    field? :reading_period, :date, null: true
     field? :baseline_period, :date, null: true
     field? :name, :string, null: true
     field? :from, :float, null: true
