@@ -127,8 +127,12 @@ function FirstProjectZeroState({
   const form = Forms.useForm({
     fields: { name: "" },
     validate: (addError) => {
-      if (!form.values.name.trim()) {
+      const name = form.values.name.trim();
+
+      if (!name) {
         addError("name", t("Enter a project name."));
+      } else if (Array.from(name).length > 255) {
+        addError("name", t("Must be at most {{maxLength}} characters long", { maxLength: 255 }));
       }
     },
     submit: async () => {
