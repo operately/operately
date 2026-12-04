@@ -30,8 +30,7 @@ describe("Rich editor toolbar in a browser", () => {
     const initialContent = await editor.innerHTML();
     const initialSelection = await page.evaluate(() => window.getSelection()?.toString());
 
-    for (const name of ["Code Block", "Table", "Insert diagram", "Highlight", "Markdown shortcuts"])
-      await explain(name);
+    for (const name of ["Code Block", "Table", "Heading", "Highlight", "Markdown shortcuts"]) await explain(name);
 
     assert.equal(await editor.innerHTML(), initialContent, "Hovering must not edit the document");
     assert.equal(
@@ -44,7 +43,7 @@ describe("Rich editor toolbar in a browser", () => {
   test("keeps popover tooltips hidden while their popovers are open", async () => {
     await openEditorStory("components-richeditor--default", 1280);
 
-    for (const name of ["Highlight", "Markdown shortcuts"]) {
+    for (const name of ["Highlight", "Heading", "Markdown shortcuts"]) {
       const trigger = page.getByRole("button", { name, exact: true });
       await trigger.hover();
       await visibleTooltip(name).waitFor({ state: "visible", timeout: 3000 });
@@ -63,6 +62,31 @@ describe("Rich editor toolbar in a browser", () => {
     await visibleTooltip("More formatting options").waitFor({ state: "hidden", timeout: 3000 });
     await page.getByRole("dialog").getByRole("button", { name: "Highlight" }).hover();
     await visibleTooltip("Highlight").waitFor({ state: "visible", timeout: 3000 });
+  });
+
+  test("keeps a 625px comment toolbar on one row and applies a heading to the selected paragraph", async () => {
+    await openStory("components-commentsection--empty", 1280);
+    await page.locator('[data-test-id="add-comment"]').click();
+    const composer = page.locator('[data-test-id="new-comment-form"]');
+    const toolbar = composer.locator('[data-test-id="rich-editor-toolbar"]');
+    await toolbar.locator("..").evaluate((element) => (element.style.width = "625px"));
+    const editor = composer.locator('[contenteditable="true"]');
+    await assertToolbarFits(toolbar, editor);
+    assert.equal(await controlRowCount(toolbar.locator("button")), 1);
+
+    await editor.fill("First paragraph");
+    await toolbar.getByRole("button", { name: "Markdown shortcuts" }).click();
+    await page.getByRole("dialog", { name: "Markdown shortcuts" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
+    assert.equal(await editor.textContent(), "First paragraph");
+    await editor.press("Enter");
+    await page.keyboard.type("Selected paragraph");
+    await editor.press("Shift+Home");
+    await toolbar.getByRole("button", { name: "Heading", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Heading 3" }).click();
+    assert.equal(await editor.locator("h3").textContent(), "Selected paragraph");
+    assert.equal(await editor.locator("p").first().textContent(), "First paragraph");
   });
 
   test("shows comment composer tooltips outside its clipped border", async () => {
@@ -185,7 +209,7 @@ describe("Rich editor toolbar in a browser", () => {
     await openEditorStory("pages-projectcheckinformpage--first-check-in", 1280);
     const toolbar = page.locator('[data-test-id="rich-editor-toolbar"]');
     const editor = page.locator('[contenteditable="true"]');
-    assert.equal(await page.locator('[data-test-id="rich-editor-overflow"]').count(), 0);
+    assert.equal(await toolbar.getByRole("button", { name: "Heading", exact: true }).count(), 1);
     await toolbar.scrollIntoViewIfNeeded();
     await assertToolbarFits(toolbar, editor);
     assert.equal(await controlRowCount(toolbar.locator("button")), 1);
@@ -202,23 +226,33 @@ describe("Rich editor toolbar in a browser", () => {
     const toolbar = page.locator('[data-test-id="rich-editor-toolbar"]');
     const container = toolbar.locator("..");
     const editor = page.locator('[contenteditable="true"]');
-    const overflow = page.locator('[data-test-id="rich-editor-overflow"]');
+    const heading = toolbar.getByRole("button", { name: "Heading", exact: true });
 
     await container.evaluate((element) => (element.style.width = "566px"));
     await assertToolbarFits(toolbar, editor);
-    assert.equal(await overflow.count(), 0);
-    assert.equal(await toolbar.locator('[data-test-id="toolbar-button-heading-2"]').count(), 1);
+    assert.equal(await controlRowCount(toolbar.locator("button")), 1);
+    assert.equal(await heading.count(), 1);
     assert.equal(await toolbar.locator('[data-test-id="toolbar-button-table"]').count(), 1);
 
     await editor.fill("Narrow editor draft");
+    const more = toolbar.getByRole("button", { name: "More formatting options" });
+    await more.click();
+    await page.getByRole("dialog").getByRole("button", { name: "Divider" }).waitFor();
     await container.evaluate((element) => (element.style.width = "800px"));
+    for (const name of ["Insert diagram", "Divider", "Markdown shortcuts"]) {
+      await toolbar.getByRole("button", { name, exact: true }).waitFor();
+    }
+    assert.equal(await more.count(), 0);
+    assert.equal(await page.getByRole("dialog").count(), 0);
     await assertToolbarFits(toolbar, editor);
     assert.equal(await editor.textContent(), "Narrow editor draft");
 
     await container.evaluate((element) => (element.style.width = "566px"));
     await assertToolbarFits(toolbar, editor);
+    await more.waitFor();
     await editor.press("ControlOrMeta+a");
-    await toolbar.getByRole("button", { name: "Heading 2", exact: true }).click();
+    await heading.click();
+    await page.getByRole("menuitem", { name: "Heading 2" }).click();
     await editor.locator("h2").filter({ hasText: "Narrow editor draft" }).waitFor();
   });
 
@@ -233,7 +267,6 @@ describe("Rich editor toolbar in a browser", () => {
     const toolbar = slideIn.locator('[data-test-id="rich-editor-toolbar"]');
     const editor = slideIn.locator('[contenteditable="true"]');
     await assertToolbarFits(toolbar, editor);
-    assert.equal(await slideIn.locator('[data-test-id="rich-editor-overflow"]').count(), 0);
     assert.equal(await toolbar.locator('[data-test-id="toolbar-button-table"]').count(), 1);
 
     const toolbarBounds = await toolbar.boundingBox();
