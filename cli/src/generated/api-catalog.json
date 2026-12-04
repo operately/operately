@@ -110,7 +110,8 @@
       ],
       "project_tasks_view": [
         "list",
-        "board"
+        "board",
+        "calendar"
       ],
       "subscription_parent_type": [
         "project_check_in",
@@ -423,12 +424,13 @@
         "milestone",
         "document",
         "kpi",
-        "project_discussion",
         "project_check_in",
         "project_retrospective",
-        "space_discussion",
+        "project_discussion",
         "goal_discussion",
         "goal_check_in",
+        "space_discussion",
+        "message",
         "comment",
         "person",
         "project_template",
@@ -1695,6 +1697,17 @@
           },
           {
             "default": null,
+            "name": "discussion",
+            "type": {
+              "name": "discussion",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "goal",
             "type": {
               "name": "goal",
@@ -2755,6 +2768,17 @@
           },
           {
             "default": null,
+            "name": "goal",
+            "type": {
+              "name": "goal",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "discussion",
             "type": {
               "name": "discussion",
@@ -2783,7 +2807,7 @@
               "kind": "named"
             },
             "optional": false,
-            "nullable": false,
+            "nullable": true,
             "has_default": false
           },
           {
@@ -3329,6 +3353,17 @@
             },
             "optional": false,
             "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "goal",
+            "type": {
+              "name": "goal",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
             "has_default": false
           },
           {
@@ -6952,6 +6987,17 @@
             "optional": true,
             "nullable": true,
             "has_default": false
+          },
+          {
+            "default": null,
+            "name": "goal_id",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
           }
         ]
       },
@@ -8984,8 +9030,8 @@
               "name": "string",
               "kind": "named"
             },
-            "optional": false,
-            "nullable": false,
+            "optional": true,
+            "nullable": true,
             "has_default": false
           }
         ]
@@ -11943,6 +11989,61 @@
           },
           {
             "default": null,
+            "name": "kpi_id",
+            "type": {
+              "name": "id",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_name",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_space_id",
+            "type": {
+              "name": "id",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "reading_period",
+            "type": {
+              "name": "date",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "baseline_period",
+            "type": {
+              "name": "date",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "name",
             "type": {
               "name": "string",
@@ -14694,6 +14795,17 @@
         "fields": [
           {
             "default": null,
+            "name": "baseline_period",
+            "type": {
+              "name": "date",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "id",
             "type": {
               "name": "string",
@@ -15103,7 +15215,7 @@
           },
           {
             "default": null,
-            "name": "activity_id",
+            "name": "discussion_id",
             "type": {
               "name": "string",
               "kind": "named"
@@ -16643,31 +16755,9 @@
           },
           {
             "default": null,
-            "name": "is_archived",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
             "name": "is_closed",
             "type": {
               "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "archived_at",
-            "type": {
-              "name": "date",
               "kind": "named"
             },
             "optional": true,
@@ -18574,8 +18664,8 @@
               "name": "string",
               "kind": "named"
             },
-            "optional": false,
-            "nullable": false,
+            "optional": true,
+            "nullable": true,
             "has_default": false
           }
         ]
@@ -22397,98 +22487,6 @@
           }
         ]
       },
-      "goal_discussion": {
-        "fields": [
-          {
-            "default": null,
-            "name": "__typename",
-            "type": {
-              "name": "string",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "id",
-            "type": {
-              "name": "id",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "title",
-            "type": {
-              "name": "string",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "inserted_at",
-            "type": {
-              "name": "date",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "comment_count",
-            "type": {
-              "name": "integer",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "author",
-            "type": {
-              "name": "person",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "activity_id",
-            "type": {
-              "name": "id",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "content",
-            "type": {
-              "name": "string",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          }
-        ]
-      },
       "goal_check_update": {
         "fields": [
           {
@@ -23061,28 +23059,6 @@
             "name": "is_pinned",
             "type": {
               "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "is_archived",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "archived_at",
-            "type": {
-              "name": "date",
               "kind": "named"
             },
             "optional": true,
@@ -25863,7 +25839,7 @@
     "tasks": "Get, list, create and manage tasks across projects and spaces"
   },
   "api_base_path": "/api/external/v1",
-  "endpoint_count": 268,
+  "endpoint_count": 273,
   "endpoints": [
     {
       "name": "create",
@@ -30550,18 +30526,7 @@
           "default": null,
           "name": "discussion",
           "type": {
-            "name": "comment_thread",
-            "kind": "named"
-          },
-          "optional": false,
-          "nullable": false,
-          "has_default": false
-        },
-        {
-          "default": null,
-          "name": "activity_id",
-          "type": {
-            "name": "string",
+            "name": "discussion",
             "kind": "named"
           },
           "optional": false,
@@ -30601,6 +30566,28 @@
           },
           "optional": false,
           "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "post_as_draft",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
           "has_default": false
         },
         {
@@ -30693,7 +30680,7 @@
             "name": "float",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -30704,7 +30691,7 @@
             "name": "float",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -30715,7 +30702,40 @@
             "name": "string",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "kpi_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "baseline_entry_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "percentage_change",
+          "type": {
+            "name": "float",
+            "kind": "named"
+          },
+          "optional": true,
           "nullable": false,
           "has_default": false
         }
@@ -30723,7 +30743,7 @@
       "full_name": "goals/create_target",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Creates a target for a goal."
+      "docstring": "Creates a manual or KPI-backed target for a goal. Supply start_value, target_value, and unit for a manual target.\nFor a KPI, supply kpi_id and baseline_entry_id plus either target_value or a signed percentage_change."
     },
     {
       "name": "delete",
@@ -30939,6 +30959,30 @@
       "docstring": "Deletes a target from a goal."
     },
     {
+      "name": "discard_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/goals/discard_discussion",
+      "handler": "OperatelyWeb.Api.Goals.DiscardDiscussion",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "goals/discard_discussion",
+      "method": "POST",
+      "namespace": "goals",
+      "docstring": "Discards a draft or scheduled goal discussion."
+    },
+    {
       "name": "get",
       "type": "query",
       "path": "/api/external/v1/goals/get",
@@ -31143,6 +31187,17 @@
           "optional": true,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "true",
+          "name": "include_kpi_targets",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         },
         {
           "default": "false",
@@ -31350,6 +31405,42 @@
       "method": "GET",
       "namespace": "goals",
       "docstring": "Retrieves a goal check-in by ID with optional includes for related data."
+    },
+    {
+      "name": "get_discussion",
+      "type": "query",
+      "path": "/api/external/v1/goals/get_discussion",
+      "handler": "OperatelyWeb.Api.Goals.GetDiscussion",
+      "outputs": [
+        {
+          "default": null,
+          "name": "discussion",
+          "type": {
+            "name": "discussion",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "goals/get_discussion",
+      "method": "GET",
+      "namespace": "goals",
+      "docstring": "Retrieves a published goal discussion or the caller's unpublished discussion by ID."
     },
     {
       "name": "list",
@@ -31573,7 +31664,7 @@
           "name": "discussions",
           "type": {
             "item": {
-              "name": "goal_discussion",
+              "name": "discussion",
               "kind": "named"
             },
             "kind": "list"
@@ -31594,12 +31685,59 @@
           "optional": false,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "include_my_drafts",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         }
       ],
       "full_name": "goals/list_discussions",
       "method": "GET",
       "namespace": "goals",
-      "docstring": "Lists discussions for a goal."
+      "docstring": "Lists published goal discussions. Set include_my_drafts to also include your drafts and scheduled discussions."
+    },
+    {
+      "name": "publish_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/goals/publish_discussion",
+      "handler": "OperatelyWeb.Api.Goals.PublishDiscussion",
+      "outputs": [
+        {
+          "default": null,
+          "name": "discussion",
+          "type": {
+            "name": "discussion",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "goals/publish_discussion",
+      "method": "POST",
+      "namespace": "goals",
+      "docstring": "Publishes a draft or scheduled goal discussion."
     },
     {
       "name": "reopen",
@@ -32210,7 +32348,7 @@
       "inputs": [
         {
           "default": null,
-          "name": "activity_id",
+          "name": "discussion_id",
           "type": {
             "name": "id",
             "kind": "named"
@@ -32226,7 +32364,7 @@
             "name": "string",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -32237,15 +32375,37 @@
             "name": "json",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "state",
+          "type": {
+            "name": "discussion_state",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
           "has_default": false
         }
       ],
       "full_name": "goals/update_discussion",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Updates a goal discussion."
+      "docstring": "Updates the content or publication state of a goal discussion."
     },
     {
       "name": "update_due_date",
@@ -32613,12 +32773,45 @@
           "optional": true,
           "nullable": true,
           "has_default": false
+        },
+        {
+          "default": null,
+          "name": "kpi_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "baseline_entry_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "percentage_change",
+          "type": {
+            "name": "float",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
         }
       ],
       "full_name": "goals/update_target",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Updates properties of a target for a goal."
+      "docstring": "Updates a goal target. For a KPI-backed target, omit the baseline entry to keep its saved reading.\nSupply either target_value or a signed percentage_change to change the objective."
     },
     {
       "name": "update_target_index",
@@ -32734,7 +32927,7 @@
       "full_name": "goals/update_target_value",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Updates the current value of a target for a goal."
+      "docstring": "Updates the current value of a manual goal target. Record KPI measurements with log_kpi_entry."
     },
     {
       "name": "add_kpi_annotation",
@@ -37602,6 +37795,28 @@
           "has_default": false
         },
         {
+          "default": "false",
+          "name": "post_as_draft",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
           "default": "true",
           "name": "send_notifications_to_everyone",
           "type": {
@@ -37902,6 +38117,30 @@
       "method": "POST",
       "namespace": "projects",
       "docstring": "Deletes a project milestone."
+    },
+    {
+      "name": "discard_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/projects/discard_discussion",
+      "handler": "OperatelyWeb.Api.Projects.Discussions.Discard",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "projects/discard_discussion",
+      "method": "POST",
+      "namespace": "projects",
+      "docstring": "Discards a draft or scheduled project discussion."
     },
     {
       "name": "get",
@@ -38847,17 +39086,6 @@
         },
         {
           "default": null,
-          "name": "include_archived",
-          "type": {
-            "name": "boolean",
-            "kind": "named"
-          },
-          "optional": true,
-          "nullable": true,
-          "has_default": false
-        },
-        {
-          "default": null,
           "name": "include_privacy",
           "type": {
             "name": "boolean",
@@ -39052,12 +39280,23 @@
           "optional": false,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "include_my_drafts",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         }
       ],
       "full_name": "projects/list_discussions",
       "method": "GET",
       "namespace": "projects",
-      "docstring": "Lists all discussions for a given project."
+      "docstring": "Lists published project discussions. Set include_my_drafts to also include your drafts and scheduled discussions."
     },
     {
       "name": "list_milestone_tasks",
@@ -39254,6 +39493,42 @@
       "method": "POST",
       "namespace": "projects",
       "docstring": "Pauses a project."
+    },
+    {
+      "name": "publish_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/projects/publish_discussion",
+      "handler": "OperatelyWeb.Api.Projects.Discussions.Publish",
+      "outputs": [
+        {
+          "default": null,
+          "name": "discussion",
+          "type": {
+            "name": "discussion",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "projects/publish_discussion",
+      "method": "POST",
+      "namespace": "projects",
+      "docstring": "Publishes a draft or scheduled project discussion."
     },
     {
       "name": "resume",
@@ -39818,7 +40093,7 @@
             "name": "string",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -39829,8 +40104,30 @@
             "name": "json",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "state",
+          "type": {
+            "name": "discussion_state",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "scheduled_at",
+          "type": {
+            "name": "datetime",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
           "has_default": false
         },
         {
@@ -39851,7 +40148,7 @@
       "full_name": "projects/update_discussion",
       "method": "POST",
       "namespace": "projects",
-      "docstring": "Updates an existing project discussion's title and/or message."
+      "docstring": "Updates the content or publication state of a project discussion."
     },
     {
       "name": "update_due_date",
@@ -43884,7 +44181,7 @@
       "docstring": "Updates the status of a task."
     }
   ],
-  "query_count": 80,
-  "mutation_count": 188,
+  "query_count": 81,
+  "mutation_count": 192,
   "schema_version": 1
 }

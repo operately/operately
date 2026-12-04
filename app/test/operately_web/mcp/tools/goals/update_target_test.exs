@@ -7,6 +7,19 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateTargetTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
+  test "call/2 maps a selected KPI reading and percentage change" do
+    ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space, targets: [])
+    kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, space_id: ctx.space.id, unit: "teams")
+    entry = Operately.KpisFixtures.kpi_entry_fixture(ctx.creator, kpi, value: 120)
+    ctx = Factory.add_goal_target(ctx, :target, :goal, kpi_id: kpi.id, baseline_period: ~D[2025-10-05])
+    assert {:ok, %{success: true}} = UpdateTarget.call(ToolConnHelper.conn(ctx), %{
+      "goal_id" => Paths.goal_id(ctx.goal), "target_id" => Paths.target_id(ctx.target), "kpi_id" => Paths.kpi_id(kpi),
+      "baseline_entry_id" => Paths.kpi_entry_id(entry), "percentage_change" => -10
+    })
+
+    assert %{from: 120.0, to: 108.0, unit: "teams"} = Repo.reload!(ctx.target)
+  end
+
   test "call/2 updates the provided target fields" do
     ctx =
       %{}

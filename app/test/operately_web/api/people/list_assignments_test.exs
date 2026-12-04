@@ -56,6 +56,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
       assert p1.due
       assert p1.type == "check_in"
       assert p1.role == "owner"
+      assert p1.task_status == nil
       assert p1.action_label == "Submit weekly check-in"
       assert p1.path
       assert p1.origin
@@ -495,7 +496,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
         due_date: ContextualDate.create_day_date(past_date_as_date())
       })
 
-      Repo.soft_delete(project)
+      assert {:ok, _} = Operately.Projects.delete_project(project)
 
       assert {200, %{due_soon: due_soon, needs_review: needs_review, upcoming: upcoming} = _res} = query(ctx.conn, [:people, :list_assignments], %{})
 
@@ -583,8 +584,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
         status: :pending
       })
 
-      # Soft delete the project
-      Repo.soft_delete(project)
+      assert {:ok, _} = Operately.Projects.delete_project(project)
 
       assert {200, %{due_soon: due_soon, needs_review: needs_review, upcoming: upcoming} = _res} = query(ctx.conn, [:people, :list_assignments], %{})
 
@@ -650,7 +650,7 @@ defmodule OperatelyWeb.Api.People.ListAssignmentsTest do
           status: :pending
         })
 
-      Repo.soft_delete(deleted_milestone)
+      Repo.delete!(deleted_milestone)
 
       assert {200, %{due_soon: due_soon} = _res} = query(ctx.conn, [:people, :list_assignments], %{})
 

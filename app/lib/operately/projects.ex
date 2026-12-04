@@ -18,13 +18,9 @@ defmodule Operately.Projects do
     CheckIn
   }
 
-  def get_project(id), do: Repo.get(Project, id, with_deleted: true)
+  def get_project(id), do: Repo.get(Project, id)
 
-  def get_project!(id) do
-    query = from p in Project, where: p.id == ^id
-
-    Repo.one!(query, with_deleted: true)
-  end
+  def get_project!(id), do: Repo.get!(Project, id)
 
   def get_project_with_access_level(project_id, person_id) do
     from(p in Project, as: :resource, where: p.id == ^project_id)
@@ -326,7 +322,6 @@ defmodule Operately.Projects do
       cond do
         project.status == "closed" -> false
         project.status == "paused" -> false
-        project.deleted_at != nil -> false
         not project_started?(project) -> false
         check_in_missed_by > 3 -> true
         true -> false

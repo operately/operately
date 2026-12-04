@@ -11,7 +11,7 @@ defmodule Operately.Projects.Project do
 
   @behaviour WorkMapItem
 
-  @valid_tasks_views [:list, :board]
+  @valid_tasks_views [:list, :board, :calendar]
 
   schema "projects" do
     belongs_to :company, Operately.Companies.Company, foreign_key: :company_id
@@ -51,10 +51,10 @@ defmodule Operately.Projects.Project do
 
     field :health, Ecto.Enum, values: [:on_track, :at_risk, :off_track, :paused, :unknown], default: :on_track
 
-    #
-    # Deprecated, use next_check_in_scheduled_at instead next_update_scheduled_at
-    # started_at and deadline should be removed once we are sure that all the migrations have run
+    # Company transfers still include this legacy database column.
     field :next_update_scheduled_at, :utc_datetime
+
+    # started_at and deadline should be removed once we are sure that all the migrations have run
     field :started_at, :utc_datetime
     field :deadline, :utc_datetime
 
@@ -75,7 +75,6 @@ defmodule Operately.Projects.Project do
     field :notifications, :any, virtual: true, default: []
 
     timestamps()
-    soft_delete()
     requester_access_level()
     request_info()
   end
@@ -97,13 +96,11 @@ defmodule Operately.Projects.Project do
       :company_id,
       :creator_id,
       :private,
-      :deleted_at,
       :status,
       :closed_at,
       :success_status,
       :last_check_in_id,
       :last_check_in_status,
-      :next_update_scheduled_at,
       :started_at,
       :deadline,
       :milestones_ordering_state,
@@ -414,12 +411,8 @@ defmodule Operately.Projects.Project do
     Operately.Access.get_context!(project_id: project_id)
   end
 
-  def list_discussions(project_id) do
-    from(m in Message.published_project_discussions(),
-      where: m.project_id == ^project_id,
-      order_by: [desc: m.inserted_at, desc: m.id],
-      preload: [:author]
-    )
+  def list_discussions(project_id, draft_author \\ nil) do
+    Message.for_project(project_id, draft_author)
     |> Repo.all()
     |> Message.load_comments_count()
   end

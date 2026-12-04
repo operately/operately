@@ -60,13 +60,11 @@ defmodule Operately.Search.Sources.CoreWork.TaskTest do
     {:ok, remaining} = TaskSource.fetch_batch(first.id, 10)
     assert Enum.all?(remaining, &(&1.id > first.id))
 
-    Repo.soft_delete!(ctx.project)
-    assert {:ok, [record]} = TaskSource.fetch_by_ids([ctx.project_task.id])
-    assert TaskSource.to_entry(record) == :skip
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
+    assert {:ok, []} = TaskSource.fetch_by_ids([ctx.project_task.id])
 
-    Repo.soft_delete!(ctx.space)
-    assert {:ok, [record]} = TaskSource.fetch_by_ids([ctx.space_task.id])
-    assert TaskSource.to_entry(record) == :skip
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
+    assert {:ok, []} = TaskSource.fetch_by_ids([ctx.space_task.id])
   end
 
   defp update_task(ctx, key, attrs) do

@@ -43,7 +43,13 @@ export function TargetDetails({ target }: TargetDetailsProps) {
       <div className="flex items-center gap-2 mt-1">
         <div className="w-20 font-semibold">{t("Current")}</div>
         <div>
-          {formatUnit(value)} <span className={progress < 0 ? "text-red-500" : ""}>({progress.toFixed(1)}%)</span>
+          {value == null ? (
+            t("Unavailable")
+          ) : (
+            <>
+              {formatUnit(value)} <span className={progress < 0 ? "text-red-500" : ""}>({progress.toFixed(1)}%)</span>
+            </>
+          )}
         </div>
       </div>
     </div>

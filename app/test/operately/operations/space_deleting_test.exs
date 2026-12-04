@@ -18,6 +18,27 @@ defmodule Operately.Operations.SpaceDeletingTest do
     |> Factory.add_inline_thread(:other_thread, :other_document, from: 1, to: 6, quote: "Hello")
   end
 
+  test "removes replies and reactions on project and goal discussions in the deleted space", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_discussion(:project_discussion, :project)
+      |> Factory.add_goal_discussion(:goal_discussion, :goal)
+      |> Factory.add_reactions(:project_reaction, :project_discussion)
+      |> Factory.add_reactions(:goal_reaction, :goal_discussion)
+
+    replies =
+      for discussion <- [ctx.project_discussion, ctx.goal_discussion] do
+        Operately.CommentsFixtures.comment_fixture(ctx.creator, %{entity_id: discussion.id, entity_type: :message})
+      end
+
+    Repo.soft_delete!(ctx.project_discussion)
+
+    assert {:ok, _} = ctx.space |> Repo.preload(:company) |> SpaceDeleting.run()
+    for reply <- replies, do: refute(Repo.get(Comment, reply.id))
+    refute Repo.get(Reaction, ctx.project_reaction.id)
+    refute Repo.get(Reaction, ctx.goal_reaction.id)
+  end
+
   @table [
     %{parent: :space, deleted_document: false},
     %{parent: :space, deleted_document: true},

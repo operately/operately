@@ -1,10 +1,18 @@
 defmodule Operately.MD.Goal do
   use Gettext, backend: OperatelyWeb.Gettext
-  alias Operately.Drafts
+  import Ecto.Query, only: [from: 2]
+  alias Operately.{Drafts, Goals}
 
-  def render(goal) do
-    goal = Operately.Repo.preload(goal, updates: [:author], targets: [], checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
-    discussions = Operately.Goals.Discussion.list(goal.id)
+  def render(goal, viewer \\ nil) do
+    targets = if viewer, do: Goals.targets_with_current_values(viewer), else: from(t in Goals.Target, where: is_nil(t.baseline_period))
+    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
+    updates = published_updates(goal.updates)
+    updates = if viewer, do: Operately.Goals.CheckInTargets.load_visibility(updates, viewer), else: updates
+
+    discussions =
+      Operately.Messages.Message.for_goal(goal.id)
+      |> Operately.Repo.all()
+      |> Operately.Repo.preload([:author, reactions: :person, comments: [:author, reactions: :person]])
 
     """
     # #{goal.name}
@@ -16,7 +24,7 @@ defmodule Operately.MD.Goal do
     #{render_targets(goal.targets)}
     #{Operately.MD.Goal.Checklist.render(goal)}
     #{render_projects(goal.projects)}
-    #{Operately.MD.Goal.CheckIns.render(published_updates(goal.updates))}
+    #{Operately.MD.Goal.CheckIns.render(updates)}
     #{Operately.MD.Goal.Discussions.render(discussions)}
     #{render_retrospective(goal.retrospective)}
     """
@@ -34,13 +42,6 @@ defmodule Operately.MD.Goal do
     |> then(fn info ->
       if goal.closed_at do
         info <> "#{gettext("Closed At")}: #{render_date(goal.closed_at)}"
-      else
-        info
-      end
-    end)
-    |> then(fn info ->
-      if goal.deleted_at do
-        info <> "#{gettext("Archived At")}: #{render_date(goal.deleted_at)}"
       else
         info
       end
@@ -89,19 +90,20 @@ defmodule Operately.MD.Goal do
 
     #{targets |> Enum.sort_by(& &1.index) |> Enum.map_join("\n", fn target ->
       progress = calculate_target_progress(target)
+      current_value = if is_nil(target.value), do: gettext("Unavailable"), else: "#{target.value} #{target.unit}"
 
       """
       #{target.index + 1}. #{target.name}
-        - #{gettext("Current Value")}: #{target.value} #{target.unit}
+        - #{gettext("Current Value")}: #{current_value}
         - #{gettext("Target")}: #{target.to} #{target.unit}
         - #{gettext("Starting From")}: #{target.from} #{target.unit}
-        - #{gettext("Progress")}: #{progress}%"
+        - #{gettext("Progress")}: #{progress}%
       """
     end)}
     """
   end
 
-  defp calculate_target_progress(%{value: value, from: from, to: to}) when from != to do
+  defp calculate_target_progress(%{value: value, from: from, to: to}) when is_number(value) and from != to do
     progress = (value - from) / (to - from) * 100
     Float.round(progress, 1)
   end

@@ -2,19 +2,34 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { match } from "ts-pattern";
 import WorkMap from "..";
+import { differenceInCalendarDays } from "date-fns";
+import { DateDisplay, DateField } from "../../../DateField";
+import type { FormattedTimePreferences } from "../../../FormattedTime";
+import { dateInTimezone } from "../../../utils/timezone";
 import { SecondaryButton } from "../../../Button";
-import { IconChevronDown, IconChevronRight, IconGoal, IconProject, IconSquare } from "../../../icons";
-import { BlackLink } from "../../../Link";
+import {
+  IconCalendarEvent,
+  IconChevronDown,
+  IconChevronRight,
+  IconGoal,
+  IconProject,
+  IconSquare,
+} from "../../../icons";
+import { BlackLink, DimmedLink } from "../../../Link";
 import { PrivacyIndicator } from "../../../PrivacyIndicator";
 import type { ProjectTemplateSelection } from "../../../ProjectTemplateSelection";
 import { SpaceField } from "../../../SpaceField";
 import { Tooltip } from "../../../Tooltip";
 import { createTestId } from "../../../TestableElement";
 import classNames from "../../../utils/classnames";
+import { getTaskParent } from "../../utils/taskParent";
 import { useItemStatus } from "../../hooks/useItemStatus";
 import { AddItemModal } from "../AddItemModal";
 
 interface Props {
+  formattedTimePreferences: FormattedTimePreferences;
+  showTaskContext?: boolean;
+  taskCheckbox?: React.ReactNode;
   reorderControls?: React.ReactNode;
   item: WorkMap.Item;
   level: number;
@@ -30,6 +45,9 @@ interface Props {
 }
 
 export function ItemNameCell({
+  formattedTimePreferences,
+  showTaskContext,
+  taskCheckbox,
   reorderControls,
   item,
   level,
@@ -44,13 +62,22 @@ export function ItemNameCell({
   onCreateProjectTemplate,
 }: Props) {
   return (
-    <td className="py-2 px-2 md:px-4 relative" data-test-id={createTestId("work-item", item.name)}>
+    <td
+      className={classNames("py-2 px-2 md:px-4 relative", showTaskContext && "max-lg:isolate max-lg:h-11")}
+      data-test-id={createTestId("work-item", item.name)}
+    >
       <div className="flex items-center">
         {reorderControls}
         <Indentation level={level} showIndentation={showIndentation} />
         <ExpandButton item={item} expanded={expanded} setExpanded={setExpanded} showIndentation={showIndentation} />
-        <Icon item={item} />
-        <Name item={item} />
+        {taskCheckbox ?? <Icon item={item} hideTaskIconOnMobile={showTaskContext} />}
+        <Name
+          item={item}
+          taskContext={
+            showTaskContext &&
+            item.type === "task" && <TaskContext item={item} preferences={formattedTimePreferences} />
+          }
+        />
         <PrivacyIndicatorWrapper item={item} />
 
         {addingEnabled && addItem && spaceSearch && (
@@ -68,14 +95,16 @@ export function ItemNameCell({
   );
 }
 
-function Name({ item }: { item: WorkMap.Item }) {
+function Name({ item, taskContext }: { item: WorkMap.Item; taskContext?: React.ReactNode }) {
   const { isCompleted, isFailed, isPending } = useItemStatus(item.status);
   const isClosed = isCompleted || isFailed;
 
   const textStyle = classNames(
-    "font-medium text-xs md:text-sm transition-colors",
+    "font-medium transition-colors",
+    // The name cell is the entire mobile row. Its other controls sit above the stretched title link.
+    taskContext ? "text-sm max-lg:after:absolute max-lg:after:inset-0" : "text-xs md:text-sm",
     {
-      "text-content-dimmed dark:text-gray-400": isPending,
+      "text-content-dimmed dark:text-gray-400": isPending && !taskContext,
     },
     isClosed ? "text-content-dimmed dark:text-gray-400" : "text-content-base hover:text-link-hover",
   );
@@ -84,7 +113,13 @@ function Name({ item }: { item: WorkMap.Item }) {
   const textDecoration = isClosed ? "line-through" : "none";
 
   return (
-    <div className="flex items-center">
+    <div
+      className={
+        taskContext
+          ? "flex min-w-0 flex-col items-start gap-y-0.5 [overflow-wrap:anywhere] lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-2"
+          : "flex items-center"
+      }
+    >
       <BlackLink
         to={item.itemPath || ""}
         className={textStyle}
@@ -107,15 +142,77 @@ function Name({ item }: { item: WorkMap.Item }) {
       >
         {item.name}
       </BlackLink>
+      {taskContext}
     </div>
   );
 }
 
-function Icon({ item }: { item: WorkMap.Item }) {
+function TaskContext({ item, preferences }: { item: WorkMap.Item; preferences: FormattedTimePreferences }) {
+  const parent = getTaskParent(item);
+  const due = item.timeframe?.endDate;
+  if (!parent && !due) return null;
+
+  return (
+    <span className={classNames("max-w-full text-xs text-content-dimmed", !parent && "lg:hidden")}>
+      {due && <TaskDueDate due={due} preferences={preferences} />}
+      {parent && (
+        <>
+          <span
+            aria-hidden="true"
+            className={classNames("mr-1.5 lg:mr-2", due ? "ml-1.5 lg:ml-0" : "hidden lg:inline")}
+          >
+            ·
+          </span>
+          {parent.path ? (
+            <DimmedLink to={parent.path} underline="hover" className="max-lg:relative max-lg:z-10">
+              {parent.name}
+            </DimmedLink>
+          ) : (
+            parent.name
+          )}
+        </>
+      )}
+    </span>
+  );
+}
+
+function TaskDueDate({ due, preferences }: { due: DateField.ContextualDate; preferences: FormattedTimePreferences }) {
+  const { t } = useTranslation();
+  const daysUntilDue = differenceInCalendarDays(due.date, dateInTimezone(new Date(), preferences.timezone));
+  const today = due.dateType === "day" && daysUntilDue === 0;
+  const tomorrow = due.dateType === "day" && daysUntilDue === 1;
+  let label: React.ReactNode = <DateDisplay date={due} />;
+  if (today) label = t("Today");
+  if (tomorrow) label = t("Tomorrow");
+
+  return (
+    <span
+      className={classNames(
+        "inline-flex items-baseline gap-1 whitespace-nowrap lg:hidden",
+        today && "font-medium text-content-base",
+        daysUntilDue < 0 && "text-content-error",
+      )}
+    >
+      <IconCalendarEvent size={12} aria-hidden="true" className="shrink-0 self-center" />
+      <span>
+        <span className="sr-only">{t("Due date")} </span>
+        {daysUntilDue < 0 && <>{t("Overdue")} · </>}
+        {label}
+      </span>
+    </span>
+  );
+}
+
+function Icon({ item, hideTaskIconOnMobile }: { item: WorkMap.Item; hideTaskIconOnMobile?: boolean }) {
   return match(item.type)
     .with("goal", () => <IconGoal size={20} className="mr-2" />)
     .with("project", () => <IconProject size={20} className="mr-2" />)
-    .with("task", () => <IconSquare size={16} className="mr-2 text-content-base" />)
+    .with("task", () => (
+      <IconSquare
+        size={16}
+        className={classNames("mr-2 shrink-0 text-content-base", hideTaskIconOnMobile && "hidden sm:block")}
+      />
+    ))
     .run();
 }
 

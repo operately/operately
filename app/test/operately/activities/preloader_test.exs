@@ -109,13 +109,13 @@ defmodule Operately.Activities.PreloaderTest do
           ] do
         ctx =
           ctx
-          |> Factory.add_goal_discussion(thread_name, :goal)
+          |> add_activity_thread(thread_name)
           |> Factory.add_comment(comment_name, thread_name)
           |> Factory.add_reactions(reaction_name, thread_name)
 
         thread = ctx[thread_name]
         comment = ctx[comment_name]
-        terminal = insert_discussion_activity(ctx, thread)
+        terminal = insert_goal_activity(ctx, thread)
         referenced = insert_comment_activity(ctx, thread, comment, terminal.id)
         parent = insert_comment_activity(ctx, thread, comment, referenced.id)
 
@@ -161,19 +161,17 @@ defmodule Operately.Activities.PreloaderTest do
     assert ActivitySerializer.serialize(loaded) == ActivitySerializer.serialize(individually_loaded)
   end
 
-  test "missing activity references and soft-deleted content resources keep their lookup behavior", ctx do
-    ctx = ctx |> Factory.add_goal(:goal, :space) |> Factory.add_goal_discussion(:thread, :goal) |> Factory.add_comment(:comment, :thread)
+  test "loads nested activity content when another activity reference is missing", ctx do
+    ctx = ctx |> Factory.add_goal(:goal, :space) |> add_activity_thread(:thread) |> Factory.add_comment(:comment, :thread)
     missing = insert_comment_activity(ctx, ctx.thread, ctx.comment, Ecto.UUID.generate())
-    terminal = insert_discussion_activity(ctx, ctx.thread)
+    terminal = insert_goal_activity(ctx, ctx.thread)
     parent = insert_comment_activity(ctx, ctx.thread, ctx.comment, terminal.id)
-    Repo.soft_delete!(ctx.goal)
 
     [missing_loaded, parent_loaded] = load_activities([missing, parent])
 
     refute Ecto.assoc_loaded?(missing_loaded.content.activity)
     assert parent_loaded.content.activity.id == terminal.id
     assert parent_loaded.content.activity.content.goal.id == ctx.goal.id
-    assert parent_loaded.content.activity.content.goal.deleted_at
   end
 
   test "activities without activity references terminate after their own content loads", ctx do
@@ -196,8 +194,15 @@ defmodule Operately.Activities.PreloaderTest do
     |> then(&Repo.get!(Activity, &1.id))
   end
 
-  defp insert_discussion_activity(ctx, thread) do
-    insert_reference_fixture(ctx, "goal_discussion_creation", thread, %{
+  defp add_activity_thread(ctx, key) do
+    activity = Operately.ActivitiesFixtures.activity_fixture(author_id: ctx.creator.id, action: "goal_reopening", content: %{"goal_id" => ctx.goal.id})
+    thread = Operately.CommentsFixtures.comment_thread_fixture(parent_id: activity.id)
+    activity |> Ecto.Changeset.change(comment_thread_id: thread.id) |> Repo.update!()
+    Map.put(ctx, key, thread)
+  end
+
+  defp insert_goal_activity(ctx, thread) do
+    insert_reference_fixture(ctx, "goal_reopening", thread, %{
       company_id: ctx.company.id,
       space_id: ctx.space.id,
       goal_id: ctx.goal.id

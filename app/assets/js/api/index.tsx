@@ -226,9 +226,10 @@ export interface ActivityContentCompanyOwnersAddingPerson {
 
 export interface ActivityContentDiscussionCommentSubmitted {
   __typename: "activity_content_discussion_comment_submitted";
+  goal?: Goal | null;
   discussion: Discussion | null;
   comment: Comment | null;
-  space: Space;
+  space: Space | null;
   project?: Project | null;
 }
 
@@ -339,6 +340,7 @@ export interface ActivityContentGoalDescriptionChanged {
 
 export interface ActivityContentGoalDiscussionCreation {
   __typename: "activity_content_goal_discussion_creation";
+  discussion?: Discussion | null;
   goal: Goal;
 }
 
@@ -347,7 +349,7 @@ export interface ActivityContentGoalDiscussionEditing {
   companyId?: string | null;
   spaceId?: string | null;
   goalId?: string | null;
-  activityId?: string | null;
+  discussionId?: string | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {
@@ -440,7 +442,7 @@ export interface ActivityContentGoalTargetAdding {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetDeleting {
@@ -448,7 +450,7 @@ export interface ActivityContentGoalTargetDeleting {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetUpdating {
@@ -1693,6 +1695,7 @@ export interface DeletedStatusReplacement {
 
 export interface Discussion {
   __typename: "discussion";
+  goal?: Goal | null;
   id: string;
   insertedAt: string;
   updatedAt: string;
@@ -1798,9 +1801,7 @@ export interface Goal {
   lastCheckInId?: Id | null;
   lastCheckIn?: GoalProgressUpdate | null;
   permissions?: GoalPermissions | null;
-  isArchived?: boolean | null;
   isClosed?: boolean | null;
-  archivedAt?: string | null;
   isOutdated?: boolean | null;
   space?: Space | null;
   myRole?: string | null;
@@ -1834,17 +1835,6 @@ export interface GoalChildrenCount {
   discussionsCount: number;
   checkInsCount: number;
   docsAndFilesCount: number;
-}
-
-export interface GoalDiscussion {
-  __typename: "goal_discussion";
-  id: Id;
-  title: string;
-  insertedAt: string;
-  commentCount: number;
-  author: Person;
-  activityId: Id;
-  content: string;
 }
 
 export interface GoalEditingUpdatedTarget {
@@ -1900,6 +1890,7 @@ export interface GoalRetrospective {
 }
 
 export interface GoalTargetUpdates {
+  baselinePeriod?: string | null;
   id?: string | null;
   index?: number | null;
   name?: string | null;
@@ -2168,8 +2159,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;
@@ -2500,6 +2489,7 @@ export interface QuickSearchDiscussion {
   context: string;
   url?: string;
   projectId?: string | null;
+  goalId?: string | null;
 }
 
 export interface QuickSearchResource {
@@ -2865,6 +2855,11 @@ export interface Target {
   __typename: "target";
   id?: Id | null;
   index?: number | null;
+  kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
+  readingPeriod?: string | null;
+  baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
   to?: number | null;
@@ -3379,7 +3374,7 @@ export type ProjectContributorRole = "champion" | "reviewer" | "contributor";
 
 export type ProjectTaskStatusColor = "gray" | "blue" | "green" | "red";
 
-export type ProjectTasksView = "list" | "board";
+export type ProjectTasksView = "list" | "board" | "calendar";
 
 export type ProjectTemplateArchiveStatus = "active" | "archived" | "all";
 
@@ -3460,11 +3455,12 @@ export type RichTextResourceType =
   | "document"
   | "kpi"
   | "space_discussion"
-  | "project_check_in"
-  | "project_retrospective"
   | "project_discussion"
   | "goal_discussion"
+  | "project_check_in"
   | "goal_check_in"
+  | "project_retrospective"
+  | "message"
   | "comment"
   | "person"
   | "project_template"
@@ -3896,6 +3892,7 @@ export interface GoalsGetInput {
   includeUnreadNotifications?: boolean | null;
   includeRetrospective?: boolean | null;
   includeChecklist?: boolean;
+  includeKpiTargets?: boolean;
   includeMarkdown?: boolean;
 }
 
@@ -3924,6 +3921,14 @@ export interface GoalsGetCheckInInput {
 
 export interface GoalsGetCheckInResult {
   update: GoalProgressUpdate;
+}
+
+export interface GoalsGetDiscussionInput {
+  id: Id;
+}
+
+export interface GoalsGetDiscussionResult {
+  discussion: Discussion;
 }
 
 export interface GoalsListInput {
@@ -3965,10 +3970,11 @@ export interface GoalsListContributorsResult {
 
 export interface GoalsListDiscussionsInput {
   goalId: Id;
+  includeMyDrafts?: boolean;
 }
 
 export interface GoalsListDiscussionsResult {
-  discussions: GoalDiscussion[];
+  discussions: Discussion[];
 }
 
 export interface GoalsSearchParentGoalInput {
@@ -4388,7 +4394,6 @@ export interface ProjectsListInput {
   includeChampion?: boolean | null;
   includeReviewer?: boolean | null;
   includeGoal?: boolean | null;
-  includeArchived?: boolean | null;
   includePrivacy?: boolean | null;
   includeRetrospective?: boolean | null;
 }
@@ -4420,6 +4425,7 @@ export interface ProjectsListContributorsResult {
 
 export interface ProjectsListDiscussionsInput {
   projectId: Id;
+  includeMyDrafts?: boolean;
 }
 
 export interface ProjectsListDiscussionsResult {
@@ -5510,21 +5516,25 @@ export interface GoalsCreateDiscussionInput {
   goalId: Id;
   title: string;
   message: Json;
+  postAsDraft?: boolean;
+  scheduledAt?: string | null;
   sendNotificationsToEveryone?: boolean;
   subscriberIds?: Id[];
 }
 
 export interface GoalsCreateDiscussionResult {
-  discussion: CommentThread;
-  activityId: string;
+  discussion: Discussion;
 }
 
 export interface GoalsCreateTargetInput {
   goalId: Id;
   name: string;
-  startValue: number;
-  targetValue: number;
-  unit: string;
+  startValue?: number;
+  targetValue?: number;
+  unit?: string;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsCreateTargetResult {
@@ -5573,6 +5583,20 @@ export interface GoalsDeleteTargetInput {
 
 export interface GoalsDeleteTargetResult {
   success: boolean;
+}
+
+export interface GoalsDiscardDiscussionInput {
+  id: Id;
+}
+
+export interface GoalsDiscardDiscussionResult {}
+
+export interface GoalsPublishDiscussionInput {
+  id: Id;
+}
+
+export interface GoalsPublishDiscussionResult {
+  discussion: Discussion;
 }
 
 export interface GoalsReopenInput {
@@ -5668,9 +5692,11 @@ export interface GoalsUpdateDescriptionResult {
 }
 
 export interface GoalsUpdateDiscussionInput {
-  activityId: Id;
-  title: string;
-  message: Json;
+  discussionId: Id;
+  title?: string;
+  message?: Json;
+  state?: DiscussionState | null;
+  scheduledAt?: string | null;
 }
 
 export interface GoalsUpdateDiscussionResult {}
@@ -5736,6 +5762,9 @@ export interface GoalsUpdateTargetInput {
   startValue?: number | null;
   targetValue?: number | null;
   unit?: string | null;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsUpdateTargetResult {
@@ -6573,6 +6602,8 @@ export interface ProjectsCreateDiscussionInput {
   projectId: Id;
   title: string;
   message: Json;
+  postAsDraft?: boolean;
+  scheduledAt?: string | null;
   sendNotificationsToEveryone?: boolean;
   subscriberIds?: Id[];
 }
@@ -6634,6 +6665,12 @@ export interface ProjectsDeleteMilestoneResult {
   success: boolean;
 }
 
+export interface ProjectsDiscardDiscussionInput {
+  id: Id;
+}
+
+export interface ProjectsDiscardDiscussionResult {}
+
 export interface ProjectsMoveToSpaceInput {
   projectId: Id;
   spaceId: Id;
@@ -6650,6 +6687,14 @@ export interface ProjectsPauseInput {
 
 export interface ProjectsPauseResult {
   project: Project;
+}
+
+export interface ProjectsPublishDiscussionInput {
+  id: Id;
+}
+
+export interface ProjectsPublishDiscussionResult {
+  discussion: Discussion;
 }
 
 export interface ProjectsResumeInput {
@@ -6709,8 +6754,10 @@ export interface ProjectsUpdateDescriptionResult {
 
 export interface ProjectsUpdateDiscussionInput {
   id: Id;
-  title: string;
-  message: Json;
+  title?: string;
+  message?: Json;
+  state?: DiscussionState | null;
+  scheduledAt?: string | null;
   subscriberIds?: Id[];
 }
 
@@ -8281,12 +8328,20 @@ class ApiNamespaceProjects {
     return this.client.post("/projects/delete_milestone", input);
   }
 
+  async discardDiscussion(input: ProjectsDiscardDiscussionInput): Promise<ProjectsDiscardDiscussionResult> {
+    return this.client.post("/projects/discard_discussion", input);
+  }
+
   async moveToSpace(input: ProjectsMoveToSpaceInput): Promise<ProjectsMoveToSpaceResult> {
     return this.client.post("/projects/move_to_space", input);
   }
 
   async pause(input: ProjectsPauseInput): Promise<ProjectsPauseResult> {
     return this.client.post("/projects/pause", input);
+  }
+
+  async publishDiscussion(input: ProjectsPublishDiscussionInput): Promise<ProjectsPublishDiscussionResult> {
+    return this.client.post("/projects/publish_discussion", input);
   }
 
   async resume(input: ProjectsResumeInput): Promise<ProjectsResumeResult> {
@@ -8447,6 +8502,14 @@ class ApiNamespaceGoals {
 
   async deleteTarget(input: GoalsDeleteTargetInput): Promise<GoalsDeleteTargetResult> {
     return this.client.post("/goals/delete_target", input);
+  }
+
+  async discardDiscussion(input: GoalsDiscardDiscussionInput): Promise<GoalsDiscardDiscussionResult> {
+    return this.client.post("/goals/discard_discussion", input);
+  }
+
+  async publishDiscussion(input: GoalsPublishDiscussionInput): Promise<GoalsPublishDiscussionResult> {
+    return this.client.post("/goals/publish_discussion", input);
   }
 
   async reopen(input: GoalsReopenInput): Promise<GoalsReopenResult> {
@@ -12713,6 +12776,18 @@ export default {
           defaultApiClient.apiNamespaceProjects.updatePermissions(input),
       }),
 
+    publishDiscussion: (input: ProjectsPublishDiscussionInput) =>
+      defaultApiClient.apiNamespaceProjects.publishDiscussion(input),
+    usePublishDiscussion: () =>
+      useMutation<ProjectsPublishDiscussionInput, ProjectsPublishDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceProjects.publishDiscussion(input),
+      ),
+    publishDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: ProjectsPublishDiscussionInput) =>
+          defaultApiClient.apiNamespaceProjects.publishDiscussion(input),
+      }),
+
     updateMilestoneDueDate: (input: ProjectsUpdateMilestoneDueDateInput) =>
       defaultApiClient.apiNamespaceProjects.updateMilestoneDueDate(input),
     useUpdateMilestoneDueDate: () =>
@@ -12835,6 +12910,18 @@ export default {
       mutationOptions({
         mutationFn: (input: ProjectsUpdateMilestoneInput) =>
           defaultApiClient.apiNamespaceProjects.updateMilestone(input),
+      }),
+
+    discardDiscussion: (input: ProjectsDiscardDiscussionInput) =>
+      defaultApiClient.apiNamespaceProjects.discardDiscussion(input),
+    useDiscardDiscussion: () =>
+      useMutation<ProjectsDiscardDiscussionInput, ProjectsDiscardDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceProjects.discardDiscussion(input),
+      ),
+    discardDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: ProjectsDiscardDiscussionInput) =>
+          defaultApiClient.apiNamespaceProjects.discardDiscussion(input),
       }),
 
     updateChampion: (input: ProjectsUpdateChampionInput) => defaultApiClient.apiNamespaceProjects.updateChampion(input),
@@ -12980,6 +13067,25 @@ export default {
         ...buildApiQueryOptions<GoalsGetCheckInInput, GoalsGetCheckInResult>(
           defaultApiClient,
           "/goals/get_check_in",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
+    getDiscussionQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/goals/get_discussion"),
+    getDiscussionQueryKey: (input: GoalsGetDiscussionInput) =>
+      buildApiQueryKey(defaultApiClient, "/goals/get_discussion", input),
+    getDiscussionQueryOptions: (input: GoalsGetDiscussionInput) =>
+      buildApiQueryOptions<GoalsGetDiscussionInput, GoalsGetDiscussionResult>(
+        defaultApiClient,
+        "/goals/get_discussion",
+        input,
+      ),
+    getDiscussionQuery: (input: GoalsGetDiscussionInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<GoalsGetDiscussionInput, GoalsGetDiscussionResult>(
+          defaultApiClient,
+          "/goals/get_discussion",
           input,
         ),
         staleTime: Infinity,
@@ -13205,6 +13311,17 @@ export default {
         mutationFn: (input: GoalsUpdateTargetInput) => defaultApiClient.apiNamespaceGoals.updateTarget(input),
       }),
 
+    discardDiscussion: (input: GoalsDiscardDiscussionInput) =>
+      defaultApiClient.apiNamespaceGoals.discardDiscussion(input),
+    useDiscardDiscussion: () =>
+      useMutation<GoalsDiscardDiscussionInput, GoalsDiscardDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceGoals.discardDiscussion(input),
+      ),
+    discardDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: GoalsDiscardDiscussionInput) => defaultApiClient.apiNamespaceGoals.discardDiscussion(input),
+      }),
+
     close: (input: GoalsCloseInput) => defaultApiClient.apiNamespaceGoals.close(input),
     useClose: () =>
       useMutation<GoalsCloseInput, GoalsCloseResult>((input) => defaultApiClient.apiNamespaceGoals.close(input)),
@@ -13263,6 +13380,17 @@ export default {
       mutationOptions({
         mutationFn: (input: GoalsCreateAccessMembersInput) =>
           defaultApiClient.apiNamespaceGoals.createAccessMembers(input),
+      }),
+
+    publishDiscussion: (input: GoalsPublishDiscussionInput) =>
+      defaultApiClient.apiNamespaceGoals.publishDiscussion(input),
+    usePublishDiscussion: () =>
+      useMutation<GoalsPublishDiscussionInput, GoalsPublishDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceGoals.publishDiscussion(input),
+      ),
+    publishDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: GoalsPublishDiscussionInput) => defaultApiClient.apiNamespaceGoals.publishDiscussion(input),
       }),
 
     createCheck: (input: GoalsCreateCheckInput) => defaultApiClient.apiNamespaceGoals.createCheck(input),

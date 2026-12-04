@@ -198,7 +198,7 @@ function LoadedPage() {
   const { statuses, handleSaveStatuses } = Projects.useTaskStatuses(board.id, board.taskStatuses, refresh);
 
   const handleTasksViewChange = React.useCallback(
-    async (tasksView: "list" | "board") => {
+    async (tasksView: NonNullable<typeof project.tasksView>) => {
       try {
         await updateTasksView.mutateAsync({
           projectId: project.id,
@@ -480,7 +480,7 @@ function LoadedPage() {
 
     statuses,
     onSaveCustomStatuses: handleSaveStatuses,
-    tasksView: project.tasksView === "board" ? "board" : "list",
+    tasksView: project.tasksView ?? "list",
     onTasksViewChange: handleTasksViewChange,
 
     richTextHandlers,
@@ -739,7 +739,9 @@ function prepareDiscussions(paths: Paths, discussions: Projects.Discussion[]): P
   return discussions.map((discussion) => {
     return {
       id: discussion.id,
-      date: Time.parse(discussion.insertedAt)!,
+      date: Time.parse(discussion.publishedAt ?? discussion.insertedAt),
+      state: discussion.state,
+      scheduledAt: discussion.scheduledAt,
       title: discussion.title || "",
       author: People.parsePersonForTurboUi(paths, discussion.author),
       link: paths.projectDiscussionPath(discussion.id),

@@ -1,14 +1,13 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { StatusSelector } from "../../StatusSelector";
 import { useBoardDnD, useSortableList } from "../../utils/PragmaticDragAndDrop";
 import { Kanban } from "./Kanban";
 import { TaskSlideIn } from "./TaskSlideIn";
 import { AddStatusModal } from "./AddStatusModal";
 import { DeleteStatusModal } from "./DeleteStatusModal";
-import type { KanbanBoardProps, KanbanStatus, KanbanState, TaskSlideInContext } from "./types";
+import type { KanbanBoardProps, KanbanStatus, KanbanState } from "./types";
 import type { TaskBoard } from "../components";
-import { useTaskSlideInSelection } from "../hooks/useTaskSlideInSelection";
-import { compareIds } from "../../utils/ids";
+import { useBoardTaskSlideIn } from "../hooks/useBoardTaskSlideIn";
 import classNames from "../../utils/classnames";
 
 export function KanbanBoard(props: KanbanBoardProps) {
@@ -29,24 +28,8 @@ export function KanbanBoard(props: KanbanBoardProps) {
   const [editingStatus, setEditingStatus] = useState<StatusSelector.StatusOption | undefined>();
   const [deletingStatus, setDeletingStatus] = useState<StatusSelector.StatusOption | undefined>();
 
-  const { selectedTaskId, setSelectedTaskId, taskPageProps, taskById } = useTaskSlideIn(props);
-  const selectedTask = selectedTaskId ? props.tasks.find((task) => compareIds(task.id, selectedTaskId)) : undefined;
-  const selectedTaskIdRef = useRef(selectedTaskId);
-
-  useLayoutEffect(() => {
-    selectedTaskIdRef.current = selectedTaskId;
-    return () => {
-      selectedTaskIdRef.current = null;
-    };
-  }, [selectedTaskId]);
-
-  const canChangeArchive = Boolean(props.canEdit && taskPageProps?.canEdit && props.onTaskArchiveChange);
-
-  const changeArchive = async (archived: boolean) => {
-    if (!selectedTask || !canChangeArchive) return;
-    const saved = await props.onTaskArchiveChange?.(selectedTask.id, archived);
-    if (saved && compareIds(selectedTaskIdRef.current, selectedTask.id)) setSelectedTaskId(null);
-  };
+  const { selectedTaskId, setSelectedTaskId, taskPageProps } = useBoardTaskSlideIn(props);
+  const taskById = useMemo(() => new Map(props.tasks.map((task) => [task.id, task])), [props.tasks]);
 
   const canReorderStatuses = Boolean(props.canEdit && !archived && props.onStatusesChange);
 
@@ -198,19 +181,7 @@ export function KanbanBoard(props: KanbanBoardProps) {
       <TaskSlideIn
         isOpen={Boolean(selectedTaskId)}
         onClose={() => setSelectedTaskId(null)}
-        taskPageProps={
-          taskPageProps
-            ? {
-                ...taskPageProps,
-                canEdit: taskPageProps.canEdit && !selectedTask?.archivedAt,
-                onArchive:
-                  canChangeArchive && !selectedTask?.archivedAt && selectedTask?.status?.closed
-                    ? () => changeArchive(true)
-                    : undefined,
-                onRestore: canChangeArchive && selectedTask?.archivedAt ? () => changeArchive(false) : undefined,
-              }
-            : null
-        }
+        taskPageProps={taskPageProps}
       />
 
       {onStatusesChange && (
@@ -357,92 +328,4 @@ function sortStatuses(statuses: StatusSelector.StatusOption[]): StatusSelector.S
     if (aIndex !== bIndex) return aIndex - bIndex;
     return a.value.localeCompare(b.value);
   });
-}
-
-function useTaskSlideIn({
-  milestone,
-  tasks,
-  statuses,
-  onTaskAssigneeChange,
-  onTaskDueDateChange,
-  onTaskRemindersChange,
-  onTaskStatusChange,
-  onTaskMilestoneChange,
-  onTaskCreate,
-  onTaskDelete,
-  onTaskNameChange,
-  onTaskDescriptionChange,
-  milestones,
-  onMilestoneSearch,
-  assigneePersonSearch,
-  richTextHandlers,
-  onMoveTask,
-  projectSearch,
-  spaceSearch,
-  getTaskPageProps,
-}: KanbanBoardProps) {
-  const { selectedTaskId, setSelectedTaskId } = useTaskSlideInSelection({
-    tasks,
-    enabled: Boolean(getTaskPageProps),
-  });
-
-  const taskById = useMemo(() => {
-    const map = new Map<string, TaskBoard.Task>();
-    tasks.forEach((task) => map.set(task.id, task));
-    return map;
-  }, [tasks]);
-
-  const taskSlideInContext: TaskSlideInContext = useMemo(
-    () => ({
-      milestone: milestone ?? undefined,
-      tasks,
-      statuses,
-      onTaskAssigneeChange,
-      onTaskDueDateChange,
-      onTaskRemindersChange,
-      onTaskStatusChange,
-      onTaskMilestoneChange,
-      onTaskCreate,
-      onTaskDelete,
-      onMoveTask,
-      projectSearch,
-      spaceSearch,
-      onTaskNameChange,
-      onTaskDescriptionChange,
-      milestones,
-      onMilestoneSearch,
-      assigneePersonSearch,
-      richTextHandlers,
-    }),
-    [
-      milestone,
-      tasks,
-      statuses,
-      onTaskAssigneeChange,
-      onTaskDueDateChange,
-      onTaskRemindersChange,
-      onTaskStatusChange,
-      onTaskMilestoneChange,
-      onTaskCreate,
-      onTaskDelete,
-      onMoveTask,
-      projectSearch,
-      spaceSearch,
-      onTaskNameChange,
-      onTaskDescriptionChange,
-      milestones,
-      onMilestoneSearch,
-      assigneePersonSearch,
-      richTextHandlers,
-    ],
-  );
-
-  const taskPageProps = selectedTaskId ? getTaskPageProps(selectedTaskId, taskSlideInContext) : null;
-
-  return {
-    selectedTaskId,
-    setSelectedTaskId,
-    taskPageProps,
-    taskById,
-  };
 }

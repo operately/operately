@@ -2,7 +2,6 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
   use Gettext, backend: OperatelyWeb.Gettext
   import OperatelyEmail.Mailers.ActivityMailer
   alias Operately.Activities.Activity
-  alias Operately.Messages.Message
   alias Operately.Repo
   alias OperatelyWeb.Paths
 
@@ -12,82 +11,56 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     comment = Operately.Updates.get_comment!(activity.content["comment_id"])
 
     where = get_where(activity)
-    target = load_target!(activity)
-    context = comment_context(target)
-    link = comment_url(company, target, comment)
+    parent_activity = Repo.get!(Activity, activity.content["activity_id"])
+    link = comment_url(company, parent_activity, comment)
 
     company
     |> new()
     |> from(author)
     |> to(person)
-    |> subject(subject_text(author, where, context))
+    |> subject(subject_text(author, where, parent_activity.action))
     |> assign(:author, author)
     |> assign(:comment, comment)
-    |> assign(:comment_context, context)
+    |> assign(:parent_action, parent_activity.action)
     |> assign(:link, link)
     |> render("comment_added")
   end
 
-  defp load_target!(activity) do
-    parent_activity = Repo.get!(Activity, activity.content["activity_id"])
-
-    case parent_activity do
-      %Activity{action: "project_discussion_submitted", content: %{"discussion_id" => id, "project_id" => project_id}} ->
-        Message.get!(:system, id: id, project_id: project_id, opts: [getter_profile: :project_discussion])
-
-      _ ->
-        Repo.preload(parent_activity, :comment_thread)
-    end
-  end
-
-  defp comment_context(%Message{title: title}), do: {:discussion, title}
-  defp comment_context(%Activity{action: "goal_discussion_creation", comment_thread: thread}), do: {:discussion, thread.title}
-
-  defp comment_context(%Activity{action: action}) when action in ~w(goal_timeframe_editing goal_closing goal_reopening project_resuming project_pausing) do
-    {String.to_existing_atom(action), nil}
-  end
-
-  def subject_text(author, location, context) do
-    case context do
-      {:goal_timeframe_editing, _} ->
+  def subject_text(author, location, parent_action) do
+    case parent_action do
+      "goal_timeframe_editing" ->
         gettext("(%{location}) %{author} commented on the goal timeframe change", location: location, author: Operately.People.Person.short_name(author))
 
-      {:goal_closing, _} ->
+      "goal_closing" ->
         gettext("(%{location}) %{author} commented on the goal closing", location: location, author: Operately.People.Person.short_name(author))
 
-      {:goal_reopening, _} ->
+      "goal_reopening" ->
         gettext("(%{location}) %{author} commented on the goal reopening", location: location, author: Operately.People.Person.short_name(author))
 
-      {:project_resuming, _} ->
+      "project_resuming" ->
         gettext("(%{location}) %{author} commented on the project resumption", location: location, author: Operately.People.Person.short_name(author))
 
-      {:project_pausing, _} ->
+      "project_pausing" ->
         gettext("(%{location}) %{author} commented on the project pausing", location: location, author: Operately.People.Person.short_name(author))
-
-      {:discussion, title} ->
-        gettext("(%{location}) %{author} commented on: %{title}", location: location, author: Operately.People.Person.short_name(author), title: title)
     end
   end
 
-  def heading(author, context) do
-    case context do
-      {:goal_timeframe_editing, _} ->
+  def heading(author, parent_action) do
+    case parent_action do
+      "goal_timeframe_editing" ->
         gettext("%{author} commented on the goal timeframe change", author: Operately.People.Person.short_name(author))
 
-      {:goal_closing, _} ->
+      "goal_closing" ->
         gettext("%{author} commented on the goal closing", author: Operately.People.Person.short_name(author))
 
-      {:goal_reopening, _} ->
+      "goal_reopening" ->
         gettext("%{author} commented on the goal reopening", author: Operately.People.Person.short_name(author))
 
-      {:project_resuming, _} ->
+      "project_resuming" ->
         gettext("%{author} commented on the project resumption", author: Operately.People.Person.short_name(author))
 
-      {:project_pausing, _} ->
+      "project_pausing" ->
         gettext("%{author} commented on the project pausing", author: Operately.People.Person.short_name(author))
-
-      {:discussion, title} ->
-        gettext("%{author} commented on: %{title}", author: Operately.People.Person.short_name(author), title: title)
     end
   end
 
@@ -106,16 +79,11 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     end
   end
 
-  defp headline({:discussion, title}), do: gettext("commented on: %{title}", title: title)
-  defp headline({:goal_timeframe_editing, _}), do: gettext("commented on the goal timeframe change")
-  defp headline({:goal_closing, _}), do: gettext("commented on the goal closing")
-  defp headline({:goal_reopening, _}), do: gettext("commented on the goal reopening")
-  defp headline({:project_resuming, _}), do: gettext("commented on the project resumption")
-  defp headline({:project_pausing, _}), do: gettext("commented on the project pausing")
-
-  defp comment_url(company, %Message{} = discussion, comment) do
-    Paths.project_discussion_path(company, discussion, comment) |> Paths.to_url()
-  end
+  defp headline("goal_timeframe_editing"), do: gettext("commented on the goal timeframe change")
+  defp headline("goal_closing"), do: gettext("commented on the goal closing")
+  defp headline("goal_reopening"), do: gettext("commented on the goal reopening")
+  defp headline("project_resuming"), do: gettext("commented on the project resumption")
+  defp headline("project_pausing"), do: gettext("commented on the project pausing")
 
   defp comment_url(company, %Activity{action: action} = activity, comment) when action in ~w(project_resuming project_pausing) do
     Paths.project_activity_path(company, activity, comment) |> Paths.to_url()
@@ -131,16 +99,16 @@ defmodule OperatelyEmail.Emails.CommentAddedEmail do
     comment = Operately.Updates.get_comment!(activity.content["comment_id"])
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(comment.content)
     {parent_type, parent_id, parent_name} = digest_parent(activity)
-    target = load_target!(activity)
+    parent_activity = Repo.get!(Activity, activity.content["activity_id"])
 
     %{
       parent_id: parent_id,
       parent_type: parent_type,
       parent_name: parent_name,
-      headline: target |> comment_context() |> headline(),
+      headline: headline(parent_activity.action),
       excerpt_html: excerpt_html,
       excerpt_text: excerpt_text,
-      item_url: comment_url(company, target, comment),
+      item_url: comment_url(company, parent_activity, comment),
       actor_name: Operately.People.Person.short_name(author),
       occurred_at: activity.inserted_at,
       coalesce_key: nil

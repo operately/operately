@@ -133,8 +133,7 @@ defmodule Operately.GoalsTest do
 
   describe "goal deletion" do
     setup ctx do
-      ctx
-      |> Factory.add_company_admin(:creator)
+      Map.put(ctx, :creator, ctx.person)
     end
 
     test "given goal has child project, it cannot be deleted", ctx do
@@ -186,11 +185,13 @@ defmodule Operately.GoalsTest do
         |> Factory.close_goal(:goal)
         |> Factory.reopen_goal(:goal)
 
-      assert length(Goals.list_goal_discussions(ctx.goal.id)) == 3
+      activity_threads = for action <- ["goal_closing", "goal_reopening"], do: Repo.get_by!(Operately.Activities.Activity, action: action).comment_thread_id
+      discussion = ctx.discussion
 
       {:ok, _} = Goals.delete_goal(ctx.goal)
 
-      assert length(Goals.list_goal_discussions(ctx.goal.id)) == 0
+      refute Repo.get(Operately.Messages.Message, discussion.id)
+      for id <- activity_threads, do: refute(Repo.get(Operately.Comments.CommentThread, id))
     end
 
     test "when goal is deleted, its discussions' and check-ins' comments are also deleted", ctx do
@@ -199,17 +200,17 @@ defmodule Operately.GoalsTest do
         |> Factory.add_goal_discussion(:discussion, :goal)
         |> Factory.add_goal_update(:check_in, :goal, :creator)
         |> Factory.preload(:check_in, :goal)
-        |> Factory.add_comment(:comment1, :discussion)
-        |> Factory.add_comment(:comment2, :discussion)
+        |> add_discussion_reply(:comment1)
+        |> add_discussion_reply(:comment2)
         |> Factory.add_comment(:comment3, :check_in)
         |> Factory.add_comment(:comment4, :check_in)
 
-      assert length(Updates.list_comments(ctx.discussion.id, :comment_thread)) == 2
+      assert length(Updates.list_comments(ctx.discussion.id, :message)) == 2
       assert length(Updates.list_comments(ctx.check_in.id, :goal_update)) == 2
 
       {:ok, _} = Goals.delete_goal(ctx.goal)
 
-      assert length(Updates.list_comments(ctx.discussion.id, :comment_thread)) == 0
+      assert length(Updates.list_comments(ctx.discussion.id, :message)) == 0
       assert length(Updates.list_comments(ctx.check_in.id, :goal_update)) == 0
     end
 
@@ -218,20 +219,25 @@ defmodule Operately.GoalsTest do
         ctx
         |> Factory.add_goal_discussion(:discussion, :goal)
         |> Factory.add_goal_update(:check_in, :goal, :creator)
-        |> Factory.add_comment(:comment, :discussion)
+        |> add_discussion_reply(:comment)
         |> Factory.add_reactions(:reaction1, :discussion)
         |> Factory.add_reactions(:reaction2, :check_in)
         |> Factory.add_reactions(:reaction3, :comment)
 
-      assert length(Operately.Updates.list_reactions(ctx.discussion.id, :comment_thread)) == 1
+      assert length(Operately.Updates.list_reactions(ctx.discussion.id, :message)) == 1
       assert length(Operately.Updates.list_reactions(ctx.check_in.id, :goal_update)) == 1
       assert length(Operately.Updates.list_reactions(ctx.comment.id, :comment)) == 1
 
       {:ok, _} = Goals.delete_goal(ctx.goal)
 
-      assert length(Operately.Updates.list_reactions(ctx.discussion.id, :comment_thread)) == 0
+      assert length(Operately.Updates.list_reactions(ctx.discussion.id, :message)) == 0
       assert length(Operately.Updates.list_reactions(ctx.check_in.id, :goal_update)) == 0
       assert length(Operately.Updates.list_reactions(ctx.comment.id, :comment)) == 0
     end
+  end
+
+  defp add_discussion_reply(ctx, key) do
+    reply = Operately.CommentsFixtures.comment_fixture(ctx.creator, %{entity_id: ctx.discussion.id, entity_type: :message})
+    Map.put(ctx, key, reply)
   end
 end

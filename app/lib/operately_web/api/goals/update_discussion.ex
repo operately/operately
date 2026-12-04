@@ -1,44 +1,38 @@
 defmodule OperatelyWeb.Api.Goals.UpdateDiscussion do
   @moduledoc """
-  Updates a goal discussion.
+  Updates the content or publication state of a goal discussion.
   """
 
+  use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
-  alias Operately.Activities.Activity
   alias Operately.Goals.Permissions
-  alias Operately.Operations.GoalDiscussionEditing
+  alias Operately.Messages
+  alias Operately.Operations.DiscussionEditing
 
   inputs do
-    field :activity_id, :id, null: false
-    field :title, :string, null: false
-    field :message, :json, null: false
+    field :discussion_id, :id, null: false
+    field? :title, :string, null: false
+    field? :message, :json, null: false
+    field? :state, :discussion_state, null: true
+    field? :scheduled_at, :datetime, null: true
   end
 
   def call(conn, inputs) do
-    Action.new()
-    |> Action.run(:me, fn -> find_me(conn) end)
-    |> Action.run(:activity, fn ctx -> load_activity(ctx.me, inputs.activity_id) end)
-    |> Action.run(:check_permissions, fn ctx -> Permissions.check(ctx.activity.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
-    |> Action.run(:operation, fn ctx -> GoalDiscussionEditing.run(ctx.me, ctx.activity, inputs) end)
-    |> Action.run(:result, fn -> {:ok, %{}} end)
-    |> respond()
-  end
+    person = me(conn)
+    attrs = %{title: inputs[:title], body: inputs[:message], state: inputs[:state], scheduled_at: inputs[:scheduled_at]}
 
-  defp respond(result) do
-    case result do
-      {:ok, ctx} -> {:ok, ctx.result}
-      {:error, :activity, _} -> {:error, :not_found}
-      {:error, :check_permissions, _} -> {:error, :forbidden}
-      {:error, :operation, _} -> {:error, :internal_server_error}
-      _ -> {:error, :internal_server_error}
+    with {:ok, %{goal_id: goal_id} = message} when not is_nil(goal_id) <- Messages.get_discussion(person, id: inputs.discussion_id),
+         {:ok, :allowed} <- Permissions.check(message.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)),
+         {:ok, _} <- DiscussionEditing.run(person, message, attrs) do
+      {:ok, %{}}
+    else
+      {:ok, %Messages.Message{}} -> {:error, :not_found}
+      {:error, :scheduled_at_must_be_in_the_future} -> {:error, :bad_request, gettext("Scheduled time must be in the future")}
+      {:error, :invalid_schedule} -> {:error, :bad_request}
+      {:error, %Ecto.Changeset{}} -> {:error, :bad_request}
+      error -> error
     end
-  end
-
-  defp load_activity(author, activity_id) do
-    Activity.get(author, id: activity_id, opts: [
-      preload: [:comment_thread]
-    ])
   end
 end

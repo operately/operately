@@ -46,7 +46,6 @@ defmodule Operately.MD.Project do
       "#{gettext("Created")}: #{render_date(project.inserted_at)}",
       "#{gettext("Last Updated")}: #{render_date(project.updated_at)}",
       render_closed_at_line(project),
-      render_archived_at_line(project),
       render_parent_goal_line(project)
     ]
     |> Enum.reject(&is_nil/1)
@@ -330,9 +329,6 @@ defmodule Operately.MD.Project do
 
   defp render_closed_at_line(%{closed_at: nil}), do: nil
   defp render_closed_at_line(project), do: "#{gettext("Closed At")}: #{render_date(project.closed_at)}"
-
-  defp render_archived_at_line(%{deleted_at: nil}), do: nil
-  defp render_archived_at_line(project), do: "#{gettext("Archived At")}: #{render_date(project.deleted_at)}"
 
   defp render_contributors(contributors) when not is_list(contributors), do: nil
   defp render_contributors([]), do: gettext("_No contributors listed._")

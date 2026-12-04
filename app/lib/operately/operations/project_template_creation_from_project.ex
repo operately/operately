@@ -31,7 +31,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
   end
 
   defp load_project(repo, project_id) do
-    case repo.get(Project, project_id, with_deleted: true) do
+    case repo.get(Project, project_id) do
       nil ->
         {:error, :project_not_found}
 
@@ -49,11 +49,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
   end
 
   defp load_project_discussions(repo, project_id) do
-    from(discussion in Message.published_project_discussions(),
-      where: discussion.project_id == ^project_id,
-      order_by: [desc: discussion.inserted_at, desc: discussion.id],
-      preload: [:author]
-    )
+    Message.for_project(project_id)
     |> repo.all()
   end
 
@@ -339,8 +335,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
     alias Operately.Tasks.Task
 
     def validate(%Project{} = project, %Person{} = creator) do
-      with :ok <- validate_active(project),
-           :ok <- validate_creator_scope(project, creator),
+      with :ok <- validate_creator_scope(project, creator),
            :ok <- validate_changeset(project, :project, &Project.changeset(&1, %{})),
            :ok <- validate_changesets(project.milestones, :milestone, &Milestone.changeset(&1, %{})),
            :ok <- validate_changesets(project.tasks, :task, &Task.changeset(&1, %{})),
@@ -349,9 +344,6 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
         :ok
       end
     end
-
-    defp validate_active(%Project{deleted_at: deleted_at}) when not is_nil(deleted_at), do: {:error, :project_not_active}
-    defp validate_active(_project), do: :ok
 
     defp validate_creator_scope(project, creator) do
       if project.company_id == creator.company_id, do: :ok, else: {:error, :creator_scope_mismatch}

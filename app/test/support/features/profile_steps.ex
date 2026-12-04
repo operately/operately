@@ -508,23 +508,29 @@ defmodule Operately.Support.Features.ProfileSteps do
     UI.click_link(ctx, task_name)
   end
 
-  step :assert_on_task_page, ctx do
+  step :close_task_and_assert_back_on_profile, ctx, task_name: task_name do
     ctx
-    |> UI.sleep(200)
-    |> UI.assert_page(Paths.project_task_path(ctx.company, ctx.task))
-    |> UI.assert_text(ctx.task.name)
+    |> UI.click(testid: "slide-in-close-button")
+    |> UI.refute_has(testid: "task-slide-in")
+    |> UI.assert_page(Paths.profile_path(ctx.company, ctx.person))
+    |> UI.assert_text(task_name)
   end
 
-  step :assert_on_space_kanban_page, ctx do
-    ctx
-    |> UI.assert_page(Paths.space_kanban_path(ctx.company, ctx.space))
-  end
+  step :assert_task_slide_in_open, ctx, task_name: task_name, parent: parent do
+    parent_path =
+      case parent do
+        :task_project -> Paths.project_path(ctx.company, ctx.task_project)
+        :space -> Paths.space_work_map_path(ctx.company, ctx.space)
+      end
 
-  step :assert_task_slide_in_open, ctx, task_name: task_name do
+    parent_link = Wallaby.Query.css("a[href='#{parent_path}']", text: ctx[parent].name)
+
     ctx
     |> UI.assert_has(testid: "task-slide-in")
     |> UI.find([testid: "task-slide-in"], fn ctx ->
-      UI.assert_text(ctx, task_name)
+      ctx
+      |> UI.assert_text(task_name)
+      |> UI.assert_has(parent_link)
     end)
   end
 
@@ -574,16 +580,11 @@ defmodule Operately.Support.Features.ProfileSteps do
     UI.login_as(ctx, ctx.person)
   end
 
-  step :assert_task_space_hidden, ctx do
+  step :assert_project_task_context, ctx do
     ctx
     |> UI.assert_text(ctx.task.name)
+    |> UI.assert_text(ctx.project.name)
     |> UI.refute_text(ctx.secret_space.name)
-  end
-
-  step :assert_task_space_visible, ctx do
-    ctx
-    |> UI.assert_text(ctx.task.name)
-    |> UI.assert_text(ctx.secret_space.name)
   end
 
   step :assert_project_space_hidden, ctx do

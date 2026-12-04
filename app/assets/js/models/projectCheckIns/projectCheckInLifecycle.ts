@@ -1,8 +1,10 @@
 import Api from "@/api";
+import { invalidateWorkMapQueries } from "@/models/workMap/workMapLifecycle";
 import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export async function invalidateProjectCheckInQueries(queryClient: QueryClient): Promise<void> {
   await Promise.all([
+    invalidateWorkMapQueries(queryClient),
     queryClient.invalidateQueries({ queryKey: Api.projects.countChildrenQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.projects.getCheckInQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.projects.listCheckInsQueryKeyPrefix() }),

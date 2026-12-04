@@ -34,6 +34,13 @@ defmodule Operately.Operations.ProjectContributorEditedTest do
     assert get_access_level(ctx.dev) == Binding.comment_access()
   end
 
+  test "promoting a contributor to reviewer writes the role's full access", ctx do
+    {:ok, _} = Operation.run(ctx.creator, ctx.dev, %{role: :reviewer, permissions: Binding.view_access()})
+
+    assert Operately.Repo.reload(ctx.dev).role == :reviewer
+    assert get_access_level(ctx.dev) == Binding.full_access()
+  end
+
   test "converting a champion to a contributor", ctx do
     champion = find_champion(ctx.hello)
     {:ok, _} = Operation.run(ctx.creator, champion, %{role: :contributor, responsibility: "Developer"})

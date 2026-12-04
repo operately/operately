@@ -41,7 +41,7 @@ function MainContent(props: GoalPage.State) {
       <Targets {...props} />
       <Checklists {...props} />
       <RelatedWork {...props} />
-      <KpiGoalLinks data={props.kpiLinks} />
+      <KpiGoalLinks data={props.kpiLinks} onLinkTarget={props.kpiTargetEditor?.open} />
       {props.docsAndFiles && (
         <div className="pt-8 mt-8 border-t border-surface-outline">
           <ResourcesSection {...props} />

@@ -89,7 +89,6 @@ defmodule Operately.Search.QuickSearch do
     ranked_projects =
       from(project in Project, as: :project)
       |> Project.scope_company(person.company_id)
-      |> where([project], is_nil(project.deleted_at))
       |> maybe_exclude_completed_projects(include_completed)
       |> filter_by_view_access(person.id)
       |> rank_matches(:project, :name, search_term)
@@ -108,7 +107,6 @@ defmodule Operately.Search.QuickSearch do
     ranked_goals =
       from(goal in Goal, as: :goal)
       |> Goal.scope_company(person.company_id)
-      |> where([goal], is_nil(goal.deleted_at))
       |> maybe_exclude_completed_goals(include_completed)
       |> filter_by_view_access(person.id)
       |> rank_matches(:goal, :name, search_term)
@@ -161,8 +159,7 @@ defmodule Operately.Search.QuickSearch do
         as: :task,
         join: space in assoc(task, :space),
         as: :space,
-        where: space.company_id == ^person.company_id,
-        where: is_nil(space.deleted_at)
+        where: space.company_id == ^person.company_id
       )
       |> maybe_exclude_completed_tasks(include_completed)
       |> filter_by_view_access(person.id, named_binding: :space)
@@ -202,7 +199,7 @@ defmodule Operately.Search.QuickSearch do
         )
       end
 
-    where(query, [project: project], project.company_id == ^person.company_id and is_nil(project.deleted_at))
+    where(query, [project: project], project.company_id == ^person.company_id)
   end
 
   defp maybe_exclude_completed_projects(query, true), do: query
@@ -270,8 +267,8 @@ defmodule Operately.Search.QuickSearch do
     pattern = match_pattern(search_term)
 
     ranked_discussions =
-      from([discussion: message, project: project, space: space] in DiscussionScope.query(),
-        where: coalesce(project.company_id, space.company_id) == type(^person.company_id, :binary_id),
+      from([discussion: message, space: space] in DiscussionScope.query(),
+        where: space.company_id == ^person.company_id,
         where: message.state == :published,
         where: is_nil(message.deleted_at),
         where:
@@ -283,11 +280,12 @@ defmodule Operately.Search.QuickSearch do
           )
       )
       |> filter_by_view_access(person.id, use_joined_context: true)
-      |> select([discussion: message, project: project, space: space], %{
+      |> select([discussion: message, project: project, goal: goal, space: space], %{
         id: message.id,
         title: message.title,
         project_id: project.id,
-        context: coalesce(project.name, space.name),
+        goal_id: goal.id,
+        context: coalesce(goal.name, coalesce(project.name, space.name)),
         search_rank:
           # Ranks matches nearer the title's start first.
           fragment(
@@ -304,7 +302,8 @@ defmodule Operately.Search.QuickSearch do
         id: discussion.id,
         title: discussion.title,
         context: discussion.context,
-        project_id: discussion.project_id
+        project_id: discussion.project_id,
+        goal_id: discussion.goal_id
       }
     )
     |> Repo.all()

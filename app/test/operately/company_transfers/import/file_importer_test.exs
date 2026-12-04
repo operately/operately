@@ -13,7 +13,7 @@ defmodule Operately.CompanyTransfers.Import.FileImporterTest do
   end
 
   test "only files present in the package are prepared and uploaded", ctx do
-    first_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
+    first_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("first payload")})
     second_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
 
     files_root = Path.join(System.tmp_dir!(), "company-transfer-files-#{System.unique_integer([:positive])}")

@@ -1,3 +1,4 @@
+import type { DiscussionState } from "../ApiTypes";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import type { Checklist } from "../Checklist";
@@ -91,16 +92,19 @@ export namespace GoalPage {
   }
 
   export interface Discussion {
+    state?: DiscussionState;
+    scheduledAt?: string | null;
     id: string;
     title: string;
-    author: Person;
-    date: Date;
+    author: Person | null;
+    date: Date | null;
     link: string;
     content: string;
     commentCount: number;
   }
 
   interface CommonProps {
+    kpiTargetEditor?: import("./KpiTargetForm").KpiTargetEditor;
     kpiLinks: import("../KpiGoalLinks").KpiGoalLinksProps | false;
     preview?: boolean;
     closeLink: string;

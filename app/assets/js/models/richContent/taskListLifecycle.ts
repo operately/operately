@@ -4,20 +4,20 @@ import Api, { type RichTextField, type RichTextResourceType } from "@/api";
 import type { TaskItemChange, TaskListInteraction } from "turboui";
 
 export interface TaskListResource {
-  resourceType: RichTextResourceType;
+  resourceType: Exclude<RichTextResourceType, "message">;
   resourceId: string;
   field: RichTextField;
   canEdit: boolean;
 }
 
-export function invalidateTaskListQueries(client: QueryClient, type: RichTextResourceType) {
+export function invalidateTaskListQueries(client: QueryClient, type: TaskListResource["resourceType"]) {
   const templates = [
     Api.project_templates.getQueryKeyPrefix(),
     Api.project_templates.getDiscussionQueryKeyPrefix(),
     Api.project_templates.listCommentsQueryKeyPrefix(),
   ];
   const resources = [Api.resource_hubs.listNodesQueryKeyPrefix()];
-  const prefixesByType: Record<RichTextResourceType, ReadonlyArray<readonly unknown[]>> = {
+  const prefixesByType: Record<TaskListResource["resourceType"], ReadonlyArray<readonly unknown[]>> = {
     project: [Api.projects.getQueryKeyPrefix()],
     goal: [Api.goals.getQueryKeyPrefix()],
     task: [
@@ -49,7 +49,7 @@ export function invalidateTaskListQueries(client: QueryClient, type: RichTextRes
     ],
     space_discussion: [Api.spaces.getDiscussionQueryKeyPrefix(), Api.spaces.listDiscussionsQueryKeyPrefix()],
     project_discussion: [Api.projects.getDiscussionQueryKeyPrefix(), Api.projects.listDiscussionsQueryKeyPrefix()],
-    goal_discussion: [Api.goals.listDiscussionsQueryKeyPrefix()],
+    goal_discussion: [Api.goals.getDiscussionQueryKeyPrefix(), Api.goals.listDiscussionsQueryKeyPrefix()],
     project_check_in: [
       Api.projects.getCheckInQueryKeyPrefix(),
       Api.projects.listCheckInsQueryKeyPrefix(),
@@ -83,7 +83,9 @@ export function useSetTaskItemChecked() {
     async (resource: Omit<TaskListResource, "canEdit">, change: TaskItemChange) => {
       try {
         await mutateAsync({
-          resourceType: resource.resourceType,
+          resourceType: ["goal_discussion", "project_discussion", "space_discussion"].includes(resource.resourceType)
+            ? "message"
+            : resource.resourceType,
           resourceId: resource.resourceId,
           field: resource.field,
           itemPath: change.itemPath,

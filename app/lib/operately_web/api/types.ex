@@ -391,14 +391,14 @@ defmodule OperatelyWeb.Api.Types do
     field :company, :company
     field :space, :space
     field :goal, :goal
-    field :target_name, :string
+    field? :target_name, :string, null: true
   end
 
   object :activity_content_goal_target_adding, for: Operately.Activities.Content.GoalTargetAdding do
     field :company, :company
     field :space, :space
     field :goal, :goal
-    field :target_name, :string
+    field? :target_name, :string, null: true
   end
 
   object :activity_content_goal_space_updating, for: Operately.Activities.Content.GoalSpaceUpdating do
@@ -1047,8 +1047,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :permissions, :project_permissions, null: true
     field? :next_milestone, :milestone, null: true
     field? :is_pinned, :boolean, null: true
-    field? :is_archived, :boolean, null: true
-    field? :archived_at, :date, null: true
     field? :champion, :person, null: true
     field? :reviewer, :person, null: true
     field? :access_levels, :access_levels, null: true
@@ -1105,6 +1103,7 @@ defmodule OperatelyWeb.Api.Types do
   enum(:document_state, values: Operately.ResourceHubs.Document.valid_states())
 
   object :discussion, for: Operately.Messages.Message do
+    field? :goal, :goal, null: true
     field :id, :string, null: false
     field :inserted_at, :date, null: false
     field :updated_at, :date, null: false
@@ -1169,6 +1168,11 @@ defmodule OperatelyWeb.Api.Types do
   object :target, for: Operately.Goals.Target do
     field? :id, :id, null: true
     field? :index, :integer, null: true
+    field? :kpi_id, :id, null: true
+    field? :kpi_name, :string, null: true
+    field? :kpi_space_id, :id, null: true
+    field? :reading_period, :date, null: true
+    field? :baseline_period, :date, null: true
     field? :name, :string, null: true
     field? :from, :float, null: true
     field? :to, :float, null: true
@@ -2093,6 +2097,7 @@ defmodule OperatelyWeb.Api.Types do
     field :context, :string, null: false
     field? :url, :string
     field? :project_id, :string, null: true
+    field? :goal_id, :string, null: true
   end
 
   object :quick_search_resource do
@@ -2423,9 +2428,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :last_check_in_id, :id, null: true
     field? :last_check_in, :goal_progress_update, null: true
     field? :permissions, :goal_permissions, null: true
-    field? :is_archived, :boolean, null: true
     field? :is_closed, :boolean, null: true
-    field? :archived_at, :date, null: true
     field? :is_outdated, :boolean, null: true
     field? :space, :space, null: true
     field? :my_role, :string, null: true
@@ -2445,16 +2448,6 @@ defmodule OperatelyWeb.Api.Types do
     field :index, :integer
     field :inserted_at, :date
     field :updated_at, :date
-  end
-
-  object :goal_discussion, for: Operately.Goals.Discussion do
-    field :id, :id, null: false
-    field :title, :string, null: false
-    field :inserted_at, :date, null: false
-    field :comment_count, :integer, null: false
-    field :author, :person, null: false
-    field :activity_id, :id, null: false
-    field :content, :string, null: false
   end
 
   object :goal_retrospective, for: Operately.Goals.Retrospective do
@@ -2481,9 +2474,10 @@ defmodule OperatelyWeb.Api.Types do
   end
 
   object :activity_content_discussion_comment_submitted, for: Operately.Activities.Content.DiscussionCommentSubmitted do
+    field? :goal, :goal, null: true
     field :discussion, :discussion, null: true
     field :comment, :comment, null: true
-    field :space, :space, null: false
+    field :space, :space, null: true
     field? :project, :project, null: true
   end
 
@@ -2497,7 +2491,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :company_id, :string, null: true
     field? :space_id, :string, null: true
     field? :goal_id, :string, null: true
-    field? :activity_id, :string, null: true
+    field? :discussion_id, :string, null: true
   end
 
   object :activity_content_task_status_change, for: Operately.Activities.Content.TaskStatusChange do
@@ -2651,6 +2645,7 @@ defmodule OperatelyWeb.Api.Types do
   )
 
   object :activity_content_goal_discussion_creation, for: Operately.Activities.Content.GoalDiscussionCreation do
+    field? :discussion, :discussion, null: true
     field :goal, :goal, null: false
   end
 
@@ -3012,6 +3007,7 @@ defmodule OperatelyWeb.Api.Types do
   end
 
   object :goal_target_updates do
+    field? :baseline_period, :date, null: true
     field? :id, :string, null: true
     field? :index, :integer, null: true
     field? :name, :string, null: true

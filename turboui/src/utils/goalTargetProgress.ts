@@ -14,7 +14,8 @@ export type TargetProgressFields = {
 export function calculateTargetProgress(target: TargetProgressFields, clamped = true): number {
   const from = target.from ?? 0;
   const to = target.to ?? 0;
-  const value = target.value ?? 0;
+  const value = target.value;
+  if (value == null) return 0;
 
   let percentage: number;
   if (from === to) {

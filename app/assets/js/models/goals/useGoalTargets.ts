@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import { useMemo } from "react";
-import { showErrorToast } from "turboui";
+import { type GoalPage, showErrorToast } from "turboui";
 import {
   useCreateGoalTarget,
   useDeleteGoalTarget,
@@ -10,24 +10,29 @@ import {
 } from "./goalItemLifecycle";
 import { useOptimisticGoalState } from "./useOptimisticGoalState";
 
-type GoalTarget = {
-  id: string;
-  name: string;
-  from: number;
-  to: number;
-  value: number;
-  unit: string;
-  index: number;
-  mode: "view" | "update" | "edit" | "delete";
-};
+type GoalTarget = GoalPage.Props["targets"][number];
 type TargetInputs = { name: string; startValue: number; targetValue: number; unit: string };
 
-export function useGoalTargets({ goalId, initialTargets }: { goalId: string; initialTargets: GoalTarget[] }) {
+interface Props {
+  goalId: string;
+  initialTargets: GoalTarget[];
+  showKpiTargets: boolean;
+}
+
+export function useGoalTargets({ goalId, initialTargets, showKpiTargets }: Props) {
   const serverTargets = useMemo(
     () => normalize(initialTargets.slice().sort((a, b) => a.index - b.index)),
     [initialTargets],
   );
   const { value: targets, run } = useOptimisticGoalState(goalId, serverTargets);
+  const visibleTargets = useMemo(
+    () => (showKpiTargets ? targets : targets.filter((target) => target.canUpdateValue !== false)),
+    [showKpiTargets, targets],
+  );
+  const displayedTargets = useMemo(
+    () => (visibleTargets.length === targets.length ? targets : normalize(visibleTargets)),
+    [targets, visibleTargets],
+  );
   const createdIds = useMemo(() => new Map<string, string | null>(), [goalId]);
   const resolveId = (id: string) => createdIds.get(id) ?? id;
   const create = useCreateGoalTarget();
@@ -128,7 +133,9 @@ export function useGoalTargets({ goalId, initialTargets }: { goalId: string; ini
 
   const updateTargetIndex = (id: string, index: number) => {
     if (!targets.some((item) => item.id === resolveId(id))) return Promise.resolve(false);
-    const destination = Math.min(Math.max(index, 0), targets.length - 1);
+    // The API indexes all accessible targets, including KPI targets hidden in this view.
+    const destination = visibleTargets[Math.min(Math.max(index, 0), visibleTargets.length - 1)]?.index;
+    if (destination === undefined) return Promise.resolve(false);
 
     return save(
       id,
@@ -144,7 +151,7 @@ export function useGoalTargets({ goalId, initialTargets }: { goalId: string; ini
     );
   };
 
-  return { targets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex };
+  return { targets: displayedTargets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex };
 }
 
 function normalize(items: GoalTarget[]): GoalTarget[] {

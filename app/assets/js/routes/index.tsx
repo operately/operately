@@ -1,4 +1,5 @@
 import React from "react";
+import Api from "@/api";
 import ErrorPage from "./ErrorPage";
 
 import pages from "@/pages";
@@ -6,6 +7,7 @@ import { legacyLoader as legacyKanbanLoader } from "@/pages/SpaceKanbanPage/lega
 
 import { createBrowserRouter, ShouldRevalidateFunction } from "react-router";
 import { companyLoader } from "./companyLoader";
+import { compareIds } from "./paths";
 import { pageRoute } from "./pageRoute";
 import { useLogoutTransition } from "./logoutTransition";
 import { CompanyDataBoundary } from "./useCompanyLoaderData";
@@ -196,7 +198,8 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
         pageRoute("goal-updates/:id", pages.GoalCheckInPage),
 
         pageRoute("goal-activities/:id", pages.GoalActivityPage),
-        pageRoute("goal-activities/:id/edit", pages.GoalDiscussionEditPage),
+        pageRoute("goal-discussions/:id", pages.GoalDiscussionPage),
+        pageRoute("goal-discussions/:id/edit", pages.GoalDiscussionEditPage),
 
         pageRoute("projects/new", pages.ProjectAddPage),
         pageRoute("projects/:projectID/pause", pages.ProjectPausePage),
@@ -224,12 +227,15 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
   ]);
 }
 
-/**
- * Prevents the company loader from rerunning when only the search parameters change.
- * This applies to all routes that use CompanyLayout.
- */
-const companyShouldRevalidate: ShouldRevalidateFunction = ({ currentUrl, nextUrl, defaultShouldRevalidate }) => {
-  // If only search params changed but pathname is the same, don't revalidate
+const companyShouldRevalidate: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  nextParams,
+  defaultShouldRevalidate,
+}) => {
+  // An interrupted navigation may have already changed or cleared the company header.
+  if (!compareIds(Api.default.getHeaders()["x-company-id"], nextParams.companyId)) return true;
+
   if (currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search) {
     return false;
   }

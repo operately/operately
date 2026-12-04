@@ -1,175 +1,180 @@
+import React from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { DiscussionPage, isContentEmpty, showErrorToast } from "turboui";
+
 import type { Discussion } from "@/api";
-import { useTaskList } from "@/models/richContent/taskListLifecycle";
-import * as Pages from "@/components/Pages";
-import * as Paper from "@/components/PaperContainer";
-import * as PageOptions from "@/components/PaperContainer/PageOptions";
-import { DiscussionReactions } from "./DiscussionReactions";
-import * as React from "react";
-import { Trans, useTranslation } from "react-i18next";
-
-import { Comments } from "./Comments";
-
-import { useReadNotificationsOnLoad } from "@/models/notifications/notificationLifecycle";
-import { invalidateProjectInteractionQueries } from "@/models/projects/projectInteractionQueries";
-import { Avatar, IconEdit, CurrentSubscriptions, RichContent, FormattedTime } from "turboui";
+import { useCommentSection } from "@/features/CommentSection/useCommentSection";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
-
-import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
-import { usePaths } from "../../routes/paths";
+import { useRichTextHandlers } from "@/hooks/useRichTextHandlers";
+import { useReadNotificationsOnLoad } from "@/models/notifications/notificationLifecycle";
+import { parsePersonForTurboUi } from "@/models/people";
+import { useDiscardProjectDiscussion, usePublishProjectDiscussion } from "@/models/projects/projectDiscussionLifecycle";
+import { invalidateProjectInteractionQueries } from "@/models/projects/projectInteractionQueries";
+import { useOptimisticReactions } from "@/models/reactions/useOptimisticReactions";
 import { useCurrentSubscriptionsQueryAdapter } from "@/models/subscriptions/useCurrentSubscriptionsQueryAdapter";
+import { usePaths } from "@/routes/paths";
+import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
+import { assertPresent } from "@/utils/assertions";
 import { useLoadedData, useRefresh } from "./loader";
 
 export function Page() {
   const { t } = useTranslation();
-  const { discussion } = useLoadedData();
-
-  const project = discussion.project;
-  useReadNotificationsOnLoad(
-    discussion.notifications ?? [],
-    project
-      ? (client) =>
-          invalidateProjectInteractionQueries(
-            client,
-            {
-              projectId: project.id,
-              spaceId: discussion.space?.id,
-              resourceId: discussion.id,
-              resourceType: "message",
-            },
-            "none",
-          )
-      : undefined,
-  );
-
-  return (
-    <Pages.Page title={[discussion.title || t("Discussion"), discussion.project?.name || ""]}>
-      <Paper.Root>
-        <Nav />
-
-        <Paper.Body>
-          <Options />
-          <Title />
-          <Content />
-          <DiscussionReactions />
-          <Comments />
-          <Subscriptions />
-        </Paper.Body>
-      </Paper.Root>
-    </Pages.Page>
-  );
-}
-
-function Options() {
-  const { t } = useTranslation();
-  const { discussion } = useLoadedData();
-  const paths = usePaths();
-
-  return (
-    <PageOptions.Root testId="options">
-      {canEditDiscussion(discussion) && (
-        <PageOptions.Link
-          icon={IconEdit}
-          title={t("Edit")}
-          to={paths.projectDiscussionEditPath(discussion.id)}
-          testId="edit"
-          keepOutsideOnBigScreen
-        />
-      )}
-    </PageOptions.Root>
-  );
-}
-
-function Content() {
-  const { discussion } = useLoadedData();
-  const message = JSON.parse(discussion.body || "{}");
-  const { mentionedPersonLookup } = useRichEditorHandlers();
-  const taskList = useTaskList({
-    resourceType: "project_discussion",
-    resourceId: discussion.id,
-    field: "body",
-    canEdit: canEditDiscussion(discussion),
-  });
-
-  return (
-    <div className="my-8">
-      <RichContent taskList={taskList} content={message} mentionedPersonLookup={mentionedPersonLookup} />
-    </div>
-  );
-}
-
-function Nav() {
-  const { t } = useTranslation();
-  const paths = usePaths();
-  const { discussion } = useLoadedData();
-
-  const items: Paper.NavigationItem[] = [];
-
-  if (discussion.space) {
-    items.push({ to: paths.spacePath(discussion.space.id), label: discussion.space.name });
-    items.push({ to: paths.spaceWorkMapPath(discussion.space.id, "projects"), label: t("Work Map") });
-  } else {
-    items.push({ to: paths.workMapPath("projects"), label: t("Work Map") });
-  }
-
-  if (discussion.project) {
-    items.push({ to: paths.projectPath(discussion.project.id, { tab: "overview" }), label: discussion.project.name });
-    items.push({ to: paths.projectPath(discussion.project.id, { tab: "discussions" }), label: t("Discussions") });
-  }
-
-  return <Paper.Navigation items={items} />;
-}
-
-function Title() {
-  const { discussion } = useLoadedData();
-  const formattedTimePreferences = useFormattedTimePreferences();
-
-  return (
-    <div className="flex items-center gap-3">
-      {discussion.author && <Avatar person={discussion.author} size={50} />}
-      <div>
-        <div className="text-content-accent text-2xl font-bold leading-tight">{discussion.title}</div>
-        <div className="inline-flex items-center gap-1">
-          <Trans
-            i18nKey="<author>{{name}}</author> on <date/>"
-            values={{ name: discussion.author?.fullName ?? "" }}
-            components={{
-              author: <span />,
-              date: <FormattedTime {...formattedTimePreferences} time={discussion.insertedAt} format="long-date" />,
-            }}
-          />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Subscriptions() {
-  const refresh = useRefresh();
   const { discussion, isCurrentUserSubscribed } = useLoadedData();
+  const { project, space } = discussion;
+  assertPresent(project, "Project must be present for a project discussion");
+  const paths = usePaths();
+  const canEdit = discussion.permissions?.canEdit ?? false;
+  const discussionsPath = paths.projectPath(project.id, { tab: "discussions" });
+  const navigation: DiscussionPage.Props["navigation"] = [];
+  if (space) {
+    navigation.push({ to: paths.spacePath(space.id), label: space.name });
+    navigation.push({ to: paths.spaceWorkMapPath(space.id, "projects"), label: t("Work Map") });
+  } else {
+    navigation.push({ to: paths.workMapPath("projects"), label: t("Work Map") });
+  }
+  navigation.push({ to: paths.projectPath(project.id, { tab: "overview" }), label: project.name });
+  navigation.push({ to: discussionsPath, label: t("Discussions") });
 
-  const subscriptionsState = useCurrentSubscriptionsQueryAdapter({
-    potentialSubscribers: discussion.potentialSubscribers ?? [],
-    subscriptionList: discussion.subscriptionList,
+  const context = {
+    projectId: project.id,
+    spaceId: space?.id ?? project.space?.id,
+    resourceId: discussion.id,
+    resourceType: "message" as const,
+  };
+  const invalidateQueries = (client: QueryClient, refetchType: "active" | "none" = "active") =>
+    invalidateProjectInteractionQueries(client, context, refetchType);
+  useReadNotificationsOnLoad(discussion.notifications ?? [], (client) => invalidateQueries(client, "none"));
+
+  const pageProps: DiscussionPage.Props = {
+    testId: "project-discussion-page",
+    pageTitle: [discussion.title || t("Discussion"), project.name],
+    navigation,
+    discussion: {
+      title: discussion.title,
+      body: JSON.parse(discussion.body || "{}"),
+      author: parsePersonForTurboUi(paths, discussion.author),
+      insertedAt: new Date(discussion.publishedAt ?? discussion.insertedAt),
+    },
+    editLink: canEdit ? paths.projectDiscussionEditPath(discussion.id) : undefined,
+    editOption: { testId: "edit", keepOutsideOnBigScreen: true },
+    richTextHandlers: useRichTextHandlers({
+      scope: { type: "project", id: project.id },
+      taskList: { resourceType: "project_discussion", resourceId: discussion.id, field: "body", canEdit },
+    }),
+    formattedTimePreferences: useFormattedTimePreferences(),
+  };
+
+  if (discussion.state !== "published") {
+    return (
+      <UnpublishedDiscussion
+        key={discussion.id}
+        discussion={discussion}
+        state={discussion.state}
+        pageProps={pageProps}
+        discussionsPath={discussionsPath}
+      />
+    );
+  }
+
+  return (
+    <PublishedDiscussion
+      discussion={discussion}
+      pageProps={pageProps}
+      projectId={project.id}
+      isCurrentUserSubscribed={isCurrentUserSubscribed}
+      invalidateQueries={invalidateQueries}
+    />
+  );
+}
+
+type DetailProps = { discussion: Discussion; pageProps: DiscussionPage.Props };
+
+function UnpublishedDiscussion({
+  discussion,
+  state,
+  discussionsPath,
+  pageProps,
+}: DetailProps & { state: "draft" | "scheduled"; discussionsPath: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { billingAccessState } = useCompanyLoaderData();
+  const publish = usePublishProjectDiscussion();
+  const discard = useDiscardProjectDiscussion();
+  const onError = () => showErrorToast(t("Error"), t("Something went wrong. Please try again."));
+  const canPublish = discussion.permissions?.canEdit && !isContentEmpty(discussion.body);
+
+  return (
+    <DiscussionPage
+      {...pageProps}
+      draft={{
+        state,
+        updatedAt: discussion.updatedAt,
+        scheduledAt: discussion.scheduledAt,
+        publishing: publish.isPending,
+        onPublish: canPublish ? () => publish.mutate({ id: discussion.id }, { onError }) : undefined,
+        onDiscard:
+          billingAccessState?.accessState === "read_only"
+            ? undefined
+            : async () => {
+                await discard.mutateAsync({ id: discussion.id }, { onError });
+                navigate(discussionsPath);
+              },
+      }}
+    />
+  );
+}
+
+function PublishedDiscussion({
+  discussion,
+  pageProps,
+  projectId,
+  isCurrentUserSubscribed,
+  invalidateQueries,
+}: DetailProps & {
+  projectId: string;
+  isCurrentUserSubscribed: boolean;
+  invalidateQueries: (client: QueryClient, refetchType?: "active" | "none") => Promise<void>;
+}) {
+  const client = useQueryClient();
+  const refresh = useRefresh();
+  const entity = { id: discussion.id, type: "message" } as const;
+  const canComment = discussion.permissions?.canComment ?? false;
+  const reactions = useOptimisticReactions({
+    entity,
+    initialReactions: discussion.reactions ?? undefined,
+    onRefresh: () => invalidateQueries(client),
+  });
+  const comments = useCommentSection({
+    entity,
+    draftKeyPrefix: "project_discussion",
+    mentionSearchScope: { type: "project", id: projectId },
+    invalidateQueries,
+    canComment,
+  });
+  const subscriptions = useCurrentSubscriptionsQueryAdapter({
+    type: entity.type,
     resourceName: "discussion",
-    type: "message",
+    subscriptionList: discussion.subscriptionList,
+    potentialSubscribers: discussion.potentialSubscribers ?? [],
     onRefresh: refresh,
   });
 
-  if (!discussion.potentialSubscribers || !discussion.subscriptionList) {
-    return null;
-  }
-
   return (
-    <div className="border-t border-stroke-base mt-16 pt-8">
-      <CurrentSubscriptions
-        {...subscriptionsState}
-        isCurrentUserSubscribed={isCurrentUserSubscribed}
-        canEditSubscribers={canEditDiscussion(discussion)}
-      />
-    </div>
+    <DiscussionPage
+      {...pageProps}
+      reactions={{ ...reactions, size: 24, canAddReaction: canComment }}
+      comments={comments ?? undefined}
+      subscriptions={
+        discussion.potentialSubscribers && discussion.subscriptionList
+          ? {
+              ...subscriptions,
+              isCurrentUserSubscribed,
+              canEditSubscribers: discussion.permissions?.canEdit ?? false,
+            }
+          : undefined
+      }
+    />
   );
-}
-
-function canEditDiscussion(discussion: Discussion): boolean {
-  return discussion.permissions?.canEdit ?? false;
 }

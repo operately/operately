@@ -5,14 +5,10 @@ import Api from "@/api";
 import i18n from "@/i18n";
 import { useQuerySearch } from "@/models/search/useQuerySearch";
 import { usePaths } from "@/routes/paths";
-import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { assertPresent } from "@/utils/assertions";
 
 const links = Api.kpi_goal_links;
-
-function useLinksEnabled() {
-  return !!useCompanyLoaderData().company.enabledExperimentalFeatures?.includes("work_map_v2");
-}
 
 function useSetKpiGoalLink() {
   const client = useQueryClient();
@@ -30,9 +26,8 @@ function useSetKpiGoalLink() {
   });
 }
 
-export function useKpiGoalLinks(goalId: string): KpiGoalLinksProps | false {
+export function useKpiGoalLinks(goalId: string, enabled: boolean): KpiGoalLinksProps | false {
   const paths = usePaths();
-  const enabled = useLinksEnabled();
   const [picker, setPicker] = useState<{ goalId: string; query: string } | null>(null);
   const query = picker?.goalId === goalId ? picker.query : undefined;
   const detail = useQuery({ ...links.forGoalQueryOptions({ goalId }), enabled });
@@ -72,7 +67,7 @@ export function useKpiGoalLinks(goalId: string): KpiGoalLinksProps | false {
 }
 
 export function useKpiGoalField(kpiId: string | undefined): SpaceKpisPageTypes.Props["goalLink"] {
-  const enabled = useLinksEnabled() && !!kpiId;
+  const enabled = useWorkMapV2Enabled() && !!kpiId;
   const paths = usePaths();
   const detail = useQuery({ ...links.forKpiQueryOptions({ kpiId: kpiId ?? "" }), enabled });
   const search = useQuerySearch(

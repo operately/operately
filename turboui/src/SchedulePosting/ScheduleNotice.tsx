@@ -29,7 +29,7 @@ export function ScheduleNotice({ date, onEdit, className = "", formattedTimePref
           />
         </span>
       </div>
-      <GhostButton size="sm" onClick={onEdit}>
+      <GhostButton size="sm" onClick={onEdit} testId="edit-schedule">
         {t("Edit")}
       </GhostButton>
     </div>

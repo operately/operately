@@ -22,6 +22,7 @@ defmodule OperatelyWeb.Api.Notifications.Unsubscribe do
   defp respond(result) do
     case result do
       {:ok, _} -> {:ok, %{}}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

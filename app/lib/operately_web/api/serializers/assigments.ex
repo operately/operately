@@ -9,7 +9,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Assignments.Assignment do
       action_label: assignment.action_label,
       path: assignment.path,
       origin: OperatelyWeb.Api.Serializer.serialize(assignment.origin),
-      task_status: if(assignment.task_status, do: Atom.to_string(assignment.task_status), else: nil),
+      task_status: assignment.task_status,
       author_id: assignment.author_id,
       author_name: assignment.author_name,
       description: assignment.description,

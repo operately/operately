@@ -24,6 +24,7 @@ defmodule OperatelyWeb.Api.ExternalQueries.Queries do
       Queries.Goals.ListCheckIns,
       Queries.Goals.List,
       Queries.Goals.GetCheckIn,
+      Queries.Goals.GetDiscussion,
       Queries.Goals.ListDiscussions,
       Queries.Goals.CountChildren,
       Queries.People.GetMe,

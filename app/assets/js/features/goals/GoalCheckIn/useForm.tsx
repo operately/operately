@@ -7,8 +7,10 @@ import * as Pages from "@/components/Pages";
 import { parseContextualDate, serializeContextualDate } from "@/models/contextualDates";
 
 import { SubscriptionsState } from "@/models/subscriptions";
+import { isKpiTarget } from "../GoalTargetsV2/types";
 import { validateTargets } from "../GoalTargetsV2/targetErrors";
 
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { usePaths } from "@/routes/paths";
 import { Forms, emptyContent } from "turboui";
 import type { ScheduleFlow } from "@/hooks/useScheduleFlow";
@@ -43,11 +45,16 @@ export function useForm(props: EditProps | NewProps) {
 
   const timeframe = props.mode === "edit" ? props.update.timeframe : props.goal.timeframe;
 
+  const showKpiTargets = useWorkMapV2Enabled();
+
+  const savedTargets = (props.mode === "edit" ? props.update.goalTargetUpdates : goal.targets) ?? [];
+  const readingSource = props.mode === "edit" && !canSchedule ? savedTargets : (goal.targets ?? []);
+
   const form = Forms.useForm({
     fields: {
       status: mode === "edit" ? props.update.status : null,
       dueDate: parseContextualDate(timeframe?.contextualEndDate),
-      targets: mode === "edit" ? props.update.goalTargetUpdates : goal.targets,
+      targets: savedTargets.filter((target) => !isKpiTarget(target)),
       description: mode === "edit" && props.update.message ? JSON.parse(props.update.message) : emptyContent(),
       checklist: mode === "edit" ? sortByIndex(props.update.checklist || []) : sortByIndex(props.goal.checklist || []),
     },
@@ -59,7 +66,7 @@ export function useForm(props: EditProps | NewProps) {
       }
     },
     validate: (addErrors) => {
-      validateTargets(form.values.targets || [], addErrors);
+      validateTargets(form.values.targets, addErrors);
     },
     submit: async (
       action:
@@ -74,7 +81,7 @@ export function useForm(props: EditProps | NewProps) {
       const status = form.values.status;
       if (!status) return;
 
-      const targets = form.values.targets || [];
+      const targets = form.values.targets;
       const checklist = form.values.checklist || [];
 
       const commonAttrs = {
@@ -147,15 +154,20 @@ export function useForm(props: EditProps | NewProps) {
     },
   });
 
+  const visibleTargets = showKpiTargets
+    ? sortByIndex([...form.values.targets, ...readingSource.filter(isKpiTarget)])
+    : form.values.targets;
+
   return {
     ...form,
+    visibleTargets,
     scheduleFlow,
     canSchedule,
     isScheduled: mode === "edit" && props.update.state === "scheduled",
   };
 }
 
-function sortByIndex(items: any[]) {
+function sortByIndex<T extends { index?: number | null }>(items: T[]) {
   return [...items].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
 }
 

@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospective do
     |> order_by([retrospective], asc: retrospective.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,14 +30,11 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospective do
     |> where([retrospective], retrospective.id in ^ids)
     |> order_by([retrospective], asc: retrospective.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
   @impl true
-  def to_entry(%{project_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-
   def to_entry(%{resource: retrospective} = record) do
     {:ok,
      %{
@@ -77,9 +74,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospective do
         goal_id: project.goal_id,
         project_status: project.status,
         project_closed_at: project.closed_at,
-        project_deleted_at: project.deleted_at,
         project_updated_at: project.updated_at,
-        space_deleted_at: space.deleted_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
       }

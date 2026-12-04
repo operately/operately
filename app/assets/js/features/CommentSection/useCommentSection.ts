@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import Api, { type Comment, type CommentListEntityType, type Person } from "@/api";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "@/contexts/CurrentCompanyContext";
-import { usePaths, compareIds } from "@/routes/paths";
+import { usePaths, compareIds, idWithoutComments } from "@/routes/paths";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import { useRichTextHandlers } from "@/hooks/useRichTextHandlers";
 import * as Comments from "@/models/comments";
@@ -32,7 +32,9 @@ interface UseCommentSectionOptions {
  */
 export function useCommentSection(options: UseCommentSectionOptions): CommentSectionProps | null {
   const { entity, mentionSearchScope, invalidateQueries } = options;
-  const draftKey = `${options.draftKeyPrefix ?? entity.type}:${entity.id}`;
+  // Goal discussion drafts were saved under the bare thread ID before threads became messages.
+  const draftId = options.draftKeyPrefix === "goal_discussion" ? idWithoutComments(entity.id) : entity.id;
+  const draftKey = `${options.draftKeyPrefix ?? entity.type}:${draftId}`;
   const client = useQueryClient();
   const paths = usePaths();
   const me = useMe();

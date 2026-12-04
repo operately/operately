@@ -30,6 +30,7 @@ defmodule Operately.Blobs.Blob do
     |> cast(attrs, [:filename, :author_id, :company_id, :account_id, :purpose, :status, :size, :content_type, :height, :width])
     |> set_storage_type()
     |> validate_required([:filename, :purpose, :status, :storage_type, :size, :content_type])
+    |> validate_number(:size, greater_than_or_equal_to: 0)
     |> validate_owner_shape()
     |> assoc_constraint(:company)
     |> assoc_constraint(:author)

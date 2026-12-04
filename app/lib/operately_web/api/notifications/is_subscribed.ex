@@ -51,7 +51,7 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribed do
         Operately.Projects.Retrospective.get(ctx.me, id: resource_id)
 
       type when type in [:message, :comment_thread] ->
-        Operately.Notifications.get_subscription_resource(ctx.me, type, id: resource_id)
+        Operately.Notifications.get_subscription_resource(ctx.me, type, id: resource_id, opts: [preload: :subscription_list])
 
       :resource_hub_document ->
         Operately.ResourceHubs.Document.get(ctx.me, id: resource_id)
@@ -87,6 +87,10 @@ defmodule OperatelyWeb.Api.Notifications.IsSubscribed do
       {:error, _} -> {:error, :not_found}
       resource -> {:ok, resource}
     end
+  end
+
+  defp check_subscription(person_id, %Operately.Messages.Message{subscription_list: %{send_to_everyone: true}} = message) do
+    {:ok, person_id in Operately.Messages.Notifications.get_subscribers(message)}
   end
 
   defp check_subscription(person_id, resource) do

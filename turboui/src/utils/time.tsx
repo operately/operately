@@ -15,8 +15,9 @@ export function daysAgo(days: number) {
   return datefsn.subDays(today(), days);
 }
 
-export function isOverdue(date: Date) {
-  const today = new Date();
+export function isOverdue(date: Date, timezone?: string) {
+  const currentDate = new Date();
+  const today = timezone ? dateInTimezone(currentDate, timezone) : currentDate;
   const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 

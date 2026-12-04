@@ -29,12 +29,12 @@ defmodule OperatelyLocalMediaStorage.Plug do
   put "*path" do
     path = normalize_path(path)
     source = conn.body_params["file"].path
-    destination = "/media/#{path}"
 
-    File.mkdir_p!(Path.dirname(destination))
-    :ok = File.cp(source, destination)
-
-    json_response(conn, 200, %{message: "File uploaded successfully"})
+    case Operately.Blobs.Upload.Local.upload_path(path, source) do
+      {:ok, _blob} -> json_response(conn, 200, %{message: "File uploaded successfully"})
+      {:error, :invalid_status} -> send_resp(conn, 409, "")
+      {:error, :not_found} -> send_resp(conn, 404, "")
+    end
   end
 
   match _ do

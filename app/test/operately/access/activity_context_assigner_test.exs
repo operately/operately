@@ -341,16 +341,16 @@ defmodule Operately.AccessActivityContextAssignerTest do
     end
 
     test "goal_discussion_creation action", ctx do
-      {:ok, activity} =
-        Operately.Operations.GoalDiscussionCreation.run(ctx.author, ctx.goal, %{
+      {:ok, message} =
+        Operately.Operations.DiscussionPosting.run(ctx.author, ctx.goal, %{
           title: "some title",
           content: %{},
-          subscription_parent_type: :comment_thread,
           send_notifications_to_everyone: false,
           subscriber_ids: []
         })
 
-      activity = Repo.reload(activity)
+      activity = Repo.get_by!(Activities.Activity, action: "goal_discussion_creation")
+      assert activity.content["discussion_id"] == message.id
 
       assert activity.access_context_id == ctx.goal.access_context.id
     end
@@ -359,7 +359,7 @@ defmodule Operately.AccessActivityContextAssignerTest do
       attrs = %{
         action: "goal_discussion_editing",
         author_id: ctx.author.id,
-        content: %{goal_id: ctx.goal.id, company_id: ctx.company.id, space_id: ctx.group.id, activity_id: "-"}
+        content: %{goal_id: ctx.goal.id, company_id: ctx.company.id, space_id: ctx.group.id, discussion_id: "-"}
       }
 
       create_activity(attrs)

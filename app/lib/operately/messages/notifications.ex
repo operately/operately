@@ -4,8 +4,10 @@ defmodule Operately.Messages.Notifications do
   alias Operately.Notifications.{Subscriber, SubscribersLoader}
   alias Operately.Repo
 
-  def get_subscribers(message_id, opts \\ []) do
-    message = Repo.get!(Message, message_id)
+  def get_subscribers(message_or_id, opts \\ [])
+  def get_subscribers(id, opts) when is_binary(id), do: get_subscribers(Repo.get!(Message, id), opts)
+
+  def get_subscribers(%Message{} = message, opts) do
     message = Repo.preload(message, Owner.subscriber_preloads(message))
     {context, candidates} = eligible_subscribers(message)
 

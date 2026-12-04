@@ -50,7 +50,7 @@
     "react-datepicker": "^4.14.0",
     "react-dom": "^18.3.0",
     "react-i18next": "^12.2.0",
-    "react-router": "^7.18.4",
+    "react-router": "^7.18.5",
     "ts-pattern": "^5.0.8",
     "autoprefixer": "^10.4.21",
     "concurrently": "^9.1.2",
@@ -77,17 +77,18 @@
   },
   "overrides": {
     "@types/react": "18.3.5",
+    "cross-spawn": "7.1.0",
     "@joshwooding/vite-plugin-react-docgen-typescript": {
-      "glob": "14.0.2"
+      "glob": "14.0.6"
     },
     "@jest/reporters@30": {
-      "glob": "14.0.2"
+      "glob": "14.0.6"
     },
     "jest-config@30": {
-      "glob": "14.0.2"
+      "glob": "14.0.6"
     },
     "jest-runtime@30": {
-      "glob": "14.0.2"
+      "glob": "14.0.6"
     },
     "prosemirror-view": "1.42.3",
     "rollup": "4.62.2",
@@ -103,7 +104,7 @@
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "react-i18next": "^12.2.0",
-    "react-router": "^7.18.4",
+    "react-router": "^7.18.5",
     "i18next": "^26.3.4"
   },
   "dependencies": {
@@ -111,6 +112,8 @@
     "@atlaskit/pragmatic-drag-and-drop-react-drop-indicator": "^3.2.9",
     "@radix-ui/react-switch": "^1.2.5",
     "@tabler/icons-react": "^3.14.0",
+    "@fullcalendar/react": "^7.1.5",
+    "temporal-polyfill": "^1.0.9",
     "@floating-ui/dom": "^1.6.0",
     "@tiptap/core": "^3.30.5",
     "@tiptap/extension-code-block": "^3.30.5",

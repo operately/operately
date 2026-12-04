@@ -1,16 +1,16 @@
-import Api, { type GoalProgressUpdate, type GoalDiscussion } from "@/api";
+import Api, { type GoalProgressUpdate, type Discussion } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import type { WorkMapItem } from "@/models/workMap";
 
 const EMPTY_WORK_MAP: WorkMapItem[] = [];
 const EMPTY_CHECK_INS: GoalProgressUpdate[] = [];
-const EMPTY_DISCUSSIONS: GoalDiscussion[] = [];
+const EMPTY_DISCUSSIONS: Discussion[] = [];
 
 export function goalContentInputs(goalId: string) {
   return {
     workMapInput: { parentGoalId: goalId, includeAssignees: true },
     checkInsInput: { goalId },
-    discussionsInput: { goalId },
+    discussionsInput: { goalId, includeMyDrafts: true },
   };
 }
 

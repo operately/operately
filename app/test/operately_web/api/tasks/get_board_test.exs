@@ -53,14 +53,13 @@ defmodule OperatelyWeb.Api.Tasks.GetBoardTest do
     assert {404, _} = query(ctx.conn, [:tasks, :list_task_statuses], %{board_id: board.id})
   end
 
-  test "keeps archived project boards readable", ctx do
+  test "returns not found for both selectors after project deletion", ctx do
     ctx = Factory.add_project(ctx, :project, :space)
     board = Operately.Projects.Project.task_board(ctx.project)
-    Repo.update!(Ecto.Changeset.change(ctx.project, deleted_at: DateTime.utc_now()))
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
 
     for inputs <- [%{project_id: ctx.project.id}, %{board_id: board.id}] do
-      assert {200, %{board: result}} = query(ctx.conn, [:tasks, :get_board], inputs)
-      assert result.id == Operately.ShortUuid.encode!(board.id)
+      assert {404, _} = query(ctx.conn, [:tasks, :get_board], inputs)
     end
   end
 end

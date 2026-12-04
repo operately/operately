@@ -106,6 +106,7 @@ defmodule Operately.Operations.NotificationsBulkCreate do
     grouped_notifications
     |> Map.get(:buffered_email, [])
     |> Enum.group_by(& &1.person_id)
+    |> Enum.sort_by(fn {person_id, _notifications} -> person_id end)
     |> Enum.each(fn {person_id, notifications} ->
       lock_person(repo, person_id)
 
@@ -167,9 +168,11 @@ defmodule Operately.Operations.NotificationsBulkCreate do
   end
 
   defp lock_person(repo, person_id) do
+    # Notification inserts hold foreign-key key-share locks on the person.
+    # This lock serializes batch assignment without conflicting with those inserts.
     from(p in Operately.People.Person,
       where: p.id == ^person_id,
-      lock: "FOR UPDATE",
+      lock: "FOR NO KEY UPDATE",
       select: p.id
     )
     |> repo.one()

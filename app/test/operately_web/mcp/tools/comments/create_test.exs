@@ -47,7 +47,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.CreateTest do
 
       conn = ToolConnHelper.conn_with_assigns(ctx.account, ctx.company, ctx.creator, ["mcp:read", "mcp:write"])
 
-      assert_created_comment(conn, Paths.goal_discussion_id(ctx.discussion), "goal_discussion", "Comment on goal discussion")
+      assert_created_comment(conn, Paths.message_id(ctx.discussion), "goal_discussion", "Comment on goal discussion")
       assert_created_comment(conn, Paths.goal_update_id(ctx.check_in), "goal_check_in", "Comment on goal check-in")
     end
 

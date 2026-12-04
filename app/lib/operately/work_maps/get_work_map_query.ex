@@ -5,7 +5,7 @@ defmodule Operately.WorkMaps.GetWorkMapQuery do
 
   alias Operately.Repo
   alias Operately.Tasks.Task
-  alias Operately.Goals.{Check, Goal, Target}
+  alias Operately.Goals.{Check, Goal}
   alias Operately.Projects.{Milestone, Project}
   alias Operately.Groups.Group
   alias Operately.WorkMaps.{WorkMap, WorkMapItem}
@@ -322,10 +322,7 @@ defmodule Operately.WorkMaps.GetWorkMapQuery do
     need_reviewer_or_assignees = need_reviewer || include_reviewer || include_assignees
 
     targets =
-      from(target in Target,
-        join: goal in assoc(target, :goal),
-        where: is_nil(goal.closed_at)
-      )
+      from [target_goal: goal] in Operately.Goals.targets_with_current_values(person), where: is_nil(goal.closed_at)
 
     checks =
       from(check in Check,

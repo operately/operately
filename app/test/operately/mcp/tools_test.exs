@@ -28,6 +28,7 @@ defmodule Operately.Mcp.ToolsTest do
     "list_project_contributors",
     "get_project_retrospective",
     "list_goal_discussions",
+    "get_goal_discussion",
     "list_goal_check_ins",
     "get_goal",
     "list_goal_access_members",
@@ -79,6 +80,7 @@ defmodule Operately.Mcp.ToolsTest do
     "acknowledge_project_check_in",
     "acknowledge_project_retrospective",
     "create_project_discussion",
+    "publish_project_discussion",
     "update_project_discussion",
     "add_project_contributor",
     "update_project_retrospective",
@@ -98,6 +100,7 @@ defmodule Operately.Mcp.ToolsTest do
     "acknowledge_goal_check_in",
     "acknowledge_goal_retrospective",
     "create_goal_discussion",
+    "publish_goal_discussion",
     "update_goal_discussion",
     "create_goal_target",
     "update_goal_target",
@@ -167,6 +170,8 @@ defmodule Operately.Mcp.ToolsTest do
     "delete_project_check_in",
     "delete_goal_check_in",
     "archive_space_discussion",
+    "discard_goal_discussion",
+    "discard_project_discussion",
     "copy_folder",
     "delete_activity",
     "delete_milestone",
@@ -229,6 +234,31 @@ defmodule Operately.Mcp.ToolsTest do
 
   test "registers the MCP tool catalog" do
     assert Tools.list_definitions() |> Enum.map(& &1.name) == @expected_tool_names
+  end
+
+  test "project and goal discussion lists advertise the optional draft filter" do
+    for name <- ["list_project_discussions", "list_goal_discussions"] do
+      schema = Tools.find_definition(name).input_schema
+      assert %{"type" => "boolean", "default" => false} = schema["properties"]["include_my_drafts"]
+      refute "include_my_drafts" in schema["required"]
+    end
+  end
+
+  test "project and goal tools advertise optional publishing inputs and destructive discards" do
+    for owner <- ["project", "goal"] do
+      create = Tools.find_definition("create_#{owner}_discussion").input_schema
+      assert %{"type" => "boolean", "default" => false} = create["properties"]["post_as_draft"]
+      assert %{"format" => "date-time"} = create["properties"]["scheduled_at"]
+      assert create["required"] == ["#{owner}_id", "title", "content"]
+
+      update = Tools.find_definition("update_#{owner}_discussion").input_schema
+      assert update["required"] == ["discussion_id"]
+      assert %{"format" => "date-time"} = update["properties"]["scheduled_at"]
+      assert %{"enum" => ["draft", "published"]} = update["properties"]["state"]
+
+      assert Tools.find_definition("discard_#{owner}_discussion").safety_classification == :destructive
+      assert Tools.find_definition("publish_#{owner}_discussion").safety_classification == :write
+    end
   end
 
   test "loads tool modules from the compiled application" do

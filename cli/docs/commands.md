@@ -2,7 +2,7 @@
 
 This file is generated from `cli/src/generated/api-catalog.json`.
 
-- Endpoints: 268
+- Endpoints: 273
 - Mapping rule: root endpoint -> `<endpoint_name>`, namespaced endpoint -> `<namespace> <endpoint_name>`
 
 | Command | Shortcut | Method | Path |
@@ -76,13 +76,16 @@ This file is generated from `cli/src/generated/api-catalog.json`.
 | `goals delete_check` | `op goals delete_check` | `POST` | `/api/external/v1/goals/delete_check` |
 | `goals delete_check_in` | `op goals delete_check_in` | `POST` | `/api/external/v1/goals/delete_check_in` |
 | `goals delete_target` | `op goals delete_target` | `POST` | `/api/external/v1/goals/delete_target` |
+| `goals discard_discussion` | `op goals discard_discussion` | `POST` | `/api/external/v1/goals/discard_discussion` |
 | `goals get` | `op goals get` | `GET` | `/api/external/v1/goals/get` |
 | `goals get_check_in` | `op goals get_check_in` | `GET` | `/api/external/v1/goals/get_check_in` |
+| `goals get_discussion` | `op goals get_discussion` | `GET` | `/api/external/v1/goals/get_discussion` |
 | `goals list` | `op goals list` | `GET` | `/api/external/v1/goals/list` |
 | `goals list_access_members` | `op goals list_access_members` | `GET` | `/api/external/v1/goals/list_access_members` |
 | `goals list_check_ins` | `op goals list_check_ins` | `GET` | `/api/external/v1/goals/list_check_ins` |
 | `goals list_contributors` | `op goals list_contributors` | `GET` | `/api/external/v1/goals/list_contributors` |
 | `goals list_discussions` | `op goals list_discussions` | `GET` | `/api/external/v1/goals/list_discussions` |
+| `goals publish_discussion` | `op goals publish_discussion` | `POST` | `/api/external/v1/goals/publish_discussion` |
 | `goals reopen` | `op goals reopen` | `POST` | `/api/external/v1/goals/reopen` |
 | `goals search_parent_goal` | `op goals search_parent_goal` | `GET` | `/api/external/v1/goals/search_parent_goal` |
 | `goals toggle_check` | `op goals toggle_check` | `POST` | `/api/external/v1/goals/toggle_check` |
@@ -187,6 +190,7 @@ This file is generated from `cli/src/generated/api-catalog.json`.
 | `projects delete_check_in` | `op projects delete_check_in` | `POST` | `/api/external/v1/projects/delete_check_in` |
 | `projects delete_contributor` | `op projects delete_contributor` | `POST` | `/api/external/v1/projects/delete_contributor` |
 | `projects delete_milestone` | `op projects delete_milestone` | `POST` | `/api/external/v1/projects/delete_milestone` |
+| `projects discard_discussion` | `op projects discard_discussion` | `POST` | `/api/external/v1/projects/discard_discussion` |
 | `projects get` | `op projects get` | `GET` | `/api/external/v1/projects/get` |
 | `projects get_check_in` | `op projects get_check_in` | `GET` | `/api/external/v1/projects/get_check_in` |
 | `projects get_contributor` | `op projects get_contributor` | `GET` | `/api/external/v1/projects/get_contributor` |
@@ -201,6 +205,7 @@ This file is generated from `cli/src/generated/api-catalog.json`.
 | `projects list_milestones` | `op projects list_milestones` | `GET` | `/api/external/v1/projects/list_milestones` |
 | `projects move_to_space` | `op projects move_to_space` | `POST` | `/api/external/v1/projects/move_to_space` |
 | `projects pause` | `op projects pause` | `POST` | `/api/external/v1/projects/pause` |
+| `projects publish_discussion` | `op projects publish_discussion` | `POST` | `/api/external/v1/projects/publish_discussion` |
 | `projects resume` | `op projects resume` | `POST` | `/api/external/v1/projects/resume` |
 | `projects search` | `op projects search` | `GET` | `/api/external/v1/projects/search` |
 | `projects search_parent_goal` | `op projects search_parent_goal` | `GET` | `/api/external/v1/projects/search_parent_goal` |

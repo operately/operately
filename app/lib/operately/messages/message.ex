@@ -68,8 +68,10 @@ defmodule Operately.Messages.Message do
   end
 
   def getter_profile(:default), do: %Profile{access_contexts: [:access_context, :project_access_context, :goal_access_context]}
+  def getter_profile(:discussion), do: getter_profile(:default)
   def getter_profile(:space_discussion), do: %Profile{scope: &board_owned/1}
   def getter_profile(:project_discussion), do: %Profile{scope: &published_project_discussions/1, access_contexts: [:project_access_context]}
+  def getter_profile(:goal_discussion), do: %Profile{scope: &published_goal_discussions/1, access_contexts: [:goal_access_context]}
   def getter_profile(_), do: nil
 
   @doc "Filters discussions by publication state and authorship. Callers must also check access to the owning resource."
@@ -84,18 +86,42 @@ defmodule Operately.Messages.Message do
     from(m in query, where: not is_nil(m.project_id) and m.state == :published)
   end
 
+  def published_goal_discussions(query \\ __MODULE__) do
+    from(m in query, where: not is_nil(m.goal_id) and m.state == :published)
+  end
+
+  def published_or_authored_by(query, nil), do: from(m in query, where: m.state == :published)
+  def published_or_authored_by(query, %{id: author_id}), do: from(m in query, where: m.state == :published or m.author_id == ^author_id)
+
+  def for_project(project_id, draft_author \\ nil) do
+    from(m in __MODULE__,
+      where: m.project_id == ^project_id,
+      order_by: [desc: coalesce(m.published_at, m.inserted_at), desc: m.inserted_at, desc: m.id],
+      preload: [:author]
+    )
+    |> published_or_authored_by(draft_author)
+  end
+
+  def for_goal(goal_id, draft_author \\ nil) do
+    from(m in __MODULE__,
+      where: m.goal_id == ^goal_id,
+      order_by: [desc: m.published_at, desc: m.id]
+    )
+    |> published_or_authored_by(draft_author)
+  end
+
   defp board_owned(query), do: from(m in query, where: not is_nil(m.messages_board_id))
 
-  # Deleting a member can clear the author of a published project discussion.
+  # Deleting a member can clear the author of a published project or goal discussion.
   defp validate_author(changeset) do
     message = changeset.data
 
     allow_missing_author =
       Ecto.get_meta(message, :state) == :loaded and
         message.state == :published and
-        is_binary(message.project_id) and
+        (is_binary(message.project_id) or is_binary(message.goal_id)) and
         is_nil(message.author_id) and
-        not changed?(changeset, :project_id)
+        not Enum.any?(@owners, &changed?(changeset, &1))
 
     if allow_missing_author do
       changeset
@@ -127,7 +153,7 @@ defmodule Operately.Messages.Message do
 
     counts =
       from(c in Operately.Updates.Comment,
-        where: c.entity_id in ^message_ids,
+        where: c.entity_type == :message and c.entity_id in ^message_ids,
         group_by: c.entity_id,
         select: {c.entity_id, count(c.id)}
       )

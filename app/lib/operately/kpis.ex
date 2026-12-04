@@ -42,7 +42,7 @@ defmodule Operately.Kpis do
   def get_entry(id), do: Repo.get(KpiEntry, id)
 
   def list_entries(kpi_id) do
-    from(e in KpiEntry, where: e.kpi_id == ^kpi_id, order_by: e.period)
+    from(e in KpiEntry, where: e.kpi_id == ^kpi_id, order_by: [e.period, e.inserted_at, e.id])
     |> Repo.all()
   end
 
@@ -88,7 +88,7 @@ defmodule Operately.Kpis do
         where: e.kpi_id in ^kpi_ids,
         select: %{
           id: e.id,
-          rank: row_number() |> over(partition_by: e.kpi_id, order_by: [desc: e.period, desc: e.inserted_at])
+          rank: row_number() |> over(partition_by: e.kpi_id, order_by: [desc: e.period, desc: e.inserted_at, desc: e.id])
         }
       )
 
@@ -96,7 +96,7 @@ defmodule Operately.Kpis do
       join: r in subquery(ranked),
       on: r.id == e.id,
       where: r.rank <= ^limit,
-      order_by: [asc: e.kpi_id, asc: e.period, asc: e.inserted_at]
+      order_by: [asc: e.kpi_id, asc: e.period, asc: e.inserted_at, asc: e.id]
     )
     |> Repo.all()
     |> Repo.preload(:recorded_by)

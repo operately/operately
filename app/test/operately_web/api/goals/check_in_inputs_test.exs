@@ -25,6 +25,16 @@ defmodule OperatelyWeb.Api.Goals.CheckInInputsTest do
     assert {:ok, nil} = CheckInInputs.decode_target_values(nil, targets)
   end
 
+  test "accepts a mixed form submission and keeps only the manual target value" do
+    manual = %{id: Ecto.UUID.generate(), baseline_period: nil}
+    measured = %{id: Ecto.UUID.generate(), baseline_period: ~D[2026-10-05]}
+    for reading <- [%{value: 10}, %{value: nil}, %{}] do
+      input = Jason.encode!([%{id: Operately.ShortUuid.encode!(manual.id), value: 10}, Map.put(reading, :id, Operately.ShortUuid.encode!(measured.id))])
+      assert {:ok, [%{"id" => id, "value" => 10.0}]} = CheckInInputs.decode_target_values(input, [manual, measured])
+      assert id == manual.id
+    end
+  end
+
   test "accepts numeric strings sent by the web form" do
     id = Ecto.UUID.generate()
 

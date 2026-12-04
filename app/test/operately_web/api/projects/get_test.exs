@@ -364,11 +364,11 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
       assert res.project.reviewer == Serializer.serialize(person, level: :essential)
     end
 
-    test "includes historically archived projects", ctx do
-      project = create_project(ctx) |> Repo.soft_delete!()
+    test "returns not found for deleted projects", ctx do
+      project = create_project(ctx)
+      assert {:ok, _} = Operately.Projects.delete_project(project)
 
-      assert {200, res} = query(ctx.conn, [:projects, :get], %{id: Paths.project_id(project)})
-      assert res.project.is_archived == true
+      assert {404, _} = query(ctx.conn, [:projects, :get], %{id: Paths.project_id(project)})
     end
 
     test "include_permissions", ctx do
@@ -503,8 +503,7 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
       assert Enum.find(res.project.milestones, &(&1.id == Paths.milestone_id(ctx.milestone1)))
       assert Enum.find(res.project.milestones, &(&1.id == Paths.milestone_id(ctx.milestone2)))
 
-      # doesn't include archived milestones
-      {:ok, _} = Repo.soft_delete(ctx.milestone1)
+      Repo.delete!(ctx.milestone1)
 
       assert {200, res} = query(ctx.conn, [:projects, :get], %{
         id: Paths.project_id(ctx.project),

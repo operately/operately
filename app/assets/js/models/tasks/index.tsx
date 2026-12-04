@@ -35,7 +35,7 @@ export {
   useUpdateTaskStatus,
 } from "./taskLifecycle";
 
-type ParserOptions = { type: "project" } | { type: "space"; space: Space };
+type ParserOptions = { type: "project" } | { type: "space"; space: Pick<Space, "id"> };
 
 /**
  * Parses backend Task objects to the format expected by TurboUI TaskBoard

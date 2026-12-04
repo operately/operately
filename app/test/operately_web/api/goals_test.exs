@@ -651,9 +651,15 @@ defmodule OperatelyWeb.Api.GoalsTest do
     end
 
     test "accepts a destination with edit access", ctx do
-      ctx = Factory.add_space(ctx, :destination, company_permissions: Binding.edit_access())
+      ctx =
+        ctx
+        |> Factory.add_space(:destination, company_permissions: Binding.edit_access())
+        |> Factory.add_goal_discussion(:discussion, :source_goal)
+
+      assert Repo.get_by!(Operately.Search.Entry, source_type: :discussion, source_id: ctx.discussion.id).space_id == ctx.source_space.id
       assert {200, _} = mutation(ctx.conn, [:goals, :update_space], %{goal_id: ctx.source_goal.id, space_id: ctx.destination.id})
       assert Repo.reload(ctx.source_goal).group_id == ctx.destination.id
+      assert Repo.get_by!(Operately.Search.Entry, source_type: :discussion, source_id: ctx.discussion.id).space_id == ctx.destination.id
     end
   end
 
@@ -1117,7 +1123,7 @@ defmodule OperatelyWeb.Api.GoalsTest do
       ctx = Factory.log_in_person(ctx, :creator)
 
       assert {400, res} = mutation(ctx.conn, [:goals, :create_target], %{})
-      assert res.message == "Missing required fields: goal_id, name, start_value, target_value, unit"
+      assert res.message == "Missing required fields: goal_id, name"
     end
 
     test "it adds a target to the goal", ctx do

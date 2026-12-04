@@ -2,6 +2,7 @@ defmodule OperatelyEmail.Emails.GoalDiscussionCreationEmail do
   use Gettext, backend: OperatelyWeb.Gettext
   import OperatelyEmail.Mailers.ActivityMailer
   alias Operately.{Repo, Goals}
+  alias Operately.Messages.Message
   alias OperatelyWeb.Paths
 
   def send(person, activity) do
@@ -9,11 +10,10 @@ defmodule OperatelyEmail.Emails.GoalDiscussionCreationEmail do
     company = Repo.preload(author, :company).company
     goal = Goals.get_goal!(activity.content["goal_id"])
 
-    activity = Repo.preload(activity, :comment_thread)
-    comment_thread = activity.comment_thread
-    title = comment_thread.title
-    message = comment_thread.message
-    link = Paths.goal_activity_path(company, activity) |> Paths.to_url()
+    discussion = Repo.get!(Message, activity.content["discussion_id"])
+    title = discussion.title
+    message = discussion.body
+    link = Paths.goal_discussion_path(company, discussion) |> Paths.to_url()
 
     company
     |> new()
@@ -30,11 +30,10 @@ defmodule OperatelyEmail.Emails.GoalDiscussionCreationEmail do
 
   def buffered_item(_person, activity) do
     goal = Operately.Goals.get_goal!(activity.content["goal_id"])
-    activity = Repo.preload(activity, [:author, :comment_thread])
-    discussion = activity.comment_thread
-    author = activity.author
+    discussion = Repo.get!(Message, activity.content["discussion_id"])
+    author = Repo.preload(activity, :author).author
     company = Repo.preload(author, :company).company
-    %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(discussion.message)
+    %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(discussion.body)
 
     %{
       parent_id: goal.id,
@@ -43,7 +42,7 @@ defmodule OperatelyEmail.Emails.GoalDiscussionCreationEmail do
       headline: gettext("started a goal discussion: %{discussion_title}", discussion_title: discussion.title),
       excerpt_html: excerpt_html,
       excerpt_text: excerpt_text,
-      item_url: Paths.goal_activity_path(company, activity) |> Paths.to_url(),
+      item_url: Paths.goal_discussion_path(company, discussion) |> Paths.to_url(),
       actor_name: Operately.People.Person.short_name(author),
       occurred_at: activity.inserted_at,
       coalesce_key: nil

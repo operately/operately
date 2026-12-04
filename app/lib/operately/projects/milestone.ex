@@ -39,7 +39,6 @@ defmodule Operately.Projects.Milestone do
     field :available_statuses, {:array, :map}, virtual: true
 
     timestamps()
-    soft_delete()
     request_info()
     requester_access_level()
   end
@@ -57,7 +56,6 @@ defmodule Operately.Projects.Milestone do
       :deadline_at,
       :status,
       :completed_at,
-      :deleted_at,
       :description,
       :tasks_kanban_state,
       :tasks_ordering_state,

@@ -65,7 +65,7 @@ defmodule Operately.Search.QuickSearch.ResourceHubItemsTest do
   end
 
   test "excludes items when their owning space is deleted", ctx do
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
 
     results = ResourceHubItems.search(ctx.creator, "Searchable")
 

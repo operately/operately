@@ -14,6 +14,7 @@ defmodule OperatelyWeb.Api do
         query(:list_contributors, OperatelyWeb.Api.Goals.ListContributors)
         query(:search_parent_goal, OperatelyWeb.Api.Goals.SearchParentGoal)
         query(:get_check_in, OperatelyWeb.Api.Goals.GetCheckIn)
+        query(:get_discussion, OperatelyWeb.Api.Goals.GetDiscussion)
         query(:list_discussions, OperatelyWeb.Api.Goals.ListDiscussions)
         query(:count_children, OperatelyWeb.Api.Goals.CountChildren)
 
@@ -55,6 +56,8 @@ defmodule OperatelyWeb.Api do
         mutation(:delete_check_in, OperatelyWeb.Api.Goals.DeleteCheckIn)
         mutation(:create_discussion, OperatelyWeb.Api.Goals.CreateDiscussion)
         mutation(:update_discussion, OperatelyWeb.Api.Goals.UpdateDiscussion)
+        mutation(:publish_discussion, OperatelyWeb.Api.Goals.PublishDiscussion)
+        mutation(:discard_discussion, OperatelyWeb.Api.Goals.DiscardDiscussion)
       end
 
       @doc "Get, list, create and manage projects"
@@ -106,6 +109,8 @@ defmodule OperatelyWeb.Api do
         mutation(:delete_check_in, OperatelyWeb.Api.Projects.DeleteCheckIn)
         mutation(:create_discussion, OperatelyWeb.Api.Projects.Discussions.Create)
         mutation(:update_discussion, OperatelyWeb.Api.Projects.Discussions.Update)
+        mutation(:publish_discussion, OperatelyWeb.Api.Projects.Discussions.Publish)
+        mutation(:discard_discussion, OperatelyWeb.Api.Projects.Discussions.Discard)
 
         query(:get_milestone, OperatelyWeb.Api.Projects.GetMilestone)
         query(:list_milestone_tasks, OperatelyWeb.Api.Projects.Milestones.ListTasks)

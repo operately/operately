@@ -52,13 +52,9 @@ defmodule Operately.Search.Sources.CoreWork.ProjectRetrospectiveTest do
     assert entry_attrs(ctx.retrospective.id).body == ""
   end
 
-  test "skips retrospectives whose project or space is deleted", ctx do
-    ctx.project |> Repo.soft_delete!()
-    assert :skip = ctx.retrospective |> fetch_record() |> ProjectRetrospectiveSource.to_entry()
-
-    ctx.project |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
-    ctx.space |> Repo.soft_delete!()
-    assert :skip = ctx.retrospective |> fetch_record() |> ProjectRetrospectiveSource.to_entry()
+  test "excludes retrospectives whose space is deleted", ctx do
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
+    assert {:ok, []} = ProjectRetrospectiveSource.fetch_by_ids([ctx.retrospective.id])
   end
 
   test "uses stable UUID keyset pagination", ctx do

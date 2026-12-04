@@ -4,6 +4,7 @@
 
 @import "./animations.css";
 @import "./lineclamp.css";
+@import "./task-calendar.css";
 
 .h-full {
   height: 100%;

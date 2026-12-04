@@ -43,19 +43,13 @@ defmodule Operately.Search.Sources.CoreWork.MilestoneTest do
     assert entry_attrs(completed.id).state == :completed
   end
 
-  test "uses stable UUID batches and skips deleted milestones and archived parents", ctx do
+  test "uses stable UUID batches and skips deleted milestones", ctx do
     {:ok, [first]} = MilestoneSource.fetch_batch(nil, 1)
     {:ok, remaining} = MilestoneSource.fetch_batch(first.id, 10)
     assert Enum.all?(remaining, &(&1.id > first.id))
 
-    Repo.soft_delete!(ctx.milestone)
-    assert {:ok, [record]} = MilestoneSource.fetch_by_ids([ctx.milestone.id])
-    assert MilestoneSource.to_entry(record) == :skip
-
-    restored = ctx.milestone |> Repo.reload!(with_deleted: true) |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
-    Repo.soft_delete!(ctx.project)
-    assert {:ok, [record]} = MilestoneSource.fetch_by_ids([restored.id])
-    assert MilestoneSource.to_entry(record) == :skip
+    Repo.delete!(ctx.milestone)
+    assert {:ok, []} = MilestoneSource.fetch_by_ids([ctx.milestone.id])
   end
 
   defp update_milestone(ctx, attrs) do

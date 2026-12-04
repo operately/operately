@@ -27,7 +27,9 @@ defmodule OperatelyEmail.Mailers.DigestMailer do
   defp build_email(person, digest_items, template) do
     company = Operately.Repo.preload(person, :company).company
     settings_url = OperatelyWeb.Paths.account_notification_settings_path(company) |> OperatelyWeb.Paths.to_url()
-    assigns = digest_assigns(digest_items, settings_url)
+    check_in_ids = for %{goal_check_in_id: id} <- digest_items, do: id
+    pending_ids = Operately.Assignments.Loader.goal_check_in_ids_pending_review(person, check_in_ids)
+    assigns = digest_assigns(digest_items, settings_url, pending_ids)
 
     Swoosh.Email.new()
     |> Swoosh.Email.to(person.email)
@@ -37,11 +39,12 @@ defmodule OperatelyEmail.Mailers.DigestMailer do
     |> Swoosh.Email.text_body(text(template, assigns))
   end
 
-  def digest_assigns(digest_items, settings_url) do
-    parent_groups = group_by_parent(digest_items)
+  def digest_assigns(digest_items, settings_url, pending_ids \\ MapSet.new()) do
+    items = Enum.map(digest_items, &Map.put(&1, :link_label, digest_link_label(&1, pending_ids)))
+    parent_groups = group_by_parent(items)
 
     %{
-      subject: DigestSubject.build(digest_items, parent_groups),
+      subject: DigestSubject.build(items, parent_groups, MapSet.size(pending_ids)),
       parent_groups: parent_groups,
       settings_url: settings_url,
       empty_title: gettext("You're all caught up"),
@@ -49,6 +52,14 @@ defmodule OperatelyEmail.Mailers.DigestMailer do
       empty_title_text: gettext("You're all caught up."),
       settings_label: gettext("Manage email settings")
     }
+  end
+
+  defp digest_link_label(item, pending_ids) do
+    if MapSet.member?(pending_ids, Map.get(item, :goal_check_in_id)) do
+      gettext("Review check-in")
+    else
+      gettext("View update")
+    end
   end
 
   defp group_by_parent(digest_items) do

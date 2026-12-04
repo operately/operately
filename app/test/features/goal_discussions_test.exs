@@ -8,6 +8,33 @@ defmodule Operately.Features.GoalDiscussionsTest do
   @discussion_params %{title: "New goal discussion", message: "Let's do this!"}
 
   @tag login_as: :champion
+  feature "author saves, reopens, edits and discards a private draft", ctx do
+    ctx
+    |> Steps.save_private_draft()
+    |> Steps.verify_private_as_reviewer()
+    |> Steps.reopen_draft()
+    |> Steps.discard_draft()
+  end
+
+  @tag login_as: :champion
+  feature "author schedules, reschedules and returns to draft", ctx do
+    ctx
+    |> Steps.save_private_draft()
+    |> Steps.reopen_draft()
+    |> Steps.schedule_draft(7)
+    |> Steps.reschedule_discussion(9)
+    |> Steps.return_to_draft()
+  end
+
+  @tag login_as: :champion
+  feature "a scheduled discussion becomes visible and notifies its recipients once on publication", ctx do
+    ctx
+    |> Steps.create_scheduled_discussion()
+    |> Steps.verify_private_as_reviewer()
+    |> Steps.publish_and_verify_delivery()
+  end
+
+  @tag login_as: :champion
   feature "start a new goal discussion", ctx do
     ctx
     |> Steps.start_new_discussion(@discussion_params)
@@ -15,6 +42,7 @@ defmodule Operately.Features.GoalDiscussionsTest do
     |> Steps.assert_discussion_submitted_email_sent()
     |> Steps.assert_discussion_submitted_feed_posted()
     |> Steps.assert_discussion_submitted_notification_sent()
+    |> Steps.open_discussion_and_assert_notification_read()
   end
 
   @tag login_as: :champion
@@ -30,6 +58,14 @@ defmodule Operately.Features.GoalDiscussionsTest do
   end
 
   @tag login_as: :champion
+  feature "reactions and subscriptions persist on the discussion", ctx do
+    ctx
+    |> Steps.start_new_discussion(@discussion_params)
+    |> Steps.react_and_unsubscribe()
+    |> Steps.revisit_and_assert_interactions()
+  end
+
+  @tag login_as: :champion
   feature "commenting on a posted discussion", ctx do
     ctx
     |> Steps.start_new_discussion(@discussion_params)
@@ -38,6 +74,13 @@ defmodule Operately.Features.GoalDiscussionsTest do
     |> Steps.assert_comment_submitted_email_sent()
     |> Steps.assert_comment_submitted_feed_posted()
     |> Steps.assert_comment_submitted_notification_sent()
+  end
+
+  @tag login_as: :champion
+  feature "historical notifications open the migrated discussion and its original reply", ctx do
+    ctx
+    |> Steps.migrate_discussion_with_existing_notifications()
+    |> Steps.open_migrated_discussion_notifications()
   end
 
   @tag login_as: :champion

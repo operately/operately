@@ -76,6 +76,10 @@ defmodule Operately.MD.GoalTest do
 
   test "it renders discussion comments", ctx do
     message = Operately.Support.RichText.rich_text("This is a discussion about the goal.")
+    for state <- [:draft, :scheduled] do
+      Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, goal_id: ctx.goal.id, state: state, title: "Unpublished discussion")
+    end
+
     comment_content = Operately.Support.RichText.rich_text("Rendered goal discussion comment")
     ctx = Factory.add_goal_discussion(ctx, :discussion, :goal, title: "Discussion Title", message: message)
     ctx = Factory.add_comment(ctx, :comment, :discussion, content: comment_content)
@@ -89,7 +93,9 @@ defmodule Operately.MD.GoalTest do
     assert rendered =~ "## Comments"
     assert rendered =~ "### Comment by #{ctx.creator.full_name} on #{Operately.Time.as_date(ctx.comment.inserted_at) |> Date.to_iso8601()}"
     assert rendered =~ "Rendered goal discussion comment"
+    refute rendered =~ "Unpublished discussion"
     assert rendered =~ "#{ctx.creator.full_name}: 👍"
+
   end
 
   test "it renders check-in comments with timestamps in the markdown", ctx do

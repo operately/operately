@@ -130,9 +130,10 @@ export interface ActivityContentCompanyOwnersAddingPerson {
 
 export interface ActivityContentDiscussionCommentSubmitted {
   __typename: "activity_content_discussion_comment_submitted";
+  goal?: Goal | null;
   discussion: Discussion | null;
   comment: Comment | null;
-  space: Space;
+  space: Space | null;
   project?: Project | null;
 }
 
@@ -243,6 +244,7 @@ export interface ActivityContentGoalDescriptionChanged {
 
 export interface ActivityContentGoalDiscussionCreation {
   __typename: "activity_content_goal_discussion_creation";
+  discussion?: Discussion | null;
   goal: Goal;
 }
 
@@ -251,7 +253,7 @@ export interface ActivityContentGoalDiscussionEditing {
   companyId?: string | null;
   spaceId?: string | null;
   goalId?: string | null;
-  activityId?: string | null;
+  discussionId?: string | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {
@@ -344,7 +346,7 @@ export interface ActivityContentGoalTargetAdding {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetDeleting {
@@ -352,7 +354,7 @@ export interface ActivityContentGoalTargetDeleting {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetUpdating {
@@ -1597,6 +1599,7 @@ export interface DeletedStatusReplacement {
 
 export interface Discussion {
   __typename: "discussion";
+  goal?: Goal | null;
   id: string;
   insertedAt: string;
   updatedAt: string;
@@ -1702,9 +1705,7 @@ export interface Goal {
   lastCheckInId?: Id | null;
   lastCheckIn?: GoalProgressUpdate | null;
   permissions?: GoalPermissions | null;
-  isArchived?: boolean | null;
   isClosed?: boolean | null;
-  archivedAt?: string | null;
   isOutdated?: boolean | null;
   space?: Space | null;
   myRole?: string | null;
@@ -1738,17 +1739,6 @@ export interface GoalChildrenCount {
   discussionsCount: number;
   checkInsCount: number;
   docsAndFilesCount: number;
-}
-
-export interface GoalDiscussion {
-  __typename: "goal_discussion";
-  id: Id;
-  title: string;
-  insertedAt: string;
-  commentCount: number;
-  author: Person;
-  activityId: Id;
-  content: string;
 }
 
 export interface GoalEditingUpdatedTarget {
@@ -1804,6 +1794,7 @@ export interface GoalRetrospective {
 }
 
 export interface GoalTargetUpdates {
+  baselinePeriod?: string | null;
   id?: string | null;
   index?: number | null;
   name?: string | null;
@@ -2072,8 +2063,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;
@@ -2404,6 +2393,7 @@ export interface QuickSearchDiscussion {
   context: string;
   url?: string;
   projectId?: string | null;
+  goalId?: string | null;
 }
 
 export interface QuickSearchResource {
@@ -2769,6 +2759,11 @@ export interface Target {
   __typename: "target";
   id?: Id | null;
   index?: number | null;
+  kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
+  readingPeriod?: string | null;
+  baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
   to?: number | null;
@@ -3283,7 +3278,7 @@ export type ProjectContributorRole = "champion" | "reviewer" | "contributor";
 
 export type ProjectTaskStatusColor = "gray" | "blue" | "green" | "red";
 
-export type ProjectTasksView = "list" | "board";
+export type ProjectTasksView = "list" | "board" | "calendar";
 
 export type ProjectTemplateArchiveStatus = "active" | "archived" | "all";
 
@@ -3364,11 +3359,12 @@ export type RichTextResourceType =
   | "document"
   | "kpi"
   | "space_discussion"
-  | "project_check_in"
-  | "project_retrospective"
   | "project_discussion"
   | "goal_discussion"
+  | "project_check_in"
   | "goal_check_in"
+  | "project_retrospective"
+  | "message"
   | "comment"
   | "person"
   | "project_template"

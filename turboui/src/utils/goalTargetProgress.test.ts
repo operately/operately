@@ -17,6 +17,11 @@ describe("goalTargetProgress", () => {
       expect(calculateTargetProgress({ from: 0, to: 100, value: 150 }, false)).toBe(150);
     });
 
+    it("keeps a missing reading distinct from a measured zero", () => {
+      expect(calculateTargetProgress({ from: 100, to: 0, value: null })).toBe(0);
+      expect(calculateTargetProgress({ from: 100, to: 0, value: 0 })).toBe(100);
+    });
+
     it("returns 0 when from equals to", () => {
       expect(calculateTargetProgress({ from: 10, to: 10, value: 10 })).toBe(0);
     });

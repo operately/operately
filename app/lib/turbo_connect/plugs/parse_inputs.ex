@@ -119,7 +119,7 @@ defmodule TurboConnect.Plugs.ParseInputs do
   def parse_input(:datetime, _types, value, _strict) when is_binary(value) do
     case DateTime.from_iso8601(value) do
       {:ok, datetime, _} -> {:ok, datetime}
-      _ -> {:error, 422, gettext("Invalid datetime: %{value}", value: value)}
+      _ -> {:error, 400, gettext("Invalid datetime: %{value}", value: value)}
     end
   end
 
@@ -205,25 +205,14 @@ defmodule TurboConnect.Plugs.ParseInputs do
       types.enums[type] != nil ->
         enum_values = types.enums[type]
 
-        atom_value =
-          try do
-            {:ok, String.to_existing_atom(value)}
-          rescue
-            ArgumentError -> :error
-          end
+        case Enum.find(enum_values, &(Atom.to_string(&1) == value)) do
+          nil ->
+            allowed_values = Enum.join(enum_values, ", ")
+            invalid_value = if is_binary(value), do: value, else: inspect(value)
+            {:error, 400, gettext("Invalid value for enum %{type}: %{value}. Allowed values: %{allowed_values}", type: type, value: invalid_value, allowed_values: allowed_values)}
 
-        case atom_value do
-          {:ok, v} ->
-            if Enum.member?(enum_values, v) do
-              {:ok, v}
-            else
-              allowed_values = enum_values |> Enum.join(", ")
-              {:error, 400, gettext("Invalid value for enum %{type}: %{value}. Allowed values: %{allowed_values}", type: type, value: value, allowed_values: allowed_values)}
-            end
-
-          :error ->
-            allowed_values = enum_values |> Enum.join(", ")
-            {:error, 400, gettext("Invalid value for enum %{type}: %{value}. Allowed values: %{allowed_values}", type: type, value: value, allowed_values: allowed_values)}
+          atom_value ->
+            {:ok, atom_value}
         end
 
       types.int_enums[type] != nil ->

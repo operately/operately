@@ -40,7 +40,7 @@ defmodule Operately.Kpis.GoalLinks do
   def can_edit_kpi?(kpi, read_only), do: not read_only and kpi.request_info.access_level >= Binding.edit_access()
 
   def available_kpis(person) do
-    from(k in Kpi, join: s in assoc(k, :space), as: :space, preload: [space: s], where: s.company_id == ^person.company_id and is_nil(s.deleted_at) and is_nil(k.goal_id))
+    from(k in Kpi, join: s in assoc(k, :space), as: :space, preload: [space: s], where: s.company_id == ^person.company_id and is_nil(k.goal_id))
     |> Filters.filter_by_edit_access(person.id, named_binding: :space)
   end
 

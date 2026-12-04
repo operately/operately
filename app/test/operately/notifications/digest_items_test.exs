@@ -6,6 +6,9 @@ defmodule Operately.Notifications.DigestItemsTest do
 
   alias Operately.Notifications.DigestItems
   alias Operately.Support.Factory
+  alias Operately.Support.QueryCounter
+
+  @check_in_sources ~w(projects project_check_ins people companies)
 
   setup ctx do
     ctx =
@@ -96,6 +99,87 @@ defmodule Operately.Notifications.DigestItemsTest do
     end
   end
 
+  test "project check-in digest reads resources once for small and large batches", ctx do
+    small = check_in_notifications(ctx, 2)
+    large = check_in_notifications(ctx, 20)
+
+    for {notifications, locale} <- [{small, "en"}, {large, "pt_BR"}] do
+      expected_items =
+        Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+          Enum.map(notifications, fn notification ->
+            {:ok, item} = DigestItems.buffered_item(ctx.creator, notification.activity)
+            item
+          end)
+        end)
+
+      {{items, included}, reads} =
+        Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+          QueryCounter.count_selects(@check_in_sources, fn -> DigestItems.build(notifications, ctx.creator) end)
+        end)
+
+      assert items == expected_items
+      assert included == notifications
+      assert reads == Map.new(@check_in_sources, &{&1, 1})
+    end
+  end
+
+  test "a check-in activity without a check-in ID is skipped while the remaining notification is included", ctx do
+    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
+    valid = check_in_notification(ctx.creator, ctx.project, with_check_in_description(ctx.check_in))
+    activity = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => ctx.project.id})
+    incomplete = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id) |> Repo.preload(:activity)
+
+    assert {[%{parent_id: project_id}], [^valid]} = DigestItems.build([incomplete, valid], ctx.creator)
+    assert project_id == ctx.project.id
+  end
+
+  test "project check-in digest raises for missing projects and check-ins", ctx do
+    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
+
+    for {project_id, check_in_id} <- [
+          {Ecto.UUID.generate(), ctx.check_in.id},
+          {ctx.project.id, Ecto.UUID.generate()}
+        ] do
+      activity = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => project_id, "check_in_id" => check_in_id})
+      notification = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id) |> Repo.preload(:activity)
+
+      assert_raise Ecto.NoResultsError, fn -> DigestItems.build([notification], ctx.creator) end
+    end
+  end
+
+  defp check_in_notifications(ctx, count) do
+    distinct_count = div(count, 2)
+
+    1..distinct_count
+    |> Enum.map(fn index ->
+      author_name = String.to_atom("digest_author_#{count}_#{index}")
+      project_name = String.to_atom("digest_project_#{count}_#{index}")
+      check_in_name = String.to_atom("digest_check_in_#{count}_#{index}")
+
+      ctx =
+        ctx
+        |> Factory.add_company_member(author_name)
+        |> Factory.add_project(project_name, :space)
+        |> Factory.add_project_check_in(check_in_name, project_name, author_name)
+
+      {ctx[author_name], ctx[project_name], with_check_in_description(ctx[check_in_name])}
+    end)
+    |> Enum.flat_map(fn {author, project, check_in} ->
+      [check_in_notification(author, project, check_in), check_in_notification(author, project, check_in)]
+    end)
+  end
+
+  defp check_in_notification(author, project, check_in) do
+    activity = activity_fixture(author_id: author.id, action: "project_check_in_submitted", content: %{"project_id" => project.id, "check_in_id" => check_in.id})
+    notification_fixture(activity_id: activity.id, person_id: author.id) |> Repo.preload(:activity)
+  end
+
+  defp with_check_in_description(check_in) do
+    check_in
+    |> Ecto.Changeset.change(description: Operately.Support.RichText.rich_text("Check-in progress"))
+    |> Repo.update!()
+  end
+
   defp assert_translated_item(ctx, activity) do
     {:ok, english} = Gettext.with_locale(OperatelyWeb.Gettext, "en", fn -> DigestItems.buffered_item(ctx.creator, activity) end)
     {:ok, portuguese} = Gettext.with_locale(OperatelyWeb.Gettext, "pt_BR", fn -> DigestItems.buffered_item(ctx.creator, activity) end)
@@ -133,12 +217,28 @@ defmodule Operately.Notifications.DigestItemsTest do
     update = ctx.update |> Ecto.Changeset.change(message: content) |> Repo.update!()
     retrospective = ctx.retrospective |> Ecto.Changeset.change(content: content) |> Repo.update!()
     closing = activity_fixture(author_id: ctx.creator.id, action: "goal_closing", content: %{"goal_id" => ctx.goal.id})
-    Map.merge(ctx, %{kpi: kpi, check_in: check_in, update: update, retrospective: retrospective, goal_closing: closing})
+    thread = Operately.CommentsFixtures.comment_thread_fixture(parent_id: closing.id)
+    Map.merge(ctx, %{kpi: kpi, check_in: check_in, update: update, retrospective: retrospective, goal_closing: closing, activity_thread: thread})
   end
 
-  defp localized_activity(ctx, action, overrides \\ %{}) do
-    discussion_id = if action == "project_discussion_submitted", do: ctx.project_discussion.id, else: ctx.discussion.id
-    thread = if action == "comment_added", do: ctx.project_discussion, else: ctx.goal_discussion
+  defp localized_activity(ctx, action, overrides \\ %{})
+
+  defp localized_activity(ctx, "comment_added", overrides) do
+    thread = ctx.activity_thread
+    comment = Operately.CommentsFixtures.comment_fixture(ctx.creator, entity_id: thread.id, entity_type: :comment_thread)
+    content = %{"goal_id" => ctx.goal.id, "activity_id" => ctx.goal_closing.id, "comment_thread_id" => thread.id, "comment_id" => comment.id}
+    activity_fixture(author_id: ctx.creator.id, action: "comment_added", content: Map.merge(content, overrides))
+  end
+
+  defp localized_activity(ctx, action, overrides) do
+    discussion_id =
+      case action do
+        "project_discussion_submitted" -> ctx.project_discussion.id
+        "goal_discussion_creation" -> ctx.goal_discussion.id
+        _ -> ctx.discussion.id
+      end
+
+    thread = ctx.activity_thread
     retrospective_id = if action == "goal_retrospective_acknowledged", do: ctx.goal_closing.id, else: ctx.retrospective.id
     content = %{
       "company_id" => ctx.company.id, "space_id" => ctx.space.id, "project_id" => ctx.project.id,
@@ -150,15 +250,7 @@ defmodule Operately.Notifications.DigestItemsTest do
       "description" => Operately.Support.RichText.rich_text("Literal content"),
       "new_description" => Operately.Support.RichText.rich_text("Literal content")
     }
-    content =
-      if action == "comment_added" do
-        creation = Repo.one!(from a in Operately.Activities.Activity, where: a.action == "project_discussion_submitted" and a.content["discussion_id"] == ^ctx.project_discussion.id)
-        content |> Map.delete("goal_id") |> Map.put("activity_id", creation.id)
-      else
-        content
-      end
-    thread_id = if action == "comment_added", do: nil, else: thread.id
-    activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread_id)
+    activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread.id)
   end
 
   test "skips items when a related task has been deleted", ctx do

@@ -14,7 +14,7 @@ defmodule Operately.CompanyTransfers.Export.FileArchiveTest do
   end
 
   test "create!/3 skips blobs whose storage file is missing", ctx do
-    present_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
+    present_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("present content")})
     missing_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
 
     source_path = temp_path("file-archive-source.txt")

@@ -1,8 +1,9 @@
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { useKpiGoalLinks } from "@/models/kpis/useKpiGoalLinks";
 import i18n from "@/i18n";
 import { useSpaceSearch } from "@/models/spaces";
 import { useParentGoalSearch } from "@/models/goals/useParentGoalSearch";
-import { GoalDiscussion, GoalProgressUpdate, GoalRetrospective } from "@/api";
+import { Discussion, GoalProgressUpdate, GoalRetrospective } from "@/api";
 import * as Goals from "@/models/goals";
 import { PageModule } from "@/routes/types";
 import * as React from "react";
@@ -33,6 +34,7 @@ import {
   useResourceHubDocsQueries,
   type ResourceHubDocsAndFilesData as GoalDocsAndFilesData,
 } from "@/models/resourceHubs/docsQueries";
+import { useKpiTargetEditor } from "./useKpiTargetEditor";
 import { useChecklists } from "./useChecklists";
 import { loader, useLoadedData, useRefresh } from "./loader";
 import { useGoalContentQueries } from "./contentQueries";
@@ -53,7 +55,10 @@ function Page() {
     await Promise.all([docs.refresh(), refresh()]);
   }, [docs.refresh, refresh]);
   const currentUser = useMe();
-  const kpiLinks = useKpiGoalLinks(goal.id);
+  const showKpiTargets = useWorkMapV2Enabled();
+  const kpiLinks = useKpiGoalLinks(goal.id, showKpiTargets);
+
+  const kpiTargetEditor = useKpiTargetEditor(goal.id, showKpiTargets && goal.permissions.canEdit);
 
   const updateName = Goals.useUpdateGoalName();
   const updateDescription = Goals.useUpdateGoalDescription();
@@ -177,10 +182,10 @@ function Page() {
     onRefresh: refreshDocsAndGoal,
   });
 
-  const initialTargets = React.useMemo(() => prepareTargets(goal.targets), [goal.targets]);
+  const initialTargets = React.useMemo(() => prepareTargets(paths, goal.targets), [paths, goal.targets]);
 
   const { targets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex } = Goals.useGoalTargets(
-    { goalId: goal.id, initialTargets },
+    { goalId: goal.id, initialTargets, showKpiTargets },
   );
 
   const deleteGoal = async () => {
@@ -218,6 +223,7 @@ function Page() {
   const props: GoalPage.Props = {
     ...spaceProps,
     kpiLinks,
+    kpiTargetEditor,
     closeLink: paths.goalClosePath(goal.id),
     reopenLink: paths.goalReopenPath(goal.id),
     newCheckInLink: paths.goalCheckInNewPath(goal.id),
@@ -458,7 +464,7 @@ function GoalFeedItems({ goalId }: { goalId: string }) {
   return <Feed pagination={pagination} items={data?.activities || []} page="goal" testId="goal-feed" />;
 }
 
-function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["targets"] {
+function prepareTargets(paths: Paths, targets: Target[] | null | undefined): GoalPage.Props["targets"] {
   if (!targets) return [];
 
   return targets.map((target) => {
@@ -466,7 +472,6 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
     assertPresent(target.name);
     assertPresent(target.from);
     assertPresent(target.to);
-    assertPresent(target.value);
     assertPresent(target.unit);
     assertPresent(target.index);
 
@@ -475,7 +480,18 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
       id: target.id,
       from: target.from,
       to: target.to,
-      value: target.value,
+      value: target.value ?? null,
+      canUpdateValue: !target.baselinePeriod,
+      kpiId: target.kpiId,
+      baselinePeriod: target.baselinePeriod,
+      kpiSource:
+        target.kpiId && target.kpiName && target.kpiSpaceId
+          ? {
+              name: target.kpiName,
+              href: paths.spaceKpiPath(target.kpiSpaceId, target.kpiId),
+              readingPeriod: target.readingPeriod ?? null,
+            }
+          : undefined,
       unit: target.unit,
       index: target.index,
       mode: "view" as const,
@@ -483,18 +499,18 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
   });
 }
 
-function prepareDiscussions(paths: Paths, discussions: GoalDiscussion[]): GoalPage.Props["discussions"] {
-  return discussions.map((discussion) => {
-    return {
-      id: discussion.id,
-      date: Time.parse(discussion.insertedAt)!,
-      title: discussion.title,
-      author: People.parsePersonForTurboUi(paths, discussion.author)!,
-      link: paths.goalDiscussionPath(discussion.activityId),
-      content: JSON.parse(discussion.content),
-      commentCount: discussion.commentCount,
-    };
-  });
+function prepareDiscussions(paths: Paths, discussions: Discussion[]): GoalPage.Props["discussions"] {
+  return discussions.map((discussion) => ({
+    id: discussion.id,
+    state: discussion.state,
+    scheduledAt: discussion.scheduledAt,
+    date: Time.parse(discussion.publishedAt ?? discussion.insertedAt),
+    title: discussion.title,
+    author: People.parsePersonForTurboUi(paths, discussion.author),
+    link: paths.goalDiscussionPath(discussion.id),
+    content: JSON.parse(discussion.body ?? "{}"),
+    commentCount: discussion.commentsCount ?? 0,
+  }));
 }
 
 function prepareRetrospective(

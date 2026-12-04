@@ -44,21 +44,6 @@ defmodule Operately.Search.CoreWorkIndexingTest do
     end)
   end
 
-  test "reindexing historically archived projects preserves their state and excludes children", ctx do
-    sync("project", ctx.project.id)
-    sync("milestone", ctx.milestone.id)
-    sync("task", ctx.task.id)
-
-    Repo.soft_delete!(ctx.project)
-    sync("project", ctx.project.id)
-    sync("milestone", ctx.milestone.id)
-    sync("task", ctx.task.id)
-
-    assert_entry(:project, ctx.project.id, state: :archived)
-    refute_entry(:milestone, ctx.milestone.id)
-    refute_entry(:task, ctx.task.id)
-  end
-
   test "goal close and reopen operations refresh indexed state", ctx do
     sync("goal", ctx.goal.id)
 

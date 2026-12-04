@@ -9,6 +9,7 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
   alias Operately.Repo
 
   def insert_row(table, row) when is_binary(table) and is_map(row) do
+    row = drop_legacy_deletion_column(table, row)
     columns = Map.keys(row)
 
     with {:ok, schema, fields} <- schema_metadata(table),
@@ -26,6 +27,7 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
   end
 
   def update_row(table, row) when is_binary(table) and is_map(row) do
+    row = drop_legacy_deletion_column(table, row)
     columns = Map.keys(row) -- ["id"]
 
     with {:ok, schema, fields} <- schema_metadata(table),
@@ -42,6 +44,11 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
       end
     end
   end
+
+  # Older exports include this column even on live rows. A non-null value
+  # must still fail validation so a deleted resource cannot be resurrected.
+  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row) when table in ~w(groups goals projects project_milestones), do: Map.delete(row, "deleted_at")
+  defp drop_legacy_deletion_column(_table, row), do: row
 
   defp schema_metadata(table) do
     cond do

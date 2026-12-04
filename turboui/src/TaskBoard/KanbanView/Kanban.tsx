@@ -128,16 +128,9 @@ export function Kanban({
   };
 
   const renderStatusColumn = (status: StatusSelector.StatusOption, index: number) => (
-    <SortableStatusColumn
-      key={status.value}
-      status={status}
-      index={index}
-      canReorder={canManageStatuses}
-      fillHeight={fillHeight}
-    >
+    <SortableStatusColumn key={status.value} status={status} index={index} canReorder={canManageStatuses}>
       {(dragHandleRef) => (
         <Column
-          fillHeight={fillHeight}
           status={status}
           colorMode={columnColors.value}
           tasks={columns[status.value] || []}
@@ -190,10 +183,8 @@ export function Kanban({
         <div
           ref={setScrollContainerRefs}
           className={classNames(
-            "px-3 pb-3 pt-3",
-            fillHeight
-              ? "flex-1 min-h-0 overflow-auto"
-              : classNames("overflow-x-auto", hasBoardToolbar ? "h-[calc(80vh-52px)]" : "h-[80vh]"),
+            "overflow-x-auto overflow-y-hidden overscroll-x-none p-3",
+            fillHeight ? "flex-1 min-h-0" : hasBoardToolbar ? "h-[calc(80vh-52px)]" : "h-[80vh]",
           )}
           data-test-id="kanban-scroll-container"
           {...scopeBind}
@@ -206,13 +197,13 @@ export function Kanban({
           <div
             className={classNames(
               "flex gap-3 min-w-max",
-              fillHeight && statuses.length > 0 ? "min-h-full items-stretch" : "items-start",
+              statuses.length > 0 && "h-full",
+              !fillHeight && "max-h-[72vh]",
             )}
             data-test-id="kanban-columns"
           >
             {unknownStatus && (
               <Column
-                fillHeight={fillHeight}
                 status={unknownStatus}
                 colorMode="none"
                 tasks={columns[unknownStatus.value] || []}
@@ -271,14 +262,13 @@ function AddStatusButton({ onClick }: AddStatusButtonProps) {
 }
 
 interface SortableStatusColumnProps {
-  fillHeight: boolean;
   status: StatusSelector.StatusOption;
   index: number;
   canReorder: boolean;
   children: (dragHandleRef: React.RefObject<HTMLDivElement>) => React.ReactNode;
 }
 
-function SortableStatusColumn({ status, index, canReorder, children, fillHeight }: SortableStatusColumnProps) {
+function SortableStatusColumn({ status, index, canReorder, children }: SortableStatusColumnProps) {
   const { ref, dragHandleRef, isDragging, closestEdge } = useSortableItem({
     itemId: status.value,
     index,
@@ -291,7 +281,7 @@ function SortableStatusColumn({ status, index, canReorder, children, fillHeight 
   return (
     <div
       ref={ref as React.RefObject<HTMLDivElement>}
-      className={classNames("relative flex-shrink-0", fillHeight && "flex", isDragging && "z-10")}
+      className={classNames("relative flex flex-shrink-0", isDragging && "z-10")}
     >
       {closestEdge && <DropIndicator edge={closestEdge as Edge} />}
       {children(dragHandleRef as React.RefObject<HTMLDivElement>)}

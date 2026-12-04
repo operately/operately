@@ -3,7 +3,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckIn do
 
   import Ecto.Query
 
-  alias Operately.Projects.{CheckIn, Project}
+  alias Operately.Projects.CheckIn
   alias Operately.Repo
   alias Operately.RichContent
   alias Operately.Search.Source
@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckIn do
     |> order_by([check_in], asc: check_in.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,14 +30,12 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckIn do
     |> where([check_in], check_in.id in ^ids)
     |> order_by([check_in], asc: check_in.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
   @impl true
   def to_entry(%{resource: %{state: state}}) when state != :published, do: :skip
-  def to_entry(%{project_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
 
   def to_entry(%{resource: check_in} = record) do
     {:ok,
@@ -65,10 +63,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckIn do
 
   defp base_query do
     from(check_in in CheckIn,
-      # The association excludes archived projects; maintenance must still load
-      # their check-ins so an existing search entry can be removed.
-      join: project in Project,
-      on: project.id == check_in.project_id,
+      join: project in assoc(check_in, :project),
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
       select: %{
@@ -81,9 +76,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckIn do
         goal_id: project.goal_id,
         project_status: project.status,
         project_closed_at: project.closed_at,
-        project_deleted_at: project.deleted_at,
         project_updated_at: project.updated_at,
-        space_deleted_at: space.deleted_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
       }

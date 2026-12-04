@@ -7,7 +7,7 @@ import { useTemplateComments } from "@/models/projectTemplates/useTemplateCommen
 import * as People from "@/models/people";
 import { Paths, usePaths } from "@/routes/paths";
 import type { PageModule } from "@/routes/types";
-import { TemplateDiscussionPage } from "turboui";
+import { DiscussionPage } from "turboui";
 import React from "react";
 
 export default { name: "ProjectTemplateDiscussionPage", loader, Page } as PageModule;
@@ -33,7 +33,8 @@ function Page() {
   });
 
   return (
-    <TemplateDiscussionPage
+    <DiscussionPage
+      testId="template-discussion-page"
       pageTitle={[discussion.title, template.name]}
       navigation={navigation(template, paths)}
       discussion={{
@@ -43,6 +44,7 @@ function Page() {
         insertedAt: new Date(discussion.insertedAt),
       }}
       editLink={canEdit ? paths.projectTemplateDiscussionEditPath(template.id, discussion.id) : undefined}
+      editOption={{ testId: "edit-template-discussion" }}
       comments={commentsProps}
       richTextHandlers={richTextHandlers}
       formattedTimePreferences={formattedTimePreferences}

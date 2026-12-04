@@ -81,6 +81,9 @@ async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'stati
     let candidate = WebviewWindowBuilder::new(app, label, WebviewUrl::External(start.clone()))
         .visible(false)
         .on_page_load(move |window, page| {
+            if page.event() == PageLoadEvent::Finished && window.is_focused().unwrap_or(false) {
+                menu::update_copy_link(window.app_handle());
+            }
             if loaded.is_closed()
                 || page.event() != PageLoadEvent::Finished
                 || page.url().origin() != expected_origin
@@ -162,9 +165,17 @@ fn main() {
     }
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_clipboard_manager::init())
         .menu(menu::build)
+        .on_window_event(|window, event| {
+            if matches!(event, tauri::WindowEvent::Focused(true)) {
+                menu::update_copy_link(window.app_handle());
+            }
+        })
         .on_menu_event(|app, event| {
-            if event.id() == menu::SWITCH_SERVER {
+            if event.id() == menu::COPY_LINK {
+                menu::copy_link(app);
+            } else if event.id() == menu::SWITCH_SERVER {
                 // WebView2 window creation must run outside its UI event handler.
                 let app = app.clone();
                 tauri::async_runtime::spawn(async move {

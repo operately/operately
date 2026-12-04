@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Goals.ListDiscussions do
   @moduledoc """
-  Lists discussions for a goal.
+  Lists published goal discussions. Set include_my_drafts to also include your drafts and scheduled discussions.
   """
 
   use TurboConnect.Query
@@ -10,10 +10,11 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussions do
 
   inputs do
     field :goal_id, :id, null: false
+    field? :include_my_drafts, :boolean, null: false, default: false
   end
 
   outputs do
-    field :discussions, list_of(:goal_discussion), null: false
+    field :discussions, list_of(:discussion), null: false
   end
 
   def call(conn, inputs) do
@@ -21,10 +22,10 @@ defmodule OperatelyWeb.Api.Goals.ListDiscussions do
     |> Steps.start_transaction()
     |> Steps.find_goal(inputs.goal_id)
     |> Steps.check_permissions(:can_view)
-    |> Steps.get_discussions()
+    |> Steps.get_discussions(inputs[:include_my_drafts])
     |> Steps.commit()
     |> Steps.respond(fn changes ->
-      %{discussions: Serializer.serialize(changes.discussions, level: :essential)}
+      %{discussions: Serializer.serialize(changes.discussions)}
     end)
   end
 end

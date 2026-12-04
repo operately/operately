@@ -8,7 +8,10 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributorTest do
   import Operately.ProjectsFixtures
 
   alias Operately.Projects
+  alias Operately.Access
   alias Operately.Access.Binding
+  alias Operately.Projects.Contributor
+  alias Operately.Projects.Project
 
   describe "company member boundaries" do
     setup ctx do
@@ -255,6 +258,179 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributorTest do
       target = Repo.reload(target)
       assert target.responsibility == "New responsibility"
     end
+  end
+
+  describe "replacement authority" do
+    setup ctx do
+      ctx
+      |> Factory.setup()
+      |> Factory.add_company_member(:champion_person)
+      |> Factory.add_space(:private_space, company_permissions: Binding.no_access())
+      |> Factory.add_project(:private_project, :private_space,
+        champion: :champion_person,
+        visibility: "invite-only",
+        company_access_level: Binding.no_access(),
+        space_access_level: Binding.no_access()
+      )
+      |> Factory.add_project_reviewer(:reviewer, :private_project)
+      |> Factory.add_project_contributor(:editor, :private_project)
+    end
+
+    for {role, replacement, attrs} <- [
+          {:champion, :existing, %{}},
+          {:reviewer, :new, %{permissions: nil}},
+          {:champion, :new, %{permissions: "view_access", role: "contributor"}}
+        ] do
+      test "editor cannot replace #{role} with #{replacement} replacement using #{inspect(attrs)}", ctx do
+        original = role_holder(ctx, unquote(role))
+        ctx = editor_for_replacement(ctx, unquote(replacement))
+        conn = Factory.log_in_person(ctx, :editor_person).conn
+
+        assert project_access_level(ctx.editor_person, ctx.private_project) == Binding.edit_access()
+        assert project_access_level(original.person, ctx.private_project) == Binding.full_access()
+        assert ctx.private_project.private
+        before = project_access_snapshot(ctx.private_project)
+        permissions_inputs = %{
+          project_id: Paths.project_id(ctx.private_project),
+          access_levels: %{public: Binding.no_access(), company: Binding.no_access(), space: Binding.no_access()}
+        }
+        assert {403, _} = mutation(conn, [:projects, :update_permissions], permissions_inputs)
+
+        inputs = %{contrib_id: Paths.project_contributor_id(original), person_id: Paths.person_id(ctx.editor_person)}
+        inputs = Map.merge(inputs, unquote(Macro.escape(attrs)))
+
+        assert {403, _} = mutation(conn, [:projects, :update_contributor], inputs)
+        assert {403, _} = mutation(conn, [:projects, :update_permissions], permissions_inputs)
+        assert project_access_snapshot(ctx.private_project) == before
+        assert Repo.reload(original).role == unquote(role)
+        assert project_access_level(ctx.editor_person, ctx.private_project) == Binding.edit_access()
+      end
+    end
+
+    test "editor cannot gain full access by promoting an ordinary contributor to reviewer", ctx do
+      ctx = Factory.add_project_contributor(ctx, :target, :private_project)
+      conn = Factory.log_in_contributor(ctx, :editor).conn
+      before = project_access_snapshot(ctx.private_project)
+
+      assert {403, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(ctx.target),
+        role: "reviewer",
+        permissions: "view_access"
+      })
+
+      assert project_access_snapshot(ctx.private_project) == before
+      assert Repo.reload(ctx.target).role == :contributor
+    end
+
+    test "full-access caller can replace the champion with a new person", ctx do
+      original = role_holder(ctx, :champion)
+      ctx = editor_for_replacement(ctx, :new)
+      conn = Factory.log_in_person(ctx, :creator).conn
+
+      assert project_access_level(ctx.creator, ctx.private_project) == Binding.full_access()
+      assert {200, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(original),
+        person_id: Paths.person_id(ctx.editor_person),
+        permissions: "view_access",
+        role: "contributor"
+      })
+
+      replacement = Repo.get_by!(Contributor, project_id: ctx.private_project.id, person_id: ctx.editor_person.id)
+      assert replacement.role == :champion
+      assert project_access_level(ctx.editor_person, ctx.private_project) == Binding.full_access()
+      assert Repo.reload(original).role == :contributor
+      assert project_access_level(original.person, ctx.private_project) == Binding.full_access()
+    end
+
+    test "editor cannot change a full-access ordinary contributor without submitting permissions", ctx do
+      ctx = Factory.add_project_contributor(ctx, :full_member, :private_project, permissions: :full_access)
+      conn = Factory.log_in_contributor(ctx, :editor).conn
+      before = project_access_snapshot(ctx.private_project)
+
+      assert {403, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(ctx.full_member),
+        responsibility: "Changed responsibility"
+      })
+
+      assert project_access_snapshot(ctx.private_project) == before
+    end
+
+    test "editor cannot replace an ordinary contributor with an existing full-access contributor", ctx do
+      ctx = Factory.add_project_contributor(ctx, :target, :private_project, permissions: :full_access)
+      target_person = Repo.preload(ctx.target, :person).person
+      conn = Factory.log_in_contributor(ctx, :editor).conn
+      before = project_access_snapshot(ctx.private_project)
+
+      assert project_access_level(target_person, ctx.private_project) == Binding.full_access()
+      assert {403, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(ctx.editor),
+        person_id: Paths.person_id(target_person),
+        permissions: "edit_access"
+      })
+
+      assert project_access_snapshot(ctx.private_project) == before
+      assert project_access_level(target_person, ctx.private_project) == Binding.full_access()
+    end
+
+    test "editor cannot replace an ordinary contributor with a non-contributor inheriting full space access", ctx do
+      ctx = Factory.add_company_member(ctx, :target_person)
+      {:ok, _} = Operately.Groups.add_members(ctx.creator, ctx.private_space.id, [%{id: ctx.target_person.id, access_level: Binding.full_access()}])
+      context = Project.get_access_context(ctx.private_project)
+      conn = Factory.log_in_contributor(ctx, :editor).conn
+      before = project_access_snapshot(ctx.private_project)
+
+      assert project_access_level(ctx.target_person, ctx.private_project) == Binding.full_access()
+      refute Repo.get_by(Contributor, project_id: ctx.private_project.id, person_id: ctx.target_person.id)
+      refute Access.get_binding(context, person_id: ctx.target_person.id)
+
+      assert {403, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(ctx.editor),
+        person_id: Paths.person_id(ctx.target_person),
+        permissions: "edit_access"
+      })
+
+      assert project_access_snapshot(ctx.private_project) == before
+      assert project_access_level(ctx.target_person, ctx.private_project) == Binding.full_access()
+      refute Repo.get_by(Contributor, project_id: ctx.private_project.id, person_id: ctx.target_person.id)
+      refute Access.get_binding(context, person_id: ctx.target_person.id)
+    end
+
+    test "editor can replace an ordinary contributor with an existing edit-access contributor", ctx do
+      ctx = Factory.add_project_contributor(ctx, :target, :private_project)
+      target_person = Repo.preload(ctx.target, :person).person
+      conn = Factory.log_in_contributor(ctx, :editor).conn
+
+      assert {200, _} = mutation(conn, [:projects, :update_contributor], %{
+        contrib_id: Paths.project_contributor_id(ctx.editor),
+        person_id: Paths.person_id(target_person),
+        permissions: "edit_access"
+      })
+
+      assert project_access_level(target_person, ctx.private_project) == Binding.edit_access()
+      assert Repo.reload(ctx.target).role == :contributor
+    end
+  end
+
+  defp role_holder(ctx, :champion) do
+    Repo.get_by!(Contributor, project_id: ctx.private_project.id, person_id: ctx.champion_person.id)
+    |> Repo.preload(:person)
+  end
+  defp role_holder(ctx, :reviewer), do: Repo.preload(ctx.reviewer, :person)
+
+  defp editor_for_replacement(ctx, :existing) do
+    editor_person = Repo.preload(ctx.editor, :person).person
+    Map.put(ctx, :editor_person, editor_person)
+  end
+
+  defp editor_for_replacement(ctx, :new) do
+    ctx = Factory.add_company_member(ctx, :editor_person)
+    {:ok, _} = Access.bind_person(Project.get_access_context(ctx.private_project), ctx.editor_person.id, Binding.edit_access())
+    ctx
+  end
+
+  defp project_access_level(person, project) do
+    {:ok, project} = Project.get(person, id: project.id)
+    project.request_info.access_level
   end
 
   #

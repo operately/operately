@@ -23,8 +23,9 @@ defmodule Operately.Operations.PersonPictureUpdating do
   end
 
   defp maybe_mark_blob_uploaded(_blobs, nil), do: {:ok, nil}
+
   defp maybe_mark_blob_uploaded(blobs, blob_id) do
     blob = Map.fetch!(blobs, Ecto.UUID.cast!(blob_id))
-    Blobs.update_blob(blob, %{status: :uploaded})
+    Blobs.finalize_upload(blob)
   end
 end

@@ -48,7 +48,7 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemCheckedTest do
     link: :description,
     person: :description,
     project_discussion: :body,
-    goal_discussion: :message,
+    goal_discussion: :body,
     project_check_in: :description,
     goal_check_in: :message,
     project_retrospective: :content,
@@ -136,6 +136,22 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemCheckedTest do
     assert checked(Repo.reload!(discussion).body)
     assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(ctx.reply, :comment, :content, content()))
     assert checked(Repo.reload!(ctx.reply).content)
+  end
+
+  test "legacy goal discussion checkboxes update the message body", ctx do
+    discussion = target(ctx, :goal_discussion) |> Ecto.Changeset.change(body: content()) |> Repo.update!()
+    assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(discussion, :goal_discussion, :message, content()))
+    assert checked(Repo.reload!(discussion).body)
+  end
+
+  test "editing an unpublished message checkbox requires authorship even with goal edit access", ctx do
+    ctx = ctx |> Factory.add_space_member(:member, :space) |> Factory.add_goal(:editable_goal, :space, space_access: Operately.Access.Binding.edit_access())
+    message = Operately.MessagesFixtures.message_fixture(ctx.creator.id, nil, goal_id: ctx.editable_goal.id, state: :draft, body: content())
+    request = inputs(message, :message, :body, content())
+
+    assert {404, _} = mutation(Factory.log_in_person(ctx, :member).conn, [:rich_content, :set_task_item_checked], request)
+    assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], request)
+    assert checked(Repo.reload!(message).body)
   end
 
   test "published documents create exactly one version per change", ctx do

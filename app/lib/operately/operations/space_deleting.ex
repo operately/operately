@@ -62,8 +62,12 @@ defmodule Operately.Operations.SpaceDeleting do
       # Get all message boards in the space
       message_board_ids = from(mb in MessagesBoard, where: mb.space_id == ^space.id, select: mb.id) |> Repo.all()
 
-      # Get all messages from these message boards
-      message_ids = from(m in Message, where: m.messages_board_id in ^message_board_ids, select: m.id) |> Repo.all()
+      message_ids =
+        from(m in Message,
+          where: m.messages_board_id in ^message_board_ids or m.project_id in ^project_ids or m.goal_id in ^goal_ids,
+          select: m.id
+        )
+        |> Repo.all(with_deleted: true)
 
       # Get all project check-ins
       project_check_in_ids = from(c in CheckIn, where: c.project_id in ^project_ids, select: c.id) |> Repo.all()
@@ -71,7 +75,7 @@ defmodule Operately.Operations.SpaceDeleting do
       # Get all goal updates
       goal_update_ids = from(u in Update, where: u.goal_id in ^goal_ids, select: u.id) |> Repo.all()
 
-      # Include soft-deleted documents and parents: the space deletion cascades to them too.
+      # Include soft-deleted documents: the space deletion cascades to them too.
       inline_thread_ids =
         from(t in InlineThread,
           join: d in assoc(t, :document),

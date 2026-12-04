@@ -3,6 +3,7 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
 
   import Operately.GoalsFixtures
   import Operately.GroupsFixtures
+  import Operately.KpisFixtures
   import Operately.PeopleFixtures
   import Operately.ProjectsFixtures
 
@@ -10,6 +11,33 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
   alias OperatelyWeb.Paths
 
   setup :register_and_log_in_account
+
+  test "private exports reject removed members and either inactive membership field", ctx do
+    space = group_fixture(ctx.person, company_id: ctx.company.id)
+    goal = goal_fixture(ctx.person, company_id: ctx.company.id, space_id: space.id)
+    project = project_fixture(%{company_id: ctx.company.id, creator_id: ctx.person.id, group_id: space.id})
+    conn = delete_req_header(ctx.conn, "x-company-id")
+    paths = [Paths.export_goal_markdown_path(ctx.company, goal), Paths.export_project_markdown_path(ctx.company, project)]
+    for path <- paths, do: assert(get(conn, path).status == 200)
+
+    ctx.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Operately.Repo.update!()
+    assert {:ok, removed} = Operately.Operations.CompanyMemberRemoving.run(ctx.company_creator, ctx.person)
+
+    for attrs <- [
+          %{suspended: removed.suspended, suspended_at: removed.suspended_at},
+          %{suspended: true, suspended_at: nil},
+          %{suspended: false, suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)}
+        ] do
+      ctx.person |> Operately.Repo.reload!() |> Ecto.Changeset.change(attrs) |> Operately.Repo.update!()
+      assert Map.take(Operately.Repo.reload!(ctx.person), [:suspended, :suspended_at]) == attrs
+
+      for path <- paths do
+        response = get(conn, path)
+        assert response.status == 404
+        assert response.resp_body == ""
+      end
+    end
+  end
 
   test "export resolves the URL company language and reflects language preference changes", ctx do
     {:ok, _} = Operately.People.update_person(ctx.person, %{language: "pt-BR"})
@@ -100,4 +128,27 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     assert conn.resp_body =~ "Funnel Optimization"
     assert conn.resp_body =~ "## Check-ins"
   end
+
+  test "goal downloads include live and saved readings only with the rollout and source access", ctx do
+    private_space = group_fixture(ctx.company_creator, company_permissions: Binding.no_access())
+    kpi = kpi_fixture(ctx.company_creator, space_id: private_space.id)
+    entry = kpi_entry_fixture(ctx.company_creator, kpi, period: ~D[2026-10-01], value: 120)
+    goal = goal_fixture(ctx.person, space_id: ctx.company.company_space_id)
+    target = goal_target_fixture(goal, name: "Measured adoption", kpi_id: kpi.id, baseline_period: entry.period)
+    goal_update_fixture(ctx.person, goal)
+    kpi_entry_fixture(ctx.company_creator, kpi, period: ~D[2026-11-01], value: 135)
+
+    path = Paths.export_goal_markdown_path(ctx.company, goal)
+    owner = Operately.Repo.preload(ctx.company_creator, :account)
+    owner_conn = log_in_account(build_conn(), owner.account, ctx.company)
+    refute download_markdown(owner_conn, path) =~ target.name
+
+    {:ok, _} = Operately.Companies.enable_experimental_feature(ctx.company, "work_map_v2")
+    markdown = download_markdown(owner_conn, path)
+    assert markdown =~ "Current Value: 135.0 users"
+    assert markdown =~ "#{target.name} - 120 users"
+    refute download_markdown(ctx.conn, path) =~ target.name
+  end
+
+  defp download_markdown(conn, path), do: conn |> get(path) |> response(200)
 end

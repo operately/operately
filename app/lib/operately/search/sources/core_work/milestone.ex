@@ -3,7 +3,7 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
 
   import Ecto.Query
 
-  alias Operately.Projects.{Milestone, Project}
+  alias Operately.Projects.Milestone
   alias Operately.Repo
   alias Operately.RichContent
   alias Operately.Search.Source
@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
     |> order_by([milestone], asc: milestone.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,15 +30,11 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
     |> where([milestone], milestone.id in ^ids)
     |> order_by([milestone], asc: milestone.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
   @impl true
-  def to_entry(%{resource: %{deleted_at: deleted_at}}) when not is_nil(deleted_at), do: :skip
-  def to_entry(%{project_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-
   def to_entry(%{resource: milestone} = record) do
     {:ok,
      %{
@@ -65,9 +61,7 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
 
   defp base_query do
     from(milestone in Milestone,
-      # Load archived parents so refresh and reconciliation can remove stale entries.
-      join: project in Project,
-      on: project.id == milestone.project_id,
+      join: project in assoc(milestone, :project),
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
       select: %{
@@ -80,9 +74,7 @@ defmodule Operately.Search.Sources.CoreWork.Milestone do
         goal_id: project.goal_id,
         project_status: project.status,
         project_closed_at: project.closed_at,
-        project_deleted_at: project.deleted_at,
         project_updated_at: project.updated_at,
-        space_deleted_at: space.deleted_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
       }

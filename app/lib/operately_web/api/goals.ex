@@ -257,7 +257,8 @@ defmodule OperatelyWeb.Api.Goals do
 
   defmodule CreateTarget do
     @moduledoc """
-    Creates a target for a goal.
+    Creates a manual or KPI-backed target for a goal. Supply start_value, target_value, and unit for a manual target.
+    For a KPI, supply kpi_id and baseline_entry_id plus either target_value or a signed percentage_change.
     """
 
     use TurboConnect.Mutation
@@ -265,9 +266,12 @@ defmodule OperatelyWeb.Api.Goals do
     inputs do
       field :goal_id, :id, null: false
       field :name, :string, null: false
-      field :start_value, :float, null: false
-      field :target_value, :float, null: false
-      field :unit, :string, null: false
+      field? :start_value, :float
+      field? :target_value, :float
+      field? :unit, :string
+      field? :kpi_id, :id
+      field? :baseline_entry_id, :id
+      field? :percentage_change, :float
     end
 
     outputs do
@@ -280,13 +284,13 @@ defmodule OperatelyWeb.Api.Goals do
       |> Steps.start_transaction()
       |> Steps.find_goal(inputs.goal_id)
       |> Steps.check_permissions(:can_edit)
-      |> Steps.add_target(inputs.name, inputs.start_value, inputs.target_value, inputs.unit)
+      |> Steps.add_target(inputs)
       |> Steps.save_activity(:goal_target_adding, fn changes ->
         %{
           company_id: changes.goal.company_id,
           space_id: changes.goal.group_id,
           goal_id: changes.goal.id,
-          target_name: changes.added_target.name
+          target_name: if(is_nil(changes.added_target.baseline_period), do: changes.added_target.name)
         }
       end)
       |> Steps.commit()
@@ -324,7 +328,7 @@ defmodule OperatelyWeb.Api.Goals do
           company_id: changes.goal.company_id,
           space_id: changes.goal.group_id,
           goal_id: changes.goal.id,
-          target_name: changes.target.name
+          target_name: if(is_nil(changes.target.baseline_period), do: changes.target.name)
         }
       end)
       |> Steps.commit()
@@ -334,7 +338,8 @@ defmodule OperatelyWeb.Api.Goals do
 
   defmodule UpdateTarget do
     @moduledoc """
-    Updates properties of a target for a goal.
+    Updates a goal target. For a KPI-backed target, omit the baseline entry to keep its saved reading.
+    Supply either target_value or a signed percentage_change to change the objective.
     """
 
     use TurboConnect.Mutation
@@ -347,6 +352,9 @@ defmodule OperatelyWeb.Api.Goals do
       field? :start_value, :float, null: true
       field? :target_value, :float, null: true
       field? :unit, :string, null: true
+      field? :kpi_id, :id
+      field? :baseline_entry_id, :id
+      field? :percentage_change, :float
     end
 
     outputs do
@@ -360,22 +368,6 @@ defmodule OperatelyWeb.Api.Goals do
       |> Steps.check_permissions(:can_edit)
       |> Steps.find_target(inputs.target_id)
       |> Steps.update_target(inputs)
-      # |> Steps.save_activity(:goal_target_updated, fn changes ->
-      #   %{
-      #     company_id: changes.goal.company_id,
-      #     space_id: changes.goal.group_id,
-      #     goal_id: changes.goal.id,
-      #     target_id: changes.target.id,
-      #     old_name: changes.target.name,
-      #     new_name: changes.updated_target.name,
-      #     old_start_value: changes.target.start_value,
-      #     new_start_value: changes.updated_target.start_value,
-      #     old_target_value: changes.target.target_value,
-      #     new_target_value: changes.updated_target.target_value,
-      #     old_unit: changes.target.unit,
-      #     new_unit: changes.updated_target.unit
-      #   }
-      # end)
       |> Steps.commit()
       |> Steps.respond(fn _ -> %{success: true} end)
     end
@@ -383,7 +375,7 @@ defmodule OperatelyWeb.Api.Goals do
 
   defmodule UpdateTargetValue do
     @moduledoc """
-    Updates the current value of a target for a goal.
+    Updates the current value of a manual goal target. Record KPI measurements with log_kpi_entry.
     """
 
     use TurboConnect.Mutation
@@ -443,18 +435,7 @@ defmodule OperatelyWeb.Api.Goals do
       |> Steps.start_transaction()
       |> Steps.find_goal(inputs.goal_id)
       |> Steps.check_permissions(:can_edit)
-      |> Steps.find_target(inputs.target_id)
-      |> Steps.update_target_index(inputs.index)
-      # |> Steps.save_activity(:goal_target_index_updated, fn changes ->
-      #   %{
-      #     company_id: changes.goal.company_id,
-      #     space_id: changes.goal.group_id,
-      #     goal_id: changes.goal.id,
-      #     target_id: changes.target.id,
-      #     old_index: changes.target.index,
-      #     new_index: changes.updated_target.index
-      #   }
-      # end)
+      |> Steps.update_target_index(inputs.target_id, inputs.index)
       |> Steps.commit()
       |> Steps.respond(fn _ -> %{success: true} end)
     end
@@ -722,6 +703,8 @@ defmodule OperatelyWeb.Api.Goals do
     require Logger
     import Ecto.Query, only: [from: 2]
     alias Operately.Repo
+    alias Operately.Messages.Message
+    alias OperatelyWeb.Api.Goals.TargetInputs
 
     def start_transaction(conn) do
       Ecto.Multi.new()
@@ -734,7 +717,7 @@ defmodule OperatelyWeb.Api.Goals do
 
     def find_goal(multi, goal_id) do
       Ecto.Multi.run(multi, :goal, fn _repo, %{me: me} ->
-        case Operately.Goals.Goal.get(me, id: goal_id, opts: [preload: [:access_context]]) do
+        case Operately.Goals.Goal.get(me, id: goal_id, company_id: me.company_id, opts: [preload: [:access_context]]) do
           {:ok, goal} -> {:ok, goal}
           {:error, _} -> {:error, {:not_found, gettext("Goal not found")}}
         end
@@ -762,14 +745,8 @@ defmodule OperatelyWeb.Api.Goals do
 
     def count_discussions(multi) do
       Ecto.Multi.run(multi, :discussions_count, fn _repo, %{goal: goal} ->
-        count =
-          from(activity in Operately.Activities.Activity,
-            where: activity.action == "goal_discussion_creation",
-            where: activity.content["goal_id"] == ^goal.id
-          )
-          |> Repo.aggregate(:count)
-
-        {:ok, count}
+        query = from m in Operately.Messages.Message.published_goal_discussions(), where: m.goal_id == ^goal.id
+        {:ok, Repo.aggregate(query, :count)}
       end)
     end
 
@@ -985,47 +962,60 @@ defmodule OperatelyWeb.Api.Goals do
       end)
     end
 
-    def add_target(multi, name, start_value, target_value, unit) do
-      Ecto.Multi.insert(multi, :added_target, fn %{goal: goal} ->
-        Target.changeset(%{
-          goal_id: goal.id,
-          name: name,
-          value: start_value,
-          from: start_value,
-          to: target_value,
-          unit: unit,
-          index: Goal.target_count(goal) + 1
-        })
+    def add_target(multi, inputs) do
+      Ecto.Multi.run(multi, :added_target, fn repo, %{goal: goal, me: me} ->
+        target = %Target{goal_id: goal.id, index: Goal.target_count(goal) + 1}
+        with {:ok, changeset} <- TargetInputs.changeset(me, target, inputs), do: repo.insert(changeset)
       end)
     end
 
     def find_target(multi, target_id) do
-      Ecto.Multi.run(multi, :target, fn _, %{goal: goal} ->
-        case Operately.Repo.get_by(Target, id: target_id, goal_id: goal.id) do
+      Ecto.Multi.run(multi, :target, fn repo, %{goal: goal, me: me} ->
+        # Editors can also remove or replace a deleted source without reading its old baseline.
+        targets = from t in Operately.Goals.visible_targets(me), or_where: is_nil(t.kpi_id)
+
+        case repo.one(from t in targets, where: t.id == ^target_id and t.goal_id == ^goal.id, lock: "FOR UPDATE") do
           nil -> {:error, {:not_found, gettext("Target not found")}}
           target -> {:ok, target}
         end
       end)
     end
 
-    def update_target_index(multi, index) do
-      Ecto.Multi.merge(multi, fn %{goal: goal, target: target} ->
-        goal
-        |> Operately.Repo.preload(:targets)
-        |> Map.get(:targets, [])
-        |> Enum.sort_by(& &1.index)
-        |> Enum.reject(&(&1.id == target.id))
-        |> List.insert_at(index, target)
-        |> Enum.with_index(1)
-        |> Enum.reduce(Ecto.Multi.new(), fn {t, idx}, m ->
-          Ecto.Multi.update(m, {:update_target_index, t.id}, Target.changeset(t, %{index: idx}))
-        end)
+    def update_target_index(multi, target_id, index) do
+      Ecto.Multi.merge(multi, fn %{goal: goal, me: me} ->
+        visible_ids = from t in Operately.Goals.visible_targets(me), select: t.id
+
+        # Lock siblings in the same order for every reorder, then apply the viewer's move.
+        rows =
+          from(t in Target, where: t.goal_id == ^goal.id, order_by: t.id, lock: "FOR UPDATE", select: {t, t.id in subquery(visible_ids)})
+          |> Repo.all()
+          |> Enum.sort_by(fn {t, _visible} -> t.index end)
+
+        visible = for {target, true} <- rows, do: target
+
+        case Enum.find(visible, &(&1.id == target_id)) do
+          nil ->
+            Ecto.Multi.error(Ecto.Multi.new(), :target, {:not_found, gettext("Target not found")})
+
+          target ->
+            reordered = List.insert_at(List.delete(visible, target), index, target)
+            replacements = Map.new(Enum.zip(Enum.map(visible, & &1.id), reordered))
+
+            rows
+            |> Enum.with_index(1)
+            |> Enum.reduce(Ecto.Multi.new(), fn {{slot, _visible}, position}, updates ->
+              item = Map.get(replacements, slot.id, slot)
+              Ecto.Multi.update(updates, {:update_target_index, item.id}, Target.changeset(item, %{index: position}))
+            end)
+        end
       end)
     end
 
-    def get_discussions(multi) do
-      Ecto.Multi.run(multi, :discussions, fn _repo, %{goal: goal} ->
-        {:ok, Operately.Goals.Discussion.list(goal.id)}
+    def get_discussions(multi, include_my_drafts) do
+      Ecto.Multi.run(multi, :discussions, fn repo, %{goal: goal, me: me} ->
+        draft_author = if include_my_drafts, do: me
+        messages = Message.for_goal(goal.id, draft_author) |> repo.all() |> repo.preload(:author)
+        {:ok, Message.load_comments_count(messages)}
       end)
     end
 
@@ -1034,14 +1024,8 @@ defmodule OperatelyWeb.Api.Goals do
     end
 
     def update_target(multi, attrs) do
-      Ecto.Multi.update(multi, :updated_target, fn %{target: target} ->
-        update_attrs = %{}
-        update_attrs = if attrs[:name], do: Map.put(update_attrs, :name, attrs.name), else: update_attrs
-        update_attrs = if attrs[:start_value], do: Map.put(update_attrs, :from, attrs.start_value), else: update_attrs
-        update_attrs = if attrs[:target_value], do: Map.put(update_attrs, :to, attrs.target_value), else: update_attrs
-        update_attrs = if attrs[:unit], do: Map.put(update_attrs, :unit, attrs.unit), else: update_attrs
-
-        Operately.Goals.Target.changeset(target, update_attrs)
+      Ecto.Multi.run(multi, :updated_target, fn repo, %{target: target, me: me} ->
+        with {:ok, changeset} <- TargetInputs.changeset(me, target, attrs), do: repo.update(changeset)
       end)
     end
 
@@ -1052,8 +1036,9 @@ defmodule OperatelyWeb.Api.Goals do
     end
 
     def update_target_value(multi, value) do
-      Ecto.Multi.update(multi, :updated_target, fn %{target: target} ->
-        Operately.Goals.Target.changeset(target, %{value: value})
+      Ecto.Multi.run(multi, :updated_target, fn
+        repo, %{target: %Target{baseline_period: nil} = target} -> repo.update(Target.changeset(target, %{value: value}))
+        _, _ -> {:error, :bad_request}
       end)
     end
 
@@ -1098,7 +1083,7 @@ defmodule OperatelyWeb.Api.Goals do
         {:error, _failed_operation, :bad_request, _changes} ->
           {:error, :bad_request}
 
-        {:error, operation, %Ecto.Changeset{errors: [{field, error} | _]}, _changes} when operation in [:added_target, :updated_target] and field in [:name, :unit] ->
+        {:error, operation, %Ecto.Changeset{errors: [{_field, error} | _]}, _changes} when operation in [:added_target, :updated_target] ->
           {:error, :bad_request, Operately.I18n.ValidationErrors.translate(error)}
 
         {:error, _failed_operation, reason, _changes} ->

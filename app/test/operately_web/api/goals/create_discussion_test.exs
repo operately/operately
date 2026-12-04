@@ -62,6 +62,19 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussionTest do
 
       assert {200, res} = request(ctx.conn, goal)
       assert_discussion_created(res)
+      message = fetch_discussion(res.discussion.id)
+      assert message.goal_id == goal.id
+      assert message.state == :published
+      activity = Repo.get_by!(Operately.Activities.Activity, action: "goal_discussion_creation")
+      assert activity.content["discussion_id"] == message.id
+      assert is_nil(activity.comment_thread_id)
+    end
+
+    test "rejects a blank title", ctx do
+      goal = goal_fixture(ctx.person, %{space_id: ctx.company.company_space_id})
+
+      assert {400, _} = request(ctx.conn, goal, %{title: "  "})
+      refute Repo.get_by(Operately.Messages.Message, goal_id: goal.id)
     end
 
     test "if goal does not exist, it returns an error", ctx do
@@ -94,6 +107,7 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussionTest do
 
       {:ok, list} = SubscriptionList.get(:system, parent_id: discussion.id, opts: [preload: :subscriptions])
 
+      assert list.parent_type == :message
       assert list.send_to_everyone
       assert length(list.subscriptions) == 4
 
@@ -176,8 +190,7 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussionTest do
 
   defp fetch_discussion(discussion_id) do
     {:ok, id} = OperatelyWeb.Api.Helpers.decode_id(discussion_id)
-    {:ok, thread} = Operately.Comments.CommentThread.get(:system, id: id)
-    thread
+    Repo.get!(Operately.Messages.Message, id)
   end
 
   defp fetch_subscriptions(parent_id) do

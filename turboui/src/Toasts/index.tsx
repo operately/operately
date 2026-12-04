@@ -45,28 +45,28 @@ const showToast = (type: ToastType, title: string, description: string, options:
     (notification) =>
       notification.visible ? (
         <div
-          className={`relative bg-surface-base p-2 rounded-lg shadow text-xs ${options.duration === Infinity ? "pr-8" : ""}`}
+          className={`relative flex max-w-full items-center gap-3 bg-surface-base p-2 rounded-lg shadow text-xs ${options.duration === Infinity ? "pr-8" : ""}`}
           {...notification.ariaProps}
         >
-          <div className="flex gap-2">
-            <IconComponent className={`${config.iconColor} mt-0.5`} size={18} />
-            <div>
+          <div className="flex min-w-0 gap-2">
+            <IconComponent className={`${config.iconColor} mt-0.5 shrink-0`} size={18} />
+            <div className="min-w-0 [overflow-wrap:anywhere]">
               <div className="font-semibold">{title}</div>
               <div className="text-content-dimmed">{description}</div>
-              {options.action && (
-                <SecondaryButton
-                  size="xxs"
-                  className="mt-2"
-                  onClick={() => {
-                    toast.dismiss(notification.id);
-                    options.action?.onClick();
-                  }}
-                >
-                  {options.action.label}
-                </SecondaryButton>
-              )}
             </div>
           </div>
+          {options.action && (
+            <SecondaryButton
+              size="xs"
+              className="min-h-11 min-w-11"
+              onClick={() => {
+                toast.dismiss(notification.id);
+                options.action?.onClick();
+              }}
+            >
+              {options.action.label}
+            </SecondaryButton>
+          )}
           {options.duration === Infinity && (
             <UnstyledButton
               ariaLabel={i18n.t("Close notification")}

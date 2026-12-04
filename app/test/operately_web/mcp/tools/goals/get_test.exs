@@ -25,6 +25,8 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.GetTest do
         })
         |> Repo.preload(:targets)
 
+      kpi = Operately.KpisFixtures.kpi_fixture(person, space_id: space.id)
+      measured = goal_target_fixture(goal, kpi_id: kpi.id, baseline_period: ~D[2026-10-01], index: length(goal.targets))
       conn = conn_with_assigns(account, company, person)
 
       assert {:ok, %{goal: serialized_goal}} = Get.call(conn, %{"goal_id" => Paths.goal_id(goal)})
@@ -33,7 +35,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.GetTest do
       assert serialized_goal.name == goal.name
       assert is_map(serialized_goal.access_levels)
       refute Map.has_key?(serialized_goal, :access_members)
-      assert Enum.map(serialized_goal.targets, & &1.name) == Enum.map(goal.targets, & &1.name)
+      assert Enum.map(serialized_goal.targets, & &1.name) == Enum.map(goal.targets ++ [measured], & &1.name)
       assert serialized_goal.space == nil
       assert serialized_goal.champion == nil
       assert serialized_goal.reviewer == nil
