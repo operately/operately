@@ -4,6 +4,8 @@ import { showErrorToast } from "turboui";
 
 const RELOAD_DELAY_MS = 1000;
 const RELOAD_VERSION_STORAGE_KEY = "operately.stale-client-reload-version";
+const DYNAMIC_IMPORT_RELOAD_VERSION_STORAGE_KEY = "operately.dynamic-import-reload-version";
+const DYNAMIC_IMPORT_FAILURE_PREFIX = "Failed to fetch dynamically imported module: ";
 const VERSION_HEADER_NAME = "x-operately-version";
 
 let pendingReload: ReturnType<typeof setTimeout> | null = null;
@@ -38,6 +40,37 @@ export function handleStaleClientError(error: unknown) {
     console.log("handleStaleClientError: reload already pending");
     return;
   }
+
+  scheduleReload();
+}
+
+export function handleDynamicImportError(error: unknown) {
+  if (!(error instanceof TypeError)) return;
+
+  try {
+    if (!error.message.startsWith(DYNAMIC_IMPORT_FAILURE_PREFIX)) return;
+
+    const assetUrl = new URL(error.message.slice(DYNAMIC_IMPORT_FAILURE_PREFIX.length));
+    if (
+      assetUrl.origin !== window.location.origin ||
+      !assetUrl.pathname.startsWith("/assets/") ||
+      !assetUrl.pathname.endsWith(".js")
+    )
+      return;
+
+    const version = window.appConfig?.version;
+    if (!version || window.navigator.onLine === false) return;
+    if (sessionStorage.getItem(DYNAMIC_IMPORT_RELOAD_VERSION_STORAGE_KEY) === version) return;
+
+    sessionStorage.setItem(DYNAMIC_IMPORT_RELOAD_VERSION_STORAGE_KEY, version);
+    scheduleReload();
+  } catch {
+    // Keep the route error page when the URL or session storage is unavailable.
+  }
+}
+
+function scheduleReload() {
+  if (pendingReload) return;
 
   pendingReload = setTimeout(() => {
     pendingReload = null;
