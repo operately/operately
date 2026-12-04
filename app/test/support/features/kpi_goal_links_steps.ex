@@ -77,6 +77,40 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
     |> UI.refute_has(testid: UI.testid(["target", ctx.kpi.name]))
   end
 
+  step :setup_measured_target, ctx do
+    baseline = kpi_entry_fixture(ctx.creator, ctx.kpi, value: 120, period: ~D[2026-10-05])
+    entry = kpi_entry_fixture(ctx.creator, ctx.kpi, value: 126, period: ~D[2026-11-09])
+
+    ctx
+    |> Factory.add_goal_target(:target, :goal, name: "Grow adoption", kpi_id: ctx.kpi.id, baseline_period: baseline.period, from: 120, to: 144, unit: ctx.kpi.unit)
+    |> Map.put(:entry, entry)
+  end
+
+  step :visit_target_source, ctx do
+    row = UI.testid(["target", ctx.target.name])
+
+    ctx
+    |> UI.click(testid: row)
+    |> UI.click(css: "[data-test-id='#{row}'] a")
+    |> UI.assert_has(testid: "entry-row-#{Paths.kpi_entry_id(ctx.entry)}")
+  end
+
+  step :delete_measured_target, ctx do
+    row = UI.testid(["target", ctx.target.name])
+
+    ctx
+    |> UI.wait_until_text("128%", testid: row)
+    |> UI.click(testid: row)
+    |> UI.click(testid: "delete-target")
+    |> UI.click(testid: "confirm")
+    |> UI.refute_has(testid: row)
+    |> UI.assert_has(testid: "linked-#{Paths.kpi_id(ctx.kpi)}")
+
+    attempts(ctx, 3, fn -> refute Operately.Repo.reload(ctx.target) end)
+    assert Operately.Repo.reload!(ctx.entry).value == 128
+    ctx
+  end
+
   step :visit_linked_kpi, ctx do
     UI.click(ctx, testid: "linked-#{Paths.kpi_id(ctx.kpi)}")
   end

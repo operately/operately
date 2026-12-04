@@ -1,6 +1,7 @@
 import * as React from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { userEvent, within } from "storybook/test";
 import { Page } from "../Page";
 import { GoalTargetList } from "./index";
 
@@ -82,6 +83,30 @@ export const Default: Story = {
     showEditButton: true,
     showUpdateButton: true,
     addActive: false,
+  },
+};
+
+export const MeasuredTarget: Story = {
+  args: {
+    ...defaultArgs,
+    targets: [
+      {
+        id: "growth",
+        index: 0,
+        mode: "view",
+        name: "Grow adoption",
+        unit: "teams",
+        from: 120,
+        to: 144,
+        value: 128,
+        canUpdateValue: false,
+        kpiSource: { name: "Weekly active teams", href: "/spaces/product/kpis/teams", readingPeriod: "2026-11-16" },
+      },
+    ],
+    showEditButton: true,
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByText("Grow adoption"));
   },
 };
 

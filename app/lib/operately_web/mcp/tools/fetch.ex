@@ -87,7 +87,7 @@ defmodule OperatelyWeb.Mcp.Tools.Fetch do
   end
 
   defp fetch_route(conn, {:goal, goal_id}) do
-    with {:ok, %{goal: goal, markdown: markdown}} <- GoalGet.call(conn, %{id: goal_id, include_markdown: true}) do
+    with {:ok, %{goal: goal, markdown: markdown}} <- GoalGet.call(conn, %{id: goal_id, include_markdown: true, include_kpi_targets: true}) do
       {:ok,
        %{
          url: canonical_url(conn, :goal, goal.id),
