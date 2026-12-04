@@ -6,8 +6,6 @@ defmodule OperatelyWeb.Api.Goals.List do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
-  import Operately.Access.Filters, only: [filter_by_view_access: 2]
-
   alias Operately.Goals.CheckInTargets
   alias OperatelyWeb.Api.Serializer
   alias Operately.Goals.Goal
@@ -35,27 +33,27 @@ defmodule OperatelyWeb.Api.Goals.List do
   end
 
   defp load(person, inputs) do
-    include_filters = extract_include_filters(inputs)
+    matchers = [company_id: person.company_id]
+    matchers = if inputs[:space_id], do: Keyword.put(matchers, :group_id, inputs.space_id), else: matchers
 
-    from(p in Goal, as: :goal, preload: [:parent_goal, :checks, targets: ^Operately.Goals.targets_with_current_values(person)])
-    |> Goal.scope_space(inputs[:space_id])
-    |> Goal.scope_company(person.company_id)
-    |> include_requested(include_filters)
-    |> filter_by_view_access(person.id)
-    |> Repo.all()
+    opts = [
+      preload: preload(inputs, person),
+      auth_preload: Inputs.parse_includes(inputs, include_projects: [projects: [:champion, :reviewer]])
+    ]
+
+    Goal.list(person, matchers ++ [opts: opts])
     |> CheckInTargets.load_last_check_in_visibility(person)
   end
 
-  defp include_requested(query, requested) do
-    Enum.reduce(requested, query, fn include, q ->
-      case include do
-        :include_projects -> from p in q, preload: [projects: [:champion, :reviewer]]
-        :include_space -> from p in q, preload: [:group]
-        :include_champion -> from p in q, preload: [:champion]
-        :include_reviewer -> from p in q, preload: [:reviewer]
-        :include_last_check_in -> from p in q, preload: [last_update: [:author, [reactions: :person]]]
-        _ -> q
-      end
-    end)
+  defp preload(inputs, person) do
+    Inputs.parse_includes(inputs,
+      include_space: :group,
+      include_champion: :champion,
+      include_reviewer: :reviewer,
+      include_last_check_in: [last_update: [:author, [reactions: :person]]],
+      always_include: :parent_goal,
+      always_include: :checks,
+      always_include: [targets: Operately.Goals.targets_with_current_values(person)]
+    )
   end
 end
