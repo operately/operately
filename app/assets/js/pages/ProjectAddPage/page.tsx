@@ -201,7 +201,14 @@ function Form() {
 
 function SelectChampion({ me, search }: { me: People.Person; search: (query: string) => Promise<People.Person[]> }) {
   const { t } = useTranslation();
-  return <Forms.SelectPerson label={t("Champion")} field="champion" searchFn={search} default={me} />;
+  return (
+    <div className="min-w-0">
+      <Forms.SelectPerson label={t("Champion")} field="champion" searchFn={search} default={me} />
+      <p className="mt-1 text-sm text-content-dimmed">
+        {t("This person leads the project and posts progress updates.")}
+      </p>
+    </div>
+  );
 }
 
 function SelectReviewer({ me, search }: { me: People.Person; search: (query: string) => Promise<People.Person[]> }) {

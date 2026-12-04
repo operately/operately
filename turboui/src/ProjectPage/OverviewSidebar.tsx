@@ -170,11 +170,7 @@ function Champion(props: ProjectPage.State) {
             content={
               <div className="max-w-xs">
                 <div className="font-semibold mb-2">{t("Project champion")}</div>
-                <div className="text-sm">
-                  {t(
-                    "The project owner accountable for completion. Plans, assigns responsibilities, and submits weekly check-ins.",
-                  )}
-                </div>
+                <div className="text-sm">{t("This person leads the project and posts progress updates.")}</div>
               </div>
             }
           >
