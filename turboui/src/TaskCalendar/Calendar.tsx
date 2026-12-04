@@ -154,11 +154,12 @@ export function Calendar(props: TaskCalendarProps) {
           </PrimaryButton>
         )}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto sm:flex-row">
+      <div className="task-calendar-content flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-hidden overflow-y-auto">
         {trayOpen && (
           <aside
             ref={tray}
-            className="order-first max-h-52 w-full shrink-0 overflow-auto rounded-md border border-surface-outline p-3 sm:order-last sm:max-h-none sm:w-56"
+            data-test-id="calendar-undated-panel"
+            className="task-calendar-undated-panel shrink-0 overflow-auto rounded-md border border-surface-outline p-3"
           >
             <h3 className="mb-3 text-sm font-semibold">
               {t("No due date")} · {undated.length}
@@ -173,7 +174,7 @@ export function Calendar(props: TaskCalendarProps) {
             ))}
           </aside>
         )}
-        <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+        <div data-test-id="calendar-grid-viewport" className="min-h-0 min-w-0 flex-1 overflow-auto">
           <div className="min-w-[680px]">
             <FullCalendar
               ref={calendar}
