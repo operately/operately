@@ -5,6 +5,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Goals.Goal do
     %{
       id: OperatelyWeb.Paths.goal_id(goal),
       name: goal.name,
+      my_role: goal.my_role,
       permissions: OperatelyWeb.Api.Serializer.serialize(goal.permissions, level: :full),
       targets: OperatelyWeb.Api.Serializer.serialize(goal.targets),
       space: serialize_space(goal.group),
