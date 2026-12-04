@@ -24,6 +24,9 @@ defmodule Operately.Updates.Reaction do
 
     field :emoji, :string
 
+    # Company transfers still include this legacy database column.
+    field :reaction_type, Ecto.Enum, values: [:thumbs_up, :thumbs_down, :heart, :rocket]
+
     timestamps()
   end
 

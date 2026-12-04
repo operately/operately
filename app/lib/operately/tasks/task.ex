@@ -54,6 +54,9 @@ defmodule Operately.Tasks.Task do
     field :size, :string
     field :description, :map
 
+    # Company transfers still include this legacy database column.
+    field :deprecated_due_date, :naive_datetime
+
     embeds_one :due_date, Operately.ContextualDates.ContextualDate, on_replace: :update
     embeds_many :reminders, Operately.Tasks.Reminder, on_replace: :delete
 

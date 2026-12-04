@@ -51,6 +51,9 @@ defmodule Operately.Projects.Project do
 
     field :health, Ecto.Enum, values: [:on_track, :at_risk, :off_track, :paused, :unknown], default: :on_track
 
+    # Company transfers still include this legacy database column.
+    field :next_update_scheduled_at, :utc_datetime
+
     # started_at and deadline should be removed once we are sure that all the migrations have run
     field :started_at, :utc_datetime
     field :deadline, :utc_datetime
