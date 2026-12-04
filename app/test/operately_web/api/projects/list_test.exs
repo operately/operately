@@ -250,6 +250,26 @@ defmodule OperatelyWeb.Api.Projects.ListTest do
       assert Repo.get!(Operately.Projects.Project, ctx.restricted_goal_project.id).goal_id == ctx.restricted_goal.id
     end
 
+    test "milestone project references only include visible goal identifiers", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project_milestone(:restricted_milestone, :restricted_goal_project)
+        |> Factory.add_project_milestone(:visible_milestone, :visible_goal_project)
+
+      assert {200, %{projects: [restricted, visible, _unlinked]}} = query(ctx.conn, [:projects, :list], %{include_milestones: true})
+
+      restricted_project_id = Paths.project_id(ctx.restricted_goal_project)
+      restricted_milestone_id = Paths.milestone_id(ctx.restricted_milestone)
+      assert [%{id: ^restricted_milestone_id, project: %{id: ^restricted_project_id, goal_id: nil}}] = restricted.milestones
+      assert %{id: ^restricted_milestone_id, project: %{id: ^restricted_project_id, goal_id: nil}} = restricted.next_milestone
+
+      visible_project_id = Paths.project_id(ctx.visible_goal_project)
+      visible_milestone_id = Paths.milestone_id(ctx.visible_milestone)
+      visible_goal_id = Paths.goal_id(ctx.visible_goal.id)
+      assert [%{id: ^visible_milestone_id, project: %{id: ^visible_project_id, goal_id: ^visible_goal_id}}] = visible.milestones
+      assert %{id: ^visible_milestone_id, project: %{id: ^visible_project_id, goal_id: ^visible_goal_id}} = visible.next_milestone
+    end
+
     test "shows goal identifier and requested metadata after goal access is granted", ctx do
       assert {:ok, _} = Operately.Groups.add_members(ctx.creator, ctx.space.id, [%{id: ctx.viewer.id, access_level: Binding.view_access()}])
 

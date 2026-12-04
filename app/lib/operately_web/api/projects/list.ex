@@ -54,9 +54,10 @@ defmodule OperatelyWeb.Api.Projects.List do
     |> include_requested(include_filters)
     |> Project.order_by_name()
     |> Repo.all()
-    |> Project.after_load_hooks()
     |> load_privacy(inputs[:include_privacy])
     |> authorize_linked_goals(person, inputs)
+    |> Enum.map(&sync_milestone_project_goal_ids/1)
+    |> Project.after_load_hooks()
   end
 
   defp apply_role_filter(query, person, inputs) do
@@ -99,6 +100,21 @@ defmodule OperatelyWeb.Api.Projects.List do
       end
     end)
   end
+
+  defp sync_milestone_project_goal_ids(%Project{milestones: milestones} = project) when is_list(milestones) do
+    milestones =
+      Enum.map(milestones, fn
+        %{project: %Project{} = milestone_project} = milestone ->
+          %{milestone | project: %{milestone_project | goal_id: project.goal_id}}
+
+        milestone ->
+          milestone
+      end)
+
+    %{project | milestones: milestones}
+  end
+
+  defp sync_milestone_project_goal_ids(project), do: project
 
   defp load_visible_goals(projects, person) do
     ids = projects |> Enum.map(& &1.goal_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
