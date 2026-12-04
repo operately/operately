@@ -75,6 +75,9 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
     |> UI.assert_has(testid: "add-target")
     |> UI.refute_has(testid: "link-kpi-target")
     |> UI.refute_has(testid: UI.testid(["target", ctx.kpi.name]))
+    |> UI.visit(Paths.space_kpi_path(ctx.company, ctx.metrics, ctx.kpi))
+    |> UI.assert_has(testid: "kpi-history")
+    |> UI.refute_has(testid: "measured-goal-#{Paths.goal_id(ctx.goal)}")
   end
 
   step :setup_measured_target, ctx do
@@ -93,6 +96,10 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
     |> UI.click(testid: row)
     |> UI.click(css: "[data-test-id='#{row}'] a")
     |> UI.assert_has(testid: "entry-row-#{Paths.kpi_entry_id(ctx.entry)}")
+  end
+
+  step :visit_measured_goal, ctx do
+    UI.click(ctx, testid: "measured-goal-#{Paths.goal_id(ctx.goal)}")
   end
 
   step :delete_measured_target, ctx do
