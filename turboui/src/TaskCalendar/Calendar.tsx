@@ -25,6 +25,7 @@ import { formatDate } from "../utils/formatting";
 import { toDateWithoutTime } from "../utils/time";
 import { dateInTimezone } from "../utils/timezone";
 import { TaskCard } from "./TaskCard";
+import { useOverflowPopoverPosition } from "./useOverflowPopoverPosition";
 import type { TaskCalendarProps } from ".";
 
 const plugins = [dayGrid, interaction, classic];
@@ -82,6 +83,7 @@ export function Calendar(props: TaskCalendarProps) {
   const editable = props.canEdit && Boolean(props.onTaskDueDateChange);
   const canCreate = props.canEdit && Boolean(props.onTaskCreate);
   const today = React.useCallback(() => toDateWithoutTime(dateInTimezone(new Date(), timezone)), [timezone]);
+  const overflowPopover = useOverflowPopoverPosition();
 
   const openTaskCreator = () => setDraft({ dueDate: null });
   useTaskCreateShortcut({
@@ -168,7 +170,7 @@ export function Calendar(props: TaskCalendarProps) {
             {undated.map((task) => (
               <div key={task.id} data-undated-task={task.id}>
                 <UnstyledButton className="mb-2 block w-full" onClick={() => setSelectedTaskId(task.id)}>
-                  <TaskCard task={task} expanded />
+                  <TaskCard task={task} expanded timezone={timezone} />
                 </UnstyledButton>
               </div>
             ))}
@@ -201,7 +203,7 @@ export function Calendar(props: TaskCalendarProps) {
               eventClass="calendar-event"
               eventInnerClass="calendar-event-inner"
               eventContent={({ event }) => (
-                <TaskCard task={event.extendedProps.task} expanded={view === "dayGridWeek"} />
+                <TaskCard task={event.extendedProps.task} expanded={view === "dayGridWeek"} timezone={timezone} />
               )}
               eventClick={({ event }) => setSelectedTaskId(event.id)}
               dateClick={({ date }) => {
@@ -224,6 +226,11 @@ export function Calendar(props: TaskCalendarProps) {
               dayCellTopClass="calendar-date"
               dayCellTopInnerClass={({ isToday }) => (isToday ? "calendar-today" : "")}
               moreLinkClass="calendar-more"
+              popoverClass={overflowPopover.popoverClass}
+              moreLinkClick={({ jsEvent }) => {
+                overflowPopover.setTrigger(jsEvent.currentTarget as HTMLElement);
+                return "popover";
+              }}
               moreLinkDidMount={({ el }) => {
                 el.addEventListener("mousedown", stopDragStart);
                 el.addEventListener("touchstart", stopDragStart);
