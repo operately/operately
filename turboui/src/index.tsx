@@ -170,6 +170,7 @@ export { ProfileEditPage } from "./ProfileEditPage";
 export { ProfilePage } from "./ProfilePage";
 export { ProjectField } from "./ProjectField";
 export { ProjectPage } from "./ProjectPage";
+export { ProjectRoleSelect } from "./ProjectPage/ProjectRoleLabel";
 export { TemplateProjectPage } from "./TemplateProjectPage";
 export { DiscussionPage } from "./DiscussionPage";
 export { TemplateResourcePage } from "./TemplateResourcePage";
