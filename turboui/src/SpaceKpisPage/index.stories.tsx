@@ -56,6 +56,7 @@ function Harness(args: HarnessArgs) {
       navigation={[{ to: demo.space.link, label: demo.space.name }]}
       kpisLink={demo.kpisLink}
       kpis={demo.kpis}
+      goalPath={() => storyPath("Pages/GoalPage", "Default")}
       selectedKpi={selectedKpi}
       goalLink={
         kpiId

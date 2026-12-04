@@ -1,3 +1,4 @@
+import { toIsoDate } from "../../SpaceKpisPage/utils";
 import type { SpaceKpisPage as KPI } from "../../SpaceKpisPage/types";
 import { assertPresent } from "../../utils/assertions";
 import type { KpiDemoFixtures, KpiDemoFixtureOptions, KpiDemoPerson, KpiDemoComment } from "./types";
@@ -92,6 +93,63 @@ export function createKpiDemoFixtures(options: KpiDemoFixtureOptions = {}): KpiD
         cadence: "monthly",
         champion: alex,
         insertedAt: daysAgo(180),
+        measuredGoals: [
+          {
+            id: "expand-revenue",
+            name: "Grow recurring revenue",
+            __typename: "goal",
+            status: "on_track",
+            parentGoal: {
+              __typename: "goal",
+              id: "expand-customers",
+              name: "Expand the customer base",
+              status: "on_track",
+            },
+            timeframe: {
+              __typename: "timeframe",
+              contextualStartDate: null,
+              contextualEndDate: {
+                __typename: "contextual_date",
+                date: "2026-12-31",
+                dateType: "quarter",
+                value: "Q4 2026",
+              },
+            },
+            closedAt: null,
+            targets: [
+              {
+                id: "revenue-growth",
+                name: "Revenue growth",
+                __typename: "target",
+                from: 985000,
+                baselinePeriod: toIsoDate(daysAgo(90)),
+                to: 1500000,
+                unit: "USD",
+                value: 1385000,
+              },
+            ],
+          },
+          {
+            id: "enterprise-launch",
+            name: "Launch the enterprise plan",
+            __typename: "goal",
+            status: "achieved",
+            parentGoal: { __typename: "goal", id: "larger-teams", name: "Serve larger teams", status: "on_track" },
+            closedAt: daysAgo(25).toISOString(),
+            targets: [
+              {
+                id: "launch-revenue",
+                name: "Revenue at launch",
+                __typename: "target",
+                from: 820000,
+                baselinePeriod: toIsoDate(daysAgo(150)),
+                to: 1200000,
+                unit: "USD",
+                value: 1240000,
+              },
+            ],
+          },
+        ],
         entries: makeEntries([
           { value: 820000, daysAgo: 150, by: alex },
           { value: 910000, daysAgo: 120, by: alex },

@@ -22,7 +22,7 @@ defmodule Operately.Features.KpiGoalLinksTest do
     |> Steps.link_kpi()
     |> Steps.visit_target_source()
     |> Operately.Support.Features.KpiEntriesSteps.edit_latest_update(value: "128")
-    |> Steps.visit_linked_goal()
+    |> Steps.visit_measured_goal()
     |> Steps.delete_measured_target()
   end
 

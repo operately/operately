@@ -4511,8 +4511,8 @@ msgstr[0] "1 Spalte"
 msgstr[1] "%{count} Spalten"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:504
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:365
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:507
 msgid "1 comment"
 msgid_plural "%{count} comments"
 msgstr[0] "1 Kommentar"
@@ -5290,7 +5290,7 @@ msgid "<label>Edited</label> <date/>"
 msgstr "<label>Bearbeitet</label> <date/>"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:653
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:656
 msgid "<label>Logged by</label> <avatar/> <details><name>%{name}</name> on <date/></details>"
 msgstr "<label>Erfasst von</label> <avatar/> <details><name>%{name}</name> am <date/></details>"
 
@@ -5607,14 +5607,14 @@ msgstr "Arbeitsbereichsübergreifend"
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:238
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:404
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:116
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:331
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:457
 #: ../turboui/src/TaskPage/Sidebar.tsx:477
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:118
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:258
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:289
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:317
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:127
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:334
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:460
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -5654,6 +5654,11 @@ msgstr "Aktive Unternehmen"
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:95
 msgid "Active Company Criteria"
 msgstr "Kriterien für aktive Unternehmen"
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
+msgid "Active goals"
+msgstr "Aktive Ziele"
 
 #.frontend
 #: ../turboui/src/BillingDangerBanner/index.tsx:66
@@ -5819,7 +5824,7 @@ msgid "Add Trusted Email Domain"
 msgstr "Vertrauenswürdige E-Mail-Domain hinzufügen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:95
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:96
 msgid "Add a description..."
 msgstr "Beschreibung hinzufügen …"
 
@@ -5893,7 +5898,7 @@ msgstr "Bild oder Datei hinzufügen"
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:104
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:96
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:125
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:115
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:116
 msgid "Add annotation"
 msgstr "Anmerkung hinzufügen"
 
@@ -7079,6 +7084,16 @@ msgid "Baseline"
 msgstr "Ausgangswert"
 
 #.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:129
+msgid "Baseline %{baseline} on <start/> · Target %{target}"
+msgstr "Ausgangswert %{baseline} am <start/> · Zielwert %{target}"
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:115
+msgid "Baseline %{baseline} on <start/> · Target %{target} by <end/>"
+msgstr "Ausgangswert %{baseline} am <start/> · Zielwert %{target} bis <end/>"
+
+#.frontend
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:120
 msgid "Batch window"
 msgstr "Bündelungszeitraum"
@@ -7308,8 +7323,8 @@ msgstr "MITWIRKENDE PERSON"
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:42
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:38
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:250
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:82
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:253
 msgid "Cadence"
 msgstr "Rhythmus"
 
@@ -7581,7 +7596,6 @@ msgstr "Zellaktionen"
 #: ../turboui/src/Forms/ProjectPickers.stories.tsx:54
 #: ../turboui/src/GoalPage/Sidebar.tsx:145
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:168
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:228
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:36
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:96
 #: ../turboui/src/Subscriptions/components/SubscribersSelectorModal.tsx:163
@@ -7595,6 +7609,7 @@ msgstr "Zellaktionen"
 #: lib/operately/md/goal.ex:130
 #: lib/operately/md/workmap.ex:102
 #: lib/operately_email/emails/project_created_email.ex:50
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:231
 msgid "Champion"
 msgstr "Champion"
 
@@ -8412,7 +8427,7 @@ msgid "Comment not updated"
 msgstr "Kommentar nicht aktualisiert"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:505
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:508
 msgid "Comment on this update"
 msgstr "Dieses Update kommentieren"
 
@@ -8424,10 +8439,10 @@ msgstr "Meilenstein kommentiert"
 #.elixir
 #.frontend
 #: ../turboui/src/SaveProjectAsTemplateModal/index.tsx:138
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:455
 #: lib/operately/md/goal/check_ins.ex:48
 #: lib/operately/md/goal/discussions.ex:45
 #: lib/operately/md/project.ex:219
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:458
 msgid "Comments"
 msgstr "Kommentare"
 
@@ -8653,6 +8668,16 @@ msgstr "Abgeschlossen"
 msgid "Completed <date/>"
 msgstr "Am <date/> abgeschlossen"
 
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:102
+msgid "Completed <date/> at %{value}"
+msgstr "Am <date/> mit %{value} abgeschlossen"
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:100
+msgid "Completed <date/> · Reading unavailable"
+msgstr "Am <date/> abgeschlossen · Messwert nicht verfügbar"
+
 #.elixir
 #: lib/operately/md/milestone.ex:29
 msgid "Completed At"
@@ -8684,6 +8709,11 @@ msgstr "Abschlussdatum vor"
 #: ../turboui/src/TaskBoard/utils/filterDescription.ts:49
 msgid "Completed date between"
 msgstr "Abschlussdatum zwischen"
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:48
+msgid "Completed goals"
+msgstr "Abgeschlossene Ziele"
 
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:176
@@ -9018,9 +9048,9 @@ msgstr "Kopieren"
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:221
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:337
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:314
 #: ../turboui/src/TaskPage/PageOptions.tsx:9
 #: ../turboui/src/TaskPage/Sidebar.tsx:434
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:317
 msgid "Copy URL"
 msgstr "URL kopieren"
 
@@ -9044,9 +9074,9 @@ msgstr "Konfiguration kopieren"
 #: ../turboui/src/InvitePeoplePage/InviteLinkSection.tsx:56
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:215
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:330
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:307
 #: ../turboui/src/TaskPage/Sidebar.tsx:428
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:18
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:310
 msgid "Copy failed"
 msgstr "Kopieren fehlgeschlagen"
 
@@ -9688,8 +9718,8 @@ msgstr "Datenbank-ID"
 #: ../turboui/src/DateField/index.tsx:109
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:108
 #: ../turboui/src/SpaceKpisPage/EditEntryForm.tsx:94
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:452
 #: ../turboui/src/SpaceKpisPage/LogUpdateForm.tsx:129
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:455
 msgid "Date"
 msgstr "Datum"
 
@@ -9768,8 +9798,6 @@ msgstr "Standard"
 #: ../turboui/src/ResourceHub/nodeMenus/FileMenu.tsx:92
 #: ../turboui/src/ResourceHub/nodeMenus/FolderMenu.tsx:88
 #: ../turboui/src/ResourceHub/nodeMenus/LinkMenu.tsx:67
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:321
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:547
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:174
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:286
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:339
@@ -9788,6 +9816,8 @@ msgstr "Standard"
 #: assets/js/pages/ResourceHubLinkPage/Options.tsx:36
 #: assets/js/pages/SpacePage/page.tsx:234
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:158
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:324
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:550
 msgid "Delete"
 msgstr "Löschen"
 
@@ -10105,7 +10135,7 @@ msgid "Describe the task..."
 msgstr "Aufgabe beschreiben …"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:94
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:95
 msgid "Describe this KPI..."
 msgstr "Diese KPI beschreiben …"
 
@@ -10121,7 +10151,6 @@ msgstr "Beschreiben …"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:46
 #: ../turboui/src/ProjectPage/Overview.tsx:52
 #: ../turboui/src/SaveProjectAsTemplateModal/index.tsx:112
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:93
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:31
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:69
 #: lib/operately/md/goal.ex:61
@@ -10131,6 +10160,7 @@ msgstr "Beschreiben …"
 #: lib/operately/md/project.ex:60
 #: lib/operately/md/task.ex:41
 #: lib/operately/md/task.ex:47
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:94
 msgid "Description"
 msgstr "Beschreibung"
 
@@ -10676,7 +10706,6 @@ msgstr "Frühere Version"
 #: ../turboui/src/ResourceHub/nodeMenus/FileMenu.tsx:81
 #: ../turboui/src/ResourceHub/nodeMenus/LinkMenu.tsx:56
 #: ../turboui/src/SchedulePosting/ScheduleNotice.tsx:33
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:539
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:331
 #: assets/js/pages/DiscussionPage/page.tsx:201
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:123
@@ -10696,6 +10725,7 @@ msgstr "Frühere Version"
 #: assets/js/pages/SpaceAddPage/index.tsx:157
 #: assets/js/pages/SpacePage/page.tsx:221
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:155
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:542
 msgid "Edit"
 msgstr "Bearbeiten"
 
@@ -10856,7 +10886,7 @@ msgid "Edit your comment..."
 msgstr "Deinen Kommentar bearbeiten …"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:589
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:592
 msgid "Edited"
 msgstr "Bearbeitet"
 
@@ -11295,7 +11325,6 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/pages/ProjectPage/index.tsx:795
 #: assets/js/pages/ProjectPage/index.tsx:824
 #: assets/js/pages/SpaceKanbanPage/useSpaceTaskStatuses.tsx:67
-#: assets/js/pages/SpaceKpisPage/page.tsx:107
 #: assets/js/pages/SpacePage/page.tsx:119
 #: assets/js/pages/TaskPage/index.tsx:102
 #: assets/js/pages/TaskPage/index.tsx:115
@@ -11304,6 +11333,7 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/pages/TaskPage/index.tsx:170
 #: assets/js/pages/TaskPage/index.tsx:84
 #: assets/js/pages/TaskPage/index.tsx:93
+#: assets/js/pages/SpaceKpisPage/page.tsx:112
 msgid "Error"
 msgstr "Fehler"
 
@@ -11963,7 +11993,7 @@ msgid "Failed to unsubscribe from task notifications."
 msgstr "Aufgabenbenachrichtigungen konnten nicht abbestellt werden."
 
 #.frontend
-#: assets/js/pages/SpaceKpisPage/page.tsx:107
+#: assets/js/pages/SpaceKpisPage/page.tsx:112
 msgid "Failed to update KPI description."
 msgstr "KPI-Beschreibung konnte nicht aktualisiert werden."
 
@@ -13498,7 +13528,7 @@ msgid "KPI"
 msgstr "KPI"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:305
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:308
 msgid "KPI URL copied to clipboard"
 msgstr "KPI-URL in die Zwischenablage kopiert"
 
@@ -13855,7 +13885,7 @@ msgid "Link Title"
 msgstr "Linktitel"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:292
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:295
 msgid "Link a goal"
 msgstr "Ziel verknüpfen"
 
@@ -13956,9 +13986,15 @@ msgid "Linked KPIs"
 msgstr "Verknüpfte KPIs"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:279
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:282
 msgid "Linked goal"
 msgstr "Verknüpftes Ziel"
+
+#.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:29
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
+msgid "Linked goals"
+msgstr "Verknüpfte Ziele"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:257
@@ -14070,13 +14106,13 @@ msgstr "Wird geladen …"
 
 #.frontend
 #: ../turboui/src/GoalField/index.tsx:295
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:289
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:85
 #: ../turboui/src/WorkMapV2/PinManager.tsx:234
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:93
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:61
 #: ../turboui/src/KpiGoalLinks/index.tsx:52
 #: ../turboui/src/KpiGoalLinks/index.tsx:106
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:292
 msgid "Loading…"
 msgstr "Wird geladen…"
 
@@ -14115,8 +14151,8 @@ msgid "Log in with your account"
 msgstr "Mit deinem Konto anmelden"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:119
 #: ../turboui/src/SpaceKpisPage/index.tsx:65
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:120
 msgid "Log update"
 msgstr "Wert erfassen"
 
@@ -14133,7 +14169,7 @@ msgid "Log update — %{name}"
 msgstr "Wert erfassen – %{name}"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:666
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:669
 msgid "Logged on <date/>"
 msgstr "Erfasst am <date/>"
 
@@ -15241,10 +15277,10 @@ msgstr "In diesem Arbeitsbereich sind keine Boards verfügbar."
 #: ../turboui/src/GoalPage/Sidebar.tsx:168
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:192
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:201
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:235
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:242
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:99
 #: ../turboui/src/TemplateProjectPage/People.tsx:96
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:238
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:245
 msgid "No champion"
 msgstr "Kein Champion"
 
@@ -15412,6 +15448,7 @@ msgstr "Noch keine Ziele oder Projekte"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/WorkMapTimeline.tsx:564
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
 msgid "No goals to show."
 msgstr "Keine Ziele anzuzeigen."
 
@@ -15814,7 +15851,6 @@ msgstr "Nicht verfügbar"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:193
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:212
 #: ../turboui/src/CuratedTemplates/PreviewPage/index.tsx:26
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:374
 #: assets/js/utils/timeframes.tsx:14
 #: lib/operately/md/milestone.ex:72
 #: lib/operately/md/milestone.ex:83
@@ -15823,6 +15859,7 @@ msgstr "Nicht verfügbar"
 #: lib/operately/md/task.ex:72
 #: lib/operately/md/task.ex:74
 #: lib/operately/md/task.ex:77
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:377
 msgid "Not set"
 msgstr "Nicht festgelegt"
 
@@ -15855,7 +15892,7 @@ msgid "Note (optional)"
 msgstr "Notiz (optional)"
 
 #.frontend
-#: assets/js/pages/SpaceKpisPage/page.tsx:137
+#: assets/js/pages/SpaceKpisPage/page.tsx:142
 msgid "Note not posted"
 msgstr "Notiz nicht veröffentlicht"
 
@@ -16514,6 +16551,7 @@ msgstr "Übergeordnetes Ziel: Keines (oberstes Ziel)"
 #: ../turboui/src/GoalPage/Sidebar.tsx:122
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:117
 #: ../turboui/src/WorkMapV2/Table.tsx:165
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:67
 msgid "Parent goal"
 msgstr "Übergeordnetes Ziel"
 
@@ -17143,7 +17181,7 @@ msgid "Previous month"
 msgstr "Vorheriger Monat"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:598
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:601
 msgid "Previous values"
 msgstr "Vorherige Werte"
 
@@ -17961,12 +17999,12 @@ msgid "Recorded KPI value: %{value}"
 msgstr "KPI-Wert erfasst: %{value}"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:453
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:456
 msgid "Recorded by"
 msgstr "Erfasst von"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:447
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:450
 msgid "Recorded updates"
 msgstr "Erfasste Werte"
 
@@ -18325,12 +18363,12 @@ msgid "Replace unavailable contributor"
 msgstr "Nicht verfügbare mitwirkende Person ersetzen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:610
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:613
 msgid "Replaced by %{name} on <date/>"
 msgstr "Am <date/> von %{name} ersetzt"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:616
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:619
 msgid "Replaced on <date/>"
 msgstr "Am <date/> ersetzt"
 
@@ -18616,11 +18654,11 @@ msgstr "Rückblicknotizen:"
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:146
 #: ../turboui/src/DocumentVersionComparisonPage/states.tsx:68
 #: ../turboui/src/InlineComments/CommentsPanel.tsx:140
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:284
 #: ../turboui/src/TaskPage/MoveModal.tsx:253
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:89
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:58
 #: ../turboui/src/KpiGoalLinks/index.tsx:136
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:287
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -19707,7 +19745,7 @@ msgstr "Als Standard festlegen"
 #: ../turboui/src/GoalPage/Sidebar.tsx:167
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:191
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:200
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:234
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:237
 msgid "Set champion"
 msgstr "Champion festlegen"
 
@@ -20179,7 +20217,6 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #: ../turboui/src/SpaceKpisPage/DeleteEntryDialog.tsx:35
 #: ../turboui/src/SpaceKpisPage/DeleteKpiModal.tsx:36
 #: ../turboui/src/SpaceKpisPage/EditEntryForm.tsx:49
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:282
 #: ../turboui/src/SpaceKpisPage/LogUpdateForm.tsx:72
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:61
 #: ../turboui/src/TitleSetupPrompt/index.tsx:90
@@ -20190,9 +20227,10 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
 #: assets/js/pages/GoalDiscussionPage/index.tsx:88
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
-#: assets/js/pages/SpaceKpisPage/page.tsx:245
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:254
 #: ../turboui/src/KpiGoalLinks/index.tsx:134
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:285
+#: assets/js/pages/SpaceKpisPage/page.tsx:250
 msgid "Something went wrong. Please try again."
 msgstr "Etwas ist schiefgelaufen. Versuche es erneut."
 
@@ -20764,8 +20802,8 @@ msgstr "Abonnement beendet"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:48
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:213
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:328
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:305
 #: ../turboui/src/TaskPage/Sidebar.tsx:426
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:308
 msgid "Success"
 msgstr "Erfolg"
 
@@ -21921,7 +21959,7 @@ msgid "The uploaded file is unavailable"
 msgstr "Die hochgeladene Datei ist nicht verfügbar"
 
 #.frontend
-#: assets/js/pages/SpaceKpisPage/page.tsx:137
+#: assets/js/pages/SpaceKpisPage/page.tsx:142
 msgid "The value was recorded, but the note wasn't saved."
 msgstr "Der Wert wurde erfasst, aber die Notiz wurde nicht gespeichert."
 
@@ -22779,6 +22817,11 @@ msgid "To delete the <strong>%{label}</strong> status, select a replacement stat
 msgstr "Um den Status <strong>%{label}</strong> zu löschen, wähle einen Ersatzstatus aus. Alle Aufgaben, die derzeit den Status <strong2>%{label2}</strong2> haben, werden in den Ersatzstatus verschoben."
 
 #.frontend
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:34
+msgid "To link this KPI, open a goal you can edit and select Link KPI under Targets."
+msgstr "Öffnen Sie zum Verknüpfen dieses KPI ein Ziel, das Sie bearbeiten können, und wählen Sie unter „Messgrößen“ die Option „KPI verknüpfen“."
+
+#.frontend
 #: ../turboui/src/FormattedTime/RelativeWeekdayOrDate.tsx:12
 #: ../turboui/src/FormattedTime/ShortDate.tsx:33
 #: ../turboui/src/TaskCalendar/Calendar.tsx:117
@@ -23016,8 +23059,8 @@ msgstr "Diese Versionen konnten nicht verglichen werden"
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:215
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:330
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:307
 #: ../turboui/src/TaskPage/Sidebar.tsx:428
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:310
 msgid "Unable to copy URL to clipboard"
 msgstr "URL konnte nicht in die Zwischenablage kopiert werden"
 
@@ -23148,11 +23191,11 @@ msgstr "Unerwarteter Fehler"
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:65
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:37
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:57
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:258
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:79
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:66
 #: ../turboui/src/GoalTargetList/index.tsx:283
 #: ../turboui/src/GoalTargetList/index.tsx:427
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:261
 msgid "Unit"
 msgstr "Einheit"
 
@@ -23164,7 +23207,6 @@ msgstr "Einheit ist erforderlich"
 #.elixir
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:352
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:488
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:407
 #: assets/js/models/projectTemplates/useTemplateComments.tsx:21
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:166
@@ -23174,6 +23216,7 @@ msgstr "Einheit ist erforderlich"
 #: lib/operately/md/task.ex:131
 #: lib/operately_email/emails/task_adding_email.ex:110
 #: lib/operately_email/emails/task_description_change_email.ex:55
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:491
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -23359,7 +23402,7 @@ msgid "Update not deleted"
 msgstr "Erfasster Wert nicht gelöscht"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:528
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:531
 msgid "Update options"
 msgstr "Aktualisierungsoptionen"
 
@@ -23738,7 +23781,7 @@ msgstr "Datenpaket wird überprüft"
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:40
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:150
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:454
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:457
 msgid "Value"
 msgstr "Wert"
 
@@ -25304,7 +25347,7 @@ msgid "archived this goal"
 msgstr "hat dieses Ziel archiviert"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:202
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:205
 msgid "as of <date/>"
 msgstr "Stand: <date/>"
 
