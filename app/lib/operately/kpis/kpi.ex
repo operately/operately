@@ -20,6 +20,7 @@ defmodule Operately.Kpis.Kpi do
     # Populated by Kpis.load_recent_entries/2, so any view that lists KPIs can
     # show the most recent value without preloading the full entry history.
     field :latest_entry, :any, virtual: true
+    field :measured_goals, :any, virtual: true
 
     timestamps()
     request_info()

@@ -16,6 +16,7 @@ function usePreferences() {
 export function useKpiFormatting() {
   const { locale } = usePreferences();
   return {
+    locale,
     formatCurrency: (value: number, currency: string) =>
       formatLocalizedNumber(value, locale, {
         style: "currency",

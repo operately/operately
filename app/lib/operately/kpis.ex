@@ -2,6 +2,7 @@ defmodule Operately.Kpis do
   import Ecto.Query, warn: false
 
   alias Operately.Repo
+  alias Operately.Goals.Goal
   alias Operately.Kpis.{Kpi, KpiAnnotation, KpiEntry, KpiEntryEdit}
 
   @kpi_actions [
@@ -38,6 +39,26 @@ defmodule Operately.Kpis do
 
   def get_kpi(id), do: Repo.get(Kpi, id)
   def get_kpi!(id), do: Repo.get!(Kpi, id)
+
+  @doc "Loads the goals this KPI measures, their matching targets, and any parents visible to the viewer."
+  def load_measured_goals(kpi, person) do
+    visible_goals =
+      Goal
+      |> Goal.scope_company(person.company_id)
+      |> Operately.Access.Filters.filter_by_view_access(person.id)
+
+    targets = from t in Operately.Goals.targets_with_current_values(person), where: t.kpi_id == ^kpi.id
+
+    goals =
+      from(g in visible_goals,
+        join: t in subquery(targets), on: t.goal_id == g.id,
+        order_by: [g.name, g.id, t.index, t.id],
+        preload: [targets: t, parent_goal: ^visible_goals]
+      )
+      |> Repo.all()
+
+    %{kpi | measured_goals: goals}
+  end
 
   def get_entry(id), do: Repo.get(KpiEntry, id)
 

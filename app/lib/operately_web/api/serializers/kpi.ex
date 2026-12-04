@@ -19,7 +19,16 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Kpis.Kpi do
     }
   end
 
-  def serialize(kpi, level: :full), do: serialize(kpi, level: :essential)
+  def serialize(%{measured_goals: nil} = kpi, level: :full), do: serialize(kpi, level: :essential)
+
+  def serialize(kpi, level: :full) do
+    goals =
+      Enum.map(kpi.measured_goals, fn goal ->
+        Map.put(Serializer.serialize(goal), :parent_goal, Serializer.serialize(goal.parent_goal))
+      end)
+
+    Map.put(serialize(kpi, level: :essential), :measured_goals, goals)
+  end
 
   # Entries are included whenever the caller loaded them: a KPI's own page loads
   # its full history, while the list loads a bounded recent window for the

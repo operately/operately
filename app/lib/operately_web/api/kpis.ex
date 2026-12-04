@@ -38,7 +38,7 @@ defmodule OperatelyWeb.Api.Kpis do
   end
 
   defmodule GetKpi do
-    @moduledoc "Retrieves a KPI together with its entries (history) for charting."
+    @moduledoc "Retrieves a KPI with its measurement history, annotations, and visible measured goals."
 
     use TurboConnect.Query
     use OperatelyWeb.Api.Helpers
@@ -55,9 +55,10 @@ defmodule OperatelyWeb.Api.Kpis do
       Action.new()
       |> run(:me, fn -> find_me(conn) end)
       |> run(:kpi, fn -> load_kpi(inputs.kpi_id) end)
-      |> run(:space, fn ctx -> Group.get(ctx.me, id: ctx.kpi.space_id) end)
+      |> run(:space, fn ctx -> Group.get(ctx.me, id: ctx.kpi.space_id, company_id: ctx.me.company_id) end)
       |> run(:check_permissions, fn ctx -> Permissions.check(ctx.space.request_info.access_level, :can_view, company_read_only: company_read_only(conn)) end)
-      |> run(:serialized, fn ctx -> {:ok, %{kpi: Serializer.serialize(ctx.kpi, level: :full)}} end)
+      |> run(:detail, fn ctx -> {:ok, Kpis.load_measured_goals(ctx.kpi, ctx.me)} end)
+      |> run(:serialized, fn ctx -> {:ok, %{kpi: Serializer.serialize(ctx.detail, level: :full)}} end)
       |> respond()
     end
 
