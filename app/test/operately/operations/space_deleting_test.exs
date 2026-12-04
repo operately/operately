@@ -31,10 +31,15 @@ defmodule Operately.Operations.SpaceDeletingTest do
         Operately.CommentsFixtures.comment_fixture(ctx.creator, %{entity_id: discussion.id, entity_type: :message})
       end
 
+    reply_reactions = for reply <- replies, do: ctx |> Map.put(:reply, reply) |> Factory.add_reactions(:reaction, :reply) |> Map.fetch!(:reaction)
+    unrelated_reaction = Reaction.changeset(%{entity_id: hd(replies).id, entity_type: :message, person_id: ctx.creator.id, emoji: "👍"}) |> Repo.insert!()
+
     assert {:ok, _} = ctx.space |> Repo.preload(:company) |> SpaceDeleting.run()
     for reply <- replies, do: refute(Repo.get(Comment, reply.id))
+    for reaction <- reply_reactions, do: refute(Repo.get(Reaction, reaction.id))
     refute Repo.get(Reaction, ctx.project_reaction.id)
     refute Repo.get(Reaction, ctx.goal_reaction.id)
+    assert Repo.get(Reaction, unrelated_reaction.id)
   end
 
   @table [
