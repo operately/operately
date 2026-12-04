@@ -8,7 +8,90 @@ defmodule OperatelyWeb.Api.Projects.ListTest do
   import OperatelyWeb.Api.Serializer
 
   alias Operately.Repo
+  alias Operately.Access
   alias Operately.Access.Binding
+
+  describe "included privacy" do
+    setup ctx do
+      ctx
+      |> Factory.setup()
+      |> Factory.add_company_member(:member)
+      |> Factory.add_space(:small_space, name: "Small Space")
+      |> Factory.add_space(:large_space, name: "Large Space")
+      |> Factory.log_in_person(:member)
+    end
+
+    test "privacy adds a bounded number of queries as the project list grows", ctx do
+      ctx = Factory.add_project(ctx, :public, :small_space, name: "01 Public", company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+      context = Access.get_context!(project_id: ctx.public.id)
+      anonymous_group = Access.get_group!(company_id: ctx.company.id, tag: :anonymous)
+      Binding.changeset(%{context_id: context.id, group_id: anonymous_group.id, access_level: Binding.view_access()}) |> Repo.insert!()
+      ctx = Factory.add_project_contributor(ctx, :public_contributor, :public, public_contributor: ctx.member)
+
+      small_inputs = %{space_id: Paths.space_id(ctx.small_space)}
+      {small_disabled, small_disabled_queries} = measured_privacy_list(ctx.conn, Map.put(small_inputs, :include_privacy, false))
+      {small_enabled, small_enabled_queries} = measured_privacy_list(ctx.conn, Map.put(small_inputs, :include_privacy, true))
+
+      ctx =
+        ctx
+        |> Factory.add_project(:internal, :large_space, name: "02 Internal", company_access_level: Binding.view_access(), space_access_level: Binding.no_access())
+        |> Factory.add_project(:confidential, :large_space, name: "03 Confidential", company_access_level: Binding.no_access(), space_access_level: Binding.view_access())
+        |> Factory.add_project(:secret, :large_space, name: "04 Secret", company_access_level: Binding.no_access(), space_access_level: Binding.no_access(), visibility: "private")
+
+      ctx =
+        ctx
+        |> Factory.add_project_contributor(:confidential_contributor, :confidential, confidential_contributor: ctx.member)
+        |> Factory.add_project_contributor(:secret_contributor, :secret, secret_contributor: ctx.member)
+
+      ctx =
+        Enum.reduce(5..20, ctx, fn number, acc ->
+          Factory.add_project(acc, :"project#{number}", :large_space, name: "#{number} Internal", company_access_level: Binding.view_access())
+        end)
+
+      {large_disabled, large_disabled_queries} = measured_privacy_list(ctx.conn, %{include_privacy: false})
+      {large_enabled, large_enabled_queries} = measured_privacy_list(ctx.conn, %{include_privacy: true})
+      {omitted, omitted_queries} = measured_privacy_list(ctx.conn, %{})
+
+      assert Enum.map(small_enabled.projects, & &1.id) == Enum.map(small_disabled.projects, & &1.id)
+      assert Enum.map(large_enabled.projects, & &1.id) == Enum.map(large_disabled.projects, & &1.id)
+      assert Enum.map(large_disabled.projects, & &1.id) == Enum.map(omitted.projects, & &1.id)
+      assert Enum.map(large_enabled.projects, & &1.name) == Enum.sort(Enum.map(large_enabled.projects, & &1.name))
+      assert length(small_enabled.projects) == 1
+      assert length(large_enabled.projects) == 20
+      assert Enum.all?(small_disabled.projects ++ large_disabled.projects ++ omitted.projects, &is_nil(&1.privacy))
+
+      expected_privacy = %{
+        Paths.project_id(ctx.public) => "public",
+        Paths.project_id(ctx.internal) => "internal",
+        Paths.project_id(ctx.confidential) => "confidential",
+        Paths.project_id(ctx.secret) => "secret"
+      }
+
+      for project <- large_enabled.projects do
+        assert project.privacy == Map.get(expected_privacy, project.id, "internal")
+      end
+
+      small_overhead = privacy_query_count(small_enabled_queries) - privacy_query_count(small_disabled_queries)
+      large_overhead = privacy_query_count(large_enabled_queries) - privacy_query_count(large_disabled_queries)
+
+      assert privacy_query_count(omitted_queries) == privacy_query_count(large_disabled_queries)
+      assert small_overhead in 1..2
+      assert large_overhead == small_overhead
+    end
+
+    test "empty results add no privacy queries", ctx do
+      inputs = %{space_id: Paths.space_id(ctx.small_space)}
+      {disabled, disabled_queries} = measured_privacy_list(ctx.conn, Map.put(inputs, :include_privacy, false))
+      {enabled, enabled_queries} = measured_privacy_list(ctx.conn, Map.put(inputs, :include_privacy, true))
+      {omitted, omitted_queries} = measured_privacy_list(ctx.conn, inputs)
+
+      assert disabled.projects == []
+      assert enabled.projects == []
+      assert omitted.projects == []
+      assert privacy_query_count(enabled_queries) == privacy_query_count(disabled_queries)
+      assert privacy_query_count(omitted_queries) == privacy_query_count(disabled_queries)
+    end
+  end
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -208,6 +291,39 @@ defmodule OperatelyWeb.Api.Projects.ListTest do
   #
   # Helpers
   #
+
+  defp measured_privacy_list(conn, inputs) do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :telemetry.attach(
+      handler_id,
+      [:operately, :repo, :query],
+      fn _, _, metadata, _ ->
+        if self() == caller and metadata.source in ["access_contexts", "access_bindings"] and String.starts_with?(metadata.query, "SELECT") do
+          send(caller, {:project_privacy_query, handler_id, metadata.source})
+        end
+      end,
+      nil
+    )
+
+    try do
+      assert {200, response} = query(conn, [:projects, :list], inputs)
+      {response, collect_privacy_queries(handler_id)}
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  defp collect_privacy_queries(handler_id, sources \\ []) do
+    receive do
+      {:project_privacy_query, ^handler_id, source} -> collect_privacy_queries(handler_id, [source | sources])
+    after
+      0 -> sources
+    end
+  end
+
+  defp privacy_query_count(sources), do: length(sources)
 
   defp create_project(ctx, opts) do
     company_access = Keyword.get(opts, :company_access, Binding.no_access())
