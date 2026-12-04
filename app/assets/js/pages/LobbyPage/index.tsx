@@ -21,6 +21,7 @@ function Page() {
   return (
     <LobbyPage
       firstName={firstName}
+      onSwitchAccount={window.appConfig.desktop ? () => window.location.assign("/desktop/accounts") : undefined}
       companies={companies.map((company) => ({
         id: company.id,
         name: company.name,

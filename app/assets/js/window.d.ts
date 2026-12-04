@@ -13,6 +13,8 @@ declare global {
   interface AppConfig {
     configured: boolean;
     desktop: boolean;
+    desktopAccounts?: Array<{ id: string; fullName: string; email: string }>;
+    switchedAccountEmail?: string | null;
     environment: string;
     baseUrl?: string;
     demoBuilder: boolean;

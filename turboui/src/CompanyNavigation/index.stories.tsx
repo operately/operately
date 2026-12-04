@@ -27,6 +27,40 @@ export const Default: Story = {
   args: defaultProps,
 };
 
+const northlineAccount = { id: "northline", fullName: "Maya Lin", email: "maya@northline.example" };
+const accounts = [northlineAccount, { id: "fieldwork", fullName: "Maya Lin", email: "maya@fieldwork.example" }];
+
+export const DesktopAccounts: Story = {
+  args: defaultProps,
+  decorators: [
+    (Story, { args }) => {
+      const [currentAccount, setCurrentAccount] = React.useState(northlineAccount);
+
+      return (
+        <Story
+          args={{
+            ...args,
+            me: currentAccount,
+            desktopAccounts: {
+              accounts,
+              currentAccountId: currentAccount.id,
+              onSwitch: (id: string) => {
+                const account = accounts.find((account) => account.id === id);
+                if (account) {
+                  console.log("switch account", id);
+                  setCurrentAccount(account);
+                }
+              },
+              onAdd: () => console.log("add account"),
+              onOpenChooser: () => console.log("open account chooser"),
+            },
+          }}
+        />
+      );
+    },
+  ],
+};
+
 export const WorkMapPilot: Story = {
   args: { ...defaultProps, workMapV2Enabled: true },
 };
