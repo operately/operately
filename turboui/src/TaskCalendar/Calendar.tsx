@@ -38,6 +38,12 @@ const views: CalendarOptions["views"] = {
 const locales = [de, es, fr, ptBr, ru];
 // Keep the overflow trigger out of the interaction plugin’s drag-start handler.
 const stopDragStart = (event: Event) => event.stopPropagation();
+// Row backgrounds have no date of their own. FullCalendar can query them before new rows have been measured.
+const stopNonCellPointerStart = (event: React.SyntheticEvent) => {
+  if (event.target instanceof Element && event.target.matches('[role="rowgroup"], [role="row"]')) {
+    event.stopPropagation();
+  }
+};
 
 export function Calendar(props: TaskCalendarProps) {
   const { t, i18n } = useTranslation();
@@ -174,7 +180,11 @@ export function Calendar(props: TaskCalendarProps) {
           </aside>
         )}
         <div className="min-h-0 min-w-0 flex-1 overflow-auto">
-          <div className="min-w-[680px]">
+          <div
+            className="min-w-[680px]"
+            onMouseDownCapture={stopNonCellPointerStart}
+            onTouchStartCapture={stopNonCellPointerStart}
+          >
             <FullCalendar
               ref={calendar}
               plugins={plugins}
