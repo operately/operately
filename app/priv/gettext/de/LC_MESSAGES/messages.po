@@ -8,12 +8,12 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:49
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:51
 msgid "Return to the Operately desktop app."
 msgstr "Kehren Sie zur Operately-Desktop-App zurück."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:40
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:41
 msgid "Sign in to the desktop app as %{email}?"
 msgstr "Als %{email} in der Desktop-App anmelden?"
 
@@ -6901,7 +6901,7 @@ msgstr "Authentifizierung abgeschlossen. Kehre zur CLI zurück, um die Einrichtu
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:51
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:53
 msgid "Authentication failed"
 msgstr "Authentifizierung fehlgeschlagen"
 
@@ -6979,7 +6979,7 @@ msgstr "Die Profilbilddatei ist zu groß"
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:95
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:90
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:33
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:34
 msgid "Back"
 msgstr "Zurück"
 
@@ -9376,6 +9376,11 @@ msgstr "Erstelle eine wiederverwendbare Vorlage für eine KPI, ein Ziel oder ein
 #: ../turboui/src/SpaceTemplatesTool/index.tsx:40
 msgid "Create a template"
 msgstr "Vorlage erstellen"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:33
+msgid "Create an account"
+msgstr "Konto erstellen"
 
 #.frontend
 #: ../turboui/src/AccountSecurityPage/index.tsx:45
@@ -20017,7 +20022,7 @@ msgstr "Registrieren und %{companyName} beitreten"
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:41
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:42
 msgid "Sign in"
 msgstr "Anmelden"
 
@@ -20037,7 +20042,7 @@ msgid "Sign in with Google"
 msgstr "Mit Google anmelden"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:47
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:49
 msgid "Sign out in this browser and use another account"
 msgstr "In diesem Browser abmelden und ein anderes Konto verwenden"
 
@@ -22972,7 +22977,7 @@ msgstr "Nur vertrauenswürdige E-Mail-Domains"
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:52
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:54
 msgid "Try again"
 msgstr "Erneut versuchen"
 
