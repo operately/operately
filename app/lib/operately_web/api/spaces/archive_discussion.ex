@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Spaces.ArchiveDiscussion do
   @moduledoc """
-  Archives a space discussion.
+  Permanently deletes a space discussion and its comments.
   """
 
   use TurboConnect.Mutation

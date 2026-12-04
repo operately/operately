@@ -41107,7 +41107,7 @@
       "full_name": "spaces/archive_discussion",
       "method": "POST",
       "namespace": "spaces",
-      "docstring": "Archives a space discussion."
+      "docstring": "Permanently deletes a space discussion and its comments."
     },
     {
       "name": "count_by_access_level",

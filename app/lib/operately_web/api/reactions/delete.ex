@@ -20,7 +20,7 @@ defmodule OperatelyWeb.Api.Reactions.Delete do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
     |> run(:reaction, fn ctx -> Reaction.get(ctx.me, inputs.reaction_id) end)
-    |> run(:operation, fn ctx -> Repo.delete(ctx.reaction) end)
+    |> run(:operation, fn ctx -> Repo.delete(ctx.reaction, allow_stale: true) end)
     |> run(:serialized, fn _ -> {:ok, %{success: true}} end)
     |> respond()
   end
@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Api.Reactions.Delete do
   defp respond(result) do
     case result do
       {:ok, ctx} -> {:ok, ctx.serialized}
-      {:error, :not_found} -> {:error, :not_found}
+      {:error, :reaction, %{error: :not_found}} -> {:error, :not_found}
       _ -> {:error, :internal_server_error}
     end
   end

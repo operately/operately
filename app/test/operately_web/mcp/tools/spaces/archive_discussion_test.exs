@@ -6,7 +6,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussionTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
-  test "call/2 archives a published space discussion" do
+  test "call/2 deletes a published space discussion" do
     ctx =
       %{}
       |> Factory.setup()
@@ -19,6 +19,6 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussionTest do
                "discussion_id" => Paths.message_id(ctx.discussion)
              })
 
-    assert Operately.Repo.get!(Operately.Messages.Message, ctx.discussion.id, with_deleted: true).deleted_at
+    refute Operately.Repo.get(Operately.Messages.Message, ctx.discussion.id)
   end
 end

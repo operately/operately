@@ -253,6 +253,28 @@ defmodule Operately.Notifications.DigestItemsTest do
     activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread.id)
   end
 
+  test "queued discussion emails skip a deleted post and its replies", ctx do
+    ctx =
+      ctx
+      |> Factory.add_messages_board(:board, :space)
+      |> Factory.add_message(:discussion, :board)
+      |> Factory.preload(:discussion, :space)
+      |> Factory.add_comment(:comment, :discussion)
+
+    assert {:ok, _} = Operately.Operations.MessageArchiving.run(ctx.creator, ctx.discussion)
+
+    for action <- ~w(discussion_posting discussion_comment_submitted discussion_editing) do
+      content = %{"discussion_id" => ctx.discussion.id, "comment_id" => ctx.comment.id}
+      activity = activity_fixture(author_id: ctx.creator.id, action: action, content: content)
+      assert :skip = DigestItems.buffered_item(ctx.creator, activity)
+
+      if action != "discussion_editing" do
+        notification = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id)
+        assert {:ok, :skipped} = Operately.Notifications.EmailWorker.deliver(notification)
+      end
+    end
+  end
+
   test "skips items when a related task has been deleted", ctx do
     comment_id = Ecto.UUID.generate()
 

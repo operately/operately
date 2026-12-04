@@ -306,14 +306,14 @@ defmodule Operately.Repo.GetterTest do
     end
 
     test "includes soft-deleted resources only when requested", ctx do
-      ctx = ctx |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:discussion, :board)
-      alias Operately.Messages.Message
-      Repo.soft_delete!(ctx.discussion)
+      ctx = ctx |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
+      alias Operately.ResourceHubs.Document
+      Repo.soft_delete!(ctx.document)
 
       for requester <- [:system, ctx.creator] do
-        assert [] == Message.list(requester, id: ctx.discussion.id)
-        assert [message] = Message.list(requester, id: ctx.discussion.id, opts: [with_deleted: true])
-        assert message.id == ctx.discussion.id
+        assert [] == Document.list(requester, id: ctx.document.id)
+        assert [document] = Document.list(requester, id: ctx.document.id, opts: [with_deleted: true])
+        assert document.id == ctx.document.id
       end
     end
 

@@ -8,8 +8,8 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussion do
   def definition do
     Definition.new!(
       name: "archive_space_discussion",
-      title: "Archive Space Discussion",
-      description: "Archives one space discussion and removes it from active discussion lists.",
+      title: "Delete Space Discussion",
+      description: "Permanently deletes a space discussion and its comments.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:write"],
       safety_classification: :destructive,
@@ -17,7 +17,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussion do
       annotations: destructive_annotations(),
       security_schemes: destructive_security_schemes(),
       discovery_metadata: %{"category" => "spaces"},
-      examples: [%{"title" => "Archive a discussion", "arguments" => %{"discussion_id" => "discussion_123"}}],
+      examples: [%{"title" => "Delete a discussion", "arguments" => %{"discussion_id" => "discussion_123"}}],
       input_schema:
         JsonSchema.object(
           %{"discussion_id" => JsonSchema.string("The space discussion identifier.")},
@@ -25,7 +25,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussion do
         ),
       output_schema:
         JsonSchema.object(
-          %{"success" => JsonSchema.boolean("True when the discussion is archived.")},
+          %{"success" => JsonSchema.boolean("True when the discussion is deleted.")},
           required: ["success"]
         )
     )

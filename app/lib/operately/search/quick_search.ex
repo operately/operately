@@ -270,7 +270,6 @@ defmodule Operately.Search.QuickSearch do
       from([discussion: message, space: space] in DiscussionScope.query(),
         where: space.company_id == ^person.company_id,
         where: message.state == :published,
-        where: is_nil(message.deleted_at),
         where:
           # Treats hyphens and underscores as spaces.
           fragment(
