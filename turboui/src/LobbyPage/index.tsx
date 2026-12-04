@@ -1,6 +1,7 @@
 import React from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import { GhostButton } from "../Button";
 import { CurrentVersion } from "../CurrentVersion";
 import { IconBuildingEstate, IconSparkles } from "../icons";
 import { DivLink, Link } from "../Link";
@@ -19,6 +20,7 @@ export namespace LobbyPage {
 
   export interface Props {
     firstName: string;
+    onSwitchAccount?: () => void;
     companies: Company[];
     newCompanyPath: string;
     adminPath?: string | null;
@@ -35,7 +37,14 @@ export function LobbyPage(props: LobbyPage.Props) {
     <div data-test-id="lobby-page">
       <div className="flex min-h-dvh flex-col p-4 py-8 sm:p-8 lg:p-12">
         <div>
-          <OperatelyLogo width="32px" height="32px" />
+          <div className="flex items-center justify-between">
+            <OperatelyLogo width="32px" height="32px" />
+            {props.onSwitchAccount && (
+              <GhostButton size="sm" onClick={props.onSwitchAccount}>
+                {t("Switch account")}
+              </GhostButton>
+            )}
+          </div>
           <div className="font-medium mt-4 sm:mt-8">
             {t("Welcome to Operately, {{name}}!", { name: props.firstName })}
           </div>

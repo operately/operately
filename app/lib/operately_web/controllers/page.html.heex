@@ -33,7 +33,7 @@
       app.
     -->
     <script>
-      window.appConfig = <%= Jason.encode!(@app_config) |> Phoenix.HTML.raw() %>
+      window.appConfig = <%= Jason.encode!(@app_config, escape: :html_safe) |> Phoenix.HTML.raw() %>
     </script>
 
     <!-- 
