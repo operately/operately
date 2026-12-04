@@ -9,7 +9,6 @@ import {
   IconCircleCheck,
   IconCopy,
   IconFileExport,
-  IconInfoCircle,
   IconPlayerPause,
   IconRotateDot,
   IconStack2,
@@ -21,7 +20,7 @@ import { DimmedActionLink } from "../Link";
 import { OtherPeopleWithAccessModal } from "../OtherPeopleWithAccess";
 import { PersonField } from "../PersonField";
 import { PrivacyField } from "../PrivacyField";
-import { Tooltip } from "../Tooltip";
+import { ProjectRoleLabel } from "./ProjectRoleLabel";
 import { SidebarNotificationSection, SidebarSection } from "../SidebarSection";
 import { showSuccessToast, showErrorToast } from "../Toasts";
 import { ProjectPage } from ".";
@@ -162,23 +161,7 @@ function Champion(props: ProjectPage.State) {
   const { t } = useTranslation();
   const readonly = !props.permissions.hasFullAccess || !("setChampion" in props) || !("championSearch" in props);
   return (
-    <SidebarSection
-      title={
-        <div className="flex items-center gap-2">
-          <span>{t("Champion")}</span>
-          <Tooltip
-            content={
-              <div className="max-w-xs">
-                <div className="font-semibold mb-2">{t("Project champion")}</div>
-                <div className="text-sm">{t("This person leads the project and posts progress updates.")}</div>
-              </div>
-            }
-          >
-            <IconInfoCircle className="w-4 h-4 text-content-dimmed cursor-help" />
-          </Tooltip>
-        </div>
-      }
-    >
+    <SidebarSection title={<ProjectRoleLabel role="champion" />}>
       {readonly ? (
         <PersonField
           testId="champion-field"
@@ -205,27 +188,7 @@ function Reviewer(props: ProjectPage.State) {
   const { t } = useTranslation();
   const readonly = !props.permissions.hasFullAccess || !("setReviewer" in props) || !("reviewerSearch" in props);
   return (
-    <SidebarSection
-      title={
-        <div className="flex items-center gap-2">
-          <span>{t("Reviewer")}</span>
-          <Tooltip
-            content={
-              <div className="max-w-xs">
-                <div className="font-semibold mb-2">{t("Project reviewer")}</div>
-                <div className="text-sm">
-                  {t(
-                    "Provides feedback throughout the project, and is responsible for acknowledging weekly check-ins.",
-                  )}
-                </div>
-              </div>
-            }
-          >
-            <IconInfoCircle className="w-4 h-4 text-content-dimmed cursor-help" />
-          </Tooltip>
-        </div>
-      }
-    >
+    <SidebarSection title={<ProjectRoleLabel role="reviewer" />}>
       {readonly ? (
         <PersonField
           testId="reviewer-field"
