@@ -13,7 +13,8 @@ test("overdue tasks remain marked in month, week, and the overflow list", async 
   const card = page.locator('[data-test-id="calendar-task-editorial-3"]');
   await card.waitFor();
   await card.locator('[data-test-id="calendar-task-overdue"]').waitFor();
-  assert.match(await card.innerText(), /Draft/);
+  await card.locator('[data-test-id="calendar-task-status-label"]').waitFor();
+  assert.equal(await card.getAttribute("data-task-status"), "pending");
 
   const cell = page.locator('[role="cell"][data-date]').filter({ has: card });
   await cell.locator(".calendar-more").click();
@@ -23,7 +24,8 @@ test("overdue tasks remain marked in month, week, and the overflow list", async 
   await page.getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Week" }).click();
   await page.getByRole("button", { name: "Previous" }).click();
   await card.locator('[data-test-id="calendar-task-overdue"]').waitFor();
-  assert.match(await card.innerText(), /Draft/);
+  await card.locator('[data-test-id="calendar-task-status-label"]').waitFor();
+  assert.equal(await card.getAttribute("data-task-status"), "pending");
 });
 
 test("a crowded day opens its extra tasks while dragging is enabled", async () => {
