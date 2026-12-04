@@ -53,13 +53,20 @@ defmodule OperatelyWeb.AccountAuth do
   Prepare the replacement token here; the mutation inserts it in that transaction.
   """
   def renew_session_on_password_change(conn, account) do
-    conn = fetch_cookies(conn, signed: [@remember_me_cookie])
+    conn = fetch_cookies(conn, signed: [@remember_me_cookie, @device_cookie])
     remembered_token = conn.cookies[@remember_me_cookie]
     remembered_account = remembered_token && People.get_account_by_session_token(remembered_token)
     params = if remembered_account && remembered_account.id == account.id, do: %{"remember_me" => "true"}, else: %{}
 
+    device_secret =
+      case conn.cookies do
+        %{@device_cookie => secret} -> secret
+        %{"_operately_desktop" => "1"} -> :crypto.strong_rand_bytes(32)
+        _ -> nil
+      end
+
     {token, session_token} = People.AccountToken.build_session_token(account)
-    session_token = %{session_token | desktop_device_hash: desktop_device_hash(conn)}
+    session_token = %{session_token | desktop_device_hash: device_secret && :crypto.hash(:sha256, device_secret)}
 
     conn
     |> assign(:password_change_session_token, session_token)
@@ -69,6 +76,7 @@ defmodule OperatelyWeb.AccountAuth do
         |> renew_session()
         |> put_token_in_session(token)
         |> maybe_write_remember_me_cookie(token, params)
+        |> put_desktop_cookies(device_secret)
 
       conn ->
         conn
@@ -89,8 +97,7 @@ defmodule OperatelyWeb.AccountAuth do
     record_login(conn, account, nil)
 
     conn
-    |> put_resp_cookie(@device_cookie, secret, sign: true, max_age: @max_age, same_site: "Lax")
-    |> put_resp_cookie("_operately_desktop", "1", max_age: @max_age, same_site: "Lax")
+    |> put_desktop_cookies(secret)
     |> activate_session(token, %{"remember_me" => "true"}, after_login_path(account))
   end
 
@@ -98,6 +105,14 @@ defmodule OperatelyWeb.AccountAuth do
     conn
     |> put_flash(:desktop_account, account.email)
     |> activate_session(token, %{"remember_me" => "true"}, after_login_path(account))
+  end
+
+  defp put_desktop_cookies(conn, nil), do: conn
+
+  defp put_desktop_cookies(conn, secret) do
+    conn
+    |> put_resp_cookie(@device_cookie, secret, sign: true, max_age: @max_age, same_site: "Lax")
+    |> put_resp_cookie("_operately_desktop", "1", max_age: @max_age, same_site: "Lax")
   end
 
   defp maybe_write_remember_me_cookie(conn, token, %{"remember_me" => "true"}) do
