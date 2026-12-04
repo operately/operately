@@ -30,17 +30,19 @@ defmodule OperatelyWeb.DesktopSessionController do
 
     conn
     |> put_session(:desktop_verifier, verifier)
-    |> render(:session, step: step, challenge: DesktopSignIn.challenge(verifier), accounts: accounts)
+    |> render(:session, step: step, challenge: DesktopSignIn.challenge(verifier), accounts: accounts, signup?: signup_enabled?())
   end
+
+  defp signup_enabled?, do: Application.get_env(:operately, :allow_signup_with_email) || Application.get_env(:operately, :allow_signup_with_google)
 
   def authorize(conn, params) do
     with {:ok, port, challenge} <- callback_params(params) do
       cond do
         is_nil(conn.assigns.current_account) ->
-          auth_redirect(conn, port, challenge)
+          auth_redirect(conn, params, port, challenge)
 
         conn.method == "GET" ->
-          render(conn, :session, step: :approve, port: port, challenge: challenge)
+          render(conn, :session, step: :approve, port: port, challenge: challenge, intent: params["intent"])
 
         true ->
           {:ok, code} = DesktopSignIn.issue(conn.assigns.current_account, challenge)
@@ -53,14 +55,15 @@ defmodule OperatelyWeb.DesktopSessionController do
 
   def change_browser_account(conn, params) do
     case callback_params(params) do
-      {:ok, port, challenge} -> conn |> AccountAuth.end_account_session() |> auth_redirect(port, challenge)
+      {:ok, port, challenge} -> conn |> AccountAuth.end_account_session() |> auth_redirect(params, port, challenge)
       :error -> conn |> put_status(400) |> render(:session, step: :error)
     end
   end
 
-  defp auth_redirect(conn, port, challenge) do
+  defp auth_redirect(conn, params, port, challenge) do
     return_to = "/desktop/authorize?" <> URI.encode_query(%{port: port, challenge: challenge})
-    redirect(conn, to: "/log_in?" <> URI.encode_query(%{redirect_to: return_to}))
+    path = if params["intent"] == "signup" && signup_enabled?(), do: "/sign_up", else: "/log_in"
+    redirect(conn, to: path <> "?" <> URI.encode_query(%{redirect_to: return_to}))
   end
 
   def finish(conn, params) do
