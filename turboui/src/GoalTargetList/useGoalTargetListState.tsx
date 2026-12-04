@@ -96,6 +96,11 @@ export function useGoalTargetListState(props: GoalTargetList.Props): State {
     },
 
     startEditing: (id: string) => {
+      const target = targetsRef.current.find((item) => item.id === id);
+      if (target?.kpiId && props.onEditKpiTarget) {
+        props.onEditKpiTarget(target);
+        return;
+      }
       updateTargetState(id, (target) => ({ ...target, mode: "edit" as const }));
     },
     cancelEdit: (id: string) => {
