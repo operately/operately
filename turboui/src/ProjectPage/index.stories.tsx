@@ -474,6 +474,21 @@ export const CalendarView: Story = {
   },
 };
 
+const firstSunday = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+firstSunday.setDate(firstSunday.getDate() + ((7 - firstSunday.getDay()) % 7));
+
+export const CrowdedCalendarView: Story = {
+  ...CalendarView,
+  args: {
+    tasks: mockTasks("project")
+      .slice(0, 12)
+      .map((task) => ({
+        ...task,
+        dueDate: createContextualDate(firstSunday, "day"),
+      })),
+  },
+};
+
 export const OverdueCheckIn: Story = {
   render: () => {
     const championSearch = usePersonFieldSearch(people);
