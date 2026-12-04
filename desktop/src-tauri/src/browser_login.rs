@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use tauri::{Url, WebviewWindow};
 use tiny_http::{Header, Method, Response, Server};
 
-const LOGIN_TIMEOUT: Duration = Duration::from_secs(300);
+const LOGIN_TIMEOUT: Duration = Duration::from_secs(900);
 
 fn valid_token(value: &str) -> bool {
     value.len() == 43
@@ -52,6 +52,9 @@ fn receive_approval(
         .query_pairs_mut()
         .append_pair("challenge", &challenge)
         .append_pair("port", &port.to_string());
+    if url.query_pairs().any(|(key, value)| key == "intent" && value == "signup") {
+        authorize.query_pairs_mut().append_pair("intent", "signup");
+    }
     open_browser(&authorize)?;
 
     let callback = format!("/operately/{challenge}?code=");
@@ -94,13 +97,14 @@ mod tests {
         let challenge = "a".repeat(43);
         let code = "b".repeat(43);
         let start = Url::parse(&format!(
-            "https://work.example/desktop/browser?challenge={challenge}"
+            "https://work.example/desktop/browser?challenge={challenge}&intent=signup"
         ))
         .unwrap();
         let mut pending_browser = None;
         let returned = receive_approval(&start, || true, |authorize| {
             assert_eq!(authorize.origin(), start.origin());
             assert_eq!(authorize.path(), "/desktop/authorize");
+            assert!(authorize.query_pairs().any(|(k, v)| k == "intent" && v == "signup"));
             let port: u16 = authorize.query_pairs().find(|(name, _)| name == "port").unwrap().1.parse().unwrap();
             let mut browser = TcpStream::connect(("127.0.0.1", port))?;
             browser.set_read_timeout(Some(Duration::from_secs(5)))?;
