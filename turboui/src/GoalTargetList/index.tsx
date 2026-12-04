@@ -37,6 +37,8 @@ export namespace GoalTargetList {
     to: number;
     value: number | null;
     canUpdateValue?: boolean;
+    kpiId?: string | null;
+    baselinePeriod?: string | null;
     unit: string;
     name: string;
     index: number;
@@ -72,6 +74,7 @@ export namespace GoalTargetList {
 
     canReorder?: boolean;
     showEditButton?: boolean;
+    onEditKpiTarget?: (target: Target) => void;
     showUpdateButton?: boolean;
 
     addActive?: boolean;

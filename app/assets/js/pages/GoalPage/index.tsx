@@ -34,6 +34,7 @@ import {
   useResourceHubDocsQueries,
   type ResourceHubDocsAndFilesData as GoalDocsAndFilesData,
 } from "@/models/resourceHubs/docsQueries";
+import { useKpiTargetEditor } from "./useKpiTargetEditor";
 import { useChecklists } from "./useChecklists";
 import { loader, useLoadedData, useRefresh } from "./loader";
 import { useGoalContentQueries } from "./contentQueries";
@@ -56,6 +57,8 @@ function Page() {
   const currentUser = useMe();
   const showKpiTargets = useWorkMapV2Enabled();
   const kpiLinks = useKpiGoalLinks(goal.id, showKpiTargets);
+
+  const kpiTargetEditor = useKpiTargetEditor(goal.id, showKpiTargets && goal.permissions.canEdit);
 
   const updateName = Goals.useUpdateGoalName();
   const updateDescription = Goals.useUpdateGoalDescription();
@@ -220,6 +223,7 @@ function Page() {
   const props: GoalPage.Props = {
     ...spaceProps,
     kpiLinks,
+    kpiTargetEditor,
     closeLink: paths.goalClosePath(goal.id),
     reopenLink: paths.goalReopenPath(goal.id),
     newCheckInLink: paths.goalCheckInNewPath(goal.id),
@@ -478,6 +482,8 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
       to: target.to,
       value: target.value ?? null,
       canUpdateValue: !target.baselinePeriod,
+      kpiId: target.kpiId,
+      baselinePeriod: target.baselinePeriod,
       unit: target.unit,
       index: target.index,
       mode: "view" as const,
