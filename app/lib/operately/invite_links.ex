@@ -47,6 +47,30 @@ defmodule Operately.InviteLinks do
     end
   end
 
+  # Call inside a transaction after locking the invited account. Recheck the
+  # submitted token under the lock so a refreshed invitation cannot be reused.
+  def get_personal_invite_link_for_update(id, token) do
+    from(il in InviteLink,
+      where: il.id == ^id and il.token == ^token and il.type == :personal and not is_nil(il.person_id),
+      lock: "FOR UPDATE"
+    )
+    |> Repo.one()
+    |> case do
+      nil -> {:error, :invite_link_invalid}
+      invite_link -> validate_personal_invite_link(invite_link)
+    end
+  end
+
+  # Hold the account row lock first so competing completions cannot lock
+  # different personal invitations before this account-wide update.
+  def revoke_personal_invite_links_for_account(account_id) do
+    from(il in InviteLink,
+      join: person in assoc(il, :person),
+      where: person.account_id == ^account_id and il.type == :personal and il.is_active
+    )
+    |> Repo.update_all(set: [is_active: false, updated_at: DateTime.utc_now() |> DateTime.truncate(:second)])
+  end
+
   def fetch_or_create_invite_link(attrs) do
     case get_invite_link(attrs.company_id) do
       {:error, :not_found} -> create_invite_link(attrs)

@@ -19,6 +19,22 @@ defmodule OperatelyWeb.AccountAuthTest do
   end
 
   describe "log_in_account/3" do
+    test "first login revokes outstanding personal provisioning invitations", %{conn: conn} do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      conn = AccountAuth.log_in_account(conn, invites.account)
+      assert get_session(conn, :account_token)
+      refute Operately.Repo.reload!(invites.invitation_a).is_active
+      refute Operately.Repo.reload!(invites.invitation_b).is_active
+      assert Operately.Repo.reload!(invites.account).hashed_password == invites.account.hashed_password
+    end
+
+    test "does not issue a session when the first-login transaction fails", %{conn: conn, account: account} do
+      Operately.Repo.delete!(account)
+      session_count = Operately.Repo.aggregate(People.AccountToken, :count)
+      assert_raise MatchError, fn -> AccountAuth.log_in_account(conn, account) end
+      assert Operately.Repo.aggregate(People.AccountToken, :count) == session_count
+    end
+
     test "preserves internal template return paths", %{conn: conn, account: account} do
       path = "/templates/example/use"
       conn = AccountAuth.log_in_account(conn, account, %{"redirect_to" => path})

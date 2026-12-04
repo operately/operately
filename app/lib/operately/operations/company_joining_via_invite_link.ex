@@ -53,6 +53,9 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
         Logger.info("Company-wide invite blocked because the company is at its member limit")
         {:error, error}
 
+      {:error, :account, _reason, _changes} ->
+        {:error, :invite_token_invalid}
+
       {:error, :account_first_login, reason, _changes} ->
         Logger.error("Failed to mark account first login: #{inspect(reason)}")
         {:error, :person_creation_failed}
@@ -106,14 +109,17 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
 
   defp handle_operation(account, invite_link = %{type: :personal}) do
     Multi.new()
-    |> Multi.put(:invite_link, invite_link)
-    |> Multi.run(:validate_invite_link, fn _, %{invite_link: invite_link} ->
-      InviteLinks.validate_personal_invite_link(invite_link)
+    |> Multi.run(:account, fn repo, _ ->
+      Operately.Repo.Locking.lock_for_update(repo, account)
     end)
+    |> Multi.run(:validate_invite_link, fn _, _ ->
+      InviteLinks.get_personal_invite_link_for_update(invite_link.id, invite_link.token)
+    end)
+    |> Multi.run(:invite_link, fn _, %{validate_invite_link: current} -> {:ok, current} end)
     |> Multi.run(:person, fn _, %{invite_link: invite_link} ->
       {:ok, People.get_person!(invite_link.person_id)}
     end)
-    |> Multi.run(:validate_person, fn _, %{person: person} ->
+    |> Multi.run(:validate_person, fn _, %{person: person, account: account} ->
       cond do
         person.account_id != account.id ->
           {:error, :invite_link_not_for_person}
@@ -123,7 +129,7 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
           {:ok, person}
       end
     end)
-    |> Multi.run(:account_first_login, fn _, _ ->
+    |> Multi.run(:account_first_login, fn _, %{account: account} ->
       People.mark_account_first_login(account)
     end)
     |> insert_activity()

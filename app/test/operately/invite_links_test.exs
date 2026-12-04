@@ -316,6 +316,15 @@ defmodule Operately.InviteLinksTest do
       refute Repo.exists?(from a in Activity, where: a.action == "company_member_joined" and a.author_id == ^ctx.new_account.id)
     end
 
+    test "authenticated onboarding revokes personal invitations across companies", _ctx do
+      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
+      assert {:ok, person} = InviteLinks.join_company_via_invite_link(invites.account, invites.invitation_b.token)
+      assert person.id == invites.member_b.id
+      assert Repo.reload!(invites.account).hashed_password == invites.account.hashed_password
+      refute Repo.reload!(invites.invitation_a).is_active
+      refute Repo.reload!(invites.invitation_b).is_active
+    end
+
     test "joins company via personal invite link for invited account", ctx do
       member =
         PeopleFixtures.person_fixture_with_account(%{
@@ -381,14 +390,14 @@ defmodule Operately.InviteLinksTest do
 
       member = Repo.preload(member, :account)
       account = member.account
-      {:ok, _} = Operately.People.mark_account_first_login(account)
-      reloaded_account = Repo.get!(Operately.People.Account, account.id)
+      reloaded_account = account |> Ecto.Changeset.change(first_login_at: ~U[2026-01-01 00:00:00Z]) |> Repo.update!()
 
       assert {:ok, person} = InviteLinks.join_company_via_invite_link(account, invite_link.token)
       assert person.id == member.id
 
       latest_account = Repo.get!(Operately.People.Account, account.id)
       assert latest_account.first_login_at == reloaded_account.first_login_at
+      assert latest_account.hashed_password == reloaded_account.hashed_password
 
       reloaded_link = Repo.reload(invite_link)
       refute reloaded_link.is_active
