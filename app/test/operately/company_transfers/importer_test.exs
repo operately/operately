@@ -58,6 +58,9 @@ defmodule Operately.CompanyTransfers.ImporterTest do
       assert completed.status == :completed
       assert_enqueued(worker: CompanyIndexWorker, args: %{company_id: completed.company_id})
 
+      assert :ok = perform_job(Operately.CompanyTransfers.ImportWorker, %{import_run_id: completed.id})
+      assert Repo.reload!(completed) == completed
+
       imported_project = Repo.get_by!(Project, company_id: completed.company_id, name: ctx.project.name)
       imported_document = Document |> Repo.all() |> Enum.find(&(&1.name == ctx.document.name and &1.id != ctx.document.id))
       imported_person = Repo.get_by!(Person, company_id: completed.company_id, account_id: ctx.account.id)
@@ -82,13 +85,20 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     end)
   end
 
-  test "a failed indexing job insert rolls back import completion", ctx do
+  test "a failed indexing job insert rolls back the destination company before onboarding", ctx do
+    ctx = Factory.add_company_member(ctx, :member)
+    member_email = ctx.member.email
+
     Oban.Testing.with_testing_mode(:manual, fn ->
       assert {:ok, import_run} = export_and_stage_import(ctx)
+      company_count = Repo.aggregate(Company, :count)
 
       Repo.query!("ALTER TABLE oban_jobs ADD CONSTRAINT reject_company_index CHECK (worker <> 'Operately.Search.CompanyIndexWorker')")
 
-      assert {:error, _reason} = Importer.run(import_run)
+      assert {:error, {:exception, message}} = Importer.run(import_run)
+      assert message =~ "reject_company_index"
+      assert Repo.aggregate(Company, :count) == company_count
+      refute_received {:email, %{to: [{_, ^member_email}]}}
       refute CompanyTransfers.get_import_run(import_run.id).status == :completed
       refute_enqueued(worker: CompanyIndexWorker)
     end)
@@ -1138,6 +1148,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
 
     assert imported_blob.id != ctx.embedded_blob.id
     assert imported_blob.storage_type == String.to_existing_atom(Application.get_env(:operately, :storage_type))
+    assert completed_run.files_count == 1
     assert File.read!(storage_path(imported_blob)) == "embedded payload"
 
     [blob_node] = imported_document.content["content"]

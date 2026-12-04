@@ -28,11 +28,24 @@ defmodule Operately.Search.IndexMaintenance.EntrySynchronizer do
     synchronize(source_type, source_adapter, source_records, &Indexer.repair_all_locked/1)
   end
 
+  def reconcile_ids(source_adapter, source_ids) do
+    source_type = source_adapter.source_type()
+
+    with {:ok, records} <- source_adapter.fetch_by_ids(source_ids),
+         {:ok, result} <- repair_locked(source_type, source_adapter, records),
+         missing_ids = source_ids -- Enum.map(records, &Source.id!/1),
+         {:ok, deleted_count} <- Indexer.delete_many(Enum.map(missing_ids, &{source_type, &1})) do
+      {:ok, %{result | processed: length(source_ids), deleted_orphans: deleted_count}}
+    end
+  end
+
   defp synchronize(source_type, source_adapter, source_records, write_entries) do
     with {:ok, prepared_changes} <- prepare_index_changes(source_type, source_adapter, source_records),
          {:ok, write_summary} <- write_entries.(prepared_changes.entries),
          invalid_entry_keys = Enum.map(write_summary.invalid_entries, &{source_type, &1.source_id}),
          {:ok, _deleted_count} <- Indexer.delete_many(prepared_changes.deletion_keys ++ invalid_entry_keys) do
+      Enum.each(invalid_entry_keys, fn {type, id} -> log_invalid(type, id, "invalid_search_entry") end)
+
       {:ok,
        %BatchResult{
          processed: length(source_records),
@@ -76,7 +89,7 @@ defmodule Operately.Search.IndexMaintenance.EntrySynchronizer do
 
   defp reject_entry(changes, source_type, source_id, category) do
     category = ErrorCategory.sanitize(category)
-    Logger.warning("Search source entry could not be built", source_type: source_type, reason: category)
+    log_invalid(source_type, source_id, category)
 
     %{
       changes
@@ -88,4 +101,12 @@ defmodule Operately.Search.IndexMaintenance.EntrySynchronizer do
 
   defp invalid_entry_error([]), do: nil
   defp invalid_entry_error(_invalid_entries), do: "invalid_search_entry"
+
+  defp log_invalid(source_type, source_id, reason) do
+    Logger.warning("Search source entry could not be built for #{source_type} #{source_id} (#{reason})",
+      source_type: source_type,
+      source_id: source_id,
+      reason: reason
+    )
+  end
 end

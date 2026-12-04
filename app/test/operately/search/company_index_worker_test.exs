@@ -5,6 +5,7 @@ defmodule Operately.Search.CompanyIndexWorkerTest do
   import Ecto.Query
 
   alias Operately.Repo
+  alias Operately.Search
   alias Operately.Search.{CompanyIndexWorker, Entry, IndexRun, SourceRegistry}
   alias Operately.Support.{Factory, RichText}
 
@@ -73,6 +74,34 @@ defmodule Operately.Search.CompanyIndexWorkerTest do
       assert :ok = CompanyIndexWorker.perform(%Oban.Job{args: args})
       assert %{failure: 0} = Oban.drain_queue(queue: :search_maintenance, with_recursion: true)
       assert Repo.aggregate(from(entry in Entry, where: entry.company_id == ^ctx.company.id), :count) == length(indexed)
+    end)
+  end
+
+  test "a permanently invalid document is reported and a document in a later batch becomes searchable" do
+    Application.put_env(:operately, :search_index_batch_size, 1)
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      ctx =
+        Factory.setup(%{})
+        |> Factory.add_space(:space)
+        |> Factory.add_resource_hub(:hub, :space, :creator)
+        |> Factory.add_document(:first, :hub, content: RichText.rich_text("Quasar"))
+        |> Factory.add_document(:second, :hub, content: RichText.rich_text("Quasar"))
+
+      [invalid, valid] = Enum.sort_by([ctx.first, ctx.second], & &1.id)
+      invalid |> Ecto.Changeset.change(name: "") |> Repo.update!()
+      Repo.delete_all(from entry in Entry, where: entry.company_id == ^ctx.company.id)
+
+      assert {:ok, _job} = Oban.insert(CompanyIndexWorker.new(%{company_id: ctx.company.id}))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert %{failure: 0} = Oban.drain_queue(queue: :search_maintenance, with_recursion: true)
+        end)
+
+      assert log =~ invalid.id
+      assert log =~ "missing_title"
+      assert Enum.map(Search.search_company(ctx.creator, "Quasar"), & &1.id) == [valid.id]
     end)
   end
 

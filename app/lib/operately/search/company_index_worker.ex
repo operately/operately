@@ -14,8 +14,9 @@ defmodule Operately.Search.CompanyIndexWorker do
   import Ecto.Query
 
   alias Operately.Repo
-  alias Operately.Search.SourceIndexer
   alias Operately.Search.CompanyQuery.{CoreWorkItems, ResourceHubItems}
+  alias Operately.Search.IndexMaintenance.EntrySynchronizer
+  alias Operately.Search.SourceRegistry
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"company_id" => company_id} = args}) do
@@ -61,8 +62,10 @@ defmodule Operately.Search.CompanyIndexWorker do
       source_type = hd(group).source_type
       source_ids = Enum.map(group, & &1.source_id)
 
-      case SourceIndexer.sync_all(source_type, source_ids) do
-        {:ok, _summary} -> {:cont, :ok}
+      with {:ok, adapter} <- SourceRegistry.fetch(source_type),
+           {:ok, _result} <- EntrySynchronizer.reconcile_ids(adapter, source_ids) do
+        {:cont, :ok}
+      else
         {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
