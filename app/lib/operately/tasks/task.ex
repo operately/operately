@@ -54,7 +54,6 @@ defmodule Operately.Tasks.Task do
     field :size, :string
     field :description, :map
 
-    field :deprecated_due_date, :naive_datetime
     embeds_one :due_date, Operately.ContextualDates.ContextualDate, on_replace: :update
     embeds_many :reminders, Operately.Tasks.Reminder, on_replace: :delete
 
@@ -85,7 +84,6 @@ defmodule Operately.Tasks.Task do
     task
     |> cast(attrs, [
       :name,
-      :deprecated_due_date,
       :description,
       :size,
       :priority,
