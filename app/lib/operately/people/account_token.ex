@@ -17,6 +17,7 @@ defmodule Operately.People.AccountToken do
   @foreign_key_type :binary_id
   schema "accounts_tokens" do
     field :token, :binary
+    field :desktop_device_hash, :binary
     field :context, :string
     field :sent_to, :string
     belongs_to :account, Operately.People.Account
@@ -57,13 +58,13 @@ defmodule Operately.People.AccountToken do
   not expired (after @session_validity_in_days).
   """
   def verify_session_token_query(token) do
-    query =
-      from token in token_and_context_query(token, "session"),
-        join: account in assoc(token, :account),
-        where: token.inserted_at > ago(@session_validity_in_days, "day") and is_nil(account.deleted_at),
-        select: account
+    {:ok, from([t, a] in valid_sessions(), where: t.token == ^token, select: a)}
+  end
 
-    {:ok, query}
+  def valid_sessions do
+    from t in AccountToken,
+      join: a in assoc(t, :account),
+      where: t.context == "session" and t.inserted_at > ago(@session_validity_in_days, "day") and is_nil(a.deleted_at)
   end
 
   @doc """

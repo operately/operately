@@ -91,6 +91,40 @@ defmodule OperatelyWeb.AccountAuthTest do
 
       conn = send_resp(conn, 200, "{}")
       refute get_session(conn, :to_be_removed)
+      refute Map.has_key?(conn.resp_cookies, "_operately_desktop")
+      refute Map.has_key?(conn.resp_cookies, "_operately_desktop_device")
+    end
+
+    test "renews desktop cookies with the remembered session and keeps the device identity", %{conn: conn, account: account} do
+      desktop = AccountAuth.log_in_desktop_account(conn, account)
+      device_hash = :crypto.hash(:sha256, desktop.cookies["_operately_desktop_device"])
+
+      request =
+        desktop.resp_cookies
+        |> Enum.reduce(conn, fn {name, cookie}, conn -> put_req_cookie(conn, name, cookie.value) end)
+        |> AccountAuth.renew_session_on_password_change(account)
+
+      assert {:ok, %{}} = change_password(request, account)
+      response = send_resp(request, 200, "{}")
+      assert %{max_age: max_age} = response.resp_cookies[@remember_me_cookie]
+      assert %{value: "1", max_age: ^max_age} = response.resp_cookies["_operately_desktop"]
+      assert %{value: signed_device, max_age: ^max_age} = response.resp_cookies["_operately_desktop_device"]
+
+      assert AccountAuth.desktop_device_hash(put_req_cookie(conn, "_operately_desktop_device", signed_device)) == device_hash
+      assert {_, token} = People.DesktopSessions.lookup(device_hash, account.id)
+      assert token == get_session(response, :account_token)
+    end
+
+    test "keeps an older desktop installation signed in as a saved account after a password change", %{conn: conn, account: account} do
+      request = conn |> put_req_cookie("_operately_desktop", "1") |> AccountAuth.renew_session_on_password_change(account)
+      assert {:ok, %{}} = change_password(request, account)
+      response = send_resp(request, 200, "{}")
+
+      assert %{value: "1", max_age: 5_184_000} = response.resp_cookies["_operately_desktop"]
+      device = response.resp_cookies["_operately_desktop_device"].value
+      hash = AccountAuth.desktop_device_hash(put_req_cookie(conn, "_operately_desktop_device", device))
+      assert {_, token} = People.DesktopSessions.lookup(hash, account.id)
+      assert token == get_session(response, :account_token)
     end
 
     test "a delayed response cannot recreate a session revoked by a later password change", %{conn: conn, account: account} do

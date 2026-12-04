@@ -8,17 +8,17 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:26
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:49
 msgid "Return to the Operately desktop app."
 msgstr "Вернитесь в настольное приложение Operately."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:40
 msgid "Sign in to the desktop app as %{email}?"
 msgstr "Войти в настольное приложение с учётной записью %{email}?"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:18
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:32
 msgid "Sign in with your browser"
 msgstr "Войти через браузер"
 
@@ -4809,7 +4809,7 @@ msgstr[3] "%{count} подходящего проекта"
 
 #.frontend
 #: ../turboui/src/BillingPickCompanyPage/index.tsx:54
-#: ../turboui/src/LobbyPage/index.tsx:97
+#: ../turboui/src/LobbyPage/index.tsx:106
 msgid "1 member"
 msgid_plural "%{count} members"
 msgstr[0] "%{count} участник"
@@ -5646,7 +5646,7 @@ msgstr "API-токен создан"
 #: ../turboui/src/AccountApiTokensPage/index.tsx:75
 #: ../turboui/src/AccountApiTokensPage/index.tsx:82
 #: ../turboui/src/AccountApiTokensUsagePage/index.tsx:24
-#: ../turboui/src/CompanyNavigation/User.tsx:62
+#: ../turboui/src/CompanyNavigation/User.tsx:100
 msgid "API Tokens"
 msgstr "API-токены"
 
@@ -5709,8 +5709,8 @@ msgid "Access mode for new token"
 msgstr "Режим доступа для нового токена"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/User.tsx:33
-#: ../turboui/src/CompanyNavigation/index.tsx:139
+#: ../turboui/src/CompanyNavigation/User.tsx:39
+#: ../turboui/src/CompanyNavigation/index.tsx:140
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:311
 msgid "Account"
 msgstr "Учётная запись"
@@ -5745,6 +5745,13 @@ msgstr "Не удалось удалить учётную запись"
 #: lib/operately_web/api/invitations.ex:168
 msgid "Account not found"
 msgstr "Учётная запись не найдена"
+
+#.elixir
+#.frontend
+#: ../turboui/src/CompanyNavigation/User.tsx:51
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:25
+msgid "Accounts on this device"
+msgstr "Учётные записи на этом устройстве"
 
 #.frontend
 #: ../turboui/src/StatusBadge/index.tsx:103
@@ -6086,6 +6093,11 @@ msgstr "Добавить изображение или файл"
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:115
 msgid "Add annotation"
 msgstr "Добавить примечание"
+
+#.frontend
+#: ../turboui/src/CompanyNavigation/User.tsx:83
+msgid "Add another account"
+msgstr "Добавить другую учётную запись"
 
 #.frontend
 #: ../turboui/src/SpaceMemberFields/index.stories.tsx:90
@@ -7081,7 +7093,7 @@ msgstr "Аутентификация завершена. Вернитесь в C
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:28
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:51
 msgid "Authentication failed"
 msgstr "Аутентификация не удалась"
 
@@ -7155,9 +7167,11 @@ msgstr "Автоматически"
 msgid "Avatar file is too large"
 msgstr "Файл фотографии профиля слишком большой"
 
+#.elixir
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:95
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:90
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:33
 msgid "Back"
 msgstr "Назад"
 
@@ -8137,7 +8151,7 @@ msgstr "Выбрать ZIP-архив"
 
 #.elixir
 #.frontend
-#: ../turboui/src/LobbyPage/index.tsx:32
+#: ../turboui/src/LobbyPage/index.tsx:34
 #: lib/operately_web/controllers/mcp_oauth_controller.ex:165
 msgid "Choose a Company"
 msgstr "Выберите компанию"
@@ -8664,7 +8678,7 @@ msgstr "Компания"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:62
-#: ../turboui/src/CompanyNavigation/index.tsx:143
+#: ../turboui/src/CompanyNavigation/index.tsx:144
 msgid "Company Admin"
 msgstr "Управление компанией"
 
@@ -9469,8 +9483,8 @@ msgstr "Создать API-токен"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:68
-#: ../turboui/src/CompanyNavigation/index.tsx:150
-#: ../turboui/src/LobbyPage/index.tsx:117
+#: ../turboui/src/CompanyNavigation/index.tsx:151
+#: ../turboui/src/LobbyPage/index.tsx:126
 #: assets/js/pages/NewCompanyPage/index.tsx:85
 msgid "Create Company"
 msgstr "Создать компанию"
@@ -9806,6 +9820,11 @@ msgstr "Текущие участники команды"
 #: lib/operately/md/goal.ex:95
 msgid "Current Value"
 msgstr "Текущее значение"
+
+#.frontend
+#: ../turboui/src/CompanyNavigation/User.tsx:76
+msgid "Current account"
+msgstr "Текущая учётная запись"
 
 #.frontend
 #: ../turboui/src/AccountChangeEmailPage/EnterEmailStep.tsx:34
@@ -13010,8 +13029,8 @@ msgstr "С этой ссылкой что-то не так. Проверьте �
 #: ../turboui/src/AccountSecurityPage/index.tsx:21
 #: ../turboui/src/AccountSettingsPage/index.tsx:45
 #: ../turboui/src/CompanyAdminPage/index.tsx:53
-#: ../turboui/src/CompanyNavigation/index.tsx:115
-#: ../turboui/src/CompanyNavigation/index.tsx:226
+#: ../turboui/src/CompanyNavigation/index.tsx:116
+#: ../turboui/src/CompanyNavigation/index.tsx:233
 #: ../turboui/src/HomePage/index.tsx:20
 #: ../turboui/src/ProfileEditPage/index.tsx:81
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:23
@@ -14011,7 +14030,7 @@ msgid "Let's get started"
 msgstr "Давайте начнём"
 
 #.frontend
-#: ../turboui/src/LobbyPage/index.tsx:42
+#: ../turboui/src/LobbyPage/index.tsx:51
 msgid "Let's get you started"
 msgstr "Давайте начнём"
 
@@ -14288,7 +14307,7 @@ msgstr "Загрузка…"
 #~ msgstr "Выбор компании"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:160
+#: ../turboui/src/CompanyNavigation/index.tsx:167
 msgid "Log Out"
 msgstr "Выйти"
 
@@ -14357,7 +14376,7 @@ msgstr "Долгосрочные результаты, над которыми �
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:50
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:57
-#: ../turboui/src/CompanyNavigation/User.tsx:65
+#: ../turboui/src/CompanyNavigation/User.tsx:103
 msgid "MCP Connections"
 msgstr "MCP-подключения"
 
@@ -14968,8 +14987,8 @@ msgid "My upcoming work"
 msgstr "Мои предстоящие дела"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:123
-#: ../turboui/src/CompanyNavigation/index.tsx:238
+#: ../turboui/src/CompanyNavigation/index.tsx:124
+#: ../turboui/src/CompanyNavigation/index.tsx:245
 msgid "My work"
 msgstr "Моя работа"
 
@@ -15064,7 +15083,7 @@ msgid "Navbar update badge"
 msgstr "Уведомление о новой версии в навигации"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:100
+#: ../turboui/src/CompanyNavigation/index.tsx:101
 msgid "Navigation menu"
 msgstr "Меню навигации"
 
@@ -16122,8 +16141,8 @@ msgstr "Параметры уведомлений"
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:61
 #: ../turboui/src/CompanyNavigation/Bell.tsx:26
-#: ../turboui/src/CompanyNavigation/User.tsx:56
-#: ../turboui/src/CompanyNavigation/index.tsx:135
+#: ../turboui/src/CompanyNavigation/User.tsx:94
+#: ../turboui/src/CompanyNavigation/index.tsx:136
 #: ../turboui/src/SidebarSection/index.tsx:34
 #: assets/js/pages/NotificationsPage/index.tsx:38
 #: assets/js/pages/NotificationsPage/index.tsx:41
@@ -16539,7 +16558,7 @@ msgid "Or, if you've used Operately before"
 msgstr "Или, если вы уже пользовались Operately"
 
 #.frontend
-#: ../turboui/src/LobbyPage/index.tsx:62
+#: ../turboui/src/LobbyPage/index.tsx:71
 msgid "Or, visit the <actionLink>Admin Panel</actionLink>."
 msgstr "Или перейдите в <actionLink>панель администратора</actionLink>."
 
@@ -16745,7 +16764,7 @@ msgstr "Пароль"
 #: ../turboui/src/AccountPage/index.tsx:67
 #: ../turboui/src/AccountSecurityPage/index.tsx:24
 #: ../turboui/src/AccountSecurityPage/index.tsx:26
-#: ../turboui/src/CompanyNavigation/User.tsx:59
+#: ../turboui/src/CompanyNavigation/User.tsx:97
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:54
 msgid "Password & Security"
 msgstr "Пароль и безопасность"
@@ -17509,8 +17528,8 @@ msgstr "Продукты"
 
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:49
-#: ../turboui/src/CompanyNavigation/User.tsx:50
-#: assets/js/pages/ProfilePage/index.tsx:56
+#: ../turboui/src/CompanyNavigation/User.tsx:88
+#: assets/js/pages/ProfilePage/index.tsx:59
 msgid "Profile"
 msgstr "Профиль"
 
@@ -18906,7 +18925,7 @@ msgstr "Восстановлена прежняя дата начала рабо
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/Review.tsx:18
-#: ../turboui/src/CompanyNavigation/index.tsx:127
+#: ../turboui/src/CompanyNavigation/index.tsx:128
 #: ../turboui/src/ReviewPage/index.tsx:83
 #: ../turboui/src/ReviewPage/index.tsx:132
 msgid "Review"
@@ -19160,7 +19179,7 @@ msgstr "Сб"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:74
-#: ../turboui/src/CompanyNavigation/index.tsx:155
+#: ../turboui/src/CompanyNavigation/index.tsx:156
 #: ee/assets/js/layouts/SaasAdminLayout.tsx:37
 msgid "Saas Admin Panel"
 msgstr "Управление системой"
@@ -20018,7 +20037,7 @@ msgstr "Задать срок выполнения"
 #: ../turboui/src/AccountPage/index.tsx:55
 #: ../turboui/src/AccountSettingsPage/index.tsx:50
 #: ../turboui/src/AccountSettingsPage/index.tsx:52
-#: ../turboui/src/CompanyNavigation/User.tsx:53
+#: ../turboui/src/CompanyNavigation/User.tsx:91
 #: ../turboui/src/TaskBoard/components/TasksMenu.tsx:45
 msgid "Settings"
 msgstr "Настройки"
@@ -20192,7 +20211,7 @@ msgstr "Войти"
 
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:76
-#: ../turboui/src/CompanyNavigation/User.tsx:68
+#: ../turboui/src/CompanyNavigation/User.tsx:106
 msgid "Sign Out"
 msgstr "Выйти"
 
@@ -20208,10 +20227,11 @@ msgstr "Зарегистрироваться"
 msgid "Sign Up & Join %{companyName}"
 msgstr "Зарегистрироваться и присоединиться к «%{companyName}»"
 
+#.elixir
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:24
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:41
 msgid "Sign in"
 msgstr "Войти"
 
@@ -20229,6 +20249,16 @@ msgstr "Войти через Codex"
 #: assets/js/features/auth/Buttons.tsx:31
 msgid "Sign in with Google"
 msgstr "Войти через Google"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:47
+msgid "Sign out in this browser and use another account"
+msgstr "Выйти в этом браузере и использовать другую учётную запись"
+
+#.frontend
+#: ../turboui/src/CompanyNavigation/User.tsx:106
+msgid "Sign out of this account"
+msgstr "Выйти из этой учётной записи"
 
 #.frontend
 #: assets/js/pages/SignUpPage/index.tsx:51
@@ -20678,7 +20708,7 @@ msgid "Start export"
 msgstr "Начать экспорт"
 
 #.frontend
-#: ../turboui/src/LobbyPage/index.tsx:118
+#: ../turboui/src/LobbyPage/index.tsx:127
 msgid "Start fresh with a new company account"
 msgstr "Начните с новой компании"
 
@@ -21010,14 +21040,25 @@ msgstr "Деактивированные учётные записи нельз�
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:68
-#: ../turboui/src/CompanyNavigation/index.tsx:150
+#: ../turboui/src/CompanyNavigation/index.tsx:151
 msgid "Switch Company"
 msgstr "Сменить компанию"
+
+#.frontend
+#: ../turboui/src/CompanyNavigation/index.tsx:162
+#: ../turboui/src/LobbyPage/index.tsx:44
+msgid "Switch account"
+msgstr "Сменить учётную запись"
 
 #.elixir
 #: ../desktop/launcher/switch-server.txt.eex:1
 msgid "Switch server…"
 msgstr "Сменить сервер…"
+
+#.frontend
+#: assets/js/app.tsx:76
+msgid "Switched to %{email}"
+msgstr "Вы переключились на %{email}"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:232
@@ -22248,6 +22289,11 @@ msgid "This account cannot be demoted because it is the last site admin. Promote
 msgstr "Нельзя отозвать права у последнего администратора системы. Сначала назначьте другого администратора системы."
 
 #.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:22
+msgid "This account is no longer signed in on this device."
+msgstr "Сеанс этой учётной записи на этом устройстве завершён."
+
+#.elixir
 #: lib/operately/people/cli_auth_session.ex:175
 msgid "This account is not a member of any companies. Use `operately auth create-company` to create one or `operately auth join` to join an existing company."
 msgstr "Эта учётная запись не состоит ни в одной компании. Используйте `operately auth create-company` для создания компании или `operately auth join` для присоединения к существующей."
@@ -23159,6 +23205,7 @@ msgstr "Доверенные почтовые домены позволяют р
 msgid "Trusted email domains only"
 msgstr "Только доверенные почтовые домены"
 
+#.elixir
 #.frontend
 #: ../turboui/src/InfiniteScroll/index.tsx:117
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:80
@@ -23167,7 +23214,7 @@ msgstr "Только доверенные почтовые домены"
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:29
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:52
 msgid "Try again"
 msgstr "Попробуйте ещё раз."
 
@@ -24578,7 +24625,7 @@ msgid "Welcome to Operately!"
 msgstr "Добро пожаловать в Operately!"
 
 #.frontend
-#: ../turboui/src/LobbyPage/index.tsx:40
+#: ../turboui/src/LobbyPage/index.tsx:49
 msgid "Welcome to Operately, %{name}!"
 msgstr "Добро пожаловать в Operately, %{name}!"
 
@@ -24748,8 +24795,8 @@ msgid "Work Email"
 msgstr "Рабочая почта"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:119
-#: ../turboui/src/CompanyNavigation/index.tsx:234
+#: ../turboui/src/CompanyNavigation/index.tsx:120
+#: ../turboui/src/CompanyNavigation/index.tsx:241
 #: ../turboui/src/GoalPage/PageHeader.tsx:19
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:98
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:112
@@ -24758,7 +24805,7 @@ msgstr "Рабочая почта"
 #: assets/js/features/goals/useGoalDiscussionNavigation.ts:15
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:59
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:61
-#: assets/js/pages/GoalActivityPage/index.tsx:78
+#: assets/js/pages/GoalActivityPage/index.tsx:76
 #: assets/js/pages/GoalCheckInNewPage/navigation.tsx:15
 #: assets/js/pages/GoalCheckInNewPage/navigation.tsx:17
 #: assets/js/pages/GoalCheckInPage/Navigation.tsx:16
@@ -25316,6 +25363,11 @@ msgstr "Ваш браузер не поддерживает видео."
 #: lib/operately_email/templates/email_activation_code.html.eex:6
 msgid "Your confirmation code is below. Enter it in Operately to confirm your email address or finish signing in."
 msgstr "Ниже указан код подтверждения. Введите его в Operately, чтобы подтвердить адрес электронной почты или завершить вход."
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+msgid "Your current account will stay signed in on this device."
+msgstr "Ваша текущая учётная запись останется активной на этом устройстве."
 
 #.elixir
 #: lib/operately_email/templates/email_change_code.html.eex:5
@@ -27589,15 +27641,15 @@ msgid "Title"
 msgstr "Заголовок"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:119
-#: ../turboui/src/CompanyNavigation/index.tsx:234
+#: ../turboui/src/CompanyNavigation/index.tsx:120
+#: ../turboui/src/CompanyNavigation/index.tsx:241
 msgctxt "navigation"
 msgid "Company"
 msgstr "Компания"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:45
-#: ../turboui/src/CompanyNavigation/index.tsx:131
+#: ../turboui/src/CompanyNavigation/index.tsx:132
 #: assets/js/pages/PeoplePage/page.tsx:14
 msgctxt "navigation"
 msgid "People"
