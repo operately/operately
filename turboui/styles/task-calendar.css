@@ -16,7 +16,31 @@
 }
 
 .task-calendar {
+  container: task-calendar / inline-size;
   font-size: 0.875rem;
+}
+
+.task-calendar-content {
+  flex-direction: column;
+}
+
+.task-calendar-undated-panel {
+  order: -1;
+  width: 100%;
+  max-height: 13rem;
+}
+
+/* 680px grid + 14rem panel + 0.75rem gap, with room for borders and rounding. */
+@container task-calendar (min-width: 58rem) {
+  .task-calendar-content {
+    flex-direction: row;
+  }
+
+  .task-calendar-undated-panel {
+    order: 1;
+    width: 14rem;
+    max-height: none;
+  }
 }
 
 .task-calendar-popover {
