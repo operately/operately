@@ -96,6 +96,10 @@ defmodule OperatelyWeb.Api.TypeNamesTest do
     Operately.Tasks.KanbanState,
     # Internal review categorizer DTO without a TurboConnect object
     Operately.Assignments.Categorizer.AssignmentCategory,
+    # These audit activities serialize to empty payloads and have no activity_content union members.
+    Operately.Activities.Content.CompanyInvitationTokenCreated,
+    Operately.Activities.Content.CompanyMemberRemoved,
+    Operately.Activities.Content.PasswordFirstTimeChanged,
     # Activity content serializers exist but objects are not yet in types.ex
     Operately.Activities.Content.ResourceHubCreated,
     Operately.Activities.Content.ResourceHubParentFolderEdited
