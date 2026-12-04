@@ -98,7 +98,7 @@ function DesktopExtraTools() {
     const measure = () => {
       // Diagram, divider, shortcuts, and the overflow trigger use the same icon button size.
       const button = slot.querySelector("button");
-      if (button) setCollapsed(slot.clientWidth < 3 * button.getBoundingClientRect().width);
+      if (button) setCollapsed(slot.clientWidth < 3 * button.offsetWidth);
     };
 
     measure();

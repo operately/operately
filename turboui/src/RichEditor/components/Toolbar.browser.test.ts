@@ -247,9 +247,13 @@ describe("Rich editor toolbar in a browser", () => {
     await assertToolbarFits(toolbar, editor);
     assert.equal(await editor.textContent(), "Narrow editor draft");
 
-    await container.evaluate((element) => (element.style.width = "566px"));
+    // Embedded editors can scale the entire toolbar while keeping its layout width.
+    await container.evaluate((element) => {
+      element.style.transform = "scale(0.6)";
+      element.style.width = "600px";
+    });
+    await more.waitFor({ timeout: 3000 });
     await assertToolbarFits(toolbar, editor);
-    await more.waitFor();
     await editor.press("ControlOrMeta+a");
     await heading.click();
     await page.getByRole("menuitem", { name: "Heading 2" }).click();
