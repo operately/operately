@@ -12,10 +12,21 @@
       .secondary { background: transparent; color: #024fac; }
       .account { display: block; width: 100%; text-align: left; background: #f6f8fb; color: #12233d; margin-bottom: .5rem; overflow-wrap: anywhere; }
       .account small { display: block; }
+      .approval {
+        box-sizing: border-box;
+        width: min(30rem, calc(100% - 2rem));
+        padding: 2rem clamp(1rem, 5vw, 2rem);
+        text-align: center;
+      }
+      .approval img { display: block; margin-inline: auto; }
+      .approval h1 { margin: .25rem 0 .75rem; }
+      .approval p { margin: 0 0 1.25rem; overflow-wrap: anywhere; text-wrap: balance; }
+      .approval button { max-width: 100%; text-wrap: balance; }
+      .approval .secondary { margin-top: .25rem; }
     </style>
   </head>
   <body>
-    <main>
+    <main class={@step == :approve && "approval"}>
       <img src="/favicon.svg" width="40" height="40" alt="" />
       <h1>Operately</h1>
       <section :if={@step in [:start, :accounts, :add, :unavailable]}>
