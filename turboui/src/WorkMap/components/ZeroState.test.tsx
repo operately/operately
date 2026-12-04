@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { MemoryRouter } from "react-router";
@@ -48,6 +48,7 @@ describe("Work Map first-project state", () => {
         "Add your first project": "Expanded translated heading for adding your very first project",
         "Project name": "Translated project name",
         "Enter a project name.": "Translated required name",
+        "Must be at most {{maxLength}} characters long": "Translated limit: {{maxLength}} characters",
         "The project could not be created. Try again.": "Translated creation failure",
         "Create project": "Translated create project",
       },
@@ -64,7 +65,13 @@ describe("Work Map first-project state", () => {
       ).toHaveClass("text-balance");
       await user.click(screen.getByRole("button", { name: "Translated create project" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("Translated required name");
-      await user.type(screen.getByLabelText("Translated project name"), "User-authored project");
+      fireEvent.change(screen.getByLabelText("Translated project name"), { target: { value: "x".repeat(256) } });
+      await user.click(screen.getByRole("button", { name: "Translated create project" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("Translated limit: 255 characters");
+      expect(addItem).not.toHaveBeenCalled();
+      fireEvent.change(screen.getByLabelText("Translated project name"), {
+        target: { value: "User-authored project" },
+      });
       await user.click(screen.getByRole("button", { name: "Translated create project" }));
       expect(await screen.findByRole("alert")).toHaveTextContent("Translated creation failure");
       await user.click(screen.getByRole("button", { name: "Translated create project" }));
@@ -132,6 +139,60 @@ describe("Work Map first-project state", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Enter a project name.");
     expect(addItem).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { caseName: "a pasted 1,000-character name", name: "x".repeat(1000) },
+    { caseName: "256 ASCII characters", name: "x".repeat(256) },
+    { caseName: "256 combining-character code points", name: "e\u0301".repeat(128) },
+  ])("rejects $caseName and preserves the input for correction", async ({ name }) => {
+    const user = userEvent.setup();
+    const { addItem, onItemCreated } = renderFirstProjectState();
+    const nameInput = screen.getByLabelText("Project name");
+
+    fireEvent.change(nameInput, { target: { value: name } });
+    await user.click(screen.getByRole("button", { name: "Create project" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Must be at most 255 characters long");
+    expect(nameInput).toHaveValue(name);
+    expect(addItem).not.toHaveBeenCalled();
+    expect(onItemCreated).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { caseName: "255 ASCII characters", name: "x".repeat(255), submittedName: "x".repeat(255) },
+    { caseName: "255 emoji", name: "😀".repeat(255), submittedName: "😀".repeat(255) },
+    { caseName: "surrounding whitespace", name: `  ${"x".repeat(255)}  `, submittedName: "x".repeat(255) },
+  ])("accepts $caseName", async ({ name, submittedName }) => {
+    const user = userEvent.setup();
+    const { addItem, onItemCreated } = renderFirstProjectState();
+
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: name } });
+    await user.click(screen.getByRole("button", { name: "Create project" }));
+
+    await waitFor(() => expect(onItemCreated).toHaveBeenCalledWith("project", "project-1"));
+    expect(addItem).toHaveBeenCalledTimes(1);
+    expect(addItem).toHaveBeenCalledWith(expect.objectContaining({ name: submittedName }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("creates the project once after an oversized name is corrected", async () => {
+    const user = userEvent.setup();
+    const { addItem, onItemCreated } = renderFirstProjectState();
+    const nameInput = screen.getByLabelText("Project name");
+    const createButton = screen.getByRole("button", { name: "Create project" });
+
+    fireEvent.change(nameInput, { target: { value: "x".repeat(256) } });
+    await user.click(createButton);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Must be at most 255 characters long");
+    expect(addItem).not.toHaveBeenCalled();
+
+    fireEvent.change(nameInput, { target: { value: "Launch customer portal" } });
+    await user.click(createButton);
+
+    await waitFor(() => expect(onItemCreated).toHaveBeenCalledWith("project", "project-1"));
+    expect(addItem).toHaveBeenCalledTimes(1);
+    expect(onItemCreated).toHaveBeenCalledTimes(1);
   });
 
   it("keeps goal creation available as the secondary path", async () => {
