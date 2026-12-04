@@ -27,6 +27,23 @@ export const Default: Story = {
   args: defaultProps,
 };
 
+export const DesktopAccounts: Story = {
+  args: {
+    ...defaultProps,
+    me: { id: "maya-northline", fullName: "Maya Lin", email: "maya@northline.example" },
+    desktopAccounts: {
+      accounts: [
+        { id: "northline", fullName: "Maya Lin", email: "maya@northline.example" },
+        { id: "fieldwork", fullName: "Maya Lin", email: "maya@fieldwork.example" },
+      ],
+      currentAccountId: "northline",
+      onSwitch: () => {},
+      onAdd: () => {},
+      onOpenChooser: () => {},
+    },
+  },
+};
+
 export const WorkMapPilot: Story = {
   args: { ...defaultProps, workMapV2Enabled: true },
 };

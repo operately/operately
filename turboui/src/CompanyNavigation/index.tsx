@@ -56,6 +56,7 @@ export function CompanyNavigation(props: CompanyNavigation.Props) {
 }
 
 function MobileNavigation({
+  desktopAccounts,
   companyName,
   companyCount,
   isSiteAdmin,
@@ -154,6 +155,12 @@ function MobileNavigation({
             <MobileSectionLink to={links.adminPanel} icon={IconShieldLock}>
               {t("Saas Admin Panel")}
             </MobileSectionLink>
+          )}
+
+          {desktopAccounts && (
+            <MobileSectionAction onClick={desktopAccounts.onOpenChooser} icon={IconSwitch}>
+              {t("Switch account")}
+            </MobileSectionAction>
           )}
 
           <MobileSectionAction onClick={onLogOut} icon={IconDoorExit}>
@@ -259,7 +266,7 @@ function DesktopNavigation(props: CompanyNavigationProps) {
             onOpenKeyboardShortcuts={props.onOpenKeyboardShortcuts}
           />
           <Bell path={links.notifications} unreadCount={props.unreadNotificationCount} />
-          <User me={props.me} links={links} onLogOut={props.onLogOut} />
+          <User desktopAccounts={props.desktopAccounts} me={props.me} links={links} onLogOut={props.onLogOut} />
         </div>
       </div>
     </div>

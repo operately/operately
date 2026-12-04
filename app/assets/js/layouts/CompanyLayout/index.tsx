@@ -5,6 +5,7 @@ import * as React from "react";
 
 import { CompanyNavigation } from "turboui";
 
+import csrfToken from "@/utils/csrf_token";
 import { logOutAndRedirect } from "@/routes/auth";
 import { Outlet, useNavigate } from "react-router";
 
@@ -76,7 +77,22 @@ function Navigation({
   const search = useGlobalSearchHandler();
   const fullTextSearchPath = companySearchPathBuilder(paths);
 
+  const switchAccountInput = React.useRef<HTMLInputElement>(null);
+  const desktopAccounts = window.appConfig.desktopAccounts;
   const props: CompanyNavigation.Props = {
+    desktopAccounts: desktopAccounts && {
+      accounts: desktopAccounts,
+      currentAccountId: window.appConfig.account.id,
+      onAdd: () => window.location.assign("/desktop/add"),
+      onOpenChooser: () => window.location.assign("/desktop/accounts"),
+      onSwitch: (id) => {
+        const input = switchAccountInput.current;
+        if (input) {
+          input.value = id;
+          input.form?.requestSubmit();
+        }
+      },
+    },
     companyName: company.name,
     companyCount: companiesData?.companies.length,
     workMapV2Enabled: workMapV2Enabled(company),
@@ -129,5 +145,15 @@ function Navigation({
     availableUpdate: toAvailableUpdate(productRelease, window.appConfig.releaseVersion),
   };
 
-  return <CompanyNavigation {...props} />;
+  return (
+    <>
+      <CompanyNavigation {...props} />
+      {desktopAccounts && (
+        <form hidden method="post" action="/desktop/switch">
+          <input type="hidden" name="_csrf_token" value={csrfToken() ?? ""} />
+          <input ref={switchAccountInput} type="hidden" name="account_id" />
+        </form>
+      )}
+    </>
+  );
 }

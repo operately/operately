@@ -27,7 +27,8 @@ import AdminApi from "@/ee/admin_api";
 import "./i18n";
 
 import "@/api/socket";
-import { ToasterBar } from "turboui";
+import { useTranslation } from "react-i18next";
+import { showSuccessToast, ToasterBar } from "turboui";
 import { installSentryAxiosInterceptor } from "@/utils/axiosErrorReporting";
 import { configureSentryUser } from "@/utils/sentryContext";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -68,10 +69,20 @@ startAnalytics(routes);
 
 const rootElement: HTMLElement | null = document.getElementById("root");
 
+function DesktopSwitchConfirmation() {
+  const { t } = useTranslation();
+  React.useEffect(() => {
+    const email = window.appConfig.switchedAccountEmail;
+    if (email) showSuccessToast(t("Switched to {{email}}", { email }), "", { id: "desktop-account-switched" });
+  }, [t]);
+  return null;
+}
+
 const App: JSX.Element = (
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <ToasterBar />
+      {window.appConfig.switchedAccountEmail && <DesktopSwitchConfirmation />}
       <ThemeProvider>
         <PagePreloading router={routes}>
           <RouterProvider router={routes} onError={reportError} />

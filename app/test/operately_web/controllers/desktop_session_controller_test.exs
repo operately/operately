@@ -5,7 +5,7 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
 
   test "only the initiating webview can redeem browser approval, once, for a persistent session", %{conn: browser, account: account} do
     desktop = get(build_conn(), "/desktop")
-    [link] = desktop |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a", "href")
+    [link] = desktop |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
     challenge = URI.decode_query(URI.parse(link).query)["challenge"]
     params = %{"port" => "43210", "challenge" => challenge}
 
@@ -40,7 +40,7 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
 
   test "rejects invalid callback ports and expired grants", %{conn: browser} do
     desktop = get(build_conn(), "/desktop")
-    [link] = desktop |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a", "href")
+    [link] = desktop |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
     params = URI.decode_query(URI.parse(link).query)
     assert post(browser, "/desktop/authorize", Map.put(params, "port", "8080@elsewhere")).status == 400
 
@@ -51,4 +51,68 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
 
     assert get(recycle(desktop), "/desktop/finish", URI.decode_query(callback.query)).status == 403
   end
+
+  test "a desktop can add a second account, switch after relaunch, and sign out of only one account", %{conn: browser, account: first} do
+    second = Operately.PeopleFixtures.account_fixture()
+    desktop = get(build_conn(), "/desktop")
+    signed_in = approve(desktop, browser, login_challenge(desktop))
+    adding = get(recycle(signed_in), "/desktop/add")
+    challenge = login_challenge(adding)
+    second_browser = log_in_account(build_conn(), second)
+    added = approve(adding, second_browser, challenge)
+    assert current_account(added).id == second.id
+
+    reopened = recycle(added) |> delete_req_cookie("_operately_key")
+    switched = post(reopened, "/desktop/switch", %{"account_id" => first.id})
+    assert current_account(switched).id == first.id
+    assert current_account(post(recycle(switched), "/desktop/switch", %{"account_id" => second.id})).id == second.id
+
+    signed_out = delete(recycle(switched), "/accounts/log_out")
+    chooser = get(recycle(signed_out), "/desktop")
+    assert html_response(chooser, 200) =~ second.email
+    refute html_response(chooser, 200) =~ first.email
+    assert current_account(post(recycle(chooser), "/desktop/switch", %{"account_id" => second.id})).id == second.id
+    assert post(build_conn(), "/desktop/switch", %{"account_id" => second.id}).status == 403
+  end
+
+  test "adding an account to an existing installation keeps its original session and honors later revocation", %{conn: browser, account: first} do
+    legacy = build_conn() |> log_in_account(first) |> put_req_cookie("_operately_desktop", "1")
+    original_token = get_session(legacy, :account_token)
+    adding = get(legacy, "/desktop/add")
+    second = Operately.PeopleFixtures.account_fixture()
+    added = approve(adding, log_in_account(build_conn(), second), login_challenge(adding))
+    chooser = get(recycle(added), "/desktop/accounts")
+    assert html_response(chooser, 200) =~ first.email
+    Operately.People.delete_account_session_token(original_token)
+    expired = post(recycle(chooser), "/desktop/switch", %{"account_id" => first.id})
+    assert expired.status == 403
+    assert current_account(expired).id == second.id
+    refute html_response(expired, 403) =~ first.email
+    refute html_response(get(browser, "/"), 200) =~ "desktopAccounts"
+  end
+
+  test "choosing another browser account preserves the desktop challenge", %{conn: browser} do
+    desktop = get(build_conn(), "/desktop")
+    params = %{"challenge" => login_challenge(desktop), "port" => "43210"}
+    changed = post(browser, "/desktop/change-browser-account", params)
+    assert is_nil(get_session(changed, :account_token))
+    url = URI.parse(redirected_to(changed))
+    assert url.path == "/log_in"
+    return_to = URI.decode_query(url.query)["redirect_to"] |> URI.parse()
+    assert return_to.path == "/desktop/authorize"
+    assert URI.decode_query(return_to.query) == params
+  end
+
+  defp login_challenge(desktop) do
+    [url] = desktop |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
+    URI.decode_query(URI.parse(url).query)["challenge"]
+  end
+
+  defp approve(desktop, browser, challenge) do
+    params = %{"port" => "43210", "challenge" => challenge}
+    callback = browser |> post("/desktop/authorize", params) |> redirected_to() |> URI.parse()
+    get(recycle(desktop), "/desktop/finish", URI.decode_query(callback.query))
+  end
+
+  defp current_account(conn), do: Operately.People.get_account_by_session_token(get_session(conn, :account_token))
 end
