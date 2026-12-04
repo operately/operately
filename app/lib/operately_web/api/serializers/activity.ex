@@ -75,6 +75,9 @@ defmodule OperatelyWeb.Api.Serializers.Activity do
     })
   end
 
+  def serialize_discussion(nil), do: nil
+  def serialize_discussion(%Ecto.Association.NotLoaded{}), do: nil
+
   def serialize_discussion(message) do
     TypeNames.tag_module(Operately.Messages.Message, %{
       id: OperatelyWeb.Paths.message_id(message),

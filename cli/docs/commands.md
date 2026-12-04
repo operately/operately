@@ -233,11 +233,11 @@ This file is generated from `cli/src/generated/api-catalog.json`.
 | `reactions create` | `op reactions create` | `POST` | `/api/external/v1/reactions/create` |
 | `reactions delete` | `op reactions delete` | `POST` | `/api/external/v1/reactions/delete` |
 | `spaces add_members` | `op spaces add_members` | `POST` | `/api/external/v1/spaces/add_members` |
-| `spaces archive_discussion` | `op spaces archive_discussion` | `POST` | `/api/external/v1/spaces/archive_discussion` |
 | `spaces count_by_access_level` | `op spaces count_by_access_level` | `GET` | `/api/external/v1/spaces/count_by_access_level` |
 | `spaces create` | `op spaces create` | `POST` | `/api/external/v1/spaces/create` |
 | `spaces create_discussion` | `op spaces create_discussion` | `POST` | `/api/external/v1/spaces/create_discussion` |
 | `spaces delete` | `op spaces delete` | `POST` | `/api/external/v1/spaces/delete` |
+| `spaces delete_discussion` | `op spaces delete_discussion` | `POST` | `/api/external/v1/spaces/delete_discussion` |
 | `spaces delete_member` | `op spaces delete_member` | `POST` | `/api/external/v1/spaces/delete_member` |
 | `spaces get` | `op spaces get` | `GET` | `/api/external/v1/spaces/get` |
 | `spaces get_discussion` | `op spaces get_discussion` | `GET` | `/api/external/v1/spaces/get_discussion` |

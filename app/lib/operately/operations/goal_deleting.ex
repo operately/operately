@@ -33,7 +33,7 @@ defmodule Operately.Operations.GoalDeleting do
   defp delete_discussions(multi, goal) do
     Multi.run(multi, :discussions, fn _, _ ->
       {_count, thread_ids} = Goals.delete_goal_activity_threads(goal.id)
-      message_ids = Repo.all(from(m in Message, where: m.goal_id == ^goal.id, select: m.id), with_deleted: true)
+      message_ids = Repo.all(from(m in Message, where: m.goal_id == ^goal.id, select: m.id))
       {:ok, thread_ids ++ message_ids}
     end)
   end

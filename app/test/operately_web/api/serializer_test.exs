@@ -252,6 +252,25 @@ defmodule OperatelyWeb.Api.SerializerTest do
       end
     end
 
+    test "discussion postings retain the stored title when the discussion is missing or unloaded", ctx do
+      alias Operately.Activities.Content.DiscussionPosting
+
+      posting = %DiscussionPosting{space: ctx.space, title: "Published discussion"}
+
+      expected = %{
+        __typename: "activity_content_discussion_posting",
+        space: %{__typename: "space", id: Paths.space_id(ctx.space), name: ctx.space.name},
+        title: posting.title,
+        discussion: nil
+      }
+
+      for content <- [posting, %{posting | discussion: nil}] do
+        activity = activity_fixture(ctx, "discussion_posting", content)
+
+        assert ActivitySerializer.serialize(activity, comment_thread: :minimal).content == expected
+      end
+    end
+
     test "other migrated content keeps its complete payload", ctx do
       discussion = %Operately.Messages.Message{id: Ecto.UUID.generate(), title: "Discussion", body: %{type: "doc"}}
       check_in = %Operately.Projects.CheckIn{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-02 10:00:00], status: "on_track", description: %{type: "doc"}}
@@ -276,7 +295,7 @@ defmodule OperatelyWeb.Api.SerializerTest do
       cases = [
         {"company_admin_added", %{company: ctx.company, people: [admin]}, %{company: company, people: [admin]}},
         {"company_admin_removed", %{company: ctx.company, person: ctx.creator}, %{company: company, person: person}},
-        {"discussion_posting", %{space: ctx.space, discussion: discussion}, %{space: space, discussion: posted_discussion}},
+        {"discussion_posting", %{space: ctx.space, title: "Original title", discussion: discussion}, %{space: space, title: "Original title", discussion: posted_discussion}},
         {"goal_archived", %{goal: ctx.goal}, %{goal: goal}},
         {"goal_discussion_creation", %{goal: ctx.goal, discussion: discussion}, %{goal: goal, discussion: Serializer.serialize(discussion)}},
         {"goal_reopening", %{goal: ctx.goal}, %{goal: goal}},

@@ -1,5 +1,6 @@
 import Api, { Kpi, Space } from "@/api";
-import { useLoadedQuery } from "@/api/queryClient";
+import axios from "axios";
+import { queryClient, useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -13,7 +14,7 @@ export async function loader({ params }) {
   await Promise.all([
     Api.spaces.getQuery(spaceInput),
     Api.kpis.listKpisQuery(listInput),
-    kpiInput ? Api.kpis.getKpiQuery(kpiInput) : Promise.resolve(),
+    kpiInput ? queryClient.fetchQuery(Api.kpis.getKpiQueryOptions(kpiInput)) : Promise.resolve(),
   ]);
 
   return { spaceInput, listInput, kpiInput };
@@ -25,10 +26,14 @@ export function useLoadedData(): { space: Space; kpis: Kpi[]; kpi: Kpi | null } 
   const { spaceInput, listInput, kpiInput } = Pages.useLoadedData<LoaderResult>();
   const { data: spaceData } = useLoadedQuery(Api.spaces.getQueryOptions(spaceInput));
   const { data: kpisData } = useLoadedQuery(Api.kpis.listKpisQueryOptions(listInput));
-  const { data: kpiData } = useLoadedQuery({
+  const { data: kpiData, error } = useLoadedQuery({
     ...Api.kpis.getKpiQueryOptions(kpiInput ?? DISABLED_KPI_INPUT),
     enabled: kpiInput != null,
   });
+
+  if (kpiInput && axios.isAxiosError(error) && [401, 403, 404].includes(error.response?.status ?? 0)) {
+    throw error;
+  }
 
   if (!spaceData?.space || !kpisData) {
     throw new Error(`KPI data is unavailable for space "${spaceInput.id}"`);

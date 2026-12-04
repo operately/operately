@@ -43,12 +43,10 @@ defmodule Operately.Search.CompanyIndexWorkerTest do
         |> Factory.add_project(:first, :space, name: "First imported project")
         |> Factory.add_project(:second, :space, name: "Second imported project")
         |> Factory.add_messages_board(:board, :space)
-        |> Factory.add_message(:archived_discussion, :board, title: "Archived imported discussion")
+        |> Factory.add_message(:discussion, :board, title: "Imported discussion")
         |> Factory.add_resource_hub(:hub, :space, :creator)
         |> Factory.add_document(:published, :hub, name: "Published imported document", content: RichText.rich_text("Searchable document body"))
         |> Factory.add_document(:draft, :hub, name: "Draft imported document", state: :draft)
-
-      Repo.soft_delete!(ctx.archived_discussion)
 
       unrelated = Factory.setup(%{}) |> Factory.add_space(:space) |> Factory.add_project(:project, :space)
       Repo.delete_all(from entry in Entry, where: entry.company_id in ^[ctx.company.id, unrelated.company.id])
@@ -66,7 +64,7 @@ defmodule Operately.Search.CompanyIndexWorkerTest do
       indexed_keys = MapSet.new(indexed, &{&1.source_type, &1.source_id})
       assert MapSet.member?(indexed_keys, {:project, ctx.first.id})
       assert MapSet.member?(indexed_keys, {:project, ctx.second.id})
-      assert Repo.get_by!(Entry, source_type: :discussion, source_id: ctx.archived_discussion.id).state == :archived
+      assert MapSet.member?(indexed_keys, {:discussion, ctx.discussion.id})
       assert MapSet.member?(indexed_keys, {:resource_hub_document, ctx.published.id})
       refute MapSet.member?(indexed_keys, {:resource_hub_document, ctx.draft.id})
       refute Repo.exists?(from entry in Entry, where: entry.company_id == ^unrelated.company.id)

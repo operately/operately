@@ -1962,6 +1962,7 @@ export interface Kpi {
   spaceId: Id;
   description?: string | null;
   champion?: Person | null;
+  measuredGoals?: Goal[];
   latestEntry?: KpiEntry | null;
   entries?: KpiEntry[] | null;
   annotations?: KpiAnnotation[] | null;
@@ -7056,12 +7057,6 @@ export interface SpacesAddMembersResult {
   success: boolean;
 }
 
-export interface SpacesArchiveDiscussionInput {
-  id: Id;
-}
-
-export interface SpacesArchiveDiscussionResult {}
-
 export interface SpacesCreateInput {
   name: string;
   mission: string;
@@ -7094,6 +7089,12 @@ export interface SpacesDeleteInput {
 export interface SpacesDeleteResult {
   space: Space;
 }
+
+export interface SpacesDeleteDiscussionInput {
+  id: Id;
+}
+
+export interface SpacesDeleteDiscussionResult {}
 
 export interface SpacesDeleteMemberInput {
   spaceId: Id;
@@ -7970,10 +7971,6 @@ class ApiNamespaceSpaces {
     return this.client.post("/spaces/add_members", input);
   }
 
-  async archiveDiscussion(input: SpacesArchiveDiscussionInput): Promise<SpacesArchiveDiscussionResult> {
-    return this.client.post("/spaces/archive_discussion", input);
-  }
-
   async create(input: SpacesCreateInput): Promise<SpacesCreateResult> {
     return this.client.post("/spaces/create", input);
   }
@@ -7984,6 +7981,10 @@ class ApiNamespaceSpaces {
 
   async delete(input: SpacesDeleteInput): Promise<SpacesDeleteResult> {
     return this.client.post("/spaces/delete", input);
+  }
+
+  async deleteDiscussion(input: SpacesDeleteDiscussionInput): Promise<SpacesDeleteDiscussionResult> {
+    return this.client.post("/spaces/delete_discussion", input);
   }
 
   async deleteMember(input: SpacesDeleteMemberInput): Promise<SpacesDeleteMemberResult> {
@@ -11376,6 +11377,17 @@ export default {
         staleTime: Infinity,
       }),
 
+    deleteDiscussion: (input: SpacesDeleteDiscussionInput) =>
+      defaultApiClient.apiNamespaceSpaces.deleteDiscussion(input),
+    useDeleteDiscussion: () =>
+      useMutation<SpacesDeleteDiscussionInput, SpacesDeleteDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceSpaces.deleteDiscussion(input),
+      ),
+    deleteDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: SpacesDeleteDiscussionInput) => defaultApiClient.apiNamespaceSpaces.deleteDiscussion(input),
+      }),
+
     publishDiscussion: (input: SpacesPublishDiscussionInput) =>
       defaultApiClient.apiNamespaceSpaces.publishDiscussion(input),
     usePublishDiscussion: () =>
@@ -11420,18 +11432,6 @@ export default {
     updateToolsMutationOptions: () =>
       mutationOptions({
         mutationFn: (input: SpacesUpdateToolsInput) => defaultApiClient.apiNamespaceSpaces.updateTools(input),
-      }),
-
-    archiveDiscussion: (input: SpacesArchiveDiscussionInput) =>
-      defaultApiClient.apiNamespaceSpaces.archiveDiscussion(input),
-    useArchiveDiscussion: () =>
-      useMutation<SpacesArchiveDiscussionInput, SpacesArchiveDiscussionResult>((input) =>
-        defaultApiClient.apiNamespaceSpaces.archiveDiscussion(input),
-      ),
-    archiveDiscussionMutationOptions: () =>
-      mutationOptions({
-        mutationFn: (input: SpacesArchiveDiscussionInput) =>
-          defaultApiClient.apiNamespaceSpaces.archiveDiscussion(input),
       }),
 
     update: (input: SpacesUpdateInput) => defaultApiClient.apiNamespaceSpaces.update(input),

@@ -19,6 +19,7 @@ defmodule OperatelyWeb.Mcp.Tools.Kpis.GetKpiTest do
     assert {:ok, %{kpi: kpi}} = GetKpi.call(ToolConnHelper.conn(ctx), %{"kpi_id" => Paths.kpi_id(ctx.kpi)})
     assert length(kpi.entries) == 1
     assert length(kpi.annotations) == 1
+    assert kpi.measured_goals == []
   end
 
   test "rejects malformed identifiers", ctx do

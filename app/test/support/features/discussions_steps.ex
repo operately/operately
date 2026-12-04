@@ -462,9 +462,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :assert_draft_discussion_is_discarded, ctx, message_name \\ :draft_discussion do
-    message = Operately.Repo.get!(Operately.Messages.Message, ctx[message_name].id, with_deleted: true)
-
-    assert message.deleted_at != nil
+    refute Operately.Repo.get(Operately.Messages.Message, ctx[message_name].id)
 
     ctx
   end
@@ -475,17 +473,19 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.refute_text(title)
   end
 
-  step :archive_discussion, ctx do
+  step :delete_discussion, ctx do
     message = last_message(ctx)
 
     ctx
     |> UI.visit(Paths.message_path(ctx.company, message))
     |> UI.click(testid: "options-button")
-    |> UI.click(testid: "archive-discussion")
+    |> UI.click(testid: "delete-discussion")
+    |> UI.assert_has(testid: "discussions-page")
+    |> Map.put(:deleted_discussion, message)
   end
 
-  step :assert_discussion_is_archived, ctx do
-    message = last_archived_message(ctx)
+  step :assert_discussion_is_deleted, ctx do
+    message = ctx.deleted_discussion
 
     ctx
     |> UI.visit(Paths.space_discussions_path(ctx.company, ctx.marketing_space))
@@ -493,10 +493,11 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :assert_discussion_feed_events, ctx do
-    message = last_archived_message(ctx)
+    message = ctx.deleted_discussion
 
     ctx
     |> UI.visit(Paths.space_path(ctx.company, ctx.marketing_space))
+    |> UI.assert_feed_item(ctx.creator, "posted #{message.title}")
     |> UI.assert_feed_item(ctx.creator, "deleted: #{message.title}")
   end
 
@@ -639,29 +640,6 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   #
   # Utilities
   #
-
-  defp last_archived_message(ctx, attempts \\ 3) do
-    import Ecto.Query
-
-    message =
-      Operately.Repo.one(
-        from m in Operately.Messages.Message,
-          where: not is_nil(m.deleted_at),
-          limit: 1
-      )
-
-    cond do
-      message ->
-        message
-
-      attempts <= 0 ->
-        raise "Could not find the last archived message"
-
-      true ->
-        :timer.sleep(300)
-        last_archived_message(ctx, attempts - 1)
-    end
-  end
 
   defp last_message(ctx, attempts \\ 3) do
     import Ecto.Query
