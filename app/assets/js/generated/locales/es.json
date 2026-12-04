@@ -1741,6 +1741,7 @@
   "Has full access to all resources in the space, including team and access management.": "Tiene acceso completo a todos los recursos del espacio, incluida la gestión de acceso y equipo.",
   "Has full access to the goal and can perform any action, including editing, commenting, checking-in, closing, and deleting the goal.": "Tiene acceso completo al objetivo y puede realizar cualquier acción, como editar, comentar, publicar check-ins, cerrar y eliminar el objetivo.",
   "Has full access to the project and can perform any action, including editing, commenting, checking-in, closing, and archiving the project.": "Tiene acceso completo al proyecto y puede realizar cualquier acción, como editar, comentar, publicar check-ins, cerrar y archivar el proyecto.",
+  "Heading": "Encabezado",
   "Heading {{level}}": "Encabezado {{level}}",
   "Help": "Ayuda",
   "Help your teammates put a face to your name.": "Ayuda a tus compañeros de equipo a ponerle cara a tu nombre.",
