@@ -9,7 +9,7 @@ async function openCalendarStory(storyId: string, width: number) {
   url.searchParams.set("id", storyId);
   url.searchParams.set("viewMode", "story");
   await page.goto(url.href);
-  await page.locator('[data-test-id="task-calendar"] [role="columnheader"]').first().waitFor();
+  await page.locator('[data-test-id="task-calendar"]').waitFor();
 }
 
 async function calendarGeometry() {
@@ -75,37 +75,106 @@ test("project calendar stacks undated tasks at 768px and restores the side panel
   assertAllDaysFit(await calendarGeometry());
 });
 
-test("narrow project calendar scrolls locally through Sunday", async () => {
+test("phone month and week show every date and task without horizontal scrolling", async () => {
+  await page.clock.setFixedTime(new Date(2026, 11, 4, 12));
   await openCalendarStory("pages-projectpage--calendar-view", 375);
   await page.locator('[data-test-id="calendar-undated-toggle"]').click();
   const panel = page.locator('[data-test-id="calendar-undated-panel"]');
-  const before = await calendarGeometry();
-  assert.ok(before.panel && before.panel.top < before.viewport.top);
-  assert.ok(before.scrollWidth > before.clientWidth, "the narrow calendar has a scrollable grid");
-  assert.ok((before.headers[6]?.right ?? 0) > before.viewport.right, "Sunday starts outside the viewport");
-  assert.ok(before.pageScrollWidth <= before.pageClientWidth + 1, "horizontal overflow stays inside the calendar");
-  assert.ok(await panel.evaluate((element) => element.scrollHeight > element.clientHeight));
-  await panel.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
-  assert.ok(
-    await panel
-      .locator("[data-undated-task]")
-      .last()
-      .evaluate((task) => {
-        const taskBottom = task.getBoundingClientRect().bottom;
-        const panelBottom = task.closest("aside")?.getBoundingClientRect().bottom ?? 0;
-        return taskBottom <= panelBottom;
-      }),
-    "scrolling the panel reaches its last task",
-  );
+  const agenda = page.locator('[data-test-id="calendar-agenda"]');
+  const days = agenda.locator('[data-test-id="calendar-agenda-day"]');
+  const toolbar = page.locator('[data-test-id="calendar-toolbar"]');
 
-  await page.locator('[data-test-id="calendar-grid-viewport"]').evaluate((grid) => {
-    grid.scrollLeft = grid.scrollWidth;
-  });
-  const after = await calendarGeometry();
-  assert.ok((after.headers[6]?.right ?? Infinity) <= after.viewport.right + 1, "scrolling reaches Sunday");
-  assert.ok((after.cells[6]?.right ?? Infinity) <= after.viewport.right + 1, "Sunday cells are reachable too");
+  async function assertPhoneFits() {
+    const geometry = await page.evaluate(() => {
+      const selectors = [
+        '[data-test-id="calendar-toolbar"]',
+        '[data-test-id="calendar-agenda"]',
+        '[data-test-id="calendar-undated-panel"]',
+      ];
+      return selectors.map((selector) => {
+        const element = document.querySelector<HTMLElement>(selector);
+        if (!element) throw new Error(`Missing ${selector}`);
+        const rect = element.getBoundingClientRect();
+        return {
+          left: rect.left,
+          right: rect.right,
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+        };
+      });
+    });
+    for (const element of geometry) {
+      assert.ok(element.left >= -1 && element.right <= 376, "calendar content fits the phone");
+      assert.ok(element.scrollWidth <= element.clientWidth + 1, "calendar content has no horizontal scroll");
+    }
+    assert.ok(await toolbar.locator("h2").isVisible());
+  }
+
+  await agenda.waitFor();
+  assert.equal(await days.count(), 31);
+  assert.equal(await days.first().getAttribute("data-date"), "2026-12-01");
+  assert.equal(await days.last().getAttribute("data-date"), "2026-12-31");
+  assert.equal(
+    await agenda.locator('[data-date="2026-12-04"] [data-test-id^="calendar-task-mobile-calendar-"]').count(),
+    3,
+  );
+  assert.equal(
+    await agenda
+      .locator('[data-date="2026-12-04"] [data-test-id^="calendar-task-mobile-calendar-"]')
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-test-id")).join(",")),
+    "calendar-task-mobile-calendar-0,calendar-task-mobile-calendar-1,calendar-task-mobile-calendar-2",
+  );
+  await agenda.locator('[data-test-id="calendar-task-mobile-calendar-3"]').scrollIntoViewIfNeeded();
+  await assertPhoneFits();
+
+  await page.getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Week" }).click();
+  assert.equal(await days.count(), 7);
+  assert.equal(await days.first().getAttribute("data-date"), "2026-11-30");
+  assert.equal(await days.last().getAttribute("data-date"), "2026-12-06");
+  await assertPhoneFits();
+  await toolbar.getByRole("button", { name: "Next", exact: true }).click();
+  assert.equal(await days.first().getAttribute("data-date"), "2026-12-07");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('[data-test-id="calendar-grid-viewport"] [data-date="2026-12-07"]').first().waitFor();
+  await page.setViewportSize({ width: 375, height: 900 });
+  assert.equal(await days.first().getAttribute("data-date"), "2026-12-07");
+  await toolbar.getByRole("button", { name: "Previous", exact: true }).click();
+  assert.equal(await days.first().getAttribute("data-date"), "2026-11-30");
+  await toolbar.getByRole("button", { name: "Today", exact: true }).click();
+  assert.equal(await days.first().getAttribute("data-date"), "2026-11-30");
+  await page.getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Month" }).click();
+  await toolbar.getByRole("button", { name: "Next", exact: true }).click();
+  assert.equal(await days.first().getAttribute("data-date"), "2027-01-01");
+  await toolbar.getByRole("button", { name: "Previous", exact: true }).click();
+  assert.equal(await days.first().getAttribute("data-date"), "2026-12-01");
+  await agenda.locator('[data-date="2026-12-02"] button').first().click();
+  const form = page.locator('[data-test-id="add-task-form"]');
+  await form.waitFor();
+  assert.match(await form.locator('[data-test-id="task-due-date"]').innerText(), /Dec 2/);
+  await page.keyboard.press("Escape");
+  await form.waitFor({ state: "hidden" });
+  await agenda.locator('[data-test-id="calendar-task-mobile-calendar-3"]').click();
+  const slideIn = page.locator('[data-test-id="task-slide-in"]');
+  await slideIn.waitFor();
+  await slideIn.locator('[data-test-id="slide-in-close-button"]').click();
+  await slideIn.waitFor({ state: "hidden" });
+  await panel.locator("[data-undated-task] button").first().click();
+  await slideIn.waitFor();
+  assert.ok(await panel.isVisible());
+});
+
+test("phone space calendar shares the agenda and keeps read-only dates noninteractive", async () => {
+  await page.clock.setFixedTime(new Date(2026, 11, 4, 12));
+  await openCalendarStory("pages-spacekanbanpage--content-calendar", 375);
+  const agenda = page.locator('[data-test-id="calendar-agenda"]');
+  assert.equal(await agenda.locator('[data-test-id="calendar-agenda-day"]').count(), 31);
+  assert.ok(await agenda.locator('[data-test-id="calendar-task-editorial-0"]').isVisible());
+  assert.ok(await agenda.evaluate((element) => element.scrollWidth <= element.clientWidth + 1));
+
+  await openCalendarStory("pages-spacekanbanpage--read-only-calendar", 375);
+  const emptyDay = page.locator('[data-test-id="calendar-agenda-day"][data-date="2026-12-03"]');
+  assert.equal(await emptyDay.locator("button").count(), 0);
+  assert.equal(await page.getByRole("button", { name: "Add task" }).count(), 0);
 });
 
 test("space calendar shares the stacked layout", async () => {
@@ -247,7 +316,7 @@ test("the project calendar overflow stays opaque and inside the viewport", async
 
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "detached" });
-    await page.setViewportSize({ width: 375, height: 540 });
+    await page.setViewportSize({ width: 768, height: 540 });
     await more.scrollIntoViewIfNeeded();
     await more.click();
     await dialog.waitFor();
@@ -263,7 +332,7 @@ test("the project calendar overflow stays opaque and inside the viewport", async
       if (scroller) scroller.scrollLeft -= 40;
     });
     await assertReadablePopover();
-    await page.setViewportSize({ width: 400, height: 540 });
+    await page.setViewportSize({ width: 800, height: 540 });
     await assertReadablePopover();
     await dialog.locator("button").first().click();
     await dialog.waitFor({ state: "detached" });
