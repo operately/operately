@@ -4,11 +4,15 @@ defmodule Operately.Notifications.DigestItemsTest do
   import Operately.ActivitiesFixtures
   import Operately.NotificationsFixtures
 
+  alias Operately.Messages.Message
   alias Operately.Notifications.DigestItems
+  alias Operately.Repo
   alias Operately.Support.Factory
   alias Operately.Support.QueryCounter
+  alias OperatelyEmail.Emails.DiscussionEditingEmail
 
   @check_in_sources ~w(projects project_check_ins people companies)
+  @discussion_sources ~w(messages messages_boards groups people companies)
 
   setup ctx do
     ctx =
@@ -121,6 +125,98 @@ defmodule Operately.Notifications.DigestItemsTest do
       assert included == notifications
       assert reads == Map.new(@check_in_sources, &{&1, 1})
     end
+  end
+
+  test "discussion-edit digest reads resources once for small and large batches", ctx do
+    small = discussion_edit_notifications(ctx, 2)
+    large = discussion_edit_notifications(ctx, 20)
+
+    for {notifications, locale} <- [{small, "en"}, {large, "pt_BR"}] do
+      expected_items =
+        Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+          Enum.map(notifications, &DiscussionEditingEmail.buffered_item(ctx.creator, &1.activity))
+        end)
+
+      {{items, included}, reads} =
+        Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+          QueryCounter.count_selects(@discussion_sources, fn -> DigestItems.build(notifications, ctx.creator) end)
+        end)
+
+      assert items == expected_items
+      assert included == notifications
+      assert reads == Map.new(@discussion_sources, &{&1, 1})
+    end
+  end
+
+  test "prepared discussion-edit item construction does not read resources", ctx do
+    ctx = ctx |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:discussion, :board)
+    activity = discussion_edit_notification(ctx.creator, ctx.discussion.id).activity
+    expected = DiscussionEditingEmail.buffered_item(ctx.creator, activity)
+    activity = Repo.preload(activity, author: :company)
+    [message] = Message.list(:system, opts: [ids: [ctx.discussion.id], preload: :space])
+
+    {item, reads} = QueryCounter.count_selects(@discussion_sources, fn -> DiscussionEditingEmail.buffered_item(ctx.creator, activity, message) end)
+
+    assert item == expected
+    assert reads == %{}
+  end
+
+  test "discussion-edit digest keeps missing and soft-deleted discussion failures", ctx do
+    ctx = ctx |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:discussion, :board)
+
+    for discussion_id <- [Ecto.UUID.generate(), ctx.discussion.id] do
+      if discussion_id == ctx.discussion.id, do: Repo.soft_delete!(ctx.discussion)
+
+      notification = discussion_edit_notification(ctx.creator, discussion_id)
+      assert_raise MatchError, fn -> DigestItems.build([notification], ctx.creator) end
+    end
+  end
+
+  test "discussion-edit digest keeps malformed discussion IDs on the standalone path", ctx do
+    notification = discussion_edit_notification(ctx.creator, "not-a-uuid")
+
+    assert_raise Ecto.Query.CastError, fn -> DigestItems.buffered_item(ctx.creator, notification.activity) end
+    assert_raise Ecto.Query.CastError, fn -> DigestItems.build([notification], ctx.creator) end
+  end
+
+  test "discussion-edit digest preserves mixed-action order and skipped membership", ctx do
+    ctx = ctx |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:discussion, :board)
+    first = discussion_edit_notification(ctx.creator, ctx.discussion.id)
+    skipped_activity = activity_fixture(author_id: ctx.creator.id, action: "project_check_in_submitted", content: %{"project_id" => ctx.project.id})
+    skipped = notification_fixture(activity_id: skipped_activity.id, person_id: ctx.creator.id) |> Repo.preload(:activity)
+    last = discussion_edit_notification(ctx.creator, ctx.discussion.id)
+
+    expected = [first, last] |> Enum.map(&DiscussionEditingEmail.buffered_item(ctx.creator, &1.activity))
+
+    assert {^expected, [^first, ^last]} = DigestItems.build([first, skipped, last], ctx.creator)
+  end
+
+  defp discussion_edit_notifications(ctx, count) do
+    1..div(count, 2)
+    |> Enum.map(fn index ->
+      author_name = String.to_atom("discussion_author_#{count}_#{index}")
+      space_name = String.to_atom("discussion_space_#{count}_#{index}")
+      board_name = String.to_atom("discussion_board_#{count}_#{index}")
+      message_name = String.to_atom("discussion_message_#{count}_#{index}")
+
+      ctx =
+        ctx
+        |> Factory.add_company_member(author_name)
+        |> Factory.add_space(space_name, name: "Space #{index}")
+        |> Factory.add_messages_board(board_name, space_name)
+
+      ctx = Factory.add_message(ctx, message_name, board_name, title: "Discussion #{index}", creator: ctx[author_name])
+
+      {ctx[author_name], ctx[message_name]}
+    end)
+    |> Enum.flat_map(fn {author, message} ->
+      [discussion_edit_notification(author, message.id), discussion_edit_notification(author, message.id)]
+    end)
+  end
+
+  defp discussion_edit_notification(author, discussion_id) do
+    activity = activity_fixture(author_id: author.id, action: "discussion_editing", content: %{"discussion_id" => discussion_id})
+    notification_fixture(activity_id: activity.id, person_id: author.id) |> Repo.preload(:activity)
   end
 
   test "a check-in activity without a check-in ID is skipped while the remaining notification is included", ctx do
