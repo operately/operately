@@ -32,16 +32,19 @@ function setup(
     save: jest.fn().mockResolvedValue(undefined),
     selection: { source: kpi, kpi, keepBaseline: false, error: false, retry: jest.fn(), ...overrides },
   };
-  render(
-    <KpiTargetForm editor={editor} locale="en" dueDate={null} createMore={false} setCreateMore={() => {}} {...props} />,
-  );
-  return editor;
+  const formProps = { editor, locale: "en", dueDate: null, createMore: false, setCreateMore: () => {}, ...props };
+  const { rerender } = render(<KpiTargetForm {...formProps} />);
+  return {
+    editor,
+    rerenderSelection: (selection: KpiTargetEditor["selection"]) =>
+      rerender(<KpiTargetForm {...formProps} editor={{ ...editor, selection }} />),
+  };
 }
 const amount = (value: string) => fireEvent.change(screen.getByRole("spinbutton"), { target: { value } });
 const submit = () => fireEvent.click(screen.getByTestId("save-kpi-target"));
 
 it("previews and saves a percentage against the selected historical entry, then opens the picker for another target", async () => {
-  const editor = setup(
+  const { editor } = setup(
     {},
     { createMore: true, dueDate: { date: new Date(2027, 2, 31), dateType: "day", value: "Mar 31, 2027" } },
   );
@@ -57,7 +60,7 @@ it("previews and saves a percentage against the selected historical entry, then 
 });
 
 it("requires a different absolute value for a zero baseline on an undated goal", async () => {
-  const editor = setup({
+  const { editor } = setup({
     kpi: { ...kpi, entries: [{ __typename: "kpi_entry", id: "zero", period: "2026-12-01", value: 0 }] },
   });
   amount("0");
@@ -73,7 +76,7 @@ it("requires a different absolute value for a zero baseline on an undated goal",
 });
 
 it("keeps an edited target's saved baseline after all KPI entries are deleted", async () => {
-  const editor = setup({
+  const { editor } = setup({
     kpi: { ...kpi, entries: [] },
     keepBaseline: true,
     target: {
@@ -105,4 +108,22 @@ it("requires a recorded reading when creating a target", () => {
   setup({ kpi: { ...kpi, entries: [] } });
   expect(screen.getByTestId("save-kpi-target")).toBeDisabled();
   expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+});
+
+it("preserves the draft through a failed refresh and retry", async () => {
+  const selection = { source: kpi, kpi, keepBaseline: false, error: false, retry: jest.fn() };
+  const { editor, rerenderSelection } = setup(selection);
+  fireEvent.click(screen.getByTestId("kpi-start"));
+  fireEvent.click(screen.getByRole("button", { name: /120 teams/ }));
+  amount("15");
+
+  rerenderSelection({ ...selection, error: true });
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(selection.retry).toHaveBeenCalled();
+  rerenderSelection(selection);
+
+  submit();
+  await waitFor(() =>
+    expect(editor.save).toHaveBeenCalledWith({ name: kpi.name, baselineEntryId: "first", percentageChange: 15 }, false),
+  );
 });

@@ -80,7 +80,7 @@ export function KpiTargetForm({
           label={[kpi?.name ?? source.name, source.spaceName].filter(Boolean).join(" · ")}
         />
       </div>
-      {error || !kpi ? (
+      {(error || !kpi) && (
         <div className="flex items-center gap-2 text-sm">
           {error ? (
             <>
@@ -92,11 +92,14 @@ export function KpiTargetForm({
           ) : (
             <span role="status">{t("Loading…")}</span>
           )}
-          <SecondaryButton size="xs" onClick={editor.close}>
-            {t("Cancel")}
-          </SecondaryButton>
+          {!kpi && (
+            <SecondaryButton size="xs" onClick={editor.close}>
+              {t("Cancel")}
+            </SecondaryButton>
+          )}
         </div>
-      ) : (
+      )}
+      {kpi && (
         <ReadingFields
           key={`${source.id}:${target?.id ?? "new"}`}
           kpi={kpi}
