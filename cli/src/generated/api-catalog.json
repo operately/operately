@@ -41086,30 +41086,6 @@
       "docstring": "Adds members to a space."
     },
     {
-      "name": "archive_discussion",
-      "type": "mutation",
-      "path": "/api/external/v1/spaces/archive_discussion",
-      "handler": "OperatelyWeb.Api.Spaces.ArchiveDiscussion",
-      "outputs": [],
-      "inputs": [
-        {
-          "default": null,
-          "name": "id",
-          "type": {
-            "name": "id",
-            "kind": "named"
-          },
-          "optional": false,
-          "nullable": false,
-          "has_default": false
-        }
-      ],
-      "full_name": "spaces/archive_discussion",
-      "method": "POST",
-      "namespace": "spaces",
-      "docstring": "Permanently deletes a space discussion and its comments."
-    },
-    {
       "name": "count_by_access_level",
       "type": "query",
       "path": "/api/external/v1/spaces/count_by_access_level",
@@ -41354,6 +41330,30 @@
       "method": "POST",
       "namespace": "spaces",
       "docstring": "Deletes a space."
+    },
+    {
+      "name": "delete_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/spaces/delete_discussion",
+      "handler": "OperatelyWeb.Api.Spaces.DeleteDiscussion",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "spaces/delete_discussion",
+      "method": "POST",
+      "namespace": "spaces",
+      "docstring": "Permanently deletes a space discussion and its comments."
     },
     {
       "name": "delete_member",

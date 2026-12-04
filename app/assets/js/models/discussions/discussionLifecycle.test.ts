@@ -4,7 +4,7 @@ import { renderHook, waitFor } from "@/__tests__/renderHook";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
-import { usePostDiscussion, useEditDiscussion, useArchiveMessage, usePublishDiscussion } from "./discussionLifecycle";
+import { usePostDiscussion, useEditDiscussion, useDeleteDiscussion, usePublishDiscussion } from "./discussionLifecycle";
 import Api from "@/api";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { invalidateDiscussionQueries, invalidateDiscussionInteractionQueries } from "./discussionQueries";
@@ -54,7 +54,7 @@ const mutations = [
   ["create", usePostDiscussion, { spaceId: "space1", title: "Discussion", body: "{}" }],
   ["edit", () => useEditDiscussion("space1"), { id: "discussion1", title: "Changed" }],
   ["publish", () => usePublishDiscussion("space1"), { id: "discussion1" }],
-  ["archive", () => useArchiveMessage("space1"), { id: "discussion1" }],
+  ["delete", () => useDeleteDiscussion("space1"), { id: "discussion1" }],
 ] as const;
 
 it.each(mutations)("%s invalidates only after a successful mutation", async (_name, useHook, input) => {
@@ -143,7 +143,7 @@ it("invalidates only this discussion's comments and defers optimistic refetches"
   client.clear();
 });
 
-it("archives without refetching the removed detail while refreshing the active list", async () => {
+it("deletes without refetching the removed detail while refreshing the active list", async () => {
   const client = new QueryClient();
   const detailKey = Api.spaces.getDiscussionQueryKey({ id: "discussion1" });
   const listKey = Api.spaces.listDiscussionsQueryKey({ spaceId: "space1" });
@@ -155,7 +155,7 @@ it("archives without refetching the removed detail while refreshing the active l
   const list = new QueryObserver(client, { queryKey: listKey, queryFn: fetchList, staleTime: Infinity });
   const unsubscribeDetail = detail.subscribe(() => {});
   const unsubscribeList = list.subscribe(() => {});
-  const { result, unmount } = renderHook(() => useArchiveMessage("space1"), {
+  const { result, unmount } = renderHook(() => useDeleteDiscussion("space1"), {
     initialProps: undefined,
     wrapper: ({ children }) => React.createElement(QueryClientProvider, { client }, children),
   });

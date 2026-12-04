@@ -1,4 +1,4 @@
-defmodule Operately.Operations.MessageArchiving do
+defmodule Operately.Operations.MessageDeleting do
   import Ecto.Query
   alias Ecto.Multi
   alias Operately.Notifications.SubscriptionList
@@ -12,7 +12,7 @@ defmodule Operately.Operations.MessageArchiving do
     Multi.new()
     |> SharedSteps.lock_message(author, message.id)
     |> Multi.run(:permission, fn _, %{current: current} ->
-      with {:ok, :allowed} <- Permissions.check_archive(author, current, company_read_only: false),
+      with {:ok, :allowed} <- Permissions.check_delete(author, current, company_read_only: false),
            :ok <- can_discard(message, current) do
         {:ok, :allowed}
       end

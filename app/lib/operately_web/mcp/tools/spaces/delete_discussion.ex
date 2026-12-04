@@ -1,13 +1,13 @@
-defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussion do
+defmodule OperatelyWeb.Mcp.Tools.Spaces.DeleteDiscussion do
   use OperatelyWeb.Mcp.Tool
 
-  alias OperatelyWeb.Api.Spaces.ArchiveDiscussion, as: SpaceArchiveDiscussion
+  alias OperatelyWeb.Api.Spaces.DeleteDiscussion, as: SpaceDeleteDiscussion
   alias OperatelyWeb.Mcp.Helpers
 
   @impl true
   def definition do
     Definition.new!(
-      name: "archive_space_discussion",
+      name: "delete_space_discussion",
       title: "Delete Space Discussion",
       description: "Permanently deletes a space discussion and its comments.",
       company_mode: :resource_derived,
@@ -34,7 +34,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussion do
   @impl true
   def call(conn, %{"discussion_id" => discussion_id}) do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
-         {:ok, _result} <- SpaceArchiveDiscussion.call(conn, %{id: discussion_id}) do
+         {:ok, _result} <- SpaceDeleteDiscussion.call(conn, %{id: discussion_id}) do
       {:ok, %{success: true}}
     end
   end

@@ -3270,6 +3270,7 @@
   "The tool could not complete the request.": "The tool could not complete the request.",
   "The uploaded file is unavailable": "The uploaded file is unavailable",
   "The value was recorded, but the note wasn't saved.": "The value was recorded, but the note wasn't saved.",
+  "The {{endpoint}} endpoint has been retired. Update the Operately CLI and use {{command}}.": "The {{endpoint}} endpoint has been retired. Update the Operately CLI and use {{command}}.",
   "The {{name}} tool is not implemented yet.": "The {{name}} tool is not implemented yet.",
   "Their 1 task will be left unassigned._one": "Their 1 task will be left unassigned.",
   "Their 1 task will be left unassigned._other": "Their {{count}} tasks will be left unassigned.",

@@ -172,13 +172,13 @@ function Options() {
   const me = useMe();
   const navigate = useNavigate();
   const { discussion } = useLoadedData();
-  const { mutateAsync: archive } = Discussions.useArchiveMessage(discussion.space.id);
+  const { mutateAsync: deleteDiscussion } = Discussions.useDeleteDiscussion(discussion.space.id);
   const [showDiscardModal, toggleDiscardModal] = useBoolState(false);
 
   const isUnpublished = discussion.state === "draft" || discussion.state === "scheduled";
 
-  const handleArchive = async () => {
-    await archive({ id: discussion.id });
+  const handleDelete = async () => {
+    await deleteDiscussion({ id: discussion.id });
 
     handleRedirect();
   };
@@ -215,8 +215,8 @@ function Options() {
           <PageOptions.Action
             icon={IconTrash}
             title={t("Delete")}
-            onClick={handleArchive}
-            testId="archive-discussion"
+            onClick={handleDelete}
+            testId="delete-discussion"
           />
         )}
       </PageOptions.Root>
@@ -226,7 +226,7 @@ function Options() {
           isOpen={showDiscardModal}
           onClose={toggleDiscardModal}
           onDiscard={async () => {
-            await archive({ id: discussion.id });
+            await deleteDiscussion({ id: discussion.id });
           }}
           onSuccess={handleRedirect}
         />

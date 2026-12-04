@@ -1,4 +1,4 @@
-defmodule OperatelyWeb.Api.Spaces.ArchiveDiscussionTest do
+defmodule OperatelyWeb.Api.Spaces.DeleteDiscussionTest do
   use OperatelyWeb.TurboCase
 
   alias Operately.Messages.Message
@@ -55,6 +55,6 @@ defmodule OperatelyWeb.Api.Spaces.ArchiveDiscussionTest do
   end
 
   defp request(conn, message) do
-    mutation(conn, [:spaces, :archive_discussion], %{id: Paths.message_id(message)})
+    mutation(conn, [:spaces, :delete_discussion], %{id: Paths.message_id(message)})
   end
 end

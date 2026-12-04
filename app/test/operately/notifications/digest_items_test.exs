@@ -261,7 +261,7 @@ defmodule Operately.Notifications.DigestItemsTest do
       |> Factory.preload(:discussion, :space)
       |> Factory.add_comment(:comment, :discussion)
 
-    assert {:ok, _} = Operately.Operations.MessageArchiving.run(ctx.creator, ctx.discussion)
+    assert {:ok, _} = Operately.Operations.MessageDeleting.run(ctx.creator, ctx.discussion)
 
     for action <- ~w(discussion_posting discussion_comment_submitted discussion_editing) do
       content = %{"discussion_id" => ctx.discussion.id, "comment_id" => ctx.comment.id}

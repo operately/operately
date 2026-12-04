@@ -473,18 +473,18 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.refute_text(title)
   end
 
-  step :archive_discussion, ctx do
+  step :delete_discussion, ctx do
     message = last_message(ctx)
 
     ctx
     |> UI.visit(Paths.message_path(ctx.company, message))
     |> UI.click(testid: "options-button")
-    |> UI.click(testid: "archive-discussion")
+    |> UI.click(testid: "delete-discussion")
     |> UI.assert_has(testid: "discussions-page")
     |> Map.put(:deleted_discussion, message)
   end
 
-  step :assert_discussion_is_archived, ctx do
+  step :assert_discussion_is_deleted, ctx do
     message = ctx.deleted_discussion
 
     ctx

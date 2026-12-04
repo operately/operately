@@ -1,8 +1,8 @@
-defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussionTest do
+defmodule OperatelyWeb.Mcp.Tools.Spaces.DeleteDiscussionTest do
   use Operately.DataCase, async: true
 
   alias Operately.Support.Factory
-  alias OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussion
+  alias OperatelyWeb.Mcp.Tools.Spaces.DeleteDiscussion
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
@@ -15,7 +15,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ArchiveDiscussionTest do
       |> Factory.add_message(:discussion, :board)
 
     assert {:ok, %{success: true}} =
-             ArchiveDiscussion.call(ToolConnHelper.conn(ctx), %{
+             DeleteDiscussion.call(ToolConnHelper.conn(ctx), %{
                "discussion_id" => Paths.message_id(ctx.discussion)
              })
 
