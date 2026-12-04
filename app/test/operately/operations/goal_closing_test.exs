@@ -107,8 +107,8 @@ defmodule Operately.Operations.GoalClosingTest do
     updated = Factory.close_goal(ctx, :goal, success_status: "missed")
     assert updated.goal.success_status == :missed
     assert updated.goal.closed_at == closed.goal.closed_at
-    assert displayed_target(ctx.launch, ctx.creator).value == 130
-    assert displayed_target(ctx.growth, ctx.creator).value == 145
+    assert %{value: 130.0, reading_period: ~D[2026-12-01]} = displayed_target(ctx.launch, ctx.creator)
+    assert %{value: 145.0, reading_period: ~D[2027-01-01]} = displayed_target(ctx.growth, ctx.creator)
 
     reopened = Factory.reopen_goal(closed, :goal)
     assert %{value: 145.0, from: 100.0, baseline_period: ~D[2026-10-01]} = displayed_target(ctx.launch, ctx.creator)

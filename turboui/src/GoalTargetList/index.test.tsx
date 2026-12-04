@@ -2,6 +2,12 @@ import React from "react";
 import { configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { GoalTargetList } from ".";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { defaultFormattedTimePreferences } from "../FormattedTime";
+import { setupTestCatalog } from "../../test/i18n";
+
+setupTestCatalog();
 
 configure({ testIdAttribute: "data-test-id" });
 
@@ -80,3 +86,46 @@ for (const mode of ["add", "edit"] as const) {
     }
   });
 }
+
+it("shows the source and updates the reading in an expanded measured target", async () => {
+  const source = { name: "Weekly active teams", href: "/spaces/product/kpis/teams", readingPeriod: "2026-11-09" };
+  const target: GoalTargetList.Target = {
+    id: "growth",
+    name: "Grow adoption",
+    from: 120,
+    to: 144,
+    value: 126,
+    unit: "teams",
+    index: 0,
+    mode: "view",
+    canUpdateValue: false,
+    kpiSource: source,
+  };
+  const list = (item: GoalTargetList.Target) => (
+    <MemoryRouter>
+      <GoalTargetList
+        targets={[item]}
+        formattedTimePreferences={{ ...defaultFormattedTimePreferences, locale: "en", timezone: "Pacific/Honolulu" }}
+        addTarget={jest.fn()}
+        deleteTarget={jest.fn()}
+        updateTarget={jest.fn()}
+        updateTargetValue={jest.fn()}
+        updateTargetIndex={jest.fn()}
+      />
+    </MemoryRouter>
+  );
+  const { rerender } = render(list(target));
+  const user = userEvent.setup();
+  await user.tab();
+  expect(screen.getByRole("button", { name: target.name, expanded: false })).toHaveFocus();
+  await user.keyboard("{Enter}");
+  expect(screen.getByRole("link", { name: source.name })).toHaveAttribute("href", source.href);
+  expect(screen.getByText(/Reading on Nov 9/)).toBeVisible();
+  expect(screen.getByText("(25.0%)")).toBeVisible();
+  rerender(list({ ...target, value: 128, kpiSource: { ...source, readingPeriod: "2026-11-16" } }));
+  expect(screen.getByText(/Reading on Nov 16/)).toBeVisible();
+  expect(screen.getByText("(33.3%)")).toBeVisible();
+  rerender(list({ ...target, value: null, kpiSource: { ...source, readingPeriod: null } }));
+  expect(screen.queryByText(/Reading on/)).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: source.name })).toHaveAttribute("href", source.href);
+});

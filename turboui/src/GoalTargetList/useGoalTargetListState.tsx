@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { defaultFormattedTimePreferences, type FormattedTimePreferences } from "../FormattedTime";
 import { GoalTargetList } from ".";
 
 export type TargetState = GoalTargetList.Target & {
@@ -9,6 +10,7 @@ export type TargetState = GoalTargetList.Target & {
 };
 
 export interface State {
+  formattedTimePreferences: FormattedTimePreferences;
   actionButtonClassName?: string;
   canReorder: boolean;
   addActive: boolean;
@@ -62,6 +64,7 @@ export function useGoalTargetListState(props: GoalTargetList.Props): State {
   );
 
   const state: State = {
+    formattedTimePreferences: props.formattedTimePreferences ?? defaultFormattedTimePreferences,
     actionButtonClassName: props.actionButtonClassName,
     canReorder: props.canReorder ?? true,
     targets,

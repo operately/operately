@@ -2626,6 +2626,7 @@
   "Read-only preview of the last saved content.": "Vista previa de solo lectura del último contenido guardado.",
   "Read-only tokens are limited to queries. Full-access tokens can execute both queries and mutations.": "Los tokens de solo lectura se limitan a consultas. Los tokens de acceso completo pueden ejecutar tanto consultas como mutaciones.",
   "Read-only tokens can call queries only. Full-access tokens can call both queries and mutations.": "Los tokens de solo lectura solo pueden llamar a consultas. Los tokens de acceso completo pueden llamar tanto a consultas como a mutaciones.",
+  "Reading on <date/>": "Medición del <date/>",
   "Ready for your first document": "Todo listo para tu primer documento",
   "Ready to resume project?": "¿Reanudar el proyecto?",
   "Reassign to member": "Reasignar a miembro",

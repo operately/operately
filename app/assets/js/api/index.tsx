@@ -2856,6 +2856,9 @@ export interface Target {
   id?: Id | null;
   index?: number | null;
   kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
+  readingPeriod?: string | null;
   baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;

@@ -60,6 +60,7 @@ export function Targets(props: GoalPage.State) {
         <GoalTargetList
           actionButtonClassName={mobileActionClassName}
           targets={props.targets}
+          formattedTimePreferences={props.formattedTimePreferences}
           canReorder={props.permissions.canEdit}
           showEditButton={props.permissions.canEdit}
           showUpdateButton={props.permissions.canEdit}
@@ -68,7 +69,7 @@ export function Targets(props: GoalPage.State) {
             ((target) => {
               if (target.kpiId) {
                 setAddActive(false);
-                editor.open({ id: target.kpiId, name: target.name }, target);
+                editor.open({ id: target.kpiId, name: target.kpiSource?.name ?? target.name }, target);
               }
             })
           }
