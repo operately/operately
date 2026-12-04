@@ -167,7 +167,7 @@ export function Calendar(props: TaskCalendarProps) {
             {undated.map((task) => (
               <div key={task.id} data-undated-task={task.id}>
                 <UnstyledButton className="mb-2 block w-full" onClick={() => setSelectedTaskId(task.id)}>
-                  <TaskCard task={task} expanded />
+                  <TaskCard task={task} expanded timezone={timezone} />
                 </UnstyledButton>
               </div>
             ))}
@@ -200,7 +200,7 @@ export function Calendar(props: TaskCalendarProps) {
               eventClass="calendar-event"
               eventInnerClass="calendar-event-inner"
               eventContent={({ event }) => (
-                <TaskCard task={event.extendedProps.task} expanded={view === "dayGridWeek"} />
+                <TaskCard task={event.extendedProps.task} expanded={view === "dayGridWeek"} timezone={timezone} />
               )}
               eventClick={({ event }) => setSelectedTaskId(event.id)}
               dateClick={({ date }) => {

@@ -5,6 +5,7 @@ import { IconCircleDashed } from "../icons";
 import { StatusSelector } from "../StatusSelector";
 import type { Task } from "../TaskBoard/types";
 import classNames from "../utils/classnames";
+import { isOverdue } from "../utils/time";
 
 const colors = {
   gray: "border-content-subtle bg-surface-dimmed text-content-dimmed",
@@ -13,19 +14,21 @@ const colors = {
   red: "border-callout-error-content bg-callout-error-bg text-callout-error-content",
 };
 
-export function TaskCard({ task, expanded }: { task: Task; expanded?: boolean }) {
+export function TaskCard({ task, expanded, timezone }: { task: Task; expanded?: boolean; timezone: string }) {
   const { t } = useTranslation();
   const people = task.assignees ?? [];
   const status = task.status;
   const Icon = status ? StatusSelector.STATUS_ICON_COMPONENTS[status.icon] : IconCircleDashed;
   const label = status?.label ?? t("No status");
   const names = people.map((person) => person.fullName).join(", ");
+  const overdue = Boolean(task.dueDate && !status?.closed && isOverdue(task.dueDate.date, timezone));
+  const overdueLabel = overdue ? t("Overdue") : null;
 
   return (
     <div
       data-task-status={status?.value}
       data-test-id={`calendar-task-${task.id}`}
-      title={[task.title, label, names].filter(Boolean).join(" · ")}
+      title={[task.title, label, overdueLabel, names].filter(Boolean).join(" · ")}
       className={classNames(
         "w-full min-w-0 rounded border-l-2 px-1.5 text-left",
         expanded ? "py-2" : "py-1",
@@ -40,10 +43,12 @@ export function TaskCard({ task, expanded }: { task: Task; expanded?: boolean })
       >
         {task.title}
       </div>
-      <div className="mt-0.5 flex min-w-0 items-center justify-between gap-1">
-        <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium">
+      <div className="mt-0.5 flex min-w-0 items-center gap-1">
+        <span className="flex min-w-0 flex-1 items-center gap-1 text-[11px] font-medium">
           <Icon size={12} className="shrink-0" />
-          <span className="truncate">{label}</span>
+          <span data-test-id="calendar-task-status-label" className="truncate">
+            {label}
+          </span>
         </span>
         {people.length > 0 && (
           <span className="shrink-0" role="img" aria-label={names}>
@@ -51,6 +56,11 @@ export function TaskCard({ task, expanded }: { task: Task; expanded?: boolean })
           </span>
         )}
       </div>
+      {overdueLabel && (
+        <div data-test-id="calendar-task-overdue" className="text-[11px] font-semibold text-content-error">
+          {overdueLabel}
+        </div>
+      )}
     </div>
   );
 }
