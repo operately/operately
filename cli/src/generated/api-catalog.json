@@ -11359,6 +11359,20 @@
           },
           {
             "default": null,
+            "name": "measured_goals",
+            "type": {
+              "item": {
+                "name": "goal",
+                "kind": "named"
+              },
+              "kind": "list"
+            },
+            "optional": true,
+            "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "latest_entry",
             "type": {
               "name": "kpi_entry",
@@ -33427,7 +33441,7 @@
       "full_name": "kpis/get_kpi",
       "method": "GET",
       "namespace": "kpis",
-      "docstring": "Retrieves a KPI together with its entries (history) for charting."
+      "docstring": "Retrieves a KPI with its measurement history, annotations, and visible measured goals."
     },
     {
       "name": "list_kpis",

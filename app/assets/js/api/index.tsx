@@ -1962,6 +1962,7 @@ export interface Kpi {
   spaceId: Id;
   description?: string | null;
   champion?: Person | null;
+  measuredGoals?: Goal[];
   latestEntry?: KpiEntry | null;
   entries?: KpiEntry[] | null;
   annotations?: KpiAnnotation[] | null;

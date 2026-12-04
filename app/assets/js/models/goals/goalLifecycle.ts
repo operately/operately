@@ -36,6 +36,7 @@ export async function invalidateGoalLifecycleQueries(
     goalId ? invalidateGoalPageQueries(queryClient, goalId) : Promise.resolve(),
     parentGoalId ? invalidateGoalPageQueries(queryClient, parentGoalId) : Promise.resolve(),
     queryClient.invalidateQueries({ queryKey: Api.goals.listQueryKeyPrefix() }),
+    queryClient.invalidateQueries({ queryKey: Api.kpis.getKpiQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.companies.getWorkMapQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.companies.getFlatWorkMapQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.companies.listActivitiesQueryKeyPrefix() }),
