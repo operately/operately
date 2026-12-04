@@ -1,13 +1,12 @@
 defimpl OperatelyWeb.Api.Serializable, for: Operately.Activities.Content.ProjectCheckInAcknowledged do
   alias OperatelyWeb.Api.Serializer
-  alias OperatelyWeb.Api.Serializers.Activity
 
   def serialize(content, level: :essential) do
     %{
       project_id: OperatelyWeb.Paths.project_id(content["project"]),
       check_in_id: serialize_check_in_id(content),
       project: Serializer.serialize(content["project"], level: :essential),
-      check_in: Activity.serialize_check_in(content["check_in"])
+      check_in: Serializer.serialize(content["check_in"])
     }
   end
 

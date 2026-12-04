@@ -3,7 +3,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Activities.Content.GoalArc
 
   def serialize(content, level: :essential) do
     %{
-      goal: Activity.serialize_goal(content["goal"])
+      goal: Activity.goal_reference(content["goal"])
     }
   end
 end

@@ -5,7 +5,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Activities.Content.Project
   def serialize(content, level: :essential) do
     %{
       project: Serializer.serialize(content["project"], level: :essential),
-      goal: Activity.serialize_goal(content["goal"])
+      goal: Activity.goal_reference(content["goal"])
     }
   end
 end

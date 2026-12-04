@@ -125,7 +125,7 @@ defmodule OperatelyWeb.Api.SerializerTest do
         comment_thread: nil,
         content: %{
           __typename: "activity_content_goal_created",
-          goal: %{__typename: "goal", id: Paths.goal_id(ctx.goal), name: ctx.goal.name, my_role: ctx.goal.my_role}
+          goal: Serializer.serialize(ctx.goal)
         },
         notifications: [],
         permissions: Serializer.serialize(activity.permissions, level: :full)
@@ -197,7 +197,7 @@ defmodule OperatelyWeb.Api.SerializerTest do
 
       assert ActivitySerializer.serialize(activity_fixture(ctx, "goal_editing", content), comment_thread: :minimal).content == %{
                __typename: "activity_content_goal_editing",
-               goal: %{__typename: "goal", id: Paths.goal_id(ctx.goal), name: ctx.goal.name, my_role: ctx.goal.my_role},
+               goal: Serializer.serialize(ctx.goal),
                old_name: "Before",
                new_name: "After",
                old_timeframe: nil,
@@ -221,16 +221,10 @@ defmodule OperatelyWeb.Api.SerializerTest do
 
     test "acknowledged check-ins retain loaded and stored identifiers", ctx do
       alias Operately.Activities.Content.ProjectCheckInAcknowledged
-      check_in = %Operately.Projects.CheckIn{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-02 10:00:00], status: "on_track", description: %{type: "doc"}}
+      check_in = %Operately.Projects.CheckIn{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-02 10:00:00], status: :on_track, description: %{type: "doc"}}
       project = Serializer.serialize(ctx.project, level: :essential)
 
-      expected_check_in = %{
-        __typename: "project_check_in",
-        id: Paths.project_check_in_id(check_in),
-        inserted_at: "2026-01-02T10:00:00Z",
-        status: "on_track",
-        description: %{type: "doc"}
-      }
+      expected_check_in = Serializer.serialize(check_in)
 
       cases = [
         {check_in, nil, Paths.project_check_in_id(check_in), expected_check_in},
@@ -273,7 +267,7 @@ defmodule OperatelyWeb.Api.SerializerTest do
 
     test "other migrated content keeps its complete payload", ctx do
       discussion = %Operately.Messages.Message{id: Ecto.UUID.generate(), title: "Discussion", body: %{type: "doc"}}
-      check_in = %Operately.Projects.CheckIn{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-02 10:00:00], status: "on_track", description: %{type: "doc"}}
+      check_in = %Operately.Projects.CheckIn{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-02 10:00:00], status: :on_track, description: %{type: "doc"}}
       retrospective = %Operately.Projects.Retrospective{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-03 10:00:00], content: %{type: "doc"}}
       new_space = %Operately.Groups.Group{ctx.space | id: Ecto.UUID.generate(), name: "New space"}
       admin = %Operately.Activities.Content.CompanyAdminAdded.Person{id: ctx.creator.id, full_name: "Admin", email: "admin@example.com"}
@@ -286,17 +280,22 @@ defmodule OperatelyWeb.Api.SerializerTest do
       company = Serializer.serialize(ctx.company, level: :essential)
       person = Serializer.serialize(ctx.creator, level: :essential)
       project = Serializer.serialize(ctx.project, level: :essential)
-      goal = %{__typename: "goal", id: Paths.goal_id(ctx.goal), name: ctx.goal.name, my_role: ctx.goal.my_role}
+      goal = Serializer.serialize(ctx.goal)
+      goal_reference = %{__typename: "goal", id: Paths.goal_id(ctx.goal), name: ctx.goal.name, my_role: ctx.goal.my_role}
       space = %{__typename: "space", id: Paths.space_id(ctx.space), name: ctx.space.name}
       moved_space = %{__typename: "space", id: Paths.space_id(new_space), name: new_space.name}
-      posted_discussion = %{__typename: "discussion", id: Paths.message_id(discussion), title: discussion.title, body: discussion.body}
-      serialized_check_in = %{__typename: "project_check_in", id: Paths.project_check_in_id(check_in), inserted_at: "2026-01-02T10:00:00Z", status: "on_track", description: check_in.description}
+
+      posted_discussion = Serializer.serialize(discussion)
+      submitted_check_in = Serializer.serialize(check_in)
+
+      assert posted_discussion.body == Jason.encode!(discussion.body)
+      assert submitted_check_in.description == Jason.encode!(check_in.description)
 
       cases = [
         {"company_admin_added", %{company: ctx.company, people: [admin]}, %{company: company, people: [admin]}},
         {"company_admin_removed", %{company: ctx.company, person: ctx.creator}, %{company: company, person: person}},
         {"discussion_posting", %{space: ctx.space, title: "Original title", discussion: discussion}, %{space: space, title: "Original title", discussion: posted_discussion}},
-        {"goal_archived", %{goal: ctx.goal}, %{goal: goal}},
+        {"goal_archived", %{goal: ctx.goal}, %{goal: goal_reference}},
         {"goal_discussion_creation", %{goal: ctx.goal, discussion: discussion}, %{goal: goal, discussion: Serializer.serialize(discussion)}},
         {"goal_reopening", %{goal: ctx.goal}, %{goal: goal}},
         {"goal_timeframe_editing", %{goal: ctx.goal}, %{goal: goal, old_timeframe: nil, new_timeframe: nil}},
@@ -308,11 +307,11 @@ defmodule OperatelyWeb.Api.SerializerTest do
            project: project,
            retrospective: Serializer.serialize(retrospective, level: :essential)
          }},
-        {"project_check_in_submitted", %{project: ctx.project, check_in: check_in}, %{project: project, check_in: serialized_check_in}},
+        {"project_check_in_submitted", %{project: ctx.project, check_in: check_in}, %{project: project, check_in: submitted_check_in}},
         {"project_closed", %{project: ctx.project}, %{project: project}},
         {"project_contributor_removed", %{project: ctx.project, person: ctx.creator}, %{project: project, person: person}},
         {"project_created", %{project: ctx.project}, %{project: project}},
-        {"project_goal_disconnection", %{project: ctx.project, goal: ctx.goal}, %{project: project, goal: goal}},
+        {"project_goal_disconnection", %{project: ctx.project, goal: ctx.goal}, %{project: project, goal: goal_reference}},
         {"project_moved", %{project: ctx.project, old_space: ctx.space, new_space: new_space}, %{project: project, old_space: space, new_space: moved_space}},
         {"project_pausing", %{project: ctx.project}, %{project: project}},
         {"project_renamed", %{project: ctx.project, old_name: "Before", new_name: "After"}, %{project: project, old_name: "Before", new_name: "After"}},
@@ -357,12 +356,12 @@ defmodule OperatelyWeb.Api.SerializerTest do
       content = %Operately.Activities.Content.CommentAdded{comment: comment, activity: referenced}
       activity = %{activity_fixture(ctx, "comment_added", content) | comment_thread: thread}
       minimal_thread = %{__typename: "comment_thread", id: Operately.ShortUuid.encode!(thread.id), title: "Thread", message: Jason.encode!(thread.message)}
-      nested_content = %{__typename: "activity_content_goal_created", goal: %{__typename: "goal", id: Paths.goal_id(ctx.goal), name: ctx.goal.name, my_role: ctx.goal.my_role}}
+      nested_content = %{__typename: "activity_content_goal_created", goal: Serializer.serialize(ctx.goal)}
       nested_activity = expected_activity(referenced, nested_content) |> Map.put(:comment_thread, minimal_thread)
 
       expected_content = %{
         __typename: "activity_content_comment_added",
-        comment: %{__typename: "comment", id: Paths.comment_id(comment), content: Jason.encode!(comment.content), inserted_at: "2026-01-02T10:00:00Z"},
+        comment: Serializer.serialize(comment),
         activity: nested_activity
       }
 
@@ -383,14 +382,7 @@ defmodule OperatelyWeb.Api.SerializerTest do
       loaded_thread = %{thread | comments: [comment], reactions: []}
       loaded_activity = %{activity | comment_thread: loaded_thread}
 
-      loaded_comment = %{
-        __typename: "comment",
-        id: comment.id,
-        content: Jason.encode!(comment.content),
-        inserted_at: "2026-01-02T10:00:00Z",
-        author: nil,
-        reactions: nil
-      }
+      loaded_comment = Map.put(Serializer.serialize(comment), :id, comment.id)
 
       expected_loaded_thread = %{full_thread | comments: [loaded_comment], reactions: []}
       assert ActivitySerializer.serialize(loaded_activity, comment_thread: :full) == expected_activity(loaded_activity, expected_content) |> Map.put(:comment_thread, expected_loaded_thread)
@@ -401,11 +393,15 @@ defmodule OperatelyWeb.Api.SerializerTest do
     end
 
     test "full notifications embed migrated activity content", ctx do
-      activity = activity_fixture(ctx, "goal_created", %Operately.Activities.Content.GoalCreated{goal: ctx.goal})
+      goal = %{ctx.goal | my_role: "reviewer"}
+      activity = activity_fixture(ctx, "goal_created", %Operately.Activities.Content.GoalCreated{goal: goal})
       notification = %Operately.Notifications.Notification{id: Ecto.UUID.generate(), inserted_at: ~N[2026-01-03 10:00:00], read: false, activity: activity}
-      content = %{__typename: "activity_content_goal_created", goal: %{__typename: "goal", id: Paths.goal_id(ctx.goal), name: ctx.goal.name, my_role: ctx.goal.my_role}}
+      content = %{__typename: "activity_content_goal_created", goal: Serializer.serialize(goal)}
 
-      assert Serializer.serialize(notification, level: :full) == %{
+      serialized = Serializer.serialize(notification, level: :full)
+      assert serialized.activity.content.goal.my_role == "reviewer"
+
+      assert serialized == %{
                __typename: "notification",
                id: notification.id,
                inserted_at: "2026-01-03T10:00:00Z",
