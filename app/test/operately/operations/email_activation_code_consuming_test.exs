@@ -78,7 +78,14 @@ defmodule Operately.Operations.EmailActivationCodeConsumingTest do
   end
 
   test "matches legacy mixed-case records with surrounding whitespace" do
-    {:ok, activation} = EmailActivationCode.create("\t Legacy@Example.com \n\u00A0")
+    activation =
+      %EmailActivationCode{
+        email: "\t Legacy@Example.com \n\u00A0",
+        code: "LEG123",
+        expires_at: DateTime.utc_now() |> DateTime.add(5, :minute) |> DateTime.truncate(:second)
+      }
+      |> Repo.insert!()
+
     assert {:ok, consumed} = EmailActivationCodeConsuming.run("legacy@example.com", activation.code)
     assert consumed.id == activation.id
   end
