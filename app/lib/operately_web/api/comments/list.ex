@@ -105,13 +105,15 @@ defmodule OperatelyWeb.Api.Comments.List do
 
   defp load(id, :resource_hub_document, person) do
     from(c in Comment,
-      join: d in Operately.ResourceHubs.Document, on: c.entity_id == d.id,
+      join: d in Operately.ResourceHubs.Document, on: c.entity_id == d.id, as: :resource_hub_item,
+      join: node in assoc(d, :node), as: :resource_hub_node,
       join: hub in assoc(d, :resource_hub),
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
       where: d.id == ^id and c.entity_type == :resource_hub_document
     )
+    |> filter_active_resource_hub_item()
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)
     |> Repo.all()
@@ -120,13 +122,15 @@ defmodule OperatelyWeb.Api.Comments.List do
 
   defp load(id, :resource_hub_file, person) do
     from(c in Comment,
-      join: f in Operately.ResourceHubs.File, on: c.entity_id == f.id,
+      join: f in Operately.ResourceHubs.File, on: c.entity_id == f.id, as: :resource_hub_item,
+      join: node in assoc(f, :node), as: :resource_hub_node,
       join: hub in assoc(f, :resource_hub),
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
       where: f.id == ^id and c.entity_type == :resource_hub_file
     )
+    |> filter_active_resource_hub_item()
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)
     |> Repo.all()
@@ -135,17 +139,25 @@ defmodule OperatelyWeb.Api.Comments.List do
 
   defp load(id, :resource_hub_link, person) do
     from(c in Comment,
-      join: l in Operately.ResourceHubs.Link, on: c.entity_id == l.id,
+      join: l in Operately.ResourceHubs.Link, on: c.entity_id == l.id, as: :resource_hub_item,
+      join: node in assoc(l, :node), as: :resource_hub_node,
       join: hub in assoc(l, :resource_hub),
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
       where: l.id == ^id and c.entity_type == :resource_hub_link
     )
+    |> filter_active_resource_hub_item()
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)
     |> Repo.all()
     |> load_notifications(person, action: "resource_hub_link_commented")
+  end
+
+  defp filter_active_resource_hub_item(query) do
+    from([resource_hub_item: item, resource_hub_node: node] in query,
+      where: is_nil(item.deleted_at) and is_nil(node.deleted_at)
+    )
   end
 
   # Resource hubs can belong to a space, project, or goal. Access is granted via
