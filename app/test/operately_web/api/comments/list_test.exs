@@ -18,6 +18,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
   alias Operately.Activities.Activity
   alias Operately.Operations.TaskMoving
   alias Operately.Tasks.Task
+  alias Operately.Updates.Comment
 
   test "a thread referenced by multiple activities returns each comment once", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator) |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space)
@@ -375,6 +376,50 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
                })
 
       assert res.comments == []
+    end
+  end
+
+  describe "resource hub comment lifecycle" do
+    for resource_type <- [:document, :file, :link] do
+      test "#{resource_type} comments disappear after deletion while an active sibling stays visible", ctx do
+        ctx = resource_comment_context(ctx, unquote(resource_type))
+        ctx = add_resource_item(ctx, :sibling, unquote(resource_type)) |> Factory.preload(:sibling, [:resource_hub, :node]) |> Factory.add_comment(:sibling_comment, :sibling)
+
+        assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
+        assert_resource_comments(ctx, :sibling, unquote(resource_type), [ctx.sibling_comment])
+
+        assert {:ok, _} = delete_resource(ctx.creator, ctx.item, unquote(resource_type))
+
+        assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
+        assert Repo.get!(Comment, ctx.comment.id)
+        assert_resource_comments(ctx, :sibling, unquote(resource_type), [ctx.sibling_comment])
+      end
+
+      test "#{resource_type} comments disappear when only the item is deleted", ctx do
+        ctx = resource_comment_context(ctx, unquote(resource_type))
+        assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
+
+        Repo.soft_delete!(ctx.item)
+
+        assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
+      end
+
+      test "#{resource_type} comments disappear when only the node is deleted", ctx do
+        ctx = resource_comment_context(ctx, unquote(resource_type))
+        assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
+
+        Repo.soft_delete!(ctx.item.node)
+
+        assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
+      end
+    end
+
+    for resource_type <- [:file, :link] do
+      test "#{resource_type} comments require parent access", ctx do
+        ctx = resource_comment_context(ctx, unquote(resource_type), Binding.no_access())
+
+        assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
+      end
     end
   end
 
@@ -799,6 +844,44 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
   #
   # Helpers
   #
+
+  defp resource_comment_context(ctx, resource_type, access_level \\ Binding.view_access()) do
+    ctx
+    |> Factory.setup()
+    |> Factory.add_company_member(:viewer)
+    |> Factory.add_space(:space, company_permissions: access_level)
+    |> Factory.add_resource_hub(:hub, :space, :creator)
+    |> add_resource_item(:item, resource_type)
+    |> Factory.preload(:item, [:resource_hub, :node])
+    |> Factory.add_comment(:comment, :item)
+    |> Factory.log_in_person(:viewer)
+  end
+
+  defp add_resource_item(ctx, name, :document), do: Factory.add_document(ctx, name, :hub)
+  defp add_resource_item(ctx, name, :file), do: Factory.add_file(ctx, name, :hub)
+  defp add_resource_item(ctx, name, :link), do: Factory.add_link(ctx, name, :hub)
+
+  defp delete_resource(author, item, :document), do: Operately.Operations.ResourceHubDocumentDeleting.run(author, item)
+  defp delete_resource(author, item, :file), do: Operately.Operations.ResourceHubFileDeleting.run(author, item)
+  defp delete_resource(author, item, :link), do: Operately.Operations.ResourceHubLinkDeleting.run(author, item)
+
+  defp list_resource_comments(ctx, item_name, resource_type) do
+    item = Map.fetch!(ctx, item_name)
+
+    entity_id =
+      case resource_type do
+        :document -> Paths.document_id(item)
+        :file -> Paths.file_id(item)
+        :link -> Paths.link_id(item)
+      end
+
+    query(ctx.conn, [:comments, :list], %{entity_id: entity_id, entity_type: "resource_hub_#{resource_type}"})
+  end
+
+  defp assert_resource_comments(ctx, item_name, resource_type, comments) do
+    assert {200, response} = list_resource_comments(ctx, item_name, resource_type)
+    assert Enum.map(response.comments, & &1.id) == Enum.map(comments, &Paths.comment_id/1)
+  end
 
   defp assert_comments(res, comments) do
     assert length(res.comments) == length(comments)
