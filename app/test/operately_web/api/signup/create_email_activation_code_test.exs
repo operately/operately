@@ -118,6 +118,18 @@ defmodule OperatelyWeb.Api.Signup.CreateEmailActivationCodeTest do
       assert length(codes) == 1
     end
 
+    test "normalizes surrounding tabs and newlines before applying the cooldown", ctx do
+      email = "variant-#{Ecto.UUID.generate()}@example.com"
+
+      assert {200, %{}} = mutation(ctx.conn, :create_email_activation_code, Map.merge(@details, %{email: " \t#{String.upcase(email)}\n"}))
+      assert_email_sent(to: email)
+
+      assert {400, result} = mutation(ctx.conn, :create_email_activation_code, Map.merge(@details, %{email: "\n#{email}\t"}))
+      assert result.message == "Please wait before requesting another code."
+      assert Repo.aggregate(from(c in Operately.People.EmailActivationCode, where: c.email == ^email), :count) == 1
+      assert_no_email_sent()
+    end
+
     test "allows another request after the 60-second interval", ctx do
       inputs = %{email: "user@test.com"}
       assert {200, _} = mutation(ctx.conn, :create_email_activation_code, Map.merge(@details, inputs))

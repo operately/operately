@@ -17040,6 +17040,7 @@ msgstr "Réessayez."
 #.elixir
 #.frontend
 #: assets/js/pages/AccountChangeEmailPage/index.tsx:90
+#: lib/operately_web/api/cli_auth.ex:80
 #: lib/operately_web/api/signup/create_email_activation_code.ex:21
 msgid "Please wait before requesting another code."
 msgstr "Patientez avant de demander un autre code."

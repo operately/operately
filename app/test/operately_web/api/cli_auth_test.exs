@@ -1,6 +1,9 @@
 defmodule OperatelyWeb.Api.CliAuthTest do
   use OperatelyWeb.TurboCase
 
+  import Ecto.Query, only: [from: 2]
+  import Swoosh.TestAssertions
+
   alias Operately.Activities.Activity
   alias Operately.Billing
   alias Operately.People.{CliAuthSession, EmailActivationCode}
@@ -103,6 +106,37 @@ defmodule OperatelyWeb.Api.CliAuthTest do
       code = Repo.get_by(EmailActivationCode, email: ctx.account.email)
       assert code != nil
       assert String.length(code.code) == 6
+    end
+
+    test "normalizes the recipient and throttles repeat delivery", ctx do
+      email = ctx.account.email
+
+      assert {200, %{}} = mutation(ctx.conn, [:cli_auth, :request_email_code], %{email: " \t#{String.upcase(email)}\n"})
+      assert_email_sent(to: email)
+
+      assert {400, result} = mutation(ctx.conn, [:cli_auth, :request_email_code], %{email: "\n#{email}\t"})
+      assert result.message == "Please wait before requesting another code."
+      assert Repo.aggregate(from(c in EmailActivationCode, where: c.email == ^email), :count) == 1
+      assert_no_email_sent()
+    end
+
+    test "a signup-issued code blocks CLI delivery for a newly created account", ctx do
+      email = "signup-cli-#{Ecto.UUID.generate()}@example.com"
+
+      assert {200, %{}} =
+               mutation(ctx.conn, :create_email_activation_code, %{
+                 email: " \t#{String.upcase(email)}\n",
+                 full_name: "New User",
+                 password: "ValidPassword123"
+               })
+
+      assert_email_sent(to: email)
+      Operately.PeopleFixtures.account_fixture(%{email: email})
+
+      assert {400, result} = mutation(ctx.conn, [:cli_auth, :request_email_code], %{email: email})
+      assert result.message == "Please wait before requesting another code."
+      assert Repo.aggregate(from(c in EmailActivationCode, where: c.email == ^email), :count) == 1
+      assert_no_email_sent()
     end
 
     test "returns bad_request when no account exists for the email", ctx do
