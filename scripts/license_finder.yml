@@ -504,9 +504,9 @@
     :when: 2026-12-07 17:49:54.093418704 Z
 - - :approve
   - lightningcss-linux-x64-gnu
-  - :who: SuperPlane Agent
+  - :who: Adriano Lazzaretti
     :why: MPL-2.0 per https://github.com/parcel-bundler/lightningcss/blob/v1.33.0/LICENSE.
-      Linux GNU build of the approved Lightning CSS development tool.
+      GNU/Linux x64 binary used to build CSS assets.
     :versions:
     - 1.33.0
-    :when: 2026-12-07 17:49:54.408420631 Z
+    :when: 2026-12-07 18:11:55.876054000 Z
