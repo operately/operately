@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLinkTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
-  test "call/2 creates a link in a space hub with safe notification defaults" do
+  test "call/2 creates a link in a space hub with broadcast enabled by default" do
     ctx =
       %{}
       |> Factory.setup()
@@ -32,7 +32,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLinkTest do
 
     list = subscription_list!(link.id)
 
-    refute list.send_to_everyone
+    assert list.send_to_everyone
     assert Enum.map(list.subscriptions, & &1.person_id) == [ctx.creator.id]
   end
 

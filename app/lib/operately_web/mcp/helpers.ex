@@ -74,6 +74,14 @@ defmodule OperatelyWeb.Mcp.Helpers do
 
   def decode_id_list(_ids), do: {:error, :invalid_arguments}
 
+  def decode_posting_notification_inputs(arguments) do
+    if notification_options_present?(arguments) do
+      decode_notification_inputs(arguments)
+    else
+      decode_notification_inputs(Map.put(arguments, "notify_everyone", true))
+    end
+  end
+
   def decode_notification_inputs(arguments) do
     with {:ok, subscriber_ids} <- decode_id_list(arguments["notify_person_ids"]),
          {:ok, notify_everyone} <- decode_optional_boolean(arguments["notify_everyone"]) do
@@ -86,11 +94,15 @@ defmodule OperatelyWeb.Mcp.Helpers do
   end
 
   def decode_optional_notification_inputs(arguments) do
-    if Map.has_key?(arguments, "notify_person_ids") or Map.has_key?(arguments, "notify_everyone") do
+    if notification_options_present?(arguments) do
       decode_notification_inputs(arguments)
     else
       {:ok, %{}}
     end
+  end
+
+  defp notification_options_present?(arguments) do
+    Map.has_key?(arguments, "notify_person_ids") or Map.has_key?(arguments, "notify_everyone")
   end
 
   def access_level_values do

@@ -47,12 +47,9 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussion do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this discussion. Defaults to none beyond the author."
+                description: "Person IDs to notify on publication. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
-            "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this goal. Defaults to false."
-              )
+            "notify_everyone" => JsonSchema.boolean("Enable the existing broadcast on publication. Defaults to true only when both notification options are omitted.")
           },
           required: ["goal_id", "title", "content"]
         ),
@@ -71,7 +68,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussion do
     with {:ok, goal_id} <- Helpers.decode_id(goal_id),
          {:ok, content} <- Helpers.markdown_to_rich_text(content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
+         {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       inputs =
         %{goal_id: goal_id, title: title, message: content}
         |> Map.merge(notification_inputs)
