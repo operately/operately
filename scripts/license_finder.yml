@@ -472,6 +472,21 @@
     - 1.33.0
     :when: 2026-11-24 14:18:14.823726285 Z
 - - :approve
+  - lightningcss-linux-x64-gnu
+  - :who: SuperPlane Agent
+    :why: MPL-2.0 per https://github.com/parcel-bundler/lightningcss/blob/v1.33.0/LICENSE.
+      The Linux glibc binary is used by the CSS build.
+    :versions:
+    - 1.33.0
+    :when: 2026-12-07 17:52:19 Z
+- - :approve
+  - "@csstools/color-helpers"
+  - :who: SuperPlane Agent
+    :why: MIT-0 per npm package metadata and https://opensource.org/license/mit-0.
+    :versions:
+    - 5.1.0
+    :when: 2026-12-07 17:52:19 Z
+- - :approve
   - elkjs
   - :who: Luca Mancini
     :why: EPL-2.0 per https://github.com/kieler/elkjs/blob/0.12.1/LICENSE.md;
