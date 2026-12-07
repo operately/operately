@@ -1,6 +1,7 @@
 defmodule Operately.Blobs.SignedUrls do
-  def get_signed_get_url(blob = %Operately.Blobs.Blob{}, disposition) do
-    handler(blob).get_signed_get_url(blob, disposition)
+  def get_signed_get_url(blob = %Operately.Blobs.Blob{}, disposition, filename \\ nil) do
+    filename = if disposition == "attachment" and is_binary(filename) and filename != "", do: filename, else: blob.filename
+    handler(blob).get_signed_get_url(blob, disposition, filename)
   end
 
   def get_signed_upload_url(blob = %Operately.Blobs.Blob{}) do
@@ -29,13 +30,13 @@ defmodule Operately.Blobs.SignedUrls do
   defmodule Local do
     alias Operately.Blobs.Blob
 
-    def get_signed_get_url(%Blob{} = blob, disposition) do
+    def get_signed_get_url(%Blob{} = blob, disposition, filename \\ nil) do
       validate_disposition!(disposition)
 
       host = OperatelyWeb.Endpoint.url()
       path = Blob.path(blob)
       token = Operately.Blobs.Tokens.gen_get_token(path)
-      filename = URI.encode_www_form(blob.filename)
+      filename = URI.encode_www_form(filename || blob.filename)
 
       {:ok, "#{host}/media/#{path}?token=#{token}&disposition=#{disposition}&filename=#{filename}"}
     end
@@ -58,12 +59,12 @@ defmodule Operately.Blobs.SignedUrls do
   defmodule S3 do
     alias Operately.Blobs.Blob
 
-    def get_signed_get_url(%Blob{} = blob, disposition) do
+    def get_signed_get_url(%Blob{} = blob, disposition, filename \\ nil) do
       validate_disposition!(disposition)
 
       path = Blob.path(blob)
 
-      query_params = disposition_query_params(disposition, blob.filename)
+      query_params = disposition_query_params(disposition, filename || blob.filename)
       {time, expires_in} = cache_friendly_time_and_expriration()
 
       presigned_s3_url(:get, path, time, expires_in, [], query_params)
@@ -91,11 +92,9 @@ defmodule Operately.Blobs.SignedUrls do
       # - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition
       # - https://elixirforum.com/t/presigned-urls-with-exaws/15708/10
       #
-      uri_encoded_filename = URI.encode_www_form(filename)
-
       case disposition do
-        "attachment" -> [{"response-content-disposition", "attachment; filename=#{uri_encoded_filename}"}]
-        "inline" -> [{"response-content-disposition", "inline; filename=#{uri_encoded_filename}"}]
+        "attachment" -> [{"response-content-disposition", Operately.Blobs.ContentDisposition.format("attachment", filename)}]
+        "inline" -> [{"response-content-disposition", "inline; filename=#{URI.encode_www_form(filename)}"}]
         _ -> raise ArgumentError, "Invalid disposition type #{disposition}"
       end
     end
