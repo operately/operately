@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.PublishDocument do
     Definition.new!(
       name: "publish_document",
       title: "Publish Document",
-      description: "Publishes one draft document, optionally with a final name or body.",
+      description: "Publishes one draft document, optionally with a final name or body. Omit both notification options to use the audience saved on the draft.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:write"],
       safety_classification: :write,
@@ -19,7 +19,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.PublishDocument do
       discovery_metadata: %{"category" => "docs_and_files"},
       examples: [
         %{
-          "title" => "Publish a draft document",
+          "title" => "Publish a draft document with its saved audience",
           "arguments" => %{"document_id" => "document_123"}
         },
         %{
@@ -36,12 +36,9 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.PublishDocument do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this publish. Defaults to none beyond the author."
+                description: "Replaces the saved recipient selection. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
-            "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this document. Defaults to false."
-              )
+            "notify_everyone" => JsonSchema.boolean("Use the existing broadcast behavior on publication. Omit both notification options to use the audience saved on the draft.")
           },
           required: ["document_id"]
         ),
