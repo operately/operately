@@ -27,6 +27,7 @@ import { toDateWithoutTime } from "../utils/time";
 import { dateInTimezone, zonedDateTimeToDate } from "../utils/timezone";
 import { useWindowSizeBreakpoints } from "../utils/useWindowSizeBreakpoint";
 import { TaskCard } from "./TaskCard";
+import { useGridPointerGuard } from "./useGridPointerGuard";
 import { useOverflowPopoverPosition } from "./useOverflowPopoverPosition";
 import type { TaskCalendarProps } from ".";
 
@@ -55,6 +56,7 @@ export function Calendar(props: TaskCalendarProps) {
     [language, locale],
   );
   const calendar = React.useRef<CalendarRef>(null);
+  const grid = useGridPointerGuard();
   const tray = React.useRef<HTMLElement>(null);
   const [trayOpen, setTrayOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
@@ -259,6 +261,7 @@ export function Calendar(props: TaskCalendarProps) {
           </div>
         )}
         <div
+          ref={grid}
           data-test-id="calendar-grid-viewport"
           className={`${phone ? "hidden" : ""} min-h-0 min-w-0 flex-1 overflow-auto`}
         >
