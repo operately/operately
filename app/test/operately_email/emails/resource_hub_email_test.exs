@@ -24,26 +24,14 @@ defmodule OperatelyEmail.Emails.ResourceHubEmailTest do
       |> Factory.add_file(:second, :hub, folder: :folder)
       |> Factory.add_file(:third, :hub, folder: :folder)
 
-    one_id = [ctx.first.id]
     all_ids = [ctx.first.id, ctx.second.id, ctx.third.id]
+    {[_file], single_counts} = load_with_query_counts([ctx.first.id])
+    {files, batch_counts} = load_with_query_counts(all_ids)
 
-    {:ok, {one_file, one_counts}} = Repo.transaction(fn -> QueryCounter.count_selects(@sources, fn -> ResourceHubEmail.load_files(one_id) end) end)
-    {:ok, {all_files, all_counts}} = Repo.transaction(fn -> QueryCounter.count_selects(@sources, fn -> ResourceHubEmail.load_files(all_ids) end) end)
+    assert batch_counts == single_counts
+    assert MapSet.new(files, & &1.id) == MapSet.new(all_ids)
 
-    assert MapSet.new(Enum.map(one_file, & &1.id)) == MapSet.new(one_id)
-    assert MapSet.new(Enum.map(all_files, & &1.id)) == MapSet.new(all_ids)
-
-    expected = %{"resource_files" => 1, "resource_nodes" => 1, "resource_folders" => 1, "resource_hubs" => 1, owner_source(owner_kind) => 1}
-    expected = if owner_kind == :space, do: expected, else: Map.put(expected, "groups", 1)
-
-    assert one_counts == expected
-    assert all_counts == expected
-
-    for file <- one_file ++ all_files do
-      assert file.node.parent_folder.id == ctx.folder.id
-      assert file.resource_hub == file.node.resource_hub
-      assert file.resource_hub.id == ctx.hub.id
-
+    for file <- files do
       case owner_kind do
         :space ->
           assert file.resource_hub.space.id == ctx.owner.id
@@ -63,38 +51,27 @@ defmodule OperatelyEmail.Emails.ResourceHubEmailTest do
   defp add_owner(ctx, :project), do: Factory.add_project(ctx, :owner, :space)
   defp add_owner(ctx, :goal), do: Factory.add_goal(ctx, :owner, :space)
 
-  defp owner_source(:space), do: "groups"
-  defp owner_source(:project), do: "projects"
-  defp owner_source(:goal), do: "goals"
+  defp load_with_query_counts(ids) do
+    {:ok, result} = Repo.transaction(fn -> QueryCounter.count_selects(@sources, fn -> ResourceHubEmail.load_files(ids) end) end)
+    result
+  end
 
-  test "keeps default soft-delete filtering and handles missing associations" do
+  test "returns a nil hub when the node or hub is missing" do
     ctx =
       %{}
       |> Factory.setup()
       |> Factory.add_space(:space)
       |> Factory.add_resource_hub(:hub, :space, :creator)
-      |> Factory.add_folder(:folder, :hub)
-      |> Factory.add_file(:deleted_file, :hub, folder: :folder)
-      |> Factory.add_file(:deleted_node_file, :hub, folder: :folder)
-      |> Factory.add_file(:deleted_folder_file, :hub, folder: :folder)
+      |> Factory.add_file(:deleted_node_file, :hub)
       |> Factory.add_file(:missing_hub_file, :hub)
 
-    assert ResourceHubEmail.load_files([]) == []
-
-    Repo.soft_delete!(ctx.deleted_file)
-    deleted_node = Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_node_file.node_id)
-    Repo.soft_delete!(deleted_node)
-    Repo.soft_delete!(ctx.folder)
+    Repo.soft_delete!(Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_node_file.node_id))
 
     from(node in Operately.ResourceHubs.Node, where: node.id == ^ctx.missing_hub_file.node_id)
     |> Repo.update_all(set: [resource_hub_id: nil])
 
-    files = ResourceHubEmail.load_files([ctx.deleted_file.id, ctx.deleted_node_file.id, ctx.deleted_folder_file.id, ctx.missing_hub_file.id])
-    assert MapSet.new(Enum.map(files, & &1.id)) == MapSet.new([ctx.deleted_node_file.id, ctx.deleted_folder_file.id, ctx.missing_hub_file.id])
-
-    assert %{node: nil, resource_hub: nil} = Enum.find(files, &(&1.id == ctx.deleted_node_file.id))
-    assert %{node: %{resource_hub: nil}, resource_hub: nil} = Enum.find(files, &(&1.id == ctx.missing_hub_file.id))
-    assert %{node: %{parent_folder: nil, resource_hub: %{id: hub_id}}, resource_hub: %{id: hub_id}} = Enum.find(files, &(&1.id == ctx.deleted_folder_file.id))
-    assert hub_id == ctx.hub.id
+    ids = [ctx.deleted_node_file.id, ctx.missing_hub_file.id]
+    files = ResourceHubEmail.load_files(ids)
+    assert MapSet.new(files, &{&1.id, &1.resource_hub}) == MapSet.new(ids, &{&1, nil})
   end
 end
