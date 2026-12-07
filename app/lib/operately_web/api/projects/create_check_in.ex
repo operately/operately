@@ -8,6 +8,7 @@ defmodule OperatelyWeb.Api.Projects.CreateCheckIn do
   use OperatelyWeb.Api.Helpers
 
   alias Operately.Projects
+  alias Operately.Projects.Notifications
   alias Operately.Projects.Permissions
   alias Operately.Operations.ProjectCheckIn
 
@@ -26,14 +27,30 @@ defmodule OperatelyWeb.Api.Projects.CreateCheckIn do
   end
 
   def call(conn, inputs) do
+    create(conn, inputs, :explicit)
+  end
+
+  def call_with_contributor_notifications(conn, inputs) do
+    create(conn, inputs, :project_contributors)
+  end
+
+  defp create(conn, inputs, recipient_selection) do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
     |> run(:attrs, fn -> parse_inputs(inputs) end)
     |> run(:project, fn ctx -> Projects.get_project_with_access_level(ctx.attrs.project_id, ctx.me.id) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.project.requester_access_level, :can_edit, company_read_only: company_read_only(conn)) end)
-    |> run(:operation, fn ctx -> ProjectCheckIn.run(ctx.me, ctx.project, ctx.attrs) end)
+    |> run(:operation, fn ctx -> ProjectCheckIn.run(ctx.me, ctx.project, notification_attrs(ctx, recipient_selection)) end)
     |> run(:serialized, fn ctx -> {:ok, %{check_in: Serializer.serialize(ctx.operation, level: :essential)}} end)
     |> respond()
+  end
+
+  defp notification_attrs(ctx, :explicit), do: ctx.attrs
+
+  defp notification_attrs(ctx, :project_contributors) do
+    subscriber_ids = Notifications.eligible_check_in_contributors(ctx.project.id) |> Enum.map(& &1.id)
+
+    %{ctx.attrs | send_to_everyone: true, subscriber_ids: subscriber_ids}
   end
 
   def respond(result) do

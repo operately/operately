@@ -3,10 +3,13 @@ defmodule Operately.Operations.ProjectCheckInTest do
   use Operately.Support.Notifications
 
   import Operately.CompaniesFixtures
+  import Operately.NotificationsFixtures
   import Operately.PeopleFixtures
   import Operately.ProjectsFixtures
 
+  alias Operately.Access
   alias Operately.Access.Binding
+  alias Operately.Notifications.Subscription
   alias Operately.Support.RichText
   alias Operately.Operations.ProjectCheckIn
 
@@ -58,6 +61,51 @@ defmodule Operately.Operations.ProjectCheckInTest do
     notifications = fetch_notifications(activity.id, action: "project_check_in_submitted")
 
     assert Enum.find(notifications, &(&1.person_id == ctx.reviewer.id))
+  end
+
+  test "creates one subscription batch for the author, invitees, and mentions", ctx do
+    content = RichText.rich_text(mentioned_people: [ctx.reviewer, ctx.creator]) |> Jason.decode!()
+    caller = self()
+    handler_id = {__MODULE__, make_ref()}
+
+    :ok =
+      :telemetry.attach(
+        handler_id,
+        [:operately, :repo, :query],
+        fn _, _, metadata, _ ->
+          if self() == caller and metadata.source == "subscriptions" do
+            send(caller, {:subscription_query, handler_id, metadata.query})
+          end
+        end,
+        nil
+      )
+
+    {:ok, check_in} =
+      try do
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          ProjectCheckIn.run(ctx.champion, ctx.project, %{
+            status: "on_track",
+            content: content,
+            subscriber_ids: [ctx.reviewer.id, String.upcase(ctx.reviewer.id), ctx.reviewer.id],
+            subscription_parent_type: :project_check_in
+          })
+        end)
+      after
+        :telemetry.detach(handler_id)
+      end
+
+    assert_received {:subscription_query, ^handler_id, query}
+    assert String.starts_with?(query, ~s(INSERT INTO "subscriptions"))
+    refute_received {:subscription_query, ^handler_id, _}
+
+    subscriptions = Repo.all(from s in Subscription, where: s.subscription_list_id == ^check_in.subscription_list_id)
+
+    assert Enum.sort(Enum.map(subscriptions, &{&1.person_id, &1.type, &1.canceled})) ==
+             Enum.sort([
+               {ctx.champion.id, :invited, false},
+               {ctx.reviewer.id, :invited, false},
+               {ctx.creator.id, :mentioned, false}
+             ])
   end
 
   test "Creating project check-in notifies all contributors", ctx do
@@ -133,6 +181,62 @@ defmodule Operately.Operations.ProjectCheckInTest do
     assert 0 == notifications_count(action: "project_check_in_submitted")
   end
 
+  test "broadcast excludes contributors without project access or active membership", ctx do
+    no_access = person_fixture_with_account(%{company_id: ctx.company.id})
+    inactive = person_fixture_with_account(%{company_id: ctx.company.id})
+
+    for person <- [no_access, inactive] do
+      contributor_fixture(ctx.creator, %{project_id: ctx.project.id, person_id: person.id})
+    end
+
+    context = Access.get_context!(project_id: ctx.project.id)
+    Access.unbind_person(context, no_access.id)
+    {:ok, _} = Operately.People.update_person(inactive, %{suspended: true, suspended_at: DateTime.utc_now()})
+
+    check_in = create_broadcast_check_in(ctx)
+    activity = get_activity(check_in)
+    dispatch_activity_notifications(activity.id)
+
+    recipient_ids = fetch_notifications(activity.id, action: "project_check_in_submitted") |> Enum.map(& &1.person_id)
+    assert ctx.reviewer.id in recipient_ids
+    refute no_access.id in recipient_ids
+    refute inactive.id in recipient_ids
+  end
+
+  test "broadcast includes a contributor with inherited project access", ctx do
+    person = person_fixture_with_account(%{company_id: ctx.company.id})
+    contributor_fixture(ctx.creator, %{project_id: ctx.project.id, person_id: person.id})
+
+    context = Access.get_context!(project_id: ctx.project.id)
+    Access.unbind_person(context, person.id)
+    company_group = Access.get_group!(company_id: ctx.company.id, tag: :standard)
+    binding = Access.get_binding!(context_id: context.id, group_id: company_group.id)
+    {:ok, _} = Access.update_binding(binding, %{access_level: Binding.view_access()})
+
+    check_in = create_broadcast_check_in(ctx)
+    activity = get_activity(check_in)
+    dispatch_activity_notifications(activity.id)
+
+    assert Enum.any?(fetch_notifications(activity.id, action: "project_check_in_submitted"), &(&1.person_id == person.id))
+  end
+
+  test "broadcast respects a canceled check-in subscription", ctx do
+    check_in = create_broadcast_check_in(ctx)
+
+    subscription_fixture(
+      subscription_list_id: check_in.subscription_list_id,
+      person_id: ctx.reviewer.id,
+      canceled: true
+    )
+
+    activity = get_activity(check_in)
+    dispatch_activity_notifications(activity.id)
+
+    notifications = fetch_notifications(activity.id, action: "project_check_in_submitted")
+    assert length(notifications) == 4
+    refute Enum.any?(notifications, &(&1.person_id == ctx.reviewer.id))
+  end
+
   test "Creating project check-in notifies mentioned person", ctx do
     person = person_fixture_with_account(%{company_id: ctx.company.id})
     content = RichText.rich_text(mentioned_people: [person]) |> Jason.decode!()
@@ -171,6 +275,21 @@ defmodule Operately.Operations.ProjectCheckInTest do
   #
   # Helpers
   #
+
+  defp create_broadcast_check_in(ctx) do
+    {:ok, check_in} =
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        ProjectCheckIn.run(ctx.champion, ctx.project, %{
+          status: "on_track",
+          content: RichText.rich_text("Some description"),
+          send_to_everyone: true,
+          subscriber_ids: [],
+          subscription_parent_type: :project_check_in
+        })
+      end)
+
+    check_in
+  end
 
   defp get_activity(check_in) do
     from(a in Operately.Activities.Activity,

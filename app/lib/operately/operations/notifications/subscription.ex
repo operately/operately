@@ -4,18 +4,40 @@ defmodule Operately.Operations.Notifications.Subscription do
   alias Operately.Notifications.Subscription
 
   def insert(multi, author, attrs) do
-    mentioned = RichContent.find_mentioned_ids(attrs.content, :decode_ids)
-    invited = [author.id | attrs.subscriber_ids]
-
-    ids = categorize_ids(invited, mentioned)
-
-    Enum.reduce(ids, multi, fn {id, type}, multi ->
+    Enum.reduce(recipient_types(author, attrs), multi, fn {id, type}, multi ->
       name = "subscription_" <> id
 
       Multi.run(multi, name, fn _, changes ->
         ensure_subscription(changes.subscription_list.id, id, type)
       end)
     end)
+  end
+
+  def insert_for_new_list(multi, author, attrs) do
+    recipients = recipient_types(author, attrs)
+
+    Multi.insert_all(
+      multi,
+      :subscriptions,
+      Subscription,
+      fn %{subscription_list: list} ->
+        now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+        Enum.map(recipients, fn {id, type} ->
+          %{
+            subscription_list_id: list.id,
+            person_id: Ecto.UUID.cast!(id),
+            type: type,
+            canceled: false,
+            inserted_at: now,
+            updated_at: now
+          }
+        end)
+      end,
+      # UUIDs that differ only in letter case can refer to the same person.
+      on_conflict: :nothing,
+      conflict_target: [:subscription_list_id, :person_id]
+    )
   end
 
   @doc "Creates a subscription if missing, leaving existing subscriptions (including cancellations) unchanged."
@@ -78,6 +100,13 @@ defmodule Operately.Operations.Notifications.Subscription do
         {id, :mentioned}
       end
     end)
+  end
+
+  defp recipient_types(author, attrs) do
+    invited = [author.id | attrs.subscriber_ids]
+    mentioned = RichContent.find_mentioned_ids(attrs.content, :decode_ids)
+
+    categorize_ids(invited, mentioned)
   end
 
   defp subscription_exists?(changes, id) do
