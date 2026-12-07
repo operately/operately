@@ -35,12 +35,9 @@ jest.mock("@/models/spaces", () => ({
   ...jest.requireActual("@/models/spaces"),
   useSpaceSearch: () => ({}),
 }));
-jest.mock("@/models/tasks", () => ({
-  ...jest.requireActual("@/models/tasks"),
-  useProjectTasksForTurboUi: () => ({ tasks: [] }),
-  useTaskSlideInProps: () => ({}),
-  useTaskAssigneeSearch: () => ({}),
-}));
+jest.mock("@/models/tasks/useProjectTasksForTurboUi", () => ({ useProjectTasksForTurboUi: () => ({ tasks: [] }) }));
+jest.mock("@/models/tasks/useTaskSlideInProps", () => ({ useTaskSlideInProps: () => ({}) }));
+jest.mock("@/models/tasks/useTaskAssigneeSearch", () => ({ useTaskAssigneeSearch: () => ({}) }));
 
 const currentPerson: Person = {
   __typename: "person" as const,
