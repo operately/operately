@@ -18,6 +18,8 @@ export interface CompanyKpiTableProps {
   totalCount: number;
   spaceCount: number;
   pinnedCount: number;
+  showPinnedCount?: boolean;
+  emptyMessage?: string;
   workMapV2Enabled?: boolean;
   formattedTimePreferences: FormattedTimePreferences;
   kpiPath: (kpi: WorkMapKpi) => string;
@@ -45,16 +47,10 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
   return (
     <KpiFormattingProvider value={formattedTimePreferences}>
       <div className="min-w-0 space-y-3">
-        <div
-          className="flex items-center justify-end gap-1.5 text-xs text-content-dimmed"
-          data-test-id="pinned-kpi-count"
-        >
-          <IconPin size={14} aria-hidden />
-          {t("{{total}} pinned to Work Map", { total: formatNumber(pinnedCount, locale) })}
-        </div>
+        {props.showPinnedCount !== false && <CompanyKpiPinnedCount count={pinnedCount} locale={locale} />}
         {totalCount === 0 ? (
           <p className="rounded-lg border border-stroke-base px-4 py-8 text-center text-sm text-content-dimmed">
-            {t("No matching KPIs")}
+            {props.emptyMessage ?? t("No matching KPIs")}
           </p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-stroke-base">
@@ -101,6 +97,16 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
         </div>
       </div>
     </KpiFormattingProvider>
+  );
+}
+
+export function CompanyKpiPinnedCount({ count, locale }: { count: number; locale: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-end gap-1.5 text-xs text-content-dimmed" data-test-id="pinned-kpi-count">
+      <IconPin size={14} aria-hidden />
+      {t("{{total}} pinned to Work Map", { total: formatNumber(count, locale) })}
+    </div>
   );
 }
 

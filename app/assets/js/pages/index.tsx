@@ -120,6 +120,7 @@ import SpaceDiscussionsPage from "./SpaceDiscussionsPage";
 import SpaceEditGeneralAccessPage from "./SpaceEditGeneralAccessPage";
 import SpaceEditPage from "./SpaceEditPage";
 import SpaceKanbanPage from "./SpaceKanbanPage";
+import CompanyKpisPage from "./CompanyKpisPage";
 import SpaceKpisPage from "./SpaceKpisPage";
 import SpacePage from "./SpacePage";
 import SpaceToolsConfigurationPage from "./SpaceToolsConfigurationPage";
@@ -249,6 +250,7 @@ export default {
   SpaceEditGeneralAccessPage,
   SpaceEditPage,
   SpaceKanbanPage,
+  CompanyKpisPage,
   SpaceKpisPage,
   SpacePage,
   SpaceToolsConfigurationPage,

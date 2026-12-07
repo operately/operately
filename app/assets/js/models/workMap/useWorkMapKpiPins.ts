@@ -12,7 +12,11 @@ export function useWorkMapKpiPins(scope: WorkMapsGetKpiPinsInput, enabled: boole
   });
   const save = useMutation({
     ...Api.work_maps.saveLayoutAndHierarchyMutationOptions(),
-    onSettled: () => client.invalidateQueries({ queryKey: Api.work_maps.getKpiPinsQueryKey(scope) }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: Api.work_maps.getKpiPinsQueryKey(scope) }),
+        ...(!scope.spaceId ? [client.invalidateQueries({ queryKey: Api.kpis.listCompanyKpisQueryKeyPrefix() })] : []),
+      ]),
   });
 
   return { pins, setSearch, results, save };

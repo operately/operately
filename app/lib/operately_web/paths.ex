@@ -236,6 +236,10 @@ defmodule OperatelyWeb.Paths do
     create_path([company_id(company), "spaces", space_id(space), "boards", Operately.ShortUuid.encode!(board_id)])
   end
 
+  def company_kpis_path(company = %Company{}) do
+    create_path([company_id(company), "kpis"])
+  end
+
   def space_kpis_path(company = %Company{}, space = %Group{}) do
     create_path([company_id(company), "spaces", space_id(space), "kpis"])
   end

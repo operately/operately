@@ -3344,19 +3344,19 @@ msgid "%{storage} storage"
 msgstr "%{storage} de almacenamiento"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:103
+#: ../turboui/src/CompanyKpiTable/index.tsx:114
 msgid "%{total} KPI"
 msgid_plural "%{total} KPIs"
 msgstr[0] "%{total} KPI"
 msgstr[1] "%{total} KPI"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:84
+#: ../turboui/src/CompanyKpiTable/index.tsx:83
 msgid "%{total} on this page"
 msgstr "%{total} en esta página"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:50
+#: ../turboui/src/CompanyKpiTable/index.tsx:108
 msgid "%{total} pinned to Work Map"
 msgstr "Fijados al mapa de objetivos y proyectos: %{total}"
 
@@ -5687,7 +5687,8 @@ msgstr "Criterios de la empresa activa"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
-#: ../turboui/src/CompanyKpiTable/index.tsx:67
+#: ../turboui/src/CompanyKpiTable/index.tsx:66
+#: ../turboui/src/CompanyKpisPage/index.tsx:103
 msgid "Active goals"
 msgstr "Objetivos activos"
 
@@ -6407,6 +6408,11 @@ msgid "All Companies"
 msgstr "Todas las empresas"
 
 #.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:97
+msgid "All KPIs"
+msgstr "Todos los KPI"
+
+#.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:183
 msgid "All Spaces"
 msgstr "Todos los espacios"
@@ -6450,6 +6456,7 @@ msgstr "Se borraron todas las opciones seleccionadas."
 
 #.frontend
 #: assets/js/models/search/useCompanySearch.ts:179
+#: ../turboui/src/CompanyKpisPage/index.tsx:89
 msgid "All spaces"
 msgstr "Todos los espacios"
 
@@ -7363,7 +7370,7 @@ msgstr "COLABORADOR"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:38
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:82
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:255
-#: ../turboui/src/CompanyKpiTable/index.tsx:65
+#: ../turboui/src/CompanyKpiTable/index.tsx:64
 msgid "Cadence"
 msgstr "Frecuencia"
 
@@ -7648,7 +7655,7 @@ msgstr "Acciones de celda"
 #: lib/operately/md/workmap.ex:102
 #: lib/operately_email/emails/project_created_email.ex:50
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:233
-#: ../turboui/src/CompanyKpiTable/index.tsx:66
+#: ../turboui/src/CompanyKpiTable/index.tsx:65
 msgid "Champion"
 msgstr "Responsable"
 
@@ -8185,6 +8192,7 @@ msgstr "Quitar filtro"
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:274
 #: ../turboui/src/WorkMapV2/index.tsx:195
+#: ../turboui/src/CompanyKpisPage/index.tsx:108
 msgid "Clear filters"
 msgstr "Limpiar filtros"
 
@@ -8569,6 +8577,11 @@ msgstr "Empresa sin capacidad disponible"
 #: ../turboui/src/CompanyImportPage/index.tsx:64
 msgid "Company Import"
 msgstr "Importación de la empresa"
+
+#.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:38
+msgid "Company KPIs"
+msgstr "KPI de la empresa"
 
 #.frontend
 #: ../turboui/src/PrivacyField/index.tsx:241
@@ -9295,8 +9308,14 @@ msgstr "No se pudo actualizar el elemento de la tarea"
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:78
 #: ../turboui/src/WorkMapV2/PinManager.tsx:223
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:87
+#: ../turboui/src/CompanyKpisPage/index.tsx:127
 msgid "Couldn’t load KPIs"
 msgstr "No se pudieron cargar los KPI"
+
+#.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:119
+msgid "Couldn’t load filter options."
+msgstr "No se pudieron cargar las opciones de filtro."
 
 #.frontend
 #: ../turboui/src/InfiniteScroll/index.tsx:114
@@ -13588,7 +13607,7 @@ msgstr "Al unirte, aparecerás en la lista de miembros. Tendrás el acceso y las
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:164
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:35
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:76
-#: ../turboui/src/CompanyKpiTable/index.tsx:62
+#: ../turboui/src/CompanyKpiTable/index.tsx:61
 msgid "KPI"
 msgstr "KPI"
 
@@ -13646,7 +13665,7 @@ msgstr "KPI: <kpi>%{kpiName}</kpi>"
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:70
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:49
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:58
-#: ../turboui/src/CompanyKpiTable/index.tsx:58
+#: ../turboui/src/CompanyKpiTable/index.tsx:57
 msgid "KPIs"
 msgstr "KPI"
 
@@ -13854,7 +13873,7 @@ msgid "Latest"
 msgstr "Más reciente"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:63
+#: ../turboui/src/CompanyKpiTable/index.tsx:62
 msgid "Latest reading"
 msgstr "Última medición"
 
@@ -14184,6 +14203,7 @@ msgstr "Cargando..."
 #: ../turboui/src/KpiGoalLinks/index.tsx:52
 #: ../turboui/src/KpiGoalLinks/index.tsx:106
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:294
+#: ../turboui/src/CompanyKpisPage/index.tsx:133
 msgid "Loading…"
 msgstr "Cargando…"
 
@@ -15057,6 +15077,8 @@ msgstr "Nuevo documento"
 #.frontend
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:68
 #: ../turboui/src/SpaceKpisPage/index.tsx:70
+#: ../turboui/src/CompanyKpisPage/index.tsx:56
+#: ../turboui/src/CompanyKpisPage/index.tsx:62
 msgid "New KPI"
 msgstr "Nuevo KPI"
 
@@ -15204,6 +15226,7 @@ msgstr "Nuevo período: %{new_start_date} → %{new_end_date}"
 #: ../turboui/src/WorkMapV2/Timeline.tsx:248
 #: ../turboui/src/WorkMapV2/Timeline.tsx:249
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:96
+#: ../turboui/src/CompanyKpisPage/index.tsx:159
 msgid "Next"
 msgstr "Siguiente"
 
@@ -15265,6 +15288,7 @@ msgstr "Aún no hay KPI"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:97
+#: ../turboui/src/CompanyKpisPage/index.tsx:141
 msgid "No KPIs yet. Track a number over time, like weekly active teams."
 msgstr "Todavía no hay KPI. Sigue una cifra a lo largo del tiempo, como el número de equipos activos por semana."
 
@@ -15304,7 +15328,7 @@ msgid "No active companies found"
 msgstr "No se encontraron empresas activas"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:189
+#: ../turboui/src/CompanyKpiTable/index.tsx:200
 msgid "No active goal"
 msgstr "Ningún objetivo activo"
 
@@ -15358,7 +15382,7 @@ msgstr "No hay tableros disponibles en este espacio."
 #: ../turboui/src/TemplateProjectPage/People.tsx:96
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:240
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:247
-#: ../turboui/src/CompanyKpiTable/index.tsx:175
+#: ../turboui/src/CompanyKpiTable/index.tsx:186
 msgid "No champion"
 msgstr "Sin responsable"
 
@@ -15542,7 +15566,7 @@ msgstr "Todavía no hay comentarios en el texto."
 
 #.frontend
 #: ../turboui/src/WorkMapV2/PinManager.tsx:251
-#: ../turboui/src/CompanyKpiTable/index.tsx:54
+#: ../turboui/src/CompanyKpiTable/index.tsx:53
 msgid "No matching KPIs"
 msgstr "Ningún KPI coincide"
 
@@ -15769,7 +15793,7 @@ msgid "No provider-managed plans available"
 msgstr "No hay planes administrados por proveedores disponibles"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:157
+#: ../turboui/src/CompanyKpiTable/index.tsx:168
 msgid "No readings yet"
 msgstr "Aún no hay mediciones"
 
@@ -15928,7 +15952,7 @@ msgid "Not available"
 msgstr "No disponible"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:142
+#: ../turboui/src/CompanyKpiTable/index.tsx:153
 msgid "Not pinned to company Work Map"
 msgstr "Sin fijar en el mapa de objetivos y proyectos de la empresa"
 
@@ -16130,7 +16154,7 @@ msgid "One or more selected companies are invalid"
 msgstr "Una o más empresas seleccionadas no son válidas"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:211
+#: ../turboui/src/CompanyKpiTable/index.tsx:222
 msgid "One reading"
 msgstr "Una medición"
 
@@ -16947,7 +16971,7 @@ msgid "Pinned to Work Map · %{used} of %{limit}"
 msgstr "Fijados en el mapa de objetivos y proyectos · %{used} de %{limit}"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:142
+#: ../turboui/src/CompanyKpiTable/index.tsx:153
 msgid "Pinned to company Work Map"
 msgstr "Fijado al mapa de objetivos y proyectos de la empresa"
 
@@ -17254,6 +17278,7 @@ msgstr "Vista previa: %{size}"
 #: ../turboui/src/WorkMapV2/Timeline.tsx:245
 #: ../turboui/src/WorkMapV2/Timeline.tsx:246
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:89
+#: ../turboui/src/CompanyKpisPage/index.tsx:152
 msgid "Previous"
 msgstr "Anterior"
 
@@ -18043,7 +18068,7 @@ msgid "Recent activity"
 msgstr "Actividad reciente"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:64
+#: ../turboui/src/CompanyKpiTable/index.tsx:63
 msgid "Recent readings"
 msgstr "Mediciones recientes"
 
@@ -19319,6 +19344,8 @@ msgstr "Índice de búsqueda"
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:50
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:51
 #: ../turboui/src/KpiGoalLinks/index.tsx:35
+#: ../turboui/src/CompanyKpisPage/index.tsx:82
+#: ../turboui/src/CompanyKpisPage/index.tsx:83
 msgid "Search KPIs"
 msgstr "Buscar KPI"
 
@@ -19586,6 +19613,7 @@ msgstr "Selecciona un estado de reemplazo para cada estado eliminado. Las tareas
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:42
+#: ../turboui/src/CompanyKpisPage/index.tsx:66
 msgid "Select a space"
 msgstr "Selecciona un espacio"
 
@@ -23104,6 +23132,8 @@ msgstr "Solo dominios de correo de confianza"
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:54
+#: ../turboui/src/CompanyKpisPage/index.tsx:121
+#: ../turboui/src/CompanyKpisPage/index.tsx:129
 msgid "Try again"
 msgstr "Inténtalo de nuevo."
 
@@ -24675,6 +24705,16 @@ msgid "Will be posted on <date/> at <time/>"
 msgstr "Se publicará el <date/> a las <time/>"
 
 #.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:98
+msgid "With active goals"
+msgstr "Con objetivos activos"
+
+#.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:99
+msgid "Without active goals"
+msgstr "Sin objetivos activos"
+
+#.frontend
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:324
 msgid "Work Email"
 msgstr "Correo electrónico de trabajo"
@@ -24709,7 +24749,8 @@ msgstr "Correo electrónico de trabajo"
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:35
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
-#: ../turboui/src/CompanyKpiTable/index.tsx:68
+#: ../turboui/src/CompanyKpiTable/index.tsx:67
+#: ../turboui/src/CompanyKpisPage/index.tsx:50
 msgid "Work Map"
 msgstr "Mapa de objetivos y proyectos"
 

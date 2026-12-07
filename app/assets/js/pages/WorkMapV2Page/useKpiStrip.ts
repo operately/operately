@@ -30,7 +30,7 @@ export function useKpiStrip(
     retry: () => void pins.refetch(),
     limit: pins.data?.pinLimit ?? 3,
     detailPath: (kpi) => paths.spaceKpiPath(kpi.spaceId, kpi.id),
-    allPath: space ? paths.spaceKpisPath(space.id) : undefined,
+    allPath: space ? paths.spaceKpisPath(space.id) : paths.companyKpisPath(),
     createPath: createSpace ? paths.spaceKpisPath(createSpace.id) + "?new=true" : undefined,
     search: setSearch,
     results: results.data?.kpis ?? [],
