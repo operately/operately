@@ -8,7 +8,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussionTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
-  test "call/2 creates a goal discussion with safe notification defaults" do
+  test "call/2 creates a goal discussion with broadcast enabled by default" do
     ctx =
       %{}
       |> Factory.setup()
@@ -31,7 +31,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateDiscussionTest do
 
     list = subscription_list!(discussion.id)
 
-    refute list.send_to_everyone
+    assert list.send_to_everyone
     assert Enum.map(list.subscriptions, & &1.person_id) == [ctx.creator.id]
   end
 

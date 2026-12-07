@@ -27,7 +27,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocumentTest do
     assert {:error, :invalid_arguments} = CreateDocument.call(conn, Map.put(args, "post_as_draft", "yes"))
   end
 
-  test "call/2 creates a document in a space hub with safe notification defaults" do
+  test "call/2 creates a document in a space hub with broadcast enabled by default" do
     ctx =
       %{}
       |> Factory.setup()
@@ -52,7 +52,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocumentTest do
 
     list = subscription_list!(document.id)
 
-    refute list.send_to_everyone
+    assert list.send_to_everyone
     assert Enum.map(list.subscriptions, & &1.person_id) == [ctx.creator.id]
   end
 
