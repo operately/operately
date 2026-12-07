@@ -1,5 +1,5 @@
 import { invalidateProjectRetrospectivePageQueries } from "@/models/projects/projectPageQueries";
-import Api, { ProjectRetrospective } from "@/api";
+import Api, { Project, ProjectRetrospective } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,8 +16,12 @@ export async function loader({ params }) {
     includeSubscriptionsList: true,
     includeUnreadNotifications: true,
   };
+  const projectQueryInput = { id: params.projectID, includeSpace: true };
 
-  const { retrospective } = await Api.projects.getRetrospectiveQuery(queryInput);
+  const [{ retrospective }] = await Promise.all([
+    Api.projects.getRetrospectiveQuery(queryInput),
+    Api.projects.getQuery(projectQueryInput),
+  ]);
 
   if (!retrospective?.id) {
     throw new Error(`Retrospective data is unavailable for project "${queryInput.projectId}"`);
@@ -30,14 +34,19 @@ export async function loader({ params }) {
 
   await Api.notifications.isSubscribedQuery(subscriptionInput);
 
-  return { queryInput, subscriptionInput };
+  return { queryInput, projectQueryInput, subscriptionInput };
 }
 
 type LoaderResult = Awaited<ReturnType<typeof loader>>;
 
-export function useLoadedData(): { retrospective: ProjectRetrospective; isCurrentUserSubscribed: boolean } {
-  const { queryInput, subscriptionInput } = Pages.useLoadedData<LoaderResult>();
+export function useLoadedData(): {
+  retrospective: ProjectRetrospective;
+  project: Project;
+  isCurrentUserSubscribed: boolean;
+} {
+  const { queryInput, projectQueryInput, subscriptionInput } = Pages.useLoadedData<LoaderResult>();
   const { data } = useLoadedQuery(Api.projects.getRetrospectiveQueryOptions(queryInput));
+  const { data: projectData } = useLoadedQuery(Api.projects.getQueryOptions(projectQueryInput));
   const { data: subscription } = useLoadedQuery(Api.notifications.isSubscribedQueryOptions(subscriptionInput));
 
   if (!data?.retrospective) {
@@ -48,8 +57,13 @@ export function useLoadedData(): { retrospective: ProjectRetrospective; isCurren
     throw new Error(`Subscription status is unavailable for retrospective "${subscriptionInput.resourceId}"`);
   }
 
+  if (!projectData?.project) {
+    throw new Error(`Project data is unavailable for project "${projectQueryInput.id}"`);
+  }
+
   return {
     retrospective: data.retrospective,
+    project: projectData.project,
     isCurrentUserSubscribed: subscription.subscribed,
   };
 }
