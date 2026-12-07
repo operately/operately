@@ -1,3 +1,4 @@
+import type { CompanyNavigation } from "turboui";
 import type { AnalyticsConfig, AnalyticsSdk } from "./analytics/browser";
 
 declare global {
@@ -13,7 +14,7 @@ declare global {
   interface AppConfig {
     configured: boolean;
     desktop: boolean;
-    desktopAccounts?: Array<{ id: string; fullName: string; email: string }>;
+    desktopAccounts?: CompanyNavigation.Person[];
     switchedAccountEmail?: string | null;
     environment: string;
     baseUrl?: string;

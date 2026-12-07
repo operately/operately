@@ -27,7 +27,12 @@ export const Default: Story = {
   args: defaultProps,
 };
 
-const northlineAccount = { id: "northline", fullName: "Maya Lin", email: "maya@northline.example" };
+const northlineAccount: CompanyNavigation.Person = {
+  id: "northline",
+  fullName: "Maya Lin",
+  email: "maya@northline.example",
+  avatarUrl: "https://i.pravatar.cc/150?img=47",
+};
 const accounts = [northlineAccount, { id: "fieldwork", fullName: "Maya Lin", email: "maya@fieldwork.example" }];
 
 export const DesktopAccounts: Story = {

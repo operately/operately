@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createInstance } from "i18next";
 import React from "react";
@@ -91,10 +91,12 @@ describe("CompanyNavigation", () => {
     const user = userEvent.setup();
     const onSwitch = jest.fn();
     renderNav({
+      me: { ...defaultProps.me, avatarUrl: "/current-company-photo.png" },
       desktopAccounts: {
         accounts: [
-          { id: "first", fullName: "Maya Lin", email: "maya@northline.example" },
+          { id: "first", fullName: "Maya Lin", email: "maya@northline.example", avatarUrl: "/saved-photo.png" },
           { id: "second", fullName: "Maya Lin", email: "maya@fieldwork.example" },
+          { id: "third", fullName: "Maya Lin", email: "maya@example.com", avatarUrl: null },
         ],
         currentAccountId: "second",
         onAdd: jest.fn(),
@@ -103,6 +105,12 @@ describe("CompanyNavigation", () => {
       },
     });
     await user.click(getByTestId("account-menu"));
+    expect(within(getByTestId("desktop-account-first")).getByRole("img")).toHaveAttribute("src", "/saved-photo.png");
+    expect(within(getByTestId("desktop-account-second")).getByRole("img")).toHaveAttribute(
+      "src",
+      "/current-company-photo.png",
+    );
+    expect(within(getByTestId("desktop-account-third")).getByText("ML")).toBeInTheDocument();
     expect(getByTestId("desktop-account-second")).toHaveAttribute("aria-disabled", "true");
     await user.click(getByTestId("desktop-account-first"));
     expect(onSwitch).toHaveBeenCalledWith("first");
