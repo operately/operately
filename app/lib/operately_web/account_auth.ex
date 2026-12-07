@@ -24,7 +24,7 @@ defmodule OperatelyWeb.AccountAuth do
   OAuth callers can supply the analytics context saved before the redirect.
   """
   def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil) do
-    record_login(conn, account, analytics_context)
+    account = record_login(conn, account, analytics_context)
     token = People.generate_account_session_token(account)
     path = params["redirect_to"] || get_session(conn, :redirect_to) || get_session(conn, :account_return_to) || after_login_path(account)
 
@@ -32,8 +32,9 @@ defmodule OperatelyWeb.AccountAuth do
   end
 
   defp record_login(conn, account, analytics_context) do
+    {:ok, account} = People.mark_account_first_login(account)
     Operately.Analytics.on_login(account, analytics_context || OperatelyWeb.Analytics.context(conn))
-    People.mark_account_first_login(account)
+    account
   end
 
   defp activate_session(conn, token, params, path) do
@@ -93,8 +94,8 @@ defmodule OperatelyWeb.AccountAuth do
     existing_device = conn.cookies[@device_cookie]
     secret = existing_device || :crypto.strong_rand_bytes(32)
     previous_token = if is_nil(existing_device) && conn.cookies["_operately_desktop"] == "1", do: get_session(conn, :account_token)
+    account = record_login(conn, account, nil)
     token = People.DesktopSessions.approve(account, :crypto.hash(:sha256, secret), previous_token)
-    record_login(conn, account, nil)
 
     conn
     |> put_desktop_cookies(secret)

@@ -280,6 +280,9 @@ defmodule OperatelyWeb.Api.CliAuth do
         {:error, reason} when is_binary(reason) ->
           {:error, :bad_request, reason}
 
+        {:error, :provisioning, :invalid_invitation, _changes} ->
+          {:error, :bad_request, gettext("Invalid token")}
+
         {:error, :member_account, changeset, _changes} ->
           {:error, :bad_request, format_changeset_error(changeset)}
 
