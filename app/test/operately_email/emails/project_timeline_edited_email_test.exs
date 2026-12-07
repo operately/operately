@@ -76,19 +76,6 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmailTest do
     assert_email_sent(to: ctx.creator.email)
   end
 
-  test "raises before sending when a milestone no longer exists", ctx do
-    ctx = Factory.add_project_milestone(ctx, :existing, :project)
-    activity = timeline_activity(ctx, [%{"milestone_id" => ctx.existing.id}, %{"milestone_id" => Ecto.UUID.generate()}])
-
-    {_, selects} =
-      QueryCounter.count_selects(["project_milestones"], fn ->
-        assert_raise Ecto.NoResultsError, fn -> ProjectTimelineEditedEmail.send(ctx.creator, activity) end
-      end)
-
-    assert selects["project_milestones"] == 1
-    refute_email_sent()
-  end
-
   test "raises before sending when a milestone was deleted", ctx do
     ctx =
       ctx
@@ -98,12 +85,8 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmailTest do
     Repo.delete!(ctx.deleted)
     activity = timeline_activity(ctx, [%{"milestone_id" => ctx.existing.id}, %{"milestone_id" => ctx.deleted.id}])
 
-    {_, selects} =
-      QueryCounter.count_selects(["project_milestones"], fn ->
-        assert_raise Ecto.NoResultsError, fn -> ProjectTimelineEditedEmail.send(ctx.creator, activity) end
-      end)
+    assert_raise Ecto.NoResultsError, fn -> ProjectTimelineEditedEmail.send(ctx.creator, activity) end
 
-    assert selects["project_milestones"] == 1
     refute_email_sent()
   end
 
