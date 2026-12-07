@@ -20,7 +20,7 @@ export function useGridPointerGuard() {
     });
 
     const observeRows = () => {
-      const rows = new Set(grid.querySelectorAll(`${rowGroupSelector} > ${rowSelector}`));
+      const rows = new Set(Array.from(grid.querySelectorAll(`${rowGroupSelector} > ${rowSelector}`)));
       for (const element of observedRows) {
         if (!rows.has(element)) {
           resizeObserver.unobserve(element);
