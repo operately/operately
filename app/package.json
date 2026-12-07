@@ -21,23 +21,25 @@
     "turboui": "file:../turboui"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.12",
+    "@types/jest": "30.0.0",
     "@types/nprogress": "^0.2.0",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "jest": "^29.6.1",
+    "jest": "30.5.2",
     "jest-junit": "^17.0.0",
     "knip": "^6.47.0",
     "prettier": "3.9.10",
     "tailwindcss": "3.4.17",
-    "ts-jest": "^29.1.2",
+    "ts-jest": "29.4.15",
     "typescript": "^5.4.3",
     "vite": "^8.4.0"
   },
   "overrides": {
     "cross-spawn": "7.1.1",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "glob": "14.0.6",
+    "test-exclude": "8.0.0"
   },
   "prettier": {
     "printWidth": 120,

@@ -8,9 +8,11 @@ import { registerApplicationTeardown, teardownApplication } from "@/applicationT
 import { companyLayoutInputs, useCompanyLayoutQueries } from "@/models/companies/companyLayoutQueries";
 import { useLoadedData } from "@/pages/SpaceWorkMapPage/loader";
 import { queryClient } from "@/api/queryClient";
+import { navigateTo } from "@/utils/navigateTo";
 import { logIn, logOut, logOutAndRedirect } from "./auth";
 
 jest.mock("axios");
+jest.mock("@/utils/navigateTo");
 jest.mock("turboui", () => ({}));
 jest.mock("@/components/Pages", () => ({
   useLoadedData: () => ({
@@ -24,6 +26,7 @@ jest.mock("@/components/Pages", () => ({
 describe("authentication cache isolation", () => {
   beforeEach(() => {
     global.fetch = jest.fn();
+    jest.mocked(navigateTo).mockClear();
     queryClient.clear();
     queryClient.setQueryData(["company-layout", "previous-account"], { company: "private" });
     jest.spyOn(queryClient, "clear");
@@ -63,17 +66,7 @@ describe("authentication cache isolation", () => {
   });
 
   it.each([200, 401])("redirects to home only after successful logout (HTTP %s)", async (status) => {
-    const location = window.location;
-    const redirect = jest.fn();
-    Reflect.deleteProperty(window, "location");
-    Object.defineProperty(window, "location", {
-      configurable: true,
-      value: {
-        set href(url: string) {
-          redirect(url);
-        },
-      },
-    });
+    const redirect = jest.mocked(navigateTo);
     const teardown = jest.fn();
     registerApplicationTeardown(teardown);
     jest.mocked(global.fetch).mockResolvedValue({ status } as Response);
@@ -91,7 +84,6 @@ describe("authentication cache isolation", () => {
         expect(redirect).not.toHaveBeenCalled();
       }
     } finally {
-      Object.defineProperty(window, "location", { configurable: true, value: location });
       teardownApplication();
     }
   });
