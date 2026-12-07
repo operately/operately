@@ -1,6 +1,9 @@
 {
   "transform": {
-    "^.+\\.(ts|tsx|js|jsx)$": ["ts-jest", { "tsconfig": "tsconfig.test.json" }]
+    "^.+\\.(ts|tsx|js|jsx)$": [
+      "@swc/jest",
+      { "jsc": { "target": "es2022", "parser": { "syntax": "typescript", "tsx": true } } }
+    ]
   },
   "testMatch": [
     "**/?(*.)+(test).+(ts|tsx|js)"
