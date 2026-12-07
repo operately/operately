@@ -6,7 +6,7 @@ defmodule Operately.Operations.KpiEntryDeleting do
   alias Operately.Kpis.{Kpi, KpiEntry}
   alias Operately.Repo
   alias Operately.Repo.Locking
-  alias Operately.Updates.{Comment, Reaction}
+  alias Operately.Updates.Comment
 
   @doc """
   Removes an already logged KPI value, along with its edit history, comments
@@ -21,28 +21,11 @@ defmodule Operately.Operations.KpiEntryDeleting do
   def run(author, %Kpi{} = kpi, %KpiEntry{} = entry) do
     Multi.new()
     |> Multi.run(:current, fn repo, _ -> Locking.lock_for_update(repo, entry) end)
-    |> delete_reactions(entry)
     |> delete_comments(entry)
     |> insert_activity(author, kpi)
     |> Multi.delete(:entry, fn ctx -> ctx.current end)
     |> Repo.transaction()
     |> handle_result(kpi)
-  end
-
-  defp delete_reactions(multi, entry) do
-    comment_ids =
-      from(comment in Comment,
-        where: comment.entity_type == :kpi_entry and comment.entity_id == ^entry.id,
-        select: comment.id
-      )
-
-    Multi.delete_all(
-      multi,
-      :reactions,
-      from(reaction in Reaction,
-        where: reaction.entity_type == :comment and reaction.entity_id in subquery(comment_ids)
-      )
-    )
   end
 
   defp delete_comments(multi, entry) do
