@@ -42,6 +42,7 @@ defmodule Operately.Mcp.ToolsTest do
     "list_task_boards",
     "list_kpis",
     "get_kpi",
+    "list_company_kpis",
     "search",
     "list_resource_hubs",
     "search_full_text",

@@ -2,7 +2,7 @@
 
 This file is generated from `cli/src/generated/api-catalog.json`.
 
-- Endpoints: 273
+- Endpoints: 274
 - Mapping rule: root endpoint -> `<endpoint_name>`, namespaced endpoint -> `<namespace> <endpoint_name>`
 
 | Command | Shortcut | Method | Path |
@@ -115,6 +115,7 @@ This file is generated from `cli/src/generated/api-catalog.json`.
 | `kpis edit_kpi_annotation` | `op kpis edit_kpi_annotation` | `POST` | `/api/external/v1/kpis/edit_kpi_annotation` |
 | `kpis edit_kpi_entry` | `op kpis edit_kpi_entry` | `POST` | `/api/external/v1/kpis/edit_kpi_entry` |
 | `kpis get_kpi` | `op kpis get_kpi` | `GET` | `/api/external/v1/kpis/get_kpi` |
+| `kpis list_company_kpis` | `op kpis list_company_kpis` | `GET` | `/api/external/v1/kpis/list_company_kpis` |
 | `kpis list_kpis` | `op kpis list_kpis` | `GET` | `/api/external/v1/kpis/list_kpis` |
 | `kpis log_kpi_entry` | `op kpis log_kpi_entry` | `POST` | `/api/external/v1/kpis/log_kpi_entry` |
 | `notifications get_unread_count` | `op notifications get_unread_count` | `GET` | `/api/external/v1/notifications/get_unread_count` |

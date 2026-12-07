@@ -20,6 +20,7 @@ defmodule OperatelyWeb.Api.ExternalQueries.Queries do
       Queries.Companies.Search,
       Queries.Goals.Get,
       Queries.Kpis.ListKpis,
+      Queries.Kpis.ListCompanyKpis,
       Queries.Kpis.GetKpi,
       Queries.Goals.ListCheckIns,
       Queries.Goals.List,
