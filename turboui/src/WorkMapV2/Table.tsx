@@ -208,11 +208,7 @@ function Detail({
             "—"
           ) : (
             <div className="w-[70px]">
-              <ProgressBar
-                progress={item.progress}
-                size="sm"
-                status={item.status === "outdated" ? undefined : item.status}
-              />
+              <ProgressBar progress={item.progress} status={item.status === "outdated" ? undefined : item.status} />
               <span className="sr-only">
                 {formatNumber(item.progress / 100, preferences.locale, { style: "percent" })}
               </span>
