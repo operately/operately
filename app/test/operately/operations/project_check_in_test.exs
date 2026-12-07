@@ -9,6 +9,7 @@ defmodule Operately.Operations.ProjectCheckInTest do
 
   alias Operately.Access
   alias Operately.Access.Binding
+  alias Operately.Notifications.Subscription
   alias Operately.Support.RichText
   alias Operately.Operations.ProjectCheckIn
 
@@ -60,6 +61,51 @@ defmodule Operately.Operations.ProjectCheckInTest do
     notifications = fetch_notifications(activity.id, action: "project_check_in_submitted")
 
     assert Enum.find(notifications, &(&1.person_id == ctx.reviewer.id))
+  end
+
+  test "creates one subscription batch for the author, invitees, and mentions", ctx do
+    content = RichText.rich_text(mentioned_people: [ctx.reviewer, ctx.creator]) |> Jason.decode!()
+    caller = self()
+    handler_id = {__MODULE__, make_ref()}
+
+    :ok =
+      :telemetry.attach(
+        handler_id,
+        [:operately, :repo, :query],
+        fn _, _, metadata, _ ->
+          if self() == caller and metadata.source == "subscriptions" do
+            send(caller, {:subscription_query, handler_id, metadata.query})
+          end
+        end,
+        nil
+      )
+
+    {:ok, check_in} =
+      try do
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          ProjectCheckIn.run(ctx.champion, ctx.project, %{
+            status: "on_track",
+            content: content,
+            subscriber_ids: [ctx.reviewer.id, String.upcase(ctx.reviewer.id), ctx.reviewer.id],
+            subscription_parent_type: :project_check_in
+          })
+        end)
+      after
+        :telemetry.detach(handler_id)
+      end
+
+    assert_received {:subscription_query, ^handler_id, query}
+    assert String.starts_with?(query, ~s(INSERT INTO "subscriptions"))
+    refute_received {:subscription_query, ^handler_id, _}
+
+    subscriptions = Repo.all(from s in Subscription, where: s.subscription_list_id == ^check_in.subscription_list_id)
+
+    assert Enum.sort(Enum.map(subscriptions, &{&1.person_id, &1.type, &1.canceled})) ==
+             Enum.sort([
+               {ctx.champion.id, :invited, false},
+               {ctx.reviewer.id, :invited, false},
+               {ctx.creator.id, :mentioned, false}
+             ])
   end
 
   test "Creating project check-in notifies all contributors", ctx do

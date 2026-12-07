@@ -17,7 +17,7 @@ defmodule Operately.Operations.ProjectCheckIn do
 
       Multi.new()
       |> SubscriptionList.insert(attrs)
-      |> Subscription.insert(author, attrs)
+      |> Subscription.insert_for_new_list(author, attrs)
       |> Multi.insert(:check_in, fn changes ->
         CheckIn.changeset(%{
           author_id: author.id,
