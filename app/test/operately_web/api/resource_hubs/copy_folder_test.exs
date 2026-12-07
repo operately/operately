@@ -1,7 +1,10 @@
 defmodule OperatelyWeb.Api.ResourceHubs.CopyFolderTest do
   use OperatelyWeb.TurboCase
 
+  import Ecto.Query, only: [from: 2]
+
   alias Operately.ResourceHubs
+  alias Operately.ResourceHubs.Node
   alias Operately.Access.Binding
 
   import Operately.GroupsFixtures
@@ -109,6 +112,33 @@ defmodule OperatelyWeb.Api.ResourceHubs.CopyFolderTest do
         end
       end
     end
+  end
+
+  test "ordinary editor copies a shared folder without another author's draft", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space(:shared_space)
+      |> Factory.add_space_member(:editor, :shared_space)
+      |> Factory.fetch_default_resource_hub(:hub, :shared_space)
+      |> Factory.add_folder(:folder, :hub)
+      |> Factory.add_document(:published, :hub, folder: :folder, name: "Shared guide")
+      |> Factory.add_document(:private_draft, :hub, folder: :folder, state: :draft, name: "Private notes")
+      |> Factory.log_in_person(:editor)
+
+    assert {200, %{folder_id: copied_folder_id}} = mutation(ctx.conn, [:resource_hubs, :copy_folder], %{folder_id: Paths.folder_id(ctx.folder)})
+
+    copied_folder = fetch_folder(copied_folder_id)
+    assert [%{id: copied_document_id, name: "Shared guide", state: :published}] = ResourceHubs.list_documents(copied_folder)
+    assert copied_document_id != ctx.published.id
+    assert ResourceHubs.count_children(copied_folder) == 1
+
+    source_nodes = from(n in Node, where: n.parent_folder_id == ^ctx.folder.id)
+    author_nodes = source_nodes |> Node.preload_content(ctx.creator) |> Repo.all()
+    editor_nodes = source_nodes |> Node.preload_content(ctx.editor) |> Repo.all()
+
+    assert Enum.any?(author_nodes, &(&1.document && &1.document.id == ctx.private_draft.id))
+    refute Enum.any?(editor_nodes, &(&1.document && &1.document.id == ctx.private_draft.id))
+    assert Repo.reload!(ctx.private_draft).state == :draft
   end
 
   describe "functionality" do

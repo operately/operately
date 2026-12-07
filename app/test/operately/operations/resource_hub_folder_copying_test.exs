@@ -1,10 +1,13 @@
 defmodule Operately.Operations.ResourceHubFolderCopyingTest do
   use Operately.DataCase
 
+  import Ecto.Query, only: [from: 2]
+
   import Operately.NotificationsFixtures
 
   alias Operately.ResourceHubs
   alias Operately.ResourceHubs.DocumentVersion
+  alias Operately.ResourceHubs.Node
   alias Operately.Notifications.SubscriptionList
   alias Operately.Support.RichText
 
@@ -66,6 +69,65 @@ defmodule Operately.Operations.ResourceHubFolderCopyingTest do
       Enum.each(folders, fn f ->
         assert_folder_content(f)
       end)
+    end
+
+    test "copies published documents at every depth and leaves original drafts private", ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:editor, :space)
+        |> Factory.add_folder(:nested, :hub, :folder1)
+        |> Factory.add_folder(:drafts_only, :hub, :nested)
+        |> Factory.add_document(:root_published, :hub, folder: :folder1, name: "Published root", content: RichText.rich_text("Published root body"))
+        |> Factory.add_document(:nested_published, :hub, folder: :nested, name: "Published nested", content: RichText.rich_text("Published nested body"))
+        |> Factory.add_document(:author_draft, :hub, folder: :folder1, state: :draft, name: "Private author root", content: RichText.rich_text("Private author root body"))
+        |> Factory.add_document(:nested_draft, :hub, folder: :nested, state: :draft, name: "Private author nested", content: RichText.rich_text("Private author nested body"))
+        |> Factory.add_document(:editor_draft, :hub, folder: :nested, author: :editor, state: :draft, name: "Private editor nested", content: RichText.rich_text("Private editor nested body"))
+        |> Factory.add_document(:leaf_draft, :hub, folder: :drafts_only, author: :editor, state: :draft, name: "Private editor leaf", content: RichText.rich_text("Private editor leaf body"))
+        |> Factory.preload(:folder1, [:node, :resource_hub])
+
+      subscription_lists_before = Repo.aggregate(SubscriptionList, :count)
+      assert {:ok, copied_root} = Operately.Operations.ResourceHubFolderCopying.run(ctx.editor, ctx.folder1, ctx.hub, %{})
+
+      [copied_nested] = ResourceHubs.list_folders(copied_root)
+      [copied_drafts_only] = ResourceHubs.list_folders(copied_nested)
+      assert ResourceHubs.count_children(copied_root) == 2
+      assert ResourceHubs.count_children(copied_nested) == 2
+      assert ResourceHubs.list_documents(copied_drafts_only) == []
+      assert ResourceHubs.count_children(copied_drafts_only) == 0
+      assert Repo.aggregate(SubscriptionList, :count) == subscription_lists_before + 2
+
+      for {copied_folder, source_document} <- [
+            {copied_root, ctx.root_published},
+            {copied_nested, ctx.nested_published}
+          ] do
+        [copy] = ResourceHubs.list_documents(copied_folder)
+        assert copy.id != source_document.id
+        assert copy.node_id != source_document.node_id
+        assert copy.name == source_document.name
+        assert copy.content == source_document.content
+        assert copy.state == :published
+        assert length(DocumentVersion.list_for_document(copy.id)) == 1
+      end
+
+      for draft <- [ctx.author_draft, ctx.nested_draft, ctx.editor_draft, ctx.leaf_draft] do
+        assert %{id: id, author_id: author_id, state: :draft, name: name, content: content} = Repo.reload!(draft)
+        assert {id, author_id, name, content} == {draft.id, draft.author_id, draft.name, draft.content}
+        assert DocumentVersion.list_for_document(draft.id) == []
+      end
+
+      assert Enum.map(list_visible_documents(ctx.folder1, ctx.creator), & &1.id) |> Enum.sort() ==
+               Enum.sort([ctx.root_published.id, ctx.author_draft.id])
+
+      assert Enum.map(list_visible_documents(ctx.folder1, ctx.editor), & &1.id) == [ctx.root_published.id]
+
+      assert Enum.map(list_visible_documents(ctx.nested, ctx.creator), & &1.id) |> Enum.sort() ==
+               Enum.sort([ctx.nested_published.id, ctx.nested_draft.id])
+
+      assert Enum.map(list_visible_documents(ctx.nested, ctx.editor), & &1.id) |> Enum.sort() ==
+               Enum.sort([ctx.nested_published.id, ctx.editor_draft.id])
+
+      assert Enum.map(list_visible_documents(ctx.drafts_only, ctx.editor), & &1.id) == [ctx.leaf_draft.id]
+      assert list_visible_documents(ctx.drafts_only, ctx.creator) == []
     end
 
     test "document within folder is copied", ctx do
@@ -382,5 +444,13 @@ defmodule Operately.Operations.ResourceHubFolderCopyingTest do
         subscription_fixture(subscription_list_id: list.id, person_id: person.id)
       end)
     end)
+  end
+
+  defp list_visible_documents(folder, author) do
+    from(n in Node, where: n.parent_folder_id == ^folder.id)
+    |> Node.preload_content(author)
+    |> Repo.all()
+    |> Enum.map(& &1.document)
+    |> Enum.reject(&is_nil/1)
   end
 end
