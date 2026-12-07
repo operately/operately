@@ -208,6 +208,7 @@ export { SidebarNotificationSection } from "./SidebarSection";
 export { SpaceCard, SpaceCardGrid } from "./SpaceCards";
 export type { SpaceCardProps } from "./SpaceCards";
 export { SpaceField } from "./SpaceField";
+export { CompanyKpiTable, type CompanyKpiTableProps } from "./CompanyKpiTable";
 export { SpaceKpisPage } from "./SpaceKpisPage";
 export type { SpaceKpisPage as SpaceKpisPageTypes } from "./SpaceKpisPage/types";
 export { formatValue as formatKpiValue, fromIsoDate as kpiDateFromIso } from "./SpaceKpisPage/utils";
