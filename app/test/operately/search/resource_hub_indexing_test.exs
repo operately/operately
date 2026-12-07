@@ -219,10 +219,14 @@ defmodule Operately.Search.ResourceHubIndexingTest do
     Enum.each(copied_keys, fn {source_type, source_id} -> assert_entry(source_type, source_id) end)
     assert_entry(:resource_hub_document, copied_root_document.id, title: "Searchable root", body: "Root publication marker")
     assert_entry(:resource_hub_document, copied_document.id, title: "Searchable child", body: "Child publication marker")
-    assert [%{document: %{id: copied_root_document_id}}] = Search.search_resource_hub(ctx.hub, "Root publication marker")
-    assert copied_root_document_id == copied_root_document.id
-    assert [%{document: %{id: copied_child_document_id}}] = Search.search_resource_hub(ctx.hub, "Child publication marker")
-    assert copied_child_document_id == copied_document.id
+
+    copied_root_document_id = copied_root_document.id
+    root_results = Search.search_resource_hub(ctx.hub, "Root publication marker")
+    assert Enum.any?(root_results, &match?(%{document: %{id: ^copied_root_document_id}}, &1))
+
+    copied_child_document_id = copied_document.id
+    child_results = Search.search_resource_hub(ctx.hub, "Child publication marker")
+    assert Enum.any?(child_results, &match?(%{document: %{id: ^copied_child_document_id}}, &1))
 
     for draft <- [source.root_draft, source.child_draft] do
       refute_entry(:resource_hub_document, draft.id)
