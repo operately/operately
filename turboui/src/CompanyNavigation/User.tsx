@@ -67,7 +67,7 @@ export function User({
             testId={`desktop-account-${account.id}`}
           >
             <div className="flex items-center gap-2">
-              <Avatar person={account} size={30} />
+              <Avatar person={account.id === desktopAccounts.currentAccountId ? me : account} size={30} />
               <div className="min-w-0 flex-1">
                 <div className="truncate font-medium">{account.fullName}</div>
                 <div className="truncate text-xs text-content-dimmed">{account.email}</div>
