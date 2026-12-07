@@ -3395,6 +3395,34 @@ msgid "%{storage} storage"
 msgstr "Хранилище: %{storage}"
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:103
+msgid "%{total} KPI"
+msgid_plural "%{total} KPIs"
+msgstr[0] "%{total} KPI"
+msgstr[1] "%{total} KPI"
+msgstr[2] "%{total} KPI"
+msgstr[3] "%{total} KPI"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:84
+msgid "%{total} on this page"
+msgstr "На этой странице: %{total}"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:50
+msgid "%{total} pinned to Work Map"
+msgstr "Закреплено на карте целей и проектов: %{total}"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:95
+msgid "%{total} space"
+msgid_plural "%{total} spaces"
+msgstr[0] "%{total} пространство"
+msgstr[1] "%{total} пространства"
+msgstr[2] "%{total} пространств"
+msgstr[3] "%{total} пространства"
+
+#.frontend
 #: ../turboui/src/SpaceKpisPage/DeleteEntryDialog.tsx:47
 msgid "%{value} recorded on %{date} will be permanently removed."
 msgstr "Значение %{value} за %{date} будет удалено навсегда."
@@ -5854,6 +5882,7 @@ msgstr "Критерии активной компании"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
+#: ../turboui/src/CompanyKpiTable/index.tsx:67
 msgid "Active goals"
 msgstr "Активные цели"
 
@@ -7531,6 +7560,7 @@ msgstr "УЧАСТНИК ПРОЕКТА"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:38
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:82
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:255
+#: ../turboui/src/CompanyKpiTable/index.tsx:65
 msgid "Cadence"
 msgstr "Периодичность"
 
@@ -7815,6 +7845,7 @@ msgstr "Действия с ячейкой"
 #: lib/operately/md/workmap.ex:102
 #: lib/operately_email/emails/project_created_email.ex:50
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:233
+#: ../turboui/src/CompanyKpiTable/index.tsx:66
 msgid "Champion"
 msgstr "Ответственный"
 
@@ -13764,6 +13795,7 @@ msgstr "После присоединения вы появитесь в спи�
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:164
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:35
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:76
+#: ../turboui/src/CompanyKpiTable/index.tsx:62
 msgid "KPI"
 msgstr "KPI"
 
@@ -13821,6 +13853,7 @@ msgstr "KPI: <kpi>%{kpiName}</kpi>"
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:70
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:49
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:58
+#: ../turboui/src/CompanyKpiTable/index.tsx:58
 msgid "KPIs"
 msgstr "KPI"
 
@@ -14026,6 +14059,11 @@ msgstr "Более поздняя версия"
 #: ../turboui/src/DocumentVersionHistoryPage/VersionTimeline.tsx:86
 msgid "Latest"
 msgstr "Последняя версия"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:63
+msgid "Latest reading"
+msgstr "Последнее значение"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:114
@@ -15473,6 +15511,11 @@ msgid "No active companies found"
 msgstr "Активных компаний не найдено"
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:189
+msgid "No active goal"
+msgstr "Нет активной цели"
+
+#.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:267
 msgid "No active templates."
 msgstr "Никаких активных шаблонов."
@@ -15522,6 +15565,7 @@ msgstr "В этом пространстве нет доступных досо�
 #: ../turboui/src/TemplateProjectPage/People.tsx:96
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:240
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:247
+#: ../turboui/src/CompanyKpiTable/index.tsx:175
 msgid "No champion"
 msgstr "Ответственный не назначен"
 
@@ -15705,6 +15749,7 @@ msgstr "Комментариев к тексту пока нет."
 
 #.frontend
 #: ../turboui/src/WorkMapV2/PinManager.tsx:251
+#: ../turboui/src/CompanyKpiTable/index.tsx:54
 msgid "No matching KPIs"
 msgstr "Подходящих KPI нет"
 
@@ -15931,6 +15976,11 @@ msgid "No provider-managed plans available"
 msgstr "Нет доступных тарифов, управляемых платёжным провайдером"
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:157
+msgid "No readings yet"
+msgstr "Значений пока нет"
+
+#.frontend
 #: ../turboui/src/RichEditor/extensions/MentionPeople/MentionList.tsx:137
 msgid "No result"
 msgstr "Нет результата"
@@ -16083,6 +16133,11 @@ msgstr "Не назначено"
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:174
 msgid "Not available"
 msgstr "Недоступно"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:142
+msgid "Not pinned to company Work Map"
+msgstr "Не закреплено на карте целей и проектов компании"
 
 #.elixir
 #.frontend
@@ -16280,6 +16335,11 @@ msgstr "Один или несколько URI перенаправления н
 #: ee/lib/admin_api/mutations/update_site_message.ex:36
 msgid "One or more selected companies are invalid"
 msgstr "Одна или несколько выбранных компаний недействительны."
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:211
+msgid "One reading"
+msgstr "Одно значение"
 
 #.frontend
 #: ../turboui/src/PrivacyIndicator/index.tsx:49
@@ -17094,6 +17154,11 @@ msgstr "Закрепить KPI"
 #: ../turboui/src/WorkMapV2/PinManager.tsx:166
 msgid "Pinned to Work Map · %{used} of %{limit}"
 msgstr "Закреплено на карте целей и проектов · %{used} из %{limit}"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:142
+msgid "Pinned to company Work Map"
+msgstr "Закреплено на карте целей и проектов компании"
 
 #.frontend
 #: assets/js/features/SpaceTools/Discussions/ZeroState.tsx:37
@@ -18187,6 +18252,11 @@ msgstr "Получайте ежедневное письмо с предстоя
 #: ../turboui/src/ProfilePage/index.tsx:194
 msgid "Recent activity"
 msgstr "Недавние действия"
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:64
+msgid "Recent readings"
+msgstr "Недавние значения"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:75
@@ -24901,6 +24971,7 @@ msgstr "Рабочая почта"
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:35
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
+#: ../turboui/src/CompanyKpiTable/index.tsx:68
 msgid "Work Map"
 msgstr "Карта целей и проектов"
 
