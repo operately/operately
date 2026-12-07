@@ -428,6 +428,7 @@
         "project_retrospective",
         "project_discussion",
         "goal_discussion",
+        "space_discussion",
         "goal_check_in",
         "space_discussion",
         "message",
@@ -509,6 +510,10 @@
       "work_map_view": [
         "table",
         "timeline"
+      ],
+      "blob_storage_type": [
+        "s3",
+        "local"
       ]
     },
     "int_enums": {
@@ -10140,6 +10145,17 @@
           },
           {
             "default": null,
+            "name": "storage_type",
+            "type": {
+              "name": "blob_storage_type",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "id",
             "type": {
               "name": "string",
@@ -11359,6 +11375,20 @@
           },
           {
             "default": null,
+            "name": "measured_goals",
+            "type": {
+              "item": {
+                "name": "goal",
+                "kind": "named"
+              },
+              "kind": "list"
+            },
+            "optional": true,
+            "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "latest_entry",
             "type": {
               "name": "kpi_entry",
@@ -11992,6 +12022,39 @@
             "name": "kpi_id",
             "type": {
               "name": "id",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_name",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_space_id",
+            "type": {
+              "name": "id",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "reading_period",
+            "type": {
+              "name": "date",
               "kind": "named"
             },
             "optional": true,
@@ -22891,7 +22954,7 @@
               "kind": "named"
             },
             "optional": false,
-            "nullable": false,
+            "nullable": true,
             "has_default": false
           },
           {
@@ -33394,7 +33457,7 @@
       "full_name": "kpis/get_kpi",
       "method": "GET",
       "namespace": "kpis",
-      "docstring": "Retrieves a KPI together with its entries (history) for charting."
+      "docstring": "Retrieves a KPI with its measurement history, annotations, and visible measured goals."
     },
     {
       "name": "list_kpis",
@@ -41053,30 +41116,6 @@
       "docstring": "Adds members to a space."
     },
     {
-      "name": "archive_discussion",
-      "type": "mutation",
-      "path": "/api/external/v1/spaces/archive_discussion",
-      "handler": "OperatelyWeb.Api.Spaces.ArchiveDiscussion",
-      "outputs": [],
-      "inputs": [
-        {
-          "default": null,
-          "name": "id",
-          "type": {
-            "name": "id",
-            "kind": "named"
-          },
-          "optional": false,
-          "nullable": false,
-          "has_default": false
-        }
-      ],
-      "full_name": "spaces/archive_discussion",
-      "method": "POST",
-      "namespace": "spaces",
-      "docstring": "Archives a space discussion."
-    },
-    {
       "name": "count_by_access_level",
       "type": "query",
       "path": "/api/external/v1/spaces/count_by_access_level",
@@ -41321,6 +41360,30 @@
       "method": "POST",
       "namespace": "spaces",
       "docstring": "Deletes a space."
+    },
+    {
+      "name": "delete_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/spaces/delete_discussion",
+      "handler": "OperatelyWeb.Api.Spaces.DeleteDiscussion",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "spaces/delete_discussion",
+      "method": "POST",
+      "namespace": "spaces",
+      "docstring": "Permanently deletes a space discussion and its comments."
     },
     {
       "name": "delete_member",

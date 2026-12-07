@@ -16,7 +16,7 @@ import { useLoadedData } from "./loader";
 import { PermissionLevels } from "@/features/Permissions";
 import { applyAccessLevelConstraints, initialAccessLevels } from "@/features/Permissions/AccessFields";
 import { AccessSelectors } from "@/features/projects/AccessSelectors";
-import { AccessLevelSummary, Forms, ProjectTemplateSelection, SecondaryButton } from "turboui";
+import { AccessLevelSummary, Forms, ProjectRoleSelect, ProjectTemplateSelection, SecondaryButton } from "turboui";
 
 import { usePaths } from "@/routes/paths";
 export function Page() {
@@ -184,8 +184,15 @@ function Form() {
               layout="grid"
               layoutOptions={{ columns: 2, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))" }}
             >
-              <SelectChampion me={me} search={search} />
-              <SelectReviewer me={me} search={search} />
+              <ProjectRoleSelect role="champion" searchFn={search} default={me} />
+              <ProjectRoleSelect
+                role="reviewer"
+                searchFn={search}
+                allowEmpty
+                emptyLabel={t("No reviewer")}
+                default={me?.manager}
+                required={false}
+              />
             </Forms.FieldGroup>
           )}
         </Forms.FieldGroup>
@@ -196,26 +203,6 @@ function Form() {
 
       <Forms.Submit saveText={t("Add Project")} layout="centered" buttonSize="lg" />
     </Forms.Form>
-  );
-}
-
-function SelectChampion({ me, search }: { me: People.Person; search: (query: string) => Promise<People.Person[]> }) {
-  const { t } = useTranslation();
-  return <Forms.SelectPerson label={t("Champion")} field="champion" searchFn={search} default={me} />;
-}
-
-function SelectReviewer({ me, search }: { me: People.Person; search: (query: string) => Promise<People.Person[]> }) {
-  const { t } = useTranslation();
-  return (
-    <Forms.SelectPerson
-      label={t("Reviewer")}
-      field="reviewer"
-      searchFn={search}
-      allowEmpty={true}
-      emptyLabel={t("No reviewer")}
-      default={me?.manager}
-      required={false}
-    />
   );
 }
 

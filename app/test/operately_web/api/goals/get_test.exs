@@ -605,8 +605,10 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
       assert child_goal.parent_goal_id == parent_goal.id
 
       # But the API should not return the parent goal since user has no access
+      assert {404, _} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(parent_goal)})
       assert {200, res} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(child_goal)})
       assert res.goal.parent_goal == nil
+      assert res.goal.parent_goal_id == nil
     end
   end
 
@@ -621,10 +623,13 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
     latest = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-12-01], value: 80)
     backdated = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-11-01], value: 95)
 
-    assert_reading = fn value, progress ->
+    assert_reading = fn value, period, progress ->
       assert {200, %{goal: goal}} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.goal), include_markdown: true})
       assert [target] = goal.targets
       assert target[:value] == value
+      assert target[:reading_period] == period
+      assert target.kpi_name == kpi.name
+      assert target.kpi_space_id == Paths.space_id(kpi.space_id)
       assert target.from == 100
       assert target.baseline_period == "2026-10-01"
       assert goal.progress_percentage == progress
@@ -634,14 +639,14 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
              query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.goal), include_markdown: true, include_kpi_targets: false})
 
     refute markdown =~ ctx.target.name
-    assert_reading.(80, 40)
+    assert_reading.(80, "2026-12-01", 40)
     assert {:ok, _} = Kpis.edit_entry(ctx.creator, kpi, latest, %{value: 75})
-    assert_reading.(75, 50)
+    assert_reading.(75, "2026-12-01", 50)
     assert {:ok, _} = Kpis.delete_entry(ctx.creator, kpi, latest)
-    assert_reading.(95, 10)
+    assert_reading.(95, "2026-11-01", 10)
     assert {:ok, _} = Kpis.delete_entry(ctx.creator, kpi, backdated)
     assert {:ok, _} = Kpis.delete_entry(ctx.creator, kpi, baseline)
-    assert_reading.(nil, 0)
+    assert_reading.(nil, nil, 0)
   end
 
   #

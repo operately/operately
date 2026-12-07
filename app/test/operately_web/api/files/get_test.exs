@@ -79,6 +79,7 @@ defmodule OperatelyWeb.Api.Files.GetTest do
       file = Repo.preload(ctx.my_file, [:node, :blob])
 
       assert res.file == Serializer.serialize(file, level: :full)
+      assert res.file.blob.storage_type == Atom.to_string(file.blob.storage_type)
     end
 
     test "include_author", ctx do

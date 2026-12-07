@@ -21,10 +21,6 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
         Logger.info("Successfully created person #{person.id} for company #{invite_link.company_id} via invite link")
         {:ok, person}
 
-      {:error, :check_existing_person, {:person_already_in_company, person}, _changes} ->
-        Logger.info("Account #{account.id} already has a person in the company for invite link")
-        {:ok, person}
-
       {:error, :invite_link, :not_found, _changes} ->
         Logger.info("Invite token not found during account creation")
         {:error, :invite_token_not_found}
@@ -53,6 +49,9 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
         Logger.info("Company-wide invite blocked because the company is at its member limit")
         {:error, error}
 
+      {:error, :account, _reason, _changes} ->
+        {:error, :invite_token_invalid}
+
       {:error, :account_first_login, reason, _changes} ->
         Logger.error("Failed to mark account first login: #{inspect(reason)}")
         {:error, :person_creation_failed}
@@ -76,44 +75,28 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
     |> Multi.run(:company, fn _, %{invite_link: invite_link} ->
       {:ok, Operately.Companies.get_company!(invite_link.company_id)}
     end)
-    |> Multi.run(:check_existing_person, fn _, %{company: company} ->
+    |> Multi.merge(fn %{company: company} ->
       case People.get_person(account, company) do
-        nil -> {:ok, :no_existing_person}
-        person -> {:error, {:person_already_in_company, person}}
+        nil -> add_company_member(account, company, invite_link)
+        person -> Multi.put(Multi.new(), :person, person)
       end
-    end)
-    |> Multi.run(:check_member_limit, fn _, %{company: company} ->
-      case Usage.check_member_limit(company) do
-        :ok -> {:ok, :within_limit}
-        {:error, _reason} = error -> error
-      end
-    end)
-    |> Multi.run(:person, fn _, %{invite_link: invite_link} ->
-      People.create_person(%{
-        full_name: account.full_name,
-        email: account.email,
-        company_id: invite_link.company_id,
-        title_setup_pending: true,
-        account_id: account.id
-      })
-    end)
-    |> insert_activity()
-    |> Multi.run(:invite_link_update, fn _repo, %{invite_link: invite_link} ->
-      InviteLinks.increment_use_count(invite_link)
     end)
     |> Repo.transaction()
   end
 
   defp handle_operation(account, invite_link = %{type: :personal}) do
     Multi.new()
-    |> Multi.put(:invite_link, invite_link)
-    |> Multi.run(:validate_invite_link, fn _, %{invite_link: invite_link} ->
-      InviteLinks.validate_personal_invite_link(invite_link)
+    |> Multi.run(:account, fn repo, _ ->
+      Operately.Repo.Locking.lock_for_update(repo, account)
     end)
+    |> Multi.run(:validate_invite_link, fn _, _ ->
+      InviteLinks.get_personal_invite_link_for_update(invite_link.id, invite_link.token)
+    end)
+    |> Multi.run(:invite_link, fn _, %{validate_invite_link: current} -> {:ok, current} end)
     |> Multi.run(:person, fn _, %{invite_link: invite_link} ->
       {:ok, People.get_person!(invite_link.person_id)}
     end)
-    |> Multi.run(:validate_person, fn _, %{person: person} ->
+    |> Multi.run(:validate_person, fn _, %{person: person, account: account} ->
       cond do
         person.account_id != account.id ->
           {:error, :invite_link_not_for_person}
@@ -123,7 +106,7 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
           {:ok, person}
       end
     end)
-    |> Multi.run(:account_first_login, fn _, _ ->
+    |> Multi.run(:account_first_login, fn _, %{account: account} ->
       People.mark_account_first_login(account)
     end)
     |> insert_activity()
@@ -131,6 +114,29 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
       InviteLinks.revoke_invite_link(invite_link)
     end)
     |> Repo.transaction()
+  end
+
+  defp add_company_member(account, company, invite_link) do
+    Multi.new()
+    |> Multi.run(:check_member_limit, fn _, _ ->
+      case Usage.check_member_limit(company) do
+        :ok -> {:ok, :within_limit}
+        {:error, _reason} = error -> error
+      end
+    end)
+    |> Multi.run(:person, fn _, _ ->
+      People.create_person(%{
+        full_name: account.full_name,
+        email: account.email,
+        company_id: invite_link.company_id,
+        title_setup_pending: true,
+        account_id: account.id
+      })
+    end)
+    |> insert_activity()
+    |> Multi.run(:invite_link_update, fn _repo, _ ->
+      InviteLinks.increment_use_count(invite_link)
+    end)
   end
 
   defp insert_activity(multi) do

@@ -45,8 +45,8 @@ defmodule Operately.Operations.ResourceHubDeleting do
       end)
 
     thread_ids = repo.all(from t in Operately.Comments.InlineThread, where: t.resource_id in ^resource_ids, select: t.id)
-    {_, comment_ids} = Operately.Updates.delete_comments(resource_ids ++ thread_ids)
-    Operately.Updates.delete_reactions(resource_ids ++ thread_ids ++ comment_ids)
+    Operately.Updates.delete_comments(resource_ids ++ thread_ids)
+    Operately.Updates.delete_reactions(resource_ids ++ thread_ids)
     repo.delete_all(from e in Operately.Search.Entry, where: e.resource_hub_id == ^hub.id)
 
     {:ok, :deleted}

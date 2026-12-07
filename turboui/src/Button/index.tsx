@@ -56,14 +56,17 @@ export function GhostButton(props: BaseButtonProps) {
   );
 }
 
-export function SecondaryButton(props: BaseButtonProps) {
-  const className = calcClassName(props, {
+export function secondaryButtonClassName(props: Parameters<typeof calcClassName>[0]) {
+  return calcClassName(props, {
     always: "border border-surface-outline bg-surface-base",
     normal: "text-content-dimmed hover:text-content-base hover:bg-surface-accent",
     loading: "text-content-subtle bg-surface-accent border-surface-accent",
     disabled: "text-content-subtle bg-surface-accent border-surface-accent",
   });
+}
 
+export function SecondaryButton(props: BaseButtonProps) {
+  const className = secondaryButtonClassName(props);
   return (
     <UnstyledButton
       {...props}

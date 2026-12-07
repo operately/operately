@@ -3,16 +3,21 @@ defmodule OperatelyEmail.Emails.DiscussionCommentSubmittedEmail do
   import OperatelyEmail.Mailers.ActivityMailer
 
   alias Operately.Repo
-  alias Operately.Updates
+  alias Operately.Updates.Comment
   alias OperatelyWeb.Paths
   alias Operately.Messages.Message
 
   def send(person, activity) do
+    case load_reply(activity) do
+      nil -> :skip
+      {message, comment} -> send_email(person, activity, message, comment)
+    end
+  end
+
+  defp send_email(person, activity, message, comment) do
     author = Repo.preload(activity, :author).author
     company = Repo.preload(author, :company).company
 
-    message = load_message!(activity)
-    comment = Updates.get_comment!(activity.content["comment_id"])
     {_, parent} = parent(message, activity)
 
     company
@@ -28,10 +33,15 @@ defmodule OperatelyEmail.Emails.DiscussionCommentSubmittedEmail do
   end
 
   def buffered_item(_person, activity) do
+    case load_reply(activity) do
+      nil -> :skip
+      {message, comment} -> build_buffered_item(activity, message, comment)
+    end
+  end
+
+  defp build_buffered_item(activity, message, comment) do
     author = Operately.Repo.preload(activity, :author).author
     company = Operately.Repo.preload(author, :company).company
-    message = load_message!(activity)
-    comment = Updates.get_comment!(activity.content["comment_id"])
     {parent_type, parent} = parent(message, activity)
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(comment.content)
 
@@ -49,7 +59,12 @@ defmodule OperatelyEmail.Emails.DiscussionCommentSubmittedEmail do
     }
   end
 
-  defp load_message!(activity), do: Message.get!(:system, id: activity.content["discussion_id"], opts: [preload: [:project, :goal]])
+  defp load_reply(activity) do
+    with %Message{} = message <- Repo.get(Message, activity.content["discussion_id"]),
+         %Comment{} = comment <- Repo.get(Comment, activity.content["comment_id"]) do
+      {Repo.preload(message, [:project, :goal]), comment}
+    end
+  end
 
   defp parent(%Message{goal: %Operately.Goals.Goal{} = goal}, _activity), do: {:goal, goal}
   defp parent(%Message{project: %Operately.Projects.Project{} = project}, _activity), do: {:project, project}

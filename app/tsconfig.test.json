@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "types": ["jest"],
+    "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true
   },

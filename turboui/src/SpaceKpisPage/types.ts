@@ -1,3 +1,4 @@
+import type { Goal } from "../ApiTypes";
 import type { GoalField } from "../GoalField";
 import type { FormattedTimePreferences } from "../FormattedTime";
 //
@@ -64,6 +65,7 @@ export namespace SpaceKpisPage {
   }
 
   export interface Kpi {
+    measuredGoals?: Goal[];
     id: string;
     name: string;
     description: Record<string, unknown> | null;
@@ -145,6 +147,7 @@ export namespace SpaceKpisPage {
   }
 
   export interface Props {
+    goalPath: (id: string) => string;
     goalLink: GoalLink | false;
     showCreateForm?: boolean;
     onCloseCreateForm?: () => void;

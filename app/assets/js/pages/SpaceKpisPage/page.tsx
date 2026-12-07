@@ -1,3 +1,4 @@
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { useKpiGoalField } from "@/models/kpis/useKpiGoalLinks";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import i18n from "@/i18n";
@@ -29,6 +30,7 @@ export function Page() {
   const refresh = useRefresh();
   const queryClient = useQueryClient();
   const { space, kpis, kpi } = useLoadedData();
+  const showMeasuredGoals = useWorkMapV2Enabled();
   const goalLink = useKpiGoalField(kpi?.id);
 
   const peopleSearch = People.usePeopleSearch({ type: "space", id: space.id! });
@@ -57,7 +59,13 @@ export function Page() {
 
   const kpisLink = paths.spaceKpisPath(space.id!);
   const parsedKpis = React.useMemo(() => kpis.map((k) => Kpis.parseKpiForTurboUi(paths, k)), [kpis, paths]);
-  const selectedKpi = React.useMemo(() => (kpi ? Kpis.parseKpiForTurboUi(paths, kpi) : null), [kpi, paths]);
+  const selectedKpi = React.useMemo(
+    () =>
+      kpi
+        ? { ...Kpis.parseKpiForTurboUi(paths, kpi), measuredGoals: showMeasuredGoals ? kpi.measuredGoals : undefined }
+        : null,
+    [kpi, paths, showMeasuredGoals],
+  );
   const subscriptions = useSubscription({
     subscriptionList: kpi?.subscriptionList,
     entityId: kpi?.id ?? "",
@@ -200,6 +208,7 @@ export function Page() {
       kpisLink={kpisLink}
       kpis={parsedKpis}
       selectedKpi={selectedKpi}
+      goalPath={(id) => paths.goalPath(id)}
       goalLink={goalLink}
       currentUser={People.parsePersonForTurboUi(paths, me)}
       showCreateForm={params.get("new") === "true" && !kpi && Boolean(space.permissions?.canEdit)}

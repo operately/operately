@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { PrimaryButton, SecondaryButton } from "../Button";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import type { DateField } from "../DateField";
+import { FormattedTime } from "../FormattedTime";
 import { IconChevronLeft, IconChevronRight, IconCalendarMinus, IconPlus } from "../icons";
 import { TaskSlideIn } from "../TaskBoard/KanbanView/TaskSlideIn";
 import { useTaskCreateShortcut } from "../TaskBoard/hooks/useTaskCreateShortcut";
@@ -23,8 +24,11 @@ import { TaskCreationModal } from "../TaskCreationModal";
 import { ViewToggle } from "../ViewToggle";
 import { formatDate } from "../utils/formatting";
 import { toDateWithoutTime } from "../utils/time";
-import { dateInTimezone } from "../utils/timezone";
+import { dateInTimezone, zonedDateTimeToDate } from "../utils/timezone";
+import { useWindowSizeBreakpoints } from "../utils/useWindowSizeBreakpoint";
 import { TaskCard } from "./TaskCard";
+import { useGridPointerGuard } from "./useGridPointerGuard";
+import { useOverflowPopoverPosition } from "./useOverflowPopoverPosition";
 import type { TaskCalendarProps } from ".";
 
 const plugins = [dayGrid, interaction, classic];
@@ -38,15 +42,10 @@ const views: CalendarOptions["views"] = {
 const locales = [de, es, fr, ptBr, ru];
 // Keep the overflow trigger out of the interaction plugin’s drag-start handler.
 const stopDragStart = (event: Event) => event.stopPropagation();
-// Row backgrounds have no date of their own. FullCalendar can query them before new rows have been measured.
-const stopNonCellPointerStart = (event: React.SyntheticEvent) => {
-  if (event.target instanceof Element && event.target.matches('[role="rowgroup"], [role="row"]')) {
-    event.stopPropagation();
-  }
-};
 
 export function Calendar(props: TaskCalendarProps) {
   const { t, i18n } = useTranslation();
+  const phone = useWindowSizeBreakpoints() === "xs";
   const { locale, timezone } = props.formattedTimePreferences;
   const language = i18n.resolvedLanguage?.toLowerCase();
   const calendarLocale = React.useMemo(
@@ -57,18 +56,30 @@ export function Calendar(props: TaskCalendarProps) {
     [language, locale],
   );
   const calendar = React.useRef<CalendarRef>(null);
+  const grid = useGridPointerGuard();
   const tray = React.useRef<HTMLElement>(null);
   const [trayOpen, setTrayOpen] = React.useState(false);
   const [title, setTitle] = React.useState("");
   const [view, setView] = React.useState("dayGridMonth");
+  const [range, setRange] = React.useState<{ start: Date; end: Date } | null>(null);
   const [draft, setDraft] = React.useState<{ dueDate: DateField.ContextualDate | null } | null>(null);
   const tasks = React.useMemo(
     () => props.tasks.filter((task) => !task.archivedAt && !task._isHelperTask),
     [props.tasks],
   );
+  const datedTasks = React.useMemo(() => {
+    const unfinished: typeof tasks = [];
+    const completed: typeof tasks = [];
+    for (const task of tasks) {
+      if (!task.dueDate) continue;
+      if (task.status?.closed) completed.push(task);
+      else unfinished.push(task);
+    }
+    return [...unfinished, ...completed];
+  }, [tasks]);
   const events = React.useMemo(
     () =>
-      tasks.flatMap((task) =>
+      datedTasks.flatMap((task, calendarOrder) =>
         task.dueDate
           ? [
               {
@@ -76,18 +87,38 @@ export function Calendar(props: TaskCalendarProps) {
                 title: task.title,
                 start: toDateWithoutTime(task.dueDate.date),
                 allDay: true,
-                extendedProps: { task },
+                extendedProps: { task, calendarOrder },
               },
             ]
           : [],
       ),
-    [tasks],
+    [datedTasks],
   );
   const undated = tasks.filter((task) => !task.dueDate);
+  const tasksByDate = React.useMemo(() => {
+    const grouped = new Map<string, typeof tasks>();
+    for (const task of datedTasks) {
+      if (!task.dueDate) continue;
+      const date = toDateWithoutTime(task.dueDate.date);
+      const tasksForDate = grouped.get(date);
+      if (tasksForDate) tasksForDate.push(task);
+      else grouped.set(date, [task]);
+    }
+    return grouped;
+  }, [datedTasks]);
+  const agendaDates = React.useMemo(() => {
+    if (!range) return [];
+    const dates: Date[] = [];
+    for (const date = new Date(range.start); date < range.end; date.setDate(date.getDate() + 1)) {
+      dates.push(new Date(date));
+    }
+    return dates;
+  }, [range]);
   const { selectedTaskId, setSelectedTaskId, taskPageProps } = useBoardTaskSlideIn(props, tasks);
   const editable = props.canEdit && Boolean(props.onTaskDueDateChange);
   const canCreate = props.canEdit && Boolean(props.onTaskCreate);
   const today = React.useCallback(() => toDateWithoutTime(dateInTimezone(new Date(), timezone)), [timezone]);
+  const overflowPopover = useOverflowPopoverPosition();
 
   const openTaskCreator = () => setDraft({ dueDate: null });
   useTaskCreateShortcut({
@@ -122,7 +153,7 @@ export function Calendar(props: TaskCalendarProps) {
       data-test-id="task-calendar"
       className="task-calendar flex min-h-0 min-w-0 flex-1 flex-col bg-surface-base"
     >
-      <div className="flex flex-wrap items-center gap-2 py-3">
+      <div data-test-id="calendar-toolbar" className="flex min-w-0 flex-wrap items-center gap-2 py-3">
         <div className="flex items-center gap-1">
           <SecondaryButton size="xs" ariaLabel={t("Previous")} onClick={() => calendar.current?.getApi().prev()}>
             <IconChevronLeft size={16} />
@@ -134,7 +165,7 @@ export function Calendar(props: TaskCalendarProps) {
             {t("Today")}
           </SecondaryButton>
         </div>
-        <h2 className="mr-auto text-lg font-semibold" aria-live="polite">
+        <h2 className={`${phone ? "w-full" : ""} mr-auto min-w-0 break-words text-lg font-semibold`} aria-live="polite">
           {title}
         </h2>
         <ViewToggle
@@ -160,11 +191,12 @@ export function Calendar(props: TaskCalendarProps) {
           </PrimaryButton>
         )}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto sm:flex-row">
+      <div className="task-calendar-content flex min-h-0 min-w-0 flex-1 gap-3 overflow-x-hidden overflow-y-auto">
         {trayOpen && (
           <aside
             ref={tray}
-            className="order-first max-h-52 w-full shrink-0 overflow-auto rounded-md border border-surface-outline p-3 sm:order-last sm:max-h-none sm:w-56"
+            data-test-id="calendar-undated-panel"
+            className="task-calendar-undated-panel min-w-0 shrink-0 overflow-auto rounded-md border border-surface-outline p-3"
           >
             <h3 className="mb-3 text-sm font-semibold">
               {t("No due date")} · {undated.length}
@@ -173,18 +205,67 @@ export function Calendar(props: TaskCalendarProps) {
             {undated.map((task) => (
               <div key={task.id} data-undated-task={task.id}>
                 <UnstyledButton className="mb-2 block w-full" onClick={() => setSelectedTaskId(task.id)}>
-                  <TaskCard task={task} expanded />
+                  <TaskCard task={task} expanded timezone={timezone} />
                 </UnstyledButton>
               </div>
             ))}
           </aside>
         )}
-        <div className="min-h-0 min-w-0 flex-1 overflow-auto">
-          <div
-            className="min-w-[680px]"
-            onMouseDownCapture={stopNonCellPointerStart}
-            onTouchStartCapture={stopNonCellPointerStart}
-          >
+        {phone && (
+          <div data-test-id="calendar-agenda" className="min-w-0 flex-1">
+            {agendaDates.map((date) => {
+              const dateKey = toDateWithoutTime(date);
+              const datedTasks = tasksByDate.get(dateKey) ?? [];
+              const zonedDate = zonedDateTimeToDate(
+                { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate(), hour: 12, minute: 0 },
+                timezone,
+              );
+              const dateLabel = (
+                <FormattedTime
+                  time={zonedDate ?? date}
+                  format="short-date-with-weekday"
+                  {...props.formattedTimePreferences}
+                />
+              );
+              return (
+                <div
+                  key={dateKey}
+                  data-test-id="calendar-agenda-day"
+                  data-date={dateKey}
+                  className="min-w-0 border-b border-surface-outline py-2"
+                >
+                  {canCreate ? (
+                    <UnstyledButton
+                      className="mb-1 rounded text-sm font-semibold text-content-base hover:text-content-accent"
+                      onClick={() => setDraft({ dueDate: dueDate(date) })}
+                    >
+                      {dateLabel}
+                    </UnstyledButton>
+                  ) : (
+                    <div className="mb-1 text-sm font-semibold text-content-base">{dateLabel}</div>
+                  )}
+                  <div className="flex min-w-0 flex-col gap-1">
+                    {datedTasks.map((task) => (
+                      <UnstyledButton
+                        key={task.id}
+                        className="block w-full min-w-0"
+                        onClick={() => setSelectedTaskId(task.id)}
+                      >
+                        <TaskCard task={task} expanded timezone={timezone} />
+                      </UnstyledButton>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        <div
+          ref={grid}
+          data-test-id="calendar-grid-viewport"
+          className={`${phone ? "hidden" : ""} min-h-0 min-w-0 flex-1 overflow-auto`}
+        >
+          <div className="min-w-[680px]">
             <FullCalendar
               ref={calendar}
               plugins={plugins}
@@ -203,14 +284,17 @@ export function Calendar(props: TaskCalendarProps) {
               datesSet={({ view }) => {
                 setTitle(view.title);
                 setView(view.type);
+                setRange({ start: view.currentStart, end: view.currentEnd });
               }}
               events={events}
+              eventOrder="calendarOrder"
+              eventOrderStrict
               eventDisplay="block"
               eventInteractive
               eventClass="calendar-event"
               eventInnerClass="calendar-event-inner"
               eventContent={({ event }) => (
-                <TaskCard task={event.extendedProps.task} expanded={view === "dayGridWeek"} />
+                <TaskCard task={event.extendedProps.task} expanded={view === "dayGridWeek"} timezone={timezone} />
               )}
               eventClick={({ event }) => setSelectedTaskId(event.id)}
               dateClick={({ date }) => {
@@ -233,6 +317,11 @@ export function Calendar(props: TaskCalendarProps) {
               dayCellTopClass="calendar-date"
               dayCellTopInnerClass={({ isToday }) => (isToday ? "calendar-today" : "")}
               moreLinkClass="calendar-more"
+              popoverClass={overflowPopover.popoverClass}
+              moreLinkClick={({ jsEvent }) => {
+                overflowPopover.setTrigger(jsEvent.currentTarget as HTMLElement);
+                return "popover";
+              }}
               moreLinkDidMount={({ el }) => {
                 el.addEventListener("mousedown", stopDragStart);
                 el.addEventListener("touchstart", stopDragStart);

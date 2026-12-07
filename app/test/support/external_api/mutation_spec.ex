@@ -1,5 +1,6 @@
 defmodule Operately.Support.ExternalApi.MutationSpec do
   @callback mutation_name() :: String.t()
+  @callback expected_status() :: pos_integer()
   @callback setup(map()) :: map()
   @callback inputs(map()) :: map()
   @callback assert(any(), map()) :: any()
@@ -20,7 +21,10 @@ defmodule Operately.Support.ExternalApi.MutationSpec do
         |> Macro.underscore()
       end
 
-      defoverridable mutation_name: 0
+      @impl true
+      def expected_status, do: 200
+
+      defoverridable mutation_name: 0, expected_status: 0
     end
   end
 end

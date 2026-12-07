@@ -67,7 +67,7 @@ defmodule Operately.Operations.SpaceDeleting do
           where: m.messages_board_id in ^message_board_ids or m.project_id in ^project_ids or m.goal_id in ^goal_ids,
           select: m.id
         )
-        |> Repo.all(with_deleted: true)
+        |> Repo.all()
 
       # Get all project check-ins
       project_check_in_ids = from(c in CheckIn, where: c.project_id in ^project_ids, select: c.id) |> Repo.all()
@@ -117,9 +117,9 @@ defmodule Operately.Operations.SpaceDeleting do
 
   defp delete_reactions(multi) do
     Multi.run(multi, :reactions, fn _, changes ->
-      %{sub_resources: %{messages: message_ids, project_check_ins: check_in_ids, goal_updates: update_ids}, comments: comment_ids} = changes
+      %{sub_resources: %{messages: message_ids, project_check_ins: check_in_ids, goal_updates: update_ids}} = changes
 
-      all_entity_ids = message_ids ++ check_in_ids ++ update_ids ++ comment_ids
+      all_entity_ids = message_ids ++ check_in_ids ++ update_ids
       {_count, reactions} = Operately.Updates.delete_reactions(all_entity_ids)
       {:ok, reactions}
     end)

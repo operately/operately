@@ -7,11 +7,15 @@ defmodule OperatelyEmail.Emails.DiscussionEditingEmail do
   end
 
   def buffered_item(_person, activity) do
+    case Message.get(:system, id: activity.content["discussion_id"], opts: [preload: :space]) do
+      {:ok, message} -> build_buffered_item(activity, message)
+      {:error, :not_found} -> :skip
+    end
+  end
+
+  defp build_buffered_item(activity, %{space: space, title: title} = message) do
     author = Operately.Repo.preload(activity, :author).author
     company = Operately.Repo.preload(author, :company).company
-
-    {:ok, %{space: space, title: title} = message} =
-      Message.get(:system, id: activity.content["discussion_id"], opts: [preload: :space])
 
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(message.body)
 

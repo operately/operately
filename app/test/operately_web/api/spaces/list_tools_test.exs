@@ -20,6 +20,57 @@ defmodule OperatelyWeb.Api.Spaces.ListToolsTest do
     end
   end
 
+  describe "goal parent access" do
+    setup ctx do
+      ctx
+      |> Factory.setup()
+      |> Factory.add_company_member(:viewer)
+      |> Factory.add_space(:space, company_permissions: Binding.no_access())
+      |> Factory.add_goal(:parent, :space, name: "Private parent marker", company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_goal(:child, :space, parent_goal: :parent, company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_api_token(:token, :viewer)
+      |> Factory.log_in_person(:viewer)
+      |> tap(fn fixture ->
+        context = Operately.Access.get_context!(goal_id: fixture.child.id)
+        {:ok, _} = Operately.Access.bind_person(context, fixture.viewer.id, Binding.view_access())
+      end)
+    end
+
+    test "keeps a visible child without disclosing its private parent", ctx do
+      assert {404, _} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.parent)})
+      assert {200, %{goal: direct_child}} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.child)})
+      assert direct_child.parent_goal == nil
+      assert direct_child.parent_goal_id == nil
+
+      inputs = %{space_id: Paths.space_id(ctx.space)}
+
+      for result <- [
+            query(ctx.conn, [:spaces, :list_tools], inputs),
+            external_query(ctx.conn, ctx.token, "spaces/list_tools", inputs)
+          ] do
+        assert {200, response} = result
+        assert child = Enum.find(response.tools.goals, &(&1.id == Paths.goal_id(ctx.child)))
+        assert child.parent_goal == nil
+        assert child.parent_goal_id == nil
+        refute inspect(response) =~ "Private parent marker"
+        refute inspect(response) =~ Paths.goal_id(ctx.parent)
+      end
+
+      context = Operately.Access.get_context!(goal_id: ctx.parent.id)
+      {:ok, _} = Operately.Access.bind_person(context, ctx.viewer.id, Binding.view_access())
+
+      for result <- [
+            query(ctx.conn, [:spaces, :list_tools], inputs),
+            external_query(ctx.conn, ctx.token, "spaces/list_tools", inputs)
+          ] do
+        assert {200, response} = result
+        assert child = Enum.find(response.tools.goals, &(&1.id == Paths.goal_id(ctx.child)))
+        assert child.parent_goal_id == Paths.goal_id(ctx.parent)
+        assert child.parent_goal.name == "Private parent marker"
+      end
+    end
+  end
+
   describe "invalid space" do
     setup ctx do
       ctx

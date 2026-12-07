@@ -18,6 +18,7 @@ import { showErrorToast, showSuccessToast } from "../Toasts";
 import { tn } from "../i18n";
 import { IconDotsVertical, IconFlag, IconLink, IconMessage, IconPencil, IconTrash } from "../icons";
 import { GoalField } from "../GoalField";
+import { MeasuredGoals } from "./MeasuredGoals";
 import { KpiLineChart } from "./KpiLineChart";
 import { TrendIndicator } from "./TrendIndicator";
 import type { SpaceKpisPage } from "./types";
@@ -27,6 +28,7 @@ import { CADENCE_OPTIONS, formatCadence, latestEntry, latestTrend } from "./util
 type DetailFields = Omit<KpiFields, "cadence"> & { cadence: SpaceKpisPage.Cadence | null };
 
 interface KpiDetailProps {
+  goalPath?: SpaceKpisPage.Props["goalPath"];
   goalLink: SpaceKpisPage.Props["goalLink"];
   kpi: SpaceKpisPage.Kpi;
   fields: DetailFields;
@@ -50,6 +52,7 @@ interface KpiDetailProps {
 // answered before the description, chart and recorded-updates log below.
 // Back navigation lives in the page header (index.tsx).
 export function KpiDetail({
+  goalPath,
   kpi,
   fields,
   canManage,
@@ -128,6 +131,8 @@ export function KpiDetail({
             onAnnotationClick={canManage ? onOpenAnnotation : undefined}
           />
         </div>
+
+        {kpi.measuredGoals && goalPath && <MeasuredGoals goals={kpi.measuredGoals} goalPath={goalPath} />}
 
         <EntriesTable
           entries={kpi.entries}

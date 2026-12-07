@@ -1034,7 +1034,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :closed_at, :date, null: true
     field? :retrospective, :project_retrospective, null: true
     field? :description, :string, null: true
-    field :goal_id, :string
+    field :goal_id, :string, null: true
     field? :goal, :goal, null: true
     field? :last_check_in, :project_check_in, null: true
     field? :milestones, list_of(:milestone), null: true
@@ -1169,6 +1169,9 @@ defmodule OperatelyWeb.Api.Types do
     field? :id, :id, null: true
     field? :index, :integer, null: true
     field? :kpi_id, :id, null: true
+    field? :kpi_name, :string, null: true
+    field? :kpi_space_id, :id, null: true
+    field? :reading_period, :date, null: true
     field? :baseline_period, :date, null: true
     field? :name, :string, null: true
     field? :from, :float, null: true
@@ -1185,6 +1188,7 @@ defmodule OperatelyWeb.Api.Types do
     field :space_id, :id, null: false
     field? :description, :string, null: true
     field? :champion, :person, null: true
+    field? :measured_goals, list_of(:goal), null: false
     field? :latest_entry, :kpi_entry, null: true
     field? :entries, list_of(:kpi_entry), null: true
     field? :annotations, list_of(:kpi_annotation), null: true
@@ -1864,7 +1868,10 @@ defmodule OperatelyWeb.Api.Types do
     field? :upload_strategy, :string, null: true
   end
 
+  enum(:blob_storage_type, values: Ecto.Enum.values(Operately.Blobs.Blob, :storage_type))
+
   object :blob, for: Operately.Blobs.Blob do
+    field? :storage_type, :blob_storage_type, null: true
     field? :id, :string, null: true
     field? :status, :string, null: true
     field? :filename, :string, null: true

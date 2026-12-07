@@ -116,7 +116,10 @@ async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'stati
                     }
                     false
                 }
-                _ => true,
+                _ => {
+                    attempts.fetch_add(1, Ordering::SeqCst);
+                    true
+                }
             }
         })
         .on_new_window(|url, _| {

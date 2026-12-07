@@ -1,3 +1,4 @@
+import type { CompanyNavigation } from "turboui";
 import type { AnalyticsConfig, AnalyticsSdk } from "./analytics/browser";
 
 declare global {
@@ -13,6 +14,8 @@ declare global {
   interface AppConfig {
     configured: boolean;
     desktop: boolean;
+    desktopAccounts?: CompanyNavigation.Person[];
+    switchedAccountEmail?: string | null;
     environment: string;
     baseUrl?: string;
     demoBuilder: boolean;
@@ -44,15 +47,6 @@ declare global {
     appConfig: AppConfig;
     posthog?: AnalyticsSdk;
     __tests?: any;
-  }
-}
-
-import "react-datepicker";
-
-declare module "react-datepicker" {
-  interface ReactDatePickerProps {
-    renderYearContent?: (number: number) => React.ReactNode;
-    renderQuarterContent?: (quarter: string) => React.ReactNode;
   }
 }
 

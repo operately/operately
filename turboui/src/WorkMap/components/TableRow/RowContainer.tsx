@@ -11,9 +11,10 @@ interface Props {
 }
 
 export function RowContainer({ item, children, sortableRef, isDragging }: Props) {
+  // WebKit paints collapsed translucent row borders unevenly across positioned and unpositioned cells.
   const className = classNames(
     "group/row",
-    "group border-b border-stroke-base transition-all duration-150 ease-in-out relative",
+    "group [&>td]:border-b [&>td]:border-stroke-base transition-all duration-150 ease-in-out relative",
     "bg-surface-base hover:bg-surface-highlight dark:hover:bg-surface-dimmed/20",
     isDragging && "opacity-40",
   );

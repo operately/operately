@@ -47,12 +47,9 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.CreateDiscussion do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this discussion. Defaults to none beyond the author."
+                description: "Person IDs to notify on publication. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
-            "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this space. Defaults to false."
-              )
+            "notify_everyone" => JsonSchema.boolean("Enable the existing broadcast on publication. Defaults to true only when both notification options are omitted.")
           },
           required: ["space_id", "title", "content"]
         ),
@@ -69,7 +66,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.CreateDiscussion do
     with {:ok, space_id} <- Helpers.decode_id(space_id),
          {:ok, content} <- Helpers.markdown_to_rich_text(content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
+         {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       SpaceCreateDiscussion.call(
         conn,
         Map.merge(

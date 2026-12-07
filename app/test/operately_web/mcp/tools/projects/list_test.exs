@@ -9,6 +9,9 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.ListTest do
 
   alias Plug.Conn
   alias Operately.People
+  alias Operately.Access.Binding
+  alias Operately.Repo
+  alias Operately.Support.Factory
   alias OperatelyWeb.Mcp.Tools.Projects.List
   alias OperatelyWeb.Paths
 
@@ -51,6 +54,20 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.ListTest do
 
       assert Enum.map(space_projects, & &1.id) == [Paths.project_id(project)]
       assert Enum.map(goal_projects, & &1.id) == [Paths.project_id(project)]
+    end
+
+    test "returns no projects when the goal filter is inaccessible" do
+      ctx =
+        Factory.setup(%{})
+        |> Factory.add_space(:space)
+        |> Factory.add_goal(:goal, :space, company_access: Binding.no_access(), space_access: Binding.no_access())
+        |> Factory.add_project(:project, :space, goal: :goal, company_access_level: Binding.view_access())
+        |> Factory.add_project_contributor(:viewer, :project, :as_person)
+
+      account = Repo.preload(ctx.viewer, :account).account
+      conn = conn_with_assigns(account, ctx.company, ctx.viewer)
+
+      assert {:ok, %{projects: []}} = List.call(conn, %{"goal_id" => Paths.goal_id(ctx.goal)})
     end
 
     test "returns invalid_arguments for malformed filters" do

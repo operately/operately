@@ -17,6 +17,13 @@ defmodule Operately.Features.ProjectRetrospectiveTest do
     |> Steps.fill_in_retrospective(params)
     |> Steps.submit_retrospective()
     |> Steps.assert_project_retrospective_posted(params)
+    |> Steps.assert_view_navigation()
+    |> Steps.follow_space_navigation()
+    |> Steps.visit_retrospective_page()
+    |> Steps.follow_work_map_navigation()
+    |> Steps.visit_retrospective_page()
+    |> Steps.follow_project_navigation()
+    |> Steps.visit_retrospective_page()
     |> Steps.assert_email_sent()
     |> Steps.assert_notification_sent()
   end
@@ -45,8 +52,23 @@ defmodule Operately.Features.ProjectRetrospectiveTest do
     |> Steps.submit_retrospective()
     |> Steps.assert_project_retrospective_posted(params)
     |> Steps.edit_project_retrospective(edited_notes)
+    |> Steps.assert_edit_navigation()
+    |> Steps.follow_retrospective_navigation()
+    |> Steps.edit_project_retrospective(edited_notes)
     |> Steps.submit_retrospective()
     |> Steps.assert_project_retrospective_edited(edited_notes)
+  end
+
+  @tag login_as: :contributor
+  feature "retrospective navigation hides an inaccessible parent space", ctx do
+    ctx
+    |> Steps.create_retrospective_in_inaccessible_space()
+    |> Steps.visit_secret_retrospective_page()
+    |> Steps.assert_view_navigation_without_space()
+    |> Steps.visit_secret_retrospective_edit_page()
+    |> Steps.assert_edit_navigation_without_space()
+    |> Steps.follow_retrospective_navigation(:secret_project)
+    |> Steps.follow_work_map_navigation(:secret_project)
   end
 
   @tag login_as: :contributor

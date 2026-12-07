@@ -1,2 +1,2 @@
 export type { Discussion } from "@/api";
-export { usePostDiscussion, usePublishDiscussion, useEditDiscussion, useArchiveMessage } from "./discussionLifecycle";
+export { usePostDiscussion, usePublishDiscussion, useEditDiscussion, useDeleteDiscussion } from "./discussionLifecycle";

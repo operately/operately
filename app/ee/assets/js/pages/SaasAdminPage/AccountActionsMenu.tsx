@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import * as AdminApi from "@/ee/admin_api";
 import * as SaasAdmin from "@/ee/models/saasAdminLifecycle";
+import { navigateTo } from "@/utils/navigateTo";
 import * as React from "react";
 import { copyToClipboard, SaasAdminAccountActionsMenu, showErrorToast, showSuccessToast } from "turboui";
 
@@ -91,12 +92,12 @@ function finishPendingAction(action: PendingAccountAction) {
   const currentAccountId = String(window.appConfig.account?.id);
 
   if (action.type === "delete" && action.account.id === currentAccountId) {
-    window.location.assign("/log_in");
+    navigateTo("/log_in");
     return;
   }
 
   if (action.type === "demote" && action.account.id === currentAccountId) {
-    window.location.assign("/");
+    navigateTo("/");
     return;
   }
 }

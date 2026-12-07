@@ -20,7 +20,7 @@ jest.mock("@/components/PaperContainer", () => ({
     </header>
   ),
 }));
-jest.mock("@/models/discussions", () => ({ useArchiveMessage: () => ({ mutateAsync: jest.fn() }) }));
+jest.mock("@/models/discussions", () => ({ useDeleteDiscussion: () => ({ mutateAsync: jest.fn() }) }));
 jest.mock("@/hooks/useFormattedTimePreferences", () => ({ useFormattedTimePreferences: () => ({}) }));
 jest.mock("react-router", () => ({ useNavigate: () => jest.fn() }));
 jest.mock("@/routes/paths", () => ({

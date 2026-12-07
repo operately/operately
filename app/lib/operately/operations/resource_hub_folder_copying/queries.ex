@@ -6,7 +6,7 @@ defmodule Operately.Operations.ResourceHubFolderCopying.Queries do
 
   @doc """
   Fetches all children nodes of a given folder with their associated resources
-  (folders, files, documents, links), subscriptions list and subscriptions.
+  (folders, files, published documents, links), subscriptions list and subscriptions.
 
   ## Parameters
     * folder_id - The ID of the parent folder
@@ -44,6 +44,7 @@ defmodule Operately.Operations.ResourceHubFolderCopying.Queries do
       left_join: n_document in assoc(document, :node),
       left_join: subs_list_document in assoc(document, :subscription_list),
       left_join: subs_document in assoc(subs_list_document, :subscriptions),
+      where: n.type != :document or document.state == :published,
       preload: [document: {document, node: n_document, subscription_list: {subs_list_document, subscriptions: subs_document}}]
     )
   end

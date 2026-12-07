@@ -8,7 +8,11 @@ import { useLoadedData } from "./loader";
 import page from "./index";
 
 const mockNavigate = jest.fn();
-let mockProps: { save: (input: object) => Promise<{ id: string }>; onSuccess: (id: string) => void };
+let mockProps: {
+  save: (input: object) => Promise<{ id: string }>;
+  onSuccess: (id: string) => void;
+  space: { id: string; name: string; link: string } | null;
+};
 jest.mock("axios");
 jest.mock("react-router", () => ({ useNavigate: () => mockNavigate }));
 jest.mock("./loader", () => ({ loader: jest.fn(), useLoadedData: jest.fn() }));
@@ -34,9 +38,10 @@ beforeEach(() => {
 });
 
 it.each([false, true])("creates a goal and keeps cached views fresh (with parent: %s)", async (withParent) => {
-  jest
-    .mocked(useLoadedData)
-    .mockReturnValue({ space: null, parentGoal: withParent ? ({ id: "parent-1" } as Goal) : null });
+  jest.mocked(useLoadedData).mockReturnValue({
+    space: { __typename: "space", id: "space-1", name: "General" },
+    parentGoal: withParent ? ({ id: "parent-1" } as Goal) : null,
+  });
   jest.mocked(axios.post).mockResolvedValue({ data: { goal: { id: "new-goal" } } });
   const client = new QueryClient();
   const key = Api.companies.getWorkMapQueryKey({ spaceId: "space-1" });
@@ -53,6 +58,7 @@ it.each([false, true])("creates a goal and keeps cached views fresh (with parent
         </QueryClientProvider>,
       ),
     );
+    expect(mockProps.space).toEqual({ __typename: "space", id: "space-1", name: "General", link: "/spaces/space-1" });
     await act(async () => {
       const result = await mockProps.save(values);
       mockProps.onSuccess(result.id);

@@ -1,7 +1,9 @@
 defmodule Operately.Support.Features.ResourceHubFileSteps do
   use Operately.FeatureCase
 
-  alias Operately.ResourceHubs.{ResourceHub, File}
+  alias Operately.ResourceHubs.ResourceHub
+  alias Operately.ResourceHubs.File, as: HubFile
+  alias Operately.Support.Features.LocalMediaStorageSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.EmailSteps
   alias Operately.Support.Features.ResourceHubSteps, as: Steps
@@ -47,6 +49,87 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
     Map.put(ctx, :file, file)
   end
 
+  step :given_video_file_exists, ctx do
+    {:ok, hub} = ResourceHub.get(:system, space_id: ctx.space.id)
+    bytes = File.read!("test/fixtures/local_media/preview.mp4")
+    file = create_file(ctx, hub, nil, blob_attrs: %{filename: "uploaded-video.mp4", content_type: "video/mp4", size: byte_size(bytes)}, contents: bytes)
+
+    download_dir = Path.join(System.tmp_dir!(), "file-download-#{Ecto.UUID.generate()}")
+    File.mkdir_p!(download_dir)
+    on_exit(fn -> File.rm_rf!(download_dir) end)
+
+    Map.merge(ctx, %{file: file, hub: hub, video_bytes: bytes, download_dir: download_dir})
+    |> LocalMediaStorageSteps.start_download_session()
+  end
+
+  step :visit_files_on_second_origin, ctx do
+    {:ok, hub} = ResourceHub.get(:system, space_id: ctx.space.id)
+    origin = "http://127.0.0.1:4002"
+    assert URI.parse(OperatelyWeb.Endpoint.url()).host != "127.0.0.1"
+    login_url = "#{origin}/accounts/auth/test_login?" <> URI.encode_query(%{id: ctx.creator.account_id})
+
+    ctx
+    |> UI.visit(login_url)
+    |> UI.assert_has(testid: "company-home")
+    |> UI.visit(origin <> Paths.resource_hub_path(ctx.company, hub))
+  end
+
+  step :download_renamed_video_from_list, ctx do
+    file_id = Steps.get_resource_id("Renamed video.mp4", :file)
+
+    ctx
+    |> UI.click(testid: UI.testid(["menu", file_id]))
+    |> UI.click(testid: UI.testid(["download", file_id]))
+  end
+
+  step :visit_renamed_file_page, ctx do
+    {:ok, file} = HubFile.get(:system, name: "Renamed video.mp4")
+    UI.visit(ctx, "http://127.0.0.1:4002" <> Paths.file_path(ctx.company, file))
+  end
+
+  step :download_renamed_video_from_detail, ctx do
+    File.rm(Path.join(ctx.download_dir, "Renamed video.mp4"))
+
+    ctx
+    |> UI.click(testid: "options-button")
+    |> UI.click(testid: "download-file-link")
+  end
+
+  step :given_video_file_in_folder, ctx do
+    ctx = Factory.add_folder(ctx, :folder, :hub)
+
+    create_file(ctx, ctx.hub, ctx.folder.id,
+      name: "Folder video.mp4",
+      blob_attrs: %{filename: "uploaded-video.mp4", content_type: "video/mp4", size: byte_size(ctx.video_bytes)},
+      contents: ctx.video_bytes
+    )
+
+    ctx
+  end
+
+  step :visit_folder_on_second_origin, ctx do
+    UI.visit(ctx, "http://127.0.0.1:4002" <> Paths.folder_path(ctx.company, ctx.folder))
+  end
+
+  step :download_video_from_folder_list, ctx do
+    file_id = Steps.get_resource_id("Folder video.mp4", :file)
+
+    ctx
+    |> UI.click(testid: UI.testid(["menu", file_id]))
+    |> UI.click(testid: UI.testid(["download", file_id]))
+  end
+
+  step :assert_video_downloaded, ctx, opts do
+    download = Path.join(ctx.download_dir, Keyword.fetch!(opts, :filename))
+
+    attempts(ctx, 50, fn ->
+      assert File.read(download) == {:ok, ctx.video_bytes}
+    end)
+
+    ctx
+    |> UI.assert_has(testid: Keyword.fetch!(opts, :page_test_id))
+  end
+
   step :visit_file_page, ctx do
     UI.visit(ctx, Paths.file_path(ctx.company, ctx.file))
   end
@@ -77,7 +160,7 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
   end
 
   step :assert_file_content, ctx, attrs do
-    {:ok, file} = File.get(:system, name: attrs.title)
+    {:ok, file} = HubFile.get(:system, name: attrs.title)
 
     ctx
     |> UI.assert_page(Paths.file_path(ctx.company, file))
@@ -165,16 +248,17 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
   # Helpers
   #
 
-  defp create_file(ctx, hub, folder_id \\ nil) do
-    blob = Operately.BlobsFixtures.blob_fixture(%{author_id: ctx.creator.id, company_id: ctx.company.id})
-    Operately.BlobsFixtures.store_blob!(blob)
+  defp create_file(ctx, hub, folder_id \\ nil, opts \\ []) do
+    blob_attrs = Map.merge(%{author_id: ctx.creator.id, company_id: ctx.company.id}, Keyword.get(opts, :blob_attrs, %{}))
+    blob = Operately.BlobsFixtures.blob_fixture(blob_attrs)
+    Operately.BlobsFixtures.store_blob!(blob, Keyword.get(opts, :contents))
 
     {:ok, files} =
       Operately.Operations.ResourceHubFileCreating.run(ctx.creator, hub, %{
         files: [
           %{
             blob_id: blob.id,
-            name: "Some File",
+            name: Keyword.get(opts, :name, "Some File"),
             description: Operately.Support.RichText.rich_text("Content")
           }
         ],

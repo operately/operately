@@ -64,7 +64,11 @@ function DownloadFileMenuItem({ file }: FileMenuProps) {
     downloadFile(downloadUrl, file.name);
   };
 
-  return <MenuActionItem onClick={handleDownload}>{t("Download")}</MenuActionItem>;
+  return (
+    <MenuActionItem onClick={handleDownload} testId={createTestId("download", file.id)}>
+      {t("Download")}
+    </MenuActionItem>
+  );
 }
 
 function EditFileMenuItem({ file }: FileMenuProps) {

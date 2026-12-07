@@ -22,26 +22,30 @@ function TestEditor({ compact }: { compact: boolean }) {
 }
 
 describe.each([false, true])("heading toolbar (compact: %s)", (compact) => {
+  const optionRole = compact ? "button" : "menuitem";
+  const openOptions = () =>
+    userEvent.click(screen.getByRole("button", { name: compact ? "More formatting options" : "Heading" }));
+
   it("offers H2, H3, and H4 without H1", async () => {
     render(<TestEditor compact={compact} />);
-    if (compact) await userEvent.click(screen.getByRole("button", { name: "More formatting options" }));
-    expect(screen.queryByRole("button", { name: "Heading 1" })).not.toBeInTheDocument();
+    await openOptions();
+    expect(screen.queryByRole(optionRole, { name: "Heading 1" })).not.toBeInTheDocument();
     for (const level of [2, 3, 4]) {
-      expect(screen.getByRole("button", { name: `Heading ${level}` })).toBeVisible();
+      expect(screen.getByRole(optionRole, { name: `Heading ${level}` })).toBeVisible();
     }
   });
 
   it.each([2, 3, 4])("toggles H%i and returns to a paragraph", async (level) => {
     render(<TestEditor compact={compact} />);
-    if (compact) await userEvent.click(screen.getByRole("button", { name: "More formatting options" }));
-    const button = screen.getByRole("button", { name: `Heading ${level}` });
-    fireEvent.click(button);
+    const option = () => screen.getByRole(optionRole, { name: `Heading ${level}` });
+    await openOptions();
+    fireEvent.click(option());
     expect(await screen.findByRole("heading", { level })).toHaveTextContent("Section title");
-    expect(button).toHaveClass("bg-toggle-active");
 
-    fireEvent.click(button);
+    if (!compact) await openOptions();
+    expect(option()).toHaveClass("bg-toggle-active");
+    fireEvent.click(option());
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     expect(screen.getByText("Section title").tagName).toBe("P");
-    expect(button).not.toHaveClass("bg-toggle-active");
   });
 });

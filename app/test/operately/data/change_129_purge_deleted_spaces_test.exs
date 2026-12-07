@@ -39,7 +39,6 @@ defmodule Operately.Data.Change129PurgeDeletedSpacesTest do
     assert linked_entry.goal_id == ctx.goal.id
     assert {:ok, _} = SourceIndexer.sync("task", ctx.space_task.id)
     task_entry = Repo.get_by!(Entry, source_type: :task, source_id: ctx.space_task.id)
-    Repo.soft_delete!(ctx.message)
 
     LegacySpace.restore_deletion_column()
     LegacySpace.mark_deleted!(ctx.removed)
