@@ -77,7 +77,7 @@ defmodule OperatelyWeb.Api.CliAuth do
           {:error, :bad_request, Steps.account_not_found_message()}
 
         {:error, :rate_limited} ->
-          {:error, :bad_request, gettext("Please wait before requesting another code.")}
+          {:error, :bad_request, gettext("Please wait before requesting another code."), %{reason: "rate_limited"}}
 
         {:error, :email_delivery_not_configured} ->
           {:error, :bad_request, Steps.email_delivery_not_configured_message()}
