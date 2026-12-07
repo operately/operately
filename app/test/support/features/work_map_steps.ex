@@ -455,11 +455,9 @@ defmodule Operately.Support.Features.WorkMapSteps do
     |> UI.refute_text(ctx.target1.name)
   end
 
-  step :assert_project_status_is_pending, ctx do
-    ctx
-    |> UI.assert_text("Future Project")
-    |> UI.assert_text("Pending")
-    |> UI.refute_text("Outdated")
+  step :assert_project_check_in_is_pending, ctx do
+    row_id = UI.testid(["project", ctx.future_project.name])
+    UI.assert_text(ctx, "Check-in pending", testid: row_id)
   end
 
   #
