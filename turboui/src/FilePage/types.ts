@@ -1,3 +1,4 @@
+import type { BlobStorageType } from "../ApiTypes";
 import type { TaskListInteraction } from "../RichEditor/taskLists";
 import type { AvatarPerson } from "../Avatar";
 import type { CommentSectionProps } from "../CommentSection";
@@ -11,6 +12,7 @@ import type { CurrentSubscriptions } from "../Subscriptions";
 export namespace FilePage {
   export interface BlobPreview {
     url: string;
+    storageType?: BlobStorageType | null;
     contentType?: string | null;
     width?: number | null;
     height?: number | null;

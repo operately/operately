@@ -2,6 +2,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Blobs.Blob do
   def serialize(blob, level: :essential) do
     %{
       id: OperatelyWeb.Paths.blob_id(blob),
+      storage_type: blob.storage_type && Atom.to_string(blob.storage_type),
       status: Atom.to_string(blob.status),
       filename: blob.filename,
       size: blob.size,

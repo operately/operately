@@ -94,6 +94,7 @@ function Page() {
       blob={{
         url: blob.url,
         contentType: blob.contentType,
+        storageType: blob.storageType,
         width: blob.width,
         height: blob.height,
       }}
