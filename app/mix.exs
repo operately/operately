@@ -35,7 +35,7 @@ defmodule Operately.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:bcrypt_elixir, "~> 3.1"},
+      {:bcrypt_elixir, "~> 4.0"},
       {:phoenix, "~> 1.8.17"},
       {:phoenix_ecto, "~> 4.7.0"},
       {:ecto, "~> 3.13", override: true},
