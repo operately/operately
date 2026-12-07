@@ -1841,6 +1841,26 @@ defmodule OperatelyWeb.Api.ProjectsTest do
       end
     end
 
+    test "preserves reactions to a space message with the same ID as a deleted comment", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project_check_in(:check_in, :project, :creator)
+        |> Factory.add_messages_board(:board, :engineering)
+        |> Factory.add_message(:message, :board)
+        |> Factory.add_reactions(:message_reaction, :message)
+        |> Factory.log_in_person(:creator)
+
+      comment = Operately.CommentsFixtures.comment_fixture(ctx.creator, %{
+        id: ctx.message.id,
+        entity_id: ctx.check_in.id,
+        entity_type: :project_check_in
+      })
+
+      assert {200, _} = mutation(ctx.conn, [:projects, :delete], %{project_id: Paths.project_id(ctx.project)})
+      refute Repo.get(Operately.Updates.Comment, comment.id)
+      assert Repo.get(Operately.Updates.Reaction, ctx.message_reaction.id)
+    end
+
     test "it deletes projects with resources", ctx do
       ctx =
         ctx

@@ -59,8 +59,8 @@ defmodule Operately.Operations.CompanyDeleting do
       )
       |> Repo.all()
 
-    {_count, comment_ids} = Operately.Updates.delete_comments(message_ids)
-    {_count, _reaction_ids} = Operately.Updates.delete_reactions(message_ids ++ comment_ids)
+    Operately.Updates.delete_comments(message_ids)
+    {_count, _reaction_ids} = Operately.Updates.delete_reactions(message_ids)
 
     from(b in MessagesBoard, where: b.id in ^board_ids)
     |> Repo.delete_all()
