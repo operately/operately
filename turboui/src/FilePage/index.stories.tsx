@@ -215,3 +215,20 @@ export const Template: Story = {
     />
   ),
 };
+
+export const LocalPdf: Story = {
+  args: {
+    ...baseProps,
+    pageTitle: "Launch report",
+    title: "Launch report",
+    filename: "launch-report.pdf",
+    viewUrl: "/blobs/launch-report",
+    blob: { url: "/blobs/launch-report", contentType: "application/pdf", storageType: "local" },
+    description: null,
+    taskList: { canEdit: false },
+    hideReactions: true,
+    hideComments: true,
+    hideSubscriptions: true,
+    hideDeleteModal: true,
+  },
+};

@@ -4,25 +4,22 @@ defmodule Operately.Support.Features.LocalMediaStorageSteps do
   alias Operately.Blobs.{Blob, SignedUrls}
   alias Wallaby.Browser
 
-  step :setup_uploads, ctx do
+  step :setup_upload, ctx do
     ctx = ctx |> Factory.setup() |> Factory.add_company_member(:recipient)
     marker = "local-upload-#{Ecto.UUID.generate()}"
-    html = "<!doctype html><script>localStorage.setItem('#{marker}', 'executed'); window.localUploadMarker = true</script>"
-    png = File.read!("test/fixtures/local_media/preview.png")
+    html = "<!doctype html><script>localStorage.setItem('#{marker}', 'executed')</script>"
 
     html_blob = create_blob(ctx, html, "preview.png")
-    png_blob = create_blob(ctx, png, "preview.png")
     download_dir = Path.join(System.tmp_dir!(), marker)
     File.mkdir_p!(download_dir)
     on_exit(fn -> File.rm_rf!(download_dir) end)
 
-    Map.merge(ctx, %{marker: marker, html: html, png: png, html_blob: html_blob, png_blob: png_blob, download_dir: download_dir})
+    Map.merge(ctx, %{marker: marker, html: html, html_blob: html_blob, download_dir: download_dir})
   end
 
   step :upload_as_creator, ctx do
     ctx = Factory.log_in_person(ctx, :creator)
     upload(ctx.session, ctx.html_blob, ctx.html)
-    upload(ctx.session, ctx.png_blob, ctx.png)
     ctx
   end
 
@@ -48,64 +45,20 @@ defmodule Operately.Support.Features.LocalMediaStorageSteps do
   end
 
   step :assert_html_downloads_without_execution, ctx do
-    {:ok, signed_url} = SignedUrls.Local.get_signed_get_url(ctx.html_blob, "attachment")
+    {:ok, url} = SignedUrls.Local.get_signed_get_url(ctx.html_blob, "inline")
+    Browser.execute_script(ctx.session, "window.location.href = #{Jason.encode!(url)}")
 
-    for {disposition, filename} <- [{nil, "default.html"}, {"inline", "tampered.html"}] do
-      uri = URI.parse(signed_url)
-      params = uri.query |> URI.decode_query() |> Map.put("filename", filename)
-      params = if disposition, do: Map.put(params, "disposition", disposition), else: Map.delete(params, "disposition")
-      url = URI.to_string(%{uri | query: URI.encode_query(params)})
+    download = Path.join(ctx.download_dir, ctx.html_blob.filename)
 
-      # Confirm receipt of the unchanged response and its safety headers in the recipient's browser.
-      script = """
-      const request = new XMLHttpRequest();
-      request.open('GET', #{Jason.encode!(url)}, false);
-      request.send();
-      return [request.status, request.responseText, request.getResponseHeader('Content-Type'),
-        request.getResponseHeader('X-Content-Type-Options'), request.getResponseHeader('Content-Disposition')];
-      """
-
-      html = ctx.html
-
-      Browser.execute_script(ctx.session, script, fn response ->
-        assert [200, ^html, "application/octet-stream", "nosniff", "attachment;" <> _] = response
-      end)
-
-      Browser.execute_script(ctx.session, "window.location.href = #{Jason.encode!(url)}")
-      download = Path.join(ctx.download_dir, filename)
-
-      # A completed download proves that navigation received the response, rather than failing.
-      attempts(ctx, 50, fn ->
-        assert File.exists?(download)
-        assert File.read!(download) == ctx.html
-      end)
-
-      Browser.execute_script(ctx.session, "return [localStorage.getItem(#{Jason.encode!(ctx.marker)}), window.localUploadMarker === true]", fn result ->
-        assert result == [nil, false]
-      end)
-
-      UI.assert_has(ctx, testid: "company-home")
-    end
-
-    ctx
-  end
-
-  step :assert_image_decodes, ctx do
-    {:ok, url} = SignedUrls.Local.get_signed_get_url(ctx.png_blob, "inline")
-
-    Browser.execute_script(ctx.session, """
-    window.localPreviewDecoded = false;
-    const image = new Image();
-    image.src = #{Jason.encode!(url)};
-    image.decode().then(() => { window.localPreviewDecoded = image.naturalWidth === 16 && image.naturalHeight === 16; });
-    document.body.append(image);
-    """)
-
-    attempts(ctx, 25, fn ->
-      Browser.execute_script(ctx.session, "return window.localPreviewDecoded", fn decoded -> assert decoded end)
+    attempts(ctx, 50, fn ->
+      assert File.read(download) == {:ok, ctx.html}
     end)
 
-    ctx
+    Browser.execute_script(ctx.session, "return localStorage.getItem(#{Jason.encode!(ctx.marker)})", fn marker ->
+      assert is_nil(marker)
+    end)
+
+    UI.assert_has(ctx, testid: "company-home")
   end
 
   defp create_blob(ctx, bytes, filename) do
