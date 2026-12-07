@@ -55,9 +55,7 @@ defmodule OperatelyLocalMediaStorage.Plug do
   end
 
   def put_content_disposition(conn, disposition, filename) do
-    encoded_filename = URI.encode(filename, &URI.char_unreserved?/1)
-    header = ~s(#{disposition}; filename="#{encoded_filename}")
-    header = if encoded_filename == filename, do: header, else: header <> "; filename*=utf-8''#{encoded_filename}"
+    header = Operately.Blobs.ContentDisposition.format(disposition, filename)
     Plug.Conn.put_resp_header(conn, "content-disposition", header)
   end
 

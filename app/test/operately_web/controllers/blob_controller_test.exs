@@ -20,6 +20,40 @@ defmodule OperatelyWeb.BlobControllerTest do
     assert URI.parse(url).path =~ Blob.path(file)
   end
 
+  test "an attachment redirect uses the requested filename", ctx do
+    file = uploaded_file(ctx.creator)
+    filename = "Renamed vidéo \"final\".mp4"
+    query = URI.encode_query(%{"disposition" => "attachment", "filename" => filename})
+
+    conn = ctx.conn |> log_in_account(ctx.account) |> get("#{Blob.url(file)}?#{query}")
+
+    assert conn.status == 302
+    assert [url] = get_resp_header(conn, "location")
+    params = URI.parse(url).query |> URI.decode_query()
+    assert params["disposition"] == "attachment"
+    assert params["filename"] == filename
+  end
+
+  test "an empty attachment filename falls back to the uploaded filename", ctx do
+    file = uploaded_file(ctx.creator)
+    conn = ctx.conn |> log_in_account(ctx.account) |> get("#{Blob.url(file)}?disposition=attachment&filename=")
+
+    assert [url] = get_resp_header(conn, "location")
+    params = URI.parse(url).query |> URI.decode_query()
+    assert params["filename"] == file.filename
+  end
+
+  test "inline redirects ignore an optional attachment filename", ctx do
+    file = uploaded_file(ctx.creator)
+    conn = ctx.conn |> log_in_account(ctx.account) |> get("#{Blob.url(file)}?filename=renamed.mp4")
+
+    assert conn.status == 302
+    assert [url] = get_resp_header(conn, "location")
+    params = URI.parse(url).query |> URI.decode_query()
+    assert params["disposition"] == "inline"
+    assert params["filename"] == file.filename
+  end
+
   test "membership in another company does not grant access", ctx do
     other = Factory.setup(%{})
     file = uploaded_file(other.creator)
