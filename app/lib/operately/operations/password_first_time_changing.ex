@@ -1,37 +1,63 @@
 defmodule Operately.Operations.PasswordFirstTimeChanging do
+  import Ecto.Query, only: [from: 2]
+
   alias Ecto.Multi
   alias Operately.Repo
   alias Operately.Activities.Activity
   alias Operately.Companies.Company
-  alias Operately.People.Account
+  alias Operately.InviteLinks
+  alias Operately.People.{Account, Person}
 
   def run(attrs, invite_link, analytics_context \\ %{}) do
-    invite_link = Repo.preload(invite_link, [:author, person: [:account]])
-    member = invite_link.person
-    admin = invite_link.author
+    token = Map.get(attrs, :token, Map.get(attrs, "token", invite_link.token))
+
+    prepared_password = Account.password_changeset(%Account{}, attrs) |> Ecto.Changeset.apply_action(:update)
 
     Multi.new()
-    |> change_password(attrs, member.account)
-    |> track_invitation_completion(member.account, analytics_context)
-    |> deactivate_invite_link(invite_link)
-    |> insert_activity(invite_link, admin, member)
-    |> insert_joined_activity(member)
+    |> lock_and_validate_provisioning(invite_link, token)
+    |> Multi.run(:member_account, fn repo, %{provisioning: %{account: account}} ->
+      with {:ok, %{hashed_password: hash}} <- prepared_password do
+        account
+        |> Ecto.Changeset.change(hashed_password: hash, first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
+        |> repo.update()
+      end
+    end)
+    |> track_invitation_completion(analytics_context)
+    |> Multi.run(:invite_links, fn _, %{member_account: account} ->
+      {:ok, InviteLinks.revoke_personal_invite_links_for_account(account.id)}
+    end)
+    |> Multi.merge(fn %{provisioning: %{invite_link: link, member: member}} ->
+      Multi.new()
+      |> insert_activity(link, link.author, member)
+      |> insert_joined_activity(member)
+    end)
     |> Repo.transaction()
   end
 
-  defp change_password(multi, attrs, account) do
-    multi
-    |> Multi.update(:member_account, password_changeset(account, attrs))
-  end
-
-  defp track_invitation_completion(multi, account, analytics_context) do
-    Operately.Analytics.enqueue_step(multi, :analytics_signup, fn _ ->
-      Operately.Analytics.complete_invitation(account, analytics_context)
+  defp lock_and_validate_provisioning(multi, invite_link, token) do
+    Multi.run(multi, :provisioning, fn repo, _ ->
+      # Always lock the account before any invitation: different companies can
+      # hold provisioning links for the same account.
+      with true <- is_binary(token),
+           person_id when is_binary(person_id) <- invite_link.person_id,
+           %Person{account_id: account_id} when is_binary(account_id) <- repo.get(Person, person_id),
+           %Account{} = account <- repo.one(from a in Account, where: a.id == ^account_id, lock: "FOR UPDATE"),
+           {:ok, current_link} <- InviteLinks.get_personal_invite_link_for_update(invite_link.id, token),
+           current_link <- repo.preload(current_link, [:author, :person]),
+           %Person{} = member <- current_link.person,
+           true <- member.account_id == account.id,
+           true <- is_nil(account.first_login_at) do
+        {:ok, %{account: account, invite_link: current_link, member: member}}
+      else
+        _ -> {:error, :invalid_invitation}
+      end
     end)
   end
 
-  defp deactivate_invite_link(multi, invite_link) do
-    Multi.update(multi, :invite_link, Operately.InviteLinks.InviteLink.changeset(invite_link, %{is_active: false}))
+  defp track_invitation_completion(multi, analytics_context) do
+    Operately.Analytics.enqueue_step(multi, :analytics_signup, fn %{member_account: account} ->
+      Operately.Analytics.complete_invitation(account, analytics_context)
+    end)
   end
 
   defp insert_activity(multi, invite_link, admin, member) do
@@ -60,16 +86,4 @@ defmodule Operately.Operations.PasswordFirstTimeChanging do
       })
     end)
   end
-
-  defp password_changeset(account, attrs) do
-    account
-    |> Account.password_changeset(attrs)
-    |> maybe_set_first_login_at(account)
-  end
-
-  defp maybe_set_first_login_at(changeset, %Account{first_login_at: nil}) do
-    Ecto.Changeset.change(changeset, first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
-  end
-
-  defp maybe_set_first_login_at(changeset, _account), do: changeset
 end
