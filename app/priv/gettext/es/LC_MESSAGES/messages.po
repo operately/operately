@@ -7904,6 +7904,15 @@ msgstr "Check-in del %{date}"
 msgid "Check-in overdue"
 msgstr "Check-in vencido"
 
+#.frontend
+#: ../turboui/src/GoalPage/PageHeader.tsx:52
+#: ../turboui/src/ProjectPageLayout/PageHeader.tsx:63
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:84
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:56
+#: ../turboui/src/WorkMapV2/Table.tsx:64
+msgid "Check-in pending"
+msgstr "Check-in pendiente"
+
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/CheckIns.tsx:17
@@ -16759,7 +16768,6 @@ msgstr "Compañeros con el mismo responsable directo"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:274
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:55
 msgid "Pending"
 msgstr "Pendiente"
 

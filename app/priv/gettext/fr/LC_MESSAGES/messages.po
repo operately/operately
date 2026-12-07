@@ -7904,6 +7904,15 @@ msgstr "Point d’avancement du %{date}"
 msgid "Check-in overdue"
 msgstr "Point d’avancement en retard"
 
+#.frontend
+#: ../turboui/src/GoalPage/PageHeader.tsx:52
+#: ../turboui/src/ProjectPageLayout/PageHeader.tsx:63
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:84
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:56
+#: ../turboui/src/WorkMapV2/Table.tsx:64
+msgid "Check-in pending"
+msgstr "Point d’avancement attendu"
+
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/CheckIns.tsx:17
@@ -16759,7 +16768,6 @@ msgstr "Collègues ayant le même responsable hiérarchique"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:274
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:55
 msgid "Pending"
 msgstr "En attente"
 

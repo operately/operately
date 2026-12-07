@@ -51,11 +51,11 @@ defmodule Operately.Features.WorkMap.FunctionalityTest do
       |> Steps.assert_work_map_item_hidden(:company_child_project2)
     end
 
-    feature "Projects with future start dates show as Pending, not Outdated", ctx do
+    feature "A future project shows that its first check-in is pending", ctx do
       ctx
       |> Steps.given_project_with_future_start_date_exists()
       |> Steps.visit_company_work_map()
-      |> Steps.assert_project_status_is_pending()
+      |> Steps.assert_project_check_in_is_pending()
     end
   end
 end
