@@ -39,7 +39,9 @@
   },
   "overrides": {
     "cross-spawn": "7.1.0",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "glob": "14.0.6",
+    "test-exclude": "8.0.0"
   },
   "prettier": {
     "printWidth": 120,
