@@ -11,12 +11,16 @@ defmodule Operately.Operations.PasswordFirstTimeChanging do
   def run(attrs, invite_link, analytics_context \\ %{}) do
     token = Map.get(attrs, :token, Map.get(attrs, "token", invite_link.token))
 
+    prepared_password = Account.password_changeset(%Account{}, attrs) |> Ecto.Changeset.apply_action(:update)
+
     Multi.new()
     |> lock_and_validate_provisioning(invite_link, token)
-    |> Multi.update(:member_account, fn %{provisioning: %{account: account}} ->
-      account
-      |> Account.password_changeset(attrs)
-      |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
+    |> Multi.run(:member_account, fn repo, %{provisioning: %{account: account}} ->
+      with {:ok, %{hashed_password: hash}} <- prepared_password do
+        account
+        |> Ecto.Changeset.change(hashed_password: hash, first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
+        |> repo.update()
+      end
     end)
     |> track_invitation_completion(analytics_context)
     |> Multi.run(:invite_links, fn _, %{member_account: account} ->

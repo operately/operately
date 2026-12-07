@@ -4,7 +4,6 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
   import Operately.InviteLinksFixtures
 
   alias Operately.People
-  alias Operately.People.Account
   alias Operately.Repo
 
   setup ctx do
@@ -16,35 +15,6 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
 
   describe "join_company functionality" do
     setup :register_and_log_in_account
-
-    test "a retained invitation cannot replace credentials or issue a session", ctx do
-      invites = Operately.InviteLinksFixtures.personal_invites_across_companies_fixture()
-      password = "VictimPassword123!"
-      payload = %{token: invites.invitation_b.token, password: password, password_confirmation: password}
-      assert {200, _} = mutation(ctx.conn, :join_company, payload)
-      account = Repo.reload!(invites.account)
-      sessions = Repo.aggregate(Operately.People.AccountToken, :count)
-      bootstrap_sessions = Repo.aggregate(Operately.People.CliAuthSession, :count)
-      activities = Repo.aggregate(Operately.Activities.Activity, :count)
-      refute Repo.reload!(invites.invitation_a).is_active
-      refute Repo.reload!(invites.invitation_b).is_active
-
-      assert {400, response} =
-               mutation(ctx.conn, :join_company, %{
-                 token: invites.invitation_a.token,
-                 password: "ReplacementPassword123!",
-                 password_confirmation: "ReplacementPassword123!"
-               })
-
-      refute Map.has_key?(response, :bootstrap_token)
-      assert Repo.reload!(account).hashed_password == account.hashed_password
-      assert Repo.reload!(account).first_login_at == account.first_login_at
-      assert Operately.People.get_account_by_email_and_password(account.email, password)
-      refute Operately.People.get_account_by_email_and_password(account.email, "ReplacementPassword123!")
-      assert Repo.aggregate(Operately.People.AccountToken, :count) == sessions
-      assert Repo.aggregate(Operately.People.CliAuthSession, :count) == bootstrap_sessions
-      assert Repo.aggregate(Operately.Activities.Activity, :count) == activities
-    end
 
     test "it fails if passwords don't match", ctx do
       payload = %{

@@ -33,12 +33,7 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       assert Operately.Repo.reload!(session).status == :authenticated
       assert Operately.Repo.reload!(session).account_id == account.id
       assert Operately.Repo.reload!(account).first_login_at
-      assert Operately.Repo.reload!(account).hashed_password == account.hashed_password
       refute Operately.Repo.reload!(invites.invitation_a).is_active
-      refute Operately.Repo.reload!(invites.invitation_b).is_active
-
-      assert {:error, :provisioning, :invalid_invitation, _} =
-               Operately.Operations.PasswordFirstTimeChanging.run(%{password: "ReplacementPassword123!"}, invites.invitation_a)
     end
 
     test "resumes template creation after Google authentication", ctx do

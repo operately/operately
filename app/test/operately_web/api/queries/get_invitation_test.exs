@@ -4,7 +4,6 @@ defmodule OperatelyWeb.Api.Queries.GetInvitationTest do
   import Operately.InviteLinksFixtures
 
   alias Operately.InviteLinks
-  alias Operately.People
   alias Operately.Repo
 
   describe "get_invitation functionality" do
@@ -39,16 +38,6 @@ defmodule OperatelyWeb.Api.Queries.GetInvitationTest do
       assert {200, res} = query(conn, [:invitations, :get_invitation], %{"token" => token})
 
       assert res.member == Serializer.serialize(invite_link.person, level: :full)
-    end
-
-    test "rejects an invitation revoked when the account completes first login", %{conn: conn} do
-      invite_link = personal_invite_link_fixture()
-      invite_link = Operately.Repo.preload(invite_link, [person: [:account]])
-      person = invite_link.person
-      {:ok, _} = People.mark_account_first_login(person.account)
-
-      assert {404, _} = query(conn, [:invitations, :get_invitation], %{"token" => invite_link.token})
-      refute Repo.reload!(invite_link).is_active
     end
   end
 

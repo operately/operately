@@ -21,10 +21,6 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
         Logger.info("Successfully created person #{person.id} for company #{invite_link.company_id} via invite link")
         {:ok, person}
 
-      {:error, :check_existing_person, {:person_already_in_company, person}, _changes} ->
-        Logger.info("Account #{account.id} already has a person in the company for invite link")
-        {:ok, person}
-
       {:error, :invite_link, :not_found, _changes} ->
         Logger.info("Invite token not found during account creation")
         {:error, :invite_token_not_found}
@@ -79,30 +75,11 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
     |> Multi.run(:company, fn _, %{invite_link: invite_link} ->
       {:ok, Operately.Companies.get_company!(invite_link.company_id)}
     end)
-    |> Multi.run(:check_existing_person, fn _, %{company: company} ->
+    |> Multi.merge(fn %{company: company} ->
       case People.get_person(account, company) do
-        nil -> {:ok, :no_existing_person}
-        person -> {:error, {:person_already_in_company, person}}
+        nil -> add_company_member(account, company, invite_link)
+        person -> Multi.put(Multi.new(), :person, person)
       end
-    end)
-    |> Multi.run(:check_member_limit, fn _, %{company: company} ->
-      case Usage.check_member_limit(company) do
-        :ok -> {:ok, :within_limit}
-        {:error, _reason} = error -> error
-      end
-    end)
-    |> Multi.run(:person, fn _, %{invite_link: invite_link} ->
-      People.create_person(%{
-        full_name: account.full_name,
-        email: account.email,
-        company_id: invite_link.company_id,
-        title_setup_pending: true,
-        account_id: account.id
-      })
-    end)
-    |> insert_activity()
-    |> Multi.run(:invite_link_update, fn _repo, %{invite_link: invite_link} ->
-      InviteLinks.increment_use_count(invite_link)
     end)
     |> Repo.transaction()
   end
@@ -137,6 +114,29 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
       InviteLinks.revoke_invite_link(invite_link)
     end)
     |> Repo.transaction()
+  end
+
+  defp add_company_member(account, company, invite_link) do
+    Multi.new()
+    |> Multi.run(:check_member_limit, fn _, _ ->
+      case Usage.check_member_limit(company) do
+        :ok -> {:ok, :within_limit}
+        {:error, _reason} = error -> error
+      end
+    end)
+    |> Multi.run(:person, fn _, _ ->
+      People.create_person(%{
+        full_name: account.full_name,
+        email: account.email,
+        company_id: invite_link.company_id,
+        title_setup_pending: true,
+        account_id: account.id
+      })
+    end)
+    |> insert_activity()
+    |> Multi.run(:invite_link_update, fn _repo, _ ->
+      InviteLinks.increment_use_count(invite_link)
+    end)
   end
 
   defp insert_activity(multi) do

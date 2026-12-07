@@ -140,37 +140,13 @@ defmodule OperatelyWeb.AccountOauthController do
     end
   end
 
-  defp maybe_complete_cli_auth(nil, _account, _account_source), do: :ok
-
-  defp maybe_complete_cli_auth(cli_auth_session_id, account, account_source) do
-    case CliAuthSession.get_by_id(cli_auth_session_id) do
-      nil ->
-        :ok
-
-      session ->
-        case CliAuthSession.complete_google_auth(session, account, account_source) do
-          {:ok, _session} -> :ok
-          {:error, _reason} -> :ok
-        end
-    end
-  end
-
   defp complete_cli_auth_without_browser_login(conn, account, invite_token, cli_auth_session_id, redirect_params, account_source) do
-    maybe_join_via_invite(account, invite_token)
-    {:ok, account} = People.mark_account_first_login(account)
-    maybe_complete_cli_auth(cli_auth_session_id, account, account_source)
+    if session = CliAuthSession.get_by_id(cli_auth_session_id) do
+      CliAuthSession.complete_google_auth(session, account, account_source, invite_token)
+    end
 
     redirect_to = redirect_params["redirect_to"] || Paths.cli_login_success_path(cli_auth_session_id)
     redirect(conn, to: redirect_to)
-  end
-
-  defp maybe_join_via_invite(_account, nil), do: :ok
-
-  defp maybe_join_via_invite(account, invite_token) do
-    case InviteLinks.join_company_via_invite_link(account, invite_token) do
-      {:ok, _person} -> :ok
-      {:error, _reason} -> :ok
-    end
   end
 
   defp normalize_invite_token(nil), do: nil
