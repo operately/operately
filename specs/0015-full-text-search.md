@@ -156,7 +156,7 @@ The quick-navigation overlay continues to exclude past work. Dedicated company f
 
 - closed projects and goals are searchable and display `Closed`
 - completed milestones and tasks are searchable and display `Completed`
-- archived discussions are searchable and display `Archived`
+- deleting a discussion removes it from search
 - paused work remains searchable and may display `Paused` when useful
 - soft-deleted or hard-deleted resources are removed from the search projection
 - drafts and scheduled-but-unpublished content are excluded from company and resource-hub search in the first release
@@ -180,7 +180,7 @@ Preserve:
 - Escape and click-outside to close
 - the existing modal width, responsive maximum width, and scrollable result area unless testing shows a concrete layout problem
 
-Expand the overlay with title/name-only `DISCUSSIONS`, `FOLDERS`, `DOCUMENTS`, `FILES`, and `LINKS` groups. Append these after the existing groups so the established navigation order remains stable. Include only currently eligible, published, non-deleted records that the requester can view; archived discussions are excluded from quick navigation.
+Expand the overlay with title/name-only `DISCUSSIONS`, `FOLDERS`, `DOCUMENTS`, `FILES`, and `LINKS` groups. Append these after the existing groups so the established navigation order remains stable. Include only currently eligible, published, non-deleted records that the requester can view.
 
 For every valid query of at least two characters, render a divider followed by one final selectable action:
 
@@ -273,7 +273,7 @@ usage shows that they materially improve retrieval.
 | Milestone | title | description | pending and completed |
 | Task | name | description | open and completed/closed |
 | Person | full name | job title | exclude suspended people |
-| Discussion | title | body | published and archived |
+| Discussion | title | body | published |
 | Project check-in | project name plus date/context | description | published only; parent may be closed |
 | Goal check-in | goal name plus date/context | message | published only; parent may be closed |
 | Project retrospective | project name plus retrospective label | content | include closed projects |
@@ -294,7 +294,7 @@ The `Cmd/Ctrl + K` overlay is a separate title/name-only corpus. It includes:
 - pending milestones; completed milestones remain excluded
 - open tasks; closed tasks remain excluded
 - non-suspended people, matched by full name or job title as today
-- published, non-archived discussions
+- published discussions
 - non-deleted resource-hub folders, published documents, files, and links whose owning space, project, or goal is also eligible for quick navigation
 
 Quick navigation does not include project check-ins, goal check-ins, or project retrospectives because they do not have stable user-authored titles. It does not match descriptions, messages, document bodies, or other body content. Every group remains capped at five results and applies live company and view permissions.
@@ -777,7 +777,7 @@ PRs 3.1 through 3.4 are complete and remain unchanged as the indexing, permissio
 
 - [x] Add `companies/quick_search`, searching canonical titles/names for spaces, projects, goals, milestones, tasks, people, discussions, folders, documents, files, and links.
 - [x] Preserve normalized substring behavior, the two-character minimum, five results per type, current group ordering, and existing exclusions for closed/completed work.
-- [x] Include only published, non-archived discussions and eligible non-deleted resource-hub items; exclude check-ins and retrospectives.
+- [x] Include only published discussions and eligible non-deleted resource-hub items; exclude check-ins and retrospectives.
 - [x] Apply company isolation and live view permissions before selecting any result metadata.
 - [x] Return separate typed groups for the eleven supported quick-search types without querying descriptions, messages, document bodies, or `search_vector`.
 - [x] Expose the endpoint through the common internal and external API contract.
@@ -907,7 +907,7 @@ If a run fails, keep the feature flag disabled, use its saved cursor and counter
 - no description, message, document-body, or other body-only matches
 - five results per type with stable ordering
 - existing closed/completed exclusions for legacy groups
-- published and non-archived discussion eligibility
+- published discussion eligibility
 - published/non-deleted resource-hub eligibility
 - no check-in or retrospective results
 - company isolation, live view permissions, and immediate permission revocation

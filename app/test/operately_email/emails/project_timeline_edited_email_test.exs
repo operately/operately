@@ -4,7 +4,8 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmailTest do
   import Operately.ActivitiesFixtures
   import Swoosh.TestAssertions
 
-  alias Operately.Support.Factory
+  alias Operately.Repo
+  alias Operately.Support.{Factory, QueryCounter}
   alias OperatelyEmail.Emails.ProjectTimelineEditedEmail
 
   setup ctx do
@@ -41,6 +42,54 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmailTest do
     end
   end
 
+  test "loads multiple milestones once and renders current titles in activity order, including duplicates", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_milestone(:alpha, :project, title: "Alpha launch")
+      |> Factory.add_project_milestone(:beta, :project, title: "Beta launch")
+      |> Factory.add_project_milestone(:gamma, :project, title: "Gamma launch")
+
+    activity =
+      timeline_activity(ctx, [
+        %{"milestone_id" => ctx.gamma.id, "title" => "Outdated title"},
+        %{"milestone_id" => ctx.alpha.id},
+        %{"milestone_id" => ctx.beta.id},
+        %{"milestone_id" => ctx.alpha.id}
+      ])
+
+    {_, selects} = QueryCounter.count_selects(["project_milestones"], fn -> ProjectTimelineEditedEmail.send(ctx.creator, activity) end)
+
+    assert selects["project_milestones"] == 1
+
+    assert_email_sent(fn email ->
+      Regex.scan(~r/Alpha launch|Beta launch|Gamma launch|Outdated title/, email.html_body)
+      |> List.flatten() == ["Gamma launch", "Alpha launch", "Beta launch", "Alpha launch"]
+    end)
+  end
+
+  test "does not query milestones when the activity list is empty", ctx do
+    activity = timeline_activity(ctx, [])
+
+    {_, selects} = QueryCounter.count_selects(["project_milestones"], fn -> ProjectTimelineEditedEmail.send(ctx.creator, activity) end)
+
+    assert Map.get(selects, "project_milestones", 0) == 0
+    assert_email_sent(to: ctx.creator.email)
+  end
+
+  test "raises before sending when a milestone was deleted", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_milestone(:existing, :project)
+      |> Factory.add_project_milestone(:deleted, :project)
+
+    Repo.delete!(ctx.deleted)
+    activity = timeline_activity(ctx, [%{"milestone_id" => ctx.existing.id}, %{"milestone_id" => ctx.deleted.id}])
+
+    assert_raise Ecto.NoResultsError, fn -> ProjectTimelineEditedEmail.send(ctx.creator, activity) end
+
+    refute_email_sent()
+  end
+
   test "buffered timelines localize both calendar dates", ctx do
     activity = activity_fixture(%{
       action: "project_timeline_edited",
@@ -53,5 +102,21 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmailTest do
       assert item.headline =~ end_date
       assert item.parent_name == ctx.project.name
     end
+  end
+
+  defp timeline_activity(ctx, new_milestones) do
+    activity_fixture(%{
+      action: "project_timeline_edited",
+      author_id: ctx.creator.id,
+      content: %{
+        "project_id" => ctx.project.id,
+        "new_milestones" => new_milestones,
+        "old_start_date" => nil,
+        "old_end_date" => nil,
+        "new_start_date" => nil,
+        "new_end_date" => nil
+      }
+    })
+    |> Repo.reload!()
   end
 end

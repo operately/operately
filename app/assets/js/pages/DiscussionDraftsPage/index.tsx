@@ -175,7 +175,7 @@ function DiscussionDraftOptions({ discussion }: { discussion: Discussion }) {
   const paths = usePaths();
   const navigate = useNavigate();
   const { space } = useLoadedData();
-  const { mutateAsync: archive } = Discussions.useArchiveMessage(space.id);
+  const { mutateAsync: deleteDiscussion } = Discussions.useDeleteDiscussion(space.id);
   const [showDiscardModal, toggleDiscardModal] = useBoolState(false);
 
   return (
@@ -211,7 +211,7 @@ function DiscussionDraftOptions({ discussion }: { discussion: Discussion }) {
         isOpen={showDiscardModal}
         onClose={toggleDiscardModal}
         onDiscard={async () => {
-          await archive({ id: discussion.id });
+          await deleteDiscussion({ id: discussion.id });
         }}
         onSuccess={() => navigate(paths.discussionDraftsPath(space.id), { replace: true })}
       />

@@ -21,6 +21,13 @@ defmodule Operately.Operations.CommentDeleting do
     end
   end
 
+  def run(_author, %Comment{entity_type: :message} = comment, _parent_type) do
+    Multi.new()
+    |> Multi.delete(:comment, comment, allow_stale: true)
+    |> Repo.transaction()
+    |> Repo.extract_result(:comment)
+  end
+
   def run(_author, %Comment{} = comment, _parent_type) do
     Updates.delete_comment(comment)
   end

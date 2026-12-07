@@ -30,10 +30,7 @@ defmodule Operately.Search.Sources.CoreWork.DiscussionTest do
     assert attrs.state == nil
   end
 
-  test "includes archived published discussions and excludes drafts and scheduled posts", ctx do
-    Repo.soft_delete!(ctx.discussion)
-    assert entry_attrs(ctx.discussion.id).state == :archived
-
+  test "excludes drafts and scheduled posts", ctx do
     draft = add_message(ctx, :draft)
     scheduled = add_message(ctx, :scheduled)
 
@@ -56,7 +53,7 @@ defmodule Operately.Search.Sources.CoreWork.DiscussionTest do
 
     assert Enum.map([first | remaining], & &1.id) == ids
 
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
     assert {:ok, []} = Discussion.fetch_by_ids(ids)
   end
 

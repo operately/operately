@@ -32,7 +32,7 @@ defmodule Operately.Search.Sources.CoreWork.GoalTest do
     closed = update_goal(ctx, %{closed_at: DateTime.utc_now()}).goal
     assert entry_attrs(closed.id).state == :closed
 
-    Repo.soft_delete!(closed)
+    assert {:ok, _} = Operately.Goals.delete_goal(closed)
     assert {:ok, []} = GoalSource.fetch_by_ids([closed.id])
   end
 
@@ -42,7 +42,7 @@ defmodule Operately.Search.Sources.CoreWork.GoalTest do
 
     assert Enum.all?(remaining, &(&1.id > first.id))
 
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
     assert {:ok, []} = GoalSource.fetch_by_ids([ctx.goal.id])
   end
 

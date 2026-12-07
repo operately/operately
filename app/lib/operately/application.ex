@@ -24,6 +24,7 @@ defmodule Operately.Application do
     ]
 
     :ok = Oban.Telemetry.attach_default_logger()
+    :ok = Operately.Observability.setup()
 
     if Operately.Sentry.enabled?() do
       :ok = Operately.Sentry.setup_logger_handler()

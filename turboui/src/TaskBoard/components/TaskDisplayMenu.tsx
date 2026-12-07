@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { Menu, MenuRadioItem, SubMenu } from "../../Menu";
-import { IconAdjustmentsHorizontal, IconLayoutKanban, IconList } from "../../icons";
+import { IconCalendar, IconAdjustmentsHorizontal, IconLayoutKanban, IconList } from "../../icons";
 import classNames from "../../utils/classnames";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as Types from "../types";
@@ -14,6 +14,8 @@ import type { TaskArchiveView } from "../KanbanView/types";
 interface Props {
   archiveView?: TaskArchiveView;
   columnColors?: ColumnColorsPreference;
+  calendarEnabled?: boolean;
+  listEnabled?: boolean;
   mode?: Types.TaskDisplayMode;
   onChange?: (mode: Types.TaskDisplayMode) => void;
   closedStatuses?: {
@@ -23,7 +25,15 @@ interface Props {
   };
 }
 
-export function TaskDisplayMenu({ mode, onChange, closedStatuses, columnColors, archiveView }: Props) {
+export function TaskDisplayMenu({
+  mode,
+  onChange,
+  calendarEnabled,
+  listEnabled = true,
+  closedStatuses,
+  columnColors,
+  archiveView,
+}: Props) {
   const { t } = useTranslation();
   const hasLayoutOptions = Boolean(mode && onChange);
   const hasClosedStatusesOption = Boolean(closedStatuses && closedStatuses.count > 0);
@@ -49,42 +59,30 @@ export function TaskDisplayMenu({ mode, onChange, closedStatuses, columnColors, 
         {hasLayoutOptions && onChange && (
           <div>
             <div className="mb-2 px-1 text-xs font-medium text-content-subtle">{t("Layout")}</div>
-            <div className="grid grid-cols-2 gap-2">
-              <DropdownMenu.Item asChild>
-                <button
-                  type="button"
-                  className={classNames(
-                    "flex flex-col items-center gap-1 px-4 py-3 rounded-md border border-surface-outline transition focus:outline-none",
-                    mode === "list"
-                      ? "bg-surface-highlight text-content-base"
-                      : "text-content-dimmed hover:bg-surface-dimmed",
-                  )}
-                  onClick={() => onChange("list")}
-                  aria-pressed={mode === "list"}
-                  data-test-id="display-menu-option-list"
-                >
-                  <IconList size={20} />
-                  <span className="text-sm font-semibold">{t("List")}</span>
-                </button>
-              </DropdownMenu.Item>
-
-              <DropdownMenu.Item asChild>
-                <button
-                  type="button"
-                  className={classNames(
-                    "flex flex-col items-center gap-1 px-4 py-3 rounded-md border border-surface-outline transition focus:outline-none",
-                    mode === "board"
-                      ? "bg-surface-highlight text-content-base"
-                      : "text-content-dimmed hover:bg-surface-dimmed",
-                  )}
-                  onClick={() => onChange("board")}
-                  aria-pressed={mode === "board"}
-                  data-test-id="display-menu-option-board"
-                >
-                  <IconLayoutKanban size={20} />
-                  <span className="text-sm font-semibold">{t("Board")}</span>
-                </button>
-              </DropdownMenu.Item>
+            <div className="flex gap-1">
+              {[
+                ...(listEnabled ? [{ value: "list" as const, label: t("List"), icon: IconList }] : []),
+                { value: "board" as const, label: t("Board"), icon: IconLayoutKanban },
+                ...(calendarEnabled ? [{ value: "calendar" as const, label: t("Calendar"), icon: IconCalendar }] : []),
+              ].map(({ value, label, icon: Icon }) => (
+                <DropdownMenu.Item key={value} asChild>
+                  <button
+                    type="button"
+                    className={classNames(
+                      "flex flex-1 flex-col items-center gap-1 px-2 py-3 rounded-md border border-surface-outline",
+                      mode === value
+                        ? "bg-surface-highlight text-content-base"
+                        : "text-content-dimmed hover:bg-surface-dimmed",
+                    )}
+                    onClick={() => onChange(value)}
+                    aria-pressed={mode === value}
+                    data-test-id={`display-menu-option-${value}`}
+                  >
+                    <Icon size={20} />
+                    <span className="text-sm font-semibold">{label}</span>
+                  </button>
+                </DropdownMenu.Item>
+              ))}
             </div>
           </div>
         )}

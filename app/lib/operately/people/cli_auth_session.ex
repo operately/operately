@@ -4,6 +4,7 @@ defmodule Operately.People.CliAuthSession do
 
   import Ecto.Query, warn: false
 
+  alias Operately.{InviteLinks, People}
   alias Operately.People.{Account, ApiToken, CliAuthSession}
   alias Operately.Repo
 
@@ -57,16 +58,20 @@ defmodule Operately.People.CliAuthSession do
       when auth_method in @valid_auth_methods and intent in @valid_intents do
     {raw_token, token_hash} = build_bootstrap_token()
 
-    %CliAuthSession{}
-    |> changeset(%{
-      account_id: account.id,
-      token_hash: token_hash,
-      auth_method: auth_method,
-      intent: intent,
-      status: :authenticated,
-      expires_at: expires_at()
-    })
-    |> Repo.insert()
+    Repo.transact(fn ->
+      with {:ok, _account} <- People.mark_account_first_login(account) do
+        %CliAuthSession{}
+        |> changeset(%{
+          account_id: account.id,
+          token_hash: token_hash,
+          auth_method: auth_method,
+          intent: intent,
+          status: :authenticated,
+          expires_at: expires_at()
+        })
+        |> Repo.insert()
+      end
+    end)
     |> case do
       {:ok, session} -> {:ok, session, raw_token}
       {:error, changeset} -> {:error, changeset}
@@ -124,8 +129,24 @@ defmodule Operately.People.CliAuthSession do
 
   def authenticate(_), do: {:error, :unauthorized}
 
-  def complete_google_auth(%CliAuthSession{} = session, %Account{} = account, account_origin \\ :existing)
+  def complete_google_auth(%CliAuthSession{} = session, %Account{} = account, account_origin \\ :existing, invite_token \\ nil)
       when account_origin in [:created, :existing] do
+    result =
+      Repo.transact(fn ->
+        with {:ok, current} <- Repo.Locking.lock_for_update(Repo, session) do
+          complete_google_session(current, account, account_origin, invite_token)
+        end
+      end)
+
+    # An optional invitation can fail independently of Google authentication.
+    # Retry without it after the failed join transaction has rolled back.
+    case result do
+      {:error, :invite_rejected} -> complete_google_auth(session, account, account_origin)
+      result -> result
+    end
+  end
+
+  defp complete_google_session(session, account, account_origin, invite_token) do
     cond do
       consumed?(session) ->
         {:error, :consumed}
@@ -138,30 +159,27 @@ defmodule Operately.People.CliAuthSession do
 
       signup?(session) and account_origin != :created ->
         session
-        |> changeset(%{
-          account_id: account.id,
-          status: :failed,
-          failure_reason: @existing_account_reason
-        })
-        |> Repo.update()
-
-      eligible_companies(account) == [] ->
-        session
-        |> changeset(%{
-          account_id: account.id,
-          status: :authenticated,
-          failure_reason: nil
-        })
+        |> changeset(%{account_id: account.id, status: :failed, failure_reason: @existing_account_reason})
         |> Repo.update()
 
       true ->
-        session
-        |> changeset(%{
-          account_id: account.id,
-          status: :authenticated,
-          failure_reason: nil
-        })
-        |> Repo.update()
+        with :ok <- join_google_invitation(account, invite_token),
+             {:ok, _account} <- People.mark_account_first_login(account) do
+          session
+          |> changeset(%{account_id: account.id, status: :authenticated, failure_reason: nil})
+          |> Repo.update()
+        end
+    end
+  end
+
+  defp join_google_invitation(_account, nil), do: :ok
+
+  defp join_google_invitation(account, token) do
+    with {:ok, account} <- Repo.Locking.lock_for_update(Repo, account) do
+      case InviteLinks.join_company_via_invite_link(account, token) do
+        {:ok, _person} -> :ok
+        {:error, _reason} -> {:error, :invite_rejected}
+      end
     end
   end
 

@@ -111,7 +111,7 @@ defmodule Operately.RichContent.LinkEnrichmentTest do
       |> Factory.add_draft_message(:draft, :board, title: "Draft")
       |> Factory.add_company_member(:member)
 
-    Repo.soft_delete!(ctx.deleted)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.deleted)
     docs = Enum.map([Paths.project_path(ctx.company, ctx.secret), Paths.goal_path(ctx.company, ctx.deleted), Paths.message_path(ctx.company, ctx.draft)], &document/1)
     assert LinkEnrichment.enrich(docs, %{context(ctx) | person: ctx.member}) == docs
   end

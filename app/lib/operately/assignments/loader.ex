@@ -1,5 +1,5 @@
 defmodule Operately.Assignments.Loader do
-  import Ecto.Query, only: [from: 2]
+  import Ecto.Query, only: [from: 2, union_all: 2]
 
   alias Operately.Repo
   alias Operately.Goals.{Goal, Update}
@@ -29,19 +29,22 @@ defmodule Operately.Assignments.Loader do
   end
 
   def count(person) do
-    [
-      fn -> count_pending_project_check_ins(person) end,
-      fn -> count_pending_project_check_in_acknowledgements(person) end,
-      fn -> count_pending_project_retrospective_acknowledgements(person) end,
-      fn -> count_pending_goal_updates(person) end,
-      fn -> count_pending_goal_update_acknowledgements(person) end,
-      fn -> count_pending_goal_retrospective_acknowledgements(person) end,
-      fn -> count_pending_tasks(person) end,
-      fn -> count_pending_space_tasks(person) end,
-      fn -> count_pending_milestones(person) end,
-      fn -> count_pending_kpi_updates(person) end
+    [first_query | remaining_queries] = [
+      pending_project_check_ins_count_query(person),
+      pending_project_check_in_acknowledgements_count_query(person),
+      pending_project_retrospective_acknowledgements_count_query(person),
+      pending_goal_updates_count_query(person),
+      pending_goal_update_acknowledgements_count_query(person),
+      pending_goal_retrospective_acknowledgements_count_query(person),
+      pending_tasks_count_query(person),
+      pending_space_tasks_count_query(person),
+      pending_milestones_count_query(person),
+      pending_kpi_updates_count_query(person)
     ]
-    |> Operately.Parallel.run()
+
+    remaining_queries
+    |> Enum.reduce(first_query, fn query, combined -> union_all(combined, ^query) end)
+    |> Repo.all()
     |> Enum.sum()
   end
 
@@ -60,7 +63,7 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_tasks(person) do
+  defp pending_tasks_count_query(person) do
     due_cutoff = Date.add(Date.utc_today(), @due_soon_window_in_days)
     base_query = pending_tasks_query(person)
 
@@ -68,8 +71,6 @@ defmodule Operately.Assignments.Loader do
       where: fragment("(?->>'date')::date <= ?", t.due_date, ^due_cutoff),
       select: count(t.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_tasks_query(person) do
@@ -99,7 +100,7 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_milestones(person) do
+  defp pending_milestones_count_query(person) do
     due_cutoff = Date.add(Date.utc_today(), @due_soon_window_in_days)
     base_query = pending_milestones_query(person)
 
@@ -107,8 +108,6 @@ defmodule Operately.Assignments.Loader do
       where: fragment("(?->'contextual_end_date'->>'date')::date <= ?", m.timeframe, ^due_cutoff),
       select: count(m.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_milestones_query(person) do
@@ -135,10 +134,8 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_kpi_updates(person) do
+  defp pending_kpi_updates_count_query(person) do
     from([kpi: k] in pending_kpi_updates_query(person), select: count(k.id))
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_kpi_updates_query(person) do
@@ -154,7 +151,6 @@ defmodule Operately.Assignments.Loader do
         (k.cadence == :weekly and entry.period >= ^weekly_start and entry.period <= ^weekly_end) or
           (k.cadence == :monthly and entry.period >= ^monthly_start and entry.period <= ^monthly_end),
       where: k.champion_id == ^person.id,
-      where: is_nil(space.deleted_at),
       where: is_nil(entry.id)
     )
   end
@@ -174,14 +170,12 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_project_check_ins(person) do
+  defp pending_project_check_ins_count_query(person) do
     base_query = pending_project_check_ins_query(person)
 
     from([project: p] in base_query,
       select: count(p.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_project_check_ins_query(person) do
@@ -194,8 +188,10 @@ defmodule Operately.Assignments.Loader do
       where: champion.id == ^person.id,
       where:
         fragment(
-          "(p0.timeframe->'contextual_start_date'->>'date' <= ? OR p0.timeframe->'contextual_start_date'->>'date' IS NULL)",
-          ^to_string(Date.utc_today())
+          "(?->'contextual_start_date'->>'date' <= ? OR ?->'contextual_start_date'->>'date' IS NULL)",
+          p.timeframe,
+          ^to_string(Date.utc_today()),
+          p.timeframe
         )
     )
   end
@@ -215,14 +211,12 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_project_check_in_acknowledgements(person) do
+  defp pending_project_check_in_acknowledgements_count_query(person) do
     base_query = pending_project_check_in_acknowledgements_query(person)
 
     from([check_in: c] in base_query,
       select: count(c.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_project_check_in_acknowledgements_query(person) do
@@ -269,14 +263,12 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_goal_updates(person) do
+  defp pending_goal_updates_count_query(person) do
     base_query = pending_goal_updates_query(person)
 
     from([goal: g] in base_query,
       select: count(g.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_goal_updates_query(person) do
@@ -287,8 +279,10 @@ defmodule Operately.Assignments.Loader do
       where: g.champion_id == ^person.id,
       where:
         fragment(
-          "(g0.timeframe->'contextual_start_date'->>'date' <= ? OR g0.timeframe->'contextual_start_date'->>'date' IS NULL)",
-          ^to_string(Date.utc_today())
+          "(?->'contextual_start_date'->>'date' <= ? OR ?->'contextual_start_date'->>'date' IS NULL)",
+          g.timeframe,
+          ^to_string(Date.utc_today()),
+          g.timeframe
         )
     )
   end
@@ -308,14 +302,22 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_goal_update_acknowledgements(person) do
+  defp pending_goal_update_acknowledgements_count_query(person) do
     base_query = pending_goal_update_acknowledgements_query(person)
 
     from([update: u] in base_query,
       select: count(u.id)
     )
-    |> Repo.one()
-    |> default_zero()
+  end
+
+  def goal_check_in_ids_pending_review(_person, []), do: MapSet.new()
+
+  def goal_check_in_ids_pending_review(person, update_ids) do
+    base_query = pending_goal_update_acknowledgements_query(person)
+
+    from([update: u] in base_query, where: u.id in ^update_ids, select: u.id)
+    |> Repo.all()
+    |> MapSet.new()
   end
 
   defp pending_goal_update_acknowledgements_query(person) do
@@ -334,7 +336,7 @@ defmodule Operately.Assignments.Loader do
       as: :author,
       left_join: reviewer_change in subquery(latest_reviewer_change_subquery),
       on: reviewer_change.goal_id == goal.id,
-      where: is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: is_nil(goal.closed_at),
       where: is_nil(u.acknowledged_by_id),
       where: u.state == :published,
       where:
@@ -359,14 +361,12 @@ defmodule Operately.Assignments.Loader do
     |> Enum.map(&Assignment.build(&1, company))
   end
 
-  defp count_pending_project_retrospective_acknowledgements(person) do
+  defp pending_project_retrospective_acknowledgements_count_query(person) do
     base_query = pending_project_retrospective_acknowledgements_query(person)
 
     from([retrospective: r] in base_query,
       select: count(r.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_project_retrospective_acknowledgements_query(person) do
@@ -400,7 +400,7 @@ defmodule Operately.Assignments.Loader do
       join: space in assoc(goal, :group),
       where: a.action == "goal_closing",
       where: is_nil(thread.acknowledged_by_id),
-      where: not is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: not is_nil(goal.closed_at),
       where:
         (goal.reviewer_id == ^person.id and author.id != goal.reviewer_id) or
           (goal.champion_id == ^person.id and author.id != goal.champion_id),
@@ -413,7 +413,7 @@ defmodule Operately.Assignments.Loader do
     end)
   end
 
-  defp count_pending_goal_retrospective_acknowledgements(person) do
+  defp pending_goal_retrospective_acknowledgements_count_query(person) do
     from(a in Activity,
       join: thread in CommentThread,
       on: thread.id == a.comment_thread_id,
@@ -422,14 +422,12 @@ defmodule Operately.Assignments.Loader do
       join: author in assoc(a, :author),
       where: a.action == "goal_closing",
       where: is_nil(thread.acknowledged_by_id),
-      where: not is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: not is_nil(goal.closed_at),
       where:
         (goal.reviewer_id == ^person.id and author.id != goal.reviewer_id) or
           (goal.champion_id == ^person.id and author.id != goal.champion_id),
       select: count(a.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   #
@@ -448,7 +446,7 @@ defmodule Operately.Assignments.Loader do
     Enum.map(result, &Assignment.build(&1, company))
   end
 
-  defp count_pending_space_tasks(person) do
+  defp pending_space_tasks_count_query(person) do
     due_cutoff = Date.add(Date.utc_today(), @due_soon_window_in_days)
     base_query = pending_space_tasks_query(person)
 
@@ -456,8 +454,6 @@ defmodule Operately.Assignments.Loader do
       where: fragment("(?->>'date')::date <= ?", t.due_date, ^due_cutoff),
       select: count(t.id)
     )
-    |> Repo.one()
-    |> default_zero()
   end
 
   defp pending_space_tasks_query(person) do
@@ -467,15 +463,7 @@ defmodule Operately.Assignments.Loader do
       join: space in assoc(t, :space),
       as: :space,
       where: assignee.person_id == ^person.id,
-      where: fragment("not (?->>'closed')::boolean", t.task_status),
-      where: is_nil(space.deleted_at)
+      where: fragment("not (?->>'closed')::boolean", t.task_status)
     )
   end
-
-  #
-  # Helpers
-  #
-
-  defp default_zero(nil), do: 0
-  defp default_zero(count), do: count
 end

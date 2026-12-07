@@ -188,8 +188,7 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
       from(hub in ResourceHub,
         join: space in assoc(hub, :space),
         as: :space,
-        where: space.company_id == ^person.company_id,
-        where: is_nil(space.deleted_at)
+        where: space.company_id == ^person.company_id
       )
       |> filter_by_view_access(person.id, named_binding: :space)
       |> select([hub, space: space], %{
@@ -201,10 +200,8 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
       from(hub in ResourceHub,
         join: project in assoc(hub, :project),
         as: :project,
-        join: space in assoc(project, :group),
         where: project.company_id == ^person.company_id,
-        where: project.status != "closed",
-        where: is_nil(space.deleted_at)
+        where: project.status != "closed"
       )
       |> filter_by_view_access(person.id, named_binding: :project)
       |> select([hub, project: project], %{
@@ -216,11 +213,8 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
       from(hub in ResourceHub,
         join: goal in assoc(hub, :goal),
         as: :goal,
-        join: space in assoc(goal, :group),
         where: goal.company_id == ^person.company_id,
-        where: is_nil(goal.closed_at),
-        where: is_nil(goal.deleted_at),
-        where: is_nil(space.deleted_at)
+        where: is_nil(goal.closed_at)
       )
       |> filter_by_view_access(person.id, named_binding: :goal)
       |> select([hub, goal: goal], %{

@@ -107,7 +107,6 @@ defmodule Operately.Search.QuickSearch do
     ranked_goals =
       from(goal in Goal, as: :goal)
       |> Goal.scope_company(person.company_id)
-      |> where([goal], is_nil(goal.deleted_at))
       |> maybe_exclude_completed_goals(include_completed)
       |> filter_by_view_access(person.id)
       |> rank_matches(:goal, :name, search_term)
@@ -160,8 +159,7 @@ defmodule Operately.Search.QuickSearch do
         as: :task,
         join: space in assoc(task, :space),
         as: :space,
-        where: space.company_id == ^person.company_id,
-        where: is_nil(space.deleted_at)
+        where: space.company_id == ^person.company_id
       )
       |> maybe_exclude_completed_tasks(include_completed)
       |> filter_by_view_access(person.id, named_binding: :space)
@@ -272,7 +270,6 @@ defmodule Operately.Search.QuickSearch do
       from([discussion: message, space: space] in DiscussionScope.query(),
         where: space.company_id == ^person.company_id,
         where: message.state == :published,
-        where: is_nil(message.deleted_at),
         where:
           # Treats hyphens and underscores as spaces.
           fragment(

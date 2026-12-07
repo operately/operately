@@ -20,7 +20,13 @@ export interface KpiGoalLinksProps {
   picker: { query: string; items: KpiGoalLinkItem[]; loading: boolean; error: boolean; retry: () => void } | null;
 }
 
-export function KpiGoalLinks({ data }: { data: KpiGoalLinksProps | false }) {
+export function KpiGoalLinks({
+  data,
+  onLinkTarget,
+}: {
+  data: KpiGoalLinksProps | false;
+  onLinkTarget?: (item: KpiGoalLinkItem) => void;
+}) {
   const { t } = useTranslation();
   if (data === false) return null;
 
@@ -60,18 +66,25 @@ export function KpiGoalLinks({ data }: { data: KpiGoalLinksProps | false }) {
                 {item.name}
                 {item.spaceName && <span className="ml-2 text-xs text-content-dimmed">{item.spaceName}</span>}
               </BlackLink>
-              {item.canUnlink && (
-                <SecondaryButton
-                  testId={`unlink-${item.id}`}
-                  className="opacity-0 group-hover/link-row:opacity-100 group-focus-within/link-row:opacity-100 [@media(hover:none)]:opacity-100"
-                  size="xxs"
-                  disabled={data.saving}
-                  onClick={() => data.setLink(item.id, false)}
-                  ariaLabel={t("Unlink {{name}}", { name: item.name })}
-                >
-                  {t("Unlink")}
-                </SecondaryButton>
-              )}
+              <div className="flex shrink-0 gap-2">
+                {onLinkTarget && (
+                  <SecondaryButton size="xxs" testId={`link-target-${item.id}`} onClick={() => onLinkTarget(item)}>
+                    {t("Link KPI")}
+                  </SecondaryButton>
+                )}
+                {item.canUnlink && (
+                  <SecondaryButton
+                    testId={`unlink-${item.id}`}
+                    className="opacity-0 group-hover/link-row:opacity-100 group-focus-within/link-row:opacity-100 [@media(hover:none)]:opacity-100"
+                    size="xxs"
+                    disabled={data.saving}
+                    onClick={() => data.setLink(item.id, false)}
+                    ariaLabel={t("Unlink {{name}}", { name: item.name })}
+                  >
+                    {t("Unlink")}
+                  </SecondaryButton>
+                )}
+              </div>
             </li>
           ))}
         </ul>

@@ -6,8 +6,10 @@ defmodule OperatelyWeb.Api.Goals.CheckInInputs do
   def decode_target_values(encoded, targets) when is_binary(encoded) do
     with {:ok, values} when is_list(values) <- Jason.decode(encoded),
          {:ok, values} <- decode_values(values),
-         :ok <- validate_ids(Enum.map(values, & &1["id"]), targets) do
-      {:ok, manual_target_values(values, targets)}
+         :ok <- validate_ids(Enum.map(values, & &1["id"]), targets),
+         manual = manual_target_values(values, targets),
+         true <- Enum.all?(manual, &is_number(&1["value"])) do
+      {:ok, manual}
     else
       _ -> {:error, :bad_request}
     end
@@ -30,9 +32,9 @@ defmodule OperatelyWeb.Api.Goals.CheckInInputs do
 
   defp decode_values(values) do
     Enum.reduce_while(values, {:ok, []}, fn
-      %{"id" => id, "value" => value}, {:ok, acc} when is_binary(id) ->
+      %{"id" => id} = input, {:ok, acc} when is_binary(id) ->
         with {:ok, id} <- Helpers.decode_id(id),
-             {:ok, value} when is_number(value) <- Ecto.Type.cast(:float, value) do
+             {:ok, value} <- Ecto.Type.cast(:float, input["value"]) do
           {:cont, {:ok, [%{"id" => id, "value" => value} | acc]}}
         else
           _ -> {:halt, {:error, :bad_request}}

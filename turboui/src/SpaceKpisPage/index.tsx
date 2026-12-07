@@ -283,6 +283,7 @@ function KpisContent(props: KpisContentProps) {
   if (selectedKpi && openKpi) {
     return (
       <KpiDetail
+        goalPath={props.goalPath}
         kpi={selectedKpi}
         fields={openKpi}
         goalLink={props.goalLink}

@@ -44,6 +44,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Coverage do
     for %{mutation_name: mutation_name, spec: spec} <- mutation_rows do
       %{
         mutation_name: mutation_name,
+        expected_status: spec.expected_status,
         setup: spec.setup,
         inputs: Map.get(spec, :inputs),
         assert_fn: spec.assert
@@ -64,6 +65,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Coverage do
       mutation_name = module.mutation_name()
 
       spec = %{
+        expected_status: module.expected_status(),
         setup: &module.setup/1,
         assert: &module.assert/2
       }

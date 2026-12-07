@@ -158,7 +158,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
       from(hub in ResourceHub,
         join: space in assoc(hub, :space),
         join: context in assoc(space, :access_context),
-        where: space.company_id == ^company_id and is_nil(space.deleted_at),
+        where: space.company_id == ^company_id,
         select: %{
           resource_hub_id: hub.id,
           company_id: space.company_id,
@@ -190,7 +190,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
       from(hub in ResourceHub,
         join: goal in assoc(hub, :goal),
         join: context in assoc(goal, :access_context),
-        where: goal.company_id == ^company_id and is_nil(goal.deleted_at),
+        where: goal.company_id == ^company_id,
         select: %{
           resource_hub_id: hub.id,
           company_id: goal.company_id,

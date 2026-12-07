@@ -7,6 +7,7 @@ defmodule OperatelyWeb.Api.Goals.UpdateCheckIn do
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
+  alias Operately.Goals.CheckInTargets
   alias OperatelyWeb.Api.Goals.CheckInInputs
   alias Operately.Goals.Update
   alias Operately.Goals.Update.Permissions
@@ -34,9 +35,9 @@ defmodule OperatelyWeb.Api.Goals.UpdateCheckIn do
     |> Action.run(:update, fn ctx -> Update.get(ctx.me, id: inputs.id, opts: [preload: [goal: [:checks, targets: Operately.Goals.visible_targets(ctx.me)]]]) end)
     |> Action.run(:check_draft_access, fn ctx -> check_draft_access(ctx.update, ctx.me) end)
     |> Action.run(:check_permissions, fn ctx -> Permissions.check(ctx.update.request_info.access_level, ctx.update, ctx.me.id, :can_edit, company_read_only: company_read_only(conn)) end)
-    |> Action.run(:attrs, fn ctx -> parse_inputs(inputs, ctx.update) end)
+    |> Action.run(:attrs, fn ctx -> parse_inputs(inputs, CheckInTargets.load_visibility(ctx.update, ctx.me)) end)
     |> Action.run(:operation, fn ctx -> GoalCheckInEdit.run(ctx.me, ctx.update.goal, ctx.update, ctx.attrs) end)
-    |> Action.run(:serialized, fn ctx -> {:ok, %{update: OperatelyWeb.Api.Serializer.serialize(ctx.operation, level: :full)}} end)
+    |> Action.run(:serialized, fn ctx -> {:ok, %{update: OperatelyWeb.Api.Serializer.serialize(CheckInTargets.load_visibility(ctx.operation, ctx.me), level: :full)}} end)
     |> respond()
   end
 
@@ -50,6 +51,7 @@ defmodule OperatelyWeb.Api.Goals.UpdateCheckIn do
       {:error, :check_permissions, _} -> {:error, :forbidden}
       {:error, :operation, %{error: :scheduled_at_must_be_in_the_future}} ->
         {:error, :bad_request, gettext("Scheduled time must be in the future")}
+      {:error, :operation, %{error: :stale_state}} -> {:error, :bad_request}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end
@@ -75,16 +77,16 @@ defmodule OperatelyWeb.Api.Goals.UpdateCheckIn do
   end
 
   defp target_values(inputs, update) do
-    encoded =
-      if update.state != :published and inputs[:state] == :published and is_nil(inputs[:new_target_values]) do
-        update.targets
-        |> Enum.map(&%{id: Operately.ShortUuid.encode!(&1.id), value: &1.value})
-        |> Jason.encode!()
-      else
-        inputs[:new_target_values]
-      end
+    snapshots = CheckInTargets.visible_targets(update)
 
-    CheckInInputs.decode_target_values(encoded, update.targets)
+    if update.state != :published and inputs[:state] == :published and is_nil(inputs[:new_target_values]) do
+      manual = for t <- snapshots, not CheckInTargets.measured?(t), do: %{"id" => t.id, "value" => t.value}
+      {:ok, manual}
+    else
+      # Legacy clients can submit the KPI preview while editing an unpublished check-in.
+      preview = if update.state != :published, do: Enum.filter(update.goal.targets, &CheckInTargets.measured?/1), else: []
+      CheckInInputs.decode_target_values(inputs[:new_target_values], snapshots ++ preview)
+    end
   end
 
   defp due_date_inputs(inputs, update, publishing?) do

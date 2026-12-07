@@ -120,7 +120,7 @@ defmodule Operately.Permissions.ReadOnlyTest do
       assert {:error, :forbidden} = MessagePermissions.check(level, permission, company_read_only: true)
     end
 
-    assert {:error, :forbidden} = MessagePermissions.check_archive(author, message, company_read_only: true)
+    assert {:error, :forbidden} = MessagePermissions.check_delete(author, message, company_read_only: true)
   end
 
   test "company permissions keep admin, billing-management, and view access in read-only mode" do

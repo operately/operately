@@ -2,6 +2,7 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmail do
   use Gettext, backend: OperatelyWeb.Gettext
   import OperatelyEmail.Mailers.ActivityMailer
   alias Operately.{Repo, Projects}
+  alias Operately.Projects.Milestone
 
   def send(person, activity) do
     author = Repo.preload(activity, :author).author
@@ -14,9 +15,7 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmail do
     new_duration = calculate_duration(content["new_start_date"], content["new_end_date"])
     duration_changed = old_duration != new_duration
 
-    new_milestones = Enum.map(activity.content["new_milestones"], fn milestone ->
-      Projects.get_milestone!(milestone["milestone_id"])
-    end)
+    new_milestones = load_new_milestones(content["new_milestones"])
 
     link = OperatelyWeb.Paths.project_path(company, project) |> OperatelyWeb.Paths.to_url()
 
@@ -34,6 +33,20 @@ defmodule OperatelyEmail.Emails.ProjectTimelineEditedEmail do
     |> assign(:new_milestones, new_milestones)
     |> assign(:link, link)
     |> render("project_timeline_edited")
+  end
+
+  defp load_new_milestones([]), do: []
+
+  defp load_new_milestones(entries) do
+    ids = Enum.map(entries, & &1["milestone_id"])
+    milestones_by_id = Projects.get_milestones(ids) |> Map.new(&{&1.id, &1})
+
+    Enum.map(ids, fn id ->
+      case Map.fetch(milestones_by_id, id) do
+        {:ok, milestone} -> milestone
+        :error -> raise Ecto.NoResultsError, queryable: Milestone
+      end
+    end)
   end
 
   defp calculate_duration(start_time, end_time) do

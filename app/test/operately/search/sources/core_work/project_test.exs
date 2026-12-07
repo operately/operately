@@ -49,7 +49,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectTest do
 
     assert Enum.all?(remaining, &(&1.id > first.id))
 
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
     assert {:ok, []} = ProjectSource.fetch_by_ids([ctx.project.id])
   end
 

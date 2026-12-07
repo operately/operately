@@ -287,7 +287,7 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.visit_profile_page()
     |> Steps.click_tasks_tab()
     |> Steps.click_task(task_name: task_name)
-    |> Steps.assert_task_slide_in_open(task_name: task_name)
+    |> Steps.assert_task_slide_in_open(task_name: task_name, parent: :task_project)
     |> Steps.close_task_and_assert_back_on_profile(task_name: task_name)
   end
 
@@ -299,7 +299,7 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.visit_profile_page()
     |> Steps.click_tasks_tab()
     |> Steps.click_task(task_name: task_name)
-    |> Steps.assert_task_slide_in_open(task_name: task_name)
+    |> Steps.assert_task_slide_in_open(task_name: task_name, parent: :space)
     |> Steps.close_task_and_assert_back_on_profile(task_name: task_name)
   end
 

@@ -47,7 +47,7 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
 
   # Older exports include this column even on live rows. A non-null value
   # must still fail validation so a deleted resource cannot be resurrected.
-  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row) when table in ~w(projects project_milestones), do: Map.delete(row, "deleted_at")
+  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row) when table in ~w(groups goals projects project_milestones messages), do: Map.delete(row, "deleted_at")
   defp drop_legacy_deletion_column(_table, row), do: row
 
   defp schema_metadata(table) do

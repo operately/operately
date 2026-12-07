@@ -23,11 +23,12 @@ type Story = StoryObj<typeof Editor>;
 
 async function openMarkdownHelp({ canvasElement }: { canvasElement: HTMLElement }) {
   const canvas = within(canvasElement);
-  const overflow = canvas.queryByRole("button", { name: "More formatting options" });
-  if (overflow) await userEvent.click(overflow);
-  await userEvent.click(canvas.getByRole("button", { name: "Markdown shortcuts" }));
+  const body = within(canvasElement.ownerDocument.body);
+  const more = canvas.queryByRole("button", { name: "More formatting options" });
+  if (more) await userEvent.click(more);
+  await userEvent.click(body.getByRole("button", { name: "Markdown shortcuts" }));
 
-  const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Markdown shortcuts" });
+  const dialog = body.getByRole("dialog", { name: "Markdown shortcuts" });
   await expect(dialog).toBeVisible();
   await waitFor(() => {
     const bounds = dialog.getBoundingClientRect();

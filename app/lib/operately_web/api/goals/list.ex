@@ -8,6 +8,7 @@ defmodule OperatelyWeb.Api.Goals.List do
 
   import Operately.Access.Filters, only: [filter_by_view_access: 2]
 
+  alias Operately.Goals.CheckInTargets
   alias OperatelyWeb.Api.Serializer
   alias Operately.Goals.Goal
   alias Operately.Projects.Project
@@ -39,12 +40,13 @@ defmodule OperatelyWeb.Api.Goals.List do
     include_filters = extract_include_filters(inputs)
     visible_parents = from(g in Goal, as: :goal) |> filter_by_view_access(person.id)
 
-    from(p in Goal, as: :goal, preload: [:checks, parent_goal: ^visible_parents, targets: ^Operately.Goals.visible_targets(person)])
+    from(p in Goal, as: :goal, preload: [:checks, parent_goal: ^visible_parents, targets: ^Operately.Goals.targets_with_current_values(person)])
     |> Goal.scope_space(inputs[:space_id])
     |> Goal.scope_company(person.company_id)
     |> include_requested(include_filters, person)
     |> filter_by_view_access(person.id)
     |> Repo.all()
+    |> CheckInTargets.load_last_check_in_visibility(person)
   end
 
   defp include_requested(query, requested, person) do

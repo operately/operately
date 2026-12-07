@@ -41,5 +41,6 @@ defmodule OperatelyWeb.Api.Queries.ListGoalCheckIns do
     |> Repo.all()
     |> Drafts.sort_by_display_date_desc()
     |> Update.preload_comment_count()
+    |> Operately.Goals.CheckInTargets.load_visibility(person)
   end
 end

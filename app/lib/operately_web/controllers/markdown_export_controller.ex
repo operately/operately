@@ -43,8 +43,9 @@ defmodule OperatelyWeb.MarkdownExportController do
 
     with {:ok, person} <- find_me(conn),
          {:ok, goal_id} <- decode_id(id_without_comments(id)),
-         {:ok, goal} <- GoalSchema.get(person, id: goal_id, opts: [with_deleted: true]) do
-      markdown = Goal.render(goal)
+         {:ok, goal} <- GoalSchema.get(person, id: goal_id) do
+      viewer = if Companies.has_experimental_feature?(conn.assigns.current_company, "work_map_v2"), do: person
+      markdown = Goal.render(goal, viewer)
       filename = sanitize_filename(goal.name || "goal")
 
       send_markdown(conn, markdown, filename)

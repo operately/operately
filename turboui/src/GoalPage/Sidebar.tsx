@@ -148,7 +148,7 @@ function Champion(props: GoalPage.State) {
               <div className="max-w-xs">
                 <div className="font-semibold mb-2">{t("Goal Champion")}</div>
                 <div className="text-sm">
-                  {t("The goal owner accountable for completion. Plans projects and submits monthly check-ins.")}
+                  {t("This person is responsible for reaching the goal and reporting progress.")}
                 </div>
               </div>
             }

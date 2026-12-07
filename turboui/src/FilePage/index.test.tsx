@@ -167,6 +167,38 @@ describe("FilePage", () => {
     expect(onDownload).toHaveBeenCalled();
   });
 
+  test.each([
+    ["local", "application/pdf"],
+    ["local", "application/octet-stream"],
+    ["s3", "application/pdf"],
+  ] as const)("offers the supported PDF actions for %s storage and %s", (storageType, contentType) => {
+    const pdf = { url: "/blobs/report", contentType, storageType };
+    const { container } = render(
+      <MemoryRouter>
+        <FilePage
+          {...baseProps}
+          taskList={{ canEdit: false }}
+          filename="report.pdf"
+          blob={pdf}
+          viewUrl={pdf.url}
+          hideReactions
+          hideComments
+          hideSubscriptions
+          hideDeleteModal
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("button", { name: "Download" })).toBeVisible();
+    if (storageType === "s3") {
+      expect(container.querySelector("iframe")).toHaveAttribute("src", pdf.url + "#toolbar=0");
+      expect(screen.getByRole("link", { name: "View" })).toHaveAttribute("href", pdf.url);
+    } else {
+      expect(container.querySelector("iframe")).toBeNull();
+      expect(screen.queryByRole("link", { name: "View" })).toBeNull();
+    }
+  });
+
   test("confirms deletion with a danger button", async () => {
     const user = userEvent.setup();
     const onConfirm = jest.fn().mockResolvedValue(undefined);

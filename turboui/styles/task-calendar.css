@@ -1,0 +1,81 @@
+.light,
+.dark {
+  --fc-classic-background: var(--color-surface-base);
+  --fc-classic-border: var(--color-surface-outline);
+  --fc-classic-strong-border: var(--color-content-subtle);
+  --fc-classic-faint: var(--color-surface-accent);
+  --fc-classic-muted: var(--color-surface-dimmed);
+  --fc-classic-strong: var(--color-surface-subtle);
+  --fc-classic-foreground: var(--color-content-base);
+  --fc-classic-muted-foreground: var(--color-content-dimmed);
+  --fc-classic-faint-foreground: var(--color-content-subtle);
+  --fc-classic-primary: var(--color-brand-1);
+  --fc-classic-highlight: var(--color-surface-highlight);
+  --fc-classic-today: var(--color-surface-highlight);
+  --fc-classic-small-dot-width: 6px;
+}
+
+.task-calendar {
+  container: task-calendar / inline-size;
+  font-size: 0.875rem;
+}
+
+.task-calendar-content {
+  flex-direction: column;
+}
+
+.task-calendar-undated-panel {
+  order: -1;
+  width: 100%;
+  max-height: 13rem;
+}
+
+/* 680px grid + 14rem panel + 0.75rem gap, with room for borders and rounding. */
+@container task-calendar (min-width: 58rem) {
+  .task-calendar-content {
+    flex-direction: row;
+  }
+
+  .task-calendar-undated-panel {
+    order: 1;
+    width: 14rem;
+    max-height: none;
+  }
+}
+
+.task-calendar-popover {
+  --fc-popover-z: 40;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  border: 1px solid var(--color-surface-outline);
+  background: var(--color-surface-base);
+  color: var(--color-content-base);
+  font-size: 0.875rem;
+}
+
+.task-calendar-popover [role="list"] {
+  max-height: calc(100dvh - 76px);
+  overflow-y: auto;
+}
+
+.task-calendar .calendar-date {
+  justify-content: flex-start;
+}
+.task-calendar .calendar-event,
+.task-calendar-popover .calendar-event {
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.task-calendar .calendar-event-inner,
+.task-calendar-popover .calendar-event-inner {
+  padding: 0;
+}
+.task-calendar .calendar-today {
+  min-width: 1.45rem;
+  text-align: center;
+  border-radius: 1rem;
+  background: var(--color-brand-1);
+  color: var(--color-white-1);
+}

@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Api.People.GetAssignmentsCountTest do
     end
 
     test "counts pending assignments from all sources", ctx do
-      #  SHOULD COUNT (6 total)
+      # SHOULD COUNT (one from each of the ten categories)
       # 1. Pending project check-in
       create_project(ctx, gen_past_date(3))
 
@@ -65,6 +65,27 @@ defmodule OperatelyWeb.Api.People.GetAssignmentsCountTest do
       reviewer_goal = create_goal(ctx.another_person, ctx.company, gen_future_date(3), %{reviewer_id: ctx.person.id})
       create_update(ctx.another_person, reviewer_goal)
 
+      # 7. Pending space task
+      ctx =
+        ctx
+        |> Factory.create_space_task(:space_task, :space, due_date: ContextualDate.create_day_date(Date.utc_today()))
+        |> Factory.add_task_assignee(:space_task_assignee, :space_task, :person)
+
+      # 8. Pending project retrospective acknowledgement
+      ctx =
+        ctx
+        |> Factory.add_project(:retrospective_project, :space, champion: :another_person, reviewer: :person)
+        |> Factory.close_project(:retrospective_project, author: :another_person)
+
+      # 9. Pending goal retrospective acknowledgement
+      ctx =
+        ctx
+        |> Factory.add_goal(:retrospective_goal, :space, champion: :another_person, reviewer: :person)
+        |> Factory.close_goal(:retrospective_goal, author: :another_person)
+
+      # 10. Pending KPI update
+      kpi_fixture(ctx.person, space_id: ctx.space.id, champion_id: ctx.person.id, cadence: :monthly)
+
       # --- SHOULD NOT COUNT ---
       # Project check-in in the future
       create_project(ctx, gen_future_date(3))
@@ -100,7 +121,7 @@ defmodule OperatelyWeb.Api.People.GetAssignmentsCountTest do
       create_update(ctx.another_person, draft_goal, post_as_draft: true)
 
       assert {200, %{count: count}} = query(ctx.conn, [:people, :get_assignments_count], %{})
-      assert count == 6
+      assert count == 10
     end
 
     test "counts a pending KPI until its champion logs the current period", ctx do
@@ -532,15 +553,14 @@ defmodule OperatelyWeb.Api.People.GetAssignmentsCountTest do
     update
   end
 
-  @tag :parallel_failure
-  test "parallel queue failure reaches the HTTP error handler", ctx do
+  @tag :count_query_failure
+  test "database queue failure reaches the HTTP error handler", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
-    owner = self()
     error = %DBConnection.ConnectionError{reason: :queue_timeout, message: "private diagnostic"}
 
     with_mock Operately.Repo, [:passthrough],
-      one: fn query ->
-        if self() == owner, do: :meck.passthrough([query]), else: raise(error)
+      all: fn query ->
+        if match?(%Ecto.Query{combinations: [_ | _]}, query), do: raise(error), else: :meck.passthrough([query])
       end do
       ExUnit.CaptureLog.capture_log(fn ->
         {503, _, body} =
@@ -553,15 +573,14 @@ defmodule OperatelyWeb.Api.People.GetAssignmentsCountTest do
     end
   end
 
-  @tag :parallel_failure
-  test "parallel unrelated failure reaches the HTTP error handler", ctx do
+  @tag :count_query_failure
+  test "unrelated count failure reaches the HTTP error handler", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
-    owner = self()
     error = %RuntimeError{message: "private diagnostic"}
 
     with_mock Operately.Repo, [:passthrough],
-      one: fn query ->
-        if self() == owner, do: :meck.passthrough([query]), else: raise(error)
+      all: fn query ->
+        if match?(%Ecto.Query{combinations: [_ | _]}, query), do: raise(error), else: :meck.passthrough([query])
       end do
       ExUnit.CaptureLog.capture_log(fn ->
         conn = Phoenix.ConnTest.dispatch(ctx.conn, OperatelyWeb.Endpoint, :get, "/api/v2/people/get_assignments_count", %{})

@@ -17,6 +17,7 @@ import { loader, useLoadedData } from "./loader";
 import { compareIds, usePaths } from "@/routes/paths";
 import { convertToWorkMapItems } from "../../models/workMap";
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 
 export default { name: "ProfilePage", loader, Page } as PageModule;
@@ -26,6 +27,7 @@ function Page() {
   const paths = usePaths();
   const me = useMe();
   const { mentionedPersonLookup } = useRichEditorHandlers();
+  const showKpiTargets = useWorkMapV2Enabled();
   const formattedTimePreferences = useFormattedTimePreferences();
   const { person, workMap, reviewerWorkMap, taskOrdering } = useLoadedData();
   const taskOrderingMutation = People.useUpdateTaskOrdering();
@@ -53,7 +55,7 @@ function Page() {
 
   assertPresentOr404(parsedPerson);
 
-  const props = {
+  const props: ProfilePage.Props = {
     title: [person.fullName, t("Profile")],
 
     viewer,
@@ -62,14 +64,14 @@ function Page() {
     reports: People.parsePeopleForTurboUi(paths, People.sortByName(person.reports || [])),
     manager,
 
-    workMap: convertToWorkMapItems(paths, workMap),
-    reviewerWorkMap: convertToWorkMapItems(paths, reviewerWorkMap),
+    workMap: convertToWorkMapItems(paths, workMap, [], showKpiTargets),
+    reviewerWorkMap: convertToWorkMapItems(paths, reviewerWorkMap, [], showKpiTargets),
     taskOrdering: isOwnProfile ? taskOrdering : [],
     onTaskOrderingChange: taskOrderingMutation.save,
     taskOrderingSaving: taskOrderingMutation.isPending,
     onTaskStatusChange,
-    renderTaskSlideIn: (taskId: string, close: () => void) => (
-      <ProfileTaskSlideIn key={taskId} taskId={taskId} close={close} />
+    renderTaskSlideIn: (taskId, close, parent) => (
+      <ProfileTaskSlideIn key={taskId} taskId={taskId} close={close} parent={parent} />
     ),
 
     canEditProfile: canEditProfile(person),

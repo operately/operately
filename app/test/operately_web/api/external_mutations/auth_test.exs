@@ -2,7 +2,11 @@ defmodule OperatelyWeb.Api.ExternalMutations.AuthTest do
   use OperatelyWeb.TurboCase, async: true
 
   alias Operately.Support.Factory
+  alias Operately.Access.Binding
+  alias Operately.Projects.{Contributor, Project}
+  alias Operately.Repo
   alias OperatelyWeb.Api.ExternalMutations.Coverage
+  alias OperatelyWeb.Paths
   alias Plug.Conn
 
   @validation Coverage.validate_specs()
@@ -90,10 +94,36 @@ defmodule OperatelyWeb.Api.ExternalMutations.AuthTest do
         inputs = resolve_inputs(row.inputs, ctx)
         ctx = Factory.add_api_token(ctx, :api_token, :creator, read_only: false)
 
-        assert {200, response} = external_mutation(ctx.conn, ctx.api_token, row.mutation_name, inputs)
+        {status, response} = external_mutation(ctx.conn, ctx.api_token, row.mutation_name, inputs)
+        assert status == row.expected_status
         row.assert_fn.(response, ctx)
       end
     end
+  end
+
+  test "projects/update_contributor / write token cannot replace a champion above the person's access", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space, company_permissions: Binding.no_access())
+      |> Factory.add_project(:project, :space,
+        visibility: "invite-only",
+        company_access_level: Binding.no_access(),
+        space_access_level: Binding.no_access()
+      )
+      |> Factory.add_project_contributor(:editor, :project, :as_person)
+      |> Factory.add_api_token(:api_token, :editor, read_only: false)
+
+    champion = Repo.get_by!(Contributor, project_id: ctx.project.id, role: :champion)
+    {:ok, project} = Project.get(ctx.editor, id: ctx.project.id)
+    assert project.request_info.access_level == Binding.edit_access()
+
+    assert {403, _} = external_mutation(ctx.conn, ctx.api_token, "projects/update_contributor", %{
+      contrib_id: Paths.project_contributor_id(champion),
+      person_id: Paths.person_id(ctx.editor)
+    })
+
+    assert Repo.reload(champion).role == :champion
   end
 
   defp assert_unauthorized(status, response) do

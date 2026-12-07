@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { defaultFormattedTimePreferences, type FormattedTimePreferences } from "../FormattedTime";
 import { GoalTargetList } from ".";
 
 export type TargetState = GoalTargetList.Target & {
@@ -9,6 +10,7 @@ export type TargetState = GoalTargetList.Target & {
 };
 
 export interface State {
+  formattedTimePreferences: FormattedTimePreferences;
   actionButtonClassName?: string;
   canReorder: boolean;
   addActive: boolean;
@@ -62,6 +64,7 @@ export function useGoalTargetListState(props: GoalTargetList.Props): State {
   );
 
   const state: State = {
+    formattedTimePreferences: props.formattedTimePreferences ?? defaultFormattedTimePreferences,
     actionButtonClassName: props.actionButtonClassName,
     canReorder: props.canReorder ?? true,
     targets,
@@ -96,6 +99,11 @@ export function useGoalTargetListState(props: GoalTargetList.Props): State {
     },
 
     startEditing: (id: string) => {
+      const target = targetsRef.current.find((item) => item.id === id);
+      if (target?.kpiId && props.onEditKpiTarget) {
+        props.onEditKpiTarget(target);
+        return;
+      }
       updateTargetState(id, (target) => ({ ...target, mode: "edit" as const }));
     },
     cancelEdit: (id: string) => {
@@ -151,7 +159,7 @@ function mergeTargets(previous: TargetState[], props: GoalTargetList.Props): Tar
       ...target,
       expanded: prev?.expanded ?? false,
       editButtonVisible: !!props.showEditButton,
-      updateButtonVisible: !!props.showUpdateButton,
+      updateButtonVisible: !!props.showUpdateButton && target.canUpdateValue !== false,
       mode: prev?.mode ?? target.mode,
     };
   });

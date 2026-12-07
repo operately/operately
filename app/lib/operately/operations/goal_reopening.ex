@@ -11,12 +11,14 @@ defmodule Operately.Operations.GoalReopening do
   @action :goal_reopening
 
   def run(author, goal, attrs) do
-    changeset = Goals.Goal.changeset(goal, %{closed_at: nil, closed_by_id: nil, success: nil, success_status: nil})
-
     Multi.new()
+    |> Multi.run(:locked_goal, fn repo, _ -> Repo.Locking.lock_for_update(repo, goal) end)
     |> SubscriptionList.insert(attrs)
     |> Subscription.insert(author, attrs)
-    |> Multi.update(:goal, changeset)
+    |> Multi.update(:goal, fn %{locked_goal: current} ->
+      Goals.Goal.changeset(current, %{closed_at: nil, closed_by_id: nil, success: nil, success_status: nil})
+    end)
+    |> Multi.update_all(:clear_closing_readings, Goals.measured_targets_for_closure(goal.id), set: [closing_value: nil, closing_period: nil])
     |> Activities.insert_sync(author.id, @action, fn _changes ->
       %{
         company_id: author.company_id,

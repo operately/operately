@@ -89,6 +89,16 @@ defmodule OperatelyWeb.Api.Projects.DeleteCheckInTest do
         entity_id: ctx.check_in2.id,
         entity_type: :project_check_in,
       })
+      second_comment = comment_fixture(ctx.creator, %{entity_id: ctx.check_in2.id, entity_type: :project_check_in})
+      surviving_comment = comment_fixture(ctx.creator, %{entity_id: ctx.check_in1.id, entity_type: :project_check_in})
+
+      comment_reactions =
+        for target <- [comment, second_comment], emoji <- ["👍", "❤️"] do
+          {:ok, reaction} = Operately.Updates.create_reaction(%{entity_id: target.id, entity_type: :comment, person_id: ctx.creator.id, emoji: emoji})
+          reaction
+        end
+
+      {:ok, surviving_reaction} = Operately.Updates.create_reaction(%{entity_id: surviving_comment.id, entity_type: :comment, person_id: ctx.creator.id, emoji: "👍"})
 
       {:ok, reaction} = Operately.Updates.create_reaction(%{
         entity_id: ctx.check_in2.id,
@@ -102,7 +112,11 @@ defmodule OperatelyWeb.Api.Projects.DeleteCheckInTest do
       })
 
       assert Repo.get(Operately.Updates.Comment, comment.id) == nil
+      assert Repo.get(Operately.Updates.Comment, second_comment.id) == nil
       assert Repo.get(Operately.Updates.Reaction, reaction.id) == nil
+      for comment_reaction <- comment_reactions, do: refute(Repo.get(Operately.Updates.Reaction, comment_reaction.id))
+      assert Repo.get(Operately.Updates.Comment, surviving_comment.id)
+      assert Repo.get(Operately.Updates.Reaction, surviving_reaction.id)
     end
 
     test "deletes subscription list associated with the check-in", ctx do

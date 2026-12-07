@@ -61,10 +61,13 @@ export function Table({
 }) {
   const { t } = useTranslation();
   const labels = columnLabels(t);
+  const pendingCheckInLabel = t("Check-in pending");
   const { phone, visibleColumns } = useTableLayout(columns);
+  const hasPendingCheckIn = rows.some(({ item, contextOnly }) => !contextOnly && item.status === "pending");
+  const statusWidths = phone ? { compact: "96px", wide: "128px" } : { compact: "124px", wide: "168px" };
   const widths = {
     name: "auto",
-    status: phone ? "96px" : "124px",
+    status: hasPendingCheckIn ? statusWidths.wide : statusWidths.compact,
     progress: phone ? "80px" : "94px",
     due_date: "110px",
     space: "12%",
@@ -122,6 +125,7 @@ export function Table({
                         item={row.item}
                         preferences={formattedTimePreferences}
                         phone={phone}
+                        pendingCheckInLabel={pendingCheckInLabel}
                       />
                     ),
                   )}
@@ -184,11 +188,13 @@ function Detail({
   item,
   preferences,
   phone,
+  pendingCheckInLabel,
 }: {
   column: WorkMapColumn;
   item: WorkMapV2Item;
   preferences: FormattedTimePreferences;
   phone: boolean;
+  pendingCheckInLabel: string;
 }) {
   const dueDate = item.timeframe?.contextualEndDate;
   const calendarDate = parseDate(dueDate?.date);
@@ -198,7 +204,11 @@ function Detail({
     case "status":
       return (
         <td data-test-id="work-map-status" className={phone ? "px-1" : "px-3"}>
-          <StatusBadge status={status} className="max-w-full !whitespace-normal" />
+          <StatusBadge
+            status={status}
+            customLabel={status === "pending" ? pendingCheckInLabel : undefined}
+            className="max-w-full !whitespace-normal"
+          />
         </td>
       );
     case "progress":
@@ -208,11 +218,7 @@ function Detail({
             "—"
           ) : (
             <div className="w-[70px]">
-              <ProgressBar
-                progress={item.progress}
-                size="sm"
-                status={item.status === "outdated" ? undefined : item.status}
-              />
+              <ProgressBar progress={item.progress} status={item.status === "outdated" ? undefined : item.status} />
               <span className="sr-only">
                 {formatNumber(item.progress / 100, preferences.locale, { style: "percent" })}
               </span>

@@ -33,7 +33,7 @@ defmodule Operately.Operations.GoalDeleting do
   defp delete_discussions(multi, goal) do
     Multi.run(multi, :discussions, fn _, _ ->
       {_count, thread_ids} = Goals.delete_goal_activity_threads(goal.id)
-      message_ids = Repo.all(from(m in Message, where: m.goal_id == ^goal.id, select: m.id), with_deleted: true)
+      message_ids = Repo.all(from(m in Message, where: m.goal_id == ^goal.id, select: m.id))
       {:ok, thread_ids ++ message_ids}
     end)
   end
@@ -56,9 +56,9 @@ defmodule Operately.Operations.GoalDeleting do
 
   defp delete_reactions(multi) do
     Multi.run(multi, :reactions, fn _, changes ->
-      %{discussions: discussion_ids, check_ins: check_in_ids, comments: comment_ids} = changes
+      %{discussions: discussion_ids, check_ins: check_in_ids} = changes
 
-      {_count, reactions} = Updates.delete_reactions(discussion_ids ++ check_in_ids ++ comment_ids)
+      {_count, reactions} = Updates.delete_reactions(discussion_ids ++ check_in_ids)
       {:ok, reactions}
     end)
   end

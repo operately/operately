@@ -6,6 +6,7 @@ defmodule OperatelyWeb.Api.Goals.GetCheckIn do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
+  alias Operately.Goals.CheckInTargets
   alias Operately.Goals.Update
   alias Operately.Goals.Update.Permissions
   alias Operately.Notifications.UnreadNotificationsLoader
@@ -38,7 +39,8 @@ defmodule OperatelyWeb.Api.Goals.GetCheckIn do
     |> Action.run(:update, fn ctx -> load(ctx, inputs, company_read_only(conn)) end)
     |> Action.run(:check_draft_access, fn ctx -> check_draft_access(ctx.update, ctx.me) end)
     |> Action.run(:check_permissions, fn ctx -> Permissions.check(ctx.update.request_info.access_level, ctx.update, ctx.me.id, :can_view, company_read_only: company_read_only(conn)) end)
-    |> Action.run(:serialized, fn ctx -> {:ok, %{update: OperatelyWeb.Api.Serializer.serialize(ctx.update, level: :full)}} end)
+    |> Action.run(:load_visibility, fn ctx -> {:ok, CheckInTargets.load_visibility(ctx.update, ctx.me)} end)
+    |> Action.run(:serialized, fn ctx -> {:ok, %{update: OperatelyWeb.Api.Serializer.serialize(ctx.load_visibility, level: :full)}} end)
     |> respond()
   end
 
@@ -70,7 +72,7 @@ defmodule OperatelyWeb.Api.Goals.GetCheckIn do
       include_acknowledged_by: :acknowledged_by,
       include_reactions: [reactions: :person],
       include_goal: :goal,
-      include_goal_targets: [goal: [targets: Operately.Goals.visible_targets(person)]],
+      include_goal_targets: [goal: [targets: Operately.Goals.targets_with_current_values(person)]],
       include_champion: [goal: :champion],
       include_reviewer: [goal: :reviewer],
       include_subscriptions_list: :subscription_list,

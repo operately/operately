@@ -19,6 +19,7 @@ export namespace TaskPage {
   export type MoveTaskInput = TaskPageTypes.MoveTaskInput;
   export type Space = TaskPageTypes.Space;
   export type SpaceProps = TaskPageTypes.SpaceProps;
+  export type Parent = TaskPageTypes.Parent;
   export type Person = TaskPageTypes.Person;
   export type Milestone = TaskPageTypes.Milestone;
   export type ReminderType = TaskPageTypes.ReminderType;

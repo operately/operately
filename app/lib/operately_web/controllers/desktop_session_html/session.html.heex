@@ -9,13 +9,42 @@
       main { width: min(26rem, 82vw); padding: 2rem; background: white; border: 1px solid #dbe5f3; border-radius: 1rem; }
       h1 { margin: .5rem 0 1.5rem; font-size: 1.5rem; }
       button, a { display: inline-block; background: #024fac; color: white; padding: .6rem 1rem; border: 0; border-radius: .4rem; font: inherit; text-decoration: none; cursor: pointer; }
+      .secondary { background: transparent; color: #024fac; }
+      .account { display: block; width: 100%; text-align: left; background: #f6f8fb; color: #12233d; margin-bottom: .5rem; overflow-wrap: anywhere; }
+      .account small { display: block; }
+      .approval {
+        box-sizing: border-box;
+        width: min(30rem, calc(100% - 2rem));
+        padding: 2rem clamp(.75rem, 4vw, 2rem);
+        text-align: center;
+      }
+      .approval img { display: block; margin-inline: auto; }
+      .approval h1 { margin: .25rem 0 .75rem; }
+      .approval p { margin: 0 0 1.25rem; overflow-wrap: anywhere; text-wrap: balance; }
+      .approval button { max-width: 100%; text-wrap: balance; }
+      .approval .secondary { margin-top: .25rem; }
     </style>
   </head>
   <body>
-    <main>
+    <main class={@step == :approve && "approval"}>
       <img src="/favicon.svg" width="40" height="40" alt="" />
       <h1>Operately</h1>
-      <a :if={@step == :start} href={"/desktop/browser?challenge=" <> @challenge}><%= gettext("Sign in with your browser") %></a>
+      <section :if={@step in [:start, :accounts, :add, :unavailable]}>
+        <p :if={@step == :unavailable}><%= gettext("This account is no longer signed in on this device.") %></p>
+        <p :if={@step == :add}><%= gettext("Your current account will stay signed in on this device.") %></p>
+        <div :if={@accounts != [] && @step != :add}>
+          <p><%= gettext("Accounts on this device") %></p>
+          <form :for={account <- @accounts} action="/desktop/switch" method="post">
+            <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+            <input type="hidden" name="account_id" value={account.id} />
+            <button class="account"><%= account.fullName %><small><%= account.email %></small></button>
+          </form>
+        </div>
+        <a data-action="login" href={"/desktop/browser?challenge=" <> @challenge}><%= gettext("Sign in with your browser") %></a>
+        <a :if={@signup? && @step != :add} class="secondary" href={"/desktop/browser?challenge=" <> @challenge <> "&intent=signup"}><%= gettext("Create an account") %></a>
+        <a :if={@conn.assigns.current_account} class="secondary" href="/"><%= gettext("Back") %></a>
+        <script :if={@step == :add}>window.location.assign(document.querySelector('[data-action="login"]').href);</script>
+      </section>
       <form :if={@step == :approve} action="/desktop/authorize" method="post">
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="port" value={@port} />
@@ -23,10 +52,17 @@
         <p><%= gettext("Sign in to the desktop app as %{email}?", email: @conn.assigns.current_account.email) %></p>
         <button type="submit"><%= gettext("Sign in") %></button>
       </form>
+      <form :if={@step == :approve} action="/desktop/change-browser-account" method="post">
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <input type="hidden" name="port" value={@port} />
+        <input type="hidden" name="challenge" value={@challenge} />
+        <input type="hidden" name="intent" value={@intent} />
+        <button type="submit" class="secondary"><%= gettext("Sign out in this browser and use another account") %></button>
+      </form>
       <p :if={@step == :done}><%= gettext("Return to the Operately desktop app.") %></p>
       <section :if={@step == :error}>
         <p><%= gettext("Authentication failed") %></p>
-        <a href="/desktop"><%= gettext("Try again") %></a>
+        <a href={if @conn.assigns.current_account, do: "/desktop/add", else: "/desktop"}><%= gettext("Try again") %></a>
       </section>
     </main>
   </body>

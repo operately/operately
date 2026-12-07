@@ -12,7 +12,7 @@ defmodule Operately.Messages.Permissions do
   defp required_access(:can_edit), do: Binding.edit_access()
   defp required_access(:has_full_access), do: Binding.full_access()
 
-  def check_archive(person, message, company_read_only: read_only) do
+  def check_delete(person, message, company_read_only: read_only) do
     if person.id == message.author_id and not read_only do
       {:ok, :allowed}
     else

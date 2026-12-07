@@ -22,6 +22,7 @@ import { SpaceField } from "../../../SpaceField";
 import { Tooltip } from "../../../Tooltip";
 import { createTestId } from "../../../TestableElement";
 import classNames from "../../../utils/classnames";
+import { getTaskParent } from "../../utils/taskParent";
 import { useItemStatus } from "../../hooks/useItemStatus";
 import { AddItemModal } from "../AddItemModal";
 
@@ -147,8 +148,7 @@ function Name({ item, taskContext }: { item: WorkMap.Item; taskContext?: React.R
 }
 
 function TaskContext({ item, preferences }: { item: WorkMap.Item; preferences: FormattedTimePreferences }) {
-  const parent = item.project ?? item.space;
-  const path = item.project ? item.projectPath : item.spacePath;
+  const parent = getTaskParent(item);
   const due = item.timeframe?.endDate;
   if (!parent && !due) return null;
 
@@ -163,8 +163,8 @@ function TaskContext({ item, preferences }: { item: WorkMap.Item; preferences: F
           >
             ·
           </span>
-          {path ? (
-            <DimmedLink to={path} underline="hover" className="max-lg:relative max-lg:z-10">
+          {parent.path ? (
+            <DimmedLink to={parent.path} underline="hover" className="max-lg:relative max-lg:z-10">
               {parent.name}
             </DimmedLink>
           ) : (

@@ -49,7 +49,6 @@ defmodule Operately.Goals.Goal do
     field :retrospective, :any, virtual: true
 
     timestamps()
-    soft_delete()
     requester_access_level()
     request_info()
   end
@@ -118,7 +117,7 @@ defmodule Operately.Goals.Goal do
 
     pending_target =
       goal.targets
-      |> Enum.filter(&Target.done?/1)
+      |> Enum.filter(&Target.pending?/1)
       |> Enum.sort_by(fn target -> target.index end)
       |> List.first()
 
