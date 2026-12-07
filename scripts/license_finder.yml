@@ -494,3 +494,11 @@
     :versions:
     - 1.0.1
     :when: 2026-12-03 16:30:00.000000000 Z
+- - :approve
+  - lightningcss-linux-x64-gnu
+  - :who: Adriano Lazzaretti
+    :why: MPL-2.0 per https://github.com/parcel-bundler/lightningcss/blob/v1.33.0/LICENSE.
+      GNU/Linux x64 binary used to build CSS assets.
+    :versions:
+    - 1.33.0
+    :when: 2026-12-07 18:11:55.876054000 Z
