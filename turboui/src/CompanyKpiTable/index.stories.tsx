@@ -113,9 +113,11 @@ export const LaterPage: Story = {
   args: { kpis: rows.slice(2) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Product 1 on this page" })).toBeVisible();
-    await expect(canvas.getByText("3 KPIs · 2 spaces")).toBeVisible();
-    await expect(canvas.getByText("1 pinned to Work Map")).toBeVisible();
+    const productRows = within(canvas.getByRole("rowgroup", { name: product.name }));
+    await expect(productRows.getByRole("button")).toHaveTextContent(/\b1\b/);
+    await expect(canvasElement.querySelector('[data-test-id="total-kpi-count"]')).toHaveTextContent(/\b3\b/);
+    await expect(canvasElement.querySelector('[data-test-id="total-space-count"]')).toHaveTextContent(/\b2\b/);
+    await expect(canvasElement.querySelector('[data-test-id="pinned-kpi-count"]')).toHaveTextContent(/\b1\b/);
     await expect(canvas.getAllByRole("link")).toHaveLength(1);
   },
 };

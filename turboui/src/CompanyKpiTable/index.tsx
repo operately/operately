@@ -45,7 +45,10 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
   return (
     <KpiFormattingProvider value={formattedTimePreferences}>
       <div className="min-w-0 space-y-3">
-        <div className="flex items-center justify-end gap-1.5 text-xs text-content-dimmed">
+        <div
+          className="flex items-center justify-end gap-1.5 text-xs text-content-dimmed"
+          data-test-id="pinned-kpi-count"
+        >
           <IconPin size={14} aria-hidden />
           {t("{{total}} pinned to Work Map", { total: formatNumber(pinnedCount, locale) })}
         </div>
@@ -91,8 +94,10 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
           </div>
         )}
         <div className="text-xs text-content-dimmed">
-          {kpiCount(totalCount, locale)} ·{" "}
-          {tn("{{total}} space", "{{total}} spaces", spaceCount, { total: formatNumber(spaceCount, locale) })}
+          <span data-test-id="total-kpi-count">{kpiCount(totalCount, locale)}</span> ·{" "}
+          <span data-test-id="total-space-count">
+            {tn("{{total}} space", "{{total}} spaces", spaceCount, { total: formatNumber(spaceCount, locale) })}
+          </span>
         </div>
       </div>
     </KpiFormattingProvider>
