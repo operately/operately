@@ -1,9 +1,7 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import Api, { type ProjectTemplate, type ProjectTemplateMilestone, type ProjectTemplateTask } from "@/api";
 import { useTemplateTasksForTurboUi } from "./useTemplateTasksForTurboUi";
-import * as Operations from "./operations";
 import { mapTemplateTaskGraph } from "./operations";
-import type { TemplateTaskGraph } from "./optimisticUpdates";
 import { act, renderHook } from "@/__tests__/renderHook";
 
 jest.mock("@/models/tasks", () => ({
@@ -160,18 +158,9 @@ function template(
   };
 }
 
-function mappedGraph() {
-  return mapTemplateTaskGraph(
-    template(),
-    (personId) => `/people/${personId}`,
-    (milestoneId) => `/milestones/${milestoneId}`,
-  );
-}
-
-function graphSession(graph: TemplateTaskGraph) {
-  jest.spyOn(Operations, "mapTemplateTaskGraph").mockReturnValue(graph);
+function graphSession(overrides: Partial<ProjectTemplate> = {}) {
   const input = {
-    template: { ...template(), id: "template-1", space: { id: "space-1" } } as ProjectTemplate,
+    template: { ...template(overrides), id: "template-1", space: { id: "space-1" } } as ProjectTemplate,
     profilePath: (id: string) => `/people/${id}`,
     milestoneLink: (id: string) => `/milestones/${id}`,
   };
@@ -192,12 +181,15 @@ function graphSession(graph: TemplateTaskGraph) {
 }
 
 beforeEach(() => {
-  jest.restoreAllMocks();
   jest.resetAllMocks();
 });
 
 test("maps loader tasks, milestone ordering, and milestone list order", () => {
-  const graph = mappedGraph();
+  const graph = mapTemplateTaskGraph(
+    template(),
+    (personId) => `/people/${personId}`,
+    (milestoneId) => `/milestones/${milestoneId}`,
+  );
 
   expect(graph.tasks.map((task) => task.id)).toEqual(["task-1", "task-2"]);
   expect(graph.milestonesOrderingState).toEqual(["milestone-1"]);
@@ -213,7 +205,7 @@ test("maps loader tasks, milestone ordering, and milestone list order", () => {
 
 test("keeps the optimistic order and persists milestone plus index", async () => {
   updateMilestoneAndOrdering.mockResolvedValue({ task: { id: "task-1" } });
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(session.run((editor) => editor.onTaskReorder("task-1", "milestone-1", 1))).resolves.toBe(true);
 
@@ -228,7 +220,7 @@ test("keeps the optimistic order and persists milestone plus index", async () =>
 
 test("restores the snapshot when reorder persistence fails", async () => {
   jest.mocked(updateMilestoneAndOrdering).mockRejectedValueOnce(new Error("Offline"));
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(session.run((editor) => editor.onTaskReorder("task-1", "milestone-1", 1))).resolves.toBe(false);
 
@@ -239,7 +231,7 @@ test("restores the snapshot when reorder persistence fails", async () => {
 test("keeps status, due offset, and assignees in the graph before persist", async () => {
   updateTask.mockResolvedValue({ task: { id: "task-1" } });
   updateTaskAssignees.mockResolvedValue({ success: true });
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
   const assignees = [
     {
       id: "person-1",
@@ -283,16 +275,10 @@ test("keeps status, due offset, and assignees in the graph before persist", asyn
 test("moves the task between kanban columns when status changes", async () => {
   updateTask.mockResolvedValue({ task: { id: "task-1" } });
   updateTemplate.mockResolvedValue({ template: { id: "template-1" } });
-  const session = graphSession(
-    mapTemplateTaskGraph(
-      template({
-        taskStatuses: [taskStatus, doneStatus],
-        tasksKanbanState: JSON.stringify({ todo: ["task-1", "task-2"], done: [] }),
-      }),
-      (personId) => `/people/${personId}`,
-      (milestoneId) => `/milestones/${milestoneId}`,
-    ),
-  );
+  const session = graphSession({
+    taskStatuses: [taskStatus, doneStatus],
+    tasksKanbanState: JSON.stringify({ todo: ["task-1", "task-2"], done: [] }),
+  });
 
   await expect(
     session.run((editor) => editor.onTaskUpdate("task-1", { status: { ...doneStatus, icon: "circleDashed" } })),
@@ -311,7 +297,7 @@ test("moves the task between kanban columns when status changes", async () => {
 
 test("restores the task when status persistence fails", async () => {
   jest.mocked(updateTask).mockRejectedValueOnce(new Error("Offline"));
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(session.run((editor) => editor.onTaskUpdate("task-1", { dueOffsetDays: 9 }))).resolves.toBe(false);
 
@@ -322,13 +308,7 @@ test("restores the task when status persistence fails", async () => {
 test("persists template-root kanban state and status for a milestone task", async () => {
   updateTask.mockResolvedValue({ task: { id: "task-1" } });
   updateTemplate.mockResolvedValue({ template: { id: "template-1" } });
-  const session = graphSession(
-    mapTemplateTaskGraph(
-      template({ taskStatuses: [taskStatus, doneStatus] }),
-      (personId) => `/people/${personId}`,
-      (milestoneId) => `/milestones/${milestoneId}`,
-    ),
-  );
+  const session = graphSession({ taskStatuses: [taskStatus, doneStatus] });
   const updatedKanbanState = { todo: ["task-2"], done: ["task-1"] };
 
   await expect(
@@ -366,18 +346,12 @@ test("persists template-root kanban state and status for a milestone task", asyn
 test("persists root kanban state for a template-root task", async () => {
   updateTask.mockResolvedValue({ task: { id: "root-task" } });
   updateTemplate.mockResolvedValue({ template: { id: "template-1" } });
-  const session = graphSession(
-    mapTemplateTaskGraph(
-      template({
-        tasks: [apiTask({ id: "root-task", name: "Root", projectTemplateMilestoneId: null })],
-        milestones: [apiMilestone({ id: "milestone-1", title: "Kickoff", tasksOrderingState: [] })],
-        tasksKanbanState: JSON.stringify({ todo: ["root-task"], done: [] }),
-        taskStatuses: [taskStatus, doneStatus],
-      }),
-      (personId) => `/people/${personId}`,
-      (milestoneId) => `/milestones/${milestoneId}`,
-    ),
-  );
+  const session = graphSession({
+    tasks: [apiTask({ id: "root-task", name: "Root", projectTemplateMilestoneId: null })],
+    milestones: [apiMilestone({ id: "milestone-1", title: "Kickoff", tasksOrderingState: [] })],
+    tasksKanbanState: JSON.stringify({ todo: ["root-task"], done: [] }),
+    taskStatuses: [taskStatus, doneStatus],
+  });
 
   await expect(
     session.run((editor) =>
@@ -404,29 +378,23 @@ test("persists root kanban state for a template-root task", async () => {
 test("persists the full board order on the template root", async () => {
   updateTask.mockResolvedValue({ task: { id: "root-task" } });
   updateTemplate.mockResolvedValue({ template: { id: "template-1" } });
-  const session = graphSession(
-    mapTemplateTaskGraph(
-      template({
-        tasks: [
-          apiTask({ id: "root-a", name: "Root A", projectTemplateMilestoneId: null }),
-          apiTask({ id: "root-b", name: "Root B", projectTemplateMilestoneId: null }),
-          apiTask({ id: "task-1", name: "Milestone task" }),
-        ],
-        milestones: [
-          apiMilestone({
-            id: "milestone-1",
-            title: "Kickoff",
-            tasksOrderingState: ["task-1"],
-            tasksKanbanState: JSON.stringify({ todo: ["task-1"], done: [] }),
-          }),
-        ],
-        tasksKanbanState: JSON.stringify({ todo: ["root-a", "task-1", "root-b"], done: [] }),
-        taskStatuses: [taskStatus, doneStatus],
+  const session = graphSession({
+    tasks: [
+      apiTask({ id: "root-a", name: "Root A", projectTemplateMilestoneId: null }),
+      apiTask({ id: "root-b", name: "Root B", projectTemplateMilestoneId: null }),
+      apiTask({ id: "task-1", name: "Milestone task" }),
+    ],
+    milestones: [
+      apiMilestone({
+        id: "milestone-1",
+        title: "Kickoff",
+        tasksOrderingState: ["task-1"],
+        tasksKanbanState: JSON.stringify({ todo: ["task-1"], done: [] }),
       }),
-      (personId) => `/people/${personId}`,
-      (milestoneId) => `/milestones/${milestoneId}`,
-    ),
-  );
+    ],
+    tasksKanbanState: JSON.stringify({ todo: ["root-a", "task-1", "root-b"], done: [] }),
+    taskStatuses: [taskStatus, doneStatus],
+  });
 
   await expect(
     session.run((editor) =>
@@ -452,7 +420,7 @@ test("persists the full board order on the template root", async () => {
 
 test("creates a task with a server id and appends milestone ordering", async () => {
   createTask.mockResolvedValue({ task: apiTask({ id: "task-3", name: "Prepare agenda" }) });
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(
     session.run((editor) =>
@@ -483,7 +451,7 @@ test("creates a task with a server id and appends milestone ordering", async () 
 
 test("patches milestone title and due offset in the graph", async () => {
   updateMilestone.mockResolvedValue({ milestone: apiMilestone({ id: "milestone-1", title: "Launch" }) });
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(
     session.run((editor) => editor.onMilestoneUpdate("milestone-1", { title: "Launch", dueOffsetDays: 14 })),
@@ -509,7 +477,7 @@ test("creates a milestone with the returned server id", async () => {
   createMilestone.mockResolvedValue({
     milestone: apiMilestone({ id: "milestone-2", title: "Ship", tasksOrderingState: [] }),
   });
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(
     session.run((editor) => editor.onMilestoneCreate({ title: "Ship", description: {}, dueOffsetDays: 3 })),
@@ -521,7 +489,7 @@ test("creates a milestone with the returned server id", async () => {
 
 test("creates a contributor with the returned server id", async () => {
   createPerson.mockResolvedValue({ person: { id: "template-person-1" } });
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
   const person = {
     person: { id: "person-1", fullName: "Ada", avatarUrl: null },
     role: "contributor" as const,
@@ -543,25 +511,19 @@ test("creates a contributor with the returned server id", async () => {
 
 test("restores the contributor when an update fails", async () => {
   jest.mocked(Api.project_templates.updatePerson).mockRejectedValueOnce(new Error("Offline"));
-  const session = graphSession(
-    mapTemplateTaskGraph(
-      template({
-        people: [
-          {
-            __typename: "project_template_person",
-            id: "template-person-1",
-            role: "contributor",
-            responsibility: "Launch",
-            accessLevel: 70,
-            active: true,
-            person: { id: "person-1", fullName: "Ada", avatarUrl: null },
-          } as never,
-        ],
-      }),
-      (personId) => `/people/${personId}`,
-      (milestoneId) => `/milestones/${milestoneId}`,
-    ),
-  );
+  const session = graphSession({
+    people: [
+      {
+        __typename: "project_template_person",
+        id: "template-person-1",
+        role: "contributor",
+        responsibility: "Launch",
+        accessLevel: 70,
+        active: true,
+        person: { id: "person-1", fullName: "Ada", avatarUrl: null },
+      } as never,
+    ],
+  });
 
   await expect(
     session.run((editor) => editor.onPersonUpdate("template-person-1", { responsibility: "Updated" })),
@@ -572,13 +534,7 @@ test("restores the contributor when an update fails", async () => {
 
 test("remaps tasks off a deleted workflow status", async () => {
   updateTemplate.mockResolvedValue({ template: { id: "template-1" } });
-  const session = graphSession(
-    mapTemplateTaskGraph(
-      template({ taskStatuses: [taskStatus, { ...doneStatus, index: 1 }] }),
-      (personId) => `/people/${personId}`,
-      (milestoneId) => `/milestones/${milestoneId}`,
-    ),
-  );
+  const session = graphSession({ taskStatuses: [taskStatus, { ...doneStatus, index: 1 }] });
   const nextStatuses = [{ ...doneStatus, icon: "circleDashed" as const, index: 0 }];
 
   await expect(
@@ -599,7 +555,7 @@ test("shows task edits while saving and restores the previous value on failure",
         rejectSave = reject;
       }),
   );
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   let saving: Promise<boolean>;
   act(() => {
@@ -615,7 +571,7 @@ test("shows task edits while saving and restores the previous value on failure",
 });
 
 test("replaces and deletes contributors using the template person id", async () => {
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
   const person = { id: "person-2", fullName: "Emily Davis", avatarUrl: null };
 
   await expect(
@@ -646,7 +602,7 @@ test("replaces and deletes contributors using the template person id", async () 
 });
 
 test("does not create a contributor without a selected person", async () => {
-  const session = graphSession(mappedGraph());
+  const session = graphSession();
 
   await expect(
     session.run((editor) =>

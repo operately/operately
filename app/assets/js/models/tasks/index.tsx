@@ -8,19 +8,15 @@ import { StatusSelector, TaskBoard, TaskPage } from "turboui";
 import { parsePeopleForTurboUi } from "../people";
 import { Space } from "../spaces";
 
-export type { Task, EditMilestoneOrderingStateInput } from "@/api";
+export type { Task } from "@/api";
 export { useProjectTasksForTurboUi } from "./useProjectTasksForTurboUi";
 export { useSpaceTasksForTurboUi } from "./useSpaceTasksForTurboUi";
 export { useTaskAssigneeSearch } from "./useTaskAssigneeSearch";
 export { useKanbanState } from "./useKanbanState";
-export { parseKanbanState, type KanbanState } from "./parseKanbanState";
-export { useTaskTimelineItems } from "./useTaskTimelineItems";
 export { useTaskSlideInProps } from "./useTaskSlideInProps";
 export { resolveTaskMoveDestination, taskMoveDestinationPath, type TaskMoveDestination } from "./taskMoveNavigation";
 export { prepareTaskTimelineItems } from "./prepareTaskTimelineItems";
 export {
-  invalidateTaskLifecycleQueries,
-  useCreateTask,
   useDeleteTask,
   useMoveTask,
   useTaskMoveBoards,
@@ -29,7 +25,6 @@ export {
   useUpdateTaskDescription,
   useUpdateTaskDueDate,
   useUpdateTaskMilestone,
-  useUpdateTaskMilestoneAndOrdering,
   useUpdateTaskName,
   useUpdateTaskReminders,
   useUpdateTaskStatus,

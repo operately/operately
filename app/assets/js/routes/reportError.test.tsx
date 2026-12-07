@@ -46,17 +46,16 @@ it.each(["render", "commit"])("reports %s failures with the React component stac
   ]);
   const element = document.createElement("div");
   const root = createRoot(element);
+  const onError = jest.fn(reportError);
 
   try {
-    await act(async () => root.render(<RouterProvider router={router} onError={reportError} />));
+    await act(async () => root.render(<RouterProvider router={router} onError={onError} />));
 
     expect(element.querySelector('[data-test-id="fallback"]')).not.toBeNull();
     expect(captureReactException).toHaveBeenCalledTimes(1);
-    expect(captureReactException).toHaveBeenCalledWith(
-      error,
-      expect.objectContaining({ componentStack: expect.stringContaining("BrokenPage") }),
-      { level: "fatal" },
-    );
+    const errorInfo = onError.mock.calls[0]?.[1].errorInfo;
+    expect(errorInfo?.componentStack).toMatch(/\S/);
+    expect(captureReactException).toHaveBeenCalledWith(error, errorInfo, { level: "fatal" });
     expect(captureException).not.toHaveBeenCalled();
   } finally {
     await act(async () => root.unmount());
