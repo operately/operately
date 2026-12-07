@@ -7,11 +7,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
 import { showErrorToast, showSuccessToast } from "turboui";
 import { useGetAccounts } from "@/ee/models/saasAdminLifecycle";
+import { navigateTo } from "@/utils/navigateTo";
 import { PendingAccountAction, useAccountActions } from "./AccountActionsMenu";
 
 setupTestCatalog();
 
 jest.mock("axios");
+jest.mock("@/utils/navigateTo");
 jest.mock("@/api/staleClient", () => ({ handleStaleClientError: jest.fn() }));
 jest.mock("@/ee/admin_api/staleClient", () => ({ handleStaleClientError: jest.fn() }));
 jest.mock("turboui", () => ({
@@ -22,8 +24,6 @@ jest.mock("turboui", () => ({
 
 let client: QueryClient;
 const closeDialog = jest.fn();
-const assign = jest.fn();
-const originalLocation = window.location;
 const account: AdminApi.Account = {
   id: "target",
   fullName: "Target",
@@ -41,11 +41,9 @@ beforeEach(() => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   AdminApi.default.default.setBasePath("/admin/api");
   window.appConfig = { account: { id: "123" } } as typeof window.appConfig;
-  Object.defineProperty(window, "location", { configurable: true, value: { assign } });
 });
 afterEach(() => {
   client.clear();
-  Object.defineProperty(window, "location", { configurable: true, value: originalLocation });
 });
 
 describe.each<PendingAccountAction["type"]>(["promote", "demote", "delete"])("%s feedback", (type) => {
@@ -63,7 +61,7 @@ describe.each<PendingAccountAction["type"]>(["promote", "demote", "delete"])("%s
     expect(showSuccessToast).toHaveBeenCalledTimes(1);
     expect(showErrorToast).not.toHaveBeenCalled();
     expect(closeDialog).toHaveBeenCalledTimes(1);
-    expect(assign).not.toHaveBeenCalled();
+    expect(navigateTo).not.toHaveBeenCalled();
   });
 
   it.each(["blocked", "rejected"])("keeps the dialog open and reports a %s action", async (failure) => {
@@ -75,7 +73,7 @@ describe.each<PendingAccountAction["type"]>(["promote", "demote", "delete"])("%s
     expect(showErrorToast).toHaveBeenCalledWith(expect.any(String), failure === "blocked" ? "Blocked" : "Forbidden");
     expect(showSuccessToast).not.toHaveBeenCalled();
     expect(closeDialog).not.toHaveBeenCalled();
-    expect(assign).not.toHaveBeenCalled();
+    expect(navigateTo).not.toHaveBeenCalled();
   });
 });
 
@@ -94,7 +92,7 @@ it.each([
   );
   await waitFor(() => expect(result.current.accounts.isSuccess).toBe(true));
   await act(() => result.current.actions.handleConfirmAction());
-  expect(assign).toHaveBeenCalledWith(destination);
+  expect(navigateTo).toHaveBeenCalledWith(destination);
   expect(axios.get).toHaveBeenCalledTimes(1);
 });
 
@@ -132,7 +130,7 @@ it.each<PendingAccountAction["type"]>(["demote", "delete"])(
       finish({ data: { success: true } });
       await saving;
     });
-    expect(assign).toHaveBeenCalled();
+    expect(navigateTo).toHaveBeenCalled();
     expect(axios.get).toHaveBeenCalledTimes(1);
   },
 );

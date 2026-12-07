@@ -2,6 +2,7 @@ import { internalReturnPath } from "./paths";
 import { disablePreloading } from "./preloading/preloadSession";
 import { beginLogoutTransition } from "./logoutTransition";
 import { queryClient } from "@/api/queryClient";
+import { navigateTo } from "@/utils/navigateTo";
 
 import { resetAnalytics } from "@/analytics/session";
 import { teardownApplication } from "@/applicationTeardown";
@@ -27,7 +28,7 @@ export async function logOut(): Promise<LogOutResult> {
 
 export async function logOutAndRedirect() {
   if ((await logOut()) === "success") {
-    window.location.href = "/";
+    navigateTo("/");
   }
 }
 
