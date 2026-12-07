@@ -3,8 +3,8 @@ import type { Page } from "playwright";
 
 declare const page: Page;
 
-async function openCalendarStory(storyId: string, width: number) {
-  await page.setViewportSize({ width, height: 900 });
+async function openCalendarStory(storyId: string, width: number, height = 900) {
+  await page.setViewportSize({ width, height });
   const url = new URL("iframe.html", process.env.TARGET_URL);
   url.searchParams.set("id", storyId);
   url.searchParams.set("viewMode", "story");
@@ -240,6 +240,79 @@ test("overdue tasks remain marked in month, week, and the overflow list", async 
   await card.locator('[data-test-id="calendar-task-overdue"]').waitFor();
   await card.locator('[data-test-id="calendar-task-status-label"]').waitFor();
   assert.equal(await card.getAttribute("data-task-status"), "pending");
+});
+
+test("presses during month navigation do not crash or block date and task clicks", async () => {
+  await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+  const errors: string[] = [];
+  const recordError = (error: Error) => errors.push(error.message);
+  page.on("pageerror", recordError);
+  try {
+    await openCalendarStory("pages-spacekanbanpage--content-calendar", 1280, 1000);
+    await page.getByRole("button", { name: "Previous", exact: true }).click();
+    await page.locator('[aria-label="Week 52"]').waitFor({ state: "detached" });
+    const hitDate = await page.evaluate(
+      () =>
+        new Promise<string | null>((resolve) => {
+          const observer = new MutationObserver(() => {
+            const row = document.querySelector('[aria-label="Week 52"]');
+            const rowgroup = row?.parentElement;
+            if (!row || !rowgroup) return;
+            observer.disconnect();
+            clearTimeout(timeout);
+            const rect = row.getBoundingClientRect();
+            const clientX = rect.x + 20;
+            const clientY = rect.y + 20;
+            const target = document.elementFromPoint(clientX, clientY);
+            for (const element of [target, row, rowgroup]) {
+              element?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX, clientY }));
+              element?.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, clientX, clientY }));
+            }
+            resolve(target?.closest('[role="cell"]')?.getAttribute("data-date") ?? null);
+          });
+          const timeout = setTimeout(() => {
+            observer.disconnect();
+            resolve(null);
+          }, 1000);
+          observer.observe(document.body, { childList: true, subtree: true });
+          document.querySelector<HTMLButtonElement>('[aria-label="Next"]')?.click();
+        }),
+    );
+    assert.equal(hitDate, "2026-12-21");
+    assert.deepEqual(errors, []);
+    await page.locator('[role="cell"][data-date="2026-12-22"] .calendar-date').click();
+    const form = page.locator('[data-test-id="add-task-form"]');
+    await form.waitFor();
+    assert.match(await form.locator('[data-test-id="task-due-date"]').innerText(), /Dec 22/);
+    await page.keyboard.press("Escape");
+    await form.waitFor({ state: "hidden" });
+    await page.locator('[data-test-id="calendar-task-editorial-0"]').click();
+    await page.locator('[data-test-id="task-slide-in"]').waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    page.off("pageerror", recordError);
+  }
+});
+
+test("a scheduled task can move to another calendar date", async () => {
+  await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+  await openCalendarStory("pages-spacekanbanpage--content-calendar", 1280);
+  const scheduled = page.locator('[data-test-id="calendar-task-editorial-0"]');
+  const destination = page.locator('[role="cell"][data-date="2026-12-03"]');
+  await scheduled.dragTo(destination);
+  await destination.locator('[data-test-id="calendar-task-editorial-0"]').waitFor();
+});
+
+test("read-only calendar dates do not open creation or allow rescheduling", async () => {
+  await page.clock.setFixedTime(new Date(2026, 11, 3, 12));
+  await openCalendarStory("pages-spacekanbanpage--read-only-calendar", 1280);
+  const originalDate = page.locator('[role="cell"][data-date="2026-12-02"]');
+  const scheduled = originalDate.locator('[data-test-id="calendar-task-editorial-0"]');
+  await scheduled.waitFor();
+  await page.locator('[role="cell"][data-date="2026-12-03"] .calendar-date').click();
+  assert.equal(await page.locator('[data-test-id="add-task-form"]').count(), 0);
+  await scheduled.dragTo(page.locator('[role="cell"][data-date="2026-12-03"]'));
+  await scheduled.waitFor();
 });
 
 test("a crowded day opens its extra tasks while dragging is enabled", async () => {
