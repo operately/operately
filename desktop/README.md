@@ -17,8 +17,14 @@ The builds use development signing settings. macOS can prompt for approval becau
 ## Connect and switch servers
 
 1. Choose **Continue with Operately Cloud**, or select **Use a custom URL** and enter your server’s origin. Use HTTPS for a remote server. HTTP works on loopback for development.
-2. Choose **Sign in with your browser**. Sign in and approve the account shown. Return to the desktop window to use your workspace.
+2. Choose **Sign in with your browser**, or **Create an account** if the server allows signup. Sign in and approve the account shown. Return to the desktop window to use your workspace.
 3. Quit and relaunch to reopen the saved server. To choose another, open **Operately → Switch server…**. Closing the chooser keeps the current workspace open. You can also start the executable with `--choose-instance`.
+
+## Switch accounts
+
+Open your avatar menu and choose **Add another account**. Approve the account in your browser. If the browser shows a different email, you can sign out in the browser and choose another identity. The desktop keeps its current account while you do this.
+
+After approval, open the avatar menu and select an email to switch. The checkmark marks the active account. **Sign out of this account** removes that account from this device. Accounts are saved separately for each server. The company picker and narrow navigation also have a **Switch account** action.
 
 ## Share a page
 

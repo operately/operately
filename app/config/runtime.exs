@@ -33,6 +33,41 @@ config :operately, :beacon_enabled, System.get_env("OPERATELY_BEACON_ENABLED", "
 config :operately, :beacon_collector_enabled, System.get_env("OPERATELY_BEACON_COLLECTOR_ENABLED", "false") == "true"
 config :operately, :posthog_api_key, System.get_env("POSTHOG_API_KEY")
 
+# OpenTelemetry (traces and metrics) is off unless an OTLP endpoint is configured,
+# for example the OpenTelemetry Collector at http://otel-collector:4318.
+# The SDK also reads the standard OTEL_* variables: OTEL_SERVICE_NAME,
+# OTEL_RESOURCE_ATTRIBUTES, OTEL_TRACES_SAMPLER and OTEL_TRACES_SAMPLER_ARG.
+otel_endpoint = System.get_env("OTEL_EXPORTER_OTLP_ENDPOINT", "")
+otel_enabled = String.trim(otel_endpoint) != ""
+
+config :operately, :otel_enabled, otel_enabled
+
+if otel_enabled do
+  config :opentelemetry,
+    traces_exporter: :otlp,
+    # Keep 10% of the traces unless OTEL_TRACES_SAMPLER says otherwise.
+    sampler: {:parent_based, %{root: {:trace_id_ratio_based, 0.1}}}
+
+  config :opentelemetry_exporter,
+    otlp_protocol: :http_protobuf,
+    otlp_endpoint: String.trim(otel_endpoint)
+
+  config :opentelemetry_experimental,
+    views: Operately.Observability.Metrics.views(),
+    readers: [
+      %{
+        module: :otel_metric_reader,
+        config: %{
+          export_interval_ms: String.to_integer(System.get_env("OTEL_METRIC_EXPORT_INTERVAL", "60000")),
+          exporter: {:otel_exporter_metrics_otlp, %{}}
+        }
+      }
+    ]
+else
+  config :opentelemetry, traces_exporter: :none
+  config :opentelemetry_experimental, readers: []
+end
+
 # Reuse the beacon project's key; installations without one remain disabled by default.
 posthog_api_key = System.get_env("POSTHOG_API_KEY")
 analytics_enabled_by_default = String.trim(posthog_api_key || "") != ""

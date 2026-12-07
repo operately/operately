@@ -1,6 +1,9 @@
 {
   "transform": {
-    "^.+\\.(ts|tsx)$": ["ts-jest", { "tsconfig": "tsconfig.test.json", "isolatedModules": true }]
+    "^.+\\.(ts|tsx)$": [
+      "@swc/jest",
+      { "jsc": { "target": "es2022", "parser": { "syntax": "typescript", "tsx": true } } }
+    ]
   },
   "setupFiles": ["<rootDir>/assets/js/__tests__/setup.ts"],
   "testMatch": [

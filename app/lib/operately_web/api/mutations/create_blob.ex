@@ -19,7 +19,7 @@ defmodule OperatelyWeb.Api.Mutations.CreateBlob do
 
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
-    |> run(:blobs, fn ctx -> create_blobs(ctx.me, current_company, inputs.files || []) end)
+    |> run(:blobs, fn ctx -> create_blobs(ctx.me, current_company, inputs[:files] || []) end)
     |> run(:serialized, fn ctx -> serialize(ctx.blobs) end)
     |> respond()
   end

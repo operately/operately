@@ -51,10 +51,10 @@ defmodule Operately.Projects.Project do
 
     field :health, Ecto.Enum, values: [:on_track, :at_risk, :off_track, :paused, :unknown], default: :on_track
 
-    #
-    # Deprecated, use next_check_in_scheduled_at instead next_update_scheduled_at
-    # started_at and deadline should be removed once we are sure that all the migrations have run
+    # Company transfers still include this legacy database column.
     field :next_update_scheduled_at, :utc_datetime
+
+    # started_at and deadline should be removed once we are sure that all the migrations have run
     field :started_at, :utc_datetime
     field :deadline, :utc_datetime
 
@@ -101,7 +101,6 @@ defmodule Operately.Projects.Project do
       :success_status,
       :last_check_in_id,
       :last_check_in_status,
-      :next_update_scheduled_at,
       :started_at,
       :deadline,
       :milestones_ordering_state,
@@ -387,12 +386,38 @@ defmodule Operately.Projects.Project do
   end
 
   def load_privacy(projects) when is_list(projects) do
-    Enum.map(projects, &load_privacy/1)
+    missing_access_levels =
+      projects
+      |> Enum.filter(&is_nil(&1.access_levels))
+      |> load_missing_access_levels()
+
+    Enum.map(projects, fn project ->
+      access_levels = project.access_levels || Map.fetch!(missing_access_levels, project.id)
+      project |> Map.put(:access_levels, access_levels) |> load_privacy()
+    end)
   end
 
   def load_privacy(project) do
     project = if project.access_levels, do: project, else: load_access_levels(project)
     Map.put(project, :privacy, AccessLevels.calc_privacy(project.access_levels))
+  end
+
+  defp load_missing_access_levels([]), do: %{}
+
+  defp load_missing_access_levels(projects) do
+    projects = Repo.preload(projects, :access_context)
+
+    identifiers =
+      Enum.map(projects, fn project ->
+        if is_nil(project.access_context), do: raise(Ecto.NoResultsError, queryable: Operately.Access.Context)
+        %{context_id: project.access_context.id, company_id: project.company_id, space_id: project.group_id}
+      end)
+
+    levels_by_context = AccessLevels.load_many(identifiers)
+
+    Map.new(projects, fn project ->
+      {project.id, Map.fetch!(levels_by_context, project.access_context.id)}
+    end)
   end
 
   def load_milestones(p = %__MODULE__{}) do

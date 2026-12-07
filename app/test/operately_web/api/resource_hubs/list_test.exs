@@ -149,7 +149,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListTest do
     end
 
     test "returns not found for a deleted space", ctx do
-      Repo.soft_delete!(ctx.space)
+      assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
       assert {404, _} = list_hubs(ctx)
     end
   end

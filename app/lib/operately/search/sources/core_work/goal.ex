@@ -18,7 +18,7 @@ defmodule Operately.Search.Sources.CoreWork.Goal do
     |> order_by([goal], asc: goal.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -30,7 +30,7 @@ defmodule Operately.Search.Sources.CoreWork.Goal do
     |> where([goal], goal.id in ^ids)
     |> order_by([goal], asc: goal.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
     |> then(&{:ok, &1})
   end
 
@@ -62,7 +62,6 @@ defmodule Operately.Search.Sources.CoreWork.Goal do
     from(goal in GoalRecord,
       join: space in assoc(goal, :group),
       join: context in assoc(goal, :access_context),
-      where: is_nil(goal.deleted_at) and is_nil(space.deleted_at),
       select: %{
         id: goal.id,
         resource: goal,

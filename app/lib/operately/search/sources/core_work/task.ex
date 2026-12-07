@@ -32,8 +32,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
   end
 
   @impl true
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-
   def to_entry(%{resource: task} = record) do
     {:ok,
      %{
@@ -116,7 +114,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
         goal_id: project.goal_id,
         project_status: project.status,
         project_closed_at: project.closed_at,
-        space_deleted_at: space.deleted_at,
         owner_updated_at: project.updated_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
@@ -140,7 +137,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
         goal_id: type(^nil, :binary_id),
         project_status: type(^nil, :string),
         project_closed_at: type(^nil, :naive_datetime),
-        space_deleted_at: space.deleted_at,
         owner_updated_at: space.updated_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at

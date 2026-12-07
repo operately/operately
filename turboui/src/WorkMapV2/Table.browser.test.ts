@@ -27,7 +27,7 @@ test("phone filters stay in one toolbar row as selections change", async () => {
   await filter.click();
   for (const [field, choice] of [
     ["Work type", "Projects"],
-    ["Goal status", "Pending"],
+    ["Goal status", "Check-in pending"],
     ["Project status", "On track"],
   ]) {
     await page
@@ -78,6 +78,44 @@ test("Work Map child rows use the previous map's 20 px indent", async () => {
   assert.equal(child.x - parent.x, 20);
 });
 
+test.each([375, 1280])("Status adapts to visible check-ins while Progress stays in place at %i px", async (width) => {
+  await page.setViewportSize({ width, height: 800 });
+  const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
+  await page.goto(url.href);
+
+  const table = page.getByRole("table");
+  const status = table.getByRole("columnheader", { name: "Status", exact: true });
+  const progress = table.getByRole("columnheader", { name: "Progress", exact: true });
+  const pendingBadge = table.getByText("Check-in pending", { exact: true });
+  await pendingBadge.waitFor();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+
+  const badgeFitsOnOneLine = await pendingBadge.evaluate((badge) => {
+    const style = getComputedStyle(badge);
+    const verticalPadding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    return badge.clientHeight - verticalPadding <= parseFloat(style.lineHeight);
+  });
+  assert.ok(badgeFitsOnOneLine);
+
+  const [wideStatus, initialProgress] = await Promise.all([status.boundingBox(), progress.boundingBox()]);
+  assert.ok(wideStatus && initialProgress);
+
+  await table.getByRole("button", { name: "Collapse Ship Nexus Dynamics v1.2", exact: true }).click();
+  await pendingBadge.waitFor({ state: "detached" });
+
+  const [compactStatus, compactProgress] = await Promise.all([status.boundingBox(), progress.boundingBox()]);
+  assert.ok(compactStatus && compactProgress);
+  assert.ok(compactStatus.width < wideStatus.width);
+  assert.equal(compactProgress.x, initialProgress.x);
+  assert.equal(compactProgress.width, initialProgress.width);
+
+  await table.getByRole("button", { name: "Expand Ship Nexus Dynamics v1.2", exact: true }).click();
+  await pendingBadge.waitFor();
+  assert.equal((await status.boundingBox())?.width, wideStatus.width);
+});
+
 test("the Work Map table fits the viewport and keeps progress tracks aligned", async () => {
   const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
   await page.goto(url.href);
@@ -99,17 +137,23 @@ test("the Work Map table fits the viewport and keeps progress tracks aligned", a
         return container && container.scrollWidth <= container.clientWidth;
       }),
     );
-    const trackWidths = await table
-      .locator('[role="progress-bar"]')
-      .evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
-    assert.ok(trackWidths.length > 1);
-    assert.deepEqual([...new Set(trackWidths)], [70]);
+    const tracks = await table.locator('[role="progress-bar"]').evaluateAll((bars) =>
+      bars.map((bar) => {
+        const { width, height } = bar.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+    assert.ok(tracks.length > 1);
+    for (const { width, height } of tracks) {
+      assert.equal(width, 70);
+      assert.equal(height, 8);
+    }
 
     const percentageLabels = table.getByText(/^\d+%$/);
     const labelWidths = await percentageLabels.evaluateAll((labels) =>
       labels.map((label) => label.getBoundingClientRect().width),
     );
-    assert.equal(labelWidths.length, trackWidths.length);
+    assert.equal(labelWidths.length, tracks.length);
     assert.ok(labelWidths.every((width) => width <= 1));
   }
 });

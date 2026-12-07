@@ -7,6 +7,7 @@ defmodule OperatelyWeb.Api.Goals.AcknowledgeCheckIn do
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
+  alias Operately.Goals.CheckInTargets
   alias Operately.Goals.Update
   alias Operately.Goals.Update.Permissions
   alias Operately.Operations.GoalUpdateAcknowledging
@@ -30,7 +31,8 @@ defmodule OperatelyWeb.Api.Goals.AcknowledgeCheckIn do
     |> run(:check_already_acknowledged, fn ctx -> check_already_acknowledged(ctx.update) end)
     |> run(:check_not_the_author, fn ctx -> check_not_the_author(ctx.me, ctx.update) end)
     |> run(:operation, fn ctx -> GoalUpdateAcknowledging.run(ctx.me, ctx.update) end)
-    |> run(:serialized, fn ctx -> {:ok, %{update: Serializer.serialize(ctx.operation, level: :full)}} end)
+    |> run(:load_visibility, fn ctx -> {:ok, CheckInTargets.load_visibility(ctx.operation, ctx.me)} end)
+    |> run(:serialized, fn ctx -> {:ok, %{update: Serializer.serialize(ctx.load_visibility, level: :full)}} end)
     |> respond()
   end
 
@@ -40,7 +42,7 @@ defmodule OperatelyWeb.Api.Goals.AcknowledgeCheckIn do
         {:ok, ctx.serialized}
 
       {:error, :check_already_acknowledged, e} ->
-        {:ok, %{update: Serializer.serialize(e.context.update, level: :full)}}
+        {:ok, %{update: Serializer.serialize(CheckInTargets.load_visibility(e.context.update, e.context.me), level: :full)}}
 
       {:error, :id, _} ->
         {:error, :bad_request}

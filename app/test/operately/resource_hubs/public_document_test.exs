@@ -39,7 +39,7 @@ defmodule Operately.ResourceHubs.PublicDocumentTest do
     document |> Ecto.Changeset.change(name: "Updated") |> Repo.update!()
     assert {:ok, %{name: "Updated"}} = PublicDocument.get("shared")
 
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
     assert {:error, :not_found} = PublicDocument.get("shared")
   end
 
@@ -61,7 +61,7 @@ defmodule Operately.ResourceHubs.PublicDocumentTest do
       |> Factory.add_document(:project_document, :project_hub)
       |> Factory.add_document(:goal_document, :goal_hub)
 
-    for {document, delete_parent} <- [{ctx.project_document, fn -> Operately.Projects.delete_project(ctx.project) end}, {ctx.goal_document, fn -> Repo.soft_delete(ctx.goal) end}] do
+    for {document, delete_parent} <- [{ctx.project_document, fn -> Operately.Projects.delete_project(ctx.project) end}, {ctx.goal_document, fn -> Operately.Goals.delete_goal(ctx.goal) end}] do
       document |> Ecto.Changeset.change(public_token: document.id) |> Repo.update!()
       assert {:ok, _} = PublicDocument.get(document.id)
       assert {:ok, _} = delete_parent.()

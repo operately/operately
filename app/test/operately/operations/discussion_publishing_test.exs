@@ -7,7 +7,7 @@ defmodule Operately.Operations.DiscussionPublishingTest do
   alias Operately.Activities.Activity
   alias Operately.AsyncPublishing.Worker
   alias Operately.Messages.Message
-  alias Operately.Operations.{DiscussionEditing, DiscussionPosting, DiscussionPublishing, MessageArchiving}
+  alias Operately.Operations.{DiscussionEditing, DiscussionPosting, DiscussionPublishing, MessageDeleting}
   alias Operately.Support.RichText
 
   test "private project and goal drafts notify eligible subscribers only upon publication" do
@@ -26,7 +26,7 @@ defmodule Operately.Operations.DiscussionPublishingTest do
         refute Repo.exists?(activity_query(draft))
         assert {:error, :not_found} = DiscussionEditing.run(ctx.reviewer, draft, %{title: "Changed"})
         assert {:error, :not_found} = DiscussionPublishing.run(ctx.reviewer, draft)
-        assert {:error, :not_found} = MessageArchiving.run(ctx.reviewer, draft)
+        assert {:error, :not_found} = MessageDeleting.run(ctx.reviewer, draft)
 
         assert {:ok, published} = DiscussionEditing.run(ctx.creator, draft, %{state: :published, title: "Final"})
         assert published.state == :published
@@ -67,7 +67,7 @@ defmodule Operately.Operations.DiscussionPublishingTest do
     assert {:ok, scheduled} = DiscussionEditing.run(ctx.creator, draft, %{scheduled_at: time})
     jobs = from j in Oban.Job, where: j.worker == "Operately.AsyncPublishing.Worker" and j.args["id"] == ^scheduled.id
     assert Repo.exists?(jobs)
-    assert {:ok, _} = MessageArchiving.run(ctx.creator, scheduled)
+    assert {:ok, _} = MessageDeleting.run(ctx.creator, scheduled)
     refute Repo.exists?(jobs)
     assert :ok = Worker.perform(%Oban.Job{args: %{"type" => "message", "id" => scheduled.id}})
     refute Repo.get(Message, scheduled.id)

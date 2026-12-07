@@ -231,6 +231,13 @@ defmodule OperatelyWeb.CliLoginControllerTest do
   test "google signup callback rejects an existing google account without replacing the browser session", ctx do
     other_company = company_fixture(%{company_name: "Other Company"})
     other_creator = other_company |> Ecto.assoc(:people) |> Operately.Repo.one() |> Operately.Repo.preload(:account)
+    invite =
+      Operately.InviteLinksFixtures.personal_invite_link_fixture(%{
+        company_id: other_company.id,
+        person_id: other_creator.id,
+        author_id: other_creator.id
+      })
+
     {:ok, session, _raw_token} = CliAuthSession.create_pending_google_session(:signup)
 
     {conn, original_token} =
@@ -251,7 +258,7 @@ defmodule OperatelyWeb.CliLoginControllerTest do
               name: other_creator.full_name
             }
           })
-          |> get("/accounts/auth/google/callback", %{"provider" => "google"})
+          |> get("/accounts/auth/google/callback", %{"provider" => "google", "invite_token" => invite.token})
 
         {conn, original_token}
       end)
@@ -259,6 +266,8 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     updated_session = Repo.get!(CliAuthSession, session.id)
 
     assert redirected_to(conn) == "/cli-login/#{session.id}/success"
+    assert Repo.reload!(invite).is_active
+    assert is_nil(Repo.reload!(other_creator.account).first_login_at)
     assert updated_session.status == :failed
     assert updated_session.failure_reason == CliAuthSession.existing_account_reason()
     assert get_session(conn, :account_token) == original_token

@@ -52,6 +52,16 @@ defmodule OperatelyWeb.PageController do
       bookDemoUrl: "https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ3aS205iUzxYTRPq0sO1fVMbTobKXWGpKxSp26XkALJFnx3LzfB9gcWKQ0kAmj2JoERc0CX70Hg"
     }
 
+    config =
+      if config.desktop && conn.assigns.current_account do
+        Map.merge(config, %{
+          desktopAccounts: Operately.People.DesktopSessions.accounts(OperatelyWeb.AccountAuth.desktop_device_hash(conn)),
+          switchedAccountEmail: Phoenix.Flash.get(conn.assigns.flash, :desktop_account)
+        })
+      else
+        config
+      end
+
     if conn.assigns.current_account do
       Map.merge(config, %{
         api: %{

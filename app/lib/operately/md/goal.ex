@@ -1,9 +1,14 @@
 defmodule Operately.MD.Goal do
   use Gettext, backend: OperatelyWeb.Gettext
-  alias Operately.Drafts
+  import Ecto.Query, only: [from: 2]
+  alias Operately.{Drafts, Goals}
 
-  def render(goal) do
-    goal = Operately.Repo.preload(goal, updates: [:author], targets: [], checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
+  def render(goal, viewer \\ nil) do
+    targets = if viewer, do: Goals.targets_with_current_values(viewer), else: from(t in Goals.Target, where: is_nil(t.baseline_period))
+    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
+    updates = published_updates(goal.updates)
+    updates = if viewer, do: Operately.Goals.CheckInTargets.load_visibility(updates, viewer), else: updates
+
     discussions =
       Operately.Messages.Message.for_goal(goal.id)
       |> Operately.Repo.all()
@@ -19,7 +24,7 @@ defmodule Operately.MD.Goal do
     #{render_targets(goal.targets)}
     #{Operately.MD.Goal.Checklist.render(goal)}
     #{render_projects(goal.projects)}
-    #{Operately.MD.Goal.CheckIns.render(published_updates(goal.updates))}
+    #{Operately.MD.Goal.CheckIns.render(updates)}
     #{Operately.MD.Goal.Discussions.render(discussions)}
     #{render_retrospective(goal.retrospective)}
     """
@@ -37,13 +42,6 @@ defmodule Operately.MD.Goal do
     |> then(fn info ->
       if goal.closed_at do
         info <> "#{gettext("Closed At")}: #{render_date(goal.closed_at)}"
-      else
-        info
-      end
-    end)
-    |> then(fn info ->
-      if goal.deleted_at do
-        info <> "#{gettext("Archived At")}: #{render_date(goal.deleted_at)}"
       else
         info
       end

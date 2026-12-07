@@ -23,11 +23,11 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Resume do
           "arguments" => %{"project_id" => "project_123", "message" => "We can continue now."}
         },
         %{
-          "title" => "Resume a project and notify everyone",
+          "title" => "Resume a project and notify selected people",
           "arguments" => %{
             "project_id" => "project_123",
             "message" => "We can continue now.",
-            "notify_everyone" => true
+            "notify_person_ids" => ["person_123"]
           }
         }
       ],
@@ -39,12 +39,10 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Resume do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this resume. Defaults to none beyond the author."
+                description: "Person IDs to notify on publication. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
             "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this project. Defaults to false."
-              )
+              JsonSchema.boolean("Defaults to true only when both notification options are omitted. This announcement has no automatic broadcast recipients. Use notify_person_ids to notify people.")
           },
           required: ["project_id", "message"]
         ),
@@ -60,7 +58,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Resume do
   def call(conn, %{"project_id" => project_id, "message" => message} = arguments) do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
          {:ok, message} <- Helpers.markdown_to_rich_text(message),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
+         {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       ProjectResume.call(
         conn,
         Map.merge(

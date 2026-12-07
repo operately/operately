@@ -938,12 +938,11 @@ defmodule OperatelyWeb.Api.Projects do
 
     def delete_reactions(multi) do
       Ecto.Multi.run(multi, :reactions, fn _, changes ->
-        %{discussions: discussion_ids, check_ins: check_in_ids, comments: comment_ids} = changes
+        %{discussions: discussion_ids, check_ins: check_in_ids} = changes
         discussion_ids = discussion_ids || []
         check_in_ids = check_in_ids || []
-        comment_ids = comment_ids || []
 
-        {_count, reactions} = Operately.Updates.delete_reactions(discussion_ids ++ check_in_ids ++ comment_ids)
+        {_count, reactions} = Operately.Updates.delete_reactions(discussion_ids ++ check_in_ids)
         {:ok, reactions}
       end)
     end

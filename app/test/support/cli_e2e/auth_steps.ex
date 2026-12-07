@@ -111,7 +111,17 @@ defmodule Operately.Support.CliE2E.AuthSteps do
     Map.put(ctx, :cli_result, result)
   end
 
+  step :mistype_email_code, ctx do
+    attempt = log_in_with_email_code_flags(ctx, "mistyped\n")
+    assert attempt.cli_result.exit_code == 4
+    ctx
+  end
+
   step :log_in_with_email_code_flags, ctx do
+    log_in_with_email_code_flags(ctx, Helpers.activation_code_response(ctx.account.email))
+  end
+
+  defp log_in_with_email_code_flags(ctx, code_response) do
     result =
       run_cli(
         ctx,
@@ -132,7 +142,7 @@ defmodule Operately.Support.CliE2E.AuthSteps do
           ctx.profile
         ],
         script: [
-          {"A verification code was sent to your email. Enter the code:", Helpers.activation_code_response(ctx.account.email)}
+          {"A verification code was sent to your email. Enter the code:", code_response}
         ]
       )
 

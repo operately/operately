@@ -1,5 +1,7 @@
 defmodule Operately.AsyncPublishing.ScheduledPostPublishing do
+  import Ecto.Query, only: [from: 2]
   alias Ecto.Multi
+  alias Operately.Goals.{CheckInTargets, Goal, Update}
   alias Operately.Repo
   alias Operately.Activities
   alias Operately.Search.IndexUpdates
@@ -48,44 +50,50 @@ defmodule Operately.AsyncPublishing.ScheduledPostPublishing do
   end
 
   def run("goal_update", id) do
-    update = Repo.get(Operately.Goals.Update, id)
-    if update && update.state == :scheduled do
-      goal = Repo.get!(Operately.Goals.Goal, update.goal_id)
-
-      Multi.new()
-      |> Multi.update(:update, Operately.Goals.Update.changeset(update, %{state: :published, scheduled_at: nil}))
-      |> Multi.update(:goal, fn changes ->
-        Operately.Goals.Goal.changeset(goal, %{
-          next_update_scheduled_at: Operately.Time.calculate_next_monthly_check_in(goal.next_update_scheduled_at, DateTime.utc_now()),
-          last_check_in_id: changes.update.id,
-          last_update_status: changes.update.status
-        })
-      end)
-      |> Activities.insert_sync(update.author_id, :goal_check_in, fn changes ->
-        %{
-          company_id: goal.company_id,
-          space_id: goal.group_id,
-          goal_id: goal.id,
-          update_id: changes.update.id,
-          old_timeframe: goal.timeframe,
-          new_timeframe: Operately.Goals.Update.timeframe(changes.update)
-        }
-      end)
-      |> IndexUpdates.enqueue(:search_goal_check_in, "goal_check_in", update.id)
-      |> Repo.transaction()
-      |> Repo.extract_result(:update)
-      |> case do
-        {:ok, updated_update} ->
-          OperatelyWeb.Api.Subscriptions.AssignmentsCount.broadcast(person_id: updated_update.author_id)
-          {:ok, updated_update}
-
-        error ->
-          error
+    Multi.new()
+    |> Multi.run(:scheduled, fn repo, _ ->
+      case repo.one(from u in Update, where: u.id == ^id and u.state == :scheduled, lock: "FOR UPDATE") do
+        nil -> {:error, :skipped}
+        update -> {:ok, update}
       end
-    else
-      {:ok, :skipped}
+    end)
+    |> Multi.merge(fn %{scheduled: update} -> publish_goal_update(update) end)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{update: published}} ->
+        OperatelyWeb.Api.Subscriptions.AssignmentsCount.broadcast(person_id: published.author_id)
+        {:ok, published}
+
+      {:error, :scheduled, :skipped, _} -> {:ok, :skipped}
+      {:error, _step, reason, _} -> {:error, reason}
     end
   end
 
   def run("message", id), do: Operately.Operations.DiscussionPublishing.run(:system, id)
+
+  defp publish_goal_update(update) do
+    goal = Repo.get!(Goal, update.goal_id) |> Repo.preload(:targets)
+
+    Multi.new()
+    |> Multi.update(:update, Update.changeset(update, %{state: :published, scheduled_at: nil}))
+    |> Multi.merge(fn %{update: published} -> CheckInTargets.apply_manual_values(goal.targets, published.targets) end)
+    |> Multi.update(:goal, fn changes ->
+      Goal.changeset(goal, %{
+        next_update_scheduled_at: Operately.Time.calculate_next_monthly_check_in(goal.next_update_scheduled_at, DateTime.utc_now()),
+        last_check_in_id: changes.update.id,
+        last_update_status: changes.update.status
+      })
+    end)
+    |> Activities.insert_sync(update.author_id, :goal_check_in, fn changes ->
+      %{
+        company_id: goal.company_id,
+        space_id: goal.group_id,
+        goal_id: goal.id,
+        update_id: changes.update.id,
+        old_timeframe: goal.timeframe,
+        new_timeframe: Operately.Goals.Update.timeframe(changes.update)
+      }
+    end)
+    |> IndexUpdates.enqueue(:search_goal_check_in, "goal_check_in", update.id)
+  end
 end

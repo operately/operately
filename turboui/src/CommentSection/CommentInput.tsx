@@ -230,7 +230,7 @@ function CommentInputActive({
 
   React.useEffect(() => {
     const handleEscapeKey = (e: KeyboardEvent) => {
-      if (!waitForSuccess && e.key === "Escape") {
+      if (!waitForSuccess && e.key === "Escape" && !e.defaultPrevented) {
         handleCancel();
       }
     };

@@ -135,7 +135,7 @@ export function WorkMapTable({
           onCreateProjectTemplate={onCreateProjectTemplate}
         />
       ) : (
-        <table className="min-w-full divide-y divide-surface-outline">
+        <table className="min-w-full border-separate border-spacing-0">
           <TableHeader tab={tab} columnOptions={resolvedColumnOptions} profileUser={profileUser} viewer={viewer} />
           <tbody>
             {items.map((item, idx) => (
@@ -203,7 +203,7 @@ export function TableHeader({ tab, columnOptions = {}, viewer, profileUser }: He
 
   return (
     <thead>
-      <tr className="border-b-2 border-surface-outline dark:border-gray-600 bg-surface-dimmed dark:bg-gray-800/80 text-content-base dark:text-gray-200 text-xs sm:text-sm sticky top-0">
+      <tr className="bg-surface-dimmed dark:bg-gray-800/80 text-content-base dark:text-gray-200 text-xs sm:text-sm sticky top-0">
         <HeaderCell
           className={classNames(
             "md:px-4",
@@ -257,7 +257,12 @@ function HeaderCell({ className, hide, children }: HeaderCellProps) {
   if (hide) return null;
 
   return (
-    <th className={classNames("text-left py-2 md:py-3.5 px-2 font-semibold whitespace-nowrap", className)}>
+    <th
+      className={classNames(
+        "border-b-2 border-surface-outline dark:border-gray-600 text-left py-2 md:py-3.5 px-2 font-semibold whitespace-nowrap",
+        className,
+      )}
+    >
       {children}
     </th>
   );

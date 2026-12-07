@@ -16,7 +16,7 @@ defmodule Operately.Data.Change127PurgeDeletedProjects do
     |> Enum.each(&purge_project/1)
   end
 
-  defp purge_project(project_id) do
+  def purge_project(project_id) do
     milestone_ids = child_ids("project_milestones", :project_id, [project_id])
 
     task_ids =

@@ -35,10 +35,10 @@ export function usePublishDiscussion(spaceId: string) {
   });
 }
 
-export function useArchiveMessage(spaceId: string) {
+export function useDeleteDiscussion(spaceId: string) {
   const client = useQueryClient();
   return useMutation({
-    ...Api.spaces.archiveDiscussionMutationOptions(),
+    ...Api.spaces.deleteDiscussionMutationOptions(),
     onMutate: () => ({ spaceId }),
     onSuccess: async (_result, { id }, context: { spaceId: string }) => {
       await Promise.all([

@@ -58,7 +58,12 @@ export function PageHeader(props: ProjectPageLayout.Props) {
             </>
           ) : (
             props.status && (
-              <StatusBadge status={props.status} hideIcon className="scale-90 inline-block shrink-0 align-[5px]" />
+              <StatusBadge
+                status={props.status}
+                customLabel={props.status === "pending" ? t("Check-in pending") : undefined}
+                hideIcon
+                className="scale-90 inline-block shrink-0 align-[5px]"
+              />
             )
           )}
 

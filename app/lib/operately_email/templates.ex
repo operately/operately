@@ -92,10 +92,6 @@ defmodule OperatelyEmail.Templates do
     |> Phoenix.HTML.html_escape()
   end
 
-  def view_update_label do
-    gettext("View update")
-  end
-
   def parent_updates_heading(name, count) do
     ngettext("%{name} (1 update)", "%{name} (%{count} updates)", count, name: name)
   end

@@ -135,8 +135,9 @@ async function prepareTable(page: Page, story: string) {
   const editor = page.locator('[contenteditable="true"]');
   await editor.click();
   const overflow = page.locator('[data-test-id="rich-editor-overflow"]');
-  if (await overflow.count()) await overflow.click();
-  await page.getByRole("button", { name: "Table", exact: true }).click();
+  const table = page.getByRole("button", { name: "Table", exact: true });
+  if (!(await table.isVisible())) await overflow.click();
+  await table.click();
   const cell = editor.locator("td, th").first();
   await cell.click();
   await page.keyboard.type("Keep this cell");

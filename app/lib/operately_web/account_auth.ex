@@ -10,6 +10,7 @@ defmodule OperatelyWeb.AccountAuth do
   # If you want bump or reduce this value, also change
   # the token expiry itself in AccountToken.
   @max_age 60 * 60 * 24 * 60
+  @device_cookie "_operately_desktop_device"
   @remember_me_cookie "_operately_web_account_remember_me"
   @remember_me_options [sign: true, max_age: @max_age, same_site: "Lax"]
 
@@ -23,14 +24,20 @@ defmodule OperatelyWeb.AccountAuth do
   OAuth callers can supply the analytics context saved before the redirect.
   """
   def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil) do
-    context = analytics_context || OperatelyWeb.Analytics.context(conn)
-    Operately.Analytics.on_login(account, context)
-
-    People.mark_account_first_login(account)
-
+    account = record_login(conn, account, analytics_context)
     token = People.generate_account_session_token(account)
     path = params["redirect_to"] || get_session(conn, :redirect_to) || get_session(conn, :account_return_to) || after_login_path(account)
 
+    activate_session(conn, token, params, path)
+  end
+
+  defp record_login(conn, account, analytics_context) do
+    {:ok, account} = People.mark_account_first_login(account)
+    Operately.Analytics.on_login(account, analytics_context || OperatelyWeb.Analytics.context(conn))
+    account
+  end
+
+  defp activate_session(conn, token, params, path) do
     conn
     |> renew_session()
     |> put_token_in_session(token)
@@ -47,12 +54,20 @@ defmodule OperatelyWeb.AccountAuth do
   Prepare the replacement token here; the mutation inserts it in that transaction.
   """
   def renew_session_on_password_change(conn, account) do
-    conn = fetch_cookies(conn, signed: [@remember_me_cookie])
+    conn = fetch_cookies(conn, signed: [@remember_me_cookie, @device_cookie])
     remembered_token = conn.cookies[@remember_me_cookie]
     remembered_account = remembered_token && People.get_account_by_session_token(remembered_token)
     params = if remembered_account && remembered_account.id == account.id, do: %{"remember_me" => "true"}, else: %{}
 
+    device_secret =
+      case conn.cookies do
+        %{@device_cookie => secret} -> secret
+        %{"_operately_desktop" => "1"} -> :crypto.strong_rand_bytes(32)
+        _ -> nil
+      end
+
     {token, session_token} = People.AccountToken.build_session_token(account)
+    session_token = %{session_token | desktop_device_hash: device_secret && :crypto.hash(:sha256, device_secret)}
 
     conn
     |> assign(:password_change_session_token, session_token)
@@ -62,16 +77,43 @@ defmodule OperatelyWeb.AccountAuth do
         |> renew_session()
         |> put_token_in_session(token)
         |> maybe_write_remember_me_cookie(token, params)
+        |> put_desktop_cookies(device_secret)
 
       conn ->
         conn
     end)
   end
 
+  def desktop_device_hash(conn) do
+    conn = fetch_cookies(conn, signed: [@device_cookie])
+    if secret = conn.cookies[@device_cookie], do: :crypto.hash(:sha256, secret)
+  end
+
   def log_in_desktop_account(conn, account) do
+    conn = fetch_cookies(conn, signed: [@device_cookie])
+    existing_device = conn.cookies[@device_cookie]
+    secret = existing_device || :crypto.strong_rand_bytes(32)
+    previous_token = if is_nil(existing_device) && conn.cookies["_operately_desktop"] == "1", do: get_session(conn, :account_token)
+    account = record_login(conn, account, nil)
+    token = People.DesktopSessions.approve(account, :crypto.hash(:sha256, secret), previous_token)
+
     conn
+    |> put_desktop_cookies(secret)
+    |> activate_session(token, %{"remember_me" => "true"}, after_login_path(account))
+  end
+
+  def switch_desktop_account(conn, account, token) do
+    conn
+    |> put_flash(:desktop_account, account.email)
+    |> activate_session(token, %{"remember_me" => "true"}, after_login_path(account))
+  end
+
+  defp put_desktop_cookies(conn, nil), do: conn
+
+  defp put_desktop_cookies(conn, secret) do
+    conn
+    |> put_resp_cookie(@device_cookie, secret, sign: true, max_age: @max_age, same_site: "Lax")
     |> put_resp_cookie("_operately_desktop", "1", max_age: @max_age, same_site: "Lax")
-    |> log_in_account(account, %{"remember_me" => "true"})
   end
 
   defp maybe_write_remember_me_cookie(conn, token, %{"remember_me" => "true"}) do
@@ -119,6 +161,10 @@ defmodule OperatelyWeb.AccountAuth do
   It clears all session data for safety. See renew_session.
   """
   def log_out_account(conn) do
+    conn |> end_account_session() |> send_resp(200, "")
+  end
+
+  def end_account_session(conn) do
     account_token = get_session(conn, :account_token)
     account_token && People.delete_account_session_token(account_token)
 
@@ -129,7 +175,6 @@ defmodule OperatelyWeb.AccountAuth do
     conn
     |> renew_session()
     |> delete_resp_cookie(@remember_me_cookie)
-    |> send_resp(200, "")
   end
 
   @doc """

@@ -12,16 +12,16 @@ const createMockIcon = (name) => {
   return component;
 };
 
-// Create a proxy that returns a mock icon for any imported icon
+// Keep each exported component stable across React renders.
 module.exports = new Proxy(
-  {},
+  Object.create(null),
   {
     get: function (target, prop) {
       if (prop === "__esModule") {
         return true;
       }
 
-      return createMockIcon(prop);
+      return (target[prop] ??= createMockIcon(prop));
     },
   },
 );

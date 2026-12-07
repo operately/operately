@@ -147,6 +147,18 @@ defmodule Operately.BlobsTest do
       # URLs should be identical due to time rounding
       assert url1 == url2
     end
+
+    test "S3 attachment signs a safe response filename", ctx do
+      blob = blob_fixture(company_id: ctx.company.id, author_id: ctx.person.id)
+      blob = %{blob | storage_type: :s3}
+      filename = "résumé \"final\"\r\n.mp4"
+
+      {:ok, url} = Blobs.get_signed_get_url(blob, "attachment", filename)
+
+      params = URI.parse(url).query |> URI.decode_query()
+      encoded = URI.encode(filename, &URI.char_unreserved?/1)
+      assert params["response-content-disposition"] == ~s(attachment; filename="#{encoded}"; filename*=utf-8''#{encoded})
+    end
   end
 
   describe "cache-friendly local signed URLs" do
@@ -164,6 +176,18 @@ defmodule Operately.BlobsTest do
 
       # URLs should be identical due to time rounding
       assert url1 == url2
+    end
+
+    test "local attachment signs the requested filename", ctx do
+      blob = blob_fixture(company_id: ctx.company.id, author_id: ctx.person.id)
+      blob = %{blob | storage_type: :local}
+      filename = "résumé \"final\"\r\n.mp4"
+
+      {:ok, url} = Blobs.get_signed_get_url(blob, "attachment", filename)
+
+      params = URI.parse(url).query |> URI.decode_query()
+      assert params["disposition"] == "attachment"
+      assert params["filename"] == filename
     end
   end
 end

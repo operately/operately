@@ -7,7 +7,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
   use OperatelyWeb.Api.Helpers
 
   alias OperatelyWeb.Api.Serializer
-  alias Operately.Goals.{Goal, Permissions}
+  alias Operately.Goals.{CheckInTargets, Goal, Permissions}
   alias Operately.Notifications.UnreadNotificationsLoader
 
   inputs do
@@ -42,15 +42,17 @@ defmodule OperatelyWeb.Api.Goals.Get do
     |> run(:me, fn -> find_me(conn) end)
     |> run(:goal, fn ctx -> load(ctx, inputs, company_read_only(conn)) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.goal.request_info.access_level, :can_view, company_read_only: company_read_only(conn)) end)
-    |> run(:serialized, fn ctx -> serialize(ctx, inputs.include_markdown) end)
+    |> run(:serialized, fn ctx -> serialize(ctx, inputs) end)
     |> respond()
   end
 
-  def serialize(ctx, include_md) do
-    json = Serializer.serialize(ctx.goal, level: :full)
+  defp serialize(ctx, inputs) do
+    viewer = if inputs[:include_kpi_targets], do: ctx.me
+    goal = CheckInTargets.load_last_check_in_visibility(ctx.goal, viewer)
+    json = Serializer.serialize(goal, level: :full)
 
-    if include_md do
-      markdown = Operately.MD.Goal.render(ctx.goal)
+    if inputs.include_markdown do
+      markdown = Operately.MD.Goal.render(goal, viewer)
 
       {:ok, %{goal: json, markdown: markdown}}
     else
@@ -73,7 +75,6 @@ defmodule OperatelyWeb.Api.Goals.Get do
       id: inputs.id,
       company_id: ctx.me.company_id,
       opts: [
-        with_deleted: true,
         preload: preload(inputs, ctx.me),
         auth_preload: auth_preload(inputs),
         after_load: after_load(inputs, ctx.me, company_read_only)
@@ -83,7 +84,12 @@ defmodule OperatelyWeb.Api.Goals.Get do
 
   defp preload(inputs, person) do
     targets = Operately.Goals.targets_with_current_values(person)
-    targets = if inputs[:include_kpi_targets] == false, do: from(t in targets, where: is_nil(t.baseline_period)), else: targets
+    targets =
+      if inputs[:include_kpi_targets] do
+        from t in targets, left_join: k in assoc(t, :kpi), select_merge: %{kpi_name: k.name, kpi_space_id: k.space_id}
+      else
+        from t in targets, where: is_nil(t.baseline_period)
+      end
 
     Inputs.parse_includes(inputs,
       include_champion: :champion,

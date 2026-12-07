@@ -6,10 +6,13 @@
     "declaration": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "sourceMap": false,
-    "sourceRoot": ""
+    "sourceMap": false
   },
-  "files": ["src/index.tsx", "src/global.d.ts", "src/types/react-datepicker.d.ts"],
+  "watchOptions": {
+    "watchFile": "dynamicPriorityPolling",
+    "watchDirectory": "dynamicPriorityPolling"
+  },
+  "files": ["src/index.tsx", "src/global.d.ts", "src/styles.d.ts"],
   "include": [],
   "exclude": ["node_modules", "dist"]
 }

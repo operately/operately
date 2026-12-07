@@ -236,7 +236,7 @@ defmodule OperatelyWeb.Api.Spaces.ListTest do
       other_company = company_fixture()
       other_company_group = Operately.Access.get_group!(company_id: other_company.id, tag: :standard)
       Binding.changeset(%{context_id: secret_context.id, group_id: other_company_group.id, access_level: Binding.full_access()}) |> Repo.insert!()
-      Repo.soft_delete!(ctx.deleted)
+      assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.deleted, :company))
 
       assert {200, response} = query(ctx.conn, [:spaces, :list], %{include_access_levels: true})
       assert Enum.map(response.spaces, & &1.name) == ["Confidential", "General", "Internal", "Public", "Secret"]

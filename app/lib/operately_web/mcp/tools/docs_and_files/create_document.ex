@@ -59,12 +59,9 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocument do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this document. Defaults to none beyond the author."
+                description: "Person IDs to notify on publication. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
-            "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this resource hub. Defaults to false."
-              )
+            "notify_everyone" => JsonSchema.boolean("Enable the existing broadcast on publication. Defaults to true only when both notification options are omitted.")
           },
           required: ["name", "content"]
         ),
@@ -85,7 +82,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocument do
          {:ok, post_as_draft} <- OperatelyWeb.Mcp.CollaborationInputs.boolean(Map.get(arguments, "post_as_draft", false)),
          {:ok, folder_id} <- Helpers.decode_optional_id(arguments["folder_id"]),
          {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(arguments["content"]),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
+         {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       DocumentCreate.call(
         conn,
         Map.merge(

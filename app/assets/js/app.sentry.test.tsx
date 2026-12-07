@@ -36,6 +36,7 @@ it("registers the expected request filter for automatic browser capture", () => 
       config,
     });
     expect(beforeSend?.(event, { originalException: error })).toBeNull();
+    expect(beforeSend?.(event, { originalException: new Error("Unexpected failure") })).toBe(event);
   } finally {
     consoleError.mockRestore();
   }

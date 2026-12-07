@@ -41,7 +41,6 @@ defmodule Operately.Messages.Message do
     timestamps()
     requester_access_level()
     request_info()
-    soft_delete()
   end
 
   def changeset(attrs) do
@@ -68,7 +67,7 @@ defmodule Operately.Messages.Message do
   end
 
   def getter_profile(:default), do: %Profile{access_contexts: [:access_context, :project_access_context, :goal_access_context]}
-  def getter_profile(:discussion), do: %{getter_profile(:default) | scope: &with_active_goal/1}
+  def getter_profile(:discussion), do: getter_profile(:default)
   def getter_profile(:space_discussion), do: %Profile{scope: &board_owned/1}
   def getter_profile(:project_discussion), do: %Profile{scope: &published_project_discussions/1, access_contexts: [:project_access_context]}
   def getter_profile(:goal_discussion), do: %Profile{scope: &published_goal_discussions/1, access_contexts: [:goal_access_context]}
@@ -87,10 +86,7 @@ defmodule Operately.Messages.Message do
   end
 
   def published_goal_discussions(query \\ __MODULE__) do
-    from(m in query,
-      join: goal in assoc(m, :goal),
-      where: m.state == :published and is_nil(goal.deleted_at)
-    )
+    from(m in query, where: not is_nil(m.goal_id) and m.state == :published)
   end
 
   def published_or_authored_by(query, nil), do: from(m in query, where: m.state == :published)
@@ -111,13 +107,6 @@ defmodule Operately.Messages.Message do
       order_by: [desc: m.published_at, desc: m.id]
     )
     |> published_or_authored_by(draft_author)
-  end
-
-  defp with_active_goal(query) do
-    from(m in query,
-      left_join: goal in assoc(m, :goal),
-      where: is_nil(goal.deleted_at)
-    )
   end
 
   defp board_owned(query), do: from(m in query, where: not is_nil(m.messages_board_id))

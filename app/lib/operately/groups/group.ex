@@ -30,7 +30,6 @@ defmodule Operately.Groups.Group do
     field :permissions, :any, virtual: true
 
     timestamps()
-    soft_delete()
     requester_access_level()
     request_info()
   end
@@ -41,7 +40,7 @@ defmodule Operately.Groups.Group do
 
   def changeset(group, attrs) do
     group
-    |> cast(attrs, [:company_id, :name, :mission, :deleted_at])
+    |> cast(attrs, [:company_id, :name, :mission])
     |> cast_embed(:tools)
     |> put_default_tools()
     |> validate_required([:company_id, :name, :mission])

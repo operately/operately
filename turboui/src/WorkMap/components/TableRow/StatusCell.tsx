@@ -77,8 +77,11 @@ interface Props {
 }
 
 export function StatusCell({ item, hide, editor, hideOnMobile }: Props) {
+  const { t } = useTranslation();
   if (hide) return null;
   const { canEdit, displayedStatus, saving, changeStatus } = editor;
+  const status = item.taskStatus ?? item.status;
+  const customLabel = item.type !== "task" && status === "pending" ? t("Check-in pending") : undefined;
 
   return (
     <td className={classNames("py-2 px-2 md:px-4", hideOnMobile && "hidden lg:table-cell")}>
@@ -93,7 +96,7 @@ export function StatusCell({ item, hide, editor, hideOnMobile }: Props) {
           testId={`task-status-${item.id}`}
         />
       ) : (
-        <StatusBadge status={item.taskStatus || item.status} />
+        <StatusBadge status={status} customLabel={customLabel} />
       )}
     </td>
   );

@@ -29,7 +29,7 @@ defmodule Operately.MD.Goal.CheckIns do
 
     #{render_status_overview(check_in)}
 
-    #{render_targets(check_in.targets || [])}
+    #{render_targets(Operately.Goals.CheckInTargets.visible_targets(check_in))}
 
     #{render_checklist(check_in.checks || [])}
 

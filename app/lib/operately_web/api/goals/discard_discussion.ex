@@ -8,7 +8,7 @@ defmodule OperatelyWeb.Api.Goals.DiscardDiscussion do
 
   alias Operately.Messages
   alias Operately.Messages.Permissions
-  alias Operately.Operations.MessageArchiving
+  alias Operately.Operations.MessageDeleting
 
   inputs do
     field :id, :id, null: false
@@ -18,8 +18,8 @@ defmodule OperatelyWeb.Api.Goals.DiscardDiscussion do
     person = me(conn)
 
     with {:ok, %{goal_id: goal_id} = message} when not is_nil(goal_id) <- Messages.get_discussion(person, id: inputs.id),
-         {:ok, :allowed} <- Permissions.check_archive(person, message, company_read_only: company_read_only(conn)),
-         {:ok, _} <- MessageArchiving.run(person, message) do
+         {:ok, :allowed} <- Permissions.check_delete(person, message, company_read_only: company_read_only(conn)),
+         {:ok, _} <- MessageDeleting.run(person, message) do
       {:ok, %{}}
     else
       {:ok, %Messages.Message{}} -> {:error, :not_found}

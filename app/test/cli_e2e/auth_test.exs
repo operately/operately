@@ -99,6 +99,18 @@ defmodule Operately.CliE2E.AuthTest do
   end
 
   @tag ownership_timeout: 60_000
+  test "restarting email-code login uses the first email during the cooldown", ctx do
+    ctx
+    |> Steps.use_profile("retry-email-code")
+    |> Steps.mistype_email_code()
+    |> Steps.log_in_with_email_code_flags()
+    |> Steps.assert_login_succeeded()
+
+    assert_email_sent(to: ctx.account.email)
+    assert_no_email_sent()
+  end
+
+  @tag ownership_timeout: 60_000
   test "email-code auth with flags only leaves the verification code prompt", ctx do
     ctx
     |> Steps.use_profile("email-code-flags-e2e")

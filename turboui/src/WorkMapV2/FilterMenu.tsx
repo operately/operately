@@ -53,7 +53,7 @@ function useFields(items: WorkMapV2Item[], spaceId?: string) {
     on_track: t("On track"),
     caution: t("Caution"),
     off_track: t("Off track"),
-    pending: t("Pending"),
+    pending: t("Check-in pending"),
     outdated: t("Outdated"),
   };
   const dates = {

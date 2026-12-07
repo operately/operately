@@ -29,10 +29,13 @@ defmodule OperatelyWeb.Mcp.Tools.FetchTest do
       assert project_payload.resource.type == "project"
       assert is_binary(hd(project_payload.content).text)
 
+      kpi = Operately.KpisFixtures.kpi_fixture(person, space_id: space.id)
+      measured = goal_target_fixture(goal, name: "Measured growth", kpi_id: kpi.id, baseline_period: ~D[2026-10-01])
+
       assert {:ok, goal_payload} = Fetch.call(conn, %{"url" => Paths.to_url(Paths.goal_path(company, goal))})
       assert goal_payload.url == Paths.to_url(Paths.goal_path(company, goal))
       assert goal_payload.resource.type == "goal"
-      assert is_binary(hd(goal_payload.content).text)
+      assert hd(goal_payload.content).text =~ measured.name
 
       assert {:ok, milestone_payload} = Fetch.call(conn, %{"url" => Paths.to_url(Paths.project_milestone_path(company, milestone))})
       assert milestone_payload.url == Paths.to_url(Paths.project_milestone_path(company, milestone))

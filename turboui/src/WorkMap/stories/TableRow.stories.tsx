@@ -59,7 +59,7 @@ const meta = {
   decorators: [
     (Story) => (
       <div className="w-full overflow-x-auto">
-        <table className="w-full border-collapse">
+        <table className="w-full border-separate border-spacing-0">
           <Story />
         </table>
       </div>
@@ -571,7 +571,7 @@ export const PrivacyLevels: Story = {
     return (
       <div className="pb-4">
         <h3 className="text-lg font-medium mb-4">Privacy Indicator Variants</h3>
-        <table className="w-full border-collapse">
+        <table className="w-full border-separate border-spacing-0">
           <TableHeader tab={args.tab} columnOptions={args.columnOptions} />
           <tbody>
             <StoryTableRow {...args} item={publicItem} isLast={false} />

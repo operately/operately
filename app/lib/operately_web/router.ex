@@ -73,6 +73,7 @@ defmodule OperatelyWeb.Router do
     pipe_through([:browser, :require_authenticated_account])
 
     get("/blobs/:id", BlobController, :get)
+    get("/desktop/avatars/:id", DesktopSessionController, :avatar)
   end
 
   scope "/:company_id/exports/markdown", OperatelyWeb do
@@ -88,6 +89,10 @@ defmodule OperatelyWeb.Router do
     delete("/accounts/log_out", AccountSessionController, :delete)
 
     get("/desktop", DesktopSessionController, :start)
+    get("/desktop/add", DesktopSessionController, :add)
+    get("/desktop/accounts", DesktopSessionController, :accounts)
+    post("/desktop/switch", DesktopSessionController, :switch)
+    post("/desktop/change-browser-account", DesktopSessionController, :change_browser_account)
     get("/desktop/authorize", DesktopSessionController, :authorize)
     post("/desktop/authorize", DesktopSessionController, :authorize)
     get("/desktop/finish", DesktopSessionController, :finish)

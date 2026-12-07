@@ -11,7 +11,8 @@ defmodule Operately.MixProject do
       aliases: aliases(),
       deps: deps(),
       dialyzer: dialyzer(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      releases: releases()
     ]
   end
 
@@ -34,7 +35,7 @@ defmodule Operately.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:bcrypt_elixir, "~> 3.1"},
+      {:bcrypt_elixir, "~> 4.0"},
       {:phoenix, "~> 1.8.17"},
       {:phoenix_ecto, "~> 4.7.0"},
       {:ecto, "~> 3.13", override: true},
@@ -65,6 +66,18 @@ defmodule Operately.MixProject do
       {:tesla, "~> 1.18"},
       {:telemetry_metrics_statsd, "~> 0.7.0"},
       {:sentry, "~> 14.0"},
+
+      # OpenTelemetry: traces and metrics, sent to the OpenTelemetry Collector.
+      # Metrics live in the *_experimental packages, the metrics API is not stable yet.
+      {:opentelemetry_api, "~> 1.5"},
+      {:opentelemetry, "~> 1.7"},
+      {:opentelemetry_exporter, "~> 1.11"},
+      {:opentelemetry_api_experimental, "~> 0.6"},
+      {:opentelemetry_experimental, "~> 0.6"},
+      {:opentelemetry_cowboy, "~> 1.0"},
+      {:opentelemetry_phoenix, "~> 2.0"},
+      {:opentelemetry_ecto, "~> 1.2"},
+      {:opentelemetry_oban, "~> 1.2"},
       {:swoosh, "~> 1.30.0"},
       {:gen_smtp, "~> 1.1"},
       {:gettext, "~> 1.0"},
@@ -83,6 +96,20 @@ defmodule Operately.MixProject do
 
       # only in dev/test
       {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
+    ]
+  end
+
+  # The OpenTelemetry SDK must not take the node down if it crashes, so it is
+  # started as a temporary application in the release.
+  defp releases do
+    [
+      operately: [
+        applications: [
+          opentelemetry_exporter: :permanent,
+          opentelemetry: :temporary,
+          opentelemetry_experimental: :temporary
+        ]
+      ]
     ]
   end
 

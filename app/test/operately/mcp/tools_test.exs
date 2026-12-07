@@ -169,7 +169,7 @@ defmodule Operately.Mcp.ToolsTest do
     "delete_task",
     "delete_project_check_in",
     "delete_goal_check_in",
-    "archive_space_discussion",
+    "delete_space_discussion",
     "discard_goal_discussion",
     "discard_project_discussion",
     "copy_folder",

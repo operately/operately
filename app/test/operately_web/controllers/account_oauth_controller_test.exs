@@ -16,6 +16,26 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
   end
 
   describe "callback/2" do
+    test "CLI Google login without an invite token revokes personal provisioning invitations", ctx do
+      invites = personal_invites_across_companies_fixture()
+      account = invites.account
+      assert is_nil(account.first_login_at)
+      {:ok, session, _token} = Operately.People.CliAuthSession.create_pending_google_session()
+
+      conn =
+        ctx.conn
+        |> init_test_session(%{oauth_cli_auth_session_id: session.id})
+        |> assign(:ueberauth_auth, %{info: %{email: account.email, name: account.full_name, image: "http://example.com/image.png"}})
+        |> get("/accounts/auth/google/callback", %{"provider" => "google"})
+
+      assert redirected_to(conn) == Paths.cli_login_success_path(session.id)
+      refute get_session(conn, :account_token)
+      assert Operately.Repo.reload!(session).status == :authenticated
+      assert Operately.Repo.reload!(session).account_id == account.id
+      assert Operately.Repo.reload!(account).first_login_at
+      refute Operately.Repo.reload!(invites.invitation_a).is_active
+    end
+
     test "resumes template creation after Google authentication", ctx do
       account = account_fixture()
       path = "/templates/example/use"

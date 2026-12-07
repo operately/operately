@@ -5,6 +5,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Goals.Goal do
     %{
       id: OperatelyWeb.Paths.goal_id(goal),
       name: goal.name,
+      my_role: goal.my_role,
       permissions: OperatelyWeb.Api.Serializer.serialize(goal.permissions, level: :full),
       targets: OperatelyWeb.Api.Serializer.serialize(goal.targets),
       space: serialize_space(goal.group),
@@ -14,14 +15,12 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Goals.Goal do
       success: goal.success == "yes",
       status: Goal.status(goal) |> Atom.to_string(),
       last_check_in_id: goal.last_check_in_id && OperatelyWeb.Paths.goal_update_id(goal.last_check_in_id),
-      is_archived: goal.deleted_at != nil,
       is_closed: goal.closed_at != nil,
       is_outdated: Operately.Goals.outdated?(goal),
       closed_by: OperatelyWeb.Api.Serializer.serialize(goal.closed_by),
       closed_at: OperatelyWeb.Api.Serializer.serialize(goal.closed_at),
       inserted_at: OperatelyWeb.Api.Serializer.serialize(goal.inserted_at),
-      updated_at: OperatelyWeb.Api.Serializer.serialize(goal.updated_at),
-      archived_at: OperatelyWeb.Api.Serializer.serialize(goal.deleted_at)
+      updated_at: OperatelyWeb.Api.Serializer.serialize(goal.updated_at)
     }
   end
 

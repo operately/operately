@@ -50,11 +50,11 @@ defmodule Operately.Features.Discussions.PublishingTest do
     |> Steps.assert_discussion_is_posted_with_attachment()
   end
 
-  feature "archive a discussion", ctx do
+  feature "delete a discussion", ctx do
     ctx
     |> Steps.given_a_discussion_exists()
-    |> Steps.archive_discussion()
-    |> Steps.assert_discussion_is_archived()
+    |> Steps.delete_discussion()
+    |> Steps.assert_discussion_is_deleted()
     |> Steps.assert_discussion_feed_events()
   end
 end

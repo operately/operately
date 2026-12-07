@@ -353,11 +353,11 @@ it.each(tableFixtures.filter((fixture) => fixture.name !== "attachments in cells
   },
 );
 
-it("renders a truncated table summary through the current editor schema", async () => {
+it("renders a truncated table summary from a serialized document", async () => {
   const fixture = tableFixtures[0];
   if (!fixture) throw new Error("Table fixture is required");
   const { container } = render(
-    <Summary content={fixture.document} characterCount={30} mentionedPersonLookup={async () => null} />,
+    <Summary content={JSON.stringify(fixture.document)} characterCount={30} mentionedPersonLookup={async () => null} />,
   );
   await waitFor(() => expect(container.textContent).toContain("Name | Notes"));
   expect(container.textContent).toContain("...");

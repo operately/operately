@@ -1429,6 +1429,7 @@ export interface BillingRecommendedUpgrade {
 
 export interface Blob {
   __typename: "blob";
+  storageType?: BlobStorageType | null;
   id?: string | null;
   status?: string | null;
   filename?: string | null;
@@ -1705,9 +1706,7 @@ export interface Goal {
   lastCheckInId?: Id | null;
   lastCheckIn?: GoalProgressUpdate | null;
   permissions?: GoalPermissions | null;
-  isArchived?: boolean | null;
   isClosed?: boolean | null;
-  archivedAt?: string | null;
   isOutdated?: boolean | null;
   space?: Space | null;
   myRole?: string | null;
@@ -1796,6 +1795,7 @@ export interface GoalRetrospective {
 }
 
 export interface GoalTargetUpdates {
+  baselinePeriod?: string | null;
   id?: string | null;
   index?: number | null;
   name?: string | null;
@@ -1867,6 +1867,7 @@ export interface Kpi {
   spaceId: Id;
   description?: string | null;
   champion?: Person | null;
+  measuredGoals?: Goal[];
   latestEntry?: KpiEntry | null;
   entries?: KpiEntry[] | null;
   annotations?: KpiAnnotation[] | null;
@@ -2051,7 +2052,7 @@ export interface Project {
   closedAt?: string | null;
   retrospective?: ProjectRetrospective | null;
   description?: string | null;
-  goalId: string;
+  goalId: string | null;
   goal?: Goal | null;
   lastCheckIn?: ProjectCheckIn | null;
   milestones?: Milestone[] | null;
@@ -2761,6 +2762,9 @@ export interface Target {
   id?: Id | null;
   index?: number | null;
   kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
+  readingPeriod?: string | null;
   baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
@@ -3187,6 +3191,8 @@ export type BillingAccessStateReason = "past_due" | "over_limit_after_downgrade"
 export type BillingInterval = "monthly" | "yearly";
 
 export type BillingStatus = "free" | "active" | "past_due" | "canceled";
+
+export type BlobStorageType = "s3" | "local";
 
 export type CheckInState = "draft" | "scheduled" | "published";
 

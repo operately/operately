@@ -94,7 +94,8 @@ defmodule OperatelyWeb.Api.ExternalMutations.AuthTest do
         inputs = resolve_inputs(row.inputs, ctx)
         ctx = Factory.add_api_token(ctx, :api_token, :creator, read_only: false)
 
-        assert {200, response} = external_mutation(ctx.conn, ctx.api_token, row.mutation_name, inputs)
+        {status, response} = external_mutation(ctx.conn, ctx.api_token, row.mutation_name, inputs)
+        assert status == row.expected_status
         row.assert_fn.(response, ctx)
       end
     end

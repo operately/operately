@@ -18,6 +18,30 @@ defmodule Operately.Assignments.LoaderTest do
     |> Factory.add_space_member(:reviewer, :space)
   end
 
+  test "count runs one database query and returns the pending total", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project(:project, :space, champion: :champion, reviewer: :reviewer)
+      |> set_next_check_in_date(:project, days_ago(1))
+
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :telemetry.attach(
+      handler_id,
+      [:operately, :repo, :query],
+      fn _, _, _, _ -> send(caller, {:count_query, handler_id}) end,
+      nil
+    )
+
+    try do
+      assert Loader.count(ctx.champion) == 1
+      assert count_queries(handler_id) == 1
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
   describe "project check-ins" do
     test "when the next check-in date is in the past or today, returns as assignment", ctx do
       ctx = Factory.add_project(ctx, :project, :space, champion: :champion, reviewer: :reviewer)
@@ -459,7 +483,7 @@ defmodule Operately.Assignments.LoaderTest do
 
       assert Loader.load(ctx.reviewer, ctx.company) == []
 
-      Repo.soft_delete(ctx.space)
+      assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
       assert Loader.load(ctx.champion, ctx.company) == []
     end
 
@@ -754,6 +778,14 @@ defmodule Operately.Assignments.LoaderTest do
   end
 
   # Helper functions
+  defp count_queries(handler_id) do
+    receive do
+      {:count_query, ^handler_id} -> 1 + count_queries(handler_id)
+    after
+      0 -> 0
+    end
+  end
+
   defp acknowledge_goal_update(ctx, update_key, person_key) do
     {:ok, update} =
       ctx[update_key]

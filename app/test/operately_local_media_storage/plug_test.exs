@@ -87,6 +87,76 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
   end
 
   describe "GET requests" do
+    test "multipart HTML uploads cannot become inline through metadata or signed URL edits" do
+      ctx = Factory.setup(%{})
+      html = "<!doctype html><script>window.localUploadMarker = true</script>"
+      blob = Operately.BlobsFixtures.blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, filename: "preview.png", content_type: "image/png", size: byte_size(html)})
+      on_exit(fn -> File.rm("/media/#{Operately.Blobs.Blob.path(blob)}") end)
+      assert upload(blob, html).status == 200
+      {:ok, signed_url} = Operately.Blobs.SignedUrls.Local.get_signed_get_url(blob, "attachment")
+      uri = URI.parse(signed_url)
+      params = URI.decode_query(uri.query)
+
+      conn = get_file(Operately.Blobs.Blob.path(blob), Map.put(params, "disposition", "inline"))
+      assert_safe_download(conn, html)
+    end
+
+    test "active and ambiguous media download as attachments" do
+      for bytes <- ["<svg></svg>", "%PDF-1.7", <<24::32, "ftypavif", 0::32, "avifmp42", 9::32, "meta", 0, 9::32, "mdat", 0>>] do
+        assert_safe_download(get_file(stored_file(bytes)), bytes)
+      end
+    end
+
+    test "only complete media fixtures open inline with their canonical MIME type" do
+      for {extension, mime} <- [{"png", "image/png"}, {"jpg", "image/jpeg"}, {"gif", "image/gif"}, {"webp", "image/webp"}, {"avif", "image/avif"}, {"mp4", "video/mp4"}, {"webm", "video/webm"}] do
+        bytes = File.read!("test/fixtures/local_media/preview.#{extension}")
+        conn = get_file(stored_file(bytes))
+        assert Plug.Conn.get_resp_header(conn, "content-type") == [mime]
+        assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+        assert ["inline;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
+
+        for length <- [12, byte_size(bytes) - 1] do
+          incomplete = binary_part(bytes, 0, length)
+          assert_safe_download(get_file(stored_file(incomplete)), incomplete)
+        end
+      end
+    end
+
+    test "recognized media honors inline requests and otherwise downloads" do
+      path = stored_file(File.read!("test/fixtures/local_media/preview.png"))
+
+      for {requested, expected} <- [{"inline", "inline"}, {"attachment", "attachment"}, {"invalid", "attachment"}] do
+        conn = get_file(path, %{"disposition" => requested, "filename" => "preview.png"})
+        assert Plug.Conn.get_resp_header(conn, "content-disposition") == [~s(#{expected}; filename="preview.png")]
+      end
+    end
+
+    test "a JPEG with metadata larger than 4 KiB still opens inline" do
+      <<0xFF, 0xD8, image::binary>> = File.read!("test/fixtures/local_media/preview.jpg")
+      comment = :binary.copy("a", 5120)
+      jpeg = <<0xFF, 0xD8, 0xFF, 0xFE, byte_size(comment) + 2::16, comment::binary, image::binary>>
+      conn = get_file(stored_file(jpeg))
+
+      assert Plug.Conn.get_resp_header(conn, "content-type") == ["image/jpeg"]
+      assert ["inline;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
+    end
+
+    test "a JPEG ending inside the scan header downloads even with its end marker intact" do
+      jpeg = File.read!("test/fixtures/local_media/preview.jpg")
+      {scan_offset, _} = :binary.match(jpeg, <<0xFF, 0xDA>>)
+      header_length = :binary.decode_unsigned(binary_part(jpeg, scan_offset + 2, 2))
+      incomplete = binary_part(jpeg, 0, scan_offset + 2 + header_length - 1) <> <<0xFF, 0xD9>>
+
+      assert_safe_download(get_file(stored_file(incomplete)), incomplete)
+    end
+
+    test "filenames are encoded without allowing response header injection" do
+      filename = "résumé \"\\\r\n.html"
+      conn = get_file(stored_file("hello"), %{"filename" => filename, "disposition" => "inline"})
+      encoded = URI.encode(filename, &URI.char_unreserved?/1)
+      assert Plug.Conn.get_resp_header(conn, "content-disposition") == [~s(attachment; filename="#{encoded}"; filename*=utf-8''#{encoded})]
+    end
+
     test "returns 404 for a missing file without file cache or disposition headers" do
       path = "missing-#{Ecto.UUID.generate()}/image.png"
       token = Tokens.gen_get_token(path)
@@ -214,7 +284,7 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
       assert result == conn
     end
 
-    test "PUT requests upload files to nested paths" do
+    test "uploads and retrieves files using nested signed paths" do
       ctx = Factory.setup(%{})
       blob = Operately.BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.account.id})
 
@@ -222,8 +292,35 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
       on_exit(fn -> File.rm(destination) end)
 
       assert upload(blob, "hello").status == 200
-      assert File.read!(destination) == "hello"
+      {:ok, url} = Operately.Blobs.SignedUrls.Local.get_signed_get_url(blob, "attachment")
+      assert {:ok, response} = Req.get(url, retry: false, decode_body: false)
+      assert response.status == 200
+      assert response.body == "hello"
     end
+  end
+
+  defp stored_file(bytes) do
+    path = "local-media-#{Ecto.UUID.generate()}"
+    File.mkdir_p!("/media")
+    File.write!("/media/#{path}", bytes)
+    on_exit(fn -> File.rm("/media/#{path}") end)
+    path
+  end
+
+  defp get_file(path, params \\ %{}) do
+    query = params |> Map.put_new("token", Tokens.gen_get_token(path)) |> URI.encode_query()
+
+    conn(:get, "/#{path}?#{query}")
+    |> Plug.Conn.fetch_query_params()
+    |> OperatelyLocalMediaStorage.Plug.call(OperatelyLocalMediaStorage.Plug.init([]))
+  end
+
+  defp assert_safe_download(conn, bytes) do
+    assert conn.status == 200
+    assert conn.resp_body == bytes
+    assert Plug.Conn.get_resp_header(conn, "content-type") == ["application/octet-stream"]
+    assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+    assert ["attachment;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
   end
 
   defp upload(blob, contents) do

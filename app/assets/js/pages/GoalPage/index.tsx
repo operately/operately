@@ -34,6 +34,7 @@ import {
   useResourceHubDocsQueries,
   type ResourceHubDocsAndFilesData as GoalDocsAndFilesData,
 } from "@/models/resourceHubs/docsQueries";
+import { useKpiTargetEditor } from "./useKpiTargetEditor";
 import { useChecklists } from "./useChecklists";
 import { loader, useLoadedData, useRefresh } from "./loader";
 import { useGoalContentQueries } from "./contentQueries";
@@ -56,6 +57,8 @@ function Page() {
   const currentUser = useMe();
   const showKpiTargets = useWorkMapV2Enabled();
   const kpiLinks = useKpiGoalLinks(goal.id, showKpiTargets);
+
+  const kpiTargetEditor = useKpiTargetEditor(goal.id, showKpiTargets && goal.permissions.canEdit);
 
   const updateName = Goals.useUpdateGoalName();
   const updateDescription = Goals.useUpdateGoalDescription();
@@ -179,7 +182,7 @@ function Page() {
     onRefresh: refreshDocsAndGoal,
   });
 
-  const initialTargets = React.useMemo(() => prepareTargets(goal.targets), [goal.targets]);
+  const initialTargets = React.useMemo(() => prepareTargets(paths, goal.targets), [paths, goal.targets]);
 
   const { targets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex } = Goals.useGoalTargets(
     { goalId: goal.id, initialTargets, showKpiTargets },
@@ -220,6 +223,7 @@ function Page() {
   const props: GoalPage.Props = {
     ...spaceProps,
     kpiLinks,
+    kpiTargetEditor,
     closeLink: paths.goalClosePath(goal.id),
     reopenLink: paths.goalReopenPath(goal.id),
     newCheckInLink: paths.goalCheckInNewPath(goal.id),
@@ -460,7 +464,7 @@ function GoalFeedItems({ goalId }: { goalId: string }) {
   return <Feed pagination={pagination} items={data?.activities || []} page="goal" testId="goal-feed" />;
 }
 
-function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["targets"] {
+function prepareTargets(paths: Paths, targets: Target[] | null | undefined): GoalPage.Props["targets"] {
   if (!targets) return [];
 
   return targets.map((target) => {
@@ -478,6 +482,16 @@ function prepareTargets(targets: Target[] | null | undefined): GoalPage.Props["t
       to: target.to,
       value: target.value ?? null,
       canUpdateValue: !target.baselinePeriod,
+      kpiId: target.kpiId,
+      baselinePeriod: target.baselinePeriod,
+      kpiSource:
+        target.kpiId && target.kpiName && target.kpiSpaceId
+          ? {
+              name: target.kpiName,
+              href: paths.spaceKpiPath(target.kpiSpaceId, target.kpiId),
+              readingPeriod: target.readingPeriod ?? null,
+            }
+          : undefined,
       unit: target.unit,
       index: target.index,
       mode: "view" as const,

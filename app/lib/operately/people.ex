@@ -107,13 +107,30 @@ defmodule Operately.People do
     )
   end
 
-  def mark_account_first_login(%Account{first_login_at: nil} = account) do
-    account
-    |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
-    |> Repo.update()
-  end
+  def mark_account_first_login(%Account{} = account) do
+    # A caller may still hold an account loaded before another invitation completed.
+    Repo.transaction(fn ->
+      case Repo.one(from a in Account, where: a.id == ^account.id, lock: "FOR UPDATE") do
+        %Account{first_login_at: nil} = current ->
+          changeset = Ecto.Changeset.change(current, first_login_at: DateTime.utc_now() |> DateTime.truncate(:second))
 
-  def mark_account_first_login(%Account{} = account), do: {:ok, account}
+          case Repo.update(changeset) do
+            {:ok, updated} ->
+              Operately.InviteLinks.revoke_personal_invite_links_for_account(updated.id)
+              updated
+
+            {:error, changeset} ->
+              Repo.rollback(changeset)
+          end
+
+        %Account{} = current ->
+          current
+
+        nil ->
+          Repo.rollback(:not_found)
+      end
+    end)
+  end
 
   defdelegate insert_person(multi, callback), to: Operately.People.InsertPersonIntoOperation, as: :insert
 

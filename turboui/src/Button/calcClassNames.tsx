@@ -2,7 +2,7 @@ import classNames from "../utils/classnames";
 import { BaseButtonProps } from "./UnstalyedButton";
 
 export function calcClassName(
-  props: BaseButtonProps,
+  props: Pick<BaseButtonProps, "size" | "className" | "loading" | "disabled">,
   { normal, loading, always, disabled }: { normal: string; loading: string; always: string; disabled: string },
 ) {
   const size = props.size || "base";
