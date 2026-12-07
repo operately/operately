@@ -13,6 +13,13 @@ defmodule OperatelyWeb.Api.Mutations.CreateBlobTest do
   describe "create_blob functionality" do
     setup :register_and_log_in_account
 
+    test "it returns no blobs when files are omitted", ctx do
+      initial_blob_count = Repo.aggregate(Operately.Blobs.Blob, :count, :id)
+
+      assert {200, %{blobs: []}} = mutation(ctx.conn, :create_blob, %{})
+      assert Repo.aggregate(Operately.Blobs.Blob, :count, :id) == initial_blob_count
+    end
+
     test "it creates a new blob record in the database", ctx do
       assert {200, res} =
                mutation(ctx.conn, :create_blob, %{
@@ -133,6 +140,23 @@ defmodule OperatelyWeb.Api.Mutations.CreateBlobTest do
 
       assert res.message == "File size must be a non-negative integer"
       assert Repo.aggregate(Operately.Blobs.Blob, :count, :id) == initial_blob_count
+    end
+  end
+
+  describe "external create_blob with no files" do
+    setup ctx do
+      ctx
+      |> Factory.setup()
+      |> Factory.add_api_token(:write_token, :creator, read_only: false)
+    end
+
+    for {name, inputs} <- [{"omitted", %{}}, {"null", %{files: nil}}, {"empty", %{files: []}}] do
+      test "returns no blobs for #{name} files", ctx do
+        initial_blob_count = Repo.aggregate(Operately.Blobs.Blob, :count, :id)
+
+        assert {200, %{blobs: []}} = external_mutation(ctx.conn, ctx.write_token, :create_blob, unquote(Macro.escape(inputs)))
+        assert Repo.aggregate(Operately.Blobs.Blob, :count, :id) == initial_blob_count
+      end
     end
   end
 

@@ -66,6 +66,7 @@ it("derives the warning from real cached goal and project queries", async () => 
       { id: "closed-project", goalId: goal.id, state: "closed" },
       { id: "unrelated-project", goalId: "unrelated", state: "active" },
       { id: "closed-goal-project", goalId: "closed", state: "active" },
+      { id: "restricted-goal-project", goalId: null, state: "active" },
     ],
   );
   const inputs = await visit();

@@ -664,39 +664,6 @@ defmodule Operately.Support.Features.UI do
     end)
   end
 
-  def select_day_in_datepicker(ctx, testid: testid, date: date) do
-    is_current_month = date.month == Date.utc_today().month
-    is_last_month = date.month == get_last_month()
-    is_next_month = date.month == get_next_month()
-
-    day =
-      if date.day < 10 do
-        "00#{date.day}"
-      else
-        "0#{date.day}"
-      end
-
-    ctx
-    |> click(testid: testid)
-    |> then(fn ctx ->
-      cond do
-        is_current_month ->
-          ctx
-          |> click(css: ".react-datepicker__day.react-datepicker__day--#{day}:not(.react-datepicker__day--disabled)")
-
-        is_last_month ->
-          ctx
-          |> click(css: ".react-datepicker__navigation.react-datepicker__navigation--prev")
-          |> click(css: ".react-datepicker__day.react-datepicker__day--#{day}")
-
-        is_next_month ->
-          ctx
-          |> click(css: ".react-datepicker__navigation.react-datepicker__navigation--next")
-          |> click(css: ".react-datepicker__day.react-datepicker__day--#{day}:not(.react-datepicker__day--disabled)")
-      end
-    end)
-  end
-
   def select_day_in_date_field(ctx, testid: testid, date: date) do
     Operately.Support.Features.UI.DateField.select_day_in_date_field(ctx, testid: testid, date: date)
   end
@@ -719,19 +686,5 @@ defmodule Operately.Support.Features.UI do
 
   def get_all_cookies(state) do
     Browser.cookies(state.session)
-  end
-
-  defp get_next_month do
-    case Date.utc_today().month + 1 do
-      13 -> 1
-      month -> month
-    end
-  end
-
-  defp get_last_month do
-    case Date.utc_today().month - 1 do
-      0 -> 12
-      month -> month
-    end
   end
 end

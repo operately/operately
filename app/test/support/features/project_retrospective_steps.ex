@@ -4,6 +4,7 @@ defmodule Operately.Support.Features.ProjectRetrospectiveSteps do
   alias Operately.Support.Features.FeedSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.EmailSteps
+  alias Operately.Access.Binding
 
   step :setup, ctx do
     ctx
@@ -20,6 +21,98 @@ defmodule Operately.Support.Features.ProjectRetrospectiveSteps do
       |> UI.assert_text("This project was closed on")
       |> UI.click_text("retrospective")
     end)
+  end
+
+  step :create_retrospective_in_inaccessible_space, ctx do
+    ctx
+    |> Factory.add_company_member(:secret_champion)
+    |> Factory.add_company_member(:secret_reviewer)
+    |> Factory.add_space(:secret_space, company_permissions: Binding.no_access())
+    |> Factory.add_project(:secret_project, :secret_space, champion: :secret_champion, reviewer: :secret_reviewer)
+    |> Factory.add_project_retrospective(:secret_retrospective, :secret_project, :secret_champion)
+    |> then(fn ctx ->
+      {:ok, project} = Operately.Projects.update_project(ctx.secret_project, %{status: "closed", closed_at: DateTime.utc_now()})
+      %{ctx | secret_project: project}
+    end)
+    |> Factory.log_in_person(:secret_champion)
+  end
+
+  step :visit_secret_retrospective_page, ctx do
+    UI.visit(ctx, Paths.project_retrospective_path(ctx.company, ctx.secret_project))
+  end
+
+  step :visit_secret_retrospective_edit_page, ctx do
+    UI.visit(ctx, Paths.project_retrospective_path(ctx.company, ctx.secret_project) <> "/edit")
+  end
+
+  step :assert_view_navigation, ctx do
+    space_path = Paths.space_path(ctx.company, ctx.group)
+    work_map_path = Paths.space_work_map_path(ctx.company, ctx.group) <> "?tab=projects"
+    project_path = Paths.project_path(ctx.company, ctx.project)
+
+    ctx
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{space_path}']")
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{work_map_path}']")
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{project_path}']")
+  end
+
+  step :assert_edit_navigation, ctx do
+    retrospective_path = Paths.project_retrospective_path(ctx.company, ctx.project)
+
+    ctx
+    |> assert_view_navigation()
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{retrospective_path}']")
+  end
+
+  step :assert_view_navigation_without_space, ctx do
+    work_map_path = Paths.work_map_path(ctx.company, tab: :projects)
+    project_path = Paths.project_path(ctx.company, ctx.secret_project)
+
+    ctx
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{work_map_path}']")
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{project_path}']")
+    |> UI.refute_has(testid: UI.testid(["nav-item", ctx.secret_space.name]))
+  end
+
+  step :assert_edit_navigation_without_space, ctx do
+    retrospective_path = Paths.project_retrospective_path(ctx.company, ctx.secret_project)
+
+    ctx
+    |> assert_view_navigation_without_space()
+    |> UI.assert_has(css: "[data-test-id='project-retrospective-navigation'] a[href='#{retrospective_path}']")
+  end
+
+  step :follow_space_navigation, ctx do
+    ctx
+    |> UI.click(testid: UI.testid(["nav-item", ctx.group.name]))
+    |> UI.assert_page(Paths.space_path(ctx.company, ctx.group))
+  end
+
+  step :follow_work_map_navigation, ctx, project_key \\ :project do
+    work_map_path =
+      if project_key == :secret_project do
+        Paths.work_map_path(ctx.company, tab: :projects)
+      else
+        Paths.space_work_map_path(ctx.company, ctx.group) <> "?tab=projects"
+      end
+
+    ctx
+    |> UI.click(testid: UI.testid(["nav-item", "Work Map"]))
+    |> UI.assert_location(work_map_path)
+  end
+
+  step :follow_project_navigation, ctx do
+    ctx
+    |> UI.click(testid: UI.testid(["nav-item", ctx.project.name]))
+    |> UI.assert_page(Paths.project_path(ctx.company, ctx.project))
+  end
+
+  step :follow_retrospective_navigation, ctx, project_key \\ :project do
+    project = Map.fetch!(ctx, project_key)
+
+    ctx
+    |> UI.click(testid: UI.testid(["nav-item", "Retrospective"]))
+    |> UI.assert_page(Paths.project_retrospective_path(ctx.company, project))
   end
 
   defdelegate assert_logged_in_contributor_has_edit_access(ctx), to: ProjectSteps

@@ -75,6 +75,36 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     assert post(build_conn(), "/desktop/switch", %{"account_id" => second.id}).status == 403
   end
 
+  test "the menu shows each saved account's photo and keeps uploads scoped to that device", %{conn: browser, person: person, account: first} do
+    alias Operately.Blobs.Blob
+    alias Operately.People
+
+    photo = Operately.BlobsFixtures.blob_fixture(%{company_id: person.company_id, author_id: person.id, content_type: "image/png", status: :uploaded})
+    {:ok, _} = People.update_person(person, %{avatar_url: Blob.url(photo), avatar_blob_id: photo.id})
+    desktop = get(build_conn(), "/desktop")
+    first_session = approve(desktop, browser, login_challenge(desktop))
+
+    other = Operately.Support.Factory.setup(%{})
+    external_url = "https://example.com/portrait.jpg"
+    {:ok, _} = People.update_person(other.creator, %{avatar_url: external_url})
+    adding = get(recycle(first_session), "/desktop/add")
+    second_session = approve(adding, log_in_account(build_conn(), other.account), login_challenge(adding))
+    page = get(recycle(second_session), "/")
+    photos = Map.new(page.assigns.app_config.desktopAccounts, &{&1.id, &1.avatarUrl})
+    assert photos[other.account.id] == external_url
+    assert photos[first.id] == "/desktop/avatars/#{photo.id}"
+    assert get(recycle(second_session), Blob.url(photo)).status == 404
+    image = get(recycle(second_session), photos[first.id])
+    assert URI.parse(redirected_to(image)).path =~ Blob.path(photo)
+    assert get(log_in_account(build_conn(), other.account), photos[first.id]).status == 404
+
+    unrelated = Operately.BlobsFixtures.blob_fixture(%{company_id: person.company_id, author_id: person.id})
+    assert get(recycle(second_session), "/desktop/avatars/#{unrelated.id}").status == 404
+
+    People.delete_account_session_token(get_session(first_session, :account_token))
+    assert get(recycle(second_session), photos[first.id]).status == 404
+  end
+
   test "adding an account to an existing installation keeps its original session and honors later revocation", %{conn: browser, account: first} do
     legacy = build_conn() |> log_in_account(first) |> put_req_cookie("_operately_desktop", "1")
     original_token = get_session(legacy, :account_token)
