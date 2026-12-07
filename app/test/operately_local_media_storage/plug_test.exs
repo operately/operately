@@ -101,19 +101,24 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
       assert_safe_download(conn, html)
     end
 
-    test "active, incomplete, and ambiguous media download as attachments" do
-      for bytes <- ["<svg></svg>", "%PDF-1.7", <<0xFF, 0xD8, 0xFF>>, <<24::32, "ftypavif", 0::32, "avifmp42", 9::32, "meta", 0, 9::32, "mdat", 0>>] do
+    test "active and ambiguous media download as attachments" do
+      for bytes <- ["<svg></svg>", "%PDF-1.7", <<24::32, "ftypavif", 0::32, "avifmp42", 9::32, "meta", 0, 9::32, "mdat", 0>>] do
         assert_safe_download(get_file(stored_file(bytes)), bytes)
       end
     end
 
-    test "supported media opens inline with its canonical MIME type" do
+    test "only complete media fixtures open inline with their canonical MIME type" do
       for {extension, mime} <- [{"png", "image/png"}, {"jpg", "image/jpeg"}, {"gif", "image/gif"}, {"webp", "image/webp"}, {"avif", "image/avif"}, {"mp4", "video/mp4"}, {"webm", "video/webm"}] do
         bytes = File.read!("test/fixtures/local_media/preview.#{extension}")
         conn = get_file(stored_file(bytes))
         assert Plug.Conn.get_resp_header(conn, "content-type") == [mime]
         assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
         assert ["inline;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
+
+        for length <- [12, byte_size(bytes) - 1] do
+          incomplete = binary_part(bytes, 0, length)
+          assert_safe_download(get_file(stored_file(incomplete)), incomplete)
+        end
       end
     end
 
@@ -134,6 +139,15 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
 
       assert Plug.Conn.get_resp_header(conn, "content-type") == ["image/jpeg"]
       assert ["inline;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
+    end
+
+    test "a JPEG ending inside the scan header downloads even with its end marker intact" do
+      jpeg = File.read!("test/fixtures/local_media/preview.jpg")
+      {scan_offset, _} = :binary.match(jpeg, <<0xFF, 0xDA>>)
+      header_length = :binary.decode_unsigned(binary_part(jpeg, scan_offset + 2, 2))
+      incomplete = binary_part(jpeg, 0, scan_offset + 2 + header_length - 1) <> <<0xFF, 0xD9>>
+
+      assert_safe_download(get_file(stored_file(incomplete)), incomplete)
     end
 
     test "filenames are encoded without allowing response header injection" do
