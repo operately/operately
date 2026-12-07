@@ -1034,7 +1034,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :closed_at, :date, null: true
     field? :retrospective, :project_retrospective, null: true
     field? :description, :string, null: true
-    field :goal_id, :string
+    field :goal_id, :string, null: true
     field? :goal, :goal, null: true
     field? :last_check_in, :project_check_in, null: true
     field? :milestones, list_of(:milestone), null: true
