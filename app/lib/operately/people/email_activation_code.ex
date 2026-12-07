@@ -5,6 +5,7 @@ defmodule Operately.People.EmailActivationCode do
   import Ecto.Query
 
   alias Operately.Operations.EmailActivationCodeConsuming
+  alias Operately.People.Account
   alias OperatelyEmail.Mailers.BaseMailer
 
   schema "email_activation_codes" do
@@ -21,37 +22,46 @@ defmodule Operately.People.EmailActivationCode do
   end
 
   def create(email, analytics_context \\ %{}) do
-    with(
-      {:ok, :configured} <- ensure_email_delivery_configured(),
-      {:ok, code} <- create_unique_code(email, analytics_context, attempts_left: 10),
-      {:ok, _} <- OperatelyEmail.Emails.EmailActivationCodeEmail.send(code)
-    ) do
-      {:ok, code}
+    normalized_email = Account.normalize_email(email)
+
+    with :ok <- validate_email_for_issuance(normalized_email) do
+      Repo.transaction(fn ->
+        # Serialize requests even when this email has no code to lock yet.
+        Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", ["signup-code:" <> normalized_email])
+        cutoff = DateTime.utc_now() |> DateTime.add(-60, :second)
+
+        recent_code = from c in __MODULE__, where: fragment("lower(btrim(?))", c.email) == ^normalized_email and c.inserted_at > ^cutoff
+
+        if Repo.exists?(recent_code), do: Repo.rollback(:rate_limited)
+
+        case create_and_send(normalized_email, analytics_context) do
+          {:ok, code} -> code
+          {:error, reason} -> Repo.rollback(reason)
+        end
+      end)
     end
   end
 
   def consume(email, code), do: EmailActivationCodeConsuming.run(email, code)
 
-  def create_for_signup(email, analytics_context) when is_binary(email) do
-    normalized_email = Operately.People.Account.normalize_email(email)
+  def create_for_signup(email, analytics_context), do: create(email, analytics_context)
 
-    Repo.transaction(fn ->
-      # Serialize requests even when this email has no code to lock yet.
-      Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", ["signup-code:" <> normalized_email])
-      cutoff = DateTime.utc_now() |> DateTime.add(-60, :second)
+  defp validate_email_for_issuance(email) do
+    changeset =
+      %__MODULE__{}
+      |> cast(%{email: email}, [:email])
+      |> validate_email()
 
-      recent_code = from c in __MODULE__, where: fragment("lower(btrim(?))", c.email) == ^normalized_email and c.inserted_at > ^cutoff
-
-      if Repo.exists?(recent_code), do: Repo.rollback(:rate_limited)
-
-      case create(normalized_email, analytics_context) do
-        {:ok, code} -> code
-        {:error, reason} -> Repo.rollback(reason)
-      end
-    end)
+    if changeset.valid?, do: :ok, else: {:error, changeset}
   end
 
-  def create_for_signup(email, analytics_context), do: create(email, analytics_context)
+  defp create_and_send(email, analytics_context) do
+    with {:ok, :configured} <- ensure_email_delivery_configured(),
+         {:ok, code} <- create_unique_code(email, analytics_context, attempts_left: 10),
+         {:ok, _} <- OperatelyEmail.Emails.EmailActivationCodeEmail.send(code) do
+      {:ok, code}
+    end
+  end
 
   defp changeset(attrs) do
     changeset(%__MODULE__{}, attrs)
@@ -68,11 +78,17 @@ defmodule Operately.People.EmailActivationCode do
   defp changeset(email_activation_code, attrs) do
     email_activation_code
     |> cast(attrs, [:email, :code, :expires_at, :analytics_context])
-    |> validate_required([:email, :code, :expires_at, :analytics_context])
+    |> validate_required([:code, :expires_at, :analytics_context])
     |> validate_length(:code, min: 6, max: 6)
+    |> validate_email()
+    |> unique_constraint(:code, name: :unique_email_activation_code)
+  end
+
+  defp validate_email(changeset) do
+    changeset
+    |> validate_required([:email])
     |> validate_format(:email, ~r/@/)
     |> validate_length(:email, max: 255, count: :codepoints)
-    |> unique_constraint(:code, name: :unique_email_activation_code)
   end
 
   defp create_unique_code(email, analytics_context, attempts_left: n) do

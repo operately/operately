@@ -52,19 +52,22 @@ defmodule OperatelyWeb.Api.CliAuth do
   end
 
   defmodule RequestEmailCode do
+    use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
     use OperatelyWeb.Api.Helpers
 
-    alias Operately.People.EmailActivationCode
+    alias Operately.People.{Account, EmailActivationCode}
 
     inputs do
       field :email, :string
     end
 
     def call(_conn, inputs) do
+      email = Account.normalize_email(inputs.email)
+
       with {:ok, :allowed} <- Steps.check_email_login_allowed(),
-           {:ok, _account} <- Steps.fetch_account(inputs.email),
-           {:ok, _activation} <- EmailActivationCode.create(inputs.email) do
+           {:ok, _account} <- Steps.fetch_account(email),
+           {:ok, _activation} <- EmailActivationCode.create(email) do
         {:ok, %{}}
       else
         {:error, :forbidden} ->
@@ -72,6 +75,9 @@ defmodule OperatelyWeb.Api.CliAuth do
 
         {:error, :account_not_found} ->
           {:error, :bad_request, Steps.account_not_found_message()}
+
+        {:error, :rate_limited} ->
+          {:error, :bad_request, gettext("Please wait before requesting another code."), %{reason: "rate_limited"}}
 
         {:error, :email_delivery_not_configured} ->
           {:error, :bad_request, Steps.email_delivery_not_configured_message()}
