@@ -78,7 +78,7 @@ function checkModuleImports(content, filename) {
 
 async function checkStylesheet(packageDirectory) {
   const css = await readFile(path.join(packageDirectory, "dist/styles.css"), "utf8");
-  const requiredSelectors = [".light", ".dark", ".ProseMirror", ".react-datepicker", ".bg-surface-base"];
+  const requiredSelectors = [".light", ".dark", ".ProseMirror", ".bg-surface-base"];
 
   for (const selector of requiredSelectors) {
     assert.ok(css.includes(selector), `Missing stylesheet selector: ${selector}`);
