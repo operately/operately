@@ -10,6 +10,8 @@ defmodule Operately.Features.ResourceHubFile.ActionsTest do
 
   setup ctx, do: Steps.setup(ctx)
 
+  set_app_config(:storage_type, "local")
+
   describe "File actions" do
     @original_file_attrs %{
       title: "Some File",
@@ -38,6 +40,23 @@ defmodule Operately.Features.ResourceHubFile.ActionsTest do
       |> Steps.visit_resource_hub_page()
       |> Steps.edit_file_from_files_list(@new_file_attrs)
       |> Steps.assert_file_content(@new_file_attrs)
+    end
+
+    feature "download videos from hub, detail, and folder across origins", ctx do
+      ctx
+      |> Steps.given_video_file_exists()
+      |> Steps.visit_files_on_second_origin()
+      |> Steps.edit_file_from_files_list(%{original_title: "Some File", title: "Renamed video.mp4", description: "Content"})
+      |> Steps.visit_files_on_second_origin()
+      |> Steps.download_renamed_video_from_list()
+      |> Steps.assert_video_downloaded(filename: "Renamed video.mp4", page_test_id: "resource-hub-search")
+      |> Steps.visit_renamed_file_page()
+      |> Steps.download_renamed_video_from_detail()
+      |> Steps.assert_video_downloaded(filename: "Renamed video.mp4", page_test_id: "resource-hub-file-page")
+      |> Steps.given_video_file_in_folder()
+      |> Steps.visit_folder_on_second_origin()
+      |> Steps.download_video_from_folder_list()
+      |> Steps.assert_video_downloaded(filename: "Folder video.mp4", page_test_id: "node-0")
     end
 
     feature "add comment to file", ctx do

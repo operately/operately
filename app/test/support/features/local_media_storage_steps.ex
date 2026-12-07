@@ -24,6 +24,13 @@ defmodule Operately.Support.Features.LocalMediaStorageSteps do
   end
 
   step :sign_in_as_recipient, ctx do
+    ctx
+    |> start_download_session()
+    |> Factory.log_in_person(:recipient)
+    |> UI.assert_has(testid: "company-home")
+  end
+
+  def start_download_session(ctx) do
     # Separate browser profile with an isolated download directory and session cookie.
     capabilities = Wallaby.Chrome.default_capabilities()
 
@@ -38,10 +45,7 @@ defmodule Operately.Support.Features.LocalMediaStorageSteps do
     {:ok, session} = Wallaby.start_session(metadata: metadata, capabilities: capabilities)
     on_exit(fn -> Wallaby.end_session(session) end)
 
-    ctx
-    |> Map.put(:session, session)
-    |> Factory.log_in_person(:recipient)
-    |> UI.assert_has(testid: "company-home")
+    Map.put(ctx, :session, session)
   end
 
   step :assert_html_downloads_without_execution, ctx do
