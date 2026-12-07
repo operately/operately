@@ -9,6 +9,77 @@ defmodule OperatelyWeb.Api.Goals.ListTest do
   alias Operately.Access.Binding
   alias Operately.{Repo, Groups}
 
+  describe "related resource access" do
+    setup ctx do
+      ctx
+      |> Factory.setup()
+      |> Factory.add_company_member(:viewer)
+      |> Factory.add_space(:space, company_permissions: Binding.no_access())
+      |> Factory.add_goal(:parent, :space, name: "Private parent marker", company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_goal(:child, :space, parent_goal: :parent, company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_api_token(:token, :viewer)
+      |> Factory.log_in_person(:viewer)
+      |> tap(fn fixture ->
+        context = Operately.Access.get_context!(goal_id: fixture.child.id)
+        {:ok, _} = Operately.Access.bind_person(context, fixture.viewer.id, Binding.view_access())
+      end)
+    end
+
+    test "keeps a visible child without disclosing its private parent", ctx do
+      assert {404, _} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.parent)})
+      assert {200, %{goal: direct_child}} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.child)})
+      assert direct_child.parent_goal == nil
+      assert direct_child.parent_goal_id == nil
+
+      for inputs <- [%{}, %{space_id: Paths.space_id(ctx.space)}] do
+        for response <- [query(ctx.conn, [:goals, :list], inputs), external_query(ctx.conn, ctx.token, "goals/list", inputs)] do
+          assert {200, %{goals: goals}} = response
+          assert child = Enum.find(goals, &(&1.id == Paths.goal_id(ctx.child)))
+          assert child.parent_goal == nil
+          assert child.parent_goal_id == nil
+          refute inspect(goals) =~ "Private parent marker"
+          refute inspect(goals) =~ Paths.goal_id(ctx.parent)
+        end
+      end
+
+      context = Operately.Access.get_context!(goal_id: ctx.parent.id)
+      {:ok, _} = Operately.Access.bind_person(context, ctx.viewer.id, Binding.view_access())
+
+      for response <- [query(ctx.conn, [:goals, :list], %{}), external_query(ctx.conn, ctx.token, "goals/list", %{})] do
+        assert {200, %{goals: goals}} = response
+        assert child = Enum.find(goals, &(&1.id == Paths.goal_id(ctx.child)))
+        assert child.parent_goal_id == Paths.goal_id(ctx.parent)
+        assert child.parent_goal.name == "Private parent marker"
+      end
+    end
+
+    test "omits inaccessible requested projects and space while retaining the goal", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project(:private_project, :space,
+          goal: :child,
+          company_access_level: Binding.no_access(),
+          space_access_level: Binding.no_access()
+        )
+
+      inputs = %{include_projects: true, include_space: true}
+      assert {200, %{goals: goals}} = query(ctx.conn, [:goals, :list], inputs)
+      assert child = Enum.find(goals, &(&1.id == Paths.goal_id(ctx.child)))
+      assert child.projects == []
+      assert child.space == nil
+
+      space_context = Operately.Access.get_context!(group_id: ctx.space.id)
+      project_context = Operately.Access.get_context!(project_id: ctx.private_project.id)
+      {:ok, _} = Operately.Access.bind_person(space_context, ctx.viewer.id, Binding.view_access())
+      {:ok, _} = Operately.Access.bind_person(project_context, ctx.viewer.id, Binding.view_access())
+
+      assert {200, %{goals: goals}} = query(ctx.conn, [:goals, :list], inputs)
+      assert child = Enum.find(goals, &(&1.id == Paths.goal_id(ctx.child)))
+      assert child.space.id == Paths.space_id(ctx.space)
+      assert Enum.map(child.projects, & &1.id) == [Paths.project_id(ctx.private_project)]
+    end
+  end
+
   describe "security" do
     test "it requires authentication", ctx do
       assert {401, _} = query(ctx.conn, [:goals, :list], %{})

@@ -605,8 +605,10 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
       assert child_goal.parent_goal_id == parent_goal.id
 
       # But the API should not return the parent goal since user has no access
+      assert {404, _} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(parent_goal)})
       assert {200, res} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(child_goal)})
       assert res.goal.parent_goal == nil
+      assert res.goal.parent_goal_id == nil
     end
   end
 
