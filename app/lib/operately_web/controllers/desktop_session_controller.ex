@@ -10,6 +10,15 @@ defmodule OperatelyWeb.DesktopSessionController do
 
   def start(conn, _), do: render_launcher(conn, :start)
 
+  def avatar(conn, %{"id" => id}) do
+    case DesktopSessions.avatar_blob(AccountAuth.desktop_device_hash(conn), id) do
+      nil -> send_resp(conn, 404, "")
+      blob ->
+        {:ok, url} = Operately.Blobs.get_signed_get_url(blob, "inline")
+        redirect(conn, external: url)
+    end
+  end
+
   def accounts(conn, _), do: render_launcher(conn, :accounts)
 
   def add(%{cookies: %{"_operately_desktop" => "1"}, assigns: %{current_account: account}} = conn, _) when not is_nil(account),
