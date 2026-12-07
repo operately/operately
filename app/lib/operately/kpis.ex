@@ -21,6 +21,16 @@ defmodule Operately.Kpis do
 
   def kpi_actions, do: @kpi_actions
 
+  def in_company(company_id, space_id) do
+    query = from k in Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^company_id
+    if space_id, do: where(query, [k], k.space_id == ^space_id), else: query
+  end
+
+  def visible_in_company(person, space_id) do
+    in_company(person.company_id, space_id)
+    |> Operately.Access.Filters.filter_by_view_access(person.id, named_binding: :space)
+  end
+
   def list_kpis(space_id) do
     from(k in Kpi, where: k.space_id == ^space_id, order_by: k.name)
     |> Repo.all()

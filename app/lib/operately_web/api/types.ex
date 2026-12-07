@@ -3105,6 +3105,18 @@ defmodule OperatelyWeb.Api.Types do
     field :can_unlink, :boolean, null: false
   end
 
+  object :company_kpi_goal do
+    field :id, :id, null: false
+    field :name, :string, null: false
+  end
+
+  object :company_kpi_row, for: Operately.Kpis.CompanyIndex.Row do
+    field :kpi, :work_map_kpi, null: false
+    field :champion, :person, null: true
+    field :active_goals, list_of(:company_kpi_goal), null: false
+    field :pinned, :boolean, null: false
+  end
+
   object :work_map_kpi, for: Operately.WorkMaps.WorkMapKpi do
     field :recent_values, list_of(:float), null: false
     field :id, :id, null: false
