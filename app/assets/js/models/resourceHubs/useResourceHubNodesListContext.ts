@@ -13,6 +13,7 @@ import Api from "@/api";
 import { useNavigate } from "react-router";
 
 import * as Hub from "@/models/resourceHubs";
+import { downloadFile } from "@/models/blobs/downloadFile";
 import { useSubscriptionsAdapter } from "@/models/subscriptions";
 import { compareIds, usePaths, type Paths } from "@/routes/paths";
 import { assertPresent } from "@/utils/assertions";
@@ -37,19 +38,6 @@ interface FolderProps {
 
 export type NodesProps = ResourceHubProps | FolderProps;
 type NullableNodesProps = NodesProps | null | undefined;
-
-async function downloadFile(fileUrl: string, fileName: string) {
-  const res = await fetch(fileUrl);
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-
-  anchor.href = url;
-  anchor.download = fileName;
-  anchor.click();
-
-  URL.revokeObjectURL(url);
-}
 
 export function useResourceHubNodesListContext(props: NullableNodesProps): ResourceHubNodesListContextValue {
   const paths = usePaths();
@@ -180,9 +168,7 @@ export function useResourceHubNodesListContext(props: NullableNodesProps): Resou
 
           navigate(paths.resourceHubFolderPath(res.folderId));
         },
-        downloadFile: (url: string, name: string) => {
-          void downloadFile(url, name);
-        },
+        downloadFile,
         exportDocumentMarkdown: (content: string, name: string) => {
           const parsedContent = JSON.parse(content);
           const markdown = exportToMarkdown(parsedContent, { removeEmbeds: true });

@@ -20,7 +20,7 @@ defmodule OperatelyWeb.BlobController do
       true ->
         with {:ok, uuid} <- Ecto.UUID.cast(id),
              %Blob{} = blob <- find_blob(conn, uuid) do
-          {:ok, url} = Blobs.get_signed_get_url(blob, disposition)
+          {:ok, url} = Blobs.get_signed_get_url(blob, disposition, Map.get(params, "filename"))
           redirect(conn, external: url)
         else
           _ -> send_resp(conn, 404, "")
