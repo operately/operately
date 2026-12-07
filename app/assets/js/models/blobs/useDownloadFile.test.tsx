@@ -1,6 +1,6 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { showErrorToast } from "turboui";
 import { applyLanguage } from "@/i18n";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
@@ -51,5 +51,30 @@ it("settles after failure, clears the error on retry, and reports a translated e
     await applyLanguage("en");
     client.clear();
     jest.clearAllMocks();
+  }
+});
+
+it("reports a failed download while offline", async () => {
+  const client = new QueryClient();
+  const wasOnline = onlineManager.isOnline();
+  const failure = new Error("Network unavailable");
+  jest.mocked(downloadFile).mockRejectedValueOnce(failure);
+  onlineManager.setOnline(false);
+
+  try {
+    const { result } = renderHook(() => useDownloadFile("/blobs/file-1", "report.pdf"), {
+      initialProps: undefined,
+      wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
+    });
+
+    act(() => result.current[0]());
+    await waitFor(() => expect(result.current[1].error).toBe(failure));
+    expect(result.current[1].loading).toBe(false);
+    expect(downloadFile).toHaveBeenCalledTimes(1);
+    expect(showErrorToast).toHaveBeenCalledTimes(1);
+  } finally {
+    client.clear();
+    onlineManager.setOnline(wasOnline);
+    jest.resetAllMocks();
   }
 });
