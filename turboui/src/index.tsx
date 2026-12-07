@@ -34,6 +34,7 @@ export * from "./Menu";
 export * from "./NotificationRow";
 export * from "./OptionsMenuItem";
 export * from "./Page";
+export { Navigation as PageNavigation } from "./Page/Navigation";
 export * from "./PieChart";
 export * from "./ProgressBar";
 export * from "./RichContent";
