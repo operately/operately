@@ -14,7 +14,7 @@
     "prosemirror-markdown": "^1.13.8",
     "prosemirror-model": "^1.24.1",
     "react": "^18.3.0",
-    "react-datepicker": "^4.14.0",
+    "react-datepicker": "^9.1.0",
     "react-dom": "^18.3.0",
     "react-i18next": "^12.2.0",
     "react-router": "^7.18.5",
