@@ -1,22 +1,23 @@
 {
   "compilerOptions": {
     // project options
+    "rootDir": "..", // The app imports TurboUI source from the sibling package.
     "lib": ["ESNext", "dom"], // specifies which default set of type definitions to use ("DOM", "ES6", etc)
     "outDir": "lib", // .js (as well as .d.ts, .js.map, etc.) files will be emitted into this directory.,
     "removeComments": true, // Strips all comments from TypeScript files when converting into JavaScript- you rarely read compiled code so this saves space
     "target": "ES6", // Target environment. Most modern browsers support ES6, but you may want to set it to newer or older. (defaults to ES3)
 
     // Module resolution
-    "baseUrl": "./", // Lets you set a base directory to resolve non-absolute module names.
     "esModuleInterop": true, // fixes some issues TS originally had with the ES6 spec where TypeScript treats CommonJS/AMD/UMD modules similar to ES6 module
     "module": "esnext", // Vite handles ESM and code-split dynamic imports.
-    "moduleResolution": "node", // Pretty much always node for modern JS. Other option is "classic"
+    "moduleResolution": "bundler",
 
     // Source Map
     "sourceMap": true, // enables the use of source maps for debuggers and error reporting etc
     "sourceRoot": "/", // Specify the location where a debugger should locate TypeScript files instead of relative source locations.
 
     // Strict Checks
+    "strict": false, // Preserve the individual strict checks enabled below.
     "alwaysStrict": true, // Ensures that your files are parsed in the ECMAScript strict mode, and emit “use strict” for each source file.
     "allowUnreachableCode": false, // pick up dead code paths
     "noImplicitAny": false, // In some cases where no type annotations are present, TypeScript will fall back to a type of any for a variable when it cannot infer the type.
@@ -29,13 +30,14 @@
     "noUnusedParameters": true, // Report errors on unused parameters in functions
     "jsx": "react",
     "resolveJsonModule": true,
-    "typeRoots": ["./node_modules/@types"],
+    "types": ["node", "jest", "vite/client"],
 
-    // A series of entries which re-map imports to lookup locations relative to the baseUrl
+    // Match Vite's aliases and its shared i18next instance across the app and TurboUI.
     "paths": {
       "@/ee/*": ["./ee/assets/js/*"],
       "@/*": ["./assets/js/*"],
-      "turboui": ["../turboui/src"]
+      "turboui": ["../turboui/src"],
+      "i18next": ["./node_modules/i18next"]
     }
   },
 

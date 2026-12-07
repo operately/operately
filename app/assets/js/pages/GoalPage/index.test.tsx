@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import Api from "@/api";
 import { queryClient } from "@/api/queryClient";
 import GoalPageModule, { usePageField } from "./index";
-import * as Loader from "./loader";
+import { useLoadedData } from "./loader";
 import { resourceHubDocsInputs, useResourceHubDocsQueries } from "@/models/resourceHubs/docsQueries";
 import { renderHook, waitFor } from "@/__tests__/renderHook";
 
@@ -23,6 +23,7 @@ jest.mock("@/contexts/CurrentCompanyContext", () => ({}));
 jest.mock("@/hooks/useRichTextHandlers", () => ({}));
 jest.mock("@/hooks/useFormattedTimePreferences", () => ({}));
 jest.mock("./useChecklists", () => ({}));
+jest.mock("./loader", () => ({ ...jest.requireActual("./loader"), useLoadedData: jest.fn() }));
 
 const goal = { id: "goal-1", resourceHub: { id: "hub-1" } };
 const visit = (tab = "overview") =>
@@ -100,9 +101,7 @@ describe("inline fields", () => {
   afterEach(() => jest.restoreAllMocks());
 
   const load = (id: string, name: string) =>
-    jest
-      .spyOn(Loader, "useLoadedData")
-      .mockReturnValue({ data: { goal: { id, name } } } as ReturnType<typeof Loader.useLoadedData>);
+    jest.mocked(useLoadedData).mockReturnValue({ data: { goal: { id, name } } } as ReturnType<typeof useLoadedData>);
 
   it("validates before saving and rolls back an unsuccessful response", async () => {
     load("goal1", "Before");

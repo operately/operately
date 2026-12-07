@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["assets/js/app.tsx", "vite.config.mjs"],
+  "entry": ["assets/js/app.tsx", "vite.config.mjs", "priv/i18n/extract_frontend.cjs"],
   "project": [
     "assets/js/**/*.ts",
     "assets/js/**/*.tsx",

@@ -1,5 +1,6 @@
 const fs = require("node:fs");
-const ts = require("typescript");
+// The extractor uses the TypeScript 5 compiler API to read translation calls.
+const ts = require("typescript-i18n");
 
 function visit(node, callback) {
   callback(node);
