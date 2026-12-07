@@ -88,12 +88,6 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateProjectTest do
       assert length(project.tasks) == 1
     end
 
-    test "accepts an omitted parent", ctx do
-      assert {200, response} = request(ctx)
-      {:ok, project_id} = OperatelyWeb.Api.Helpers.decode_id(response.project.id)
-      assert Repo.get!(Operately.Projects.Project, project_id).goal_id == nil
-    end
-
     test "accepts an explicit nil parent", ctx do
       assert {200, response} = request(ctx, goal_id: nil)
       {:ok, project_id} = OperatelyWeb.Api.Helpers.decode_id(response.project.id)

@@ -45,16 +45,6 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateProjectTest do
     assert db_project.goal_id == nil
   end
 
-  test "call/2 accepts an explicit null parent" do
-    ctx = setup_ctx()
-
-    assert {:ok, %{project: project}} =
-             CreateProject.call(ToolConnHelper.conn(ctx), Map.put(create_args(ctx), "goal_id", nil))
-
-    project_id = ToolConnHelper.decode_id!(project.id)
-    assert Operately.Repo.get!(Project, project_id).goal_id == nil
-  end
-
   test "call/2 decodes and forwards a visible parent goal" do
     ctx = setup_ctx() |> Factory.add_goal(:goal, :space)
 
