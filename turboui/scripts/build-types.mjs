@@ -1,100 +1,41 @@
-import ts from "typescript";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { createInterface } from "node:readline";
 
-const configPath = "tsconfig.build.json";
-const diagnosticFormatHost = {
-  getCanonicalFileName: (name) => name,
-  getCurrentDirectory: ts.sys.getCurrentDirectory,
-  getNewLine: () => ts.sys.newLine,
-};
+const require = createRequire(import.meta.url);
+const compiler = path.join(path.dirname(require.resolve("typescript/package.json")), "bin/tsc");
 
-if (process.argv.includes("--watch")) {
-  watchDeclarations();
-} else {
-  buildDeclarations();
-}
+export async function buildDeclarations({ watch }) {
+  const args = [compiler, "-p", "tsconfig.build.json", "--listEmittedFiles", "--pretty", "false"];
+  if (watch) args.push("--watch", "--preserveWatchOutput");
 
-function buildDeclarations() {
-  const config = readCompilerConfig();
-  const program = ts.createProgram(config.fileNames, config.options);
-  const hasErrors = emitDeclarations(program);
+  const child = spawn(process.execPath, args, { stdio: ["inherit", "pipe", "inherit"] });
+  const output = createInterface({ input: child.stdout, crlfDelay: Infinity });
+  const iconDeclaration = path.resolve("dist/icons/index.d.ts");
 
-  if (hasErrors) process.exitCode = 1;
-}
-
-function watchDeclarations() {
-  const host = ts.createWatchCompilerHost(configPath, {}, ts.sys, undefined, undefined, undefined, {
-    watchFile: ts.WatchFileKind.DynamicPriorityPolling,
-    watchDirectory: ts.WatchDirectoryKind.DynamicPriorityPolling,
+  output.on("line", (line) => {
+    if (!line.startsWith("TSFILE: ")) {
+      console.log(line);
+    } else if (path.resolve(line.slice("TSFILE: ".length)) === iconDeclaration) {
+      // Apply the same rewrite on the initial build and every watch-mode emit.
+      rewriteIconImports(iconDeclaration);
+    }
   });
-  host.afterProgramCreate = (builder) => {
-    emitDeclarations(builder.getProgram());
-  };
-  ts.createWatchProgram(host);
+
+  const [code, signal] = await once(child, "close");
+  if (code !== 0) throw new Error(`Declaration build failed (${signal ?? code})`);
 }
 
-function readCompilerConfig() {
-  const config = ts.getParsedCommandLineOfConfigFile(
-    configPath,
-    {},
-    {
-      ...ts.sys,
-      onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
-        reportDiagnostics([diagnostic]);
-        process.exit(1);
-      },
-    },
-  );
-
-  if (!config) process.exit(1);
-  return config;
-}
-
-function emitDeclarations(program) {
-  const declarationsOnly = true;
-  const transformers = { afterDeclarations: [rewriteIconImports] };
-  const result = program.emit(undefined, undefined, undefined, declarationsOnly, transformers);
-  const diagnostics = [...ts.getPreEmitDiagnostics(program), ...result.diagnostics];
-
-  reportDiagnostics(diagnostics);
-  return diagnostics.some((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error);
-}
-
-function reportDiagnostics(diagnostics) {
-  if (diagnostics.length === 0) return;
-  console.error(ts.formatDiagnosticsWithColorAndContext(diagnostics, diagnosticFormatHost));
-}
-
-// Runtime imports use Tabler's per-icon paths, but declarations must use its
-// public entry point so consumers can resolve the icon types.
-function rewriteIconImports(context) {
-  function visit(node) {
-    if (isPrivateIconImport(node)) return createPublicIconImport(node, context.factory);
-    return ts.visitEachChild(node, visit, context);
-  }
-
-  return (sourceFile) => ts.visitNode(sourceFile, visit);
-}
-
-function isPrivateIconImport(node) {
-  return (
-    ts.isImportDeclaration(node) &&
-    ts.isStringLiteral(node.moduleSpecifier) &&
-    /^@tabler\/icons-react\/dist\/esm\/icons\/\w+\.mjs$/.test(node.moduleSpecifier.text) &&
-    node.importClause?.name !== undefined
-  );
-}
-
-function createPublicIconImport(node, factory) {
-  // Keep a value import so the exported icons remain usable as JSX components.
-  const iconSpecifier = factory.createImportSpecifier(false, undefined, node.importClause.name);
-  const namedImports = factory.createNamedImports([iconSpecifier]);
-  const importClause = factory.createImportClause(false, undefined, namedImports);
-
-  return factory.updateImportDeclaration(
-    node,
-    node.modifiers,
-    importClause,
-    factory.createStringLiteral("@tabler/icons-react"),
-    node.attributes,
-  );
+function rewriteIconImports(filename) {
+  // The bundle embeds individual icon modules. Consumers use Tabler's public types.
+  const declarations = readFileSync(filename, "utf8");
+  const privateIconImport = /^import (\w+) from "@tabler\/icons-react\/dist\/esm\/icons\/(\w+)\.mjs";$/gm;
+  const rewritten = declarations.replace(privateIconImport, (_, local, name) => {
+    const specifier = local === name ? name : `${name} as ${local}`;
+    return `import { ${specifier} } from "@tabler/icons-react";`;
+  });
+  if (rewritten !== declarations) writeFileSync(filename, rewritten);
 }
