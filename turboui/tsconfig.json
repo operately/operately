@@ -8,16 +8,16 @@
     "noEmit": true, // IDE/typecheck only — library emit lives in tsconfig.build.json
 
     // Module resolution
-    "baseUrl": ".",
     "esModuleInterop": true, // fixes some issues TS originally had with the ES6 spec
-    "moduleResolution": "node", // Pretty much always node for modern JS
+    "moduleResolution": "bundler",
+    "resolvePackageJsonExports": false, // Keep resolving the existing dependency declaration paths.
     "module": "esnext", // Use ESM format
 
     // Source Map
     "sourceMap": true, // enables the use of source maps for debuggers and error reporting
-    "sourceRoot": "/", // Specify the location where a debugger should locate TypeScript files
 
     // Strict Checks
+    "strict": false, // Enable individual checks below, as in the TypeScript 5 configuration.
     "alwaysStrict": true, // Ensures that your files are parsed in the ECMAScript strict mode
     "allowUnreachableCode": false, // pick up dead code paths
     "noImplicitAny": false, // Match app's setting
@@ -41,6 +41,7 @@
       "@storybook/react": ["./node_modules/@storybook/react/dist/index.d.ts"],
       "storybook/*": ["./node_modules/storybook/dist/*/index.d.ts"]
     },
+    "types": ["node", "jest"],
     "typeRoots": ["./node_modules/@types", "./src/types"]
   },
   "include": ["src/**/*", "src/types/**/*.d.ts", "jest.setup.ts"],
