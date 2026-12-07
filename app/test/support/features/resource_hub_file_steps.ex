@@ -79,7 +79,7 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
 
     ctx
     |> UI.click(testid: UI.testid(["menu", file_id]))
-    |> UI.click(Wallaby.Query.text("Download"))
+    |> UI.click(testid: UI.testid(["download", file_id]))
   end
 
   step :visit_renamed_file_page, ctx do
@@ -116,7 +116,7 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
 
     ctx
     |> UI.click(testid: UI.testid(["menu", file_id]))
-    |> UI.click(Wallaby.Query.text("Download"))
+    |> UI.click(testid: UI.testid(["download", file_id]))
   end
 
   step :assert_video_downloaded, ctx, opts do
