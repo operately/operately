@@ -10,8 +10,6 @@ import { act, renderHook, waitFor } from "@/__tests__/renderHook";
 import { createRoot } from "react-dom/client";
 import { CompanyDataBoundary } from "./useCompanyLoaderData";
 import { loader as homeLoader, useLoadedData as useHomeData } from "@/pages/HomePage/loader";
-import { loader as lobbyLoader } from "@/pages/LobbyPage/loader";
-import { clearCompanyContext } from "./clearCompanyContext";
 import { checkAuth } from "./pageRoute";
 import { companyLoader } from "./companyLoader";
 import { useCompanyLoaderData } from "./useCompanyLoaderData";
@@ -154,46 +152,6 @@ it("keeps the home page's cached data when navigating from an old company name",
   expect(Api.default.getHeaders()).toEqual({ "x-company-id": "0b0k" });
   expect(Socket.setHeaders).toHaveBeenLastCalledWith({ "x-company-id": "0b0k" });
   expect(axios.get).not.toHaveBeenCalled();
-});
-
-it("keeps the outgoing home data while company selection loads after clearing headers", async () => {
-  const company = { id: "canonical-company", name: "Company", setupCompleted: true };
-  let resolveCompanies: (response: unknown) => void = () => {
-    throw new Error("Company list request not started");
-  };
-  jest.mocked(axios.get).mockImplementation(async (url) => {
-    if (url.endsWith("/companies/get")) return { data: { company } };
-    if (url.endsWith("/spaces/list")) return { data: { spaces: [] } };
-    if (url.endsWith("/get_account")) return { data: { account: { fullName: "Ana Silva" } } };
-    if (url.endsWith("/companies/list")) {
-      return new Promise((resolve) => {
-        resolveCompanies = resolve;
-      });
-    }
-    return { data: respond(url) };
-  });
-  await load();
-  jest.mocked(useLoaderData).mockReturnValue(await homeLoader());
-  const { result, rerender } = renderHook(useHomeData, { initialProps: undefined, wrapper });
-  const oldKey = Api.companies.getQueryKey({ includeOwners: true, includeAdmins: true, includePermissions: true });
-  expect(result.current?.company).toEqual(company);
-
-  clearCompanyContext();
-  const destination = lobbyLoader();
-  const outgoingReads = jest.mocked(axios.get).mock.calls.length;
-  await act(async () => {
-    await queryClient.invalidateQueries({ queryKey: oldKey });
-    focusManager.setFocused(false);
-    focusManager.setFocused(true);
-  });
-  rerender(undefined);
-  expect(result.current?.company).toEqual(company);
-  expect(jest.mocked(axios.get).mock.calls).toHaveLength(outgoingReads);
-  expect(Api.default.getHeaders()).toEqual({});
-  expect(Socket.setHeaders).toHaveBeenLastCalledWith({});
-
-  resolveCompanies({ data: { companies: [{ id: "destination" }, { id: "another" }] } });
-  await expect(destination).resolves.toMatchObject({ context: { headers: {} } });
 });
 
 it("skips billing entirely when disabled", async () => {

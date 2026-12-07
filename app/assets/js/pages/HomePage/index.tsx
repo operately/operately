@@ -3,6 +3,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Activity } from "@/api";
+import type { CompanyQueryContext } from "@/models/companies/companyQueryContext";
 import { PageModule } from "@/routes/types";
 
 import { loader, useLoadedData } from "./loader";
@@ -57,7 +58,13 @@ function Page() {
     canInviteMembers: company.permissions?.canInviteMembers || false,
     newSpacePath: paths.newSpacePath(),
     invitePeoplePath: paths.invitePeoplePath(),
-    activityFeed: <ActivityFeed companyId={company.id} adminIds={data.adminIds} ownerIds={data.ownerIds} />,
+    activityFeed: (
+      <ActivityFeed
+        companyId={company.id}
+        context={data.context}
+        canDeleteItems={canDeleteFeedItems({ personId: me.id, adminIds: data.adminIds, ownerIds: data.ownerIds })}
+      />
+    ),
   };
 
   return <HomePage {...props} />;
@@ -65,17 +72,15 @@ function Page() {
 
 function ActivityFeed({
   companyId,
-  adminIds,
-  ownerIds,
+  context,
+  canDeleteItems,
 }: {
   companyId: string;
-  adminIds: string[];
-  ownerIds: string[];
+  context: CompanyQueryContext;
+  canDeleteItems: boolean;
 }) {
   const { t } = useTranslation();
-  const { data, loading, error, pagination } = useFeedItemsQuery("company", companyId);
-  const me = useMe();
-  const mayDeleteFeedItems = canDeleteFeedItems({ personId: me?.id, adminIds, ownerIds });
+  const { data, loading, error, pagination } = useFeedItemsQuery("company", companyId, context);
   const { mutateAsync: deleteActivity } = useDeleteFeedActivity();
 
   const handleDeleteActivity = async (activity: Activity) => {
@@ -99,7 +104,7 @@ function ActivityFeed({
       page="company"
       hideTopBorder
       paddedGroups
-      canDeleteItems={mayDeleteFeedItems}
+      canDeleteItems={canDeleteItems}
       onDeleteItem={handleDeleteActivity}
     />
   );
