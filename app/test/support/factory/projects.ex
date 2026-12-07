@@ -18,6 +18,7 @@ defmodule Operately.Support.Factory.Projects do
       creator_id: ctx[creator].id,
       company_id: ctx.company.id,
       group_id: ctx[space_name].id,
+      visibility: Keyword.get(opts, :visibility, "everyone"),
       company_access_level: company_access_level,
       space_access_level: space_access_level
     }

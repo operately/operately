@@ -25,6 +25,5 @@ defmodule Operately.Search.DiscussionScope do
       on: context.goal_id == goal.id or context.project_id == project.id or (not is_nil(board.id) and context.group_id == space.id),
       as: :context
     )
-    |> where([project: project, goal: goal, space: space], is_nil(space.deleted_at) and is_nil(project.deleted_at) and is_nil(goal.deleted_at))
   end
 end

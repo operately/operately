@@ -346,7 +346,7 @@ export interface ActivityContentGoalTargetAdding {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetDeleting {
@@ -354,7 +354,7 @@ export interface ActivityContentGoalTargetDeleting {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetUpdating {
@@ -1705,9 +1705,7 @@ export interface Goal {
   lastCheckInId?: Id | null;
   lastCheckIn?: GoalProgressUpdate | null;
   permissions?: GoalPermissions | null;
-  isArchived?: boolean | null;
   isClosed?: boolean | null;
-  archivedAt?: string | null;
   isOutdated?: boolean | null;
   space?: Space | null;
   myRole?: string | null;
@@ -1796,6 +1794,7 @@ export interface GoalRetrospective {
 }
 
 export interface GoalTargetUpdates {
+  baselinePeriod?: string | null;
   id?: string | null;
   index?: number | null;
   name?: string | null;
@@ -1867,6 +1866,7 @@ export interface Kpi {
   spaceId: Id;
   description?: string | null;
   champion?: Person | null;
+  measuredGoals?: Goal[];
   latestEntry?: KpiEntry | null;
   entries?: KpiEntry[] | null;
   annotations?: KpiAnnotation[] | null;
@@ -2064,8 +2064,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;
@@ -2762,6 +2760,11 @@ export interface Target {
   __typename: "target";
   id?: Id | null;
   index?: number | null;
+  kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
+  readingPeriod?: string | null;
+  baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
   to?: number | null;
@@ -3276,7 +3279,7 @@ export type ProjectContributorRole = "champion" | "reviewer" | "contributor";
 
 export type ProjectTaskStatusColor = "gray" | "blue" | "green" | "red";
 
-export type ProjectTasksView = "list" | "board";
+export type ProjectTasksView = "list" | "board" | "calendar";
 
 export type ProjectTemplateArchiveStatus = "active" | "archived" | "all";
 

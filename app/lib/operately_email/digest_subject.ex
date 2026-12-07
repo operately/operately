@@ -1,7 +1,11 @@
 defmodule OperatelyEmail.DigestSubject do
   use Gettext, backend: OperatelyWeb.Gettext
 
-  def build(items, parent_groups) do
+  def build(_items, _parent_groups, count) when count > 0 do
+    ngettext("%{count} goal check-in needs your review", "%{count} goal check-ins need your review", count)
+  end
+
+  def build(items, parent_groups, 0) do
     items
     |> summarize(parent_groups)
     |> String.replace(~r/[\r\n]+/, " ")

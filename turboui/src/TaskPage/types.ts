@@ -146,7 +146,12 @@ export namespace TaskPage {
         onDueOffsetDaysChange: (value: number | null) => void;
       });
 
-  type ContentPropsBase = Pick<
+  export interface Parent {
+    name: string;
+    path: string | null;
+  }
+
+  type ContentPropsBase = { parent?: Parent } & Pick<
     PropsBase,
     | "milestone"
     | "onMilestoneChange"

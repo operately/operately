@@ -7,6 +7,11 @@ defmodule Operately.Support.Features.ProjectTasks.TaskArchivingSteps do
     Map.put(ctx, :task, task)
   end
 
+  step :given_task_is_archived, ctx do
+    {:ok, task} = Operately.Tasks.update_task(ctx.task, %{archived_at: ~N[2026-01-01 12:00:00]})
+    Map.put(ctx, :task, task)
+  end
+
   step :archive_task, ctx do
     ctx
     |> UI.click(testid: UI.testid(["kanban-card-title", Paths.task_id(ctx.task)]))
@@ -37,7 +42,6 @@ defmodule Operately.Support.Features.ProjectTasks.TaskArchivingSteps do
     |> UI.refute_has(testid: "kanban-column-pending")
     |> UI.refute_has(testid: "kanban-column-in-progress")
     |> UI.refute_has(testid: "kanban-column-canceled")
-    |> UI.take_screenshot()
   end
 
   step :restore_task, ctx do

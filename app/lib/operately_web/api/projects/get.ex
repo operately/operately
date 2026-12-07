@@ -63,7 +63,6 @@ defmodule OperatelyWeb.Api.Projects.Get do
     Project.get(requester,
       id: id,
       opts: [
-        with_deleted: true,
         preload: preload(inputs),
         auth_preload: auth_preload(inputs),
         after_load: after_load(inputs, requester, company_read_only)

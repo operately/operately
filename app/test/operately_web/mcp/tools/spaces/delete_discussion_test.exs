@@ -1,0 +1,24 @@
+defmodule OperatelyWeb.Mcp.Tools.Spaces.DeleteDiscussionTest do
+  use Operately.DataCase, async: true
+
+  alias Operately.Support.Factory
+  alias OperatelyWeb.Mcp.Tools.Spaces.DeleteDiscussion
+  alias OperatelyWeb.Mcp.ToolConnHelper
+  alias OperatelyWeb.Paths
+
+  test "call/2 deletes a published space discussion" do
+    ctx =
+      %{}
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_messages_board(:board, :space)
+      |> Factory.add_message(:discussion, :board)
+
+    assert {:ok, %{success: true}} =
+             DeleteDiscussion.call(ToolConnHelper.conn(ctx), %{
+               "discussion_id" => Paths.message_id(ctx.discussion)
+             })
+
+    refute Operately.Repo.get(Operately.Messages.Message, ctx.discussion.id)
+  end
+end

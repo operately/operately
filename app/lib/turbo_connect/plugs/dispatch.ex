@@ -25,6 +25,11 @@ defmodule TurboConnect.Plugs.Dispatch do
       {:error, :not_found, message} ->
         not_found(conn, message)
 
+      {:error, :gone, message} ->
+        conn
+        |> put_resp_content_type("application/json")
+        |> send_resp(410, Jason.encode!(%{error: "Gone", message: message}))
+
       {:error, :bad_request} ->
         bad_request(conn, gettext("The request was malformed"))
 

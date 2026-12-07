@@ -101,6 +101,7 @@ export const ReorderTasks: Story = {
 
 export const ChangeTaskStatus: Story = {
   args: { ...defaultArgs, viewer: defaultArgs.person },
+  parameters: { reactRouter: { routePath: "*" } },
   render: function ChangeTaskStatusStory(args) {
     const [params] = useSearchParams();
     const [ordering, setOrdering] = React.useState<string[]>([]);
@@ -142,6 +143,8 @@ export const ChangeTaskStatus: Story = {
         {
           ...item,
           name: task.title,
+          projectPath: item.project ? "/?path=/story/pages-projectpage--default" : null,
+          spacePath: "/?path=/story/pages-workmapspacepage--default",
           taskStatus: task.status,
           taskStatuses: statuses,
           itemPath: task.link,
@@ -157,18 +160,28 @@ export const ChangeTaskStatus: Story = {
         taskOrdering={ordering}
         onTaskOrderingChange={async (ids) => setOrdering(ids)}
         onTaskStatusChange={async (item, status) => actions.onTaskStatusChange(item.id, status)}
-        renderTaskSlideIn={(_, close) =>
+        renderTaskSlideIn={(_, close, parent) =>
           details && (
             <TaskSlideIn
               isOpen
               onClose={close}
-              taskPageProps={{ ...details, variant: selected?.project ? "project-task" : "space-task" }}
+              taskPageProps={{ ...details, parent, variant: selected?.project ? "project-task" : "space-task" }}
             />
           )
         }
       />
     );
   },
+};
+
+export const ProjectTaskSlideIn: Story = {
+  ...ChangeTaskStatus,
+  parameters: { reactRouter: { path: "/profile?tab=tasks&taskId=task-1", routePath: "*" } },
+};
+
+export const SpaceTaskSlideIn: Story = {
+  ...ChangeTaskStatus,
+  parameters: { reactRouter: { path: "/profile?tab=tasks&taskId=task-team-offsite", routePath: "*" } },
 };
 
 export const TaskOrderingSaveFailure: Story = {

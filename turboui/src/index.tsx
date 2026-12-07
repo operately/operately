@@ -170,6 +170,7 @@ export { ProfileEditPage } from "./ProfileEditPage";
 export { ProfilePage } from "./ProfilePage";
 export { ProjectField } from "./ProjectField";
 export { ProjectPage } from "./ProjectPage";
+export { ProjectRoleSelect } from "./ProjectPage/ProjectRoleLabel";
 export { TemplateProjectPage } from "./TemplateProjectPage";
 export { DiscussionPage } from "./DiscussionPage";
 export { TemplateResourcePage } from "./TemplateResourcePage";
@@ -218,6 +219,7 @@ export { SpaceTemplatesTool } from "./SpaceTemplatesTool";
 export { SwitchToggle } from "./SwitchToggle";
 export { SaveProjectAsTemplateModal } from "./SaveProjectAsTemplateModal";
 export { Tabs, useTabs } from "./Tabs";
+export { TaskCalendar, type TaskCalendarProps } from "./TaskCalendar";
 export { TaskBoard } from "./TaskBoard";
 export { TaskCreationModal } from "./TaskCreationModal";
 export { StatusSelector } from "./StatusSelector";
@@ -315,6 +317,7 @@ export { ErrorPage } from "./ErrorPage";
 export { BillingPickCompanyPage } from "./BillingPickCompanyPage";
 export { CompanyPickerPage } from "./CompanyPickerPage";
 
+export { calculateTargetProgress } from "./utils/goalTargetProgress";
 export { browserLocale, formatDate, formatNumber, formatTime } from "./utils/formatting";
 export type { TimeFormat } from "./utils/formatting";
 

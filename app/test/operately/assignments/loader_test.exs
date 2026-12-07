@@ -459,7 +459,7 @@ defmodule Operately.Assignments.LoaderTest do
 
       assert Loader.load(ctx.reviewer, ctx.company) == []
 
-      Repo.soft_delete(ctx.space)
+      assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
       assert Loader.load(ctx.champion, ctx.company) == []
     end
 
@@ -649,7 +649,7 @@ defmodule Operately.Assignments.LoaderTest do
         )
         |> Factory.add_task_assignee(:assignee, :task, :champion)
 
-      Repo.soft_delete(ctx.project)
+      assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
 
       assignments = Loader.load(ctx.champion, ctx.company)
       refute Enum.any?(assignments, &(&1.type == :project_task))
@@ -723,7 +723,7 @@ defmodule Operately.Assignments.LoaderTest do
         ctx
         |> Factory.add_project_milestone(:milestone, :project, status: :pending)
 
-      Repo.soft_delete(ctx.project)
+      assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
 
       assignments = Loader.load(ctx.champion, ctx.company)
       refute Enum.any?(assignments, &(&1.type == :milestone))

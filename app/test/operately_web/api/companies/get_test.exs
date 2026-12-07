@@ -15,8 +15,7 @@ defmodule OperatelyWeb.Api.Companies.GetTest do
 
       {:ok, _} = Operately.People.update_person(ctx.person, %{suspended_at: DateTime.utc_now()})
 
-      assert {404, res} = query(ctx.conn, [:companies, :get], %{})
-      assert res.message == "The requested resource was not found"
+      assert {404, _} = query(ctx.conn, [:companies, :get], %{})
     end
   end
 

@@ -219,31 +219,59 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("project_milestones", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
+    test "accepts live spaces from older exports and rejects archived ones", ctx do
+      ctx = ctx |> Factory.add_space(:space)
+      row = %{"id" => ctx.space.id, "deleted_at" => nil, "name" => "Imported space"}
+
+      assert :ok = RowWriter.update_row("groups", row)
+      assert Repo.reload!(ctx.space).name == "Imported space"
+
+      assert {:error, {:unknown_columns, "groups", ["deleted_at"]}} =
+               RowWriter.update_row("groups", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
+    test "accepts live goals from older exports and rejects archived ones", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space)
+      row = %{"id" => ctx.goal.id, "deleted_at" => nil, "name" => "Imported goal"}
+
+      assert :ok = RowWriter.update_row("goals", row)
+      assert Repo.reload!(ctx.goal).name == "Imported goal"
+
+      assert {:error, {:unknown_columns, "goals", ["deleted_at"]}} =
+               RowWriter.update_row("goals", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
+    test "accepts live projects from older exports and rejects archived ones", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_project(:project, :space)
+      row = %{"id" => ctx.project.id, "deleted_at" => nil, "name" => "Imported project"}
+
+      assert :ok = RowWriter.update_row("projects", row)
+      assert Repo.reload!(ctx.project).name == "Imported project"
+
+      assert {:error, {:unknown_columns, "projects", ["deleted_at"]}} =
+               RowWriter.update_row("projects", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
+    test "accepts live legacy messages and rejects marked messages", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_messages_board(:board, :space) |> Factory.add_message(:message, :board)
+      row = %{"id" => ctx.message.id, "title" => "Imported message", "deleted_at" => nil}
+
+      assert :ok = RowWriter.update_row("messages", row)
+      assert Repo.reload!(ctx.message).title == "Imported message"
+
+      assert {:error, {:unknown_columns, "messages", ["deleted_at"]}} =
+               RowWriter.insert_row("messages", %{row | "id" => Ecto.UUID.generate(), "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
     test "updates soft-deleted rows", ctx do
-      ctx =
-        ctx
-        |> Factory.add_space(:space)
-        |> Factory.add_project(:project, :space)
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
+      deleted = Repo.soft_delete!(ctx.document)
 
-      {:ok, deleted_project} = Repo.soft_delete(ctx.project)
-
-      refute Repo.get(Project, deleted_project.id)
-
-      assert :ok =
-               RowWriter.update_row(
-                 "projects",
-                 %{
-                   "id" => deleted_project.id,
-                   "name" => "Updated Archived Project"
-                 }
-               )
-
-      refute Repo.get(Project, deleted_project.id)
-
-      project = Repo.get!(Project, deleted_project.id, with_deleted: true)
-
-      assert project.name == "Updated Archived Project"
-      assert project.deleted_at == deleted_project.deleted_at
+      assert :ok = RowWriter.update_row("resource_documents", %{"id" => deleted.id, "content" => %{"updated" => true}})
+      refute Repo.reload(deleted)
+      restored = Repo.reload!(deleted, with_deleted: true)
+      assert restored.content == %{"updated" => true}
+      assert restored.deleted_at == deleted.deleted_at
     end
 
     test "casts maps and embeds", ctx do

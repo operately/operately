@@ -53,6 +53,7 @@ jest.mock("turboui", () => ({
       data-start-date={mockForm.values.startDate}
     />
   ),
+  ProjectRoleSelect: () => null,
   SecondaryButton: () => null,
   Forms: {
     useForm: jest.requireActual("turboui").Forms.useForm,
@@ -81,7 +82,6 @@ jest.mock("turboui", () => ({
       </div>
     ),
     SelectGoal: () => <div data-test-id="goal" data-goal-id={mockForm.values.goal?.id} />,
-    SelectPerson: () => null,
     FormError: ({ message }: { message?: string }) => (message ? <div data-test-id="form-error" /> : null),
     Submit: () => <button data-test-id="submit" onClick={() => void mockForm.actions.submit()} />,
   },

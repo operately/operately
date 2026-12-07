@@ -91,9 +91,9 @@ defmodule Operately.Repo.GetterTest do
     {:ok, ctx}
   end
 
-  test "ID batches preserve authorization, matchers, and soft deletion", ctx do
+  test "ID batches preserve authorization and matchers when an ID is missing", ctx do
     ids = [ctx.restricted_project.id, ctx.open_project.id, ctx.closed_project.id]
-    Repo.soft_delete!(ctx.open_project)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.open_project)
 
     assert [project] = Project.list(ctx.viewer, company_id: ctx.company.id, opts: [ids: ids])
     assert project.id == ctx.restricted_project.id
@@ -101,7 +101,6 @@ defmodule Operately.Repo.GetterTest do
     assert Project.list(:system, name: "Not a matching name", opts: [ids: ids]) == []
 
     assert length(Project.list(:system, opts: [ids: ids])) == 2
-    assert length(Project.list(:system, opts: [ids: ids, with_deleted: true])) == 3
   end
 
   test "auth_preload filters a single association", ctx do
@@ -307,25 +306,15 @@ defmodule Operately.Repo.GetterTest do
     end
 
     test "includes soft-deleted resources only when requested", ctx do
-      Repo.soft_delete!(ctx.restricted_project)
+      ctx = ctx |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
+      alias Operately.ResourceHubs.Document
+      Repo.soft_delete!(ctx.document)
 
-      assert [] = Project.list(:system, id: ctx.restricted_project.id)
-      assert [] = Project.list(ctx.viewer, id: ctx.restricted_project.id)
-
-      assert [system_project] =
-               Project.list(:system,
-                 id: ctx.restricted_project.id,
-                 opts: [with_deleted: true]
-               )
-
-      assert [viewer_project] =
-               Project.list(ctx.viewer,
-                 id: ctx.restricted_project.id,
-                 opts: [with_deleted: true]
-               )
-
-      assert system_project.id == ctx.restricted_project.id
-      assert viewer_project.id == ctx.restricted_project.id
+      for requester <- [:system, ctx.creator] do
+        assert [] == Document.list(requester, id: ctx.document.id)
+        assert [document] = Document.list(requester, id: ctx.document.id, opts: [with_deleted: true])
+        assert document.id == ctx.document.id
+      end
     end
 
     test "rejects ordering by unknown fields" do

@@ -20,7 +20,7 @@ defmodule OperatelyWeb.Api.Plugs.RequireCompanyContext do
           message: gettext("The request was malformed")
         })
 
-      is_nil(conn.assigns[:current_person]) ->
+      not Operately.People.Person.active?(conn.assigns[:current_person]) ->
         reject(conn, 404, %{error: "Not found", message: gettext("The requested resource was not found")})
 
       true ->

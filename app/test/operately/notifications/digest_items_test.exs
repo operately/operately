@@ -123,19 +123,6 @@ defmodule Operately.Notifications.DigestItemsTest do
     end
   end
 
-  test "project check-in digest includes soft-deleted projects", ctx do
-    ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
-    check_in = with_check_in_description(ctx.check_in)
-    notification = check_in_notification(ctx.creator, ctx.project, check_in)
-    Repo.soft_delete!(ctx.project)
-
-    {items, included} = DigestItems.build([notification], ctx.creator)
-
-    assert [item] = items
-    assert item.parent_id == ctx.project.id
-    assert included == [notification]
-  end
-
   test "a check-in activity without a check-in ID is skipped while the remaining notification is included", ctx do
     ctx = Factory.add_project_check_in(ctx, :check_in, :project, :creator)
     valid = check_in_notification(ctx.creator, ctx.project, with_check_in_description(ctx.check_in))
@@ -264,6 +251,28 @@ defmodule Operately.Notifications.DigestItemsTest do
       "new_description" => Operately.Support.RichText.rich_text("Literal content")
     }
     activity_fixture(author_id: ctx.creator.id, action: action, content: Map.merge(content, overrides), comment_thread_id: thread.id)
+  end
+
+  test "queued discussion emails skip a deleted post and its replies", ctx do
+    ctx =
+      ctx
+      |> Factory.add_messages_board(:board, :space)
+      |> Factory.add_message(:discussion, :board)
+      |> Factory.preload(:discussion, :space)
+      |> Factory.add_comment(:comment, :discussion)
+
+    assert {:ok, _} = Operately.Operations.MessageDeleting.run(ctx.creator, ctx.discussion)
+
+    for action <- ~w(discussion_posting discussion_comment_submitted discussion_editing) do
+      content = %{"discussion_id" => ctx.discussion.id, "comment_id" => ctx.comment.id}
+      activity = activity_fixture(author_id: ctx.creator.id, action: action, content: content)
+      assert :skip = DigestItems.buffered_item(ctx.creator, activity)
+
+      if action != "discussion_editing" do
+        notification = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id)
+        assert {:ok, :skipped} = Operately.Notifications.EmailWorker.deliver(notification)
+      end
+    end
   end
 
   test "skips items when a related task has been deleted", ctx do

@@ -54,16 +54,19 @@ defmodule Operately.Search.Sources.CoreWork.GoalCheckInTest do
     assert entry_attrs(ctx.check_in.id).body == ""
   end
 
-  test "skips drafts, scheduled records, deleted goals, and deleted spaces", ctx do
+  test "skips drafts and scheduled records", ctx do
     assert :skip = ctx.check_in |> update_state(:draft) |> to_entry()
     assert :skip = ctx.check_in |> update_state(:scheduled) |> to_entry()
+  end
 
-    ctx.goal |> Repo.soft_delete!()
-    assert :skip = ctx.check_in |> fetch_record() |> GoalCheckInSource.to_entry()
+  test "excludes check-ins in deleted spaces", ctx do
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
+    assert {:ok, []} = GoalCheckInSource.fetch_by_ids([ctx.check_in.id])
+  end
 
-    ctx.goal |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
-    ctx.space |> Repo.soft_delete!()
-    assert :skip = ctx.check_in |> fetch_record() |> GoalCheckInSource.to_entry()
+  test "excludes check-ins from deleted goals", ctx do
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
+    assert {:ok, []} = GoalCheckInSource.fetch_by_ids([ctx.check_in.id])
   end
 
   test "uses stable UUID keyset pagination", ctx do

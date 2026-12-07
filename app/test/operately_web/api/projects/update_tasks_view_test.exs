@@ -65,6 +65,13 @@ defmodule OperatelyWeb.Api.Projects.UpdateTasksViewTest do
       assert_tasks_view_updated(res, project)
     end
 
+    test "persists the calendar layout", ctx do
+      project = create_project(ctx)
+      assert {200, res} = request(ctx.conn, project, "calendar")
+      assert res.project.tasks_view == "calendar"
+      assert Repo.reload(project).tasks_view == :calendar
+    end
+
     test "persists board view for subsequent loads", ctx do
       project = create_project(ctx)
 

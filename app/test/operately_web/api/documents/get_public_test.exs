@@ -9,6 +9,18 @@ defmodule OperatelyWeb.Api.Documents.GetPublicTest do
     |> Factory.add_document(:document, :hub, state: :published)
   end
 
+  test "removed readers receive only public document fields through their existing login", ctx do
+    ctx = ctx |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
+    ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
+    document = ctx.document |> Ecto.Changeset.change(public_token: "shared") |> Repo.update!()
+    retained = delete_req_header(ctx.conn, "x-company-id")
+
+    assert {200, %{document: public}} = query(retained, [:documents, :get_public], %{token: "shared"})
+    assert public.name == document.name
+    assert Enum.sort(Map.keys(public)) == Enum.sort([:__typename, :name, :content, :published_at, :updated_at])
+  end
+
   test "inline review threads are never included in public responses", ctx do
     content = Operately.Support.RichText.rich_text("Hello world")
     document = ctx.document |> Ecto.Changeset.change(public_token: "shared", content: content) |> Repo.update!()

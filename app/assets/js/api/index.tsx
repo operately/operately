@@ -442,7 +442,7 @@ export interface ActivityContentGoalTargetAdding {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetDeleting {
@@ -450,7 +450,7 @@ export interface ActivityContentGoalTargetDeleting {
   company: Company;
   space: Space;
   goal: Goal;
-  targetName: string;
+  targetName?: string | null;
 }
 
 export interface ActivityContentGoalTargetUpdating {
@@ -1801,9 +1801,7 @@ export interface Goal {
   lastCheckInId?: Id | null;
   lastCheckIn?: GoalProgressUpdate | null;
   permissions?: GoalPermissions | null;
-  isArchived?: boolean | null;
   isClosed?: boolean | null;
-  archivedAt?: string | null;
   isOutdated?: boolean | null;
   space?: Space | null;
   myRole?: string | null;
@@ -1892,6 +1890,7 @@ export interface GoalRetrospective {
 }
 
 export interface GoalTargetUpdates {
+  baselinePeriod?: string | null;
   id?: string | null;
   index?: number | null;
   name?: string | null;
@@ -1963,6 +1962,7 @@ export interface Kpi {
   spaceId: Id;
   description?: string | null;
   champion?: Person | null;
+  measuredGoals?: Goal[];
   latestEntry?: KpiEntry | null;
   entries?: KpiEntry[] | null;
   annotations?: KpiAnnotation[] | null;
@@ -2160,8 +2160,6 @@ export interface Project {
   permissions?: ProjectPermissions | null;
   nextMilestone?: Milestone | null;
   isPinned?: boolean | null;
-  isArchived?: boolean | null;
-  archivedAt?: string | null;
   champion?: Person | null;
   reviewer?: Person | null;
   accessLevels?: AccessLevels | null;
@@ -2858,6 +2856,11 @@ export interface Target {
   __typename: "target";
   id?: Id | null;
   index?: number | null;
+  kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
+  readingPeriod?: string | null;
+  baselinePeriod?: string | null;
   name?: string | null;
   from?: number | null;
   to?: number | null;
@@ -3372,7 +3375,7 @@ export type ProjectContributorRole = "champion" | "reviewer" | "contributor";
 
 export type ProjectTaskStatusColor = "gray" | "blue" | "green" | "red";
 
-export type ProjectTasksView = "list" | "board";
+export type ProjectTasksView = "list" | "board" | "calendar";
 
 export type ProjectTemplateArchiveStatus = "active" | "archived" | "all";
 
@@ -3890,6 +3893,7 @@ export interface GoalsGetInput {
   includeUnreadNotifications?: boolean | null;
   includeRetrospective?: boolean | null;
   includeChecklist?: boolean;
+  includeKpiTargets?: boolean;
   includeMarkdown?: boolean;
 }
 
@@ -4391,7 +4395,6 @@ export interface ProjectsListInput {
   includeChampion?: boolean | null;
   includeReviewer?: boolean | null;
   includeGoal?: boolean | null;
-  includeArchived?: boolean | null;
   includePrivacy?: boolean | null;
   includeRetrospective?: boolean | null;
 }
@@ -5527,9 +5530,12 @@ export interface GoalsCreateDiscussionResult {
 export interface GoalsCreateTargetInput {
   goalId: Id;
   name: string;
-  startValue: number;
-  targetValue: number;
-  unit: string;
+  startValue?: number;
+  targetValue?: number;
+  unit?: string;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsCreateTargetResult {
@@ -5757,6 +5763,9 @@ export interface GoalsUpdateTargetInput {
   startValue?: number | null;
   targetValue?: number | null;
   unit?: string | null;
+  kpiId?: Id;
+  baselineEntryId?: Id;
+  percentageChange?: number;
 }
 
 export interface GoalsUpdateTargetResult {
@@ -7048,12 +7057,6 @@ export interface SpacesAddMembersResult {
   success: boolean;
 }
 
-export interface SpacesArchiveDiscussionInput {
-  id: Id;
-}
-
-export interface SpacesArchiveDiscussionResult {}
-
 export interface SpacesCreateInput {
   name: string;
   mission: string;
@@ -7086,6 +7089,12 @@ export interface SpacesDeleteInput {
 export interface SpacesDeleteResult {
   space: Space;
 }
+
+export interface SpacesDeleteDiscussionInput {
+  id: Id;
+}
+
+export interface SpacesDeleteDiscussionResult {}
 
 export interface SpacesDeleteMemberInput {
   spaceId: Id;
@@ -7962,10 +7971,6 @@ class ApiNamespaceSpaces {
     return this.client.post("/spaces/add_members", input);
   }
 
-  async archiveDiscussion(input: SpacesArchiveDiscussionInput): Promise<SpacesArchiveDiscussionResult> {
-    return this.client.post("/spaces/archive_discussion", input);
-  }
-
   async create(input: SpacesCreateInput): Promise<SpacesCreateResult> {
     return this.client.post("/spaces/create", input);
   }
@@ -7976,6 +7981,10 @@ class ApiNamespaceSpaces {
 
   async delete(input: SpacesDeleteInput): Promise<SpacesDeleteResult> {
     return this.client.post("/spaces/delete", input);
+  }
+
+  async deleteDiscussion(input: SpacesDeleteDiscussionInput): Promise<SpacesDeleteDiscussionResult> {
+    return this.client.post("/spaces/delete_discussion", input);
   }
 
   async deleteMember(input: SpacesDeleteMemberInput): Promise<SpacesDeleteMemberResult> {
@@ -11368,6 +11377,17 @@ export default {
         staleTime: Infinity,
       }),
 
+    deleteDiscussion: (input: SpacesDeleteDiscussionInput) =>
+      defaultApiClient.apiNamespaceSpaces.deleteDiscussion(input),
+    useDeleteDiscussion: () =>
+      useMutation<SpacesDeleteDiscussionInput, SpacesDeleteDiscussionResult>((input) =>
+        defaultApiClient.apiNamespaceSpaces.deleteDiscussion(input),
+      ),
+    deleteDiscussionMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: SpacesDeleteDiscussionInput) => defaultApiClient.apiNamespaceSpaces.deleteDiscussion(input),
+      }),
+
     publishDiscussion: (input: SpacesPublishDiscussionInput) =>
       defaultApiClient.apiNamespaceSpaces.publishDiscussion(input),
     usePublishDiscussion: () =>
@@ -11412,18 +11432,6 @@ export default {
     updateToolsMutationOptions: () =>
       mutationOptions({
         mutationFn: (input: SpacesUpdateToolsInput) => defaultApiClient.apiNamespaceSpaces.updateTools(input),
-      }),
-
-    archiveDiscussion: (input: SpacesArchiveDiscussionInput) =>
-      defaultApiClient.apiNamespaceSpaces.archiveDiscussion(input),
-    useArchiveDiscussion: () =>
-      useMutation<SpacesArchiveDiscussionInput, SpacesArchiveDiscussionResult>((input) =>
-        defaultApiClient.apiNamespaceSpaces.archiveDiscussion(input),
-      ),
-    archiveDiscussionMutationOptions: () =>
-      mutationOptions({
-        mutationFn: (input: SpacesArchiveDiscussionInput) =>
-          defaultApiClient.apiNamespaceSpaces.archiveDiscussion(input),
       }),
 
     update: (input: SpacesUpdateInput) => defaultApiClient.apiNamespaceSpaces.update(input),

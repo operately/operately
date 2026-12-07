@@ -9,6 +9,8 @@ defmodule Operately.Goals.Update.Target do
     field :name, :string
     field :value, :float
     field :unit, :string
+    field :kpi_id, Ecto.UUID
+    field :baseline_period, :date
     field :previous_value, :float
     field :index, :integer
     field :from, :float
@@ -16,9 +18,14 @@ defmodule Operately.Goals.Update.Target do
   end
 
   def changeset(target, attrs) do
-    target
-    |> cast(attrs, __schema__(:fields))
-    |> validate_required(__schema__(:fields))
+    changeset = cast(target, attrs, __schema__(:fields))
+    required = [:id, :name, :unit, :index, :from, :to]
+
+    if get_field(changeset, :baseline_period) do
+      validate_required(changeset, [:kpi_id | required])
+    else
+      validate_required(changeset, [:value, :previous_value | required])
+    end
   end
 
   def format_value(target) do

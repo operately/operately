@@ -8,6 +8,7 @@ defmodule OperatelyWeb.Api.Goals.CreateCheckIn do
   require Logger
   use OperatelyWeb.Api.Helpers
 
+  alias Operately.Goals.CheckInTargets
   alias OperatelyWeb.Api.Goals.CheckInInputs
   alias Operately.Goals.Goal
   alias Operately.Goals.Permissions
@@ -34,11 +35,12 @@ defmodule OperatelyWeb.Api.Goals.CreateCheckIn do
   def call(conn, inputs) do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
-    |> run(:goal, fn ctx -> Goal.get(ctx.me, id: inputs.goal_id, opts: [preload: [:targets, :checks]]) end)
+    |> run(:goal, fn ctx -> Goal.get(ctx.me, id: inputs.goal_id, opts: [preload: [:checks, targets: Operately.Goals.visible_targets(ctx.me)]]) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.goal.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
     |> run(:attrs, fn ctx -> parse_inputs(inputs, ctx.goal) end)
     |> run(:operation, fn ctx -> GoalCheckIn.run(ctx.me, ctx.goal, ctx.attrs) end)
-    |> run(:serialized, fn ctx -> {:ok, %{update: Serializer.serialize(ctx.operation, level: :full)}} end)
+    |> run(:load_visibility, fn ctx -> {:ok, CheckInTargets.load_visibility(ctx.operation, ctx.me)} end)
+    |> run(:serialized, fn ctx -> {:ok, %{update: Serializer.serialize(ctx.load_visibility, level: :full)}} end)
     |> respond()
   end
 

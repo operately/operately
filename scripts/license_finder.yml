@@ -487,3 +487,10 @@
     :versions:
     - 3.0.3
     :when: 2026-11-24 17:38:32.016451117 Z
+- - :approve
+  - acceptor_pool
+  - :who: Igor Sarcevic
+    :why: Apache-2.0 per the package's LICENSE file and https://hex.pm/packages/acceptor_pool (hex metadata says "Apache v2.0", which the permit list does not match). Transitive of opentelemetry_exporter via grpcbox, added for OpenTelemetry traces and metrics.
+    :versions:
+    - 1.0.1
+    :when: 2026-12-03 16:30:00.000000000 Z

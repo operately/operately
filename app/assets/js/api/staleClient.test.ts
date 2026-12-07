@@ -1,4 +1,4 @@
-import { handleStaleClientError, resetStaleClientReloadForTest } from "./staleClient";
+import { handleDynamicImportError, handleStaleClientError, resetStaleClientReloadForTest } from "./staleClient";
 import { showErrorToast } from "turboui";
 
 jest.mock("turboui", () => ({
@@ -26,7 +26,7 @@ function createAxiosError(status: number, version?: string) {
   };
 }
 
-describe("handleStaleClientError", () => {
+describe("client reload recovery", () => {
   const reload = jest.fn();
 
   beforeEach(() => {
@@ -36,7 +36,15 @@ describe("handleStaleClientError", () => {
       configurable: true,
       value: {
         appConfig: { version: "v1" },
-        location: { reload },
+        location: {
+          href: "https://app.operately.com/company/projects/project?tab=tasks#calendar",
+          origin: "https://app.operately.com",
+          pathname: "/company/projects/project",
+          search: "?tab=tasks",
+          hash: "#calendar",
+          reload,
+        },
+        navigator: { onLine: true },
       },
     });
 
@@ -88,5 +96,64 @@ describe("handleStaleClientError", () => {
     jest.advanceTimersByTime(1500);
 
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+  describe("handleDynamicImportError", () => {
+    const assetUrl = "https://app.operately.com/assets/Calendar-test.js";
+    const importError = () => new TypeError(`Failed to fetch dynamically imported module: ${assetUrl}`);
+
+    it("reloads the current address once for a failed same-origin JavaScript asset", () => {
+      const address = window.location.href;
+
+      handleDynamicImportError(importError());
+      handleDynamicImportError(importError());
+      jest.runOnlyPendingTimers();
+
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(window.location.href).toBe(address);
+
+      resetStaleClientReloadForTest(); // Simulate the next application initialization in the same tab.
+      handleDynamicImportError(importError());
+      jest.runOnlyPendingTimers();
+      expect(reload).toHaveBeenCalledTimes(1);
+
+      window.appConfig.version = "v2";
+      handleDynamicImportError(importError());
+      jest.runOnlyPendingTimers();
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      new Error(`Failed to fetch dynamically imported module: ${assetUrl}`),
+      new TypeError("Failed to fetch"),
+      new TypeError("Failed to fetch dynamically imported module: https://other.example/assets/Calendar.js"),
+      new TypeError("Failed to fetch dynamically imported module: https://app.operately.com/other/Calendar.js"),
+      new TypeError("Failed to fetch dynamically imported module: https://app.operately.com/assets/Calendar.css"),
+    ])("ignores unrelated failures (%#)", (error) => {
+      handleDynamicImportError(error);
+      jest.runOnlyPendingTimers();
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("leaves the fallback in place when offline or unversioned", () => {
+      Object.defineProperty(window, "navigator", { configurable: true, value: { onLine: false } });
+      handleDynamicImportError(importError());
+
+      Object.defineProperty(window, "navigator", { configurable: true, value: { onLine: true } });
+      window.appConfig.version = "";
+      handleDynamicImportError(importError());
+
+      jest.runOnlyPendingTimers();
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it.each(["getItem", "setItem"])("does not reload when session storage %s fails", (method) => {
+      jest.spyOn(sessionStorage, method).mockImplementation(() => {
+        throw new Error("storage blocked");
+      });
+      expect(() => handleDynamicImportError(importError())).not.toThrow();
+
+      jest.runOnlyPendingTimers();
+      expect(reload).not.toHaveBeenCalled();
+    });
   });
 });

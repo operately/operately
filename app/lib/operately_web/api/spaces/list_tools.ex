@@ -98,10 +98,11 @@ defmodule OperatelyWeb.Api.Spaces.ListTools do
 
   defp load_goals(space_id, me) do
     goals =
-      from(g in Goal, as: :goals, preload: [:parent_goal, :targets, :last_update, :checks])
+      from(g in Goal, as: :goals, preload: [:parent_goal, :last_update, :checks, targets: ^Operately.Goals.targets_with_current_values(me)])
       |> Goal.scope_space(space_id)
       |> Filters.filter_by_view_access(me.id)
       |> Repo.all()
+      |> Operately.Goals.CheckInTargets.load_last_check_in_visibility(me)
 
     {:ok, goals}
   end

@@ -23,7 +23,7 @@ defmodule Operately.ResourceHubs.PublicDocument do
         left_join: g in assoc(h, :goal),
         join: s in Operately.Groups.Group, on: s.id == coalesce(h.space_id, coalesce(p.group_id, g.group_id)),
         where: d.public_token == ^token and d.state == :published,
-        where: is_nil(n.deleted_at) and is_nil(s.deleted_at) and is_nil(p.deleted_at) and is_nil(g.deleted_at)
+        where: is_nil(n.deleted_at)
       )
       |> Repo.one()
 

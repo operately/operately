@@ -53,7 +53,7 @@ defmodule OperatelyWeb.Api.Reactions.DeleteTest do
     end
 
     test "returns error when trying to remove non-existent reaction", ctx do
-      assert {500, _} = run(ctx, Ecto.UUID.generate())
+      assert {404, _} = run(ctx, Ecto.UUID.generate())
     end
 
     test "does not remove other user's reactions", ctx do
@@ -70,7 +70,7 @@ defmodule OperatelyWeb.Api.Reactions.DeleteTest do
         })
 
       # Current user tries to remove the other user's reaction
-      assert {500, _} = run(ctx, reaction.id)
+      assert {404, _} = run(ctx, reaction.id)
 
       # Verify the other user's reaction is still there
       reactions = Updates.list_reactions(ctx.hello_message.id, :message)

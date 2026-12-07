@@ -111,10 +111,9 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
     assert retrospective_goal_id == ctx.goal.id
   end
 
-  test "includes archived projects and published discussions while excluding deleted goals and unpublished discussions", ctx do
-    Repo.soft_delete!(ctx.project)
-    Repo.soft_delete!(ctx.discussion)
-    Repo.soft_delete!(ctx.goal)
+  test "includes published discussions while excluding deleted projects, goals and unpublished discussions", ctx do
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
 
     draft = Factory.add_message(ctx, :draft, :board, state: :draft).draft
     scheduled = Factory.add_message(ctx, :scheduled, :board, state: :scheduled).scheduled
@@ -124,7 +123,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
       |> Repo.all(with_deleted: true)
       |> Enum.map(& &1.source_id)
 
-    assert ctx.project.id in result_ids
+    refute ctx.project.id in result_ids
     assert ctx.discussion.id in result_ids
     refute ctx.goal.id in result_ids
     refute draft.id in result_ids
@@ -132,7 +131,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
   end
 
   test "excludes every source when its owning space is deleted", ctx do
-    Repo.soft_delete!(ctx.space)
+    assert {:ok, _} = Operately.Groups.delete_group(Repo.preload(ctx.space, :company))
 
     assert ctx.company.id
            |> CoreWorkItems.query()
@@ -188,7 +187,7 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
     refute ctx.milestone.id in result_ids
     refute ctx.teammate.id in result_ids
 
-    Repo.soft_delete!(ctx.project)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
     result_ids = ctx.company.id |> CoreWorkItems.query() |> Repo.all(with_deleted: true) |> Enum.map(& &1.source_id)
     refute ctx.project_task.id in result_ids
   end
@@ -213,8 +212,8 @@ defmodule Operately.Search.CompanyQuery.CoreWorkItemsTest do
 
     assert [%{source_type: "project_retrospective", expected_state: "closed"}] = items
 
-    Repo.soft_delete!(ctx.project)
-    Repo.soft_delete!(ctx.goal)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
 
     remaining_parent_owned_items =
       ctx.company.id

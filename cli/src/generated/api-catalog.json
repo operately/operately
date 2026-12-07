@@ -110,7 +110,8 @@
       ],
       "project_tasks_view": [
         "list",
-        "board"
+        "board",
+        "calendar"
       ],
       "subscription_parent_type": [
         "project_check_in",
@@ -422,13 +423,13 @@
         "goal",
         "milestone",
         "document",
-        "space_discussion",
         "kpi",
         "project_check_in",
         "project_retrospective",
         "project_discussion",
         "goal_discussion",
         "goal_check_in",
+        "space_discussion",
         "message",
         "comment",
         "person",
@@ -9029,8 +9030,8 @@
               "name": "string",
               "kind": "named"
             },
-            "optional": false,
-            "nullable": false,
+            "optional": true,
+            "nullable": true,
             "has_default": false
           }
         ]
@@ -11358,6 +11359,20 @@
           },
           {
             "default": null,
+            "name": "measured_goals",
+            "type": {
+              "item": {
+                "name": "goal",
+                "kind": "named"
+              },
+              "kind": "list"
+            },
+            "optional": true,
+            "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "latest_entry",
             "type": {
               "name": "kpi_entry",
@@ -11980,6 +11995,61 @@
             "name": "index",
             "type": {
               "name": "integer",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_id",
+            "type": {
+              "name": "id",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_name",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "kpi_space_id",
+            "type": {
+              "name": "id",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "reading_period",
+            "type": {
+              "name": "date",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "baseline_period",
+            "type": {
+              "name": "date",
               "kind": "named"
             },
             "optional": true,
@@ -14739,6 +14809,17 @@
         "fields": [
           {
             "default": null,
+            "name": "baseline_period",
+            "type": {
+              "name": "date",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "id",
             "type": {
               "name": "string",
@@ -16688,31 +16769,9 @@
           },
           {
             "default": null,
-            "name": "is_archived",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
             "name": "is_closed",
             "type": {
               "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "archived_at",
-            "type": {
-              "name": "date",
               "kind": "named"
             },
             "optional": true,
@@ -18619,8 +18678,8 @@
               "name": "string",
               "kind": "named"
             },
-            "optional": false,
-            "nullable": false,
+            "optional": true,
+            "nullable": true,
             "has_default": false
           }
         ]
@@ -23014,28 +23073,6 @@
             "name": "is_pinned",
             "type": {
               "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "is_archived",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": true,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "archived_at",
-            "type": {
-              "name": "date",
               "kind": "named"
             },
             "optional": true,
@@ -30657,7 +30694,7 @@
             "name": "float",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -30668,7 +30705,7 @@
             "name": "float",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
           "nullable": false,
           "has_default": false
         },
@@ -30679,7 +30716,40 @@
             "name": "string",
             "kind": "named"
           },
-          "optional": false,
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "kpi_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "baseline_entry_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "percentage_change",
+          "type": {
+            "name": "float",
+            "kind": "named"
+          },
+          "optional": true,
           "nullable": false,
           "has_default": false
         }
@@ -30687,7 +30757,7 @@
       "full_name": "goals/create_target",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Creates a target for a goal."
+      "docstring": "Creates a manual or KPI-backed target for a goal. Supply start_value, target_value, and unit for a manual target.\nFor a KPI, supply kpi_id and baseline_entry_id plus either target_value or a signed percentage_change."
     },
     {
       "name": "delete",
@@ -31131,6 +31201,17 @@
           "optional": true,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "true",
+          "name": "include_kpi_targets",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         },
         {
           "default": "false",
@@ -32706,12 +32787,45 @@
           "optional": true,
           "nullable": true,
           "has_default": false
+        },
+        {
+          "default": null,
+          "name": "kpi_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "baseline_entry_id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "percentage_change",
+          "type": {
+            "name": "float",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": false
         }
       ],
       "full_name": "goals/update_target",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Updates properties of a target for a goal."
+      "docstring": "Updates a goal target. For a KPI-backed target, omit the baseline entry to keep its saved reading.\nSupply either target_value or a signed percentage_change to change the objective."
     },
     {
       "name": "update_target_index",
@@ -32827,7 +32941,7 @@
       "full_name": "goals/update_target_value",
       "method": "POST",
       "namespace": "goals",
-      "docstring": "Updates the current value of a target for a goal."
+      "docstring": "Updates the current value of a manual goal target. Record KPI measurements with log_kpi_entry."
     },
     {
       "name": "add_kpi_annotation",
@@ -33327,7 +33441,7 @@
       "full_name": "kpis/get_kpi",
       "method": "GET",
       "namespace": "kpis",
-      "docstring": "Retrieves a KPI together with its entries (history) for charting."
+      "docstring": "Retrieves a KPI with its measurement history, annotations, and visible measured goals."
     },
     {
       "name": "list_kpis",
@@ -38986,17 +39100,6 @@
         },
         {
           "default": null,
-          "name": "include_archived",
-          "type": {
-            "name": "boolean",
-            "kind": "named"
-          },
-          "optional": true,
-          "nullable": true,
-          "has_default": false
-        },
-        {
-          "default": null,
           "name": "include_privacy",
           "type": {
             "name": "boolean",
@@ -40997,30 +41100,6 @@
       "docstring": "Adds members to a space."
     },
     {
-      "name": "archive_discussion",
-      "type": "mutation",
-      "path": "/api/external/v1/spaces/archive_discussion",
-      "handler": "OperatelyWeb.Api.Spaces.ArchiveDiscussion",
-      "outputs": [],
-      "inputs": [
-        {
-          "default": null,
-          "name": "id",
-          "type": {
-            "name": "id",
-            "kind": "named"
-          },
-          "optional": false,
-          "nullable": false,
-          "has_default": false
-        }
-      ],
-      "full_name": "spaces/archive_discussion",
-      "method": "POST",
-      "namespace": "spaces",
-      "docstring": "Archives a space discussion."
-    },
-    {
       "name": "count_by_access_level",
       "type": "query",
       "path": "/api/external/v1/spaces/count_by_access_level",
@@ -41265,6 +41344,30 @@
       "method": "POST",
       "namespace": "spaces",
       "docstring": "Deletes a space."
+    },
+    {
+      "name": "delete_discussion",
+      "type": "mutation",
+      "path": "/api/external/v1/spaces/delete_discussion",
+      "handler": "OperatelyWeb.Api.Spaces.DeleteDiscussion",
+      "outputs": [],
+      "inputs": [
+        {
+          "default": null,
+          "name": "id",
+          "type": {
+            "name": "id",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": false,
+          "has_default": false
+        }
+      ],
+      "full_name": "spaces/delete_discussion",
+      "method": "POST",
+      "namespace": "spaces",
+      "docstring": "Permanently deletes a space discussion and its comments."
     },
     {
       "name": "delete_member",

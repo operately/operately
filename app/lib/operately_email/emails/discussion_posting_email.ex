@@ -6,12 +6,15 @@ defmodule OperatelyEmail.Emails.DiscussionPostingEmail do
   alias Operately.Messages.Message
 
   def send(person, activity) do
+    case load_message(activity) do
+      nil -> :skip
+      message -> send_email(person, activity, message)
+    end
+  end
+
+  defp send_email(person, activity, %Message{space: space, title: title} = message) do
     author = Repo.preload(activity, :author).author
     company = Repo.preload(author, :company).company
-
-    {:ok, %{space: space, title: title} = message} = Message.get(:system, id: activity.content["discussion_id"], opts: [
-      preload: :space
-    ])
 
     company
     |> new()
@@ -27,11 +30,15 @@ defmodule OperatelyEmail.Emails.DiscussionPostingEmail do
   end
 
   def buffered_item(_person, activity) do
+    case load_message(activity) do
+      nil -> :skip
+      message -> build_buffered_item(activity, message)
+    end
+  end
+
+  defp build_buffered_item(activity, %Message{space: space, title: title} = message) do
     author = Operately.Repo.preload(activity, :author).author
     company = Operately.Repo.preload(author, :company).company
-
-    {:ok, %{space: space, title: title} = message} =
-      Message.get(:system, id: activity.content["discussion_id"], opts: [preload: :space])
 
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(message.body)
 
@@ -48,4 +55,6 @@ defmodule OperatelyEmail.Emails.DiscussionPostingEmail do
       coalesce_key: nil
     }
   end
+
+  defp load_message(activity), do: Repo.get(Message, activity.content["discussion_id"]) |> Repo.preload(:space)
 end

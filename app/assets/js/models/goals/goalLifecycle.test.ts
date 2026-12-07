@@ -50,6 +50,7 @@ it.each([
       Api.goals.countChildrenQueryKey({ id: "parent1" }),
       Api.goals.listQueryKey({}),
       Api.goals.listQueryKey({ includeSpace: true }),
+      Api.kpis.getKpiQueryKey({ kpiId: "kpi1" }),
       Api.companies.getWorkMapQueryKey({}),
       Api.companies.getWorkMapQueryKey({ spaceId: "space1" }),
       Api.companies.listActivitiesQueryKey({ scopeType: "goal", scopeId: "goal1", actions: [] }),

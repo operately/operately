@@ -80,7 +80,6 @@ defmodule Operately.Assignments.Loader do
       as: :project,
       where: assignee.person_id == ^person.id,
       where: fragment("not (?->>'closed')::boolean", t.task_status),
-      where: is_nil(project.deleted_at),
       where: project.status == "active" and is_nil(project.closed_at)
     )
   end
@@ -120,7 +119,6 @@ defmodule Operately.Assignments.Loader do
       join: champion in assoc(project, :champion),
       where: m.status == :pending,
       where: champion.id == ^person.id,
-      where: is_nil(project.deleted_at),
       where: project.status == "active" and is_nil(project.closed_at)
     )
   end
@@ -156,7 +154,6 @@ defmodule Operately.Assignments.Loader do
         (k.cadence == :weekly and entry.period >= ^weekly_start and entry.period <= ^weekly_end) or
           (k.cadence == :monthly and entry.period >= ^monthly_start and entry.period <= ^monthly_end),
       where: k.champion_id == ^person.id,
-      where: is_nil(space.deleted_at),
       where: is_nil(entry.id)
     )
   end
@@ -194,7 +191,6 @@ defmodule Operately.Assignments.Loader do
       where: p.next_check_in_scheduled_at <= ^DateTime.utc_now(),
       where: p.status == "active",
       where: champion.id == ^person.id,
-      where: is_nil(p.deleted_at),
       where:
         fragment(
           "(p0.timeframe->'contextual_start_date'->>'date' <= ? OR p0.timeframe->'contextual_start_date'->>'date' IS NULL)",
@@ -249,7 +245,7 @@ defmodule Operately.Assignments.Loader do
       on: reviewer_change.project_id == project.id,
       where: is_nil(c.acknowledged_by_id),
       where: c.state == :published,
-      where: project.status == "active" and is_nil(project.deleted_at),
+      where: project.status == "active",
       where:
         (reviewer.id == ^person.id and author.id != reviewer.id) or
           (champion.id == ^person.id and author.id != champion.id),
@@ -321,6 +317,16 @@ defmodule Operately.Assignments.Loader do
     |> default_zero()
   end
 
+  def goal_check_in_ids_pending_review(_person, []), do: MapSet.new()
+
+  def goal_check_in_ids_pending_review(person, update_ids) do
+    base_query = pending_goal_update_acknowledgements_query(person)
+
+    from([update: u] in base_query, where: u.id in ^update_ids, select: u.id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
   defp pending_goal_update_acknowledgements_query(person) do
     latest_reviewer_change_subquery =
       from(a in Operately.Activities.Activity,
@@ -337,7 +343,7 @@ defmodule Operately.Assignments.Loader do
       as: :author,
       left_join: reviewer_change in subquery(latest_reviewer_change_subquery),
       on: reviewer_change.goal_id == goal.id,
-      where: is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: is_nil(goal.closed_at),
       where: is_nil(u.acknowledged_by_id),
       where: u.state == :published,
       where:
@@ -382,7 +388,7 @@ defmodule Operately.Assignments.Loader do
       left_join: champion in assoc(project, :champion),
       left_join: reviewer in assoc(project, :reviewer),
       where: is_nil(r.acknowledged_by_id),
-      where: project.status == "closed" and is_nil(project.deleted_at),
+      where: project.status == "closed",
       where:
         (reviewer.id == ^person.id and author.id != reviewer.id) or
           (champion.id == ^person.id and author.id != champion.id)
@@ -403,7 +409,7 @@ defmodule Operately.Assignments.Loader do
       join: space in assoc(goal, :group),
       where: a.action == "goal_closing",
       where: is_nil(thread.acknowledged_by_id),
-      where: not is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: not is_nil(goal.closed_at),
       where:
         (goal.reviewer_id == ^person.id and author.id != goal.reviewer_id) or
           (goal.champion_id == ^person.id and author.id != goal.champion_id),
@@ -425,7 +431,7 @@ defmodule Operately.Assignments.Loader do
       join: author in assoc(a, :author),
       where: a.action == "goal_closing",
       where: is_nil(thread.acknowledged_by_id),
-      where: not is_nil(goal.closed_at) and is_nil(goal.deleted_at),
+      where: not is_nil(goal.closed_at),
       where:
         (goal.reviewer_id == ^person.id and author.id != goal.reviewer_id) or
           (goal.champion_id == ^person.id and author.id != goal.champion_id),
@@ -470,8 +476,7 @@ defmodule Operately.Assignments.Loader do
       join: space in assoc(t, :space),
       as: :space,
       where: assignee.person_id == ^person.id,
-      where: fragment("not (?->>'closed')::boolean", t.task_status),
-      where: is_nil(space.deleted_at)
+      where: fragment("not (?->>'closed')::boolean", t.task_status)
     )
   end
 

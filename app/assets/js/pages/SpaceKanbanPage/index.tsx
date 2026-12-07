@@ -5,6 +5,7 @@ import * as People from "@/models/people";
 import * as Spaces from "@/models/spaces";
 import * as Projects from "@/models/projects";
 
+import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import { usePaths } from "@/routes/paths";
 import { PageModule } from "@/routes/types";
 import { useRichTextHandlers } from "@/hooks/useRichTextHandlers";
@@ -98,7 +99,9 @@ function BoardPage({ space, board, tasks: backendTasks }: ReturnType<typeof useL
     spaceSearch,
   });
 
+  const formattedTimePreferences = useFormattedTimePreferences();
   const props: SpaceKanbanPage.Props = {
+    formattedTimePreferences,
     board,
     space: {
       id: space.id,

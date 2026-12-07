@@ -108,9 +108,9 @@ defmodule Operately.Search.QuickSearchTest do
       |> Factory.close_project(:project)
       |> Factory.close_goal(:goal)
       |> Factory.add_draft_message(:draft, :board, title: "Unavailable draft")
-      |> Factory.add_message(:archived, :board, title: "Unavailable archived")
+      |> Factory.add_message(:deleted, :board, title: "Unavailable deleted")
 
-    Repo.soft_delete!(ctx.archived)
+    Repo.delete!(ctx.deleted)
 
     assert QuickSearch.search(ctx.creator, "Searchable").projects == []
     assert QuickSearch.search(ctx.creator, "Searchable").goals == []
@@ -167,8 +167,8 @@ defmodule Operately.Search.QuickSearchTest do
       |> Factory.add_space(:space, name: "Other Searchable Space")
       |> Factory.add_project(:project, :space, name: "Other Searchable Project")
 
-    Repo.soft_delete!(ctx.project)
-    Repo.soft_delete!(ctx.goal)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
+    assert {:ok, _} = Operately.Goals.delete_goal(ctx.goal)
     results = QuickSearch.search(ctx.viewer, "Searchable", include_completed: true)
     assert results.projects == []
     assert results.goals == []

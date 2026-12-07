@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Mcp.Tools.Kpis.GetKpi do
     Definition.new!(
       name: "get_kpi",
       title: "Get KPI",
-      description: "Returns a KPI with measurement history, previous measurement values, and annotations.",
+      description: "Returns a KPI with measurement history, previous measurement values, annotations, and the visible goals it measures.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:read"],
       safety_classification: :read_only,

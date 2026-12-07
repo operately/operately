@@ -5,7 +5,11 @@ defmodule Operately.Data.Change123FinalizeTaskBoardsTest do
   alias Operately.Projects.Project
   alias Operately.Tasks.Task
 
+  alias Operately.Support.DataMigrations.LegacyProject
+
   setup ctx do
+    LegacyProject.restore_deletion_column()
+
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
@@ -29,7 +33,7 @@ defmodule Operately.Data.Change123FinalizeTaskBoardsTest do
     ordering = %{"review" => [OperatelyWeb.Paths.task_id(ctx.task)]}
     board |> change(task_statuses: statuses, tasks_kanban_state: ordering) |> Repo.update!()
     ctx.milestone |> change(tasks_kanban_state: ordering, tasks_ordering_state: ordering["review"]) |> Repo.update!()
-    Repo.soft_delete!(ctx.project)
+    LegacyProject.mark_deleted!(ctx.project)
     ctx.task |> change(archived_at: ~N[2026-01-01 00:00:00]) |> Repo.update!()
     before = snapshot()
 

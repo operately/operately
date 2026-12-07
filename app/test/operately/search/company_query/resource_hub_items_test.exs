@@ -49,7 +49,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItemsTest do
     draft = ctx.document |> Ecto.Changeset.change(state: :draft) |> Repo.update!()
     Repo.soft_delete!(ctx.resource_file)
     ctx.link |> Repo.preload(:node) |> Map.fetch!(:node) |> Repo.soft_delete!()
-    Repo.soft_delete!(ctx.project)
+    assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
 
     result_ids = ResourceHubItems.query(ctx.company.id) |> Repo.all() |> Enum.map(& &1.source_id)
 

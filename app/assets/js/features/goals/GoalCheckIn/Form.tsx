@@ -461,7 +461,7 @@ function DueDateSelector() {
 }
 
 function Targets(props: Props) {
-  const targetCount = useTargetCount();
+  const targetCount = props.form.visibleTargets.length;
   const label = targetSectionLabel(targetCount, props.mode, props.allowFullEdit!);
 
   if (targetCount === 0) {
@@ -473,7 +473,7 @@ function Targets(props: Props) {
   return (
     <div>
       <Label text={label} />
-      <GoalTargetsField field="targets" readonly={readonly} />
+      <GoalTargetsField field="targets" targets={props.form.visibleTargets} readonly={readonly} />
     </div>
   );
 }
@@ -492,11 +492,6 @@ function targetSectionLabel(targetCount: number, mode: Props["mode"], allowFullE
       return i18n.t("Targets");
     }
   }
-}
-
-function useTargetCount(): number {
-  const [targets] = Forms.useFieldValue<any[]>("targets");
-  return targets?.length ?? 0;
 }
 
 function Subscribers(props: Props) {

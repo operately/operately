@@ -127,7 +127,7 @@ const DiscussionCommentSubmitted: ActivityHandler = {
   NotificationTitle({ activity }: { activity: Activity }) {
     const { discussion } = content(activity);
 
-    return i18n.t("Re: {{title}}", { title: String(discussion?.title) });
+    return i18n.t("Re: {{title}}", { title: discussion?.title ?? i18n.t("a discussion") });
   },
 
   NotificationLocation({ activity }: { activity: Activity }) {

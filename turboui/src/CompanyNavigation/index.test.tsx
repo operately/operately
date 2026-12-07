@@ -87,6 +87,27 @@ describe("CompanyNavigation", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("switches to the selected saved identity when both accounts have the same name", async () => {
+    const user = userEvent.setup();
+    const onSwitch = jest.fn();
+    renderNav({
+      desktopAccounts: {
+        accounts: [
+          { id: "first", fullName: "Maya Lin", email: "maya@northline.example" },
+          { id: "second", fullName: "Maya Lin", email: "maya@fieldwork.example" },
+        ],
+        currentAccountId: "second",
+        onAdd: jest.fn(),
+        onSwitch,
+        onOpenChooser: jest.fn(),
+      },
+    });
+    await user.click(getByTestId("account-menu"));
+    expect(getByTestId("desktop-account-second")).toHaveAttribute("aria-disabled", "true");
+    await user.click(getByTestId("desktop-account-first"));
+    expect(onSwitch).toHaveBeenCalledWith("first");
+  });
+
   it("calls onLogOut from the account menu with pointer interaction", async () => {
     const user = userEvent.setup();
     const onLogOut = jest.fn();

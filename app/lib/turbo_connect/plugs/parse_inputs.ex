@@ -10,9 +10,9 @@ defmodule TurboConnect.Plugs.ParseInputs do
   def init(_), do: []
 
   def call(conn, _opts) do
-    params = atomize_keys(conn.params)
-
     inputs = conn.assigns.turbo_req_handler.__inputs__()
+    params = if inputs[:discard], do: %{}, else: atomize_keys(conn.params)
+
     types = conn.assigns.turbo_api.__types__()
     api_module = conn.assigns.turbo_api
     strict_parsing = conn.assigns.turbo_req_type == :mutation

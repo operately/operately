@@ -1123,7 +1123,7 @@ defmodule OperatelyWeb.Api.GoalsTest do
       ctx = Factory.log_in_person(ctx, :creator)
 
       assert {400, res} = mutation(ctx.conn, [:goals, :create_target], %{})
-      assert res.message == "Missing required fields: goal_id, name, start_value, target_value, unit"
+      assert res.message == "Missing required fields: goal_id, name"
     end
 
     test "it adds a target to the goal", ctx do

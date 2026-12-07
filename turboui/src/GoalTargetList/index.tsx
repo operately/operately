@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import React from "react";
 import { dropTargetForElements } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 
+import { FormattedTime, type FormattedTimePreferences } from "../FormattedTime";
+import { Link } from "../Link";
 import { PieChart } from "../PieChart";
 import { ExpandIcon } from "./ExpandIcon";
 
@@ -35,7 +37,11 @@ export namespace GoalTargetList {
     id: string;
     from: number;
     to: number;
-    value: number;
+    value: number | null;
+    canUpdateValue?: boolean;
+    kpiId?: string | null;
+    baselinePeriod?: string | null;
+    kpiSource?: { name: string; href: string; readingPeriod: string | null };
     unit: string;
     name: string;
     index: number;
@@ -67,10 +73,12 @@ export namespace GoalTargetList {
 
   export interface Props {
     targets: Target[];
+    formattedTimePreferences?: FormattedTimePreferences;
     actionButtonClassName?: string;
 
     canReorder?: boolean;
     showEditButton?: boolean;
+    onEditKpiTarget?: (target: Target) => void;
     showUpdateButton?: boolean;
 
     addActive?: boolean;
@@ -309,7 +317,7 @@ function TargetUpdate({ state, target }: { state: State; target: TargetState }) 
     formState: { errors },
   } = useForm({
     defaultValues: {
-      value: target.value.toString(),
+      value: target.value?.toString() ?? "",
     },
   });
 
@@ -517,7 +525,7 @@ function TargetView({ state, target, containerId }: { state: State; target: Targ
 
   const toggleExpand = (e: React.MouseEvent) => {
     e.stopPropagation();
-    state.toggleExpand(target.id!);
+    state.toggleExpand(target.id);
   };
 
   const outerClass = classNames("max-w-full py-2 px-px border-b border-stroke-base flex-1", {
@@ -549,9 +557,9 @@ function TargetView({ state, target, containerId }: { state: State; target: Targ
       <div className={outerClass}>
         <div onClick={toggleExpand} className={innerClass}>
           <TargetName target={target} truncate={!target.expanded} />
-          <TargetValue target={target} />
+          <TargetValue target={target} locale={state.formattedTimePreferences.locale} />
           {target.updateButtonVisible && <UpdateButton state={state} target={target} />}
-          <ExpandIcon expanded={target.expanded} onClick={toggleExpand} />
+          <ExpandIcon label={target.name} expanded={target.expanded} onClick={toggleExpand} />
         </div>
 
         {target.expanded && <TargetDetails state={state} target={target} />}
@@ -581,19 +589,36 @@ function NameView({ name, truncate }: { name: string; truncate?: boolean }) {
   return <div className={className}>{name}</div>;
 }
 
-function TargetValue({ target }: { target: GoalTargetList.Target }) {
+function TargetValue({ target, locale }: { target: GoalTargetList.Target; locale?: string }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center">
-      <div className="py-1 text-right text-sm font-extrabold">{formatValueAndUnit(target.value, target.unit)}</div>
+      <div className="py-1 text-right text-sm font-extrabold">
+        {target.value == null ? t("Unavailable") : formatValueAndUnit(target.value, target.unit, locale)}
+      </div>
     </div>
   );
 }
 
 function TargetDetails({ state, target }: { state: State; target: TargetState }) {
   const { t } = useTranslation();
-  const { from, to, unit, value } = target;
+  const { from, to, unit, value, kpiSource } = target;
+  const locale = state.formattedTimePreferences.locale;
   const progress = calculateTargetProgress(target, false);
-  const decreasing = (from ?? 0) > (to ?? 0);
+  const decreasing = from > to;
+  const targetChange =
+    kpiSource && from !== 0
+      ? formatNumber((to - from) / Math.abs(from), locale, {
+          style: "percent",
+          signDisplay: "exceptZero",
+          maximumFractionDigits: 1,
+        })
+      : null;
+  const progressLabel = formatNumber(progress / 100, locale, {
+    style: "percent",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
 
   return (
     <div className="text-sm ml-6 rounded-lg my-2">
@@ -604,8 +629,8 @@ function TargetDetails({ state, target }: { state: State; target: TargetState })
             <Trans
               i18nKey="From <from>{{from}}</from> down to <to>{{to}}</to>{{unit}}"
               values={{
-                from: formatNumber(from ?? 0),
-                to: formatNumber(to ?? 0),
+                from: formatNumber(from, locale),
+                to: formatNumber(to, locale),
                 unit: unit === "%" ? "%" : ` ${unit}`,
               }}
               components={{ from: <span className="font-semibold" />, to: <span className="font-semibold" /> }}
@@ -614,23 +639,56 @@ function TargetDetails({ state, target }: { state: State; target: TargetState })
             <Trans
               i18nKey="From <from>{{from}}</from> to <to>{{to}}</to>{{unit}}"
               values={{
-                from: formatNumber(from ?? 0),
-                to: formatNumber(to ?? 0),
+                from: formatNumber(from, locale),
+                to: formatNumber(to, locale),
                 unit: unit === "%" ? "%" : ` ${unit}`,
               }}
               components={{ from: <span className="font-semibold" />, to: <span className="font-semibold" /> }}
             />
           )}
+          {targetChange && ` (${targetChange})`}
         </div>
       </div>
 
       <div className="flex items-center gap-2 mt-1">
         <div className="w-20 font-semibold">{t("Current")}</div>
         <div>
-          {formatValueAndUnit(value, unit)}{" "}
-          <span className={progress < 0 ? "text-red-500" : ""}>({progress.toFixed(1)}%)</span>
+          {value == null ? (
+            t("Unavailable")
+          ) : (
+            <>
+              {formatValueAndUnit(value, unit, locale)}{" "}
+              <span className={progress < 0 ? "text-red-500" : ""}>({progressLabel})</span>
+            </>
+          )}
         </div>
       </div>
+
+      {kpiSource && (
+        <div className="flex items-baseline gap-2 mt-1">
+          <div className="w-20 shrink-0 font-semibold">{t("Source")}</div>
+          <div className="min-w-0 break-words">
+            <Link to={kpiSource.href}>{kpiSource.name}</Link>
+            {kpiSource.readingPeriod && (
+              <span className="ml-1 text-content-dimmed">
+                <Trans
+                  i18nKey="Reading on <date/>"
+                  components={{
+                    date: (
+                      <FormattedTime
+                        {...state.formattedTimePreferences}
+                        timezone="UTC"
+                        time={new Date(kpiSource.readingPeriod)}
+                        format="short-date"
+                      />
+                    ),
+                  }}
+                />
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {target.editButtonVisible && (
         <div className="flex items-center gap-2 mt-4">

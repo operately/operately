@@ -391,14 +391,14 @@ defmodule OperatelyWeb.Api.Types do
     field :company, :company
     field :space, :space
     field :goal, :goal
-    field :target_name, :string
+    field? :target_name, :string, null: true
   end
 
   object :activity_content_goal_target_adding, for: Operately.Activities.Content.GoalTargetAdding do
     field :company, :company
     field :space, :space
     field :goal, :goal
-    field :target_name, :string
+    field? :target_name, :string, null: true
   end
 
   object :activity_content_goal_space_updating, for: Operately.Activities.Content.GoalSpaceUpdating do
@@ -1047,8 +1047,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :permissions, :project_permissions, null: true
     field? :next_milestone, :milestone, null: true
     field? :is_pinned, :boolean, null: true
-    field? :is_archived, :boolean, null: true
-    field? :archived_at, :date, null: true
     field? :champion, :person, null: true
     field? :reviewer, :person, null: true
     field? :access_levels, :access_levels, null: true
@@ -1170,6 +1168,11 @@ defmodule OperatelyWeb.Api.Types do
   object :target, for: Operately.Goals.Target do
     field? :id, :id, null: true
     field? :index, :integer, null: true
+    field? :kpi_id, :id, null: true
+    field? :kpi_name, :string, null: true
+    field? :kpi_space_id, :id, null: true
+    field? :reading_period, :date, null: true
+    field? :baseline_period, :date, null: true
     field? :name, :string, null: true
     field? :from, :float, null: true
     field? :to, :float, null: true
@@ -1185,6 +1188,7 @@ defmodule OperatelyWeb.Api.Types do
     field :space_id, :id, null: false
     field? :description, :string, null: true
     field? :champion, :person, null: true
+    field? :measured_goals, list_of(:goal), null: false
     field? :latest_entry, :kpi_entry, null: true
     field? :entries, list_of(:kpi_entry), null: true
     field? :annotations, list_of(:kpi_annotation), null: true
@@ -2425,9 +2429,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :last_check_in_id, :id, null: true
     field? :last_check_in, :goal_progress_update, null: true
     field? :permissions, :goal_permissions, null: true
-    field? :is_archived, :boolean, null: true
     field? :is_closed, :boolean, null: true
-    field? :archived_at, :date, null: true
     field? :is_outdated, :boolean, null: true
     field? :space, :space, null: true
     field? :my_role, :string, null: true
@@ -3006,6 +3008,7 @@ defmodule OperatelyWeb.Api.Types do
   end
 
   object :goal_target_updates do
+    field? :baseline_period, :date, null: true
     field? :id, :string, null: true
     field? :index, :integer, null: true
     field? :name, :string, null: true

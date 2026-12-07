@@ -38,6 +38,18 @@ defmodule OperatelyWeb.BlobControllerTest do
     assert get_resp_header(conn, "location") == []
   end
 
+  test "removal rejects a private download through the original browser session", ctx do
+    ctx = ctx |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
+    ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Operately.Repo.update!()
+    file = uploaded_file(ctx.creator)
+    conn = delete_req_header(ctx.conn, "x-company-id")
+    assert get(conn, Blob.url(file)).status == 302
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
+    response = get(conn, Blob.url(file))
+    assert response.status == 404
+    assert get_resp_header(response, "location") == []
+  end
+
   test "only the owning account can download an import artifact, including before joining a company", ctx do
     ctx = Factory.add_account(ctx, :importer)
     artifact = BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.importer.id, status: :uploaded})

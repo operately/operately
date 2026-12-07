@@ -610,6 +610,43 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
     end
   end
 
+  test "KPI progress follows the most recent period through corrections and deletions", ctx do
+    import Operately.KpisFixtures
+    alias Operately.Kpis
+
+    ctx = ctx |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_goal(:goal, :space, targets: []) |> Factory.log_in_person(:creator)
+    kpi = kpi_fixture(ctx.creator, space_id: ctx.space.id)
+    baseline = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-10-01], value: 100)
+    ctx = Factory.add_goal_target(ctx, :target, :goal, kpi_id: kpi.id, baseline_period: baseline.period, from: 100, to: 50, value: 100)
+    latest = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-12-01], value: 80)
+    backdated = kpi_entry_fixture(ctx.creator, kpi, period: ~D[2026-11-01], value: 95)
+
+    assert_reading = fn value, period, progress ->
+      assert {200, %{goal: goal}} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.goal), include_markdown: true})
+      assert [target] = goal.targets
+      assert target[:value] == value
+      assert target[:reading_period] == period
+      assert target.kpi_name == kpi.name
+      assert target.kpi_space_id == Paths.space_id(kpi.space_id)
+      assert target.from == 100
+      assert target.baseline_period == "2026-10-01"
+      assert goal.progress_percentage == progress
+    end
+
+    assert {200, %{goal: %{targets: [], progress_percentage: 0}, markdown: markdown}} =
+             query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(ctx.goal), include_markdown: true, include_kpi_targets: false})
+
+    refute markdown =~ ctx.target.name
+    assert_reading.(80, "2026-12-01", 40)
+    assert {:ok, _} = Kpis.edit_entry(ctx.creator, kpi, latest, %{value: 75})
+    assert_reading.(75, "2026-12-01", 50)
+    assert {:ok, _} = Kpis.delete_entry(ctx.creator, kpi, latest)
+    assert_reading.(95, "2026-11-01", 10)
+    assert {:ok, _} = Kpis.delete_entry(ctx.creator, kpi, backdated)
+    assert {:ok, _} = Kpis.delete_entry(ctx.creator, kpi, baseline)
+    assert_reading.(nil, nil, 0)
+  end
+
   #
   # Helpers
   #

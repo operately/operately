@@ -18,7 +18,6 @@ interface TargetsContextValue {
   closeEdit: (id: string | undefined) => void;
   resetEdit: (id: string | undefined) => void;
 
-  targets: Target[];
   targetOpen: string | undefined;
 }
 
@@ -99,7 +98,6 @@ export function TargetsContextProvider({ children, field }: Props) {
       closeEdit,
       resetEdit,
 
-      targets,
       targetOpen,
     }),
     [targets, targetOpen],

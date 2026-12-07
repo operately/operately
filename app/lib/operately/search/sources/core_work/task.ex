@@ -4,7 +4,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
   import Ecto.Query
 
   alias Operately.Groups.Group
-  alias Operately.Projects.Project
   alias Operately.Repo
   alias Operately.RichContent
   alias Operately.Search.Source
@@ -33,9 +32,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
   end
 
   @impl true
-  def to_entry(%{project_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-  def to_entry(%{space_deleted_at: deleted_at}) when not is_nil(deleted_at), do: :skip
-
   def to_entry(%{resource: task} = record) do
     {:ok,
      %{
@@ -74,7 +70,7 @@ defmodule Operately.Search.Sources.CoreWork.Task do
     |> order_by([task], asc: task.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
   end
 
   defp space_tasks(cursor, limit) do
@@ -83,7 +79,7 @@ defmodule Operately.Search.Sources.CoreWork.Task do
     |> order_by([task], asc: task.id)
     |> limit(^limit)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
   end
 
   defp project_tasks_by_ids(ids) do
@@ -91,7 +87,7 @@ defmodule Operately.Search.Sources.CoreWork.Task do
     |> where([task], task.id in ^ids)
     |> order_by([task], asc: task.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
   end
 
   defp space_tasks_by_ids(ids) do
@@ -99,14 +95,12 @@ defmodule Operately.Search.Sources.CoreWork.Task do
     |> where([task], task.id in ^ids)
     |> order_by([task], asc: task.id)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
   end
 
   defp project_task_query do
     from(task in Task,
-      # Load archived parents so refresh and reconciliation can remove stale entries.
-      join: project in Project,
-      on: project.id == task.project_id,
+      join: project in assoc(task, :project),
       join: space in assoc(project, :group),
       join: context in assoc(project, :access_context),
       where: not is_nil(task.project_id) and is_nil(task.space_id),
@@ -120,8 +114,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
         goal_id: project.goal_id,
         project_status: project.status,
         project_closed_at: project.closed_at,
-        project_deleted_at: project.deleted_at,
-        space_deleted_at: space.deleted_at,
         owner_updated_at: project.updated_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at
@@ -145,8 +137,6 @@ defmodule Operately.Search.Sources.CoreWork.Task do
         goal_id: type(^nil, :binary_id),
         project_status: type(^nil, :string),
         project_closed_at: type(^nil, :naive_datetime),
-        project_deleted_at: type(^nil, :naive_datetime),
-        space_deleted_at: space.deleted_at,
         owner_updated_at: space.updated_at,
         space_updated_at: space.updated_at,
         access_context_updated_at: context.updated_at

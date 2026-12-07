@@ -4,6 +4,9 @@ defmodule OperatelyEmail.Mailers.DigestMailerTest do
   import Operately.CompaniesFixtures
   import Operately.PeopleFixtures
 
+  alias Operately.Activities.Activity
+  alias OperatelyWeb.Paths
+  alias OperatelyEmail.Emails.GoalCheckInEmail
   alias OperatelyEmail.Mailers.DigestMailer
 
   setup do
@@ -374,6 +377,36 @@ defmodule OperatelyEmail.Mailers.DigestMailerTest do
     assert email.html_body =~ "Project Alpha"
   end
 
+  test "goal check-in subjects and links reflect the recipient's pending reviews at send time", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_space_member(:reviewer, :space)
+      |> Factory.add_goal(:activation, :space, name: "Activation", reviewer: :reviewer)
+      |> Factory.add_goal(:retention, :space, name: "Retention", reviewer: :reviewer)
+      |> Factory.add_goal_update(:first_check_in, :activation, :creator)
+      |> Factory.add_goal_update(:second_check_in, :retention, :creator)
+
+    items =
+      for update <- [ctx.first_check_in, ctx.second_check_in] do
+        activity = Repo.one!(from(a in Activity, where: a.action == "goal_check_in" and a.content["update_id"] == ^update.id))
+        item = GoalCheckInEmail.buffered_item(ctx.reviewer, activity)
+        assert item.item_url == Paths.to_url(Paths.goal_check_in_path(ctx.company, update))
+        item
+      end
+
+    assert_goal_review_digest(ctx.reviewer, items, "2 goal check-ins need your review", ["Review check-in", "Review check-in"])
+    assert_goal_review_digest(ctx.creator, items, "2 updates across Activation and Retention", ["View update", "View update"])
+
+    Factory.acknowledge_goal_update(ctx, :second_check_in, :reviewer)
+    assert_goal_review_digest(ctx.reviewer, items, "1 goal check-in needs your review", ["Review check-in", "View update"])
+
+    Gettext.with_locale(OperatelyWeb.Gettext, "de", fn ->
+      assert_goal_review_digest(ctx.reviewer, items, "Bitte prüfe 1 Ziel-Check-in", ["Check-in prüfen", "Update ansehen"])
+    end)
+  end
+
   test "names the two busiest places and counts the remaining places in both digests", ctx do
     places = [
       {:space, "People", 1},
@@ -463,6 +496,17 @@ defmodule OperatelyEmail.Mailers.DigestMailerTest do
           assert email.text_body =~ item.item_url
         end
       end)
+    end
+  end
+
+  defp assert_goal_review_digest(person, items, subject, labels) do
+    for email <- [DigestMailer.build_digest_email(person, nil, items), DigestMailer.build_daily_summary_email(person, items)] do
+      assert_digest_subject(email, subject)
+
+      for {item, label} <- Enum.zip(items, labels) do
+        assert email.html_body =~ ~s(<a href="#{item.item_url}">#{label}</a>)
+        assert email.text_body =~ "#{label}: #{item.item_url}"
+      end
     end
   end
 

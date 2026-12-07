@@ -263,11 +263,11 @@ export const HistoricalStates: Story = {
           link: "/person",
         }),
         result({
-          id: "archived",
-          title: "Archived discussion",
+          id: "discussion",
+          title: "Design review",
           type: "discussion",
-          state: "archived",
-          link: "/archived",
+          state: null,
+          link: "/discussion",
         }),
         result({ id: "paused", title: "Paused check-in", type: "project_check_in", state: "paused", link: "/paused" }),
       ]}

@@ -14,7 +14,7 @@ defmodule Operately.CompanyTransfers.ImportWorker do
       nil ->
         :ok
 
-      %{status: :cancelled} ->
+      %{status: status} when status in [:cancelled, :completed] ->
         :ok
 
       run ->

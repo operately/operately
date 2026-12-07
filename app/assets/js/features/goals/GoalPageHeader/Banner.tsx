@@ -26,18 +26,5 @@ function GoalStatusBanner({ goal }: { goal: Goals.Goal }) {
     );
   }
 
-  if (goal.isArchived && goal.archivedAt) {
-    return (
-      <Paper.Banner testId="goal-archived-banner">
-        <Trans
-          i18nKey="This goal was archived on <date/>"
-          components={{
-            date: <FormattedTime {...formattedTimePreferences} time={goal.archivedAt} format="long-date" />,
-          }}
-        />
-      </Paper.Banner>
-    );
-  }
-
   return null;
 }

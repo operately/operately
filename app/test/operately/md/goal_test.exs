@@ -96,9 +96,6 @@ defmodule Operately.MD.GoalTest do
     refute rendered =~ "Unpublished discussion"
     assert rendered =~ "#{ctx.creator.full_name}: 👍"
 
-    archived = ctx.goal |> Operately.Repo.soft_delete!() |> render_goal()
-    assert archived =~ "Rendered goal discussion comment"
-    refute archived =~ "Unpublished discussion"
   end
 
   test "it renders check-in comments with timestamps in the markdown", ctx do
