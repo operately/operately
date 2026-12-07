@@ -56,9 +56,9 @@ defmodule Operately.Operations.GoalDeleting do
 
   defp delete_reactions(multi) do
     Multi.run(multi, :reactions, fn _, changes ->
-      %{discussions: discussion_ids, check_ins: check_in_ids, comments: comment_ids} = changes
+      %{discussions: discussion_ids, check_ins: check_in_ids} = changes
 
-      {_count, reactions} = Updates.delete_reactions(discussion_ids ++ check_in_ids ++ comment_ids)
+      {_count, reactions} = Updates.delete_reactions(discussion_ids ++ check_in_ids)
       {:ok, reactions}
     end)
   end

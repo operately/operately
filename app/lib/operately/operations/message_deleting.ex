@@ -17,12 +17,8 @@ defmodule Operately.Operations.MessageDeleting do
         {:ok, :allowed}
       end
     end)
-    |> Multi.delete_all(:comments, from(c in Comment, where: c.entity_type == :message and c.entity_id == ^message.id, select: c.id))
-    |> Multi.delete_all(:reactions, fn %{comments: {_, reply_ids}} ->
-      from r in Reaction,
-        where: r.entity_type == :message and r.entity_id == ^message.id,
-        or_where: r.entity_type == :comment and r.entity_id in ^reply_ids
-    end)
+    |> Multi.delete_all(:comments, from(c in Comment, where: c.entity_type == :message and c.entity_id == ^message.id))
+    |> Multi.delete_all(:reactions, from(r in Reaction, where: r.entity_type == :message and r.entity_id == ^message.id))
     |> Multi.delete(:message, fn %{current: current} -> current end)
     |> Multi.delete_all(:subscription_lists, from(l in SubscriptionList, where: l.parent_type == :message and l.parent_id == ^message.id))
     |> SharedSteps.cancel_job(message.id)
