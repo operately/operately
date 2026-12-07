@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { scopeCompanyQuery, type CompanyQueryContext } from "@/models/companies/companyQueryContext";
 import { useQuerySearch } from "@/models/search/useQuerySearch";
 import * as api from "@/api";
 import * as Time from "@/utils/time";
@@ -16,16 +17,16 @@ export { usePersonFieldSearch } from "./usePersonFieldSearch";
 export { useMentionedPersonSearch } from "./useMentionedPersonSearch";
 export { usePossibleManagersSearch } from "./usePossibleManagersSearch";
 
-export function useGetPeople(input: api.PeopleListInput) {
-  return useQuery(Api.people.listQueryOptions(input));
+export function useGetPeople(input: api.PeopleListInput, context: CompanyQueryContext) {
+  return useQuery(scopeCompanyQuery(Api.people.listQueryOptions(input), context));
 }
 
 export function useGetBinded(input: api.PeopleGetBindedInput) {
   return useQuery(Api.people.getBindedQueryOptions(input));
 }
 
-export function useGetMe(input: api.PeopleGetMeInput) {
-  return useQuery(Api.people.getMeQueryOptions(input));
+export function useGetMe(input: api.PeopleGetMeInput, context: CompanyQueryContext) {
+  return useQuery(scopeCompanyQuery(Api.people.getMeQueryOptions(input), context));
 }
 
 export function useGetAccount() {
