@@ -2,6 +2,8 @@ defmodule Operately.Search.ResourceHubIndexingTest do
   use Operately.DataCase
   use Oban.Testing, repo: Operately.Repo
 
+  import Ecto.Query, only: [from: 2]
+
   alias Operately.Operations.{
     ResourceHubDocumentCreating,
     ResourceHubDocumentDeleting,
@@ -21,6 +23,7 @@ defmodule Operately.Search.ResourceHubIndexingTest do
   }
 
   alias Operately.ResourceHubs
+  alias Operately.Search
   alias Operately.Search.Entry
   alias Operately.Search.ResourceHubIndex.Worker
   alias Operately.Support.{Factory, RichText}
@@ -187,7 +190,10 @@ defmodule Operately.Search.ResourceHubIndexingTest do
       ctx
       |> Factory.add_folder(:copy_root, :hub)
       |> Factory.add_folder(:copy_child, :hub, :copy_root)
-      |> Factory.add_document(:copy_document, :hub, folder: :copy_child)
+      |> Factory.add_document(:root_published, :hub, folder: :copy_root, name: "Searchable root", content: RichText.rich_text("Root publication marker"))
+      |> Factory.add_document(:copy_document, :hub, folder: :copy_child, name: "Searchable child", content: RichText.rich_text("Child publication marker"))
+      |> Factory.add_document(:root_draft, :hub, folder: :copy_root, state: :draft, name: "Secret root title marker", content: RichText.rich_text("Secret root body marker"))
+      |> Factory.add_document(:child_draft, :hub, folder: :copy_child, state: :draft, name: "Secret child title marker", content: RichText.rich_text("Secret child body marker"))
       |> Factory.add_file(:copy_file, :hub, folder: :copy_child)
       |> Factory.add_link(:copy_link, :hub, folder: :copy_child)
 
@@ -196,6 +202,7 @@ defmodule Operately.Search.ResourceHubIndexingTest do
     run_refresh_jobs()
 
     [copied_child] = ResourceHubs.list_folders(copied_root)
+    [copied_root_document] = ResourceHubs.list_documents(copied_root)
     [copied_document] = ResourceHubs.list_documents(copied_child)
     [copied_file] = ResourceHubs.list_files(copied_child)
     [copied_link] = ResourceHubs.list_links(copied_child)
@@ -203,12 +210,32 @@ defmodule Operately.Search.ResourceHubIndexingTest do
     copied_keys = [
       {:resource_hub_folder, copied_root.id},
       {:resource_hub_folder, copied_child.id},
+      {:resource_hub_document, copied_root_document.id},
       {:resource_hub_document, copied_document.id},
       {:resource_hub_file, copied_file.id},
       {:resource_hub_link, copied_link.id}
     ]
 
     Enum.each(copied_keys, fn {source_type, source_id} -> assert_entry(source_type, source_id) end)
+    assert_entry(:resource_hub_document, copied_root_document.id, title: "Searchable root", body: "Root publication marker")
+    assert_entry(:resource_hub_document, copied_document.id, title: "Searchable child", body: "Child publication marker")
+
+    copied_root_document_id = copied_root_document.id
+    root_results = Search.search_resource_hub(ctx.hub, "Root publication marker")
+    assert Enum.any?(root_results, &match?(%{document: %{id: ^copied_root_document_id}}, &1))
+
+    copied_child_document_id = copied_document.id
+    child_results = Search.search_resource_hub(ctx.hub, "Child publication marker")
+    assert Enum.any?(child_results, &match?(%{document: %{id: ^copied_child_document_id}}, &1))
+
+    for draft <- [source.root_draft, source.child_draft] do
+      refute_entry(:resource_hub_document, draft.id)
+    end
+
+    for marker <- ["Secret root title marker", "Secret root body marker", "Secret child title marker", "Secret child body marker"] do
+      assert [] = Search.search_resource_hub(ctx.hub, marker)
+      refute Repo.exists?(from(e in Entry, where: e.source_type == :resource_hub_document and (ilike(e.title, ^"%#{marker}%") or ilike(e.body, ^"%#{marker}%"))))
+    end
 
     copied_root = preload_resource(copied_root)
     assert {:ok, _folder} = run_operation(fn -> ResourceHubFolderDeleting.run(ctx.creator, copied_root) end)

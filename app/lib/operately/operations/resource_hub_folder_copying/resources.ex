@@ -23,6 +23,7 @@ defmodule Operately.Operations.ResourceHubFolderCopying.Resources do
       |> Map.merge(%{
         name: d.name,
         content: d.content,
+        state: d.state,
         current_version: 1,
       })
     end)
