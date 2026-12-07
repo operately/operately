@@ -29,7 +29,7 @@ import "./i18n";
 import "@/api/socket";
 import { useTranslation } from "react-i18next";
 import { showSuccessToast, ToasterBar } from "turboui";
-import { installSentryAxiosInterceptor } from "@/utils/axiosErrorReporting";
+import { filterExpectedRequestErrors, installSentryAxiosInterceptor } from "@/utils/axiosErrorReporting";
 import { configureSentryUser } from "@/utils/sentryContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/api/queryClient";
@@ -55,6 +55,7 @@ if (window.appConfig.sentry.enabled) {
       }),
     ],
     tracesSampleRate: 0,
+    beforeSend: filterExpectedRequestErrors,
   });
 
   configureSentryUser();
