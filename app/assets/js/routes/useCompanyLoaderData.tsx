@@ -8,21 +8,21 @@ import type { CompanyLoaderResult } from "./companyLoader";
 import React from "react";
 import { ContentListSkeleton } from "turboui";
 
+export function useCompanyLoaderInputs() {
+  return useRouteLoaderData("companyRoot") as CompanyLoaderResult;
+}
+
 export function CompanyDataBoundary({ children }: React.PropsWithChildren) {
-  const inputs = useRouteLoaderData("companyRoot") as CompanyLoaderResult;
-  const companyLayout = useCompanyLayoutState(inputs);
+  const companyLayout = useCompanyLayoutState(useCompanyLoaderInputs());
   if (!companyLayout) return <ContentListSkeleton />;
 
   return <>{children}</>;
 }
 
 export function useCompanyLoaderData() {
-  const inputs = useRouteLoaderData("companyRoot") as CompanyLoaderResult;
-  return useCompanyLayoutQueries(inputs);
+  return useCompanyLayoutQueries(useCompanyLoaderInputs());
 }
 
 export function useRefreshCompanyLoader() {
-  const inputs = useRouteLoaderData("companyRoot") as CompanyLoaderResult;
-
-  return useRefreshCompanyLayout(inputs);
+  return useRefreshCompanyLayout(useCompanyLoaderInputs());
 }

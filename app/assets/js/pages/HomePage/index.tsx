@@ -3,6 +3,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Activity } from "@/api";
+import type { CompanyQueryContext } from "@/models/companies/companyQueryContext";
 import { PageModule } from "@/routes/types";
 
 import { loader, useLoadedData } from "./loader";
@@ -13,7 +14,7 @@ export default { name: "HomePage", loader, Page } as PageModule;
 import { useMe } from "@/contexts/CurrentCompanyContext";
 import { Feed, useFeedItemsQuery } from "@/features/Feed";
 import { includesId, usePaths } from "@/routes/paths";
-import { HomePage, showErrorToast } from "turboui";
+import { ContentListSkeleton, HomePage, showErrorToast } from "turboui";
 import { Navigate } from "react-router";
 import { canDeleteFeedItems } from "./feedPermissions";
 import { shouldOpenCompanyWorkMap } from "./firstRun";
@@ -22,11 +23,21 @@ import { useHomePagePreloading } from "./useHomePagePreloading";
 function Page() {
   const paths = usePaths();
   const me = useMe()!;
-  const { company, spaces, hasWorkItems } = useLoadedData();
-  const isOwner = useIsOwner();
+  const data = useLoadedData();
+  const isOwner = includesId(data?.ownerIds ?? [], me.id);
 
-  const openWorkMap = shouldOpenCompanyWorkMap({ isOwner, setupCompleted: company.setupCompleted, hasWorkItems });
-  useHomePagePreloading({ spaces, personId: me.id, enabled: !openWorkMap });
+  const openWorkMap = data
+    ? shouldOpenCompanyWorkMap({
+        isOwner,
+        setupCompleted: data.company.setupCompleted,
+        hasWorkItems: data.hasWorkItems,
+      })
+    : false;
+  useHomePagePreloading({ spaces: data?.spaces ?? [], personId: me.id, enabled: !!data && !openWorkMap });
+
+  if (!data) return <ContentListSkeleton />;
+
+  const { company, spaces } = data;
 
   if (openWorkMap) {
     return <Navigate to={paths.workMapPath()} replace />;
@@ -47,17 +58,29 @@ function Page() {
     canInviteMembers: company.permissions?.canInviteMembers || false,
     newSpacePath: paths.newSpacePath(),
     invitePeoplePath: paths.invitePeoplePath(),
-    activityFeed: <ActivityFeed />,
+    activityFeed: (
+      <ActivityFeed
+        companyId={company.id}
+        context={data.context}
+        canDeleteItems={canDeleteFeedItems({ personId: me.id, adminIds: data.adminIds, ownerIds: data.ownerIds })}
+      />
+    ),
   };
 
   return <HomePage {...props} />;
 }
 
-function ActivityFeed() {
+function ActivityFeed({
+  companyId,
+  context,
+  canDeleteItems,
+}: {
+  companyId: string;
+  context: CompanyQueryContext;
+  canDeleteItems: boolean;
+}) {
   const { t } = useTranslation();
-  const { company } = useLoadedData();
-  const { data, loading, error, pagination } = useFeedItemsQuery("company", company.id!);
-  const canDeleteFeedItems = useCanDeleteFeedItems();
+  const { data, loading, error, pagination } = useFeedItemsQuery("company", companyId, context);
   const { mutateAsync: deleteActivity } = useDeleteFeedActivity();
 
   const handleDeleteActivity = async (activity: Activity) => {
@@ -81,7 +104,7 @@ function ActivityFeed() {
       page="company"
       hideTopBorder
       paddedGroups
-      canDeleteItems={canDeleteFeedItems}
+      canDeleteItems={canDeleteItems}
       onDeleteItem={handleDeleteActivity}
     />
   );
@@ -129,18 +152,4 @@ function ActivityItemSkeleton() {
       </div>
     </div>
   );
-}
-
-function useIsOwner() {
-  const { ownerIds } = useLoadedData();
-
-  const me = useMe();
-  return includesId(ownerIds, me!.id);
-}
-
-function useCanDeleteFeedItems() {
-  const { adminIds, ownerIds } = useLoadedData();
-
-  const me = useMe();
-  return canDeleteFeedItems({ personId: me?.id, adminIds, ownerIds });
 }

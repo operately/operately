@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router";
 import i18n, { applyLanguage } from "@/i18n";
 import HomePageModule from ".";
+import { useLoadedData } from "./loader";
 import { useFeedItemsQuery } from "@/features/Feed";
 import { useDeleteFeedActivity } from "@/models/activities/activityLifecycle";
 import { showErrorToast } from "turboui";
@@ -16,13 +17,13 @@ jest.mock("../../../../../turboui/node_modules/i18next", () => jest.requireActua
 
 jest.mock("./loader", () => ({
   loader: jest.fn(),
-  useLoadedData: () => ({
+  useLoadedData: jest.fn(() => ({
     company: { id: "company", setupCompleted: true, permissions: {} },
     spaces: [],
     hasWorkItems: true,
     ownerIds: [],
     adminIds: [],
-  }),
+  })),
 }));
 jest.mock("./useHomePagePreloading", () => ({ useHomePagePreloading: jest.fn() }));
 jest.mock("@/contexts/CurrentCompanyContext", () => ({ useMe: () => ({ id: "person", fullName: "Ana Silva" }) }));
@@ -38,6 +39,7 @@ jest.mock("@/features/Feed", () => ({
 }));
 jest.mock("turboui", () => ({
   ...jest.requireActual("../../../../../turboui/src/HomePage"),
+  ContentListSkeleton: () => <div role="status" data-test-id="content-list-skeleton" />,
   i18nOptions: jest.requireActual("../../../../../turboui/src/i18nOptions").i18nOptions,
   showErrorToast: jest.fn(),
 }));
@@ -69,6 +71,17 @@ function renderPage() {
     ),
   );
 }
+
+test("shows loading feedback until required home data is ready", () => {
+  jest.mocked(useLoadedData).mockReturnValueOnce(null);
+  renderPage();
+  expect(container.querySelector('[data-test-id="content-list-skeleton"]')).not.toBeNull();
+  expect(container.querySelector('[data-test-id="spaces-zero-state"]')).toBeNull();
+
+  renderPage();
+  expect(container.querySelector('[data-test-id="content-list-skeleton"]')).toBeNull();
+  expect(container.querySelector('[data-test-id="spaces-zero-state"]')).not.toBeNull();
+});
 
 test.each([
   ["pt-BR", "Nenhum espaço ainda"],
