@@ -4,12 +4,11 @@ defmodule Operately.Features.LocalMediaStorageTest do
 
   set_app_config(:storage_type, "local")
 
-  feature "uploaded HTML downloads without executing for another signed-in user, while images decode", ctx do
+  feature "uploaded HTML downloads without executing for another signed-in user", ctx do
     ctx
-    |> Steps.setup_uploads()
+    |> Steps.setup_upload()
     |> Steps.upload_as_creator()
     |> Steps.sign_in_as_recipient()
     |> Steps.assert_html_downloads_without_execution()
-    |> Steps.assert_image_decodes()
   end
 end

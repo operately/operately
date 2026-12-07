@@ -422,12 +422,12 @@
         "goal",
         "milestone",
         "document",
-        "space_discussion",
         "kpi",
         "project_check_in",
         "project_retrospective",
         "project_discussion",
         "goal_discussion",
+        "space_discussion",
         "goal_check_in",
         "message",
         "comment",
@@ -508,6 +508,10 @@
       "work_map_view": [
         "table",
         "timeline"
+      ],
+      "blob_storage_type": [
+        "s3",
+        "local"
       ]
     },
     "int_enums": {
@@ -10135,6 +10139,17 @@
             },
             "optional": false,
             "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "storage_type",
+            "type": {
+              "name": "blob_storage_type",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
             "has_default": false
           },
           {
