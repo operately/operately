@@ -12,7 +12,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
     Definition.new!(
       name: "create_project_check_in",
       title: "Create Project Check-In",
-      description: "Creates a new project check-in for one project.",
+      description: "Creates a project check-in. Publishing notifies eligible project reviewers and contributors when both notification options are omitted.",
       company_mode: :resource_derived,
       required_scopes: ["mcp:write"],
       safety_classification: :write,
@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
       discovery_metadata: %{"category" => "projects"},
       examples: [
         %{
-          "title" => "Create a project check-in",
+          "title" => "Publish a check-in and notify project contributors",
           "arguments" => %{
             "project_id" => "roadmap-project--abc123",
             "status" => "on_track",
@@ -30,12 +30,21 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
           }
         },
         %{
-          "title" => "Create a check-in and notify people",
+          "title" => "Publish a check-in and notify selected people",
           "arguments" => %{
             "project_id" => "roadmap-project--abc123",
             "status" => "caution",
             "content" => "Need help unblocking the release.",
             "notify_person_ids" => ["person_123"],
+            "notify_everyone" => false
+          }
+        },
+        %{
+          "title" => "Publish a check-in without automatic contributor notifications",
+          "arguments" => %{
+            "project_id" => "roadmap-project--abc123",
+            "status" => "on_track",
+            "content" => "The release is complete.",
             "notify_everyone" => false
           }
         }
@@ -51,12 +60,10 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this check-in. Defaults to none beyond the author."
+                description: "Notify only these people when provided without notify_everyone: true. An empty list opts out of automatic contributor notifications."
               ),
             "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this project. Defaults to false."
-              )
+              JsonSchema.boolean("When true, notify eligible project contributors. When both notification options are omitted, contributors are notified by default. Set false to opt out.")
           },
           required: ["project_id", "status", "content"]
         ),
@@ -75,18 +82,18 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
          {:ok, rich_content} <- FromMarkdown.to_rich_text(content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
-      ProjectCreateCheckIn.call(
-        conn,
-        Map.merge(
-          %{
-            project_id: project_id,
-            status: status,
-            description: rich_content
-          },
-          Map.merge(notification_inputs, publishing_inputs)
-        )
-      )
+         {:ok, notification_inputs} <- Helpers.decode_optional_notification_inputs(arguments) do
+      inputs = Map.merge(%{project_id: project_id, status: status, description: rich_content}, publishing_inputs)
+
+      create_check_in(conn, inputs, notification_inputs)
     end
+  end
+
+  defp create_check_in(conn, inputs, notification_inputs) when map_size(notification_inputs) == 0 do
+    ProjectCreateCheckIn.call_with_contributor_notifications(conn, inputs)
+  end
+
+  defp create_check_in(conn, inputs, notification_inputs) do
+    ProjectCreateCheckIn.call(conn, Map.merge(inputs, notification_inputs))
   end
 end
