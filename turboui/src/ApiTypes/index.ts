@@ -1541,6 +1541,19 @@ export interface CompanyImportRun {
   completedAt?: string;
 }
 
+export interface CompanyKpiGoal {
+  id: Id;
+  name: string;
+}
+
+export interface CompanyKpiRow {
+  __typename: "company_kpi_row";
+  kpi: WorkMapKpi;
+  champion: Person | null;
+  activeGoals: CompanyKpiGoal[];
+  pinned: boolean;
+}
+
 export interface CompanyPermissions {
   __typename: "company_permissions";
   canView: boolean;

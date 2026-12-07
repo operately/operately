@@ -1637,6 +1637,19 @@ export interface CompanyImportRun {
   completedAt?: string;
 }
 
+export interface CompanyKpiGoal {
+  id: Id;
+  name: string;
+}
+
+export interface CompanyKpiRow {
+  __typename: "company_kpi_row";
+  kpi: WorkMapKpi;
+  champion: Person | null;
+  activeGoals: CompanyKpiGoal[];
+  pinned: boolean;
+}
+
 export interface CompanyPermissions {
   __typename: "company_permissions";
   canView: boolean;
@@ -4076,6 +4089,22 @@ export interface KpisGetKpiInput {
 
 export interface KpisGetKpiResult {
   kpi: Kpi;
+}
+
+export interface KpisListCompanyKpisInput {
+  query?: string;
+  spaceId?: Id;
+  activeGoalId?: Id;
+  hasActiveGoals?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+export interface KpisListCompanyKpisResult {
+  kpis: CompanyKpiRow[];
+  totalCount: number;
+  spaceCount: number;
+  pinnedCount: number;
 }
 
 export interface KpisListKpisInput {
@@ -11120,6 +11149,25 @@ export default {
     getKpiQuery: (input: KpisGetKpiInput) =>
       queryClient.query({
         ...buildApiQueryOptions<KpisGetKpiInput, KpisGetKpiResult>(defaultApiClient, "/kpis/get_kpi", input),
+        staleTime: Infinity,
+      }),
+
+    listCompanyKpisQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/kpis/list_company_kpis"),
+    listCompanyKpisQueryKey: (input: KpisListCompanyKpisInput) =>
+      buildApiQueryKey(defaultApiClient, "/kpis/list_company_kpis", input),
+    listCompanyKpisQueryOptions: (input: KpisListCompanyKpisInput) =>
+      buildApiQueryOptions<KpisListCompanyKpisInput, KpisListCompanyKpisResult>(
+        defaultApiClient,
+        "/kpis/list_company_kpis",
+        input,
+      ),
+    listCompanyKpisQuery: (input: KpisListCompanyKpisInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<KpisListCompanyKpisInput, KpisListCompanyKpisResult>(
+          defaultApiClient,
+          "/kpis/list_company_kpis",
+          input,
+        ),
         staleTime: Infinity,
       }),
 

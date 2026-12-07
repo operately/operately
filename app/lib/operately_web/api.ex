@@ -227,6 +227,7 @@ defmodule OperatelyWeb.Api do
 
       @doc "Get, list, create and manage Space KPIs"
       namespace(:kpis) do
+        query(:list_company_kpis, OperatelyWeb.Api.Kpis.ListCompanyKpis)
         query(:list_kpis, OperatelyWeb.Api.Kpis.ListKpis)
         query(:get_kpi, OperatelyWeb.Api.Kpis.GetKpi)
 
