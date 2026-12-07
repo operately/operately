@@ -4,8 +4,10 @@ defmodule Operately.Projects.Notifications do
   """
   import Ecto.Query, only: [from: 2]
 
-  alias Operately.Repo
+  alias Operately.Access.Binding
   alias Operately.Notifications.SubscribersLoader
+  alias Operately.People.Person
+  alias Operately.Repo
 
   def get_check_in_subscribers(check_in_id, opts \\ []) do
     ignore = Keyword.get(opts, :ignore, [])
@@ -15,7 +17,7 @@ defmodule Operately.Projects.Notifications do
       |> preload_project_resources()
       |> Repo.one()
 
-    people = Enum.map(check_in.project.contributors, & &1.person)
+    people = eligible_check_in_contributors(check_in)
 
     SubscribersLoader.load_for_notifications(check_in, people, ignore)
   end
@@ -58,6 +60,26 @@ defmodule Operately.Projects.Notifications do
   #
   # Helpers
   #
+
+  defp eligible_check_in_contributors(check_in) do
+    people = Enum.map(check_in.project.contributors, & &1.person)
+    person_ids = Enum.map(people, & &1.id)
+
+    eligible_ids =
+      from(p in Person,
+        join: membership in assoc(p, :access_group_memberships),
+        join: group in assoc(membership, :group),
+        join: binding in Binding,
+        on: binding.group_id == group.id and binding.context_id == ^check_in.access_context.id and binding.access_level >= ^Binding.view_access(),
+        where: p.id in ^person_ids and p.suspended == false and is_nil(p.suspended_at),
+        distinct: true,
+        select: p.id
+      )
+      |> Repo.all()
+      |> MapSet.new()
+
+    Enum.filter(people, &MapSet.member?(eligible_ids, &1.id))
+  end
 
   defp preload_project_resources(query) do
     from(resource in query,
