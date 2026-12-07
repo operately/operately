@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { buildDeclarations } from "./build-types.mjs";
 import { readFile, writeFile, rm, mkdir, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
@@ -67,16 +67,6 @@ async function buildStyles() {
   await writeFile("dist/styles.css", result.css);
 }
 
-function declarations() {
-  const args = ["scripts/build-types.mjs"];
-  if (watching) args.push("--watch");
-  const child = spawn(process.execPath, args, { stdio: "inherit" });
-  return new Promise((resolve, reject) => {
-    child.on("error", reject);
-    child.on("exit", (code) => (code === 0 ? resolve() : reject(new Error(`Declaration build failed (${code})`))));
-  });
-}
-
 if (watching) {
   // Share esbuild's polling watcher instead of opening a native watcher for
   // every source directory. Styles rebuild alongside component class changes.
@@ -105,10 +95,10 @@ if (watching) {
     ],
   });
   await context.watch();
-  void declarations().catch((error) => {
+  void buildDeclarations({ watch: true }).catch((error) => {
     console.error(error);
     process.exit(1);
   });
 } else {
-  await Promise.all([esbuild.build(options), declarations(), buildStyles()]);
+  await Promise.all([esbuild.build(options), buildDeclarations({ watch: false }), buildStyles()]);
 }
