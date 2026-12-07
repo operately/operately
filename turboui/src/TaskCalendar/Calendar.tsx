@@ -65,9 +65,19 @@ export function Calendar(props: TaskCalendarProps) {
     () => props.tasks.filter((task) => !task.archivedAt && !task._isHelperTask),
     [props.tasks],
   );
+  const datedTasks = React.useMemo(() => {
+    const unfinished: typeof tasks = [];
+    const completed: typeof tasks = [];
+    for (const task of tasks) {
+      if (!task.dueDate) continue;
+      if (task.status?.closed) completed.push(task);
+      else unfinished.push(task);
+    }
+    return [...unfinished, ...completed];
+  }, [tasks]);
   const events = React.useMemo(
     () =>
-      tasks.flatMap((task) =>
+      datedTasks.flatMap((task, calendarOrder) =>
         task.dueDate
           ? [
               {
@@ -75,25 +85,25 @@ export function Calendar(props: TaskCalendarProps) {
                 title: task.title,
                 start: toDateWithoutTime(task.dueDate.date),
                 allDay: true,
-                extendedProps: { task },
+                extendedProps: { task, calendarOrder },
               },
             ]
           : [],
       ),
-    [tasks],
+    [datedTasks],
   );
   const undated = tasks.filter((task) => !task.dueDate);
   const tasksByDate = React.useMemo(() => {
     const grouped = new Map<string, typeof tasks>();
-    for (const task of tasks) {
+    for (const task of datedTasks) {
       if (!task.dueDate) continue;
       const date = toDateWithoutTime(task.dueDate.date);
-      const datedTasks = grouped.get(date);
-      if (datedTasks) datedTasks.push(task);
+      const tasksForDate = grouped.get(date);
+      if (tasksForDate) tasksForDate.push(task);
       else grouped.set(date, [task]);
     }
     return grouped;
-  }, [tasks]);
+  }, [datedTasks]);
   const agendaDates = React.useMemo(() => {
     if (!range) return [];
     const dates: Date[] = [];
@@ -274,6 +284,8 @@ export function Calendar(props: TaskCalendarProps) {
                 setRange({ start: view.currentStart, end: view.currentEnd });
               }}
               events={events}
+              eventOrder="calendarOrder"
+              eventOrderStrict
               eventDisplay="block"
               eventInteractive
               eventClass="calendar-event"

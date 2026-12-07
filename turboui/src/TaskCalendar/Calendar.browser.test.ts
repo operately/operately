@@ -12,6 +12,14 @@ async function openCalendarStory(storyId: string, width: number) {
   await page.locator('[data-test-id="task-calendar"]').waitFor();
 }
 
+async function setClockToFirstSunday() {
+  const firstSunday = new Date();
+  firstSunday.setDate(1);
+  firstSunday.setDate(1 + ((7 - firstSunday.getDay()) % 7));
+  firstSunday.setHours(12, 0, 0, 0);
+  await page.clock.setFixedTime(firstSunday);
+}
+
 async function calendarGeometry() {
   return page.evaluate(() => {
     const grid = document.querySelector<HTMLElement>('[data-test-id="calendar-grid-viewport"]');
@@ -340,6 +348,113 @@ test("the project calendar overflow stays opaque and inside the viewport", async
     if (initialViewport) await page.setViewportSize(initialViewport);
   }
 }, 45000);
+
+test("unfinished tasks lead the month slots, overflow, week, and phone agenda", async () => {
+  await setClockToFirstSunday();
+  await openCalendarStory("pages-projectpage--prioritized-calendar-view", 1440);
+  const calendar = page.locator('[data-test-id="task-calendar"]');
+  const cell = calendar.locator('[role="cell"][data-date]').filter({ has: page.locator(".calendar-more") });
+  const date = await cell.getAttribute("data-date");
+  assert.ok(date);
+  const taskIds = async (cards: ReturnType<typeof page.locator>) =>
+    cards.evaluateAll((cards) =>
+      cards.map((card) => card.getAttribute("data-test-id")?.replace("calendar-task-", "")).join(","),
+    );
+  const calendarCards = cell.locator('.calendar-event [data-test-id^="calendar-task-priority-"]');
+
+  assert.equal(await taskIds(calendarCards), "priority-2,priority-3");
+  const nextDay = calendar.locator('[role="cell"][data-date]').filter({
+    has: page.locator('[data-test-id="calendar-task-priority-4"]'),
+  });
+  assert.equal(
+    await taskIds(nextDay.locator('.calendar-event [data-test-id^="calendar-task-priority-"]')),
+    "priority-5,priority-4",
+  );
+  await cell.locator(".calendar-more").click();
+  const dialog = page.locator('body > [role="dialog"][data-date]');
+  await dialog.waitFor();
+  assert.equal(
+    await taskIds(dialog.locator('[data-test-id^="calendar-task-priority-"]')),
+    "priority-2,priority-3,priority-0,priority-1",
+  );
+  assert.equal(
+    await dialog.locator('[data-test-id="calendar-task-priority-2"]').getAttribute("data-task-status"),
+    null,
+  );
+  assert.equal(
+    await dialog.locator('[data-test-id="calendar-task-priority-0"]').getAttribute("data-task-status"),
+    "custom_closed",
+  );
+  await dialog.locator('[data-test-id="calendar-task-priority-0"]').click();
+  await page.locator('[data-test-id="task-slide-in"]').waitFor();
+  await page.locator('[data-test-id="slide-in-close-button"]').click();
+
+  await page.getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Week" }).click();
+  assert.equal(
+    await taskIds(
+      calendar.locator(`[role="cell"][data-date="${date}"] .calendar-event [data-test-id^="calendar-task-priority-"]`),
+    ),
+    "priority-2,priority-3,priority-0,priority-1",
+  );
+
+  await page.setViewportSize({ width: 375, height: 900 });
+  assert.equal(
+    await taskIds(
+      page.locator(
+        `[data-test-id="calendar-agenda-day"][data-date="${date}"] [data-test-id^="calendar-task-priority-"]`,
+      ),
+    ),
+    "priority-2,priority-3,priority-0,priority-1",
+  );
+  await page.getByRole("group", { name: "Calendar" }).getByRole("button", { name: "Month" }).click();
+  assert.equal(
+    await taskIds(
+      page
+        .locator('[data-test-id="calendar-agenda-day"]')
+        .filter({ has: page.locator('[data-test-id="calendar-task-priority-6"]') })
+        .locator('[data-test-id^="calendar-task-priority-"]'),
+    ),
+    "priority-6,priority-7",
+  );
+  assert.equal(
+    await taskIds(
+      page
+        .locator('[data-test-id="calendar-agenda-day"]')
+        .filter({ has: page.locator('[data-test-id="calendar-task-priority-8"]') })
+        .locator('[data-test-id^="calendar-task-priority-"]'),
+    ),
+    "priority-8,priority-9",
+  );
+});
+
+test("completing and reopening a task updates its visible calendar priority", async () => {
+  await setClockToFirstSunday();
+  await openCalendarStory("pages-projectpage--prioritized-calendar-view", 1440);
+  const calendar = page.locator('[data-test-id="task-calendar"]');
+  const cell = calendar.locator('[role="cell"][data-date]').filter({ has: page.locator(".calendar-more") });
+  const visibleIds = () =>
+    cell
+      .locator('.calendar-event [data-test-id^="calendar-task-priority-"]')
+      .evaluateAll((cards) =>
+        cards.map((card) => card.getAttribute("data-test-id")?.replace("calendar-task-", "")).join(","),
+      );
+  const panel = page.locator('[data-test-id="task-slide-in"]');
+
+  await cell.locator('[data-test-id="calendar-task-priority-3"]').click();
+  await panel.waitFor();
+  await panel.locator('[data-test-id="task-status"]').click();
+  await page.locator('[data-test-id="status-option-done"]').click();
+  assert.equal(await visibleIds(), "priority-2,priority-0");
+  await panel.locator('[data-test-id="slide-in-close-button"]').click();
+
+  await cell.locator(".calendar-more").click();
+  const dialog = page.locator('body > [role="dialog"][data-date]');
+  await dialog.locator('[data-test-id="calendar-task-priority-3"]').click();
+  await panel.waitFor();
+  await panel.locator('[data-test-id="task-status"]').click();
+  await page.locator('[data-test-id="status-option-pending"]').click();
+  assert.equal(await visibleIds(), "priority-2,priority-3");
+});
 
 test("C opens one calendar task form and Enter creates a task with the default status", async () => {
   const url = new URL("iframe.html", process.env.TARGET_URL);

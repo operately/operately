@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { DateField } from "../DateField";
 import { PrivacyField } from "../PrivacyField";
 import { createContextualDate } from "../DateField/mockData";
-import { mockEmptyTasks, mockMilestones, mockTasks } from "../TaskBoard/tests/mockData";
+import { DONE_STATUS, PENDING_STATUS, mockEmptyTasks, mockMilestones, mockTasks } from "../TaskBoard/tests/mockData";
 import * as TaskBoardTypes from "../TaskBoard/types";
 import { genPeople } from "../utils/storybook/genPeople";
 import { useMockMilestoneOrdering } from "../utils/storybook/milestones";
@@ -260,7 +260,7 @@ const docsAndFilesStoryData: ProjectPageWithDocsAndFilesStoryData = {
 };
 
 export const Default: Story = {
-  render: ({ tasks: initialTasks, ...args }) => {
+  render: ({ tasks: initialTasks, statuses: initialStatuses, ...args }) => {
     const championSearch = usePersonFieldSearch(people);
     const reviewerSearch = usePersonFieldSearch(people);
     const [tasks, setTasks] = useState(initialTasks ?? mockTasks("project"));
@@ -300,7 +300,7 @@ export const Default: Story = {
     ];
     const { milestones, setMilestones, reorderMilestones } = useMockMilestoneOrdering({ initialMilestones });
     const [filters, setFilters] = useState<TaskBoardTypes.FilterCondition[]>([]);
-    const [statuses, setStatuses] = useState<TaskBoardTypes.Status[]>(DEFAULT_STATUSES);
+    const [statuses, setStatuses] = useState<TaskBoardTypes.Status[]>(initialStatuses ?? DEFAULT_STATUSES);
     const [tasksView, setTasksView] = useState<TaskBoardTypes.TaskDisplayMode>("list");
     const [parentGoal, setParentGoal] = useState<ProjectPage.ParentGoal | null>({
       id: "1",
@@ -506,6 +506,46 @@ export const CrowdedCalendarView: Story = {
         ...task,
         dueDate: createContextualDate(firstSunday, "day"),
       })),
+  },
+};
+
+const CUSTOM_CLOSED_STATUS: TaskBoardTypes.Status = {
+  ...DONE_STATUS,
+  id: "custom_closed",
+  value: "custom_closed",
+  label: "Custom closed",
+};
+
+const prioritizedCalendarScenarios: { title: string; status: TaskBoardTypes.Status | null; dayOffset: number }[] = [
+  { title: "Alpha complete", status: CUSTOM_CLOSED_STATUS, dayOffset: 0 },
+  { title: "Beta complete", status: DONE_STATUS, dayOffset: 0 },
+  { title: "Zulu pending", status: null, dayOffset: 0 },
+  { title: "Yankee pending", status: PENDING_STATUS, dayOffset: 0 },
+  { title: "Complete", status: DONE_STATUS, dayOffset: 1 },
+  { title: "Pending", status: PENDING_STATUS, dayOffset: 1 },
+  { title: "Complete first", status: DONE_STATUS, dayOffset: 2 },
+  { title: "Complete second", status: DONE_STATUS, dayOffset: 2 },
+  { title: "Pending first", status: PENDING_STATUS, dayOffset: 3 },
+  { title: "Pending second", status: null, dayOffset: 3 },
+];
+
+export const PrioritizedCalendarView: Story = {
+  ...CrowdedCalendarView,
+  args: {
+    statuses: [PENDING_STATUS, DONE_STATUS, CUSTOM_CLOSED_STATUS],
+    tasks: mockTasks("project")
+      .slice(0, prioritizedCalendarScenarios.length)
+      .map((task, index) => {
+        const scenario = prioritizedCalendarScenarios[index];
+        assertPresent(scenario, "Missing prioritized calendar scenario");
+        return {
+          ...task,
+          id: `priority-${index}`,
+          title: scenario.title,
+          status: scenario.status,
+          dueDate: createContextualDate(addDays(firstSunday, scenario.dayOffset), "day"),
+        };
+      }),
   },
 };
 
