@@ -3274,6 +3274,30 @@ msgid "%{storage} storage"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:103
+msgid "%{total} KPI"
+msgid_plural "%{total} KPIs"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:84
+msgid "%{total} on this page"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:50
+msgid "%{total} pinned to Work Map"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:95
+msgid "%{total} space"
+msgid_plural "%{total} spaces"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
 #: ../turboui/src/SpaceKpisPage/DeleteEntryDialog.tsx:47
 msgid "%{value} recorded on %{date} will be permanently removed."
 msgstr ""
@@ -5551,6 +5575,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
+#: ../turboui/src/CompanyKpiTable/index.tsx:67
 msgid "Active goals"
 msgstr ""
 
@@ -7190,6 +7215,7 @@ msgstr ""
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:38
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:82
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:255
+#: ../turboui/src/CompanyKpiTable/index.tsx:65
 msgid "Cadence"
 msgstr ""
 
@@ -7469,6 +7495,7 @@ msgstr ""
 #: lib/operately/md/workmap.ex:102
 #: lib/operately_email/emails/project_created_email.ex:50
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:233
+#: ../turboui/src/CompanyKpiTable/index.tsx:66
 msgid "Champion"
 msgstr ""
 
@@ -13258,6 +13285,7 @@ msgstr ""
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:164
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:35
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:76
+#: ../turboui/src/CompanyKpiTable/index.tsx:62
 msgid "KPI"
 msgstr ""
 
@@ -13315,6 +13343,7 @@ msgstr ""
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:70
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:49
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:58
+#: ../turboui/src/CompanyKpiTable/index.tsx:58
 msgid "KPIs"
 msgstr ""
 
@@ -13504,6 +13533,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/DocumentVersionHistoryPage/VersionTimeline.tsx:86
 msgid "Latest"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:63
+msgid "Latest reading"
 msgstr ""
 
 #.frontend
@@ -14917,6 +14951,11 @@ msgid "No active companies found"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:189
+msgid "No active goal"
+msgstr ""
+
+#.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:267
 msgid "No active templates."
 msgstr ""
@@ -14966,6 +15005,7 @@ msgstr ""
 #: ../turboui/src/TemplateProjectPage/People.tsx:96
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:240
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:247
+#: ../turboui/src/CompanyKpiTable/index.tsx:175
 msgid "No champion"
 msgstr ""
 
@@ -15149,6 +15189,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/WorkMapV2/PinManager.tsx:251
+#: ../turboui/src/CompanyKpiTable/index.tsx:54
 msgid "No matching KPIs"
 msgstr ""
 
@@ -15370,6 +15411,11 @@ msgid "No provider-managed plans available"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:157
+msgid "No readings yet"
+msgstr ""
+
+#.frontend
 #: ../turboui/src/RichEditor/extensions/MentionPeople/MentionList.tsx:137
 msgid "No result"
 msgstr ""
@@ -15516,6 +15562,11 @@ msgstr ""
 #: ../turboui/src/AccountApiTokensPage/index.tsx:356
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:174
 msgid "Not available"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:142
+msgid "Not pinned to company Work Map"
 msgstr ""
 
 #.elixir
@@ -15713,6 +15764,11 @@ msgstr ""
 #: ee/lib/admin_api/mutations/create_site_message.ex:31
 #: ee/lib/admin_api/mutations/update_site_message.ex:36
 msgid "One or more selected companies are invalid"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:211
+msgid "One reading"
 msgstr ""
 
 #.frontend
@@ -16520,6 +16576,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/WorkMapV2/PinManager.tsx:166
 msgid "Pinned to Work Map · %{used} of %{limit}"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:142
+msgid "Pinned to company Work Map"
 msgstr ""
 
 #.frontend
@@ -17597,6 +17658,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:194
 msgid "Recent activity"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:64
+msgid "Recent readings"
 msgstr ""
 
 #.frontend
@@ -24134,6 +24200,7 @@ msgstr ""
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:35
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
+#: ../turboui/src/CompanyKpiTable/index.tsx:68
 msgid "Work Map"
 msgstr ""
 
