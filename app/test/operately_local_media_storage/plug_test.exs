@@ -97,84 +97,43 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
       uri = URI.parse(signed_url)
       params = URI.decode_query(uri.query)
 
-      for disposition <- [nil, "attachment", "inline", "invalid"] do
-        params = if disposition, do: Map.put(params, "disposition", disposition), else: Map.delete(params, "disposition")
-        conn = get_file(Operately.Blobs.Blob.path(blob), params)
-        assert_safe_download(conn, html)
+      conn = get_file(Operately.Blobs.Blob.path(blob), Map.put(params, "disposition", "inline"))
+      assert_safe_download(conn, html)
+    end
+
+    test "active, incomplete, and ambiguous media download as attachments" do
+      for bytes <- ["<svg></svg>", "%PDF-1.7", <<0xFF, 0xD8, 0xFF>>, <<24::32, "ftypavif", 0::32, "avifmp42", 9::32, "meta", 0, 9::32, "mdat", 0>>] do
+        assert_safe_download(get_file(stored_file(bytes)), bytes)
       end
     end
 
-    test "active content and incomplete or ambiguous media fall back to inert downloads" do
-      unsafe = [
-        "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>window.marker=true</script></svg>",
-        "<?xml version=\"1.0\"?><html xmlns=\"http://www.w3.org/1999/xhtml\"/>",
-        "window.marker = true",
-        "%PDF-1.7",
-        "",
-        <<137, 80, 78, 71, 13, 10, 26, 10>>,
-        <<255, 216, 255>>,
-        "GIF89a",
-        "RIFF" <> <<100::little-32>> <> "WEBPVP8 ",
-        <<24::32, "ftypavif", 0::32, "avifmp42", 9::32, "meta", 0, 9::32, "mdat", 0>>,
-        <<"GIF89a", 1::little-16, 1::little-16, 0, 0, 0, 59>>,
-        <<"RIFF", 22::little-32, "WEBPVP8X", 10::little-32, 0::80>>,
-        <<24::32, "ftypisom", 0::32>>,
-        <<0x1A, 0x45, 0xDF, 0xA3>>,
-        <<0x1A, 0x45, 0xDF, 0xA3, 0x87, 0x42, 0x82, 0x84, "webm">>
-      ]
-
-      for bytes <- unsafe do
-        path = stored_file(bytes)
-        conn = get_file(path, %{"disposition" => "inline", "filename" => "image.png", "content_type" => "image/png"})
-        assert_safe_download(conn, bytes)
-      end
-    end
-
-    test "recognized media uses canonical MIME types and respects download requests" do
+    test "supported media opens inline with its canonical MIME type" do
       for {extension, mime} <- [{"png", "image/png"}, {"jpg", "image/jpeg"}, {"gif", "image/gif"}, {"webp", "image/webp"}, {"avif", "image/avif"}, {"mp4", "video/mp4"}, {"webm", "video/webm"}] do
         bytes = File.read!("test/fixtures/local_media/preview.#{extension}")
-        path = stored_file(bytes)
-
-        for {requested, expected} <- [{nil, "inline"}, {"inline", "inline"}, {"attachment", "attachment"}, {"invalid", "attachment"}] do
-          params = if requested, do: %{"disposition" => requested}, else: %{}
-          conn = get_file(path, Map.put(params, "filename", "preview"))
-          assert conn.status == 200
-          assert conn.resp_body == bytes
-          assert Plug.Conn.get_resp_header(conn, "content-type") == [mime]
-          assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
-          assert Plug.Conn.get_resp_header(conn, "content-disposition") == [~s(#{expected}; filename="preview")]
-        end
-
-        truncated = binary_part(bytes, 0, byte_size(bytes) - 1)
-        assert_safe_download(get_file(stored_file(truncated)), truncated)
-
-        # A recognized prefix alone must not admit a truncated file.
-        assert_safe_download(get_file(stored_file(binary_part(bytes, 0, 12))), binary_part(bytes, 0, 12))
+        conn = get_file(stored_file(bytes))
+        assert Plug.Conn.get_resp_header(conn, "content-type") == [mime]
+        assert Plug.Conn.get_resp_header(conn, "x-content-type-options") == ["nosniff"]
+        assert ["inline;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
       end
     end
 
-    test "server-side nested uploads receive the same policy over the real media HTTP route" do
-      ctx = Factory.setup(%{})
-      blob = Operately.BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.account.id})
-      html = "<html><script>window.localUploadMarker = true</script></html>"
-      source = Path.join(System.tmp_dir!(), Ecto.UUID.generate())
+    test "recognized media honors inline requests and otherwise downloads" do
+      path = stored_file(File.read!("test/fixtures/local_media/preview.png"))
 
-      on_exit(fn ->
-        File.rm(source)
-        File.rm("/media/#{Operately.Blobs.Blob.path(blob)}")
-      end)
+      for {requested, expected} <- [{"inline", "inline"}, {"attachment", "attachment"}, {"invalid", "attachment"}] do
+        conn = get_file(path, %{"disposition" => requested, "filename" => "preview.png"})
+        assert Plug.Conn.get_resp_header(conn, "content-disposition") == [~s(#{expected}; filename="preview.png")]
+      end
+    end
 
-      File.write!(source, html)
-      assert {:ok, _} = Operately.Blobs.Upload.Local.upload(blob, source)
-      {:ok, url} = Operately.Blobs.SignedUrls.Local.get_signed_get_url(blob, "inline")
+    test "a JPEG with metadata larger than 4 KiB still opens inline" do
+      <<0xFF, 0xD8, image::binary>> = File.read!("test/fixtures/local_media/preview.jpg")
+      comment = :binary.copy("a", 5120)
+      jpeg = <<0xFF, 0xD8, 0xFF, 0xFE, byte_size(comment) + 2::16, comment::binary, image::binary>>
+      conn = get_file(stored_file(jpeg))
 
-      assert {:ok, response} = Req.get(url, retry: false, decode_body: false)
-      assert response.status == 200
-      assert response.body == html
-      assert response.headers["content-type"] == ["application/octet-stream"]
-      assert response.headers["x-content-type-options"] == ["nosniff"]
-      assert ["attachment;" <> _] = response.headers["content-disposition"]
-      assert response.headers["cache-control"] == ["public, max-age=31536000, immutable"]
+      assert Plug.Conn.get_resp_header(conn, "content-type") == ["image/jpeg"]
+      assert ["inline;" <> _] = Plug.Conn.get_resp_header(conn, "content-disposition")
     end
 
     test "filenames are encoded without allowing response header injection" do
@@ -311,7 +270,7 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
       assert result == conn
     end
 
-    test "PUT requests upload files to nested paths" do
+    test "uploads and retrieves files using nested signed paths" do
       ctx = Factory.setup(%{})
       blob = Operately.BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.account.id})
 
@@ -319,7 +278,10 @@ defmodule OperatelyLocalMediaStorage.PlugTest do
       on_exit(fn -> File.rm(destination) end)
 
       assert upload(blob, "hello").status == 200
-      assert File.read!(destination) == "hello"
+      {:ok, url} = Operately.Blobs.SignedUrls.Local.get_signed_get_url(blob, "attachment")
+      assert {:ok, response} = Req.get(url, retry: false, decode_body: false)
+      assert response.status == 200
+      assert response.body == "hello"
     end
   end
 

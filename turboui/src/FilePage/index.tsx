@@ -5,6 +5,7 @@ import { Avatar } from "../Avatar";
 import { CommentSection } from "../CommentSection";
 import { FormattedTime } from "../FormattedTime";
 import { calculateImageRatio, ImageWithPlaceholder } from "../ImageWithPlaceholder";
+import { DimmedActionLink, DimmedLink } from "../Link";
 import { Page } from "../Page";
 import { Reactions } from "../Reactions";
 import RichContent, { isContentEmpty } from "../RichContent";
@@ -16,6 +17,11 @@ import { TextSeparator } from "../TextSeparator";
 import type { FilePage as FilePageNS } from "./types";
 
 export function FilePage(props: FilePageNS.Props) {
+  const mime = props.blob.contentType?.split(";")[0]?.trim().toLowerCase();
+  const isPdf = mime?.includes("pdf") ?? false;
+  const hasPdfFilename =
+    (!mime || mime === "application/octet-stream") && props.filename.toLowerCase().endsWith(".pdf");
+  const downloadOnly = props.blob.storageType === "local" && (isPdf || hasPdfFilename);
   const hasDescription = props.description != null && !isContentEmpty(props.description);
 
   return (
@@ -29,13 +35,17 @@ export function FilePage(props: FilePageNS.Props) {
       <div className="px-12 py-10">
         <Title {...props} />
 
-        <Preview title={props.title} blob={props.blob} />
-        <Spacer size={1} />
+        {!downloadOnly && (
+          <>
+            <Preview title={props.title} blob={props.blob} isPdf={isPdf} />
+            <Spacer size={1} />
+          </>
+        )}
 
         <FileInfo
           filename={props.filename}
           fileSize={props.fileSize}
-          viewUrl={props.viewUrl}
+          viewUrl={downloadOnly ? null : props.viewUrl}
           onDownload={props.onDownload}
         />
 
@@ -107,7 +117,7 @@ function Title(props: FilePageNS.BaseProps) {
   );
 }
 
-function Preview({ title, blob }: { title: string; blob: FilePageNS.BlobPreview }) {
+function Preview({ title, blob, isPdf }: { title: string; blob: FilePageNS.BlobPreview; isPdf: boolean }) {
   const { t } = useTranslation();
   if (blob.contentType?.includes("image")) {
     return <ImageWithPlaceholder src={blob.url} alt={title} ratio={calculateImageRatio(blob.width, blob.height)} />;
@@ -133,7 +143,7 @@ function Preview({ title, blob }: { title: string; blob: FilePageNS.BlobPreview 
     );
   }
 
-  if (blob.contentType?.includes("pdf")) {
+  if (isPdf) {
     return (
       <div style={{ width: "100%", height: "500px" }}>
         <iframe src={blob.url + "#toolbar=0"} width="100%" height="100%" style={{ border: "none" }} title={title} />
@@ -152,7 +162,7 @@ function FileInfo({
 }: {
   filename: string;
   fileSize: string;
-  viewUrl: string;
+  viewUrl: string | null;
   onDownload: () => void;
 }) {
   const { t } = useTranslation();
@@ -162,13 +172,15 @@ function FileInfo({
         {filename} ({fileSize})
       </div>
       <div className="text-content-dimmed">•</div>
-      <div className="text-content-dimmed underline cursor-pointer" onClick={onDownload}>
-        {t("Download")}
-      </div>
-      <div className="text-content-dimmed">•</div>
-      <a className="text-content-dimmed underline cursor-pointer" href={viewUrl} target="_blank">
-        {t("View")}
-      </a>
+      <DimmedActionLink onClick={onDownload}>{t("Download")}</DimmedActionLink>
+      {viewUrl && (
+        <>
+          <div className="text-content-dimmed">•</div>
+          <DimmedLink to={viewUrl} target="_blank">
+            {t("View")}
+          </DimmedLink>
+        </>
+      )}
     </div>
   );
 }

@@ -110,6 +110,7 @@ export function Page() {
       blob={{
         url: file.blob.url,
         contentType: file.blob.contentType,
+        storageType: file.blob.storageType,
         width: file.blob.width,
         height: file.blob.height,
       }}

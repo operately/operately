@@ -1864,7 +1864,10 @@ defmodule OperatelyWeb.Api.Types do
     field? :upload_strategy, :string, null: true
   end
 
+  enum(:blob_storage_type, values: Ecto.Enum.values(Operately.Blobs.Blob, :storage_type))
+
   object :blob, for: Operately.Blobs.Blob do
+    field? :storage_type, :blob_storage_type, null: true
     field? :id, :string, null: true
     field? :status, :string, null: true
     field? :filename, :string, null: true

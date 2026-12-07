@@ -1429,6 +1429,7 @@ export interface BillingRecommendedUpgrade {
 
 export interface Blob {
   __typename: "blob";
+  storageType?: BlobStorageType | null;
   id?: string | null;
   status?: string | null;
   filename?: string | null;
@@ -3187,6 +3188,8 @@ export type BillingAccessStateReason = "past_due" | "over_limit_after_downgrade"
 export type BillingInterval = "monthly" | "yearly";
 
 export type BillingStatus = "free" | "active" | "past_due" | "canceled";
+
+export type BlobStorageType = "s3" | "local";
 
 export type CheckInState = "draft" | "scheduled" | "published";
 

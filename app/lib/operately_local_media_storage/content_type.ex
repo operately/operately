@@ -9,6 +9,7 @@ defmodule OperatelyLocalMediaStorage.ContentType do
   """
 
   @header_limit 4096
+  @png_end <<0::32, "IEND", 174, 66, 96, 130>>
   @mp4_brands ["isom", "iso2", "iso3", "iso4", "iso5", "iso6", "mp41", "mp42", "avc1", "M4V "]
 
   def identify(path) do
@@ -20,7 +21,7 @@ defmodule OperatelyLocalMediaStorage.ContentType do
     end)
   end
 
-  defp identify(<<137, "PNG\r\n", 26, 10, 13::32, "IHDR", width::32, height::32, depth, color, 0, 0, interlace, crc::32, _::binary>>, trailer, size, file)
+  defp identify(<<137, "PNG\r\n", 26, 10, 13::32, "IHDR", width::32, height::32, depth, color, 0, 0, interlace, crc::32, _::binary>>, @png_end, size, file)
        when width > 0 and height > 0 and interlace in [0, 1] and size >= 57 do
     ihdr = <<"IHDR", width::32, height::32, depth, color, 0, 0, interlace>>
 
@@ -32,16 +33,16 @@ defmodule OperatelyLocalMediaStorage.ContentType do
         _ -> false
       end
 
-    if valid_depth and :erlang.crc32(ihdr) == crc and trailer == <<0::32, "IEND", 174, 66, 96, 130>> and png_chunks?(file, 33, size, 128, false), do: "image/png"
+    if valid_depth and :erlang.crc32(ihdr) == crc and png_chunks?(file, 33, size, 128, false), do: "image/png"
   end
 
-  defp identify(<<255, 216, rest::binary>>, trailer, _size, _file) do
-    if String.ends_with?(trailer, <<255, 217>>) and jpeg_frame?(rest, false), do: "image/jpeg"
+  defp identify(<<0xFF, 0xD8, _::binary>>, trailer, size, file) do
+    if String.ends_with?(trailer, <<0xFF, 0xD9>>) and jpeg_scan?(file, 2, size, 128, false), do: "image/jpeg"
   end
 
   defp identify(<<signature::binary-size(6), width::little-16, height::little-16, packed, _background, _aspect, rest::binary>>, trailer, _size, _file)
        when signature in ["GIF87a", "GIF89a"] and width > 0 and height > 0 and byte_size(rest) > 0 do
-    table_size = if Bitwise.band(packed, 0x80) != 0, do: 3 * Bitwise.bsl(1, Bitwise.band(packed, 7) + 1), else: 0
+    table_size = gif_color_table_size(packed)
 
     if byte_size(rest) > table_size do
       <<_table::binary-size(table_size), blocks::binary>> = rest
@@ -51,7 +52,11 @@ defmodule OperatelyLocalMediaStorage.ContentType do
 
   defp identify(<<"RIFF", riff_size::little-32, "WEBP", kind::binary-size(4), chunk_size::little-32, payload::binary>>, _trailer, size, file)
        when riff_size + 8 == size and chunk_size > 0 and chunk_size + 20 <= size do
-    if webp_frame?(kind, payload, chunk_size) or (kind == "VP8X" and chunk_size == 10 and webp_chunks?(file, 30, size, 64)), do: "image/webp"
+    case kind do
+      "VP8X" when chunk_size == 10 -> if webp_chunks?(file, 30, size, 64), do: "image/webp"
+      frame when frame in ["VP8 ", "VP8L"] -> if webp_frame?(frame, payload, chunk_size), do: "image/webp"
+      _ -> nil
+    end
   end
 
   defp identify(<<box_size::32, "ftyp", _::binary>> = header, _trailer, size, file)
@@ -100,26 +105,27 @@ defmodule OperatelyLocalMediaStorage.ContentType do
 
   defp png_chunks?(_, _, _, _, _), do: false
 
-  defp jpeg_frame?(<<255, marker, length::16, rest::binary>>, has_frame) when length >= 2 and byte_size(rest) >= length - 2 do
-    <<payload::binary-size(length - 2), remaining::binary>> = rest
-
-    cond do
-      marker in [0xC0, 0xC1, 0xC2] ->
-        case payload do
-          <<8, height::16, width::16, components, channels::binary>> when height > 0 and width > 0 and components in [1, 3, 4] and byte_size(channels) == components * 3 -> jpeg_frame?(remaining, true)
-          _ -> false
-        end
-
-      marker in 0xE0..0xEF or marker in [0xDB, 0xC4, 0xFE, 0xDD] ->
-        jpeg_frame?(remaining, has_frame)
-
-      marker == 0xDA ->
-        has_frame and byte_size(payload) >= 6 and byte_size(remaining) > 2
-
-      true ->
-        false
+  # Read just the marker and frame dimensions. Segment lengths let us seek past
+  # EXIF and comments without reading their payloads into memory.
+  defp jpeg_scan?(file, offset, size, budget, has_frame) when budget > 0 do
+    with <<0xFF, marker, length::16, header::binary-size(6)>> <- read(file, offset, 10),
+         next = offset + 2 + length,
+         true <- length >= 2 and next < size - 2 do
+      cond do
+        marker == 0xDA -> has_frame and length >= 8
+        marker in [0xC0, 0xC1, 0xC2] -> jpeg_frame?(header, length) and jpeg_scan?(file, next, size, budget - 1, true)
+        marker in 0xE0..0xEF or marker in [0xDB, 0xC4, 0xFE, 0xDD] -> jpeg_scan?(file, next, size, budget - 1, has_frame)
+        true -> false
+      end
+    else
+      _ -> false
     end
   end
+
+  defp jpeg_scan?(_, _, _, _, _), do: false
+
+  defp jpeg_frame?(<<8, height::16, width::16, channels>>, length),
+    do: height > 0 and width > 0 and channels in [1, 3, 4] and length == 8 + 3 * channels
 
   defp jpeg_frame?(_, _), do: false
 
@@ -127,23 +133,20 @@ defmodule OperatelyLocalMediaStorage.ContentType do
     do: length >= 10 and Bitwise.band(width, 0x3FFF) > 0 and Bitwise.band(height, 0x3FFF) > 0
 
   defp webp_frame?("VP8L", <<0x2F, _::32, _::binary>>, length), do: length >= 5
+
+  defp webp_frame?("ANMF", <<_header::binary-size(16), kind::binary-size(4), frame_size::little-32, frame::binary>>, length)
+       when kind in ["VP8 ", "VP8L"] and frame_size + 24 <= length,
+       do: webp_frame?(kind, frame, frame_size)
+
   defp webp_frame?(_, _, _), do: false
 
   defp webp_chunks?(file, offset, size, budget) when budget > 0 and offset + 8 < size do
     case read(file, offset, min(64, size - offset)) do
       <<type::binary-size(4), length::little-32, payload::binary>> when length > 0 and offset + 8 + length <= size ->
-        cond do
-          webp_frame?(type, payload, length) ->
-            true
-
-          type == "ANMF" and length > 24 ->
-            case payload do
-              <<_frame_header::binary-size(16), kind::binary-size(4), frame_size::little-32, frame::binary>> -> webp_frame?(kind, frame, frame_size)
-              _ -> false
-            end
-
-          true ->
-            webp_chunks?(file, offset + 8 + length + rem(length, 2), size, budget - 1)
+        if type in ["ANMF", "VP8 ", "VP8L"] do
+          webp_frame?(type, payload, length)
+        else
+          webp_chunks?(file, offset + 8 + length + rem(length, 2), size, budget - 1)
         end
 
       _ ->
@@ -153,15 +156,13 @@ defmodule OperatelyLocalMediaStorage.ContentType do
 
   defp webp_chunks?(_, _, _, _), do: false
 
-  defp gif_image?(<<0x21, _label, blocks::binary>>) do
-    case gif_extension(blocks) do
-      {:ok, rest} -> gif_image?(rest)
-      :error -> false
-    end
-  end
+  defp gif_color_table_size(packed) when packed < 128, do: 0
+  defp gif_color_table_size(packed), do: 3 * Bitwise.bsl(1, Bitwise.band(packed, 7) + 1)
+
+  defp gif_image?(<<0x21, _label, blocks::binary>>), do: gif_extension(blocks)
 
   defp gif_image?(<<0x2C, _left::16, _top::16, width::little-16, height::little-16, packed, rest::binary>>) when width > 0 and height > 0 do
-    table_size = if Bitwise.band(packed, 0x80) != 0, do: 3 * Bitwise.bsl(1, Bitwise.band(packed, 7) + 1), else: 0
+    table_size = gif_color_table_size(packed)
 
     case rest do
       <<_table::binary-size(table_size), code_size, block_size, payload::binary>> -> code_size in 2..8 and block_size > 0 and byte_size(payload) >= block_size
@@ -171,14 +172,9 @@ defmodule OperatelyLocalMediaStorage.ContentType do
 
   defp gif_image?(_), do: false
 
-  defp gif_extension(<<0, rest::binary>>), do: {:ok, rest}
-
-  defp gif_extension(<<length, rest::binary>>) when length <= byte_size(rest) do
-    <<_block::binary-size(length), rest::binary>> = rest
-    gif_extension(rest)
-  end
-
-  defp gif_extension(_), do: :error
+  defp gif_extension(<<0, rest::binary>>), do: gif_image?(rest)
+  defp gif_extension(<<length, _block::binary-size(length), rest::binary>>), do: gif_extension(rest)
+  defp gif_extension(_), do: false
 
   # Walk only bounded top-level box headers, seeking past potentially large payloads.
   # Reject incomplete, extended-size, zero-size, or overly complex containers.
