@@ -41,7 +41,7 @@ export interface CompanyNavigationLinks {
 
 export interface CompanyNavigationProps {
   desktopAccounts?: {
-    accounts: Array<{ id: string; fullName: string; email: string }>;
+    accounts: CompanyNavigationPerson[];
     currentAccountId: string;
     onAdd: () => void;
     onSwitch: (id: string) => void;

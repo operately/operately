@@ -9,6 +9,7 @@ defmodule OperatelyWeb.Api.Projects.ListTest do
 
   alias Operately.Repo
   alias Operately.Access.Binding
+  alias Operately.Support.Factory
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -202,6 +203,98 @@ defmodule OperatelyWeb.Api.Projects.ListTest do
       assert {200, res} = query(ctx.conn, [:projects, :list], %{space_id: Paths.space_id(space)})
       expected = [project1] |> Repo.preload(:task_board) |> serialize(level: :full) |> normalize_serialized_projects()
       assert res.projects == expected
+    end
+  end
+
+  describe "linked goal visibility" do
+    setup ctx do
+      ctx =
+        ctx
+        |> Factory.setup()
+        |> Factory.add_space(:space)
+        |> Factory.add_goal(:restricted_goal, :space, name: "Restricted goal", company_access: Binding.no_access(), space_access: Binding.view_access())
+        |> Factory.add_goal(:visible_goal, :space, name: "Visible goal", company_access: Binding.view_access())
+        |> Factory.add_project(:restricted_goal_project, :space, goal: :restricted_goal, name: "A restricted goal project", company_access_level: Binding.view_access())
+        |> Factory.add_project_contributor(:viewer, :restricted_goal_project, :as_person)
+        |> Factory.add_project(:visible_goal_project, :space, goal: :visible_goal, name: "B visible goal project", company_access_level: Binding.view_access())
+        |> Factory.add_project(:unlinked_project, :space, name: "C unlinked project", company_access_level: Binding.view_access())
+        |> Factory.add_project(:hidden_project, :space, goal: :visible_goal, name: "D hidden project", company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+        |> Factory.log_in_person(:viewer)
+
+      {:ok, ctx}
+    end
+
+    test "keeps visible projects and hides restricted goal metadata for every include mode", ctx do
+      for inputs <- [%{}, %{include_goal: false}, %{include_goal: true}] do
+        assert {200, %{projects: projects}} = query(ctx.conn, [:projects, :list], inputs)
+        assert Enum.map(projects, & &1.id) == Enum.map([ctx.restricted_goal_project, ctx.visible_goal_project, ctx.unlinked_project], &Paths.project_id/1)
+
+        [restricted, visible, unlinked] = projects
+        assert restricted.goal_id == nil
+        assert restricted.goal == nil
+        assert visible.goal_id == Paths.goal_id(ctx.visible_goal.id)
+
+        if inputs[:include_goal] do
+          assert visible.goal.id == Paths.goal_id(ctx.visible_goal)
+          assert visible.goal.name == "Visible goal"
+          assert visible.goal.status
+          assert visible.goal.timeframe
+        else
+          assert visible.goal == nil
+        end
+
+        assert unlinked.goal_id == nil
+        assert unlinked.goal == nil
+      end
+
+      assert Repo.get!(Operately.Projects.Project, ctx.restricted_goal_project.id).goal_id == ctx.restricted_goal.id
+    end
+
+    test "milestone project references only include visible goal identifiers", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project_milestone(:restricted_milestone, :restricted_goal_project)
+        |> Factory.add_project_milestone(:visible_milestone, :visible_goal_project)
+
+      assert {200, %{projects: [restricted, visible, _unlinked]}} = query(ctx.conn, [:projects, :list], %{include_milestones: true})
+
+      restricted_project_id = Paths.project_id(ctx.restricted_goal_project)
+      restricted_milestone_id = Paths.milestone_id(ctx.restricted_milestone)
+      assert [%{id: ^restricted_milestone_id, project: %{id: ^restricted_project_id, goal_id: nil}}] = restricted.milestones
+      assert %{id: ^restricted_milestone_id, project: %{id: ^restricted_project_id, goal_id: nil}} = restricted.next_milestone
+
+      visible_project_id = Paths.project_id(ctx.visible_goal_project)
+      visible_milestone_id = Paths.milestone_id(ctx.visible_milestone)
+      visible_goal_id = Paths.goal_id(ctx.visible_goal.id)
+      assert [%{id: ^visible_milestone_id, project: %{id: ^visible_project_id, goal_id: ^visible_goal_id}}] = visible.milestones
+      assert %{id: ^visible_milestone_id, project: %{id: ^visible_project_id, goal_id: ^visible_goal_id}} = visible.next_milestone
+    end
+
+    test "shows goal identifier and requested metadata after goal access is granted", ctx do
+      assert {:ok, _} = Operately.Groups.add_members(ctx.creator, ctx.space.id, [%{id: ctx.viewer.id, access_level: Binding.view_access()}])
+
+      assert {200, %{projects: projects}} = query(ctx.conn, [:projects, :list], %{})
+      assert hd(projects).goal_id == Paths.goal_id(ctx.restricted_goal.id)
+      assert hd(projects).goal == nil
+
+      assert {200, %{projects: projects}} = query(ctx.conn, [:projects, :list], %{include_goal: true})
+      assert hd(projects).goal_id == Paths.goal_id(ctx.restricted_goal.id)
+      assert hd(projects).goal.name == "Restricted goal"
+      assert hd(projects).goal.status
+      assert hd(projects).goal.timeframe
+    end
+
+    test "goal filter returns no projects for inaccessible and missing goals", ctx do
+      missing_goal_id = Paths.goal_id(Ecto.UUID.generate())
+
+      for goal_id <- [Paths.goal_id(ctx.restricted_goal), missing_goal_id], include_goal <- [false, true] do
+        assert {200, %{projects: []}} = query(ctx.conn, [:projects, :list], %{goal_id: goal_id, include_goal: include_goal})
+      end
+
+      for include_goal <- [false, true] do
+        assert {200, %{projects: projects}} = query(ctx.conn, [:projects, :list], %{goal_id: Paths.goal_id(ctx.visible_goal), include_goal: include_goal})
+        assert Enum.map(projects, & &1.id) == [Paths.project_id(ctx.visible_goal_project)]
+      end
     end
   end
 

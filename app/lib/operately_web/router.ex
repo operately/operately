@@ -73,6 +73,7 @@ defmodule OperatelyWeb.Router do
     pipe_through([:browser, :require_authenticated_account])
 
     get("/blobs/:id", BlobController, :get)
+    get("/desktop/avatars/:id", DesktopSessionController, :avatar)
   end
 
   scope "/:company_id/exports/markdown", OperatelyWeb do
