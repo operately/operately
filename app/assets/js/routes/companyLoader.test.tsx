@@ -138,7 +138,7 @@ it("keeps the home page's cached data when navigating from an old company name",
   const inputs = await load("demo-1-0b0k");
   jest.mocked(useLoaderData).mockReturnValue(await homeLoader());
   const { result, rerender } = renderHook(useHomeData, { initialProps: undefined, wrapper });
-  expect(result.current.company).toEqual(company);
+  expect(result.current?.company).toEqual(company);
   jest.mocked(axios.get).mockClear();
 
   await act(async () => {
@@ -146,8 +146,8 @@ it("keeps the home page's cached data when navigating from an old company name",
   });
   rerender(undefined);
 
-  expect(result.current.company).toEqual(company);
-  expect(result.current.spaces).toEqual([]);
+  expect(result.current?.company).toEqual(company);
+  expect(result.current?.spaces).toEqual([]);
   expect(inputs.companyId).toBe(company.id);
   expect(Api.default.getHeaders()).toEqual({ "x-company-id": "0b0k" });
   expect(Socket.setHeaders).toHaveBeenLastCalledWith({ "x-company-id": "0b0k" });
