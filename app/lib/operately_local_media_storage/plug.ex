@@ -8,12 +8,17 @@ defmodule OperatelyLocalMediaStorage.Plug do
 
   get "*path" do
     path = normalize_path(path)
-    disposition = conn.query_params["disposition"] || "inline"
+    disposition = conn.query_params["disposition"]
     filename = conn.query_params["filename"] || path
 
     try do
+      content_type = OperatelyLocalMediaStorage.ContentType.identify("/media/#{path}")
+      disposition = if content_type && disposition in [nil, "inline"], do: "inline", else: "attachment"
+
       conn
       |> put_cache_headers()
+      |> put_resp_content_type(content_type || "application/octet-stream", nil)
+      |> put_resp_header("x-content-type-options", "nosniff")
       |> put_content_disposition(disposition, filename)
       |> send_file(200, "/media/#{path}")
     rescue
@@ -50,14 +55,10 @@ defmodule OperatelyLocalMediaStorage.Plug do
   end
 
   def put_content_disposition(conn, disposition, filename) do
-    case Operately.Blobs.SignedUrls.is_valid_disposition?(disposition) do
-      true ->
-        filename = filename |> URI.decode_www_form() |> escape_filename()
-        Plug.Conn.put_resp_header(conn, "content-disposition", ~s(#{disposition}; filename="#{filename}"))
-
-      false ->
-        conn
-    end
+    encoded_filename = URI.encode(filename, &URI.char_unreserved?/1)
+    header = ~s(#{disposition}; filename="#{encoded_filename}")
+    header = if encoded_filename == filename, do: header, else: header <> "; filename*=utf-8''#{encoded_filename}"
+    Plug.Conn.put_resp_header(conn, "content-disposition", header)
   end
 
   def verify_token(conn, _) do
@@ -89,12 +90,6 @@ defmodule OperatelyLocalMediaStorage.Plug do
     |> Plug.Conn.put_resp_content_type("application/json")
     |> Plug.Conn.send_resp(status_code, Jason.encode!(data))
     |> Plug.Conn.halt()
-  end
-
-  defp escape_filename(filename) do
-    filename
-    |> String.replace("\\", "\\\\")
-    |> String.replace("\"", "\\\"")
   end
 
   defp normalize_path(path) when is_list(path), do: Enum.join(path, "/")
