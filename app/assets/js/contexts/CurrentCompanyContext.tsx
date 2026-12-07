@@ -1,6 +1,8 @@
 import * as People from "@/models/people";
 import * as React from "react";
 
+import { isCurrentContext } from "@/models/companies/companyQueryContext";
+import { useCompanyLoaderInputs } from "@/routes/useCompanyLoaderData";
 import { useProfileUpdatedSignal } from "@/signals";
 import { throttle } from "@/utils/throttle";
 
@@ -17,22 +19,31 @@ interface CurrentCompanyContextProps {
 const CurrentCompanyContext = React.createContext<CurrentCompanyContextProps | null>(null);
 
 export function CurrentCompanyProvider({ children }) {
-  const { data: meData, refetch: meRefetch } = People.useGetMe({ includeManager: true });
+  const { context } = useCompanyLoaderInputs();
+  const { data: meData, refetch: meRefetch } = People.useGetMe({ includeManager: true }, context);
   const {
     data: peopleData,
     isLoading: peopleLoading,
     refetch: peopleRefetch,
-  } = People.useGetPeople({ includeSuspended: true });
+  } = People.useGetPeople({ includeSuspended: true }, context);
 
-  useProfileUpdatedSignal(meRefetch);
-  useProfileUpdatedSignal(peopleRefetch);
-  useRevalidateStalePeopleCache(peopleRefetch);
+  const refreshPeople = React.useCallback(() => {
+    if (isCurrentContext(context)) void peopleRefetch();
+  }, [context, peopleRefetch]);
+
+  useProfileUpdatedSignal(() => {
+    if (isCurrentContext(context)) {
+      void meRefetch();
+      void peopleRefetch();
+    }
+  });
+  useRevalidateStalePeopleCache(refreshPeople);
 
   const ctx = {
     me: meData?.me || null,
-    people: peopleData?.people?.map((p) => p!) || null,
+    people: peopleData?.people ?? null,
     peopleLoading,
-    peopleRefetch: throttle(peopleRefetch, 60 * 1000),
+    peopleRefetch: throttle(refreshPeople, 60 * 1000),
   };
 
   if (!ctx.me) return null;

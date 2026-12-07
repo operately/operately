@@ -91,6 +91,26 @@ describe("InfiniteScroll", () => {
     expect(load).toHaveBeenCalledTimes(1);
   });
 
+  it("retries a visible page when a previously skipped load becomes available", async () => {
+    const skip = jest.fn(() => false as const);
+    const { rerender } = render(
+      <InfiniteScroll observationKey="page-1" hasNextPage isFetching={false} onLoadMore={skip}>
+        {content}
+      </InfiniteScroll>,
+    );
+    await intersect();
+    expect(skip).toHaveBeenCalledTimes(1);
+
+    const load = jest.fn().mockResolvedValue(undefined);
+    rerender(
+      <InfiniteScroll observationKey="page-1" hasNextPage isFetching={false} onLoadMore={load}>
+        {content}
+      </InfiniteScroll>,
+    );
+    await act(async () => {});
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
   it("remembers an intersection anywhere in a batch of observer entries", async () => {
     const load = jest.fn().mockResolvedValue(undefined);
     render(
