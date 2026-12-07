@@ -4,7 +4,9 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
   import Ecto.Query, only: [from: 2]
 
   alias Operately.Access.Binding
+  alias Operately.Goals.Goal
   alias Operately.Groups.Group
+
   alias Operately.Operations.{
     ProjectCreation,
     ProjectTemplateCreationFromProject,
@@ -12,6 +14,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
     ProjectTemplateMaterialization,
     ProjectTemplateMilestoneOrderingUpdating
   }
+
   alias Operately.People.Person, as: CompanyPerson
 
   alias Operately.ProjectTemplates.{
@@ -98,6 +101,16 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
   def ensure_template_belongs_to_space(multi) do
     Ecto.Multi.run(multi, :template_space, fn _repo, %{space: space, template: template} ->
       if template.space_id == space.id, do: {:ok, :same_space}, else: {:error, :template_scope_mismatch}
+    end)
+  end
+
+  def load_parent_goal(multi, nil) do
+    Ecto.Multi.run(multi, :parent_goal, fn _repo, _changes -> {:ok, nil} end)
+  end
+
+  def load_parent_goal(multi, goal_id) do
+    Ecto.Multi.run(multi, :parent_goal, fn _repo, %{me: requester, space: space} ->
+      Goal.get(requester, id: goal_id, company_id: space.company_id)
     end)
   end
 
@@ -980,9 +993,11 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedSteps do
   defp handle_error({:error, _step, {:invalid_resource_tree, _reason}, _changes}), do: {:error, :bad_request}
   defp handle_error({:error, _step, :invalid_resource_parent, _changes}), do: {:error, :bad_request}
   defp handle_error({:error, _step, {:validation, message}, _changes}), do: {:error, :bad_request, message}
+
   defp handle_error({:error, _step, {:invalid_name, error}, _changes}) do
     {:error, :bad_request, Operately.I18n.ValidationErrors.translate(error)}
   end
+
   defp handle_error({:error, _step, %Ecto.Changeset{}, _changes}), do: {:error, :bad_request}
 
   defp handle_error(error) do
