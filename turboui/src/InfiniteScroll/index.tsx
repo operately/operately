@@ -10,7 +10,8 @@ export interface InfiniteScrollProps {
   isFetchingNextPage?: boolean;
   hasError?: boolean;
   loadingIndicator?: React.ReactNode;
-  onLoadMore: () => Promise<unknown>;
+  /** Return false when a request cannot start yet and the same page should remain eligible. */
+  onLoadMore: () => Promise<unknown> | false;
   children: (targetRef: React.RefCallback<HTMLDivElement>) => React.ReactNode;
 }
 
@@ -78,13 +79,15 @@ export function InfiniteScroll(props: InfiniteScrollProps) {
   const loadMore = React.useCallback(async () => {
     if (!props.hasNextPage || props.isFetching || inFlight.current) return;
 
-    attemptedKey.current = props.observationKey;
     inFlight.current = true;
-    setPending(true);
-    setFailedKey(null);
-
     try {
-      await props.onLoadMore();
+      const request = props.onLoadMore();
+      if (request === false) return;
+
+      attemptedKey.current = props.observationKey;
+      setPending(true);
+      setFailedKey(null);
+      await request;
     } catch {
       setFailedKey(props.observationKey);
     } finally {
