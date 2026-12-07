@@ -1,6 +1,7 @@
 import Api, { Project, ProjectRetrospective } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
+import { assertPresent } from "@/utils/assertions";
 
 export async function loader({ params }) {
   const queryInput = {
@@ -25,9 +26,7 @@ export function useLoadedData(): { retrospective: ProjectRetrospective; project:
     throw new Error(`Retrospective data is unavailable for project "${queryInput.projectId}"`);
   }
 
-  if (!projectData?.project) {
-    throw new Error(`Project data is unavailable for project "${projectQueryInput.id}"`);
-  }
+  assertPresent(projectData, `Project data is unavailable for project "${projectQueryInput.id}"`);
 
   return { retrospective: data.retrospective, project: projectData.project };
 }

@@ -2,6 +2,7 @@ import { invalidateProjectRetrospectivePageQueries } from "@/models/projects/pro
 import Api, { Project, ProjectRetrospective } from "@/api";
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
+import { assertPresent } from "@/utils/assertions";
 import { useQueryClient } from "@tanstack/react-query";
 
 export async function loader({ params }) {
@@ -57,9 +58,7 @@ export function useLoadedData(): {
     throw new Error(`Subscription status is unavailable for retrospective "${subscriptionInput.resourceId}"`);
   }
 
-  if (!projectData?.project) {
-    throw new Error(`Project data is unavailable for project "${projectQueryInput.id}"`);
-  }
+  assertPresent(projectData, `Project data is unavailable for project "${projectQueryInput.id}"`);
 
   return {
     retrospective: data.retrospective,
