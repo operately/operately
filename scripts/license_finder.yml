@@ -494,3 +494,19 @@
     :versions:
     - 1.0.1
     :when: 2026-12-03 16:30:00.000000000 Z
+- - :approve
+  - "@csstools/color-helpers"
+  - :who: SuperPlane Agent
+    :why: MIT-0 per https://github.com/csstools/postcss-plugins/blob/132530a36b9f711a886602ce4bf1e95de95f2a5b/packages/color-helpers/LICENSE.md.
+      Transitive dependency of the TurboUI test environment.
+    :versions:
+    - 5.1.0
+    :when: 2026-12-07 17:49:54.093418704 Z
+- - :approve
+  - lightningcss-linux-x64-gnu
+  - :who: SuperPlane Agent
+    :why: MPL-2.0 per https://github.com/parcel-bundler/lightningcss/blob/v1.33.0/LICENSE.
+      Linux GNU build of the approved Lightning CSS development tool.
+    :versions:
+    - 1.33.0
+    :when: 2026-12-07 17:49:54.408420631 Z
