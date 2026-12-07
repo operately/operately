@@ -99,17 +99,23 @@ test("the Work Map table fits the viewport and keeps progress tracks aligned", a
         return container && container.scrollWidth <= container.clientWidth;
       }),
     );
-    const trackWidths = await table
-      .locator('[role="progress-bar"]')
-      .evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
-    assert.ok(trackWidths.length > 1);
-    assert.deepEqual([...new Set(trackWidths)], [70]);
+    const tracks = await table.locator('[role="progress-bar"]').evaluateAll((bars) =>
+      bars.map((bar) => {
+        const { width, height } = bar.getBoundingClientRect();
+        return { width, height };
+      }),
+    );
+    assert.ok(tracks.length > 1);
+    for (const { width, height } of tracks) {
+      assert.equal(width, 70);
+      assert.equal(height, 8);
+    }
 
     const percentageLabels = table.getByText(/^\d+%$/);
     const labelWidths = await percentageLabels.evaluateAll((labels) =>
       labels.map((label) => label.getBoundingClientRect().width),
     );
-    assert.equal(labelWidths.length, trackWidths.length);
+    assert.equal(labelWidths.length, tracks.length);
     assert.ok(labelWidths.every((width) => width <= 1));
   }
 });
