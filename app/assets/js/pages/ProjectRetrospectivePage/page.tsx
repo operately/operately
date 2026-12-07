@@ -1,4 +1,4 @@
-import { Trans } from "turboui";
+import { PageNavigation, Trans } from "turboui";
 import { useTranslation } from "react-i18next";
 import { useTaskList } from "@/models/richContent/taskListLifecycle";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
@@ -8,7 +8,6 @@ import * as PageOptions from "@/components/PaperContainer/PageOptions";
 import { RetroReactions } from "./RetroReactions";
 import * as React from "react";
 
-import { ProjectPageNavigation } from "@/components/ProjectPageNavigation";
 import { Comments } from "./Comments";
 import { useCurrentSubscriptionsQueryAdapter } from "@/models/subscriptions/useCurrentSubscriptionsQueryAdapter";
 import {
@@ -25,15 +24,16 @@ import {
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import { useReadNotificationsOnLoad } from "@/models/notifications/notificationLifecycle";
 import { invalidateProjectInteractionQueries } from "@/models/projects/projectInteractionQueries";
-import { assertPresent } from "@/utils/assertions";
 import { useLoadedData, useRefresh } from "./loader";
 import { AckCTA } from "./AckCTA";
+import { buildProjectRetrospectiveNavigation } from "./navigation";
 
 import { usePaths } from "@/routes/paths";
 
 export function Page() {
   const { t } = useTranslation();
-  const { retrospective } = useLoadedData();
+  const { retrospective, project } = useLoadedData();
+  const paths = usePaths();
 
   useReadNotificationsOnLoad(retrospective.notifications, (client) =>
     invalidateProjectInteractionQueries(
@@ -49,9 +49,12 @@ export function Page() {
   );
 
   return (
-    <Pages.Page title={[t("Retrospective"), retrospective.project!.name!]}>
+    <Pages.Page title={[t("Retrospective"), retrospective.project.name]}>
       <Paper.Root size="medium">
-        <ProjectPageNavigation project={retrospective.project!} />
+        <PageNavigation
+          items={buildProjectRetrospectiveNavigation(project, paths)}
+          testId="project-retrospective-navigation"
+        />
 
         <Paper.Body minHeight="none">
           <Options />
@@ -86,7 +89,7 @@ function Options() {
         <PageOptions.Link
           icon={IconEdit}
           title={t("Edit retrospective")}
-          to={paths.projectRetrospectiveEditPath(retrospective.project!.id!)}
+          to={paths.projectRetrospectiveEditPath(retrospective.project.id)}
           testId="edit-retrospective"
         />
       )}
@@ -99,14 +102,12 @@ function Header() {
   const { retrospective } = useLoadedData();
   const formattedTimePreferences = useFormattedTimePreferences();
 
-  assertPresent(retrospective.closedAt, "closedAt must be present in retrospective");
-
   return (
     <>
       <div className="text-center text-content-accent text-3xl font-extrabold">{t("Project Retrospective")}</div>
 
       <div className="flex items-center gap-1.5 font-medium justify-center mt-2">
-        {retrospective.author && <AvatarWithName person={retrospective.author!} size={20} />}
+        {retrospective.author && <AvatarWithName person={retrospective.author} size={20} />}
         {retrospective.author && <span>&middot;</span>}
         <FormattedTime {...formattedTimePreferences} time={retrospective.closedAt} format="long-date" />
         <span>&middot;</span>
@@ -137,8 +138,6 @@ function Acknowledgement() {
 
 function Status() {
   const { retrospective } = useLoadedData();
-
-  assertPresent(retrospective.project, "project must be present in retrospective");
 
   return (
     <div className="mt-4">
