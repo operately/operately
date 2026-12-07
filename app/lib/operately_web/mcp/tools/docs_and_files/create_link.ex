@@ -56,12 +56,9 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLink do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this link. Defaults to none beyond the author."
+                description: "Person IDs to notify on publication. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
-            "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this resource hub. Defaults to false."
-              )
+            "notify_everyone" => JsonSchema.boolean("Enable the existing broadcast on publication. Defaults to true only when both notification options are omitted.")
           },
           required: ["name", "url", "type"]
         ),
@@ -82,7 +79,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLink do
          {:ok, folder_id} <- Helpers.decode_optional_id(arguments["folder_id"]),
          {:ok, type} <- decode_link_type(arguments["type"]),
          {:ok, description} <- decode_optional_description(arguments["description"]),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments) do
+         {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       LinkCreate.call(
         conn,
         Map.merge(

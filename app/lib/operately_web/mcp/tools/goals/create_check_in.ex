@@ -31,12 +31,11 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateCheckIn do
           }
         },
         %{
-          "title" => "Create a check-in and notify people",
+          "title" => "Create a check-in with automatic notifications turned off",
           "arguments" => %{
             "goal_id" => "growth-goal--abc123",
             "status" => "on_track",
             "content" => "Progress is on track.",
-            "notify_person_ids" => ["person_123"],
             "notify_everyone" => false
           }
         }
@@ -52,12 +51,9 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateCheckIn do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Optional people to notify about this check-in. Defaults to none beyond the author."
+                description: "Person IDs to notify on publication. An empty list opts out of automatic notifications unless notify_everyone is true."
               ),
-            "notify_everyone" =>
-              JsonSchema.boolean(
-                "When true, notify everyone eligible for this goal. Defaults to false."
-              )
+            "notify_everyone" => JsonSchema.boolean("Enable the existing broadcast on publication. Defaults to true only when both notification options are omitted.")
           }
           |> Map.merge(CheckInInputs.schema_properties()),
           required: ["goal_id", "status", "content"]
@@ -78,7 +74,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateCheckIn do
          {:ok, rich_content} <- FromMarkdown.to_rich_text(content),
          {:ok, progress_inputs} <- CheckInInputs.decode(arguments),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
-         {:ok, notification_inputs} <- Helpers.decode_notification_inputs(arguments),
+         {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments),
          {:ok, %{update: check_in}} <-
            GoalCreateCheckIn.call(
              conn,
