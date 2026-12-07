@@ -427,7 +427,7 @@ Status: implemented.
   - `create_goal_check_in`
 - Require `mcp:write` for those tools and expose write-oriented metadata in `tools/list`
 - Keep MCP-authored content plain text / simple markdown and convert it into Operately rich content before calling the underlying handlers
-- Project check-ins publish by default. When both notification options are omitted, use `send_notifications_to_everyone: true` and `subscriber_ids: []` so eligible project contributors receive submission notifications. An explicit recipient list or `notify_everyone: false` keeps automatic contributor notifications off.
+- Project check-ins publish by default. When both notification options are omitted, add eligible project contributors to the check-in's subscriber list and notify them on publication. An explicit recipient list or `notify_everyone: false` keeps automatic contributor notifications off unless `notify_everyone: true` is also supplied.
 - Keep goal check-in notification fan-out off by default: `due_date: nil`, `checklist: []`, `new_target_values: "[]"`, `post_as_draft: false`, `send_notifications_to_everyone: false`, `subscriber_ids: []`.
 - `create_comment` accepts:
   - `resource_id`

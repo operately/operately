@@ -82,26 +82,18 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
          {:ok, rich_content} <- FromMarkdown.to_rich_text(content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
-         {:ok, notification_inputs} <- decode_notification_inputs(arguments) do
-      ProjectCreateCheckIn.call(
-        conn,
-        Map.merge(
-          %{
-            project_id: project_id,
-            status: status,
-            description: rich_content
-          },
-          Map.merge(notification_inputs, publishing_inputs)
-        )
-      )
+         {:ok, notification_inputs} <- Helpers.decode_optional_notification_inputs(arguments) do
+      inputs = Map.merge(%{project_id: project_id, status: status, description: rich_content}, publishing_inputs)
+
+      create_check_in(conn, inputs, notification_inputs)
     end
   end
 
-  defp decode_notification_inputs(arguments) do
-    if Map.has_key?(arguments, "notify_person_ids") or Map.has_key?(arguments, "notify_everyone") do
-      Helpers.decode_notification_inputs(arguments)
-    else
-      {:ok, %{subscriber_ids: [], send_notifications_to_everyone: true}}
-    end
+  defp create_check_in(conn, inputs, notification_inputs) when map_size(notification_inputs) == 0 do
+    ProjectCreateCheckIn.call_with_contributor_notifications(conn, inputs)
+  end
+
+  defp create_check_in(conn, inputs, notification_inputs) do
+    ProjectCreateCheckIn.call(conn, Map.merge(inputs, notification_inputs))
   end
 end

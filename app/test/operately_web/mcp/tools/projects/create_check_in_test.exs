@@ -9,6 +9,8 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckInTest do
   import Operately.PeopleFixtures
   import Operately.ProjectsFixtures
 
+  alias Operately.Access
+  alias Operately.Access.Binding
   alias Operately.Activities.Activity
   alias Operately.Notifications.BufferedEmailWorker
   alias Operately.Notifications.SubscriptionList
@@ -52,15 +54,21 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckInTest do
       assert Repo.aggregate(CheckIn, :count) == 3
     end
 
-    test "notifies the reviewer and contributors when notification options are omitted" do
+    test "subscribes and notifies eligible reviewers and contributors when notification options are omitted" do
       ctx =
         %{}
         |> Factory.setup()
         |> Factory.add_space(:space)
-        |> Factory.add_project(:project, :space, champion: :creator)
+        |> Factory.add_project(:project, :space, champion: :creator, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
         |> Factory.add_project_reviewer(:reviewer, :project, :as_person)
         |> Factory.add_project_contributor(:contributor, :project, :as_person)
+        |> Factory.add_project_contributor(:no_access, :project, :as_person)
+        |> Factory.add_project_contributor(:suspended, :project, :as_person)
         |> Factory.add_company_member(:unrelated)
+
+      context = Access.get_context!(project_id: ctx.project.id)
+      Access.unbind_person(context, ctx.no_access.id)
+      {:ok, _} = People.update_person(ctx.suspended, %{suspended: true, suspended_at: DateTime.utc_now()})
 
       conn = ToolConnHelper.conn_with_assigns(ctx.account, ctx.company, ctx.creator, ["mcp:read", "mcp:write"])
 
@@ -74,7 +82,9 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckInTest do
         end)
 
       activity = submitted_activity!(check_in.id)
-      assert subscription_list!(check_in.id).send_to_everyone
+      list = subscription_list!(check_in.id)
+      assert list.send_to_everyone
+      assert Enum.sort(Enum.map(list.subscriptions, & &1.person_id)) == Enum.sort([ctx.creator.id, ctx.reviewer.id, ctx.contributor.id])
 
       assert Enum.sort(ProjectNotifications.get_check_in_subscribers(ToolConnHelper.decode_id!(check_in.id))) ==
                Enum.sort([ctx.creator.id, ctx.reviewer.id, ctx.contributor.id])
@@ -118,7 +128,9 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckInTest do
           )
 
         {:ok, %{check_in: check_in}} = Oban.Testing.with_testing_mode(:manual, fn -> CreateProjectCheckIn.call(conn, inputs) end)
-        assert subscription_list!(check_in.id).send_to_everyone
+        list = subscription_list!(check_in.id)
+        assert list.send_to_everyone
+        assert Enum.sort(Enum.map(list.subscriptions, & &1.person_id)) == Enum.sort([ctx.creator.id, ctx.reviewer.id])
         refute submitted_activity?(check_in.id)
       end
 
@@ -178,7 +190,9 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckInTest do
           )
 
         {:ok, %{check_in: check_in}} = Oban.Testing.with_testing_mode(:manual, fn -> CreateProjectCheckIn.call(conn, inputs) end)
-        refute subscription_list!(check_in.id).send_to_everyone
+        list = subscription_list!(check_in.id)
+        refute list.send_to_everyone
+        assert Enum.map(list.subscriptions, & &1.person_id) == [ctx.creator.id]
 
         activity = submitted_activity!(check_in.id)
         dispatch_activity_notifications(activity.id)
