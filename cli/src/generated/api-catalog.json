@@ -20637,6 +20637,17 @@
           },
           {
             "default": null,
+            "name": "link_name",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "goal",
             "type": {
               "name": "goal",

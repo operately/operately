@@ -36,7 +36,7 @@ const ResourceHubLinkDeleted: ActivityHandler = {
     ) : (
       <React.Fragment />
     );
-    const linkName = data.link?.name ?? i18n.t("a link");
+    const linkName = data.linkName ?? data.link?.name ?? i18n.t("a link");
     const parent = visibleParentDescriptor(paths, page, data);
 
     const sentence =
@@ -84,7 +84,8 @@ const ResourceHubLinkDeleted: ActivityHandler = {
   },
 
   NotificationTitle({ activity }: { activity: Activity }) {
-    const name = content(activity).link?.name;
+    const data = content(activity);
+    const name = data.linkName ?? data.link?.name;
     return name == null ? i18n.t("Deleted a link") : i18n.t("Deleted a link: {{linkName}}", { linkName: name });
   },
 

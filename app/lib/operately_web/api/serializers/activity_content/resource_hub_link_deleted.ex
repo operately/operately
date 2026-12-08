@@ -4,6 +4,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Activities.Content.Resourc
   def serialize(content, level: :essential) do
     ResourceHubActivity.parent_fields(content)
     |> Map.merge(%{
+      link_name: content["link_name"],
       link: ResourceHubActivity.serialize_resource(content, "link"),
     })
   end

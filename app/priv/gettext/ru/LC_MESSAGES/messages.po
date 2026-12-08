@@ -1561,11 +1561,11 @@ msgstr "%{author}: из проекта <project>%{projectName}</project> уда�
 msgid "%{author} deleted a key resource from the project"
 msgstr "%{author}: из проекта удалён важный материал"
 
-#.elixir
-#: lib/operately_email/templates/resource_hub_link_deleted.html.eex:1
-#: lib/operately_email/templates/resource_hub_link_deleted.text.eex:1
-msgid "%{author} deleted a link: %{link_name}"
-msgstr "%{author}: удалена ссылка «%{link_name}»"
+#~ #.elixir
+#~ #: lib/operately_email/templates/resource_hub_link_deleted.html.eex:1
+#~ #: lib/operately_email/templates/resource_hub_link_deleted.text.eex:1
+#~ msgid "%{author} deleted a link: %{link_name}"
+#~ msgstr "%{author}: удалена ссылка «%{link_name}»"
 
 #.frontend
 #: assets/js/features/activities/TaskDeleting/index.tsx:43
@@ -3644,10 +3644,10 @@ msgstr "(%{location}) %{author}: удалён документ «%{document_name
 msgid "(%{location}) %{author} deleted a file: %{file_name}"
 msgstr "(%{location}) %{author}: удалён файл «%{file_name}»"
 
-#.elixir
-#: lib/operately_email/emails/resource_hub_link_deleted_email.ex:19
-msgid "(%{location}) %{author} deleted a link: %{link_name}"
-msgstr "(%{location}) %{author}: удалена ссылка «%{link_name}»"
+#~ #.elixir
+#~ #: lib/operately_email/emails/resource_hub_link_deleted_email.ex:19
+#~ msgid "(%{location}) %{author} deleted a link: %{link_name}"
+#~ msgstr "(%{location}) %{author}: удалена ссылка «%{link_name}»"
 
 #.elixir
 #: lib/operately_email/emails/resource_hub_link_edited_email.ex:19
@@ -14241,7 +14241,6 @@ msgstr "Ссылка не обновлена"
 #: lib/operately_email/templates/resource_hub_file_deleted.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_commented.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_created.text.eex:3
-#: lib/operately_email/templates/resource_hub_link_deleted.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_edited.text.eex:3
 #: lib/operately_email/templates/space_members_added.text.eex:3
 #: lib/operately_email/templates/space_task_commented.text.eex:3
@@ -24366,7 +24365,6 @@ msgstr "Посмотреть обсуждение"
 #.elixir
 #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
 #: lib/operately_email/templates/resource_hub_file_deleted.html.eex:6
-#: lib/operately_email/templates/resource_hub_link_deleted.html.eex:6
 msgid "View Docs & Files"
 msgstr "Посмотреть документы и файлы"
 
@@ -26093,10 +26091,10 @@ msgstr "— удалён документ «%{document_name}»"
 msgid "deleted the file \"%{file_name}\""
 msgstr "— удалён файл «%{file_name}»"
 
-#.elixir
-#: lib/operately_email/emails/resource_hub_link_deleted_email.ex:37
-msgid "deleted the link \"%{link_name}\""
-msgstr "— удалена ссылка «%{link_name}»"
+#~ #.elixir
+#~ #: lib/operately_email/emails/resource_hub_link_deleted_email.ex:37
+#~ msgid "deleted the link \"%{link_name}\""
+#~ msgstr "— удалена ссылка «%{link_name}»"
 
 #.elixir
 #: lib/operately_web/api/mutations/complete_company_setup.ex:140

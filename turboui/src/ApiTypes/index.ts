@@ -981,6 +981,7 @@ export interface ActivityContentResourceHubLinkCreated {
 
 export interface ActivityContentResourceHubLinkDeleted {
   __typename: "activity_content_resource_hub_link_deleted";
+  linkName?: string | null;
   goal?: Goal | null;
   project?: Project | null;
   resourceHub?: ResourceHub | null;

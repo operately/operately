@@ -38,7 +38,6 @@ defmodule Operately.ResourceHubs.Link do
     field :comments_count, :integer, virtual: true
 
     timestamps()
-    soft_delete()
     request_info()
   end
 

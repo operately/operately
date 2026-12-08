@@ -20,7 +20,8 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
 
   @page_size 20
 
-  @resource_hub_resource_actions [
+  @link_actions ~w(resource_hub_link_commented resource_hub_link_created resource_hub_link_edited)
+  @resource_hub_resource_actions @link_actions ++ [
     "resource_hub_document_commented",
     "resource_hub_document_inline_thread_resolution_changed",
     "resource_hub_document_created",
@@ -28,9 +29,6 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
     "resource_hub_document_public_sharing_changed",
     "resource_hub_file_commented",
     "resource_hub_file_edited",
-    "resource_hub_link_commented",
-    "resource_hub_link_created",
-    "resource_hub_link_edited",
     "resource_hub_parent_folder_edited"
   ]
 
@@ -141,12 +139,14 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
 
   def filter_deleted_resource_hub_resources(query) do
     from a in query,
+      left_join: n in "resource_nodes",
+      on: a.action in ^@resource_hub_resource_actions and n.id == fragment("(? ->> 'node_id')::uuid", a.content),
+      where: is_nil(n.deleted_at),
+      # A deleted link has no node. Older activities for other resource types can omit the node.
       where:
-        a.action not in ^@resource_hub_resource_actions or
-          fragment(
-            "NOT EXISTS (SELECT 1 FROM resource_nodes n WHERE n.id = ((? ->> 'node_id')::uuid) AND n.deleted_at IS NOT NULL)",
-            a.content
-          ),
+        not is_nil(n.id) or
+          (a.action not in ^@link_actions and
+             (a.action != "resource_hub_parent_folder_edited" or fragment("(? ->> 'resource_type') IS DISTINCT FROM 'link'", a.content))),
       where:
         a.action != "resource_hub_file_created" or
           fragment(

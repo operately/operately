@@ -92,7 +92,7 @@ defmodule Operately.Search.ResourceHubQuery do
       from(link in Link,
         join: node in assoc(link, :node),
         where: node.resource_hub_id == ^hub_id,
-        where: is_nil(link.deleted_at) and is_nil(node.deleted_at),
+        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_link", :string),
           source_id: link.id,

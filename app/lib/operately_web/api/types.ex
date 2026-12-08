@@ -1589,6 +1589,7 @@ defmodule OperatelyWeb.Api.Types do
   end
 
   object :activity_content_resource_hub_link_deleted, for: Operately.Activities.Content.ResourceHubLinkDeleted do
+    field? :link_name, :string, null: true
     field? :goal, :goal, null: true
     field? :project, :project, null: true
     field? :resource_hub, :resource_hub, null: true

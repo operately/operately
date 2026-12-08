@@ -95,7 +95,6 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
         join: node in assoc(link, :node),
         join: visible_node in @visible_nodes_cte,
         on: visible_node.node_id == node.id,
-        where: is_nil(link.deleted_at),
         where: ^name_matches(:name, search_term),
         select: %{
           source_type: type(^"link", :string),

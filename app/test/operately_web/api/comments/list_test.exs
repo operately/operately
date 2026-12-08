@@ -391,17 +391,8 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
         assert {:ok, _} = delete_resource(ctx.creator, ctx.item, unquote(resource_type))
 
         assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
-        assert Repo.get!(Comment, ctx.comment.id)
+        assert is_nil(Repo.get(Comment, ctx.comment.id)) == unquote(resource_type == :link)
         assert_resource_comments(ctx, :sibling, unquote(resource_type), [ctx.sibling_comment])
-      end
-
-      test "#{resource_type} comments disappear when only the item is deleted", ctx do
-        ctx = resource_comment_context(ctx, unquote(resource_type))
-        assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
-
-        Repo.soft_delete!(ctx.item)
-
-        assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
       end
 
       test "#{resource_type} comments disappear when only the node is deleted", ctx do
@@ -409,6 +400,17 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
         assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
 
         Repo.soft_delete!(ctx.item.node)
+
+        assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
+      end
+    end
+
+    for resource_type <- [:document, :file] do
+      test "#{resource_type} comments disappear when only the item is deleted", ctx do
+        ctx = resource_comment_context(ctx, unquote(resource_type))
+        assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
+
+        Repo.soft_delete!(ctx.item)
 
         assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
       end

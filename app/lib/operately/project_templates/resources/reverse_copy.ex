@@ -24,7 +24,7 @@ defmodule Operately.ProjectTemplates.Resources.ReverseCopy do
       left_join: file in File,
       on: file.node_id == node.id and is_nil(file.deleted_at),
       left_join: link in Link,
-      on: link.node_id == node.id and is_nil(link.deleted_at),
+      on: link.node_id == node.id,
       preload: [folder: folder, document: {document, [:author]}, file: {file, [:author, :blob, :preview_blob]}, link: {link, [:author]}]
     )
     |> repo.all()
