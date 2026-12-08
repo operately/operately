@@ -1229,6 +1229,7 @@
   "Couldn't load people": "Не удалось загрузить людей",
   "Couldn't mark notification as read": "Не удалось отметить уведомление как прочитанное",
   "Couldn't update task item": "Не удалось обновить элемент задачи",
+  "Couldn’t load KPI pin settings.": "Не удалось загрузить настройки закрепления KPI.",
   "Couldn’t load KPIs": "Не удалось загрузить KPI",
   "Couldn’t load filter options.": "Не удалось загрузить параметры фильтра.",
   "Couldn’t load more activities.": "Не удалось загрузить дополнительные действия.",

@@ -17,6 +17,7 @@ interface Props extends Pick<CompanyKpiTableProps, "formattedTimePreferences" | 
   goals: Option[];
   onOpenGoals: () => void;
   retryOptions?: () => void;
+  retryPins?: () => void;
   createSpaces: (Option & { path: string })[];
   query: string;
   space: string;
@@ -118,21 +119,10 @@ export function CompanyKpisPage(props: Props) {
             </div>
           )}
         </div>
-        {props.retryOptions && (
-          <div role="alert" className="flex items-center gap-2 text-sm">
-            {t("Couldn’t load filter options.")}{" "}
-            <SecondaryButton size="xs" onClick={props.retryOptions}>
-              {t("Try again")}
-            </SecondaryButton>
-          </div>
-        )}
+        {props.retryOptions && <LoadError message={t("Couldn’t load filter options.")} retry={props.retryOptions} />}
+        {props.retryPins && <LoadError message={t("Couldn’t load KPI pin settings.")} retry={props.retryPins} />}
         {props.error ? (
-          <div role="alert" className="flex items-center gap-2 text-sm">
-            {t("Couldn’t load KPIs")}{" "}
-            <SecondaryButton size="xs" onClick={props.retry}>
-              {t("Try again")}
-            </SecondaryButton>
-          </div>
+          <LoadError message={t("Couldn’t load KPIs")} retry={props.retry} />
         ) : props.loading ? (
           <div role="status">{t("Loading…")}</div>
         ) : (
@@ -167,5 +157,17 @@ export function CompanyKpisPage(props: Props) {
         )}
       </div>
     </PageNew>
+  );
+}
+
+function LoadError({ message, retry }: { message: string; retry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="alert" className="flex items-center gap-2 text-sm">
+      {message}
+      <SecondaryButton size="xs" onClick={retry}>
+        {t("Try again")}
+      </SecondaryButton>
+    </div>
   );
 }

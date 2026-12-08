@@ -1089,6 +1089,7 @@
   "Couldn't load people": "Personen konnten nicht geladen werden",
   "Couldn't mark notification as read": "Benachrichtigung konnte nicht als gelesen markiert werden",
   "Couldn't update task item": "Aufgabeneintrag konnte nicht aktualisiert werden",
+  "Couldn’t load KPI pin settings.": "Die Einstellungen zum Anheften von KPIs konnten nicht geladen werden.",
   "Couldn’t load KPIs": "KPIs konnten nicht geladen werden",
   "Couldn’t load filter options.": "Die Filteroptionen konnten nicht geladen werden.",
   "Couldn’t load more activities.": "Weitere Aktivitäten konnten nicht geladen werden.",

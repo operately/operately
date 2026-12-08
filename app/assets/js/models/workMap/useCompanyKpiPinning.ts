@@ -15,13 +15,17 @@ export function useCompanyKpiPinning(context: CompanyQueryContext, readOnly: boo
   const pins = useQuery({ ...pinOptions, enabled: () => canEdit && pinOptions.enabled() });
   const { optimisticData, savePin } = useSaveWorkMapKpiPins({}, pins.data);
 
-  if (!canEdit || !optimisticData || !pinOptions.enabled()) return undefined;
+  if (readOnly || !settingsOptions.enabled()) return {};
+  if (settings.isError) return { retryPins: () => void settings.refetch() };
+  if (!canEdit) return {};
+  if (pins.isLoadingError) return { retryPins: () => void pins.refetch() };
+  if (!optimisticData) return {};
 
   const optimisticPins = optimisticData.kpis;
   const isPinned = (id: string) => optimisticPins.some((pin) => compareIds(pin.id, id));
   const full = optimisticPins.length >= optimisticData.pinLimit;
 
-  return {
+  const pinning = {
     isPinned,
     full,
     count: optimisticPins.length,
@@ -30,4 +34,5 @@ export function useCompanyKpiPinning(context: CompanyQueryContext, readOnly: boo
       else if (!full) savePin({ action: "pin", kpi });
     },
   };
+  return { pinning };
 }

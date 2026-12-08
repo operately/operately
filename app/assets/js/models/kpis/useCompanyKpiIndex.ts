@@ -8,7 +8,7 @@ export function useCompanyKpiIndex(
   input: KpisListCompanyKpisInput,
   { readOnly, goalFilterOpened }: { readOnly: boolean; goalFilterOpened: boolean },
 ) {
-  const pinning = useCompanyKpiPinning(context, readOnly);
+  const { pinning, retryPins } = useCompanyKpiPinning(context, readOnly);
   const results = useQuery(scopeCompanyQuery(Api.kpis.listCompanyKpisQueryOptions(input), context));
   const spaces = useQuery(scopeCompanyQuery(Api.spaces.listQueryOptions({ includePermissions: true }), context));
   const goalOptions = scopeCompanyQuery(Api.goals.listQueryOptions({}), context);
@@ -41,6 +41,7 @@ export function useCompanyKpiIndex(
     writableSpaces,
     activeGoals,
     pinning,
+    retryPins,
     pinnedCount,
     retryOptions: failedOptions.length ? () => failedOptions.forEach((options) => void options.refetch()) : undefined,
   };

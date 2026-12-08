@@ -5576,7 +5576,7 @@ msgstr ""
 #.frontend
 #: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 #: ../turboui/src/CompanyKpiTable/index.tsx:72
-#: ../turboui/src/CompanyKpisPage/index.tsx:107
+#: ../turboui/src/CompanyKpisPage/index.tsx:108
 msgid "Active goals"
 msgstr ""
 
@@ -6286,7 +6286,7 @@ msgid "All Companies"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:101
+#: ../turboui/src/CompanyKpisPage/index.tsx:102
 msgid "All KPIs"
 msgstr ""
 
@@ -6334,7 +6334,7 @@ msgstr ""
 
 #.frontend
 #: assets/js/models/search/useCompanySearch.ts:179
-#: ../turboui/src/CompanyKpisPage/index.tsx:93
+#: ../turboui/src/CompanyKpisPage/index.tsx:94
 msgid "All spaces"
 msgstr ""
 
@@ -7984,7 +7984,7 @@ msgstr ""
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:274
 #: ../turboui/src/WorkMapV2/index.tsx:195
-#: ../turboui/src/CompanyKpisPage/index.tsx:112
+#: ../turboui/src/CompanyKpisPage/index.tsx:113
 msgid "Clear filters"
 msgstr ""
 
@@ -8366,7 +8366,7 @@ msgid "Company Import"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:39
+#: ../turboui/src/CompanyKpisPage/index.tsx:40
 msgid "Company KPIs"
 msgstr ""
 
@@ -9082,15 +9082,20 @@ msgid "Couldn't update task item"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:123
+msgid "Couldn’t load KPI pin settings."
+msgstr ""
+
+#.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:78
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:87
-#: ../turboui/src/CompanyKpisPage/index.tsx:131
 #: ../turboui/src/WorkMapV2/PinManager.tsx:221
+#: ../turboui/src/CompanyKpisPage/index.tsx:125
 msgid "Couldn’t load KPIs"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:123
+#: ../turboui/src/CompanyKpisPage/index.tsx:122
 msgid "Couldn’t load filter options."
 msgstr ""
 
@@ -13874,8 +13879,8 @@ msgstr ""
 #: ../turboui/src/KpiGoalLinks/index.tsx:52
 #: ../turboui/src/KpiGoalLinks/index.tsx:106
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:294
-#: ../turboui/src/CompanyKpisPage/index.tsx:137
 #: ../turboui/src/WorkMapV2/PinManager.tsx:232
+#: ../turboui/src/CompanyKpisPage/index.tsx:127
 msgid "Loading…"
 msgstr ""
 
@@ -14734,8 +14739,8 @@ msgstr ""
 #.frontend
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:68
 #: ../turboui/src/SpaceKpisPage/index.tsx:70
-#: ../turboui/src/CompanyKpisPage/index.tsx:59
-#: ../turboui/src/CompanyKpisPage/index.tsx:65
+#: ../turboui/src/CompanyKpisPage/index.tsx:60
+#: ../turboui/src/CompanyKpisPage/index.tsx:66
 msgid "New KPI"
 msgstr ""
 
@@ -14882,8 +14887,8 @@ msgstr ""
 #: ../turboui/src/WorkMapV2/Timeline.tsx:248
 #: ../turboui/src/WorkMapV2/Timeline.tsx:249
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:96
-#: ../turboui/src/CompanyKpisPage/index.tsx:164
 #: ../turboui/src/WorkMapV2/PinManager.tsx:257
+#: ../turboui/src/CompanyKpisPage/index.tsx:154
 msgid "Next"
 msgstr ""
 
@@ -14940,7 +14945,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:97
-#: ../turboui/src/CompanyKpisPage/index.tsx:146
+#: ../turboui/src/CompanyKpisPage/index.tsx:136
 msgid "No KPIs yet. Track a number over time, like weekly active teams."
 msgstr ""
 
@@ -16895,8 +16900,8 @@ msgstr ""
 #: ../turboui/src/WorkMapV2/Timeline.tsx:245
 #: ../turboui/src/WorkMapV2/Timeline.tsx:246
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:89
-#: ../turboui/src/CompanyKpisPage/index.tsx:157
 #: ../turboui/src/WorkMapV2/PinManager.tsx:254
+#: ../turboui/src/CompanyKpisPage/index.tsx:147
 msgid "Previous"
 msgstr ""
 
@@ -18928,10 +18933,10 @@ msgstr ""
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:50
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:51
 #: ../turboui/src/KpiGoalLinks/index.tsx:35
-#: ../turboui/src/CompanyKpisPage/index.tsx:86
-#: ../turboui/src/CompanyKpisPage/index.tsx:87
 #: ../turboui/src/WorkMapV2/PinManager.tsx:189
 #: ../turboui/src/WorkMapV2/PinManager.tsx:190
+#: ../turboui/src/CompanyKpisPage/index.tsx:87
+#: ../turboui/src/CompanyKpisPage/index.tsx:88
 msgid "Search KPIs"
 msgstr ""
 
@@ -19189,7 +19194,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:42
-#: ../turboui/src/CompanyKpisPage/index.tsx:69
+#: ../turboui/src/CompanyKpisPage/index.tsx:70
 msgid "Select a space"
 msgstr ""
 
@@ -22651,9 +22656,8 @@ msgstr ""
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:54
-#: ../turboui/src/CompanyKpisPage/index.tsx:125
-#: ../turboui/src/CompanyKpisPage/index.tsx:133
 #: ../turboui/src/WorkMapV2/PinManager.tsx:223
+#: ../turboui/src/CompanyKpisPage/index.tsx:169
 msgid "Try again"
 msgstr ""
 
@@ -24196,12 +24200,12 @@ msgid "Will be posted on <date/> at <time/>"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:102
+#: ../turboui/src/CompanyKpisPage/index.tsx:103
 msgid "With active goals"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:103
+#: ../turboui/src/CompanyKpisPage/index.tsx:104
 msgid "Without active goals"
 msgstr ""
 
@@ -24241,7 +24245,7 @@ msgstr ""
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 #: ../turboui/src/CompanyKpiTable/index.tsx:73
-#: ../turboui/src/CompanyKpisPage/index.tsx:53
+#: ../turboui/src/CompanyKpisPage/index.tsx:54
 msgid "Work Map"
 msgstr ""
 

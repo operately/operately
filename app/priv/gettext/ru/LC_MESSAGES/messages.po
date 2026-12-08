@@ -5883,7 +5883,7 @@ msgstr "Критерии активной компании"
 #.frontend
 #: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 #: ../turboui/src/CompanyKpiTable/index.tsx:72
-#: ../turboui/src/CompanyKpisPage/index.tsx:107
+#: ../turboui/src/CompanyKpisPage/index.tsx:108
 msgid "Active goals"
 msgstr "Активные цели"
 
@@ -6605,7 +6605,7 @@ msgid "All Companies"
 msgstr "Все компании"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:101
+#: ../turboui/src/CompanyKpisPage/index.tsx:102
 msgid "All KPIs"
 msgstr "Все KPI"
 
@@ -6653,7 +6653,7 @@ msgstr "Все выбранные варианты были очищены."
 
 #.frontend
 #: assets/js/models/search/useCompanySearch.ts:179
-#: ../turboui/src/CompanyKpisPage/index.tsx:93
+#: ../turboui/src/CompanyKpisPage/index.tsx:94
 msgid "All spaces"
 msgstr "Все пространства"
 
@@ -8391,7 +8391,7 @@ msgstr "Сбросить фильтр"
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:274
 #: ../turboui/src/WorkMapV2/index.tsx:195
-#: ../turboui/src/CompanyKpisPage/index.tsx:112
+#: ../turboui/src/CompanyKpisPage/index.tsx:113
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
 
@@ -8778,7 +8778,7 @@ msgid "Company Import"
 msgstr "Импорт компании"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:39
+#: ../turboui/src/CompanyKpisPage/index.tsx:40
 msgid "Company KPIs"
 msgstr "KPI компании"
 
@@ -9506,15 +9506,20 @@ msgid "Couldn't update task item"
 msgstr "Не удалось обновить элемент задачи"
 
 #.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:123
+msgid "Couldn’t load KPI pin settings."
+msgstr "Не удалось загрузить настройки закрепления KPI."
+
+#.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:78
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:87
-#: ../turboui/src/CompanyKpisPage/index.tsx:131
 #: ../turboui/src/WorkMapV2/PinManager.tsx:221
+#: ../turboui/src/CompanyKpisPage/index.tsx:125
 msgid "Couldn’t load KPIs"
 msgstr "Не удалось загрузить KPI"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:123
+#: ../turboui/src/CompanyKpisPage/index.tsx:122
 msgid "Couldn’t load filter options."
 msgstr "Не удалось загрузить параметры фильтра."
 
@@ -14409,8 +14414,8 @@ msgstr "Загрузка..."
 #: ../turboui/src/KpiGoalLinks/index.tsx:52
 #: ../turboui/src/KpiGoalLinks/index.tsx:106
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:294
-#: ../turboui/src/CompanyKpisPage/index.tsx:137
 #: ../turboui/src/WorkMapV2/PinManager.tsx:232
+#: ../turboui/src/CompanyKpisPage/index.tsx:127
 msgid "Loading…"
 msgstr "Загрузка…"
 
@@ -15284,8 +15289,8 @@ msgstr "Новый документ"
 #.frontend
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:68
 #: ../turboui/src/SpaceKpisPage/index.tsx:70
-#: ../turboui/src/CompanyKpisPage/index.tsx:59
-#: ../turboui/src/CompanyKpisPage/index.tsx:65
+#: ../turboui/src/CompanyKpisPage/index.tsx:60
+#: ../turboui/src/CompanyKpisPage/index.tsx:66
 msgid "New KPI"
 msgstr "Новый KPI"
 
@@ -15432,8 +15437,8 @@ msgstr "Новый период: %{new_start_date} → %{new_end_date}"
 #: ../turboui/src/WorkMapV2/Timeline.tsx:248
 #: ../turboui/src/WorkMapV2/Timeline.tsx:249
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:96
-#: ../turboui/src/CompanyKpisPage/index.tsx:164
 #: ../turboui/src/WorkMapV2/PinManager.tsx:257
+#: ../turboui/src/CompanyKpisPage/index.tsx:154
 msgid "Next"
 msgstr "Следующий"
 
@@ -15495,7 +15500,7 @@ msgstr "KPI пока нет"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:97
-#: ../turboui/src/CompanyKpisPage/index.tsx:146
+#: ../turboui/src/CompanyKpisPage/index.tsx:136
 msgid "No KPIs yet. Track a number over time, like weekly active teams."
 msgstr "Пока нет KPI. Отслеживайте изменение показателя, например числа активных команд за неделю."
 
@@ -17486,8 +17491,8 @@ msgstr "Предпросмотр: %{size}"
 #: ../turboui/src/WorkMapV2/Timeline.tsx:245
 #: ../turboui/src/WorkMapV2/Timeline.tsx:246
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:89
-#: ../turboui/src/CompanyKpisPage/index.tsx:157
 #: ../turboui/src/WorkMapV2/PinManager.tsx:254
+#: ../turboui/src/CompanyKpisPage/index.tsx:147
 msgid "Previous"
 msgstr "Назад"
 
@@ -19553,10 +19558,10 @@ msgstr "Поисковый индекс"
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:50
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:51
 #: ../turboui/src/KpiGoalLinks/index.tsx:35
-#: ../turboui/src/CompanyKpisPage/index.tsx:86
-#: ../turboui/src/CompanyKpisPage/index.tsx:87
 #: ../turboui/src/WorkMapV2/PinManager.tsx:189
 #: ../turboui/src/WorkMapV2/PinManager.tsx:190
+#: ../turboui/src/CompanyKpisPage/index.tsx:87
+#: ../turboui/src/CompanyKpisPage/index.tsx:88
 msgid "Search KPIs"
 msgstr "Поиск KPI"
 
@@ -19824,7 +19829,7 @@ msgstr "Выберите замену для каждого удаляемого
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:42
-#: ../turboui/src/CompanyKpisPage/index.tsx:69
+#: ../turboui/src/CompanyKpisPage/index.tsx:70
 msgid "Select a space"
 msgstr "Выберите пространство"
 
@@ -23389,9 +23394,8 @@ msgstr "Только доверенные почтовые домены"
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:54
-#: ../turboui/src/CompanyKpisPage/index.tsx:125
-#: ../turboui/src/CompanyKpisPage/index.tsx:133
 #: ../turboui/src/WorkMapV2/PinManager.tsx:223
+#: ../turboui/src/CompanyKpisPage/index.tsx:169
 msgid "Try again"
 msgstr "Попробуйте ещё раз."
 
@@ -24967,12 +24971,12 @@ msgid "Will be posted on <date/> at <time/>"
 msgstr "Будет опубликовано <date/> в <time/>"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:102
+#: ../turboui/src/CompanyKpisPage/index.tsx:103
 msgid "With active goals"
 msgstr "С активными целями"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:103
+#: ../turboui/src/CompanyKpisPage/index.tsx:104
 msgid "Without active goals"
 msgstr "Без активных целей"
 
@@ -25012,7 +25016,7 @@ msgstr "Рабочая почта"
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:81
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 #: ../turboui/src/CompanyKpiTable/index.tsx:73
-#: ../turboui/src/CompanyKpisPage/index.tsx:53
+#: ../turboui/src/CompanyKpisPage/index.tsx:54
 msgid "Work Map"
 msgstr "Карта целей и проектов"
 

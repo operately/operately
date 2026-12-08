@@ -108,3 +108,13 @@ export const FilterOptionsError: Story = {
     await expect(args.retryOptions).toHaveBeenCalled();
   },
 };
+
+export const PinSettingsError: Story = {
+  args: { ...WithResults.args, retryPins: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("table")).toBeVisible();
+    await userEvent.click(within(canvas.getByRole("alert")).getByRole("button"));
+    await expect(args.retryPins).toHaveBeenCalled();
+  },
+};

@@ -48,7 +48,7 @@ function Index({ readOnly }: { readOnly: boolean }) {
   }, [location.key, navigationType, query]);
 
   const [goalFilterOpened, setGoalFilterOpened] = React.useState(false);
-  const { results, visibleSpaces, writableSpaces, activeGoals, pinning, pinnedCount, retryOptions } =
+  const { results, visibleSpaces, writableSpaces, activeGoals, pinning, pinnedCount, retryOptions, retryPins } =
     useCompanyKpiIndex(context, input, { readOnly, goalFilterOpened });
   const lastPage = Math.max(1, Math.ceil((results.data?.totalCount ?? 0) / PAGE_SIZE));
 
@@ -89,6 +89,7 @@ function Index({ readOnly }: { readOnly: boolean }) {
       goals={activeGoals}
       onOpenGoals={() => setGoalFilterOpened(true)}
       retryOptions={retryOptions}
+      retryPins={retryPins}
       query={searchText}
       space={visibleSpaces.find((s) => compareIds(s.id, space))?.id ?? space}
       goal={activeGoals.find((g) => compareIds(g.id, goal))?.id ?? goal}
