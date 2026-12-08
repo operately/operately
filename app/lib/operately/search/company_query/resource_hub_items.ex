@@ -97,7 +97,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
         join: node in assoc(link, :node),
         join: hub in subquery(hubs),
         on: hub.resource_hub_id == node.resource_hub_id,
-        where: is_nil(link.deleted_at) and is_nil(node.deleted_at),
+        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_link", :string),
           source_id: link.id,

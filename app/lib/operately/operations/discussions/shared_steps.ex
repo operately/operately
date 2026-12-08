@@ -17,11 +17,6 @@ defmodule Operately.Operations.Discussions.SharedSteps do
     end)
   end
 
-  # Comments have a polymorphic parent, so a foreign key cannot serialize these writes with deletion.
-  def lock_comment_parent(multi, %Message{id: id}), do: lock_message(multi, :system, id)
-  def lock_comment_parent(multi, %Operately.Updates.Comment{entity_type: :message, entity_id: id}), do: lock_message(multi, :system, id)
-  def lock_comment_parent(multi, _entity), do: multi
-
   def record_activity(multi, actor_id \\ nil) do
     Multi.merge(multi, fn %{message: message} = changes ->
       Owner.record_activity(Multi.new(), changes[:current], message, actor_id || message.author_id)

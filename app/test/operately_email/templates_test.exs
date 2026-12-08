@@ -54,7 +54,7 @@ defmodule OperatelyEmail.TemplatesTest do
     project_milestone_commented project_task_commented space_task_commented kpi_entry_commented
     resource_hub_document_created resource_hub_document_edited resource_hub_document_deleted
     resource_hub_document_commented resource_hub_file_created resource_hub_file_deleted resource_hub_file_commented
-    resource_hub_link_created resource_hub_link_edited resource_hub_link_deleted resource_hub_link_commented
+    resource_hub_link_created resource_hub_link_edited resource_hub_link_commented
     space_members_added
   )
 
@@ -215,7 +215,7 @@ defmodule OperatelyEmail.TemplatesTest do
     })
 
     assigns = if template == "discussion_posting", do: %{assigns | message: %{body: assigns.message}}, else: assigns
-    if template in ~w(resource_hub_link_created resource_hub_link_edited resource_hub_link_deleted), do: %{assigns | link: resource}, else: assigns
+    if template in ~w(resource_hub_link_created resource_hub_link_edited), do: %{assigns | link: resource}, else: assigns
   end
 
   defp render(template, assigns, locale) do

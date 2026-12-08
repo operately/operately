@@ -1,3 +1,0 @@
-<%= gettext("%{author} deleted a link: %{link_name}", author: short_name(@author), link_name: @link.name) %>
-
-<%= gettext("Link:") %> <%= @cta_url %>

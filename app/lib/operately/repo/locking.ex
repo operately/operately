@@ -9,6 +9,20 @@ defmodule Operately.Repo.Locking do
 
   import Ecto.Query, only: [from: 2]
 
+  alias Operately.Messages.Message
+  alias Operately.ResourceHubs.Link
+  alias Operately.Updates.Comment
+
+  # Polymorphic comment parents have no foreign key to serialize writes with deletion.
+  def lock_comment_parent(multi, %Comment{entity_type: :message, entity_id: id}), do: lock_comment_parent(multi, %Message{id: id})
+  def lock_comment_parent(multi, %Comment{entity_type: :resource_hub_link, entity_id: id}), do: lock_comment_parent(multi, %Link{id: id})
+
+  def lock_comment_parent(multi, %schema{} = parent) when schema in [Message, Link] do
+    Ecto.Multi.run(multi, :current, fn repo, _ -> lock_for_update(repo, parent) end)
+  end
+
+  def lock_comment_parent(multi, _), do: multi
+
   @doc """
   Locks `resource` by primary key inside `repo`.
 

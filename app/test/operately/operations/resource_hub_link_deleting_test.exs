@@ -2,113 +2,52 @@ defmodule Operately.Operations.ResourceHubLinkDeletingTest do
   use Operately.DataCase
   use Operately.Support.Notifications
 
-  alias Operately.Access.Binding
-  alias Operately.Support.RichText
-
-  @action "resource_hub_link_deleted"
+  alias Operately.Activities.Activity
+  alias Operately.Activities.NotificationDispatcher
 
   setup ctx do
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
-    |> Factory.add_space_member(:mike, :space)
-    |> Factory.add_space_member(:bob, :space)
-    |> Factory.add_space_member(:jane, :space)
-    |> Factory.add_resource_hub(:hub, :space, :creator, company_access_level: Binding.no_access())
+    |> Factory.add_space_member(:subscriber, :space)
+    |> Factory.add_resource_hub(:hub, :space, :creator)
+    |> Factory.add_link(:link, :hub)
+    |> Factory.preload(:link, [:node, :resource_hub])
   end
 
-  test "Deleting link sends notifications to everyone", ctx do
-    link = Oban.Testing.with_testing_mode(:manual, fn ->
-      delete_link(ctx, true, [])
-    end)
+  test "records deletion without notifying subscribers", ctx do
+    list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.link.subscription_list_id)
+    {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
 
-    activity = get_activity(link)
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      assert {:ok, _} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, ctx.link)
+      activity = Repo.one!(from a in Activity, where: a.action == "resource_hub_link_deleted" and a.content["link_id"] == ^ctx.link.id)
+      assert activity.content["link_name"] == ctx.link.name
+      assert [] == Oban.Testing.all_enqueued(Operately.Repo, worker: NotificationDispatcher, args: %{activity_id: activity.id})
 
-    assert 0 == notifications_count(action: @action)
-
-    dispatch_activity_notifications(activity.id)
-    notifications = fetch_notifications(activity.id, action: @action)
-
-    assert 3 == notifications_count(action: @action)
-
-    [ctx.mike, ctx.bob, ctx.jane]
-    |> Enum.each(fn p ->
-      assert Enum.find(notifications, &(&1.person_id == p.id))
+      # A dispatcher job queued before the upgrade can still run.
+      dispatch_activity_notifications(activity.id)
+      assert fetch_notifications(activity.id) == []
     end)
   end
 
-  test "Deleting link sends notifications to selected people", ctx do
-    link = Oban.Testing.with_testing_mode(:manual, fn ->
-      delete_link(ctx, false, [ctx.mike.id, ctx.jane.id])
-    end)
+  test "deletes the link's children and rejects writes to the removed link", ctx do
+    ctx =
+      ctx
+      |> Factory.add_comment(:comment, :link)
+      |> Factory.add_reactions(:reaction, :link)
+      |> Factory.add_reactions(:comment_reaction, :comment)
 
-    activity = get_activity(link)
+    list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.link.subscription_list_id)
+    assert {:ok, _} = Operately.Search.SourceIndexer.sync("resource_hub_link", ctx.link.id)
+    entry = Repo.get_by!(Operately.Search.Entry, source_type: :resource_hub_link, source_id: ctx.link.id)
 
-    assert 0 == notifications_count(action: @action)
+    assert {:ok, _} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, ctx.link)
+    for record <- [ctx.link, ctx.link.node, ctx.comment, ctx.reaction, ctx.comment_reaction, list, entry], do: refute(Repo.reload(record, with_deleted: true))
 
-    dispatch_activity_notifications(activity.id)
-    notifications = fetch_notifications(activity.id, action: @action)
-
-    assert 2 == notifications_count(action: @action)
-
-    [ctx.mike, ctx.jane]
-    |> Enum.each(fn p ->
-      assert Enum.find(notifications, &(&1.person_id == p.id))
-    end)
-  end
-
-  test "Person without permissions is not notified", ctx do
-    ctx = Factory.add_company_member(ctx, :person)
-
-    # Without permissions
-    content = RichText.rich_text(mentioned_people: [ctx.person]) |> Jason.decode!()
-
-    link = delete_link(ctx, false, [], content)
-
-    activity = get_activity(link)
-
-    assert notifications_count(action: @action) == 0
-    assert fetch_notifications(activity.id, action: @action) == []
-
-    # With permissions
-    {:ok, _} = Operately.Groups.add_members(ctx.creator, ctx.space.id, [
-      %{id: ctx.person.id, access_level: Binding.view_access()}
-    ])
-
-    link = delete_link(ctx, false, [], content)
-
-    activity = get_activity(link)
-    notifications = fetch_notifications(activity.id, action: @action)
-
-    assert notifications_count(action: @action) == 1
-    assert hd(notifications).person_id == ctx.person.id
-  end
-
-  #
-  # Helpers
-  #
-
-  defp delete_link(ctx, send_to_everyone, people_list, content \\ nil) do
-    {:ok, link} = Operately.Operations.ResourceHubLinkCreating.run(ctx.creator, ctx.hub, %{
-      name: "My link",
-      url: "http://localhost:4000",
-      type: :other,
-      content: content || RichText.rich_text("Content"),
-      subscription_parent_type: :resource_hub_link,
-      send_to_everyone: send_to_everyone,
-      subscriber_ids: people_list,
-    })
-    link = Repo.preload(link, [:node, :resource_hub])
-
-    {:ok, _} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, link)
-
-    link
-  end
-
-  defp get_activity(link) do
-    from(a in Operately.Activities.Activity,
-      where: a.action == ^@action and a.content["link_id"] == ^link.id
-    )
-    |> Repo.one()
+    assert {:error, :not_found} = Operately.Operations.ResourceHubParentFolderEditing.run(ctx.creator, ctx.link, ctx.link.node.parent_folder_id)
+    assert {:error, :not_found} = Operately.Operations.CommentAdding.run(ctx.creator, ctx.link, :resource_hub_link, ctx.comment.content)
+    assert {:error, :not_found} = Operately.Operations.ReactionAdding.run(ctx.creator, ctx.link.id, :resource_hub_link, "👍")
+    assert {:error, :not_found} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, ctx.link)
   end
 end

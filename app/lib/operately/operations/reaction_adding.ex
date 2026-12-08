@@ -11,6 +11,7 @@ defmodule Operately.Operations.ReactionAdding do
     })
 
     case Ecto.Changeset.get_field(changeset, :entity_type) do
+      :resource_hub_link -> insert_with_parent(changeset, %Operately.ResourceHubs.Link{id: entity_id})
       :message -> insert_with_parent(changeset, %Operately.Messages.Message{id: entity_id})
       :comment -> insert_with_parent(changeset, %Operately.Updates.Comment{id: entity_id})
       _ -> Repo.insert(changeset)

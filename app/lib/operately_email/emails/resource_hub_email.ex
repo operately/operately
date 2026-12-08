@@ -18,11 +18,13 @@ defmodule OperatelyEmail.Emails.ResourceHubEmail do
     |> Parent.preload_child_resource_hub(with_deleted: with_deleted)
   end
 
-  def load_link(id, opts \\ []) do
-    with_deleted = Keyword.get(opts, :with_deleted, false)
-
-    Link.get!(:system, id: id, opts: [with_deleted: with_deleted])
-    |> Parent.preload_child_resource_hub(with_deleted: with_deleted)
+  def load_link(id) do
+    with %Link{} = link <- Repo.get(Link, id),
+         %{resource_hub: %ResourceHub{}} = link <- Parent.preload_child_resource_hub(link) do
+      {:ok, link}
+    else
+      _ -> :skip
+    end
   end
 
   def load_files(file_ids) do

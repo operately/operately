@@ -313,6 +313,12 @@ describe("resource hub activity parent-aware rendering", () => {
     expect(html).not.toContain("resource hub");
   });
 
+  it("shows the saved link name after the link has been deleted", () => {
+    const activity: any = { content: { linkName: "Handbook", link: null } };
+
+    expect(ResourceHubLinkDeleted.NotificationTitle({ activity })).toBe("Deleted a link: Handbook");
+  });
+
   it("uses short notification titles when the resource name is missing", () => {
     const activity: any = { content: {} };
 

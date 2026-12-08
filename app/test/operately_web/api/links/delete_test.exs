@@ -70,14 +70,28 @@ defmodule OperatelyWeb.Api.Links.DeleteTest do
       |> Factory.add_link(:link, :hub)
     end
 
-    test "deletes link", ctx do
+    test "the feed keeps the deletion activity with the last link name", ctx do
+      assert {200, _} = mutation(ctx.conn, [:links, :update], %{
+        link_id: Paths.link_id(ctx.link), name: "Team handbook", type: "other", url: ctx.link.url
+      })
+
       assert {200, res} = mutation(ctx.conn, [:links, :delete], %{
         link_id: Paths.link_id(ctx.link),
       })
 
       assert res.success
 
-      {:error, :not_found} = Link.get(:system, id: ctx.link.id)
+      refute Repo.get(Link, ctx.link.id, with_deleted: true)
+
+      assert {200, %{activities: [activity]}} = query(ctx.conn, [:companies, :list_activities], %{
+        scope_type: :company,
+        scope_id: Paths.company_id(ctx.company),
+        actions: ["resource_hub_link_deleted", "resource_hub_link_edited"]
+      })
+
+      assert activity.action == "resource_hub_link_deleted"
+      assert activity.content.link_name == "Team handbook"
+      assert activity.content.link == nil
     end
   end
 

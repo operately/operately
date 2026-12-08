@@ -263,6 +263,17 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.insert_row("messages", %{row | "id" => Ecto.UUID.generate(), "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
+    test "imports live links from older exports and rejects deleted links", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_link(:link, :hub)
+      row = %{"id" => ctx.link.id, "deleted_at" => nil, "name" => "Imported link"}
+
+      assert :ok = RowWriter.update_row("resource_links", row)
+      assert Repo.reload!(ctx.link).name == "Imported link"
+
+      assert {:error, {:unknown_columns, "resource_links", ["deleted_at"]}} =
+               RowWriter.update_row("resource_links", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
     test "updates soft-deleted rows", ctx do
       ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
       deleted = Repo.soft_delete!(ctx.document)

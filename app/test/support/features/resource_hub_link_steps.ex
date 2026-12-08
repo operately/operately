@@ -305,16 +305,6 @@ defmodule Operately.Support.Features.ResourceHubLinkSteps do
     })
   end
 
-  step :assert_link_deleted_notification_sent, ctx do
-    ctx
-    |> UI.login_as(ctx.other_user)
-    |> NotificationsSteps.visit_notifications_page()
-    |> NotificationsSteps.assert_activity_notification(%{
-      author: ctx.creator,
-      action: "Deleted a link: Link"
-    })
-  end
-
   step :assert_link_commented_notification_sent, ctx, link_title do
     ctx
     |> UI.login_as(ctx.other_user)
@@ -345,16 +335,6 @@ defmodule Operately.Support.Features.ResourceHubLinkSteps do
       where: ctx.space.name,
       to: ctx.other_user,
       action: "edited a link: #{link_name}",
-      author: ctx.creator
-    })
-  end
-
-  step :assert_link_deleted_email_sent, ctx do
-    ctx
-    |> EmailSteps.assert_activity_email_sent(%{
-      where: ctx.space.name,
-      to: ctx.other_user,
-      action: "deleted a link: Link",
       author: ctx.creator
     })
   end

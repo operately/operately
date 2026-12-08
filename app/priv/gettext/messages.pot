@@ -1516,12 +1516,6 @@ msgstr ""
 msgid "%{author} deleted a key resource from the project"
 msgstr ""
 
-#.elixir
-#: lib/operately_email/templates/resource_hub_link_deleted.html.eex:1
-#: lib/operately_email/templates/resource_hub_link_deleted.text.eex:1
-msgid "%{author} deleted a link: %{link_name}"
-msgstr ""
-
 #.frontend
 #: assets/js/features/activities/TaskDeleting/index.tsx:43
 #: assets/js/features/activities/TaskDeleting/index.tsx:45
@@ -3517,11 +3511,6 @@ msgstr ""
 #.elixir
 #: lib/operately_email/emails/resource_hub_file_deleted_email.ex:19
 msgid "(%{location}) %{author} deleted a file: %{file_name}"
-msgstr ""
-
-#.elixir
-#: lib/operately_email/emails/resource_hub_link_deleted_email.ex:19
-msgid "(%{location}) %{author} deleted a link: %{link_name}"
 msgstr ""
 
 #.elixir
@@ -13706,7 +13695,6 @@ msgstr ""
 #: lib/operately_email/templates/resource_hub_file_deleted.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_commented.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_created.text.eex:3
-#: lib/operately_email/templates/resource_hub_link_deleted.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_edited.text.eex:3
 #: lib/operately_email/templates/space_members_added.text.eex:3
 #: lib/operately_email/templates/space_task_commented.text.eex:3
@@ -23595,7 +23583,6 @@ msgstr ""
 #.elixir
 #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
 #: lib/operately_email/templates/resource_hub_file_deleted.html.eex:6
-#: lib/operately_email/templates/resource_hub_link_deleted.html.eex:6
 msgid "View Docs & Files"
 msgstr ""
 
@@ -25289,11 +25276,6 @@ msgstr ""
 #.elixir
 #: lib/operately_email/emails/resource_hub_file_deleted_email.ex:37
 msgid "deleted the file \"%{file_name}\""
-msgstr ""
-
-#.elixir
-#: lib/operately_email/emails/resource_hub_link_deleted_email.ex:37
-msgid "deleted the link \"%{link_name}\""
 msgstr ""
 
 #.elixir
