@@ -9,10 +9,8 @@ defmodule Operately.Comments.InlineThreadNotifications do
 
     with {:ok, thread} <- InlineThread.get(:system, id: thread_id),
          true <- Repo.exists?(from c in Comment, where: c.id == ^activity.content["comment_id"] and c.entity_id == ^thread.id and c.entity_type == :inline_thread) do
-      ResourceHubs.Notifications.get_document_subscribers(thread.resource_id)
-      |> Enum.uniq()
-      |> Enum.reject(&(&1 == activity.author_id))
-      |> Enum.filter(&match?({:ok, _}, InlineThread.get(&1, id: thread.id)))
+      candidates = ResourceHubs.Notifications.get_document_subscribers(thread.resource_id, ignore: [activity.author_id])
+      InlineThread.authorized_person_ids(candidates, id: thread.id)
     else
       _ -> []
     end
