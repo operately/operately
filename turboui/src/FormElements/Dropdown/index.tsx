@@ -15,6 +15,7 @@ export namespace Dropdown {
     items: T[];
     value: string;
     onSelect: (item: T) => void;
+    onOpen?: () => void;
     placeholder?: string;
     testId?: string;
     error?: string;
@@ -27,6 +28,7 @@ export function Dropdown<T extends Dropdown.Item>({
   items,
   value,
   onSelect,
+  onOpen,
   placeholder,
   testId,
   error,
@@ -60,7 +62,13 @@ export function Dropdown<T extends Dropdown.Item>({
 
   return (
     <div>
-      <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
+      <Popover.Root
+        open={isOpen}
+        onOpenChange={(open) => {
+          setIsOpen(open);
+          if (open) onOpen?.();
+        }}
+      >
         <Popover.Trigger asChild>
           <button
             ref={triggerRef}

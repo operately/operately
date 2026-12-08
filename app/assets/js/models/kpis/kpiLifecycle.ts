@@ -5,6 +5,7 @@ import { invalidateWorkMapQueries } from "../workMap/workMapLifecycle";
 export async function invalidateKpiQueries(queryClient: QueryClient): Promise<void> {
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: Api.kpis.getKpiQueryKeyPrefix() }),
+    queryClient.invalidateQueries({ queryKey: Api.kpis.listCompanyKpisQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.kpis.listKpisQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.work_maps.getKpiPinsQueryKeyPrefix() }),
     queryClient.invalidateQueries({ queryKey: Api.work_maps.searchKpisQueryKeyPrefix() }),

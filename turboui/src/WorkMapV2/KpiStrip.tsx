@@ -8,6 +8,7 @@ import { IconChartLine, IconChevronRight } from "../icons";
 import { KpiFormattingProvider, KpiDate, useKpiFormatting } from "../SpaceKpisPage/formatting";
 import { KpiSparkline } from "../SpaceKpisPage/KpiSparkline";
 import { fromIsoDate } from "../SpaceKpisPage/utils";
+import type { KpiPinChange } from "./kpiPins";
 import { PinManager } from "./PinManager";
 
 export interface WorkMapKpiStrip {
@@ -26,8 +27,7 @@ export interface WorkMapKpiStrip {
   searchError: boolean;
   retrySearch: () => void;
   hasMore: boolean;
-  saving: boolean;
-  save?: (ids: string[]) => void;
+  save?: (change: KpiPinChange) => void;
 }
 
 export function KpiStrip({

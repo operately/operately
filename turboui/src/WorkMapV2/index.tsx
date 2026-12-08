@@ -202,3 +202,5 @@ export function WorkMapV2Page({
     </PageNew>
   );
 }
+
+export { applyKpiPinChange, type KpiPinChange } from "./kpiPins";
