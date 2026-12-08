@@ -226,11 +226,36 @@ defmodule Operately.Repo.Getter do
       def list(requester, args \\ []) do
         Operately.Repo.Getter.list(__MODULE__, requester, args)
       end
+
+      @doc """
+      Returns the distinct candidate IDs with current view access to the given
+      resource under its default Getter profile, in the order supplied.
+      """
+      def authorized_person_ids(candidate_ids, id: id) do
+        Operately.Repo.Getter.authorized_person_ids(__MODULE__, candidate_ids, id)
+      end
     end
   end
 
-  alias Operately.Repo.Getter.{Get, List}
+  alias Operately.Repo
+  alias Operately.Repo.Getter.{AccessQuery, Args, BaseQuery, Get, List}
 
   def get(module, requester, args), do: Get.get(module, requester, args)
   def list(module, requester, args), do: List.list(module, requester, args)
+
+  def authorized_person_ids(_module, [], _id), do: []
+
+  def authorized_person_ids(module, candidate_ids, id) do
+    args = Args.parse(id: id)
+    {query, profile} = BaseQuery.build(module, args)
+    candidate_ids = Enum.uniq(candidate_ids)
+
+    authorized_ids =
+      query
+      |> AccessQuery.select_authorized_person_ids(candidate_ids, args.required_access_level, profile.access_contexts)
+      |> Repo.all(with_deleted: args.with_deleted)
+      |> MapSet.new()
+
+    Enum.filter(candidate_ids, &MapSet.member?(authorized_ids, &1))
+  end
 end
