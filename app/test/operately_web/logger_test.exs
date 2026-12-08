@@ -14,6 +14,7 @@ defmodule OperatelyWeb.LoggerTest do
 
   for {path, token, redacted_path, status} <- [
         {"/public/documents/:token", "dummy-document%2Ftoken", "/public/documents/[REDACTED]", 200},
+        {"/Public/Documents/:token", "dummy-mixed-case-document-token", "/public/documents/[REDACTED]", 200},
         {"/public/%64ocuments/:token/", "dummy-alternate-document-token", "/public/documents/[REDACTED]", 200},
         {"/public/documents/:token/blobs/#{@attachment_id}", "dummy-attachment-token", "/public/documents/[REDACTED]/blobs/#{@attachment_id}", 404},
         {"/join/:token", "dummy-invitation-token", "/join/[REDACTED]", 200},

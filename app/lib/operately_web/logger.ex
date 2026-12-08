@@ -62,12 +62,14 @@ defmodule OperatelyWeb.Logger do
 
   defp create_path_info(conn) do
     # Decode after splitting, as Phoenix does, so an encoded slash stays in its segment.
+    segments = Enum.map(conn.path_info, fn segment -> segment |> URI.decode() |> String.downcase(:ascii) end)
+
     redacted_path =
-      case Enum.map(conn.path_info, &URI.decode/1) do
+      case segments do
         ["public", "documents", _token] -> "/public/documents/#{@redacted}"
         ["public", "documents", _token, "blobs", _id] -> "/public/documents/#{@redacted}/blobs/#{List.last(conn.path_info)}"
-        [join, _token] -> if String.downcase(join, :ascii) == "join", do: "/join/#{@redacted}"
-        [join, _token, full] -> if String.downcase(join, :ascii) == "join" and String.downcase(full, :ascii) == "full", do: "/join/#{@redacted}/full"
+        ["join", _token] -> "/join/#{@redacted}"
+        ["join", _token, "full"] -> "/join/#{@redacted}/full"
         _ -> nil
       end
 
