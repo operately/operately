@@ -2,6 +2,7 @@ defmodule Operately.Comments.InlineThreadNotifications do
   import Ecto.Query
   alias Operately.{Repo, ResourceHubs}
   alias Operately.Comments.InlineThread
+  alias Operately.Repo.Getter.{AccessQuery, Args, BaseQuery}
   alias Operately.Updates.Comment
 
   def recipients(activity) do
@@ -12,9 +13,24 @@ defmodule Operately.Comments.InlineThreadNotifications do
       ResourceHubs.Notifications.get_document_subscribers(thread.resource_id)
       |> Enum.uniq()
       |> Enum.reject(&(&1 == activity.author_id))
-      |> Enum.filter(&match?({:ok, _}, InlineThread.get(&1, id: thread.id)))
+      |> filter_authorized_candidates(thread.id)
     else
       _ -> []
     end
+  end
+
+  defp filter_authorized_candidates([], _thread_id), do: []
+
+  defp filter_authorized_candidates(candidate_ids, thread_id) do
+    args = Args.parse(id: thread_id)
+    {query, profile} = BaseQuery.build(InlineThread, args)
+
+    authorized_ids =
+      query
+      |> AccessQuery.select_authorized_person_ids(candidate_ids, args.required_access_level, profile.access_contexts)
+      |> Repo.all(with_deleted: args.with_deleted)
+      |> MapSet.new()
+
+    Enum.filter(candidate_ids, &MapSet.member?(authorized_ids, &1))
   end
 end
