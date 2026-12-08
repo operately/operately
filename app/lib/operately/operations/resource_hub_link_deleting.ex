@@ -4,13 +4,15 @@ defmodule Operately.Operations.ResourceHubLinkDeleting do
   alias Operately.Repo
   alias Operately.Activities
   alias Operately.Notifications.SubscriptionList
+  alias Operately.Repo.Locking
   alias Operately.ResourceHubs.Parent
   alias Operately.Updates.{Comment, Reaction}
   alias Operately.Search.ResourceHubIndex
 
   def run(author, link) do
     Multi.new()
-    |> Multi.run(:current, fn repo, _ -> Repo.Locking.lock_for_update(repo, link) end)
+    |> Multi.run(:hub, fn repo, _ -> Locking.lock_resource_hub(repo, link.resource_hub.id) end)
+    |> Multi.run(:current, fn repo, _ -> Locking.lock_for_update(repo, link) end)
     |> Activities.insert_sync(author.id, :resource_hub_link_deleted, fn %{current: link} ->
       %{
         resource_hub_id: link.resource_hub.id,
@@ -29,7 +31,7 @@ defmodule Operately.Operations.ResourceHubLinkDeleting do
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(link.resource_hub.project_id)
     |> case do
-      {:error, :current, :not_found, _} -> {:error, :not_found}
+      {:error, step, :not_found, _} when step in [:hub, :current] -> {:error, :not_found}
       result -> Repo.extract_result(result, :link)
     end
   end

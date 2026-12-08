@@ -4,7 +4,8 @@ defmodule Operately.Operations.ResourceHubFolderDeletingTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias Operately.Activities.Activity
   alias Operately.Notifications.SubscriptionList
-  alias Operately.Operations.{InlineThreadCreating, ResourceHubFolderCreating, ResourceHubFolderDeleting}
+  alias Operately.Operations.{InlineThreadCreating, ResourceHubFolderCreating, ResourceHubFolderDeleting, ResourceHubLinkDeleting}
+  alias Operately.Repo.Locking
   alias Operately.Search.{Entry, SourceIndexer}
   alias Operately.Support.RichText
 
@@ -90,6 +91,47 @@ defmodule Operately.Operations.ResourceHubFolderDeletingTest do
         refute Repo.reload(thread)
         refute Repo.reload(message)
       after
+        Repo.delete!(ctx.company)
+        Repo.delete!(ctx.account)
+      end
+    end)
+  end
+
+  test "deleting a nested link waits for the folder deletion" do
+    Sandbox.unboxed_run(Repo, fn ->
+      {:ok, ctx} =
+        Repo.transaction(fn ->
+          %{}
+          |> Factory.setup()
+          |> Factory.add_space(:space)
+          |> Factory.add_resource_hub(:hub, :space, :creator)
+          |> Factory.add_folder(:folder, :hub)
+          |> Factory.add_link(:link, :hub, folder: :folder)
+          |> Factory.preload(:folder, [:node, :resource_hub])
+          |> Factory.preload(:link, [:node, :resource_hub])
+        end)
+
+      link_deletion =
+        Task.async(fn ->
+          Sandbox.unboxed_run(Repo, fn ->
+            receive do
+              :delete -> ResourceHubLinkDeleting.run(ctx.creator, ctx.link)
+            end
+          end)
+        end)
+
+      try do
+        assert {:ok, {:ok, _}} =
+                 Repo.transaction(fn ->
+                   assert {:ok, _} = Locking.lock_for_update(Repo, ctx.hub)
+                   send(link_deletion.pid, :delete)
+                   assert Task.yield(link_deletion, 100) == nil
+                   ResourceHubFolderDeleting.run(ctx.creator, ctx.folder)
+                 end)
+
+        assert {:error, :not_found} = Task.await(link_deletion)
+      after
+        Task.shutdown(link_deletion, :brutal_kill)
         Repo.delete!(ctx.company)
         Repo.delete!(ctx.account)
       end
