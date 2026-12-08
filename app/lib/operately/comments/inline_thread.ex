@@ -36,7 +36,7 @@ defmodule Operately.Comments.InlineThread do
   end
 
   defp published_documents(query) do
-    from(t in query, join: d in assoc(t, :document), where: d.state == :published and is_nil(d.deleted_at))
+    from(t in query, join: d in assoc(t, :document), where: d.state == :published)
   end
 
   def read_options do

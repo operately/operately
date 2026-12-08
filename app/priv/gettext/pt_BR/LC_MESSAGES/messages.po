@@ -1540,12 +1540,6 @@ msgstr "%{author} excluiu um comentário na tarefa <task>%{taskName}</task> no p
 msgid "%{author} deleted a comment on <task>%{taskName}</task> in the <space>%{spaceName}</space> space"
 msgstr "%{author} excluiu um comentário na tarefa <task>%{taskName}</task> no espaço <space>%{spaceName}</space>"
 
-#.elixir
-#: lib/operately_email/templates/resource_hub_document_deleted.html.eex:1
-#: lib/operately_email/templates/resource_hub_document_deleted.text.eex:1
-msgid "%{author} deleted a document: %{document_name}"
-msgstr "%{author} excluiu um documento: %{document_name}"
-
 #~ #.elixir
 #~ #: lib/operately_email/templates/resource_hub_file_deleted.html.eex:1
 #~ #: lib/operately_email/templates/resource_hub_file_deleted.text.eex:1
@@ -3590,11 +3584,6 @@ msgstr "(%{location}) %{author} comentou em: %{title}"
 #: lib/operately_email/emails/resource_hub_document_created_email.ex:32
 msgid "(%{location}) %{author} copied a document: %{document_name}"
 msgstr "(%{location}) %{author} copiou um documento: %{document_name}"
-
-#.elixir
-#: lib/operately_email/emails/resource_hub_document_deleted_email.ex:19
-msgid "(%{location}) %{author} deleted a document: %{document_name}"
-msgstr "(%{location}) %{author} excluiu um documento: %{document_name}"
 
 #~ msgid "(%{location}) %{author} deleted a file: %{file_name}"
 #~ msgstr "(%{location}) %{author} excluiu um arquivo: %{file_name}"
@@ -24656,11 +24645,6 @@ msgid "View Discussion"
 msgstr "Ver discussão"
 
 #.elixir
-#: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
-msgid "View Docs & Files"
-msgstr "Ver Docs & Arquivos"
-
-#.elixir
 #: lib/operately_email/templates/resource_hub_document_created.html.eex:17
 #: lib/operately_email/templates/resource_hub_document_edited.html.eex:13
 msgid "View Document"
@@ -26434,11 +26418,6 @@ msgstr "dias"
 #~ #: ../turboui/src/Timeline/TaskActivities.tsx:259
 #~ msgid "deleted a comment on %{taskName}"
 #~ msgstr ""
-
-#.elixir
-#: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
-msgid "deleted the document \"%{document_name}\""
-msgstr "excluiu o documento \"%{document_name}\""
 
 #~ msgid "deleted the file \"%{file_name}\""
 #~ msgstr "excluiu o arquivo \"%{file_name}\""
@@ -28296,3 +28275,24 @@ msgstr "Título"
 msgctxt "work status"
 msgid "Pending"
 msgstr "Pendente"
+
+#~ #.elixir
+#~ #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:1
+#~ #: lib/operately_email/templates/resource_hub_document_deleted.text.eex:1
+#~ msgid "%{author} deleted a document: %{document_name}"
+#~ msgstr "%{author} excluiu um documento: %{document_name}"
+
+#~ #.elixir
+#~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:19
+#~ msgid "(%{location}) %{author} deleted a document: %{document_name}"
+#~ msgstr "(%{location}) %{author} excluiu um documento: %{document_name}"
+
+#~ #.elixir
+#~ #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
+#~ msgid "View Docs & Files"
+#~ msgstr "Ver Docs & Arquivos"
+
+#~ #.elixir
+#~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
+#~ msgid "deleted the document \"%{document_name}\""
+#~ msgstr "excluiu o documento \"%{document_name}\""

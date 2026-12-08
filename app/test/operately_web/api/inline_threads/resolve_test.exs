@@ -49,7 +49,8 @@ defmodule OperatelyWeb.Api.InlineThreads.ResolveTest do
     setup ctx, do: ctx |> Support.add_document() |> Support.create()
 
     test "rejects deleted documents", ctx do
-      ctx.document |> Ecto.Changeset.change(deleted_at: DateTime.utc_now()) |> Repo.update!()
+      document = Repo.preload(ctx.document, [:node, :resource_hub])
+      assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
       assert {404, _} = mutation(ctx.conn, [:inline_threads, :resolve], inputs(ctx))
     end
 

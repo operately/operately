@@ -25,6 +25,7 @@ defmodule OperatelyWeb.Api.Documents.UpdatePublicSharing do
       {:ok, ctx} -> {:ok, %{public_url: PublicDocument.url(ctx.operation)}}
       {:error, :document, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, %{error: :draft}} -> {:error, :bad_request, gettext("Publish the document before sharing it publicly")}
       _ -> {:error, :internal_server_error}
     end

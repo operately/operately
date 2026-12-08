@@ -68,7 +68,7 @@ defmodule Operately.Search.ResourceHubQuery do
         join: node in assoc(document, :node),
         where: node.resource_hub_id == ^hub_id,
         where: document.state == :published,
-        where: is_nil(document.deleted_at) and is_nil(node.deleted_at),
+        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_document", :string),
           source_id: document.id,

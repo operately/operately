@@ -21,7 +21,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.DeleteDocumentTest do
              })
 
     assert document.id == Paths.document_id(ctx.document)
-    refute Operately.Repo.get(Document, ctx.document.id)
+    refute Operately.Repo.get(Document, ctx.document.id, with_deleted: true)
   end
 
   test "returns invalid_arguments for a malformed document id" do
