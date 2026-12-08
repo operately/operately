@@ -8,7 +8,7 @@ defmodule Operately.Search.ResourceHubSourcesTest do
   alias Operately.ResourceHubs.Node
   alias Operately.Search.SourceRegistry
   alias Operately.Search.Sources.ResourceHub.{Document, File, Folder, Link}
-  alias Operately.Support.{Factory, RichText}
+  alias Operately.Support.{Factory, QueryCounter, RichText}
 
   setup ctx do
     ctx
@@ -57,7 +57,9 @@ defmodule Operately.Search.ResourceHubSourcesTest do
       body_kind: "description"
     })
 
-    {:ok, [record]} = Document.fetch_by_ids([ctx.document.id])
+    {{:ok, [record]}, counts} = QueryCounter.count_selects(["resource_hubs"], fn -> Document.fetch_by_ids([ctx.document.id]) end)
+    assert counts == %{"resource_hubs" => 1}
+
     {:ok, attrs} = Document.to_entry(record)
     assert attrs.company_id == ctx.company.id
     assert attrs.access_context_id == access_context.id
