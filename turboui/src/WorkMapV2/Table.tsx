@@ -4,9 +4,9 @@ import { AvatarWithName } from "../Avatar/AvatarWithName";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { DateDisplay } from "../DateField";
 import { parseDate } from "../utils/time";
-import type { FormattedTimePreferences } from "../FormattedTime";
+import FormattedTime, { type FormattedTimePreferences } from "../FormattedTime";
 import { IconChevronDown, IconChevronRight, IconGoal, IconProject } from "../icons";
-import { BlackLink } from "../Link";
+import { BlackLink, DimmedLink } from "../Link";
 import { ProgressBar } from "../ProgressBar";
 import { StatusBadge } from "../StatusBadge";
 import { useWindowSizeBreakpoints } from "../utils/useWindowSizeBreakpoint";
@@ -15,12 +15,12 @@ import type { WorkMapColumn } from "../ApiTypes";
 import type { VisibleRow, WorkMapV2Item } from "./filterWorkMap";
 import { ReviewerField, type ReviewerEditing } from "./ReviewerField";
 
-export function columnLabels(t: (key: string) => string) {
+export function columnLabels(t: (key: string) => string, showCompletionDate: boolean) {
   return {
     name: t("Name"),
     status: t("Status"),
     progress: t("Progress"),
-    due_date: t("Due date"),
+    due_date: showCompletionDate ? t("Completed on") : t("Due date"),
     space: t("Space"),
     champion: t("Champion"),
     reviewer: t("Reviewer"),
@@ -42,6 +42,7 @@ export function useTableLayout(columns: WorkMapColumn[]) {
 export function Table({
   rows,
   columns,
+  showCompletionDate = false,
   onToggle,
   formattedTimePreferences,
   reviewerEditing,
@@ -56,14 +57,16 @@ export function Table({
   };
   rows: VisibleRow[];
   columns: WorkMapColumn[];
+  showCompletionDate?: boolean;
   onToggle: (id: string) => void;
   formattedTimePreferences: FormattedTimePreferences;
 }) {
   const { t } = useTranslation();
-  const labels = columnLabels(t);
-  const pendingCheckInLabel = t("Check-in pending");
+  const labels = columnLabels(t, showCompletionDate);
   const { phone, visibleColumns } = useTableLayout(columns);
-  const hasPendingCheckIn = rows.some(({ item, contextOnly }) => !contextOnly && item.status === "pending");
+  const hasPendingCheckIn = rows.some(
+    ({ item, contextOnly }) => !contextOnly && item.state !== "closed" && item.status === "pending",
+  );
   const statusWidths = phone ? { compact: "96px", wide: "128px" } : { compact: "124px", wide: "168px" };
   const widths = {
     name: "auto",
@@ -93,44 +96,47 @@ export function Table({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.item.id}
-              {...organize?.rowProps(row)}
-              className={`group/row h-[46px] border-b border-surface-outline ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#25272d]" : ""}`}
-            >
-              <th
-                scope="row"
-                colSpan={row.contextOnly ? visibleColumns.length : 1}
-                className="px-1 py-1 pl-2 text-left font-normal sm:pr-3 md:pl-4"
+          {rows.map((row) => {
+            const showDetails = !row.contextOnly || row.item.state === "closed";
+            return (
+              <tr
+                key={row.item.id}
+                {...organize?.rowProps(row)}
+                className={`group/row h-[46px] border-b border-surface-outline ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#25272d]" : ""}`}
               >
-                <div className="flex items-center gap-1">
-                  {organize?.controls(row)}
-                  <RowName row={row} onToggle={onToggle} compact={phone} />
-                  {!row.contextOnly && quickAdd?.(row.item)}
-                </div>
-              </th>
-              {!row.contextOnly &&
-                visibleColumns
-                  .filter((c) => c !== "name")
-                  .map((column) =>
-                    column === "reviewer" && reviewerEditing?.canEdit(row.item.id) ? (
-                      <td key={column} className="px-3">
-                        <ReviewerField item={row.item} editing={reviewerEditing} />
-                      </td>
-                    ) : (
-                      <Detail
-                        key={column}
-                        column={column}
-                        item={row.item}
-                        preferences={formattedTimePreferences}
-                        phone={phone}
-                        pendingCheckInLabel={pendingCheckInLabel}
-                      />
-                    ),
-                  )}
-            </tr>
-          ))}
+                <th
+                  scope="row"
+                  colSpan={showDetails ? 1 : visibleColumns.length}
+                  className="px-1 py-1 pl-2 text-left font-normal sm:pr-3 md:pl-4"
+                >
+                  <div className="flex items-center gap-1">
+                    {organize?.controls(row)}
+                    <RowName row={row} onToggle={onToggle} compact={phone} />
+                    {!row.contextOnly && quickAdd?.(row.item)}
+                  </div>
+                </th>
+                {showDetails &&
+                  visibleColumns
+                    .filter((c) => c !== "name")
+                    .map((column) =>
+                      column === "reviewer" && !row.contextOnly && reviewerEditing?.canEdit(row.item.id) ? (
+                        <td key={column} className="px-3">
+                          <ReviewerField item={row.item} editing={reviewerEditing} />
+                        </td>
+                      ) : (
+                        <Detail
+                          key={column}
+                          column={column}
+                          item={row.item}
+                          preferences={formattedTimePreferences}
+                          phone={phone}
+                          showCompletionDate={showCompletionDate}
+                        />
+                      ),
+                    )}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -147,9 +153,10 @@ export function RowName({
   compact?: boolean;
 }) {
   const { t } = useTranslation();
-  const { item, children, contextOnly, expanded, depth } = row;
+  const { item, children, expanded, depth } = row;
   const indentation = depth * 20;
   const ItemIcon = item.type === "goal" ? IconGoal : IconProject;
+  const NameLink = item.state === "closed" ? DimmedLink : BlackLink;
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
 
   return (
@@ -170,15 +177,14 @@ export function RowName({
         <span className="w-4 shrink-0" />
       )}
       <ItemIcon size={compact ? 18 : 23} className="shrink-0" />
-      <BlackLink
+      <NameLink
         to={item.itemPath}
         underline="hover"
         title={item.name}
         className={compact ? "min-w-0 [overflow-wrap:anywhere]" : "truncate"}
       >
-        {item.name}
-      </BlackLink>
-      {contextOnly && <span className="shrink-0 text-[11px] text-content-dimmed">{t("Parent goal")}</span>}
+        {item.state === "closed" ? <s className="decoration-[0.5px]">{item.name}</s> : item.name}
+      </NameLink>
     </div>
   );
 }
@@ -188,30 +194,31 @@ function Detail({
   item,
   preferences,
   phone,
-  pendingCheckInLabel,
+  showCompletionDate,
 }: {
   column: WorkMapColumn;
   item: WorkMapV2Item;
   preferences: FormattedTimePreferences;
   phone: boolean;
-  pendingCheckInLabel: string;
+  showCompletionDate: boolean;
 }) {
-  const dueDate = item.timeframe?.contextualEndDate;
-  const calendarDate = parseDate(dueDate?.date);
-  const status =
-    item.type === "project" && item.state === "closed" && item.status === "achieved" ? "completed" : item.status;
+  const { t } = useTranslation();
+  const closed = item.state === "closed";
   switch (column) {
-    case "status":
+    case "status": {
+      const status = closed ? closedStatus(item) : item.status;
       return (
         <td data-test-id="work-map-status" className={phone ? "px-1" : "px-3"}>
           <StatusBadge
             status={status}
-            customLabel={status === "pending" ? pendingCheckInLabel : undefined}
+            customLabel={status === "pending" ? t("Check-in pending") : status === "closed" ? t("Closed") : undefined}
             className="max-w-full !whitespace-normal"
           />
         </td>
       );
+    }
     case "progress":
+      if (closed) return <td />;
       return (
         <td className={phone ? "px-1" : "px-3"}>
           {item.progress === null ? (
@@ -226,9 +233,24 @@ function Detail({
           )}
         </td>
       );
-    case "due_date":
+    case "due_date": {
+      if (showCompletionDate) {
+        return (
+          <td className="px-3 text-[13px]">
+            {item.completedOn ? (
+              <time dateTime={item.completedOn}>
+                <FormattedTime {...preferences} time={new Date(item.completedOn)} format="short-date" />
+              </time>
+            ) : (
+              "—"
+            )}
+          </td>
+        );
+      }
+      const dueDate = item.timeframe?.contextualEndDate;
+      const calendarDate = parseDate(dueDate?.date);
       return (
-        <td className="px-3 text-[13px] text-content-dimmed">
+        <td className={`px-3 text-[13px] text-content-dimmed ${closed && calendarDate ? "line-through" : ""}`}>
           <DateDisplay
             date={dueDate && calendarDate ? { ...dueDate, date: calendarDate } : null}
             locale={preferences.locale}
@@ -236,29 +258,43 @@ function Detail({
           />
         </td>
       );
-    case "space":
+    }
+    case "space": {
+      const SpaceLink = closed ? DimmedLink : BlackLink;
       return (
         <td className="truncate px-3 text-[13px] text-content-dimmed">
           {item.space && item.spacePath ? (
-            <BlackLink to={item.spacePath} underline="hover">
+            <SpaceLink to={item.spacePath} underline="hover">
               {item.space.name}
-            </BlackLink>
+            </SpaceLink>
           ) : (
             (item.space?.name ?? "—")
           )}
         </td>
       );
+    }
     case "reviewer":
     case "champion": {
       const person = column === "reviewer" ? item.reviewer : item.owner;
       const path = column === "reviewer" ? item.reviewerPath : item.ownerPath;
       return (
         <td className="px-3">
-          {person ? <AvatarWithName person={person} link={path ?? undefined} size="tiny" nameFormat="short" /> : "—"}
+          {person ? (
+            <AvatarWithName
+              person={person}
+              link={path ?? undefined}
+              size="tiny"
+              nameFormat="short"
+              className={closed ? "text-content-dimmed" : undefined}
+            />
+          ) : (
+            "—"
+          )}
         </td>
       );
     }
     case "next_step":
+      if (closed) return <td />;
       return (
         <td className="truncate px-3 text-[13px] text-content-dimmed" title={item.nextStep}>
           {item.nextStep || "—"}
@@ -267,4 +303,10 @@ function Detail({
     default:
       return null;
   }
+}
+
+function closedStatus(item: WorkMapV2Item) {
+  if (item.status === "achieved") return item.type === "project" ? "completed" : "achieved";
+  if (item.status === "missed") return "missed";
+  return "closed";
 }
