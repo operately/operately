@@ -1,58 +1,41 @@
 defmodule Operately.Operations.ResourceHubParentFolderEditing do
   alias Ecto.Multi
-  alias Operately.Repo
+  alias Operately.{Activities, Repo, ResourceHubs}
   alias Operately.Repo.Locking
-  alias Operately.Activities
   alias Operately.ResourceHubs.{FolderCycle, Node, Parent}
 
   def run(author, resource, new_folder_id) do
-    changeset = Node.changeset(resource.node, %{parent_folder_id: new_folder_id})
-
-    try do
-      Multi.new()
-      # Serialize moves with hub deletion before changing which nodes are at the root.
-      |> Multi.run(:hub, fn repo, _ -> Locking.lock_for_update(repo, resource.resource_hub) end)
-      |> Multi.update(:node, changeset, stale_error_field: :id, force: resource.node.type in [:document, :file, :link])
-      |> Activities.insert_sync(author.id, :resource_hub_parent_folder_edited, fn _changes ->
-        %{
-          resource_hub_id: resource.node.resource_hub_id,
-          node_id: resource.node.id,
-          new_folder_id: new_folder_id,
-          resource_id: resource.id,
-          resource_type: Atom.to_string(resource.node.type),
-        }
-        |> Map.merge(Parent.parent_fields(resource.resource_hub))
-      end)
-      |> Repo.transaction()
-      |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(resource.resource_hub.project_id)
-      |> handle_transaction_result(changeset)
-    rescue
-      e in Postgrex.Error ->
-        if FolderCycle.postgres_cycle_error?(e) do
-          {:error, FolderCycle.add_changeset_error(changeset)}
-        else
-          reraise e, __STACKTRACE__
-        end
+    Multi.new()
+    # Keep the tree stable while rechecking the source and destination.
+    |> Multi.run(:hub, fn repo, _ -> Locking.lock_for_update(repo, resource.resource_hub) end)
+    |> Multi.run(:destination, fn repo, %{hub: hub} -> ResourceHubs.verify_parent_folder(repo, hub.id, new_folder_id) end)
+    |> Multi.run(:current_node, fn repo, _ -> Locking.lock_for_update(repo, resource.node) end)
+    |> Multi.update(:node, fn %{current_node: node} -> move_changeset(node, new_folder_id) end)
+    |> Activities.insert_sync(author.id, :resource_hub_parent_folder_edited, fn %{node: node, hub: hub} ->
+      %{
+        resource_hub_id: hub.id,
+        node_id: node.id,
+        new_folder_id: node.parent_folder_id,
+        resource_id: resource.id,
+        resource_type: Atom.to_string(node.type),
+      }
+      |> Map.merge(Parent.parent_fields(hub))
+    end)
+    |> Repo.transaction()
+    |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(resource.resource_hub.project_id)
+    |> case do
+      {:error, _step, reason, _changes} -> {:error, reason}
+      result -> result
     end
+  rescue
+    error in Postgrex.Error ->
+      if FolderCycle.postgres_cycle_error?(error) do
+        changeset = move_changeset(resource.node, new_folder_id)
+        {:error, FolderCycle.add_changeset_error(changeset)}
+      else
+        reraise error, __STACKTRACE__
+      end
   end
 
-  defp handle_transaction_result({:ok, result}, _changeset), do: {:ok, result}
-
-  defp handle_transaction_result({:error, :hub, :not_found, _changes}, _changeset), do: {:error, :not_found}
-
-  defp handle_transaction_result({:error, :node, %{errors: [id: {_, [stale: true]}]}, _}, _changeset), do: {:error, :not_found}
-
-  defp handle_transaction_result({:error, :node, %Postgrex.Error{} = error, _changes}, changeset) do
-    if FolderCycle.postgres_cycle_error?(error) do
-      {:error, FolderCycle.add_changeset_error(changeset)}
-    else
-      {:error, error}
-    end
-  end
-
-  defp handle_transaction_result({:error, _operation, %Ecto.Changeset{} = changeset, _changes}, _changeset) do
-    {:error, changeset}
-  end
-
-  defp handle_transaction_result(error, _changeset), do: error
+  defp move_changeset(node, folder_id), do: Node.changeset(node, %{parent_folder_id: folder_id})
 end

@@ -16,9 +16,9 @@ defmodule Operately.ProjectTemplates.Resources.ReverseCopy do
 
   defp load_source_nodes(repo, hub_id) do
     from(node in Node,
-      where: node.resource_hub_id == ^hub_id and is_nil(node.deleted_at),
+      where: node.resource_hub_id == ^hub_id,
       left_join: folder in Folder,
-      on: folder.node_id == node.id and is_nil(folder.deleted_at),
+      on: folder.node_id == node.id,
       left_join: document in Document,
       on: document.node_id == node.id and document.state == :published,
       left_join: file in File,

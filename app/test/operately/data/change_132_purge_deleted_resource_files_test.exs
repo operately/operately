@@ -29,7 +29,9 @@ defmodule Operately.Data.Change132PurgeDeletedResourceFilesTest do
     migrate(:down)
     from(f in "resource_files", where: type(f.id, :binary_id) == ^ctx.file.id)
     |> Repo.update_all(set: [deleted_at: DateTime.utc_now()])
-    Repo.soft_delete!(node)
+    Repo.query!("ALTER TABLE resource_nodes ADD COLUMN IF NOT EXISTS deleted_at timestamp(6)")
+    from(n in "resource_nodes", where: type(n.id, :binary_id) == ^node.id)
+    |> Repo.update_all(set: [deleted_at: DateTime.utc_now()])
     migrate(:up)
 
     for record <- [ctx.file, ctx.file.node, ctx.node_only, node, ctx.reply, ctx.reaction, ctx.reply_reaction, subscription, list, entry] do

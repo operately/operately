@@ -9,12 +9,13 @@ defmodule Operately.Activities.Content.ResourceHubFolderDeleted do
     belongs_to :resource_hub, Operately.ResourceHubs.ResourceHub
     belongs_to :node, Operately.ResourceHubs.Node
     belongs_to :folder, Operately.ResourceHubs.Folder
+    field :folder_name, :string
   end
 
   def changeset(attrs) do
     %__MODULE__{}
     |> cast(attrs, __schema__(:fields))
-    |> validate_required(__schema__(:fields) -- [:project_id, :goal_id])
+    |> validate_required(__schema__(:fields) -- [:project_id, :goal_id, :folder_name])
   end
 
   def build(params) do

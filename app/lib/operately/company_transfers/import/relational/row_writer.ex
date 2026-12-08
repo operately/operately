@@ -14,7 +14,6 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
 
     with {:ok, schema, fields} <- schema_metadata(table),
          :ok <- validate_columns(table, columns, fields),
-         :ok <- validate_resource_node_deletion(table, row),
          {:ok, attrs} <- cast_attrs(schema, fields, columns, row) do
       schema
       |> struct()
@@ -34,7 +33,6 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
     with {:ok, schema, fields} <- schema_metadata(table),
          :ok <- validate_update_row(table, row),
          :ok <- validate_columns(table, columns, fields),
-         :ok <- validate_resource_node_deletion(table, row),
          {:ok, attrs} <- cast_attrs(schema, fields, columns, row),
          {:ok, record} <- fetch_update_record(schema, table, row["id"]) do
       record
@@ -49,15 +47,10 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
 
   # Older exports include this column even on live rows. A non-null value
   # must still fail validation so a deleted resource cannot be resurrected.
-  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row) when table in ~w(groups goals projects project_milestones messages resource_documents resource_links resource_files), do: Map.delete(row, "deleted_at")
+  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row)
+       when table in ~w(groups goals projects project_milestones messages resource_documents resource_links resource_files resource_folders resource_nodes),
+       do: Map.delete(row, "deleted_at")
   defp drop_legacy_deletion_column(_table, row), do: row
-
-  # Reject inconsistent legacy exports where only the backing node is marked deleted.
-  defp validate_resource_node_deletion("resource_nodes", %{"type" => type, "deleted_at" => deleted_at})
-       when type in ["document", "file", "link"] and not is_nil(deleted_at),
-       do: {:error, {:invalid_value, "resource_nodes", "deleted_at", :deleted_resource_node}}
-
-  defp validate_resource_node_deletion(_table, _row), do: :ok
 
   defp schema_metadata(table) do
     cond do

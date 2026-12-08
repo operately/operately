@@ -1045,6 +1045,7 @@ export interface ActivityContentResourceHubFolderDeleted {
   space?: Space | null;
   resourceHub?: ResourceHub | null;
   folder?: ResourceHubFolder | null;
+  folderName?: string | null;
 }
 
 export interface ActivityContentResourceHubFolderRenamed {

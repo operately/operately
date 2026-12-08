@@ -66,7 +66,7 @@ defmodule OperatelyEmail.Emails.ResourceHubEmailTest do
       |> Factory.add_file(:deleted_node_file, :hub)
       |> Factory.add_file(:missing_hub_file, :hub)
 
-    Repo.soft_delete!(Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_node_file.node_id))
+    Repo.delete!(Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_node_file.node_id))
 
     from(node in Operately.ResourceHubs.Node, where: node.id == ^ctx.missing_hub_file.node_id)
     |> Repo.update_all(set: [resource_hub_id: nil])

@@ -49,13 +49,12 @@ defmodule Operately.Search.ResourceHubQuery do
     |> with_cte("visible_search_nodes", as: ^visible_nodes)
   end
 
-  # Eligible items are non-deleted hub resources with current nodes; documents must also be published.
+  # Documents must be published to appear alongside other hub resources.
   defp eligible_items_query(hub_id) do
     folder_query =
       from(folder in Folder,
         join: node in assoc(folder, :node),
         where: node.resource_hub_id == ^hub_id,
-        where: is_nil(folder.deleted_at) and is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_folder", :string),
           source_id: folder.id,
@@ -68,7 +67,6 @@ defmodule Operately.Search.ResourceHubQuery do
         join: node in assoc(document, :node),
         where: node.resource_hub_id == ^hub_id,
         where: document.state == :published,
-        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_document", :string),
           source_id: document.id,
@@ -80,7 +78,6 @@ defmodule Operately.Search.ResourceHubQuery do
       from(file in File,
         join: node in assoc(file, :node),
         where: node.resource_hub_id == ^hub_id,
-        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_file", :string),
           source_id: file.id,
@@ -92,7 +89,6 @@ defmodule Operately.Search.ResourceHubQuery do
       from(link in Link,
         join: node in assoc(link, :node),
         where: node.resource_hub_id == ^hub_id,
-        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_link", :string),
           source_id: link.id,
@@ -106,12 +102,12 @@ defmodule Operately.Search.ResourceHubQuery do
     |> union_all(^link_query)
   end
 
-  # Visible nodes are non-deleted nodes reachable from the hub root through only non-deleted folders.
+  # Walk the folder tree from its root to restrict results to reachable nodes.
   defp visible_nodes_query(hub_id) do
     root_nodes =
       from(node in Node,
         where: node.resource_hub_id == ^hub_id,
-        where: is_nil(node.parent_folder_id) and is_nil(node.deleted_at),
+        where: is_nil(node.parent_folder_id),
         select: %{node_id: node.id}
       )
 
@@ -120,7 +116,6 @@ defmodule Operately.Search.ResourceHubQuery do
         join: folder in Folder,
         on: folder.node_id == parent.node_id,
         join: child in assoc(folder, :child_nodes),
-        where: is_nil(folder.deleted_at) and is_nil(child.deleted_at),
         select: %{node_id: child.id}
       )
 
