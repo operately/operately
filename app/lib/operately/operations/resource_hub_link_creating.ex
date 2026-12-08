@@ -1,6 +1,7 @@
 defmodule Operately.Operations.ResourceHubLinkCreating do
   alias Ecto.Multi
   alias Operately.{Activities, Repo}
+  alias Operately.ResourceHubs
   alias Operately.ResourceHubs.Parent
   alias Operately.ResourceHubs.{Link, Node}
   alias Operately.Operations.Notifications.{Subscription, SubscriptionList}
@@ -8,6 +9,7 @@ defmodule Operately.Operations.ResourceHubLinkCreating do
 
   def run(author, hub, attrs) do
     Multi.new()
+    |> ResourceHubs.lock_creation_destination(hub.id, attrs[:folder_id])
     |> SubscriptionList.insert(attrs)
     |> Subscription.insert(author, attrs)
     |> Multi.insert(:node, Node.changeset(%{
@@ -42,6 +44,6 @@ defmodule Operately.Operations.ResourceHubLinkCreating do
     end)
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(hub.project_id)
-    |> Repo.extract_result(:link_with_node)
+    |> ResourceHubs.extract_created_resource(:link_with_node)
   end
 end

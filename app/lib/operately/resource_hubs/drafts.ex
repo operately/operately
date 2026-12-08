@@ -10,7 +10,7 @@ defmodule Operately.ResourceHubs.Drafts do
     paths = folder_paths(hub.id)
 
     from(n in Node,
-      where: n.resource_hub_id == ^hub.id and is_nil(n.deleted_at)
+      where: n.resource_hub_id == ^hub.id
     )
     |> Node.preload_content(author)
     |> where([document: d], d.state == :draft and d.author_id == ^author.id)
@@ -34,13 +34,12 @@ defmodule Operately.ResourceHubs.Drafts do
   end
 
   # Walks live folders from the hub's root, building ordered ID paths and avoiding cycles.
-  # Folders beneath deleted or missing ancestors are never reached.
+  # Folders beneath missing ancestors are never reached.
   defp reachable_folders(hub_id) do
     folders =
       from(f in Folder,
         join: n in assoc(f, :node),
-        where: n.resource_hub_id == ^hub_id and n.type == :folder,
-        where: is_nil(f.deleted_at) and is_nil(n.deleted_at)
+        where: n.resource_hub_id == ^hub_id and n.type == :folder
       )
 
     roots =

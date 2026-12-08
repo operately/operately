@@ -75,7 +75,6 @@ defmodule Operately.Operations.SpaceDeleting do
       # Get all goal updates
       goal_update_ids = from(u in Update, where: u.goal_id in ^goal_ids, select: u.id) |> Repo.all()
 
-      # Include soft-deleted documents: the space deletion cascades to them too.
       inline_thread_ids =
         from(t in InlineThread,
           join: d in assoc(t, :document),
@@ -85,7 +84,7 @@ defmodule Operately.Operations.SpaceDeleting do
           where: h.space_id == ^space.id or p.group_id == ^space.id or g.group_id == ^space.id,
           select: t.id
         )
-        |> Repo.all(with_deleted: true)
+        |> Repo.all()
 
       {:ok,
        %{

@@ -110,16 +110,21 @@ defmodule Operately.Search.IndexerTest do
     refute Repo.get_by(Entry, source_type: :project, source_id: ctx.project.id)
   end
 
-  test "bulk operations participate in an Ecto.Multi", ctx do
-    attrs = entry_attrs(ctx)
+  test "bulk operations match source types and IDs together in an Ecto.Multi", ctx do
+    project = entry_attrs(ctx)
+    other_project = %{project | source_id: Ecto.UUID.generate()}
+    task = entry_attrs(ctx, source_type: "task", source_id: Ecto.UUID.generate())
+    retained_task = %{task | source_id: project.source_id}
+    deletion_keys = Enum.map([project, other_project, task], &{&1.source_type, &1.source_id})
 
-    assert {:ok, %{upsert: %{inserted: 1}, delete: 1}} =
+    assert {:ok, %{upsert: %{inserted: 4}, delete: 3}} =
              Multi.new()
-             |> Indexer.upsert_all(:upsert, [attrs])
-             |> Indexer.delete_many(:delete, [{attrs.source_type, attrs.source_id}])
+             |> Indexer.upsert_all(:upsert, [project, other_project, task, retained_task])
+             |> Indexer.delete_many(:delete, deletion_keys)
              |> Repo.transaction()
 
-    refute Repo.get_by(Entry, source_type: attrs.source_type, source_id: attrs.source_id)
+    assert [%{source_type: :task, source_id: source_id}] = Repo.all(from e in Entry, where: e.company_id == ^ctx.company.id)
+    assert source_id == retained_task.source_id
   end
 
   test "uses an empty body when an adapter omits or clears it", ctx do

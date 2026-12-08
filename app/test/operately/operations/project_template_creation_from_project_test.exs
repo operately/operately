@@ -190,7 +190,8 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
     assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, deleted_document)
     deleted_file = Repo.preload(ctx.deleted_file, [:node, :resource_hub])
     assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, deleted_file)
-    Repo.soft_delete!(Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_link.node_id))
+    deleted_link = Repo.preload(ctx.deleted_link, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, deleted_link)
 
     assert {:ok, template} = create_template(ctx)
 

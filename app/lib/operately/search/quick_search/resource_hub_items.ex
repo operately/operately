@@ -31,7 +31,6 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
         join: node in assoc(folder, :node),
         join: visible_node in @visible_nodes_cte,
         on: visible_node.node_id == node.id,
-        where: is_nil(folder.deleted_at),
         where: ^name_matches(:name, search_term),
         select: %{
           source_type: type(^"folder", :string),
@@ -154,7 +153,6 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
         join: hub in subquery(eligible_hubs),
         on: hub.resource_hub_id == node.resource_hub_id,
         where: is_nil(node.parent_folder_id),
-        where: is_nil(node.deleted_at),
         select: %{
           node_id: node.id,
           resource_hub_id: node.resource_hub_id,
@@ -167,8 +165,6 @@ defmodule Operately.Search.QuickSearch.ResourceHubItems do
         join: folder in Folder,
         on: folder.node_id == parent.node_id,
         join: child in assoc(folder, :child_nodes),
-        where: is_nil(folder.deleted_at),
-        where: is_nil(child.deleted_at),
         where: child.resource_hub_id == parent.resource_hub_id,
         select: %{
           node_id: child.id,

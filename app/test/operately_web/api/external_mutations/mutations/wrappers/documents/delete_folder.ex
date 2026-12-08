@@ -12,6 +12,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Wrappers.Documents.Delete
     |> Factory.add_space(:space)
     |> Factory.add_resource_hub(:resource_hub, :space, :creator)
     |> Factory.add_folder(:folder, :resource_hub)
+    |> Factory.add_document(:document, :resource_hub, folder: :folder)
   end
 
   @impl true
@@ -22,8 +23,9 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Wrappers.Documents.Delete
   end
 
   @impl true
-  def assert(response, _ctx) do
+  def assert(response, ctx) do
     assert response.success
-    refute Map.has_key?(response, :error)
+    refute Repo.reload(ctx.folder, with_deleted: true)
+    refute Repo.reload(ctx.document)
   end
 end

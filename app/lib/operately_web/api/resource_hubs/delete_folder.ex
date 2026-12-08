@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.ResourceHubs.DeleteFolder do
   @moduledoc """
-  Deletes a folder.
+  Permanently deletes a folder and all its contents.
   """
 
   use TurboConnect.Mutation
@@ -32,6 +32,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.DeleteFolder do
       {:ok, ctx} -> {:ok, ctx.result}
       {:error, :folder, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

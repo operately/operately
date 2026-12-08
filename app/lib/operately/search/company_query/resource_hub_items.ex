@@ -3,8 +3,8 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
   Builds the canonical resource-hub item set available to company search.
 
   Search entries are joined to this query so stale projection rows cannot expose
-  deleted resources, draft documents, deleted owners, or nodes hidden below a
-  deleted folder. The query also supplies current ownership and access metadata,
+  deleted resources, draft documents, or items with missing owners. The query
+  also supplies current ownership and access metadata,
   allowing company search to reject index rows whose scope has become stale.
   """
 
@@ -30,7 +30,6 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
         join: node in assoc(folder, :node),
         join: hub in subquery(hubs),
         on: hub.resource_hub_id == node.resource_hub_id,
-        where: is_nil(folder.deleted_at) and is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_folder", :string),
           source_id: folder.id,
@@ -53,7 +52,6 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
         join: hub in subquery(hubs),
         on: hub.resource_hub_id == node.resource_hub_id,
         where: document.state == :published,
-        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_document", :string),
           source_id: document.id,
@@ -75,7 +73,6 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
         join: node in assoc(file, :node),
         join: hub in subquery(hubs),
         on: hub.resource_hub_id == node.resource_hub_id,
-        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_file", :string),
           source_id: file.id,
@@ -97,7 +94,6 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
         join: node in assoc(link, :node),
         join: hub in subquery(hubs),
         on: hub.resource_hub_id == node.resource_hub_id,
-        where: is_nil(node.deleted_at),
         select: %{
           source_type: type(^"resource_hub_link", :string),
           source_id: link.id,
@@ -123,8 +119,8 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
   @doc """
   Walks from supplied candidate nodes toward their resource-hub roots.
 
-  A candidate reaches a root only when every parent folder and folder node is
-  current, non-deleted, and belongs to the same resource hub.
+  A candidate reaches a root only when every ancestor has a folder and node in
+  the same resource hub.
   """
   def ancestor_paths_query(candidates) do
     candidate_nodes =
@@ -141,7 +137,6 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItems do
         join: folder in Folder,
         on: folder.id == path.parent_folder_id,
         join: node in assoc(folder, :node),
-        where: is_nil(folder.deleted_at) and is_nil(node.deleted_at),
         where: node.resource_hub_id == path.resource_hub_id,
         select: %{
           entry_id: path.entry_id,

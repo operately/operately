@@ -41,6 +41,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.CopyFolder do
       {:error, :parent_folder, _} -> {:error, :not_found}
       {:error, :folder_permissions, _} -> {:error, :forbidden}
       {:error, :resource_hub_permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

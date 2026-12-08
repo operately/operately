@@ -36,7 +36,7 @@ const ResourceHubFolderDeleted: ActivityHandler = {
     ) : (
       <React.Fragment />
     );
-    const folderName = data.folder?.name ?? i18n.t("a folder");
+    const folderName = data.folderName ?? data.folder?.name ?? i18n.t("a folder");
     const parent = visibleParentDescriptor(paths, page, data);
 
     const sentence =
@@ -84,7 +84,8 @@ const ResourceHubFolderDeleted: ActivityHandler = {
   },
 
   NotificationTitle({ activity }: { activity: Activity }) {
-    const name = content(activity).folder?.name;
+    const data = content(activity);
+    const name = data.folderName ?? data.folder?.name;
     return name == null
       ? i18n.t("Deleted a folder")
       : i18n.t("Deleted a folder: {{folderName}}", { folderName: name });
