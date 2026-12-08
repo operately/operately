@@ -17,7 +17,10 @@ defmodule OperatelyWeb.LoggerTest do
         {"/public/%64ocuments/:token/", "dummy-alternate-document-token", "/public/documents/[REDACTED]", 200},
         {"/public/documents/:token/blobs/#{@attachment_id}", "dummy-attachment-token", "/public/documents/[REDACTED]/blobs/#{@attachment_id}", 404},
         {"/join/:token", "dummy-invitation-token", "/join/[REDACTED]", 200},
-        {"/join/:token/full", "dummy-full-invitation-token", "/join/[REDACTED]/full", 200}
+        {"/join/:token/full", "dummy-full-invitation-token", "/join/[REDACTED]/full", 200},
+        {"/JOIN/:token", "Dummy-Invitation-Token", "/join/[REDACTED]", 200},
+        {"/join/:token/FULL", "Dummy-Full-Invitation-Token", "/join/[REDACTED]/full", 200},
+        {"/%4AoiN/:token/fUlL/", "Dummy%2FAlternate-Invitation-Token", "/join/[REDACTED]/full", 200}
       ] do
     test "logs #{path} with its response status and redacts the token", %{conn: conn} do
       token = unquote(token)
