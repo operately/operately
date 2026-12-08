@@ -12,7 +12,7 @@ defmodule Operately.Operations.ResourceHubParentFolderEditing do
       Multi.new()
       # Serialize moves with hub deletion before changing which nodes are at the root.
       |> Multi.run(:hub, fn repo, _ -> Locking.lock_for_update(repo, resource.resource_hub) end)
-      |> Multi.update(:node, changeset, stale_error_field: :id, force: resource.node.type == :link)
+      |> Multi.update(:node, changeset, stale_error_field: :id, force: resource.node.type in [:file, :link])
       |> Activities.insert_sync(author.id, :resource_hub_parent_folder_edited, fn _changes ->
         %{
           resource_hub_id: resource.node.resource_hub_id,

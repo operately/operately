@@ -7,23 +7,25 @@ defmodule OperatelyEmail.Emails.ResourceHubFileCreatedEmail do
   def send(person, activity) do
     import OperatelyEmail.Mailers.ActivityMailer
 
-    author = Repo.preload(activity, :author).author
-    company = Repo.preload(author, :company).company
-    files = get_files(activity)
+    with [first_file | _] = files <- get_files(activity) do
+      author = Repo.preload(activity, :author).author
+      company = Repo.preload(author, :company).company
 
-    first_file = hd(files)
-    parent = ResourceHubEmail.parent(first_file)
+      parent = ResourceHubEmail.parent(first_file)
 
-    company
-    |> new()
-    |> from(author)
-    |> to(person)
-    |> subject(subject_text(author, parent, files))
-    |> assign(:author, author)
-    |> assign(:files, files)
-    |> assign(:file_url, OperatelyWeb.Paths.file_path(company, first_file) |> OperatelyWeb.Paths.to_url())
-    |> assign(:cta_url, resource_hub_or_folder_path(company, first_file) |> OperatelyWeb.Paths.to_url())
-    |> render("resource_hub_file_created")
+      company
+      |> new()
+      |> from(author)
+      |> to(person)
+      |> subject(subject_text(author, parent, files))
+      |> assign(:author, author)
+      |> assign(:files, files)
+      |> assign(:file_url, OperatelyWeb.Paths.file_path(company, first_file) |> OperatelyWeb.Paths.to_url())
+      |> assign(:cta_url, resource_hub_or_folder_path(company, first_file) |> OperatelyWeb.Paths.to_url())
+      |> render("resource_hub_file_created")
+    else
+      [] -> :skip
+    end
   end
 
   def subject_text(author, parent, files) do
@@ -68,24 +70,26 @@ defmodule OperatelyEmail.Emails.ResourceHubFileCreatedEmail do
   end
 
   def buffered_item(_person, activity) do
-    author = Operately.Repo.preload(activity, :author).author
-    company = Operately.Repo.preload(author, :company).company
-    files = get_files(activity)
-    first_file = hd(files)
-    parent = ResourceHubEmail.parent(first_file)
-    action = find_action(files)
+    with [first_file | _] = files <- get_files(activity) do
+      author = Operately.Repo.preload(activity, :author).author
+      company = Operately.Repo.preload(author, :company).company
+      parent = ResourceHubEmail.parent(first_file)
+      action = find_action(files)
 
-    %{
-      parent_id: parent.id,
-      parent_type: parent.type,
-      parent_name: parent.name,
-      headline: action,
-      excerpt_html: nil,
-      excerpt_text: nil,
-      item_url: resource_hub_or_folder_path(company, first_file) |> Paths.to_url(),
-      actor_name: Operately.People.Person.short_name(author),
-      occurred_at: activity.inserted_at,
-      coalesce_key: nil
-    }
+      %{
+        parent_id: parent.id,
+        parent_type: parent.type,
+        parent_name: parent.name,
+        headline: action,
+        excerpt_html: nil,
+        excerpt_text: nil,
+        item_url: resource_hub_or_folder_path(company, first_file) |> Paths.to_url(),
+        actor_name: Operately.People.Person.short_name(author),
+        occurred_at: activity.inserted_at,
+        coalesce_key: nil
+      }
+    else
+      [] -> :skip
+    end
   end
 end

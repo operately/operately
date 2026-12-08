@@ -22,7 +22,7 @@ defmodule Operately.ProjectTemplates.Resources.ReverseCopy do
       left_join: document in Document,
       on: document.node_id == node.id and is_nil(document.deleted_at) and document.state == :published,
       left_join: file in File,
-      on: file.node_id == node.id and is_nil(file.deleted_at),
+      on: file.node_id == node.id,
       left_join: link in Link,
       on: link.node_id == node.id,
       preload: [folder: folder, document: {document, [:author]}, file: {file, [:author, :blob, :preview_blob]}, link: {link, [:author]}]

@@ -2,110 +2,57 @@ defmodule Operately.Operations.ResourceHubFileDeletingTest do
   use Operately.DataCase
   use Operately.Support.Notifications
 
-  alias Operately.Access.Binding
-  alias Operately.Support.RichText
-  alias Operately.Operations.ResourceHubFileDeleting
+  alias Operately.Activities.Activity
+  alias Operately.Activities.NotificationDispatcher
 
   setup ctx do
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
-    |> Factory.add_space_member(:mike, :space)
-    |> Factory.add_space_member(:bob, :space)
-    |> Factory.add_space_member(:jane, :space)
-    |> Factory.add_resource_hub(:hub, :space, :creator, company_access_level: Binding.no_access())
+    |> Factory.add_space_member(:subscriber, :space)
+    |> Factory.add_resource_hub(:hub, :space, :creator)
+    |> Factory.add_file(:upload, :hub)
+    |> Factory.preload(:upload, [:node, :resource_hub])
   end
 
-  @action "resource_hub_file_deleted"
+  test "records deletion without notifying subscribers", ctx do
+    list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.upload.subscription_list_id)
+    {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
 
-  test "Deleting file sends notifications to everyone", ctx do
-    file = create_file(ctx, true, [])
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, ctx.upload)
+      activity = Repo.one!(from a in Activity, where: a.action == "resource_hub_file_deleted" and a.content["file_id"] == ^ctx.upload.id)
+      assert activity.content["file_name"] == ctx.upload.name
+      assert [] == Oban.Testing.all_enqueued(Operately.Repo, worker: NotificationDispatcher, args: %{activity_id: activity.id})
 
-    {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-      ResourceHubFileDeleting.run(ctx.creator, file)
-    end)
-
-    activity = get_activity(file, @action)
-
-    assert 0 == notifications_count(action: @action)
-
-    dispatch_activity_notifications(activity.id)
-    notifications = fetch_notifications(activity.id, action: @action)
-
-    assert 3 == notifications_count(action: @action)
-
-    [ctx.mike, ctx.bob, ctx.jane]
-    |> Enum.each(fn p ->
-      assert Enum.find(notifications, &(&1.person_id == p.id))
+      # A dispatcher job queued before the upgrade can still run.
+      dispatch_activity_notifications(activity.id)
+      assert fetch_notifications(activity.id) == []
     end)
   end
 
-  test "Deleting file sends notifications to selected people", ctx do
-    file = create_file(ctx, false, [ctx.mike.id, ctx.jane.id])
+  test "deletes the file's children and rejects writes to the removed file", ctx do
+    ctx =
+      ctx
+      |> Factory.add_comment(:comment, :upload)
+      |> Factory.add_reactions(:reaction, :upload)
+      |> Factory.add_reactions(:comment_reaction, :comment)
 
-    {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-      ResourceHubFileDeleting.run(ctx.creator, file)
-    end)
+    list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.upload.subscription_list_id)
+    blob = Repo.get!(Operately.Blobs.Blob, ctx.upload.blob_id)
+    subscription = Repo.get_by!(Operately.Notifications.Subscription, subscription_list_id: list.id, person_id: ctx.creator.id)
+    assert {:ok, _} = Operately.Search.SourceIndexer.sync("resource_hub_file", ctx.upload.id)
+    entry = Repo.get_by!(Operately.Search.Entry, source_type: :resource_hub_file, source_id: ctx.upload.id)
 
-    activity = get_activity(file, @action)
+    assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, ctx.upload)
+    for record <- [ctx.upload, ctx.upload.node, ctx.comment, ctx.reaction, ctx.comment_reaction, list, subscription, entry], do: refute(Repo.reload(record, with_deleted: true))
 
-    assert 0 == notifications_count(action: @action)
+    assert Repo.reload!(blob)
 
-    dispatch_activity_notifications(activity.id)
-    notifications = fetch_notifications(activity.id, action: @action)
-
-    assert 2 == notifications_count(action: @action)
-
-    [ctx.mike, ctx.jane]
-    |> Enum.each(fn p ->
-      assert Enum.find(notifications, &(&1.person_id == p.id))
-    end)
-  end
-
-  test "Person without permissions is not notified", ctx do
-    ctx = Factory.add_company_member(ctx, :person)
-
-    content = RichText.rich_text(mentioned_people: [ctx.person]) |> Jason.decode!()
-    file = create_file(ctx, false, [ctx.person.id], content)
-
-    {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-      ResourceHubFileDeleting.run(ctx.creator, file)
-    end)
-
-    activity = get_activity(file, @action)
-    dispatch_activity_notifications(activity.id)
-
-    assert notifications_count(action: @action) == 0
-    assert fetch_notifications(activity.id, action: @action) == []
-  end
-
-  #
-  # Helpers
-  #
-
-  defp create_file(ctx, send_to_everyone, people_list, description \\ nil) do
-    blob = Operately.BlobsFixtures.blob_fixture(%{author_id: ctx.creator.id, company_id: ctx.company.id})
-    Operately.BlobsFixtures.store_blob!(blob)
-
-    {:ok, files} = Operately.Operations.ResourceHubFileCreating.run(ctx.creator, ctx.hub, %{
-      files: [
-        %{
-          blob_id: blob.id,
-          name: "Some name",
-          description: description || RichText.rich_text("Content"),
-        }
-      ],
-      send_to_everyone: send_to_everyone,
-      subscription_parent_type: :resource_hub_file,
-      subscriber_ids: people_list,
-    })
-    Repo.preload(hd(files), :resource_hub)
-  end
-
-  defp get_activity(file, action) do
-    from(a in Operately.Activities.Activity,
-      where: a.action == ^action and a.content["file_id"] == ^file.id
-    )
-    |> Repo.one()
+    assert {:error, :not_found} = Operately.Operations.ResourceHubParentFolderEditing.run(ctx.creator, ctx.upload, ctx.upload.node.parent_folder_id)
+    assert {:error, :not_found} = Operately.Operations.CommentAdding.run(ctx.creator, ctx.upload, :resource_hub_file, ctx.comment.content)
+    assert {:error, :not_found} = Operately.Operations.ReactionAdding.run(ctx.creator, ctx.upload.id, :resource_hub_file, "👍")
+    assert {:error, :not_found} = Operately.Operations.ResourceHubFileEditing.run(ctx.creator, ctx.upload, %{name: ctx.upload.name, description: ctx.upload.description})
+    assert {:error, :not_found} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, ctx.upload)
   end
 end
