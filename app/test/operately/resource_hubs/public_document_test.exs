@@ -47,7 +47,8 @@ defmodule Operately.ResourceHubs.PublicDocumentTest do
     document = ctx.document |> Ecto.Changeset.change(public_token: "shared", state: :draft) |> Repo.update!()
     assert {:error, :not_found} = PublicDocument.get("shared")
     document = document |> Ecto.Changeset.change(state: :published) |> Repo.update!()
-    Repo.soft_delete!(document)
+    document = Repo.preload(document, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
     assert {:error, :not_found} = PublicDocument.get("shared")
   end
 

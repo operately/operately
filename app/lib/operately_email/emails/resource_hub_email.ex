@@ -4,26 +4,16 @@ defmodule OperatelyEmail.Emails.ResourceHubEmail do
   alias Operately.Repo
   alias Operately.ResourceHubs.{Document, File, Link, Parent, ResourceHub}
 
-  def load_document(id, opts \\ []) do
-    with_deleted = Keyword.get(opts, :with_deleted, false)
+  def load_document(id), do: load_resource(Document, id)
+  def load_file(id), do: load_resource(File, id)
+  def load_link(id), do: load_resource(Link, id)
 
-    Document.get!(:system, id: id, opts: [with_deleted: with_deleted])
-    |> Parent.preload_child_resource_hub(with_deleted: with_deleted)
-  end
+  defp load_resource(_schema, nil), do: :skip
 
-  def load_file(id) do
-    with %File{} = file <- Repo.get(File, id),
-         %{resource_hub: %ResourceHub{}} = file <- Parent.preload_child_resource_hub(file) do
-      {:ok, file}
-    else
-      _ -> :skip
-    end
-  end
-
-  def load_link(id) do
-    with %Link{} = link <- Repo.get(Link, id),
-         %{resource_hub: %ResourceHub{}} = link <- Parent.preload_child_resource_hub(link) do
-      {:ok, link}
+  defp load_resource(schema, id) do
+    with %^schema{} = resource <- Repo.get(schema, id),
+         %{resource_hub: %ResourceHub{}} = resource <- Parent.preload_child_resource_hub(resource) do
+      {:ok, resource}
     else
       _ -> :skip
     end

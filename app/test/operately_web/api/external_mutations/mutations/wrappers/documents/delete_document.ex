@@ -22,8 +22,8 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Wrappers.Documents.Delete
   end
 
   @impl true
-  def assert(response, _ctx) do
-    assert response.document.id
-    refute Map.has_key?(response, :error)
+  def assert(response, ctx) do
+    assert response.document.id == Paths.document_id(ctx.document)
+    refute Repo.get(Operately.ResourceHubs.Document, ctx.document.id, with_deleted: true)
   end
 end

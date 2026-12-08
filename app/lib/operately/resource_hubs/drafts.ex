@@ -13,7 +13,7 @@ defmodule Operately.ResourceHubs.Drafts do
       where: n.resource_hub_id == ^hub.id and is_nil(n.deleted_at)
     )
     |> Node.preload_content(author)
-    |> where([document: d], d.state == :draft and d.author_id == ^author.id and is_nil(d.deleted_at))
+    |> where([document: d], d.state == :draft and d.author_id == ^author.id)
     |> order_by([document: d], desc: d.updated_at, asc: d.id)
     |> Repo.all()
     |> Enum.filter(&(is_nil(&1.parent_folder_id) or Map.has_key?(paths, &1.parent_folder_id)))

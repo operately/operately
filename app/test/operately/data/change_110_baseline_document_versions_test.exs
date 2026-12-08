@@ -24,6 +24,7 @@ defmodule Operately.Data.Change110BaselineDocumentVersionsTest do
 
   setup do
     ensure_historical_version_columns!()
+    Repo.query!("ALTER TABLE resource_documents ADD COLUMN IF NOT EXISTS deleted_at timestamp(6)")
     :ok
   end
 

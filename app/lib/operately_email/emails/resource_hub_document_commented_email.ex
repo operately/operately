@@ -8,15 +8,16 @@ defmodule OperatelyEmail.Emails.ResourceHubDocumentCommentedEmail do
   alias Operately.Updates.Comment
 
   def send(person, activity) do
-    case Repo.get(Comment, activity.content["comment_id"]) do
-      nil -> :skip
-      comment -> send_email(person, activity, comment)
+    with {:ok, document} <- ResourceHubEmail.load_document(activity.content["document_id"]),
+         %Comment{} = comment <- Repo.get(Comment, activity.content["comment_id"]) do
+      send_email(person, activity, document, comment)
+    else
+      _ -> :skip
     end
   end
 
-  defp send_email(person, activity, comment) do
+  defp send_email(person, activity, document, comment) do
     %{author: author = %{company: company}} = Repo.preload(activity, author: :company)
-    document = ResourceHubEmail.load_document(activity.content["document_id"])
     parent = ResourceHubEmail.parent(document)
 
     company
@@ -32,16 +33,17 @@ defmodule OperatelyEmail.Emails.ResourceHubDocumentCommentedEmail do
   end
 
   def buffered_item(_person, activity) do
-    case Repo.get(Comment, activity.content["comment_id"]) do
-      nil -> :skip
-      comment -> build_buffered_item(activity, comment)
+    with {:ok, document} <- ResourceHubEmail.load_document(activity.content["document_id"]),
+         %Comment{} = comment <- Repo.get(Comment, activity.content["comment_id"]) do
+      build_buffered_item(activity, document, comment)
+    else
+      _ -> :skip
     end
   end
 
-  defp build_buffered_item(activity, comment) do
+  defp build_buffered_item(activity, document, comment) do
     author = Operately.Repo.preload(activity, :author).author
     company = Operately.Repo.preload(author, :company).company
-    document = ResourceHubEmail.load_document(activity.content["document_id"])
     parent = ResourceHubEmail.parent(document)
     %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(comment.content)
 

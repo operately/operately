@@ -49,12 +49,12 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriter do
 
   # Older exports include this column even on live rows. A non-null value
   # must still fail validation so a deleted resource cannot be resurrected.
-  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row) when table in ~w(groups goals projects project_milestones messages resource_links resource_files), do: Map.delete(row, "deleted_at")
+  defp drop_legacy_deletion_column(table, %{"deleted_at" => nil} = row) when table in ~w(groups goals projects project_milestones messages resource_documents resource_links resource_files), do: Map.delete(row, "deleted_at")
   defp drop_legacy_deletion_column(_table, row), do: row
 
   # Reject inconsistent legacy exports where only the backing node is marked deleted.
   defp validate_resource_node_deletion("resource_nodes", %{"type" => type, "deleted_at" => deleted_at})
-       when type in ["file", "link"] and not is_nil(deleted_at),
+       when type in ["document", "file", "link"] and not is_nil(deleted_at),
        do: {:error, {:invalid_value, "resource_nodes", "deleted_at", :deleted_resource_node}}
 
   defp validate_resource_node_deletion(_table, _row), do: :ok

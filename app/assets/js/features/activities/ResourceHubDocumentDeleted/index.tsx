@@ -36,7 +36,7 @@ const ResourceHubDocumentDeleted: ActivityHandler = {
     ) : (
       <React.Fragment />
     );
-    const documentName = data.document?.name ?? i18n.t("a document");
+    const documentName = data.documentName ?? data.document?.name ?? i18n.t("a document");
     const parent = visibleParentDescriptor(paths, page, data);
 
     const sentence =
@@ -84,7 +84,8 @@ const ResourceHubDocumentDeleted: ActivityHandler = {
   },
 
   NotificationTitle({ activity }: { activity: Activity }) {
-    const name = content(activity).document?.name;
+    const data = content(activity);
+    const name = data.documentName ?? data.document?.name;
     return name == null
       ? i18n.t("Deleted a document")
       : i18n.t("Deleted a document: {{documentName}}", { documentName: name });

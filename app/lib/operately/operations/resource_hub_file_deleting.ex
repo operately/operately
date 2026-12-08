@@ -4,14 +4,15 @@ defmodule Operately.Operations.ResourceHubFileDeleting do
   alias Operately.Repo
   alias Operately.Activities
   alias Operately.Notifications.SubscriptionList
-  alias Operately.ResourceHubs.{Parent, ResourceHub}
+  alias Operately.ResourceHubs.Parent
+  alias Operately.Repo.Locking
   alias Operately.Updates.{Comment, Reaction}
   alias Operately.Search.ResourceHubIndex
 
   def run(author, file) do
     Multi.new()
-    |> Multi.run(:hub, fn repo, _ -> lock_hub(repo, file.resource_hub.id) end)
-    |> Multi.run(:current, fn repo, _ -> Repo.Locking.lock_for_update(repo, file) end)
+    |> Multi.run(:hub, fn repo, _ -> Locking.lock_resource_hub(repo, file.resource_hub.id) end)
+    |> Multi.run(:current, fn repo, _ -> Locking.lock_for_update(repo, file) end)
     |> Activities.insert_sync(author.id, :resource_hub_file_deleted, fn %{current: file} ->
       %{
         resource_hub_id: file.resource_hub.id,
@@ -32,16 +33,6 @@ defmodule Operately.Operations.ResourceHubFileDeleting do
     |> case do
       {:error, step, :not_found, _} when step in [:hub, :current] -> {:error, :not_found}
       result -> Repo.extract_result(result, :file)
-    end
-  end
-
-  defp lock_hub(repo, hub_id) do
-    # Serialize with hub deletion while allowing search workers to read the hub.
-    query = from(h in ResourceHub, where: h.id == ^hub_id, select: h.id, lock: "FOR KEY SHARE")
-
-    case repo.one(query) do
-      nil -> {:error, :not_found}
-      id -> {:ok, id}
     end
   end
 end
