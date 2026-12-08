@@ -5,6 +5,8 @@ defmodule Operately.Data.Change047PopulatePublishedAtFieldInExistingPublishedDoc
   alias Operately.ResourceHubs.Document
 
   setup ctx do
+    Repo.query!("ALTER TABLE resource_documents ADD COLUMN IF NOT EXISTS deleted_at timestamp(6)")
+
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
