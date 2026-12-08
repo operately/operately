@@ -34,7 +34,7 @@ defmodule Operately.Goals.Update do
     embeds_many :checks, Operately.Goals.Update.Check, on_replace: :delete
 
     # populated with after load hooks
-    field :visible_kpi_ids, :any, virtual: true, default: []
+    field :visible_kpis, :map, virtual: true, default: %{}
     field :potential_subscribers, :any, virtual: true
     field :notifications, :any, virtual: true, default: []
     field :permissions, :any, virtual: true

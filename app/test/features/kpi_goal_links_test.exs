@@ -26,6 +26,13 @@ defmodule Operately.Features.KpiGoalLinksTest do
     |> Steps.delete_measured_target()
   end
 
+  feature "check-in authors can follow a measured reading to its source when enabled", ctx do
+    ctx
+    |> Steps.setup(:creator)
+    |> Steps.setup_measured_target()
+    |> Steps.verify_check_in_source()
+  end
+
   feature "manage a cross-space link from either detail page", ctx do
     ctx
     |> Steps.setup()

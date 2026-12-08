@@ -91,13 +91,14 @@ defmodule Operately.Goals do
   def visible_targets(:system), do: Target
 
   def visible_targets(%Person{} = person) do
-    from t in Target, where: is_nil(t.baseline_period) or t.kpi_id in subquery(visible_kpi_ids(person))
+    kpi_ids = from k in visible_kpis(person), select: k.id
+    from t in Target, where: is_nil(t.baseline_period) or t.kpi_id in subquery(kpi_ids)
   end
 
   def visible_targets(_requester), do: from(t in Target, where: false)
 
-  def visible_kpi_ids(%Person{} = person) do
-    from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id, select: k.id)
+  def visible_kpis(%Person{} = person) do
+    from(k in Operately.Kpis.Kpi, join: s in assoc(k, :space), as: :space, where: s.company_id == ^person.company_id)
     |> Operately.Access.Filters.filter_by_view_access(person.id, named_binding: :space)
   end
 
@@ -120,6 +121,12 @@ defmodule Operately.Goals do
         """, t.baseline_period, t.value, g.closed_at, t.closing_value, reading.value),
         reading_period: fragment("CASE WHEN ? IS NULL THEN ? ELSE ? END", g.closed_at, reading.period, t.closing_period)
       }
+  end
+
+  def targets_with_kpi_sources(person) do
+    from t in targets_with_current_values(person),
+      left_join: k in assoc(t, :kpi),
+      select_merge: %{kpi_name: k.name, kpi_space_id: k.space_id}
   end
 
   @doc "Copies each measured target's latest value and period in a single update when closing its goal."
