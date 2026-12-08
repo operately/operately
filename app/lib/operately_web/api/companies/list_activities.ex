@@ -20,15 +20,16 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
 
   @page_size 20
 
-  @link_actions ~w(resource_hub_link_commented resource_hub_link_created resource_hub_link_edited)
-  @resource_hub_resource_actions @link_actions ++ [
+  @actions_requiring_node ~w(
+    resource_hub_file_commented resource_hub_file_edited
+    resource_hub_link_commented resource_hub_link_created resource_hub_link_edited
+  )
+  @resource_hub_resource_actions @actions_requiring_node ++ [
     "resource_hub_document_commented",
     "resource_hub_document_inline_thread_resolution_changed",
     "resource_hub_document_created",
     "resource_hub_document_edited",
     "resource_hub_document_public_sharing_changed",
-    "resource_hub_file_commented",
-    "resource_hub_file_edited",
     "resource_hub_parent_folder_edited"
   ]
 
@@ -142,15 +143,15 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
       left_join: n in "resource_nodes",
       on: a.action in ^@resource_hub_resource_actions and n.id == fragment("(? ->> 'node_id')::uuid", a.content),
       where: is_nil(n.deleted_at),
-      # A deleted link has no node. Older activities for other resource types can omit the node.
+      # Files and links lose their nodes on deletion. Older activities for other resource types can omit the node.
       where:
         not is_nil(n.id) or
-          (a.action not in ^@link_actions and
-             (a.action != "resource_hub_parent_folder_edited" or fragment("(? ->> 'resource_type') IS DISTINCT FROM 'link'", a.content))),
+          (a.action not in ^@actions_requiring_node and
+             (a.action != "resource_hub_parent_folder_edited" or fragment("COALESCE(? ->> 'resource_type', '') NOT IN ('file', 'link')", a.content))),
       where:
         a.action != "resource_hub_file_created" or
           fragment(
-            "NOT EXISTS (SELECT 1 FROM jsonb_array_elements(? -> 'files') file_ref JOIN resource_nodes n ON n.id = ((file_ref ->> 'node_id')::uuid) WHERE n.deleted_at IS NOT NULL)",
+            "NOT EXISTS (SELECT 1 FROM jsonb_array_elements(? -> 'files') file_ref LEFT JOIN resource_nodes n ON n.id = ((file_ref ->> 'node_id')::uuid) WHERE n.id IS NULL OR n.deleted_at IS NOT NULL)",
             a.content
           )
   end

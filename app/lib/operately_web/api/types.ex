@@ -1486,6 +1486,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :space, :space, null: true
     field? :resource_hub, :resource_hub, null: true
     field? :file, :resource_hub_file, null: true
+    field? :file_name, :string, null: true
   end
 
   object :activity_content_resource_hub_file_edited, for: Operately.Activities.Content.ResourceHubFileEdited do

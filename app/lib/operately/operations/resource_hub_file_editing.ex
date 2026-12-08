@@ -11,7 +11,7 @@ defmodule Operately.Operations.ResourceHubFileEditing do
     |> Multi.update(:file, File.changeset(file, %{
       name: attrs.name,
       description: attrs.description
-    }))
+    }), stale_error_field: :id, force: true)
     |> ResourceHubIndex.enqueue_resource(:search_file, :file, fn changes -> changes.file.id end)
     |> Multi.run(:file_with_node, fn _, changes ->
       file = Map.put(changes.file, :node, file.node)
@@ -29,6 +29,9 @@ defmodule Operately.Operations.ResourceHubFileEditing do
     end)
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(file.resource_hub.project_id)
-    |> Repo.extract_result(:file_with_node)
+    |> case do
+      {:error, :file, %{errors: [id: {_, [stale: true]}]}, _} -> {:error, :not_found}
+      result -> Repo.extract_result(result, :file_with_node)
+    end
   end
 end

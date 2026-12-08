@@ -75,7 +75,7 @@ defmodule Operately.Features.CompanyTransfersRoundTripTest do
   end
 
   @tag ownership_timeout: 180_000
-  test "soft-deleted resource files survive a round trip under local storage", ctx do
+  test "deleted resource files stay gone after a round trip", ctx do
     previous_storage_type = Application.get_env(:operately, :storage_type)
     Application.put_env(:operately, :storage_type, "local")
 
@@ -84,9 +84,9 @@ defmodule Operately.Features.CompanyTransfersRoundTripTest do
     end)
 
     ctx
-    |> Steps.given_company_with_soft_deleted_file_slice_resources()
+    |> Steps.given_company_with_deleted_file_slice_resources()
     |> Steps.when_company_round_trips()
-    |> Steps.then_soft_deleted_file_slice_survives_under_local_storage()
+    |> Steps.then_deleted_file_stays_gone()
   end
 
   @tag ownership_timeout: 180_000

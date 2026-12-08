@@ -11,12 +11,10 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Activities.Content.Resourc
             nil
 
           files ->
-            Enum.map(files, fn f ->
-              f
-              |> then(& &1["file"])
-              |> ResourceHubActivity.attach_node(f["node"])
-              |> Serializer.serialize(level: :essential)
-            end)
+            files
+            |> Enum.map(&ResourceHubActivity.attach_node(&1["file"], &1["node"]))
+            |> Enum.reject(&is_nil/1)
+            |> Serializer.serialize(level: :essential)
         end
     })
   end

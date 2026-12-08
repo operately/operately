@@ -36,7 +36,7 @@ const ResourceHubFileDeleted: ActivityHandler = {
     ) : (
       <React.Fragment />
     );
-    const fileName = data.file?.name ?? i18n.t("a file");
+    const fileName = data.fileName ?? data.file?.name ?? i18n.t("a file");
     const parent = visibleParentDescriptor(paths, page, data);
 
     const sentence =
@@ -84,7 +84,8 @@ const ResourceHubFileDeleted: ActivityHandler = {
   },
 
   NotificationTitle({ activity }: { activity: Activity }) {
-    const name = content(activity).file?.name;
+    const data = content(activity);
+    const name = data.fileName ?? data.file?.name;
     return name == null ? i18n.t("Deleted a file") : i18n.t("Deleted a file: {{fileName}}", { fileName: name });
   },
 

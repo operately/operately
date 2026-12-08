@@ -12,6 +12,16 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
   end
 
   describe "insert_row/2" do
+    test "rejects deleted nodes for files and links", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator)
+
+      for type <- ["file", "link"] do
+        row = %{"id" => Ecto.UUID.generate(), "type" => type, "resource_hub_id" => ctx.hub.id, "deleted_at" => "2026-01-01T00:00:00Z"}
+
+        assert {:error, {:invalid_value, "resource_nodes", "deleted_at", :deleted_resource_node}} = RowWriter.insert_row("resource_nodes", row)
+      end
+    end
+
     test "inserts a row through its Ecto schema" do
       id = Ecto.UUID.generate()
       timestamp = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
@@ -272,6 +282,17 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
 
       assert {:error, {:unknown_columns, "resource_links", ["deleted_at"]}} =
                RowWriter.update_row("resource_links", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
+    test "imports live files from older exports and rejects deleted files", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_file(:upload, :hub)
+      row = %{"id" => ctx.upload.id, "name" => "Guide", "deleted_at" => nil}
+
+      assert :ok = RowWriter.update_row("resource_files", row)
+      assert Repo.reload!(ctx.upload).name == "Guide"
+
+      assert {:error, {:unknown_columns, "resource_files", ["deleted_at"]}} =
+               RowWriter.update_row("resource_files", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
     test "updates soft-deleted rows", ctx do

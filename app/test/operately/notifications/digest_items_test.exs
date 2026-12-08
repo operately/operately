@@ -32,18 +32,20 @@ defmodule Operately.Notifications.DigestItemsTest do
     project_discussion_submitted project_due_date_updating project_goal_connection project_goal_disconnection project_milestone_commented
     project_milestone_creation project_pausing project_resuming project_retrospective_acknowledged project_retrospective_commented
     project_reviewer_updating project_task_commented project_timeline_edited resource_hub_document_commented resource_hub_document_created
-    resource_hub_document_deleted resource_hub_document_edited resource_hub_file_commented resource_hub_file_created resource_hub_file_deleted
+    resource_hub_document_deleted resource_hub_document_edited resource_hub_file_commented resource_hub_file_created
     resource_hub_link_commented resource_hub_link_created resource_hub_link_edited space_joining
     space_task_commented task_adding task_assignee_updating task_description_change task_due_date_updating
     task_moving
   )
 
-  test "skips link deletion emails queued before the upgrade", ctx do
-    activity = activity_fixture(author_id: ctx.creator.id, action: "resource_hub_link_deleted", content: %{"link_id" => Ecto.UUID.generate()})
-    notification = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id)
+  test "skips Docs & Files deletion emails queued before the upgrade", ctx do
+    for resource <- ["file", "link"] do
+      activity = activity_fixture(author_id: ctx.creator.id, action: "resource_hub_#{resource}_deleted", content: %{"#{resource}_id" => Ecto.UUID.generate()})
+      notification = notification_fixture(activity_id: activity.id, person_id: ctx.creator.id)
 
-    assert :skip = DigestItems.buffered_item(ctx.creator, activity)
-    assert {:ok, :skipped} = Operately.Notifications.EmailWorker.deliver(notification)
+      assert :skip = DigestItems.buffered_item(ctx.creator, activity)
+      assert {:ok, :skipped} = Operately.Notifications.EmailWorker.deliver(notification)
+    end
   end
 
   test "every implemented buffered activity translates without changing item metadata", ctx do

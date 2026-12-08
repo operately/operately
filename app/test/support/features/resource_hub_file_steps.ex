@@ -210,16 +210,6 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
     })
   end
 
-  step :assert_file_deleted_notification_sent, ctx do
-    ctx
-    |> UI.login_as(ctx.other_user)
-    |> NotificationsSteps.visit_notifications_page()
-    |> NotificationsSteps.assert_activity_notification(%{
-      author: ctx.creator,
-      action: "Deleted a file: Some File"
-    })
-  end
-
   #
   # Emails
   #
@@ -230,16 +220,6 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
       where: ctx.space.name,
       to: ctx.other_user,
       action: "commented on: #{ctx.file.name}",
-      author: ctx.creator
-    })
-  end
-
-  step :assert_file_deleted_email_sent, ctx do
-    ctx
-    |> EmailSteps.assert_activity_email_sent(%{
-      where: ctx.space.name,
-      to: ctx.other_user,
-      action: "deleted a file: Some File",
       author: ctx.creator
     })
   end
