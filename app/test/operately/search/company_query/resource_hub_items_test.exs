@@ -47,7 +47,8 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItemsTest do
 
   test "excludes drafts, deleted resources, deleted nodes, and deleted owners", ctx do
     draft = ctx.document |> Ecto.Changeset.change(state: :draft) |> Repo.update!()
-    Repo.soft_delete!(ctx.resource_file)
+    file = Repo.preload(ctx.resource_file, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, file)
     ctx.link |> Repo.preload(:node) |> Map.fetch!(:node) |> Repo.soft_delete!()
     assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
 

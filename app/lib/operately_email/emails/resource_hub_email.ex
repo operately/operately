@@ -32,8 +32,9 @@ defmodule OperatelyEmail.Emails.ResourceHubEmail do
   def load_files(file_ids) do
     from(f in File,
       join: n in assoc(f, :node),
+      join: hub in assoc(n, :resource_hub),
       where: f.id in ^file_ids and is_nil(n.deleted_at),
-      preload: [node: {n, [:parent_folder, resource_hub: [:space, project: :group, goal: :group]]}]
+      preload: [node: {n, [:parent_folder, resource_hub: {hub, [:space, project: :group, goal: :group]}]}]
     )
     |> Repo.all()
     |> Enum.map(fn file -> %{file | resource_hub: file.node.resource_hub} end)
