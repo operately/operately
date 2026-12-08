@@ -19,6 +19,7 @@ interface Props {
   onSave?: () => void;
   saving?: boolean;
   adjusted: boolean;
+  showCompletionDate: boolean;
   scopeName: string;
   spaceId?: string;
 }
@@ -31,11 +32,12 @@ export function Toolbar({
   onOrganize,
   saving,
   adjusted,
+  showCompletionDate,
   scopeName,
   spaceId,
 }: Props) {
   const { t } = useTranslation();
-  const labels = columnLabels(t);
+  const labels = columnLabels(t, showCompletionDate);
   const { phone, visibleColumns } = useTableLayout(view.columns);
   const resetButton = adjusted && view.filters.length > 0 && (
     <SecondaryButton size="xs" onClick={onReset} testId="work-map-reset-view">

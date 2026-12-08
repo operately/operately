@@ -94,6 +94,7 @@ const items = [
           owner: filip,
           state: "closed",
           status: "achieved",
+          completedOn: "2026-11-04T12:00:00Z",
         }),
       ],
     },
@@ -499,12 +500,37 @@ export const NestedSpaceMap: Story = {
   },
 };
 
+export const ClosedParentWithActiveProject: Story = {
+  args: {
+    items: [
+      item("Launch the partner program", 100, "2026-11-30", "", {
+        type: "goal",
+        state: "closed",
+        status: "achieved",
+        children: [item("Publish the partner guide", 60, "2026-12-10", "Review the draft")],
+      }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const parent = within(canvas.getByRole("row", { name: /Launch the partner program/ }));
+    await expect(parent.getByRole("cell", { name: "Achieved" })).toBeVisible();
+    const title = parent.getByText("Launch the partner program", { exact: true });
+    await expect(getComputedStyle(title).textDecorationLine).toContain("line-through");
+    await expect(parent.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "Publish the partner guide" })).toBeVisible();
+  },
+};
+
 export const CompletedProjects: Story = {
   args: { view: projectView("closed") },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    if (window.innerWidth >= 1024) {
+      await expect(canvasElement.querySelector('time[datetime="2026-11-04T12:00:00Z"]')).toBeVisible();
+    }
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(4);
-    await expect(canvas.getAllByText("Parent goal")).toHaveLength(2);
+    await expect(within(canvas.getByRole("table")).getAllByRole("button", { expanded: true })).toHaveLength(2);
     await expect(canvas.getByRole("status")).toHaveTextContent("2 matching projects");
     const toggle = canvas.getByRole("button", { expanded: true, name: /Grow adoption/ });
     toggle.focus();

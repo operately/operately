@@ -75,6 +75,13 @@ export function WorkMapV2Page({
   }
   const typeFilter = view.filters.find((f) => f.field === "work_type" && f.operator !== "is_not");
   const onlyType = typeFilter?.values.length === 1 ? typeFilter.values[0] : undefined;
+  const showCompletionDate = view.filters.some(
+    ({ field, operator, values }) =>
+      field === "lifecycle" &&
+      (operator === "is_not"
+        ? values.includes("active") && values.includes("paused") && !values.includes("closed")
+        : values.length === 1 && values[0] === "closed"),
+  );
   const summary =
     onlyType === "project"
       ? tn("1 matching project", "{{count}} matching projects", counts.project)
@@ -130,6 +137,7 @@ export function WorkMapV2Page({
           {items.length > 0 && (
             <Toolbar
               items={items}
+              showCompletionDate={showCompletionDate}
               view={view}
               onChange={onViewChange}
               onReset={onReset}
@@ -153,6 +161,7 @@ export function WorkMapV2Page({
                   reviewerEditing={reviewerEditing}
                   quickAdd={addWork.quickAdd}
                   rows={visible}
+                  showCompletionDate={showCompletionDate}
                   columns={view.columns}
                   onToggle={toggle}
                   formattedTimePreferences={formattedTimePreferences}
