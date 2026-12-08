@@ -423,9 +423,9 @@
         "goal",
         "milestone",
         "document",
-        "kpi",
         "project_check_in",
         "project_retrospective",
+        "kpi",
         "project_discussion",
         "goal_discussion",
         "space_discussion",
@@ -17374,6 +17374,17 @@
             "name": "file",
             "type": {
               "name": "resource_hub_file",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "file_name",
+            "type": {
+              "name": "string",
               "kind": "named"
             },
             "optional": true,

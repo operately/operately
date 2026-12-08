@@ -128,9 +128,8 @@ defmodule OperatelyWeb.Api.Comments.List do
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
-      where: f.id == ^id and c.entity_type == :resource_hub_file
+      where: f.id == ^id and is_nil(node.deleted_at) and c.entity_type == :resource_hub_file
     )
-    |> filter_active_resource_hub_item()
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)
     |> Repo.all()

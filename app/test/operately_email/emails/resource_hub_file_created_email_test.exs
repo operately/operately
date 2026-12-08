@@ -3,6 +3,7 @@ defmodule OperatelyEmail.Emails.ResourceHubFileCreatedEmailTest do
 
   import Operately.ActivitiesFixtures
 
+  alias Operately.Operations.ResourceHubFileDeleting
   alias OperatelyEmail.Emails.ResourceHubFileCreatedEmail
   alias OperatelyWeb.Paths
 
@@ -19,7 +20,7 @@ defmodule OperatelyEmail.Emails.ResourceHubFileCreatedEmailTest do
     end
   end
 
-  test "buffered multi-file upload links to the containing folder" do
+  test "queued upload emails link to surviving files and skip when all are deleted" do
     ctx =
       %{}
       |> Factory.setup()
@@ -42,5 +43,15 @@ defmodule OperatelyEmail.Emails.ResourceHubFileCreatedEmailTest do
 
     item = ResourceHubFileCreatedEmail.buffered_item(ctx.creator, activity)
     assert item.item_url == Paths.to_url(Paths.folder_path(ctx.company, ctx.folder))
+
+    first = Repo.preload(ctx.first, [:node, :resource_hub])
+    assert {:ok, _} = ResourceHubFileDeleting.run(ctx.creator, first)
+    item = ResourceHubFileCreatedEmail.buffered_item(ctx.creator, activity)
+    assert item.headline == ~s(uploaded the file "#{ctx.second.name}")
+
+    second = Repo.preload(ctx.second, [:node, :resource_hub])
+    assert {:ok, _} = ResourceHubFileDeleting.run(ctx.creator, second)
+    assert :skip = ResourceHubFileCreatedEmail.buffered_item(ctx.creator, activity)
+    assert :skip = ResourceHubFileCreatedEmail.send(ctx.creator, activity)
   end
 end

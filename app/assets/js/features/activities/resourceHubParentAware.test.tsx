@@ -319,6 +319,12 @@ describe("resource hub activity parent-aware rendering", () => {
     expect(ResourceHubLinkDeleted.NotificationTitle({ activity })).toBe("Deleted a link: Handbook");
   });
 
+  it("shows the saved filename after the file has been deleted", () => {
+    const activity: any = { content: { fileName: "Handbook.pdf", file: null } };
+
+    expect(ResourceHubFileDeleted.NotificationTitle({ activity })).toBe("Deleted a file: Handbook.pdf");
+  });
+
   it("uses short notification titles when the resource name is missing", () => {
     const activity: any = { content: {} };
 

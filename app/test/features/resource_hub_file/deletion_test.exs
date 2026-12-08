@@ -17,14 +17,6 @@ defmodule Operately.Features.ResourceHubFile.DeletionTest do
       |> Steps.assert_file_deleted_on_company_feed()
     end
 
-    feature "deleting file sends notifications", ctx do
-      ctx
-      |> Steps.given_file_exists()
-      |> delete_resource_from_nodes_list("Some File", :file)
-      |> Steps.assert_file_deleted_notification_sent()
-      |> Steps.assert_file_deleted_email_sent()
-    end
-
     feature "delete file from content list", ctx do
       ctx
       |> Steps.given_file_exists()
