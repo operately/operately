@@ -9494,10 +9494,10 @@ msgstr "Não foi possível salvar a visualização padrão"
 msgid "Couldn’t save the map order"
 msgstr "Não foi possível salvar a ordem do mapa"
 
-#.frontend
-#: assets/js/models/kpis/useKpiGoalLinks.ts:23
-msgid "Couldn’t update the KPI link."
-msgstr "Não foi possível atualizar o vínculo do KPI."
+#~ #.frontend
+#~ #: assets/js/models/kpis/useKpiGoalLinks.ts:23
+#~ msgid "Couldn’t update the KPI link."
+#~ msgstr "Não foi possível atualizar o vínculo do KPI."
 
 #.frontend
 #: assets/js/pages/WorkMapV2Page/useReviewerEditing.ts:46
@@ -11580,8 +11580,6 @@ msgstr "Insira zero ou um número positivo de dias."
 #: assets/js/models/comments/useOptimisticComments.tsx:94
 #: assets/js/models/goals/useGoalTargets.ts:65
 #: assets/js/models/goals/useGoalTargets.ts:89
-#: assets/js/models/kpis/useKpiGoalLinks.ts:23
-#: assets/js/models/kpis/useKpiGoalLinks.ts:88
 #: assets/js/models/milestones/useMilestoneCompletion.ts:33
 #: assets/js/models/milestones/useMilestoneCompletion.ts:73
 #: assets/js/models/projects/useProjectMilestoneOrdering.ts:132
@@ -14273,8 +14271,6 @@ msgstr "Link"
 #.frontend
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:72
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:39
-#: ../turboui/src/KpiGoalLinks/index.tsx:34
-#: ../turboui/src/KpiGoalLinks/index.tsx:72
 msgid "Link KPI"
 msgstr "Vincular KPI"
 
@@ -14283,10 +14279,10 @@ msgstr "Vincular KPI"
 msgid "Link Title"
 msgstr "Título do link"
 
-#.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:297
-msgid "Link a goal"
-msgstr "Vincular um objetivo"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:297
+#~ msgid "Link a goal"
+#~ msgstr "Vincular um objetivo"
 
 #.frontend
 #: ../turboui/src/InvitePeoplePage/InviteLinkSection.tsx:54
@@ -14378,15 +14374,15 @@ msgstr "Link:"
 msgid "Link: %{url}"
 msgstr "Link: %{url}"
 
-#.frontend
-#: ../turboui/src/KpiGoalLinks/index.tsx:33
-msgid "Linked KPIs"
-msgstr "KPIs vinculados"
+#~ #.frontend
+#~ #: ../turboui/src/KpiGoalLinks/index.tsx:33
+#~ msgid "Linked KPIs"
+#~ msgstr "KPIs vinculados"
 
-#.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:284
-msgid "Linked goal"
-msgstr "Objetivo vinculado"
+#~ #.frontend
+#~ #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:284
+#~ msgid "Linked goal"
+#~ msgstr "Objetivo vinculado"
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:29
@@ -14507,9 +14503,6 @@ msgstr "Carregando..."
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:85
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:93
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:61
-#: ../turboui/src/KpiGoalLinks/index.tsx:52
-#: ../turboui/src/KpiGoalLinks/index.tsx:106
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:294
 #: ../turboui/src/WorkMapV2/PinManager.tsx:232
 #: ../turboui/src/CompanyKpisPage/index.tsx:127
 msgid "Loading…"
@@ -16072,7 +16065,6 @@ msgstr "Ninguém será notificado quando alguém comentar nesta tarefa."
 #: ../turboui/src/GoalField/index.tsx:295
 #: ../turboui/src/SelectLocalization/index.ts:57
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:63
-#: ../turboui/src/KpiGoalLinks/index.tsx:108
 msgid "No options"
 msgstr "Nenhuma opção"
 
@@ -16282,7 +16274,6 @@ msgstr "Nenhum trabalho para mostrar."
 #: lib/operately/md/space.ex:96
 #: lib/operately/md/task.ex:149
 #: lib/operately/md/task.ex:152
-#: ../turboui/src/KpiGoalLinks/index.tsx:55
 msgid "None"
 msgstr "Nenhum"
 
@@ -19246,8 +19237,6 @@ msgstr "Notas da retrospectiva:"
 #: ../turboui/src/TaskPage/MoveModal.tsx:253
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:89
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:58
-#: ../turboui/src/KpiGoalLinks/index.tsx:136
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:289
 msgid "Retry"
 msgstr "Tentar novamente"
 
@@ -19801,7 +19790,6 @@ msgstr "Índice de busca"
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:44
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:50
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:51
-#: ../turboui/src/KpiGoalLinks/index.tsx:35
 #: ../turboui/src/WorkMapV2/PinManager.tsx:189
 #: ../turboui/src/WorkMapV2/PinManager.tsx:190
 #: ../turboui/src/CompanyKpisPage/index.tsx:87
@@ -20827,7 +20815,6 @@ msgstr "Algo deu errado ao usar este link de convite."
 #: ../turboui/src/SpaceKpisPage/LogUpdateForm.tsx:72
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:61
 #: ../turboui/src/TitleSetupPrompt/index.tsx:90
-#: assets/js/models/kpis/useKpiGoalLinks.ts:88
 #: assets/js/models/projects/useProjectContributorActions.tsx:91
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
@@ -20835,8 +20822,6 @@ msgstr "Algo deu errado ao usar este link de convite."
 #: assets/js/pages/GoalDiscussionPage/index.tsx:88
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:254
-#: ../turboui/src/KpiGoalLinks/index.tsx:134
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:287
 #: assets/js/pages/SpaceKpisPage/page.tsx:250
 msgid "Something went wrong. Please try again."
 msgstr "Algo deu errado. Tente novamente."
@@ -24001,14 +23986,13 @@ msgstr "Armazenamento ilimitado"
 
 #.frontend
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:132
-#: ../turboui/src/KpiGoalLinks/index.tsx:84
 msgid "Unlink"
 msgstr "Remover link"
 
-#.frontend
-#: ../turboui/src/KpiGoalLinks/index.tsx:82
-msgid "Unlink %{name}"
-msgstr "Desvincular %{name}"
+#~ #.frontend
+#~ #: ../turboui/src/KpiGoalLinks/index.tsx:82
+#~ msgid "Unlink %{name}"
+#~ msgstr "Desvincular %{name}"
 
 #.elixir
 #: lib/operately/md/workmap.ex:92

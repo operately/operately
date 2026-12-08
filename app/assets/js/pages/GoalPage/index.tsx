@@ -1,5 +1,4 @@
 import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
-import { useKpiGoalLinks } from "@/models/kpis/useKpiGoalLinks";
 import i18n from "@/i18n";
 import { useSpaceSearch } from "@/models/spaces";
 import { useParentGoalSearch } from "@/models/goals/useParentGoalSearch";
@@ -56,7 +55,6 @@ function Page() {
   }, [docs.refresh, refresh]);
   const currentUser = useMe();
   const showKpiTargets = useWorkMapV2Enabled();
-  const kpiLinks = useKpiGoalLinks(goal.id, showKpiTargets);
 
   const kpiTargetEditor = useKpiTargetEditor(goal.id, showKpiTargets && goal.permissions.canEdit);
 
@@ -222,7 +220,6 @@ function Page() {
 
   const props: GoalPage.Props = {
     ...spaceProps,
-    kpiLinks,
     kpiTargetEditor,
     closeLink: paths.goalClosePath(goal.id),
     reopenLink: paths.goalReopenPath(goal.id),

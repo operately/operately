@@ -3,7 +3,6 @@ defmodule Operately.Kpis.Kpi do
   use Operately.Repo.Getter
 
   schema "kpis" do
-    belongs_to :goal, Operately.Goals.Goal
     belongs_to :space, Operately.Groups.Group, foreign_key: :space_id
     belongs_to :champion, Operately.People.Person, foreign_key: :champion_id
     belongs_to :subscription_list, Operately.Notifications.SubscriptionList, foreign_key: :subscription_list_id

@@ -286,7 +286,6 @@ function KpisContent(props: KpisContentProps) {
         goalPath={props.goalPath}
         kpi={selectedKpi}
         fields={openKpi}
-        goalLink={props.goalLink}
         canManage={props.canManage}
         canComment={props.canComment}
         championSearch={props.championSearch}

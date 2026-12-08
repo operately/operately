@@ -2,22 +2,22 @@ defmodule Operately.Features.CompanyKpisTest do
   use Operately.FeatureCase
 
   alias Operately.Support.Features.CompanyKpisSteps, as: Steps
-  alias Operately.Support.Features.KpiGoalLinksSteps, as: LinkedKpis
+  alias Operately.Support.Features.KpiGoalTargetsSteps, as: Targets
 
   feature "browse company KPIs from the Work Map and return to filtered results", ctx do
     ctx
-    |> LinkedKpis.setup(:creator)
+    |> Targets.setup()
     |> Steps.setup_index_readings()
     |> Steps.open_from_work_map()
     |> Steps.filter_and_follow_kpi()
-    |> LinkedKpis.visit_measured_goal()
+    |> Targets.visit_measured_goal()
     |> Steps.return_to_index()
     |> Steps.create_kpi_in_metrics()
   end
 
   feature "pin and unpin filtered KPIs on the company Work Map", ctx do
     ctx
-    |> LinkedKpis.setup(:creator)
+    |> Targets.setup()
     |> Steps.manage_filtered_pins()
   end
 
@@ -43,7 +43,7 @@ defmodule Operately.Features.CompanyKpisTest do
   end
 
   feature "direct visits to the disabled index return to the company Work Map", ctx do
-    ctx = LinkedKpis.setup(ctx, :creator)
+    ctx = Targets.setup(ctx)
 
     ctx
     |> Factory.disable_feature("work_map_v2")

@@ -105,7 +105,6 @@ export namespace GoalPage {
 
   interface CommonProps {
     kpiTargetEditor?: import("./KpiTargetForm").KpiTargetEditor;
-    kpiLinks: import("../KpiGoalLinks").KpiGoalLinksProps | false;
     preview?: boolean;
     closeLink: string;
     reopenLink: string;
