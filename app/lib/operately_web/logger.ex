@@ -4,6 +4,8 @@ defmodule OperatelyWeb.Logger do
 
   @behaviour Plug
 
+  @redacted "[REDACTED]"
+
   def init(opts), do: opts
 
   def call(conn, _opts) do
@@ -59,7 +61,17 @@ defmodule OperatelyWeb.Logger do
   end
 
   defp create_path_info(conn) do
-    conn.request_path <> " "
+    # Decode after splitting, as Phoenix does, so an encoded slash stays in its segment.
+    redacted_path =
+      case Enum.map(conn.path_info, &URI.decode/1) do
+        ["public", "documents", _token] -> "/public/documents/#{@redacted}"
+        ["public", "documents", _token, "blobs", _id] -> "/public/documents/#{@redacted}/blobs/#{List.last(conn.path_info)}"
+        [join, _token] -> if String.downcase(join, :ascii) == "join", do: "/join/#{@redacted}"
+        [join, _token, full] -> if String.downcase(join, :ascii) == "join" and String.downcase(full, :ascii) == "full", do: "/join/#{@redacted}/full"
+        _ -> nil
+      end
+
+    (redacted_path || conn.request_path) <> " "
   end
 
   defp create_status_info(conn) do
