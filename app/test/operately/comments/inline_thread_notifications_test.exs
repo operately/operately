@@ -4,7 +4,8 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
   alias Operately.Activities.Activity
   alias Operately.Notifications.{Subscription, SubscriptionList}
   alias Operately.Operations.{InlineThreadReplying, InlineThreadResolving, InlineThreadReopening}
-  alias Operately.Support.RichText
+  alias Operately.ResourceHubs.Notifications
+  alias Operately.Support.{QueryCounter, RichText}
 
   setup ctx do
     ctx
@@ -34,6 +35,31 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     assert Enum.sort(Repo.all(from n in Operately.Notifications.Notification, where: n.activity_id == ^activity.id, select: n.person_id)) == Enum.sort([ctx.member.id, ctx.subscriber.id])
   end
 
+  test "recipient lookup checks access in one query for one or many candidates", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space_member(:viewer, :space, permissions: :view_access)
+      |> Factory.add_space_member(:no_access, :space, permissions: :no_access)
+
+    ctx = thread(ctx, mentions([ctx.member]))
+    activity = activity(ctx.thread)
+
+    {recipients, reads} = QueryCounter.count_selects(["inline_threads"], fn -> InlineThreadNotifications.recipients(activity) end)
+    assert recipients == [ctx.member.id]
+    assert reads == %{"inline_threads" => 2}
+
+    list = Repo.get!(SubscriptionList, ctx.document.subscription_list_id)
+    list |> Ecto.Changeset.change(send_to_everyone: true) |> Repo.update!()
+
+    subscribers = Notifications.get_document_subscribers(ctx.document.id)
+    eligible_ids = [ctx.member.id, ctx.subscriber.id, ctx.viewer.id]
+    assert Enum.sort(subscribers) == Enum.sort([ctx.creator.id, ctx.no_access.id | eligible_ids])
+
+    {recipients, reads} = QueryCounter.count_selects(["inline_threads"], fn -> InlineThreadNotifications.recipients(activity) end)
+    assert Enum.sort(recipients) == Enum.sort(eligible_ids)
+    assert reads == %{"inline_threads" => 2}
+  end
+
   test "replies notify document subscribers even when they have not joined the thread", ctx do
     {:ok, _} = Operately.Notifications.create_subscription(%{subscription_list_id: ctx.document.subscription_list_id, person_id: ctx.subscriber.id, type: :invited})
     ctx = thread(ctx, mentions([ctx.member]))
@@ -55,7 +81,10 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     {:ok, replied} = InlineThreadReplying.run(ctx.creator, ctx.thread, mentions([ctx.member]))
     [reply] = Enum.reject(replied.messages, &(&1.id == hd(ctx.thread.messages).id))
     activity = Repo.one!(from a in Activity, where: fragment("?->>'comment_id'", a.content) == ^reply.id)
-    assert InlineThreadNotifications.recipients(activity) == []
+
+    {recipients, reads} = QueryCounter.count_selects(["inline_threads"], fn -> InlineThreadNotifications.recipients(activity) end)
+    assert recipients == []
+    assert reads == %{"inline_threads" => 1}
     assert Repo.reload!(subscription).canceled
   end
 
@@ -80,6 +109,15 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     ctx.member |> Ecto.Changeset.change(suspended_at: nil) |> Repo.update!()
     document = Repo.preload(ctx.document, [:node, :resource_hub])
     assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
+    assert InlineThreadNotifications.recipients(activity) == []
+  end
+
+  test "unpublished documents exclude notification recipients", ctx do
+    ctx = thread(ctx, mentions([ctx.member]))
+    activity = activity(ctx.thread)
+    assert InlineThreadNotifications.recipients(activity) == [ctx.member.id]
+
+    ctx.document |> Ecto.Changeset.change(state: :draft, published_at: nil) |> Repo.update!()
     assert InlineThreadNotifications.recipients(activity) == []
   end
 
@@ -133,6 +171,17 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     assert {:ok, nil} = Operately.Operations.InlineThreadMessageDeleting.run(ctx.creator, ctx.thread, message)
     assert Repo.get(SubscriptionList, list.id)
     assert Repo.exists?(from s in Subscription, where: s.subscription_list_id == ^list.id and s.person_id == ^ctx.member.id)
+    assert InlineThreadNotifications.recipients(activity) == []
+  end
+
+  test "a deleted triggering comment excludes recipients when the thread remains", ctx do
+    ctx = thread(ctx, mentions([ctx.member]))
+    activity = activity(ctx.thread)
+    [message] = ctx.thread.messages
+    assert InlineThreadNotifications.recipients(activity) == [ctx.member.id]
+
+    {:ok, thread} = InlineThreadReplying.run(ctx.creator, ctx.thread, RichText.rich_text("Follow-up"))
+    assert {:ok, %Operately.Comments.InlineThread{}} = Operately.Operations.InlineThreadMessageDeleting.run(ctx.creator, thread, message)
     assert InlineThreadNotifications.recipients(activity) == []
   end
 

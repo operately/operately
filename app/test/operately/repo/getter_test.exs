@@ -362,6 +362,12 @@ defmodule Operately.Repo.GetterTest do
       assert {:error, :not_found} = ProfiledProject.get(ctx.project_editor, id: ctx.template_project.id)
     end
 
+    test "authorized_person_ids returns distinct viewers in candidate order", ctx do
+      candidates = [ctx.multi_path_user.id, ctx.space_viewer.id, ctx.project_editor.id, ctx.multi_path_user.id]
+
+      assert ProfiledProject.authorized_person_ids(candidates, id: ctx.regular_project.id) == [ctx.multi_path_user.id, ctx.project_editor.id]
+    end
+
     test "allows a named profile to replace both scope and access context", ctx do
       assert {:ok, project} =
                ProfiledProject.get(ctx.space_viewer,
