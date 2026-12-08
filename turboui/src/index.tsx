@@ -208,6 +208,7 @@ export { SidebarNotificationSection } from "./SidebarSection";
 export { SpaceCard, SpaceCardGrid } from "./SpaceCards";
 export type { SpaceCardProps } from "./SpaceCards";
 export { SpaceField } from "./SpaceField";
+export { KpiReadingSource } from "./GoalTargetList/KpiReadingSource";
 export { CompanyKpisPage } from "./CompanyKpisPage";
 export { CompanyKpiTable, type CompanyKpiTableProps } from "./CompanyKpiTable";
 export { SpaceKpisPage } from "./SpaceKpisPage";

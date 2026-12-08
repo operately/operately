@@ -89,6 +89,19 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
     |> Map.put(:entry, entry)
   end
 
+  step :verify_check_in_source, ctx do
+    form = Paths.goal_check_in_new_path(ctx.company, ctx.goal)
+    source = "a[href$='/spaces/#{Paths.space_id(ctx.metrics.id)}/kpis/#{Paths.kpi_id(ctx.kpi.id)}']"
+
+    ctx
+    |> UI.visit(form)
+    |> UI.assert_has(css: source <> "[target='_blank']")
+    |> Factory.disable_feature("work_map_v2")
+    |> UI.visit(form)
+    |> UI.assert_has(Wallaby.Query.css("input[data-test-id^='target-input-']", minimum: 1))
+    |> UI.refute_has(css: source)
+  end
+
   step :visit_target_source, ctx do
     row = UI.testid(["target", ctx.target.name])
 
