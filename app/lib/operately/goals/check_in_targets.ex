@@ -50,7 +50,7 @@ defmodule Operately.Goals.CheckInTargets do
   def measured?(target), do: not is_nil(target.baseline_period)
 
   def visible_targets(%Update{} = update) do
-    Enum.filter(update.targets || [], fn t -> not measured?(t) or t.kpi_id in update.visible_kpi_ids end)
+    Enum.filter(update.targets || [], fn t -> not measured?(t) or Map.has_key?(update.visible_kpis, t.kpi_id) end)
   end
 
   def load_last_check_in_visibility(%Goal{last_update: %Update{} = update} = goal, %Person{} = person) do
@@ -76,8 +76,12 @@ defmodule Operately.Goals.CheckInTargets do
     case ids do
       [] -> updates
       _ ->
-        visible = Repo.all(from k in Goals.visible_kpi_ids(person), where: k.id in ^Enum.uniq(ids)) |> MapSet.new()
-        Enum.map(updates, &%{&1 | visible_kpi_ids: visible})
+        visible =
+          from(k in Goals.visible_kpis(person), where: k.id in ^Enum.uniq(ids), select: {k.id, map(k, [:id, :name, :space_id])})
+          |> Repo.all()
+          |> Map.new()
+
+        Enum.map(updates, &%{&1 | visible_kpis: visible})
     end
   end
 end

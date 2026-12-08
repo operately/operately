@@ -1904,6 +1904,9 @@ export interface GoalRetrospective {
 }
 
 export interface GoalTargetUpdates {
+  kpiId?: Id | null;
+  kpiName?: string | null;
+  kpiSpaceId?: Id | null;
   baselinePeriod?: string | null;
   id?: string | null;
   index?: number | null;

@@ -20413,6 +20413,11 @@ msgid "Source"
 msgstr "Fuente"
 
 #.frontend
+#: ../turboui/src/GoalTargetList/KpiReadingSource.tsx:10
+msgid "Source KPI"
+msgstr "KPI de origen"
+
+#.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:289
 msgid "Source scan"
 msgstr "Análisis de la fuente"

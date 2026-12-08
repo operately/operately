@@ -83,12 +83,11 @@ defmodule OperatelyWeb.Api.Goals.Get do
   end
 
   defp preload(inputs, person) do
-    targets = Operately.Goals.targets_with_current_values(person)
     targets =
       if inputs[:include_kpi_targets] do
-        from t in targets, left_join: k in assoc(t, :kpi), select_merge: %{kpi_name: k.name, kpi_space_id: k.space_id}
+        Operately.Goals.targets_with_kpi_sources(person)
       else
-        from t in targets, where: is_nil(t.baseline_period)
+        from t in Operately.Goals.targets_with_current_values(person), where: is_nil(t.baseline_period)
       end
 
     Inputs.parse_includes(inputs,
