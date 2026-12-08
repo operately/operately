@@ -1540,11 +1540,11 @@ msgstr "%{author} a supprimé un commentaire sur la tâche <task>%{taskName}</ta
 msgid "%{author} deleted a document: %{document_name}"
 msgstr "%{author} a supprimé un document : %{document_name}"
 
-#.elixir
-#: lib/operately_email/templates/resource_hub_file_deleted.html.eex:1
-#: lib/operately_email/templates/resource_hub_file_deleted.text.eex:1
-msgid "%{author} deleted a file: %{file_name}"
-msgstr "%{author} a supprimé un fichier : %{file_name}"
+#~ #.elixir
+#~ #: lib/operately_email/templates/resource_hub_file_deleted.html.eex:1
+#~ #: lib/operately_email/templates/resource_hub_file_deleted.text.eex:1
+#~ msgid "%{author} deleted a file: %{file_name}"
+#~ msgstr "%{author} a supprimé un fichier : %{file_name}"
 
 #.frontend
 #: assets/js/features/activities/ProjectKeyResourceDeleted/index.tsx:42
@@ -2814,14 +2814,14 @@ msgid "%{author} updated this space"
 msgstr "%{author} a mis à jour cet espace"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_created_email.ex:45
+#: lib/operately_email/emails/resource_hub_file_created_email.ex:47
 msgid "%{author} uploaded 1 file"
 msgid_plural "%{author} uploaded %{count} files"
 msgstr[0] "%{author} a ajouté %{count} fichier"
 msgstr[1] "%{author} a ajouté %{count} fichiers"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_created_email.ex:42
+#: lib/operately_email/emails/resource_hub_file_created_email.ex:44
 msgid "%{author} uploaded the file \"%{file_name}\""
 msgstr "%{author} a ajouté le fichier « %{file_name} »"
 
@@ -3584,10 +3584,8 @@ msgstr "(%{location}) %{author} a copié un document : %{document_name}"
 msgid "(%{location}) %{author} deleted a document: %{document_name}"
 msgstr "(%{location}) %{author} a supprimé un document : %{document_name}"
 
-#.elixir
-#: lib/operately_email/emails/resource_hub_file_deleted_email.ex:19
-msgid "(%{location}) %{author} deleted a file: %{file_name}"
-msgstr "(%{location}) %{author} a supprimé un fichier : %{file_name}"
+#~ msgid "(%{location}) %{author} deleted a file: %{file_name}"
+#~ msgstr "(%{location}) %{author} a supprimé un fichier : %{file_name}"
 
 #~ #.elixir
 #~ #: lib/operately_email/emails/resource_hub_link_deleted_email.ex:19
@@ -3617,14 +3615,14 @@ msgid "(%{location}) %{author} updated the document \"%{document_name}\""
 msgstr "(%{location}) %{author} a mis à jour le document « %{document_name} »"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_created_email.ex:35
+#: lib/operately_email/emails/resource_hub_file_created_email.ex:37
 msgid "(%{location}) %{author} uploaded 1 file"
 msgid_plural "(%{location}) %{author} uploaded %{count} files"
 msgstr[0] "(%{location}) %{author} a ajouté %{count} fichier"
 msgstr[1] "(%{location}) %{author} a ajouté %{count} fichiers"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_created_email.ex:32
+#: lib/operately_email/emails/resource_hub_file_created_email.ex:34
 msgid "(%{location}) %{author} uploaded the file \"%{file_name}\""
 msgstr "(%{location}) %{author} a ajouté le fichier « %{file_name} »"
 
@@ -10097,12 +10095,12 @@ msgid "Deleted a document: %{documentName}"
 msgstr "A supprimé un document : %{documentName}"
 
 #.frontend
-#: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:88
+#: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:89
 msgid "Deleted a file"
 msgstr "A supprimé un fichier"
 
 #.frontend
-#: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:88
+#: assets/js/features/activities/ResourceHubFileDeleted/index.tsx:89
 msgid "Deleted a file: %{fileName}"
 msgstr "A supprimé un fichier : %{fileName}"
 
@@ -14027,7 +14025,6 @@ msgstr "Lien non mis à jour"
 #: lib/operately_email/templates/resource_hub_file_commented.text.eex:3
 #: lib/operately_email/templates/resource_hub_file_created.text.eex:4
 #: lib/operately_email/templates/resource_hub_file_created.text.eex:6
-#: lib/operately_email/templates/resource_hub_file_deleted.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_commented.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_created.text.eex:3
 #: lib/operately_email/templates/resource_hub_link_edited.text.eex:3
@@ -24086,7 +24083,6 @@ msgstr "Voir la discussion"
 
 #.elixir
 #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
-#: lib/operately_email/templates/resource_hub_file_deleted.html.eex:6
 msgid "View Docs & Files"
 msgstr "Voir les documents et fichiers"
 
@@ -25668,7 +25664,7 @@ msgid "commented on the document \"%{document_name}\""
 msgstr "a commenté le document « %{document_name} »"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_commented_email.ex:39
+#: lib/operately_email/emails/resource_hub_file_commented_email.ex:42
 msgid "commented on the file \"%{file_name}\""
 msgstr "a commenté le fichier « %{file_name} »"
 
@@ -25800,10 +25796,8 @@ msgstr "jours"
 msgid "deleted the document \"%{document_name}\""
 msgstr "a supprimé le document « %{document_name} »"
 
-#.elixir
-#: lib/operately_email/emails/resource_hub_file_deleted_email.ex:37
-msgid "deleted the file \"%{file_name}\""
-msgstr "a supprimé le fichier « %{file_name} »"
+#~ msgid "deleted the file \"%{file_name}\""
+#~ msgstr "a supprimé le fichier « %{file_name} »"
 
 #~ #.elixir
 #~ #: lib/operately_email/emails/resource_hub_link_deleted_email.ex:37
@@ -26424,14 +26418,14 @@ msgid "updated this document"
 msgstr "a mis à jour ce document"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_created_email.ex:67
+#: lib/operately_email/emails/resource_hub_file_created_email.ex:69
 msgid "uploaded 1 file"
 msgid_plural "uploaded %{count} files"
 msgstr[0] "a ajouté %{count} fichier"
 msgstr[1] "a ajouté %{count} fichiers"
 
 #.elixir
-#: lib/operately_email/emails/resource_hub_file_created_email.ex:63
+#: lib/operately_email/emails/resource_hub_file_created_email.ex:65
 msgid "uploaded the file \"%{file_name}\""
 msgstr "a ajouté le fichier « %{file_name} »"
 

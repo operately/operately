@@ -2,12 +2,10 @@ defmodule Operately.Activities.Notifications.ResourceHubFileCreated do
   alias Operately.ResourceHubs.Notifications
 
   def dispatch(activity) do
-    # When several files are created in a single operation, their
-    # subscriptions are the same, that's why a single file can be
-    # used for querying the subscribers
-    file_id = hd(activity.content["files"])["file_id"]
+    # Use the first surviving file to resolve subscribers for the upload.
+    file_ids = Enum.map(activity.content["files"], & &1["file_id"])
 
-    Notifications.get_file_subscribers(file_id, ignore: [activity.author_id])
+    Notifications.get_file_subscribers(file_ids, ignore: [activity.author_id])
     |> Enum.map(fn person_id ->
       %{
         person_id: person_id,

@@ -1006,6 +1006,7 @@ export interface ActivityContentResourceHubFileDeleted {
   space?: Space | null;
   resourceHub?: ResourceHub | null;
   file?: ResourceHubFile | null;
+  fileName?: string | null;
 }
 
 export interface ActivityContentResourceHubFileEdited {

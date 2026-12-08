@@ -207,7 +207,7 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
       assert feed_ids(ctx.creator, %{ctx.attrs | actions: [deprecated, "goal_created"]}) == [ctx.activity.id]
     end
 
-    test "file creation with any deleted node in its array is excluded", ctx do
+    test "multi-file upload is excluded when one of its nodes is deleted", ctx do
       ctx = ctx |> Factory.add_resource_hub(:hub, :goal, :creator) |> Factory.add_file(:file, :hub) |> Factory.add_file(:deleted_file, :hub)
       content = %{"company_id" => ctx.company.id, "space_id" => ctx.space.id, "goal_id" => ctx.goal.id, "resource_hub_id" => ctx.hub.id,
         "files" => [%{"file_id" => ctx.file.id, "node_id" => ctx.file.node_id}, %{"file_id" => ctx.deleted_file.id, "node_id" => ctx.deleted_file.node_id}]}
@@ -216,7 +216,7 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
       assert {200, before_deletion} = query(ctx.conn, [:companies, :list_activities], attrs)
       assert Enum.any?(before_deletion.activities, &(&1.id == Paths.activity_id(activity)))
 
-      Repo.soft_delete!(Repo.get!(Node, ctx.deleted_file.node_id))
+      assert {200, _} = mutation(ctx.conn, [:files, :delete], %{file_id: Paths.file_id(ctx.deleted_file)})
       assert {200, after_deletion} = query(ctx.conn, [:companies, :list_activities], attrs)
       refute Enum.any?(after_deletion.activities, &(&1.id == Paths.activity_id(activity)))
     end

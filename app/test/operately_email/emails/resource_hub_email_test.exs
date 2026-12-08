@@ -56,12 +56,13 @@ defmodule OperatelyEmail.Emails.ResourceHubEmailTest do
     result
   end
 
-  test "returns a nil hub when the node or hub is missing" do
+  test "omits files with a deleted node or missing hub" do
     ctx =
       %{}
       |> Factory.setup()
       |> Factory.add_space(:space)
       |> Factory.add_resource_hub(:hub, :space, :creator)
+      |> Factory.add_file(:live_file, :hub)
       |> Factory.add_file(:deleted_node_file, :hub)
       |> Factory.add_file(:missing_hub_file, :hub)
 
@@ -70,8 +71,9 @@ defmodule OperatelyEmail.Emails.ResourceHubEmailTest do
     from(node in Operately.ResourceHubs.Node, where: node.id == ^ctx.missing_hub_file.node_id)
     |> Repo.update_all(set: [resource_hub_id: nil])
 
-    ids = [ctx.deleted_node_file.id, ctx.missing_hub_file.id]
-    files = ResourceHubEmail.load_files(ids)
-    assert MapSet.new(files, &{&1.id, &1.resource_hub}) == MapSet.new(ids, &{&1, nil})
+    ids = [ctx.deleted_node_file.id, ctx.missing_hub_file.id, ctx.live_file.id]
+    assert [file] = ResourceHubEmail.load_files(ids)
+    assert file.id == ctx.live_file.id
+    assert file.resource_hub.id == ctx.hub.id
   end
 end

@@ -36,7 +36,6 @@ defmodule Operately.ResourceHubs.File do
     field :path_to_file, :any, virtual: true
 
     timestamps()
-    soft_delete()
     request_info()
   end
 

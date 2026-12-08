@@ -162,6 +162,20 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
       end)
     end
 
+    test "a queued upload can notify subscribers after its first file is deleted", ctx do
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert {:ok, [first, second, _third]} = create_files(ctx)
+        activity = get_activity(ctx.hub, first, @action)
+        first = Repo.preload(first, :resource_hub)
+        assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, first)
+        assert Repo.reload!(second)
+
+        dispatch_activity_notifications(activity.id)
+        notifications = fetch_notifications(activity.id, action: @action)
+        assert MapSet.new(notifications, & &1.person_id) == MapSet.new([ctx.mike.id, ctx.bob.id])
+      end)
+    end
+
     test "Person without permissions is not notified", ctx do
       ctx = Factory.add_company_member(ctx, :person)
 

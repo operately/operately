@@ -187,7 +187,8 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
       })
 
     ctx.deleted_document |> Ecto.Changeset.change(%{deleted_at: DateTime.utc_now()}) |> Repo.update!()
-    ctx.deleted_file |> Ecto.Changeset.change(%{deleted_at: DateTime.utc_now()}) |> Repo.update!()
+    deleted_file = Repo.preload(ctx.deleted_file, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, deleted_file)
     Repo.soft_delete!(Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_link.node_id))
 
     assert {:ok, template} = create_template(ctx)
