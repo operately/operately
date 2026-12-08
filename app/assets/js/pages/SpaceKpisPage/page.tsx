@@ -1,5 +1,4 @@
 import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
-import { useKpiGoalField } from "@/models/kpis/useKpiGoalLinks";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import i18n from "@/i18n";
 import * as React from "react";
@@ -31,7 +30,6 @@ export function Page() {
   const queryClient = useQueryClient();
   const { space, kpis, kpi } = useLoadedData();
   const showMeasuredGoals = useWorkMapV2Enabled();
-  const goalLink = useKpiGoalField(kpi?.id);
 
   const peopleSearch = People.usePeopleSearch({ type: "space", id: space.id! });
   const richTextHandlers = useRichTextHandlers({
@@ -209,7 +207,6 @@ export function Page() {
       kpis={parsedKpis}
       selectedKpi={selectedKpi}
       goalPath={(id) => paths.goalPath(id)}
-      goalLink={goalLink}
       currentUser={People.parsePersonForTurboUi(paths, me)}
       showCreateForm={params.get("new") === "true" && !kpi && Boolean(space.permissions?.canEdit)}
       onCloseCreateForm={onCloseCreateForm}

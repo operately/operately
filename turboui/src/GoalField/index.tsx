@@ -28,7 +28,6 @@ export namespace GoalField {
     isOpen?: boolean;
     iconSize?: number;
     readonly?: boolean;
-    allowReplace?: boolean;
 
     emptyStateMessage?: string;
     emptyStateReadOnlyMessage?: string;
@@ -73,7 +72,6 @@ const DefaultProps = {
   isOpen: false,
   iconSize: 20,
   readonly: false,
-  allowReplace: true,
   get emptyStateMessage() {
     return i18n.t("Select a goal");
   },
@@ -203,14 +201,12 @@ function DialogMenu({ state }: { state: GoalField.State }) {
         linkTo={state.goal?.link || "#"}
       />
 
-      {state.allowReplace && (
-        <DialogMenuOption
-          testId={`${state.testId}-search`}
-          icon={IconSearch}
-          label={t("Choose another goal")}
-          onClick={() => state.setDialogMode("search")}
-        />
-      )}
+      <DialogMenuOption
+        testId={`${state.testId}-search`}
+        icon={IconSearch}
+        label={t("Choose another goal")}
+        onClick={() => state.setDialogMode("search")}
+      />
 
       {state.extraDialogMenuOptions.map((option, index) => (
         <DialogMenuOption

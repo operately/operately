@@ -3101,14 +3101,6 @@ defmodule OperatelyWeb.Api.Types do
     field :parent_id, :id, null: true
   end
 
-  object :kpi_goal_link_item, for: Operately.Kpis.GoalLinks.Item do
-    field :id, :id, null: false
-    field :name, :string, null: false
-    field? :space_id, :id, null: false
-    field? :space_name, :string, null: false
-    field :can_unlink, :boolean, null: false
-  end
-
   object :company_kpi_goal do
     field :id, :id, null: false
     field :name, :string, null: false
