@@ -5,6 +5,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Activities.Content.Resourc
     ResourceHubActivity.parent_fields(content)
     |> Map.merge(%{
       document: ResourceHubActivity.serialize_resource(content, "document"),
+      document_name: content["document_name"],
     })
   end
 end

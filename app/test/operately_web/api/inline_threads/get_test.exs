@@ -24,7 +24,8 @@ defmodule OperatelyWeb.Api.InlineThreads.GetTest do
   end
 
   test "does not expose replies after the document is deleted", ctx do
-    ctx.document |> Ecto.Changeset.change(deleted_at: DateTime.utc_now()) |> Repo.update!()
+    document = Repo.preload(ctx.document, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
     assert {404, _} = query(ctx.conn, [:inline_threads, :get], inputs(ctx))
   end
 

@@ -500,16 +500,6 @@ defmodule Operately.Support.Features.ResourceHubDocumentSteps do
     })
   end
 
-  step :assert_document_deleted_notification_sent, ctx, document_name do
-    ctx
-    |> UI.login_as(ctx.other_user)
-    |> NotificationsSteps.visit_notifications_page()
-    |> NotificationsSteps.assert_activity_notification(%{
-      author: ctx.creator,
-      action: "Deleted a document: #{document_name}"
-    })
-  end
-
   #
   # Emails
   #
@@ -540,16 +530,6 @@ defmodule Operately.Support.Features.ResourceHubDocumentSteps do
       where: ctx.space.name,
       to: ctx.other_user,
       action: "commented on: #{document_name}",
-      author: ctx.creator
-    })
-  end
-
-  step :assert_document_deleted_email_sent, ctx, document_name do
-    ctx
-    |> EmailSteps.assert_activity_email_sent(%{
-      where: ctx.space.name,
-      to: ctx.other_user,
-      action: "deleted a document: #{document_name}",
       author: ctx.creator
     })
   end

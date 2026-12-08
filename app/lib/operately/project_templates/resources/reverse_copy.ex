@@ -20,7 +20,7 @@ defmodule Operately.ProjectTemplates.Resources.ReverseCopy do
       left_join: folder in Folder,
       on: folder.node_id == node.id and is_nil(folder.deleted_at),
       left_join: document in Document,
-      on: document.node_id == node.id and is_nil(document.deleted_at) and document.state == :published,
+      on: document.node_id == node.id and document.state == :published,
       left_join: file in File,
       on: file.node_id == node.id,
       left_join: link in Link,

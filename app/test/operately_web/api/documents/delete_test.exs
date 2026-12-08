@@ -72,14 +72,30 @@ defmodule OperatelyWeb.Api.Documents.DeleteTest do
       |> Factory.preload(:document, :node)
     end
 
-    test "removes document", ctx do
+    test "permanently removes a published document and keeps its name in the feed", ctx do
       assert {200, res} = mutation(ctx.conn, [:documents, :delete], %{
         document_id: Paths.document_id(ctx.document),
       })
 
       assert res.document.id == Paths.document_id(ctx.document)
+      refute Repo.get(Document, ctx.document.id, with_deleted: true)
 
-      {:error, :not_found} = Document.get(:system, id: ctx.document.id)
+      assert {200, %{activities: [activity]}} = query(ctx.conn, [:companies, :list_activities], %{
+        scope_type: :company,
+        scope_id: Paths.company_id(ctx.company),
+        actions: ["resource_hub_document_deleted"],
+      })
+
+      assert activity.content.document_name == ctx.document.name
+      assert activity.content.document == nil
+    end
+
+    test "permanently removes a draft", ctx do
+      ctx = Factory.add_document(ctx, :draft, :hub, state: :draft)
+
+      assert {200, %{document: deleted}} = mutation(ctx.conn, [:documents, :delete], %{document_id: Paths.document_id(ctx.draft)})
+      assert deleted.id == Paths.document_id(ctx.draft)
+      refute Repo.get(Document, ctx.draft.id, with_deleted: true)
     end
   end
 

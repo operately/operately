@@ -938,6 +938,7 @@ export interface ActivityContentResourceHubDocumentDeleted {
   space?: Space | null;
   resourceHub?: ResourceHub | null;
   document?: ResourceHubDocument | null;
+  documentName?: string | null;
 }
 
 export interface ActivityContentResourceHubDocumentEdited {

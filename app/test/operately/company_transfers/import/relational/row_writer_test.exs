@@ -12,10 +12,10 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
   end
 
   describe "insert_row/2" do
-    test "rejects deleted nodes for files and links", ctx do
+    test "rejects deleted nodes for documents, files, and links", ctx do
       ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator)
 
-      for type <- ["file", "link"] do
+      for type <- ["document", "file", "link"] do
         row = %{"id" => Ecto.UUID.generate(), "type" => type, "resource_hub_id" => ctx.hub.id, "deleted_at" => "2026-01-01T00:00:00Z"}
 
         assert {:error, {:invalid_value, "resource_nodes", "deleted_at", :deleted_resource_node}} = RowWriter.insert_row("resource_nodes", row)
@@ -295,14 +295,25 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("resource_files", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
-    test "updates soft-deleted rows", ctx do
+    test "imports live documents from older exports and rejects deleted documents", ctx do
       ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_document(:document, :hub)
-      deleted = Repo.soft_delete!(ctx.document)
+      row = %{"id" => ctx.document.id, "content" => %{"updated" => true}, "deleted_at" => nil}
 
-      assert :ok = RowWriter.update_row("resource_documents", %{"id" => deleted.id, "content" => %{"updated" => true}})
+      assert :ok = RowWriter.update_row("resource_documents", row)
+      assert Repo.reload!(ctx.document).content == %{"updated" => true}
+
+      assert {:error, {:unknown_columns, "resource_documents", ["deleted_at"]}} =
+               RowWriter.update_row("resource_documents", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+    end
+
+    test "updates soft-deleted rows", ctx do
+      ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_folder(:folder, :hub)
+      deleted = Repo.soft_delete!(ctx.folder)
+
+      assert :ok = RowWriter.update_row("resource_folders", %{"id" => deleted.id, "name" => "Updated folder"})
       refute Repo.reload(deleted)
       restored = Repo.reload!(deleted, with_deleted: true)
-      assert restored.content == %{"updated" => true}
+      assert restored.name == "Updated folder"
       assert restored.deleted_at == deleted.deleted_at
     end
 
