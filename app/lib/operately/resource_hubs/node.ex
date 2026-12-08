@@ -28,7 +28,6 @@ defmodule Operately.ResourceHubs.Node do
     has_one :link, Operately.ResourceHubs.Link, foreign_key: :node_id
 
     timestamps()
-    soft_delete()
     request_info()
   end
 
@@ -41,6 +40,7 @@ defmodule Operately.ResourceHubs.Node do
     |> cast(attrs, [:resource_hub_id, :parent_folder_id, :type, :updated_at])
     |> validate_required([:resource_hub_id, :type])
     |> foreign_key_constraint(:resource_hub_id)
+    |> foreign_key_constraint(:parent_folder_id, name: :resource_nodes_folder_id_fkey)
   end
 
   def getter_profile(:default) do

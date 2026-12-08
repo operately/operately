@@ -113,7 +113,8 @@ defmodule Operately.Search.ResourceHubMaintenanceTest do
                source_updated_at: ctx.document.updated_at
              })
 
-    node = Repo.get!(Node, ctx.resource_link.node_id) |> Repo.soft_delete!()
+    node = Repo.get!(Node, ctx.resource_link.node_id)
+    node = node |> Ecto.Changeset.change(resource_hub_id: nil) |> Repo.update!()
 
     reconciliation_runs = start_and_drain_all(:reconciliation)
     assert Enum.all?(reconciliation_runs, &(&1.status == :completed))
@@ -123,13 +124,12 @@ defmodule Operately.Search.ResourceHubMaintenanceTest do
     refute_entry(:resource_hub_link, ctx.resource_link.id)
     refute_entry(:resource_hub_link, orphan_id)
 
-    node |> Ecto.Changeset.change(deleted_at: nil) |> Repo.update!()
+    node |> Ecto.Changeset.change(resource_hub_id: ctx.hub.id) |> Repo.update!()
     run = start_and_drain(:backfill, "resource_hub_link")
     assert run.status == :completed
     assert_entry(:resource_hub_link, ctx.resource_link.id)
 
-    Repo.soft_delete!(ctx.folder)
-    Repo.soft_delete!(Repo.get!(Node, ctx.folder.node_id))
+    Repo.delete!(Repo.get!(Node, ctx.folder.node_id))
     start_and_drain_all(:reconciliation)
 
     Enum.each(
@@ -142,7 +142,7 @@ defmodule Operately.Search.ResourceHubMaintenanceTest do
       fn {source_type, source_id} -> refute_entry(source_type, source_id) end
     )
 
-    assert Repo.get_by(Link, id: ctx.resource_link.id)
+    refute Repo.get_by(Link, id: ctx.resource_link.id)
   end
 
   defp start_and_drain_all(kind) do

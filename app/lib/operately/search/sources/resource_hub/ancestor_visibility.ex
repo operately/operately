@@ -1,6 +1,6 @@
 defmodule Operately.Search.Sources.ResourceHub.AncestorVisibility do
   @moduledoc """
-  Identifies resource-hub nodes hidden by a deleted, missing, or invalid ancestor folder.
+  Identifies resource-hub nodes hidden by a missing or invalid ancestor folder.
 
   The returned IDs only mark resources as ineligible for search. This module never
   deletes the original resources; search synchronization may remove their index entries.
@@ -50,7 +50,7 @@ defmodule Operately.Search.Sources.ResourceHub.AncestorVisibility do
     Folder
     |> where([folder], folder.id in ^ids)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
   end
 
   defp lock_nodes([]), do: []
@@ -59,7 +59,7 @@ defmodule Operately.Search.Sources.ResourceHub.AncestorVisibility do
     Node
     |> where([node], node.id in ^ids)
     |> Source.lock_for_maintenance()
-    |> Repo.all(with_deleted: true)
+    |> Repo.all()
   end
 
   defp hidden?(nil, _folders, _folder_nodes, _visited), do: false
@@ -70,7 +70,6 @@ defmodule Operately.Search.Sources.ResourceHub.AncestorVisibility do
     else
       case Map.get(folders, folder_id) do
         nil -> true
-        %{deleted_at: deleted_at} when not is_nil(deleted_at) -> true
         folder -> hidden_through_node?(folder.node_id, folders, folder_nodes, MapSet.put(visited, folder_id))
       end
     end
@@ -79,7 +78,6 @@ defmodule Operately.Search.Sources.ResourceHub.AncestorVisibility do
   defp hidden_through_node?(node_id, folders, folder_nodes, visited) do
     case Map.get(folder_nodes, node_id) do
       nil -> true
-      %{deleted_at: deleted_at} when not is_nil(deleted_at) -> true
       node -> hidden?(node.parent_folder_id, folders, folder_nodes, visited)
     end
   end

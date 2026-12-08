@@ -2,6 +2,7 @@ defmodule Operately.ResourceHubs do
   import Ecto.Query, warn: false
 
   alias Operately.Repo
+  alias Operately.Repo.Locking
   alias Operately.Goals.Goal
   alias Operately.Groups.Group
   alias Operately.Projects.Project
@@ -42,6 +43,21 @@ defmodule Operately.ResourceHubs do
     else
       _ -> {:error, :not_found}
     end
+  end
+
+  def lock_creation_destination(multi, hub_id, folder_id) do
+    Ecto.Multi.run(multi, :destination, fn repo, _ ->
+      with {:ok, _} <- Locking.lock_resource_hub(repo, hub_id) do
+        if is_nil(folder_id) or folder_in_hub?(repo, folder_id, hub_id), do: {:ok, :available}, else: {:error, :not_found}
+      end
+    end)
+  end
+
+  def extract_created_resource({:error, :destination, :not_found, _}, _key), do: {:error, :not_found}
+  def extract_created_resource(result, key), do: Repo.extract_result(result, key)
+
+  defp folder_in_hub?(repo, folder_id, hub_id) do
+    repo.exists?(from f in Folder, join: n in assoc(f, :node), where: f.id == ^folder_id and n.resource_hub_id == ^hub_id)
   end
 
   def list_folders(resource_hub = %ResourceHub{}) do

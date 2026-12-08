@@ -7,6 +7,11 @@ defmodule Operately.Data.Change133PurgeDeletedResourceDocumentsTest do
   alias Operately.Search.{Entry, SourceIndexer}
   alias Operately.Support.RichText
 
+  setup do
+    Repo.query!("ALTER TABLE resource_nodes ADD COLUMN IF NOT EXISTS deleted_at timestamp(6)")
+    :ok
+  end
+
   test "backfills the node ID on older document comment activities", ctx do
     ctx =
       ctx
@@ -53,7 +58,8 @@ defmodule Operately.Data.Change133PurgeDeletedResourceDocumentsTest do
 
     migrate(:down)
     from(d in "resource_documents", where: type(d.id, :binary_id) == ^ctx.document.id) |> Repo.update_all(set: [deleted_at: DateTime.utc_now()])
-    Repo.soft_delete!(node)
+    from(n in "resource_nodes", where: type(n.id, :binary_id) == ^node.id)
+    |> Repo.update_all(set: [deleted_at: DateTime.utc_now()])
     migrate(:up)
 
     for record <- [ctx.document, ctx.document.node, ctx.node_only, node, ctx.comment, ctx.reaction, ctx.thread, message, ctx.message_reaction, list, version, entry] do

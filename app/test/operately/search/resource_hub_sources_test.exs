@@ -97,11 +97,11 @@ defmodule Operately.Search.ResourceHubSourcesTest do
     assert :skip = ctx.draft.id |> fetch_record(Document) |> Document.to_entry()
 
     node = Repo.get!(Node, ctx.resource_file.node_id)
-    Repo.soft_delete!(node)
-    assert :skip = ctx.resource_file.id |> fetch_record(File) |> File.to_entry()
+    Repo.delete!(node)
+    assert {:ok, []} = File.fetch_by_ids([ctx.resource_file.id])
 
-    Repo.soft_delete!(ctx.parent_folder)
-    assert :skip = ctx.document.id |> fetch_record(Document) |> Document.to_entry()
+    Repo.delete!(Repo.get!(Node, ctx.parent_folder.node_id))
+    assert {:ok, []} = Document.fetch_by_ids([ctx.document.id])
   end
 
   test "uses stable UUID keyset pagination", ctx do
