@@ -188,7 +188,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
 
     ctx.deleted_document |> Ecto.Changeset.change(%{deleted_at: DateTime.utc_now()}) |> Repo.update!()
     ctx.deleted_file |> Ecto.Changeset.change(%{deleted_at: DateTime.utc_now()}) |> Repo.update!()
-    ctx.deleted_link |> Ecto.Changeset.change(%{deleted_at: DateTime.utc_now()}) |> Repo.update!()
+    Repo.soft_delete!(Repo.get!(Operately.ResourceHubs.Node, ctx.deleted_link.node_id))
 
     assert {:ok, template} = create_template(ctx)
 

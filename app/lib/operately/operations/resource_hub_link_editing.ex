@@ -8,7 +8,7 @@ defmodule Operately.Operations.ResourceHubLinkEditing do
 
   def run(author, link, attrs) do
     Multi.new()
-    |> Multi.update(:link, Link.changeset(link, attrs))
+    |> Multi.update(:link, Link.changeset(link, attrs), stale_error_field: :id, force: true)
     |> ResourceHubIndex.enqueue_resource(:search_link, :link, fn changes -> changes.link.id end)
     |> Multi.run(:link_with_node, fn _, changes ->
       link = Map.put(changes.link, :node, link.node)
@@ -34,6 +34,9 @@ defmodule Operately.Operations.ResourceHubLinkEditing do
     end)
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(link.resource_hub.project_id)
-    |> Repo.extract_result(:link_with_node)
+    |> case do
+      {:error, :link, %{errors: [id: {_, [stale: true]}]}, _} -> {:error, :not_found}
+      result -> Repo.extract_result(result, :link_with_node)
+    end
   end
 end

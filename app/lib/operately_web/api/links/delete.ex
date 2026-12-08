@@ -32,6 +32,7 @@ defmodule OperatelyWeb.Api.Links.Delete do
       {:ok, ctx} -> {:ok, ctx.result}
       {:error, :link, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

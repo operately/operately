@@ -1,6 +1,6 @@
 defmodule Operately.Operations.CommentAdding do
   alias Ecto.Multi
-  alias Operately.Operations.Discussions.SharedSteps
+  alias Operately.Repo.Locking
   alias Operately.Repo
   alias Operately.Notifications.{Subscription, SubscriptionList}
   alias Operately.Updates.Comment
@@ -18,7 +18,7 @@ defmodule Operately.Operations.CommentAdding do
     action = find_action(entity)
 
     Multi.new()
-    |> SharedSteps.lock_comment_parent(entity)
+    |> Locking.lock_comment_parent(entity)
     |> Multi.insert(:comment, changeset)
     |> Subscriptions.update(action, content)
     |> ensure_subscription_step(creator)

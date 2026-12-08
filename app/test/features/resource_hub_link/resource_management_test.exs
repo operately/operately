@@ -25,16 +25,6 @@ defmodule Operately.Features.ResourceHubLink.ResourceManagementTest do
       |> Steps.assert_link_deleted_on_company_feed()
     end
 
-    feature "deleting link sends notifications", ctx do
-      ctx
-      |> Steps.visit_resource_hub_page()
-      |> Steps.create_link(@link)
-      |> Steps.visit_resource_hub_page()
-      |> delete_resource_from_nodes_list(@link.title, :link)
-      |> Steps.assert_link_deleted_notification_sent()
-      |> Steps.assert_link_deleted_email_sent()
-    end
-
     feature "delete link from content list", ctx do
       ctx
       |> Steps.visit_resource_hub_page()
