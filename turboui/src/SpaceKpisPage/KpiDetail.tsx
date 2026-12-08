@@ -85,7 +85,7 @@ export function KpiDetail({
 
   return (
     <div className="sm:grid sm:grid-cols-12" data-test-id="kpi-detail">
-      <div className="space-y-10 sm:col-span-8 sm:pr-8">
+      <div className="min-w-0 space-y-10 sm:col-span-8 sm:pr-8">
         <div className="space-y-6">
           <Heading fields={fields} canManage={canManage} />
 
@@ -107,13 +107,13 @@ export function KpiDetail({
           className="space-y-4 rounded-lg border border-stroke-base bg-surface-base px-5 pb-3 pt-4"
           data-test-id="kpi-history"
         >
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <CurrentValue kpi={kpi} unit={fields.unit} />
 
             {canManage && (
               // Keep the chart's actions against its right edge even when there is
               // no reading yet to sit opposite them.
-              <div className="ml-auto flex shrink-0 items-center gap-2">
+              <div className="ml-auto flex flex-wrap items-center gap-2">
                 <SecondaryButton size="xxs" icon={IconFlag} onClick={onOpenNewAnnotation} testId="add-kpi-annotation">
                   {t("Add annotation")}
                 </SecondaryButton>
@@ -450,7 +450,7 @@ function EntriesTable({
 
   return (
     <Section title={t("Recorded updates")}>
-      <div className="overflow-hidden rounded-lg border border-stroke-base">
+      <div className="overflow-x-auto rounded-lg border border-stroke-base">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-stroke-base bg-surface-dimmed text-left text-xs uppercase tracking-wide text-content-dimmed">

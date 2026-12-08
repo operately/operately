@@ -390,6 +390,10 @@ export class Paths {
     return this.createCompanyPath(["spaces", spaceId, "tools-config"]);
   }
 
+  companyKpisPath() {
+    return this.createCompanyPath(["kpis"]);
+  }
+
   spaceKpisPath(spaceId: string) {
     return this.createCompanyPath(["spaces", spaceId, "kpis"]);
   }

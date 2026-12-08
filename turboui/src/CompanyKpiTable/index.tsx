@@ -11,6 +11,7 @@ import { KpiDate, KpiFormattingProvider, useKpiFormatting } from "../SpaceKpisPa
 import { KpiSparkline } from "../SpaceKpisPage/KpiSparkline";
 import { formatCadence, fromIsoDate } from "../SpaceKpisPage/utils";
 import { IconChartLine, IconChevronDown, IconChevronRight, IconFolderFilled, IconGoalPlain, IconPin } from "../icons";
+import { KpiPinButton } from "../WorkMapV2/KpiPinButton";
 import { formatNumber } from "../utils/formatting";
 
 export interface CompanyKpiTableProps {
@@ -18,6 +19,13 @@ export interface CompanyKpiTableProps {
   totalCount: number;
   spaceCount: number;
   pinnedCount: number;
+  pinning?: {
+    isPinned: (id: string) => boolean;
+    full: boolean;
+    toggle: (kpi: WorkMapKpi) => void;
+  };
+  showPinnedCount?: boolean;
+  emptyMessage?: string;
   workMapV2Enabled?: boolean;
   formattedTimePreferences: FormattedTimePreferences;
   kpiPath: (kpi: WorkMapKpi) => string;
@@ -45,16 +53,10 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
   return (
     <KpiFormattingProvider value={formattedTimePreferences}>
       <div className="min-w-0 space-y-3">
-        <div
-          className="flex items-center justify-end gap-1.5 text-xs text-content-dimmed"
-          data-test-id="pinned-kpi-count"
-        >
-          <IconPin size={14} aria-hidden />
-          {t("{{total}} pinned to Work Map", { total: formatNumber(pinnedCount, locale) })}
-        </div>
+        {props.showPinnedCount !== false && <CompanyKpiPinnedCount count={pinnedCount} locale={locale} />}
         {totalCount === 0 ? (
           <p className="rounded-lg border border-stroke-base px-4 py-8 text-center text-sm text-content-dimmed">
-            {t("No matching KPIs")}
+            {props.emptyMessage ?? t("No matching KPIs")}
           </p>
         ) : (
           <div className="overflow-x-auto rounded-lg border border-stroke-base">
@@ -81,6 +83,7 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
                   key={id}
                   name={name}
                   rows={rows}
+                  pinning={props.pinning}
                   countLabel={
                     kpis.length === totalCount
                       ? kpiCount(rows.length, locale)
@@ -104,19 +107,30 @@ export function CompanyKpiTable(props: CompanyKpiTableProps) {
   );
 }
 
+export function CompanyKpiPinnedCount({ count, locale }: { count: number; locale: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex items-center justify-end gap-1.5 text-xs text-content-dimmed" data-test-id="pinned-kpi-count">
+      <IconPin size={14} aria-hidden />
+      {t("{{total}} pinned to Work Map", { total: formatNumber(count, locale) })}
+    </div>
+  );
+}
+
 function kpiCount(count: number, locale: string) {
   return tn("{{total}} KPI", "{{total}} KPIs", count, { total: formatNumber(count, locale) });
 }
 
-type DetailPaths = Pick<CompanyKpiTableProps, "kpiPath" | "goalPath">;
+type RowControls = Pick<CompanyKpiTableProps, "kpiPath" | "goalPath" | "pinning">;
 
 function SpaceRows({
   name,
   rows,
   countLabel,
+  pinning,
   kpiPath,
   goalPath,
-}: { name: string; rows: CompanyKpiRow[]; countLabel: string } & DetailPaths) {
+}: { name: string; rows: CompanyKpiRow[]; countLabel: string } & RowControls) {
   const [expanded, setExpanded] = React.useState(true);
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
   return (
@@ -134,15 +148,19 @@ function SpaceRows({
           </UnstyledButton>
         </th>
       </tr>
-      {expanded && rows.map((row) => <KpiRow key={row.kpi.id} row={row} kpiPath={kpiPath} goalPath={goalPath} />)}
+      {expanded &&
+        rows.map((row) => (
+          <KpiRow key={row.kpi.id} row={row} pinning={pinning} kpiPath={kpiPath} goalPath={goalPath} />
+        ))}
     </tbody>
   );
 }
 
-function KpiRow({ row, kpiPath, goalPath }: { row: CompanyKpiRow } & DetailPaths) {
+function KpiRow({ row, kpiPath, goalPath, pinning }: { row: CompanyKpiRow } & RowControls) {
   const { t } = useTranslation();
   const { formatValue } = useKpiFormatting();
-  const { kpi, champion, activeGoals, pinned } = row;
+  const { kpi, champion, activeGoals } = row;
+  const pinned = pinning ? pinning.isPinned(kpi.id) : row.pinned;
 
   const pinLabel = pinned ? t("Pinned to company Work Map") : t("Not pinned to company Work Map");
   return (
@@ -195,14 +213,23 @@ function KpiRow({ row, kpiPath, goalPath }: { row: CompanyKpiRow } & DetailPaths
         )}
       </td>
       <td className="px-4 py-3">
-        <span
-          role="img"
-          title={pinLabel}
-          aria-label={pinLabel}
-          className={`inline-flex rounded p-1.5 ${pinned ? "bg-surface-accent text-link-base" : "text-content-subtle"}`}
-        >
-          <IconPin size={15} aria-hidden />
-        </span>
+        {pinning ? (
+          <KpiPinButton
+            kpi={kpi}
+            pinned={pinned}
+            atLimit={!pinned && pinning.full}
+            onToggle={pinning.toggle}
+          />
+        ) : (
+          <span
+            role="img"
+            title={pinLabel}
+            aria-label={pinLabel}
+            className={`inline-flex rounded p-1.5 ${pinned ? "bg-surface-accent text-link-base" : "text-content-subtle"}`}
+          >
+            <IconPin size={15} aria-hidden />
+          </span>
+        )}
       </td>
     </tr>
   );

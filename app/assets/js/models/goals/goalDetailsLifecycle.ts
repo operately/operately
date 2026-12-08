@@ -69,6 +69,7 @@ async function invalidateDeletedGoalQueries(client: QueryClient, goalId: string,
     parentGoalId ? invalidateGoalPageQueries(client, parentGoalId) : Promise.resolve(),
     client.invalidateQueries({ queryKey: Api.goals.listQueryKeyPrefix() }),
     client.invalidateQueries({ queryKey: Api.kpis.getKpiQueryKeyPrefix() }),
+    client.invalidateQueries({ queryKey: Api.kpis.listCompanyKpisQueryKeyPrefix() }),
     client.invalidateQueries({ queryKey: Api.companies.listActivitiesQueryKeyPrefix() }),
     client.invalidateQueries({
       queryKey: workMapPrefix,
