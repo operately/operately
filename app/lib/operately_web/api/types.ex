@@ -1415,6 +1415,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :space, :space, null: true
     field? :resource_hub, :resource_hub, null: true
     field? :folder, :resource_hub_folder, null: true
+    field? :folder_name, :string, null: true
   end
 
   object :activity_content_resource_hub_folder_renamed, for: Operately.Activities.Content.ResourceHubFolderRenamed do

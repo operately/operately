@@ -2,12 +2,14 @@ defmodule Operately.Operations.ResourceHubFolderCreating do
   alias Ecto.Multi
   alias Operately.Repo
   alias Operately.Activities
+  alias Operately.ResourceHubs
   alias Operately.ResourceHubs.Parent
   alias Operately.ResourceHubs.{Folder, Node}
   alias Operately.Search.ResourceHubIndex
 
   def run(author, hub, attrs) do
     Multi.new()
+    |> ResourceHubs.lock_creation_destination(hub.id, attrs.parent_folder_id)
     |> Multi.insert(:node, Node.changeset(%{
       resource_hub_id: hub.id,
       parent_folder_id: attrs.parent_folder_id,
@@ -35,6 +37,6 @@ defmodule Operately.Operations.ResourceHubFolderCreating do
     end)
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(hub.project_id)
-    |> Repo.extract_result(:folder_with_node)
+    |> ResourceHubs.extract_created_resource(:folder_with_node)
   end
 end

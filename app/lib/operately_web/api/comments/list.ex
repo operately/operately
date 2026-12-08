@@ -111,7 +111,7 @@ defmodule OperatelyWeb.Api.Comments.List do
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
-      where: d.id == ^id and is_nil(node.deleted_at) and c.entity_type == :resource_hub_document
+      where: d.id == ^id and c.entity_type == :resource_hub_document
     )
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)
@@ -127,7 +127,7 @@ defmodule OperatelyWeb.Api.Comments.List do
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
-      where: f.id == ^id and is_nil(node.deleted_at) and c.entity_type == :resource_hub_file
+      where: f.id == ^id and c.entity_type == :resource_hub_file
     )
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)
@@ -143,7 +143,7 @@ defmodule OperatelyWeb.Api.Comments.List do
       left_join: goal in assoc(hub, :goal), as: :goal,
       left_join: project in assoc(hub, :project), as: :project,
       left_join: space in assoc(hub, :space), as: :space,
-      where: l.id == ^id and is_nil(node.deleted_at) and c.entity_type == :resource_hub_link
+      where: l.id == ^id and c.entity_type == :resource_hub_link
     )
     |> preload_resources()
     |> filter_by_resource_hub_parent_view_access(person.id)

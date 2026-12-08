@@ -23,7 +23,7 @@ defmodule Operately.Search.Sources.ResourceHub.Record do
     :goal_id,
     :scope_updated_at,
     :owning_parent_deleted?,
-    :hidden_by_deleted_folder?
+    :hidden_by_invalid_folder?
   ]
 
   def build(%__MODULE__{} = record, title, body, body_kind) do
@@ -56,9 +56,8 @@ defmodule Operately.Search.Sources.ResourceHub.Record do
   end
 
   def excluded?(%__MODULE__{node: nil}), do: true
-  def excluded?(%__MODULE__{node: %{deleted_at: deleted_at}}) when not is_nil(deleted_at), do: true
   def excluded?(%__MODULE__{owning_parent_deleted?: true}), do: true
-  def excluded?(%__MODULE__{hidden_by_deleted_folder?: true}), do: true
+  def excluded?(%__MODULE__{hidden_by_invalid_folder?: true}), do: true
   def excluded?(%__MODULE__{}), do: false
 
   defp missing_metadata?(record) do

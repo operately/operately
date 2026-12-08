@@ -5,6 +5,7 @@ defmodule Operately.Operations.ResourceHubFileCreating do
   alias Operately.Billing
   alias Operately.Blobs
   alias Operately.Companies
+  alias Operately.ResourceHubs
   alias Operately.ResourceHubs.Parent
   alias Operately.ResourceHubs.{File, Node}
   alias Operately.Notifications.{SubscriptionList, Subscription}
@@ -13,7 +14,10 @@ defmodule Operately.Operations.ResourceHubFileCreating do
   def run(author, hub, attrs) do
     company = Companies.get_company!(author.company_id)
     previous_storage_usage = Billing.company_storage_bytes(company)
-    multi = Multi.new() |> validate_blobs(author, attrs.files)
+    multi =
+      Multi.new()
+      |> ResourceHubs.lock_creation_destination(hub.id, attrs[:folder_id])
+      |> validate_blobs(author, attrs.files)
 
     attrs.files
     |> Enum.with_index()
@@ -44,7 +48,7 @@ defmodule Operately.Operations.ResourceHubFileCreating do
   defp extract_result({:error, :blobs, :not_found, _}), do: {:error, :not_found}
   defp extract_result({:error, _step, :invalid_upload, _}), do: {:error, :invalid_upload}
   defp extract_result({:error, _step, {:storage_error, _} = error, _}), do: {:error, error}
-  defp extract_result(result), do: Repo.extract_result(result, :result)
+  defp extract_result(result), do: ResourceHubs.extract_created_resource(result, :result)
 
   defp insert_subscriptions_list(multi, index, attrs) do
     multi

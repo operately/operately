@@ -5,6 +5,40 @@ defmodule Operately.Operations.ResourceHubParentFolderEditingTest do
   alias Operately.Operations.{ResourceHubDeleting, ResourceHubFolderDeleting, ResourceHubParentFolderEditing}
   alias Operately.Repo.Locking
 
+  test "moves from the current parent when the caller loaded an older node" do
+    ctx =
+      %{}
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_resource_hub(:hub, :space, :creator)
+      |> Factory.add_folder(:destination, :hub)
+      |> Factory.add_folder(:folder, :hub, :destination)
+      |> Factory.preload(:folder, [:node, :resource_hub])
+
+    assert {:ok, _} = ResourceHubParentFolderEditing.run(ctx.creator, ctx.folder, nil)
+    assert {:ok, _} = ResourceHubParentFolderEditing.run(ctx.creator, ctx.folder, ctx.destination.id)
+
+    assert Repo.reload!(ctx.folder.node).parent_folder_id == ctx.destination.id
+  end
+
+  test "returns not_found when the destination disappeared after validation" do
+    ctx =
+      %{}
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_resource_hub(:hub, :space, :creator)
+      |> Factory.add_folder(:destination, :hub)
+      |> Factory.add_folder(:folder, :hub)
+      |> Factory.preload(:destination, [:node, :resource_hub])
+      |> Factory.preload(:folder, [:node, :resource_hub])
+
+    assert {:ok, _} = Operately.ResourceHubs.validate_parent_folder(ctx.creator, ctx.hub.id, ctx.destination.id)
+    assert {:ok, _} = ResourceHubFolderDeleting.run(ctx.creator, ctx.destination)
+    assert {:error, :not_found} = ResourceHubParentFolderEditing.run(ctx.creator, ctx.folder, ctx.destination.id)
+
+    assert Repo.reload!(ctx.folder.node).parent_folder_id == nil
+  end
+
   test "a move waits for concurrent hub deletion and returns not_found instead of succeeding" do
     # Separate connections exercise the locks between the emptiness check and deletion.
     Sandbox.unboxed_run(Repo, fn ->

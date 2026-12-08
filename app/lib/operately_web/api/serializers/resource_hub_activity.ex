@@ -1,5 +1,5 @@
 defmodule OperatelyWeb.Api.Serializers.ResourceHubActivity do
-  alias Operately.ResourceHubs.{Document, File, Node}
+  alias Operately.ResourceHubs.{Document, File, Folder, Link, Node}
   alias OperatelyWeb.Api.Serializer
 
   def parent_fields(content) do
@@ -18,12 +18,8 @@ defmodule OperatelyWeb.Api.Serializers.ResourceHubActivity do
     |> Serializer.serialize(level: :essential)
   end
 
-  def attach_node(%schema{} = resource, %Node{} = node) when schema in [Document, File], do: %{resource | node: node}
-  def attach_node(%schema{node: %Node{}} = resource, _node) when schema in [Document, File], do: resource
-  def attach_node(%schema{}, _node) when schema in [Document, File], do: nil
-  def attach_node(nil, _node), do: nil
-  def attach_node(%Ecto.Association.NotLoaded{}, _node), do: nil
-  def attach_node(resource, nil), do: resource
-  def attach_node(resource, %Ecto.Association.NotLoaded{}), do: resource
-  def attach_node(resource, node), do: Map.put(resource, :node, node)
+  @node_resources [Document, File, Folder, Link]
+  def attach_node(%schema{} = resource, %Node{} = node) when schema in @node_resources, do: %{resource | node: node}
+  def attach_node(%schema{node: %Node{}} = resource, _node) when schema in @node_resources, do: resource
+  def attach_node(_resource, _node), do: nil
 end

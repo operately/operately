@@ -339,6 +339,20 @@ describe("resource hub activity parent-aware rendering", () => {
     expect(ResourceHubFileDeleted.NotificationTitle({ activity })).toBe("Deleted a file: Handbook.pdf");
   });
 
+  it("shows the saved folder name after the folder has been deleted", () => {
+    const activity: any = {
+      author: { fullName: "Jo Smith" },
+      content: { folderName: "Design references", folder: null },
+    };
+
+    const html = renderToStaticMarkup(
+      <>{ResourceHubFolderDeleted.FeedItemTitle({ paths: usePaths(), activity, page: "feed" })}</>,
+    );
+
+    expect(html).toContain("Design references");
+    expect(ResourceHubFolderDeleted.NotificationTitle({ activity })).toContain("Design references");
+  });
+
   it("uses short notification titles when the resource name is missing", () => {
     const activity: any = { content: {} };
 

@@ -12,13 +12,13 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
   end
 
   describe "insert_row/2" do
-    test "rejects deleted nodes for documents, files, and links", ctx do
+    test "rejects nodes marked deleted in older exports", ctx do
       ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator)
 
-      for type <- ["document", "file", "link"] do
+      for type <- ["document", "file", "folder", "link"] do
         row = %{"id" => Ecto.UUID.generate(), "type" => type, "resource_hub_id" => ctx.hub.id, "deleted_at" => "2026-01-01T00:00:00Z"}
 
-        assert {:error, {:invalid_value, "resource_nodes", "deleted_at", :deleted_resource_node}} = RowWriter.insert_row("resource_nodes", row)
+        assert {:error, {:unknown_columns, "resource_nodes", ["deleted_at"]}} = RowWriter.insert_row("resource_nodes", row)
       end
     end
 
@@ -306,15 +306,19 @@ defmodule Operately.CompanyTransfers.Import.Relational.RowWriterTest do
                RowWriter.update_row("resource_documents", %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
     end
 
-    test "updates soft-deleted rows", ctx do
+    test "imports live folders and nodes from older exports and rejects deleted folders and nodes", ctx do
       ctx = ctx |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_folder(:folder, :hub)
-      deleted = Repo.soft_delete!(ctx.folder)
+      folder = %{"id" => ctx.folder.id, "name" => "Imported folder", "deleted_at" => nil}
+      node = %{"id" => ctx.folder.node_id, "name" => nil, "deleted_at" => nil}
 
-      assert :ok = RowWriter.update_row("resource_folders", %{"id" => deleted.id, "name" => "Updated folder"})
-      refute Repo.reload(deleted)
-      restored = Repo.reload!(deleted, with_deleted: true)
-      assert restored.name == "Updated folder"
-      assert restored.deleted_at == deleted.deleted_at
+      assert :ok = RowWriter.update_row("resource_folders", folder)
+      assert :ok = RowWriter.update_row("resource_nodes", node)
+      assert Repo.reload!(ctx.folder).name == "Imported folder"
+
+      for {table, row} <- [{"resource_folders", folder}, {"resource_nodes", node}] do
+        assert {:error, {:unknown_columns, ^table, ["deleted_at"]}} =
+                 RowWriter.update_row(table, %{row | "deleted_at" => "2026-01-01T00:00:00Z"})
+      end
     end
 
     test "casts maps and embeds", ctx do

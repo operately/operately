@@ -23,7 +23,7 @@ defmodule OperatelyEmail.Emails.ResourceHubEmail do
     from(f in File,
       join: n in assoc(f, :node),
       join: hub in assoc(n, :resource_hub),
-      where: f.id in ^file_ids and is_nil(n.deleted_at),
+      where: f.id in ^file_ids,
       preload: [node: {n, [:parent_folder, resource_hub: {hub, [:space, project: :group, goal: :group]}]}]
     )
     |> Repo.all()

@@ -240,10 +240,6 @@ defmodule Operately.Search.ResourceHubIndexingTest do
     copied_root = preload_resource(copied_root)
     assert {:ok, _folder} = run_operation(fn -> ResourceHubFolderDeleting.run(ctx.creator, copied_root) end)
     Enum.each(copied_keys, fn {source_type, source_id} -> refute_entry(source_type, source_id) end)
-
-    assert Repo.get!(Operately.ResourceHubs.Document, copied_document.id)
-    assert Repo.get!(Operately.ResourceHubs.File, copied_file.id)
-    assert Repo.get!(Operately.ResourceHubs.Link, copied_link.id)
   end
 
   defp create_document(ctx, opts) do
