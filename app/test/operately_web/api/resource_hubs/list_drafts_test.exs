@@ -69,7 +69,12 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListDraftsTest do
       |> Factory.fetch_default_resource_hub(:other_hub, :other_space)
       |> Factory.add_document(:other_hub_draft, :other_hub, state: :draft)
 
+    query_capture = attach_draft_query_capture()
+
     assert {200, %{draft_nodes: drafts}} = list_drafts(ctx)
+    assert_receive {^query_capture, draft_query}
+    refute String.contains?(draft_query, ["resource_files", "resource_links"])
+
     assert MapSet.new(Enum.map(drafts, & &1.document.id)) == MapSet.new([Paths.document_id(ctx.root_draft), Paths.document_id(ctx.nested_draft)])
     root = Enum.find(drafts, &(&1.document.id == Paths.document_id(ctx.root_draft)))
     nested = Enum.find(drafts, &(&1.document.id == Paths.document_id(ctx.nested_draft)))
@@ -115,5 +120,24 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListDraftsTest do
 
   defp list_drafts(ctx) do
     query(ctx.conn, [:resource_hubs, :list_drafts], %{resource_hub_id: Paths.resource_hub_id(ctx.hub)})
+  end
+
+  defp attach_draft_query_capture do
+    handler_id = {__MODULE__, self(), make_ref()}
+
+    :ok =
+      :telemetry.attach(
+        handler_id,
+        [:operately, :repo, :query],
+        fn _event, _measurements, metadata, {owner, invocation} ->
+          if self() == owner and metadata.source == "resource_nodes" and String.contains?(metadata.query, "resource_documents") do
+            send(owner, {invocation, metadata.query})
+          end
+        end,
+        {self(), handler_id}
+      )
+
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+    handler_id
   end
 end

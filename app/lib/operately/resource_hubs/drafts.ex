@@ -9,12 +9,14 @@ defmodule Operately.ResourceHubs.Drafts do
   def list(hub, author) do
     paths = folder_paths(hub.id)
 
-    from(n in Node,
-      where: n.resource_hub_id == ^hub.id and is_nil(n.deleted_at)
+    from(node in Node,
+      join: document in assoc(node, :document),
+      left_join: document_author in assoc(document, :author),
+      where: node.resource_hub_id == ^hub.id and is_nil(node.deleted_at),
+      where: document.state == :draft and document.author_id == ^author.id and is_nil(document.deleted_at),
+      order_by: [desc: document.updated_at, asc: document.id],
+      preload: [document: {document, node: node, author: document_author}]
     )
-    |> Node.preload_content(author)
-    |> where([document: d], d.state == :draft and d.author_id == ^author.id and is_nil(d.deleted_at))
-    |> order_by([document: d], desc: d.updated_at, asc: d.id)
     |> Repo.all()
     |> Enum.filter(&(is_nil(&1.parent_folder_id) or Map.has_key?(paths, &1.parent_folder_id)))
     |> Enum.map(&%{&1 | path_to_node: Map.get(paths, &1.parent_folder_id, [])})
