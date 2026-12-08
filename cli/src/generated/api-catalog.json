@@ -423,13 +423,13 @@
         "goal",
         "milestone",
         "document",
-        "kpi",
         "project_check_in",
         "project_retrospective",
+        "kpi",
         "project_discussion",
         "goal_discussion",
-        "goal_check_in",
         "space_discussion",
+        "goal_check_in",
         "message",
         "comment",
         "person",
@@ -13159,6 +13159,17 @@
             "name": "folder",
             "type": {
               "name": "resource_hub_folder",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "folder_name",
+            "type": {
+              "name": "string",
               "kind": "named"
             },
             "optional": true,
@@ -28403,7 +28414,7 @@
       "full_name": "documents/delete_folder",
       "method": "POST",
       "namespace": "documents",
-      "docstring": "Deletes a folder."
+      "docstring": "Permanently deletes a folder and all its contents."
     },
     {
       "name": "delete_hub",

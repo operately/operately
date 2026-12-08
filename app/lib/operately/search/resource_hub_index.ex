@@ -55,16 +55,6 @@ defmodule Operately.Search.ResourceHubIndex do
   end
 
   @doc """
-  Adds synchronous search-entry deletion to `multi` for a complete folder subtree.
-  """
-  def delete_folder_tree(%Multi{} = multi, name, folder_id_or_builder) do
-    Multi.run(multi, name, fn _repo, changes ->
-      folder_id = resolve(folder_id_or_builder, changes)
-      folder_id |> Tree.manifest() |> Tree.keys() |> Indexer.delete_many()
-    end)
-  end
-
-  @doc """
   Reloads and synchronizes every searchable resource in a folder subtree.
 
   Returns summaries grouped by source type, or the first synchronization error.

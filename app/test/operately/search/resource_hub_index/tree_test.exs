@@ -35,19 +35,6 @@ defmodule Operately.Search.ResourceHubIndex.TreeTest do
     refute_receive {^query_counter, :query}
   end
 
-  test "includes descendants after the root folder and node are soft-deleted", ctx do
-    root = Repo.preload(ctx.root, :node)
-    Repo.soft_delete!(root)
-    Repo.soft_delete!(root.node)
-
-    assert_manifest(Tree.manifest(root.id), %{
-      "resource_hub_folder" => [ctx.root.id, ctx.child.id, ctx.grandchild.id],
-      "resource_hub_document" => [ctx.document.id],
-      "resource_hub_file" => [ctx.resource_file.id],
-      "resource_hub_link" => [ctx.link.id]
-    })
-  end
-
   defp attach_query_counter do
     handler_id = {__MODULE__, self(), make_ref()}
     test_pid = self()

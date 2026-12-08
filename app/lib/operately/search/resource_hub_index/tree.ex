@@ -2,8 +2,8 @@ defmodule Operately.Search.ResourceHubIndex.Tree do
   @moduledoc """
   Loads every searchable resource in a folder subtree with one recursive query.
 
-  The query includes soft-deleted rows because folder deletion uses the resulting
-  manifest to remove search entries for the complete hidden subtree.
+  Folder deletion uses this manifest to remove associated records and search entries
+  for the complete subtree.
   """
 
   import Ecto.Query

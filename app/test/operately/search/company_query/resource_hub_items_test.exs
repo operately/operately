@@ -49,7 +49,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItemsTest do
     draft = ctx.document |> Ecto.Changeset.change(state: :draft) |> Repo.update!()
     file = Repo.preload(ctx.resource_file, [:node, :resource_hub])
     assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, file)
-    ctx.link |> Repo.preload(:node) |> Map.fetch!(:node) |> Repo.soft_delete!()
+    Repo.delete!(Repo.preload(ctx.link, :node).node)
     assert {:ok, _} = Operately.Projects.delete_project(ctx.project)
 
     result_ids = ResourceHubItems.query(ctx.company.id) |> Repo.all() |> Enum.map(& &1.source_id)
@@ -76,20 +76,7 @@ defmodule Operately.Search.CompanyQuery.ResourceHubItemsTest do
     refute ctx.link.id in root_entry_ids
   end
 
-  test "ancestor paths reject deleted or missing ancestors", ctx do
-    candidates =
-      from(item in subquery(ResourceHubItems.query(ctx.company.id)),
-        where: item.source_id == ^ctx.document.id,
-        select: %{
-          entry_id: item.source_id,
-          resource_hub_id: item.resource_hub_id,
-          parent_folder_id: item.parent_folder_id
-        }
-      )
-
-    Repo.soft_delete!(ctx.parent)
-    assert root_entry_ids(ResourceHubItems.ancestor_paths_query(candidates)) == []
-
+  test "ancestor paths reject missing ancestors", ctx do
     missing_parent_id = Ecto.UUID.generate()
 
     missing_parent_candidates =

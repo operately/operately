@@ -765,8 +765,8 @@ defmodule Operately.Search.CompanyQueryTest do
     Enum.each([draft, deleted_node, hidden, missing], &sync(:document, &1.id))
 
     draft |> Ecto.Changeset.change(state: :draft) |> Repo.update!()
-    deleted_node |> Repo.preload(:node) |> Map.fetch!(:node) |> Repo.soft_delete!()
-    Repo.soft_delete!(ctx.folder)
+    Repo.delete!(Repo.preload(deleted_node, :node).node)
+    Repo.delete!(Repo.preload(ctx.folder, :node).node)
     Repo.delete!(missing)
 
     for query <- ["Draft marker", "Node marker", "Ancestor marker", "Missing marker"] do
