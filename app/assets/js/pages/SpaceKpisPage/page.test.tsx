@@ -9,7 +9,6 @@ import { SpaceKpisPage } from "turboui";
 import { Page } from "./page";
 
 jest.mock("@/hooks/useWorkMapV2Enabled", () => ({ useWorkMapV2Enabled: () => false }));
-jest.mock("@/models/kpis/useKpiGoalLinks", () => ({ useKpiGoalField: () => false }));
 jest.mock("@/i18n", () => ({ __esModule: true, default: { t: (key: string) => key } }));
 jest.mock("@/api/staleClient", () => ({ handleStaleClientError: jest.fn() }));
 jest.mock("@/contexts/CurrentCompanyContext", () => ({ useMe: jest.fn() }));

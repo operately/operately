@@ -1924,15 +1924,6 @@ export interface KpiEntryEdit {
   insertedAt?: string | null;
 }
 
-export interface KpiGoalLinkItem {
-  __typename: "kpi_goal_link_item";
-  id: Id;
-  name: string;
-  spaceId?: Id;
-  spaceName?: string;
-  canUnlink: boolean;
-}
-
 export interface McpGrant {
   __typename: "mcp_grant";
   id: Id;

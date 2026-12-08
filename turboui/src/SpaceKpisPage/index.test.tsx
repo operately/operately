@@ -98,7 +98,6 @@ function pageProps(overrides: Partial<SpaceKpisPageNS.Props> = {}): SpaceKpisPag
     kpisLink,
     kpis: mockKpis,
     goalPath: (id) => `/goals/${id}`,
-    goalLink: false,
     currentUser: mockCurrentUser,
     championSearch: mockChampionSearch,
     onCreateKpi: async () => ({ success: true }),

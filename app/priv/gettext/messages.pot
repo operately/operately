@@ -9109,11 +9109,6 @@ msgid "Couldn’t save the map order"
 msgstr ""
 
 #.frontend
-#: assets/js/models/kpis/useKpiGoalLinks.ts:23
-msgid "Couldn’t update the KPI link."
-msgstr ""
-
-#.frontend
 #: assets/js/pages/WorkMapV2Page/useReviewerEditing.ts:46
 msgid "Couldn’t update the reviewer"
 msgstr ""
@@ -11093,8 +11088,6 @@ msgstr ""
 #: assets/js/models/comments/useOptimisticComments.tsx:94
 #: assets/js/models/goals/useGoalTargets.ts:65
 #: assets/js/models/goals/useGoalTargets.ts:89
-#: assets/js/models/kpis/useKpiGoalLinks.ts:23
-#: assets/js/models/kpis/useKpiGoalLinks.ts:88
 #: assets/js/models/milestones/useMilestoneCompletion.ts:33
 #: assets/js/models/milestones/useMilestoneCompletion.ts:73
 #: assets/js/models/projects/useProjectMilestoneOrdering.ts:132
@@ -13630,19 +13623,12 @@ msgstr ""
 #.frontend
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:72
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:39
-#: ../turboui/src/KpiGoalLinks/index.tsx:34
-#: ../turboui/src/KpiGoalLinks/index.tsx:72
 msgid "Link KPI"
 msgstr ""
 
 #.frontend
 #: ../turboui/src/LinkNewPage/index.tsx:52
 msgid "Link Title"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:297
-msgid "Link a goal"
 msgstr ""
 
 #.frontend
@@ -13733,16 +13719,6 @@ msgstr ""
 #: lib/operately_email/templates/task_due_date_updating.text.eex:3
 #: lib/operately_email/templates/task_moving.text.eex:5
 msgid "Link: %{url}"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/KpiGoalLinks/index.tsx:33
-msgid "Linked KPIs"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:284
-msgid "Linked goal"
 msgstr ""
 
 #.frontend
@@ -13864,9 +13840,6 @@ msgstr ""
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:85
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:93
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:61
-#: ../turboui/src/KpiGoalLinks/index.tsx:52
-#: ../turboui/src/KpiGoalLinks/index.tsx:106
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:294
 #: ../turboui/src/WorkMapV2/PinManager.tsx:232
 #: ../turboui/src/CompanyKpisPage/index.tsx:127
 msgid "Loading…"
@@ -15346,7 +15319,6 @@ msgstr ""
 #: ../turboui/src/GoalField/index.tsx:295
 #: ../turboui/src/SelectLocalization/index.ts:57
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:63
-#: ../turboui/src/KpiGoalLinks/index.tsx:108
 msgid "No options"
 msgstr ""
 
@@ -15546,7 +15518,6 @@ msgstr ""
 #: lib/operately/md/space.ex:96
 #: lib/operately/md/task.ex:149
 #: lib/operately/md/task.ex:152
-#: ../turboui/src/KpiGoalLinks/index.tsx:55
 msgid "None"
 msgstr ""
 
@@ -18375,8 +18346,6 @@ msgstr ""
 #: ../turboui/src/TaskPage/MoveModal.tsx:253
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:89
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:58
-#: ../turboui/src/KpiGoalLinks/index.tsx:136
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:289
 msgid "Retry"
 msgstr ""
 
@@ -18920,7 +18889,6 @@ msgstr ""
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:44
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:50
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:51
-#: ../turboui/src/KpiGoalLinks/index.tsx:35
 #: ../turboui/src/WorkMapV2/PinManager.tsx:189
 #: ../turboui/src/WorkMapV2/PinManager.tsx:190
 #: ../turboui/src/CompanyKpisPage/index.tsx:87
@@ -19910,7 +19878,6 @@ msgstr ""
 #: ../turboui/src/SpaceKpisPage/LogUpdateForm.tsx:72
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:61
 #: ../turboui/src/TitleSetupPrompt/index.tsx:90
-#: assets/js/models/kpis/useKpiGoalLinks.ts:88
 #: assets/js/models/projects/useProjectContributorActions.tsx:91
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
@@ -19918,8 +19885,6 @@ msgstr ""
 #: assets/js/pages/GoalDiscussionPage/index.tsx:88
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:254
-#: ../turboui/src/KpiGoalLinks/index.tsx:134
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:287
 #: assets/js/pages/SpaceKpisPage/page.tsx:250
 msgid "Something went wrong. Please try again."
 msgstr ""
@@ -22976,13 +22941,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/RichEditor/LinkEditForm.tsx:132
-#: ../turboui/src/KpiGoalLinks/index.tsx:84
 msgid "Unlink"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/KpiGoalLinks/index.tsx:82
-msgid "Unlink %{name}"
 msgstr ""
 
 #.elixir

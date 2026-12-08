@@ -25,8 +25,6 @@ defmodule Operately.Data.Change128PurgeDeletedGoalsTest do
       |> Factory.add_document(:document, :hub, content: RichText.rich_text("Goal notes"))
       |> Factory.add_inline_thread(:thread, :document, from: 1, to: 5, quote: "Goal")
 
-    kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, %{space_id: ctx.other_space.id})
-    kpi |> change(goal_id: ctx.goal.id) |> Repo.update!()
     [inline_comment] = ctx.thread.messages
     lists = for owner <- [ctx.update, ctx.discussion, ctx.document], do: Repo.get!(SubscriptionList, owner.subscription_list_id)
     assert {:ok, _} = SourceIndexer.sync("project", ctx.other_project.id)
@@ -48,6 +46,6 @@ defmodule Operately.Data.Change128PurgeDeletedGoalsTest do
     end
 
     assert Repo.reload!(ctx.subgoal).parent_goal_id == nil
-    for record <- [ctx.project, ctx.other_project, project_entry, kpi], do: assert(is_nil(Repo.reload!(record).goal_id))
+    for record <- [ctx.project, ctx.other_project, project_entry], do: assert(is_nil(Repo.reload!(record).goal_id))
   end
 end

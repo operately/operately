@@ -9,7 +9,8 @@ defmodule OperatelyWeb.Api.Goals.TargetInputs do
   """
 
   alias Operately.Goals.Target
-  alias Operately.Kpis.{GoalLinks, KpiEntry}
+  alias Operately.Kpis
+  alias Operately.Kpis.KpiEntry
   alias Operately.Repo
 
   def changeset(person, target, inputs) do
@@ -28,7 +29,7 @@ defmodule OperatelyWeb.Api.Goals.TargetInputs do
     with true <- is_nil(target.id) or not is_nil(target.baseline_period),
          true <- not is_nil(kpi_id),
          true <- baseline_fields_match?(target, inputs),
-         {:ok, kpi} <- GoalLinks.visible_kpi(person, kpi_id),
+         %{} = kpi <- Repo.get_by_id(Kpis.visible_in_company(person, nil), kpi_id),
          {:ok, baseline} <- baseline(target, kpi, inputs[:baseline_entry_id]),
          {:ok, objective} <- objective(baseline.from, inputs[:percentage_change], inputs[:target_value], target.to),
          true <- objective != baseline.from do
@@ -36,6 +37,7 @@ defmodule OperatelyWeb.Api.Goals.TargetInputs do
       attrs = if target.kpi_id == kpi.id, do: attrs, else: Map.put(attrs, :value, baseline.from)
       {:ok, Target.changeset(target, attrs)}
     else
+      nil -> {:error, :not_found}
       false -> {:error, :bad_request}
       error -> error
     end

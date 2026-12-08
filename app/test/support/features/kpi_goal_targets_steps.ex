@@ -1,32 +1,22 @@
-defmodule Operately.Support.Features.KpiGoalLinksSteps do
+defmodule Operately.Support.Features.KpiGoalTargetsSteps do
   use Operately.FeatureCase
   import Operately.KpisFixtures
 
-  def setup(ctx, actor \\ :editor) do
+  def setup(ctx) do
     ctx =
       ctx
       |> Factory.setup()
       |> Factory.add_space(:metrics)
       |> Factory.add_space(:planning)
       |> Factory.add_goal(:goal, :planning)
-      |> Factory.add_space_member(:editor, :metrics)
       |> Factory.enable_feature("work_map_v2")
-      |> Factory.log_in_person(actor)
+      |> Factory.log_in_person(:creator)
 
     Map.put(ctx, :kpi, kpi_fixture(ctx.creator, space_id: ctx.metrics.id))
   end
 
   step :visit_goal, ctx do
     UI.visit(ctx, Paths.goal_path(ctx.company, ctx.goal))
-  end
-
-  step :link_kpi, ctx do
-    id = Paths.kpi_id(ctx.kpi)
-
-    ctx
-    |> UI.click(testid: "link-resource")
-    |> UI.click(testid: "choose-#{id}")
-    |> UI.assert_has(testid: "linked-#{id}")
   end
 
   step :record_reading, ctx do
@@ -60,12 +50,6 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
 
     assert %{from: 120.0, to: 160.0} = Operately.Repo.get_by!(Operately.Goals.Target, goal_id: ctx.goal.id, kpi_id: ctx.kpi.id)
     ctx
-  end
-
-  step :open_measured_target_from_reference, ctx do
-    ctx
-    |> UI.click(testid: "link-target-#{Paths.kpi_id(ctx.kpi)}")
-    |> UI.assert_has(testid: "kpi-start")
   end
 
   step :verify_flag_off, ctx do
@@ -124,43 +108,9 @@ defmodule Operately.Support.Features.KpiGoalLinksSteps do
     |> UI.click(testid: "delete-target")
     |> UI.click(testid: "confirm")
     |> UI.refute_has(testid: row)
-    |> UI.assert_has(testid: "linked-#{Paths.kpi_id(ctx.kpi)}")
 
     attempts(ctx, 3, fn -> refute Operately.Repo.reload(ctx.target) end)
     assert Operately.Repo.reload!(ctx.entry).value == 128
     ctx
-  end
-
-  step :visit_linked_kpi, ctx do
-    UI.click(ctx, testid: "linked-#{Paths.kpi_id(ctx.kpi)}")
-  end
-
-  step :unlink_goal, ctx do
-    ctx
-    |> UI.click(css: "[data-test-id='kpi-sidebar'] [data-test-id='kpi-goal-field']")
-    |> UI.click(testid: "kpi-goal-field-clear")
-    |> UI.assert_has(testid: "kpi-goal-field-empty")
-  end
-
-  step :link_goal, ctx do
-    ctx
-    |> UI.click(css: "button[data-test-id='kpi-goal-field-empty']:enabled")
-    |> UI.click(testid: UI.testid(["kpi-goal-field", ctx.goal.name]))
-    |> UI.wait_until_text(ctx.goal.name, testid: "kpi-goal-field")
-  end
-
-  step :visit_linked_goal, ctx do
-    ctx
-    |> UI.click(css: "button[data-test-id='kpi-goal-field']")
-    |> UI.click(testid: "kpi-goal-field-view-goal")
-  end
-
-  step :unlink_kpi, ctx do
-    id = Paths.kpi_id(ctx.kpi)
-
-    ctx
-    |> UI.hover(testid: "linked-#{id}")
-    |> UI.click(testid: "unlink-#{id}")
-    |> UI.refute_has(testid: "linked-#{id}")
   end
 end

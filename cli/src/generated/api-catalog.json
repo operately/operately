@@ -428,8 +428,8 @@
         "project_retrospective",
         "project_discussion",
         "goal_discussion",
-        "goal_check_in",
         "space_discussion",
+        "goal_check_in",
         "message",
         "comment",
         "person",
@@ -25759,76 +25759,6 @@
             },
             "optional": false,
             "nullable": true,
-            "has_default": false
-          }
-        ]
-      },
-      "kpi_goal_link_item": {
-        "fields": [
-          {
-            "default": null,
-            "name": "__typename",
-            "type": {
-              "name": "string",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "id",
-            "type": {
-              "name": "id",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "name",
-            "type": {
-              "name": "string",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "space_id",
-            "type": {
-              "name": "id",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "space_name",
-            "type": {
-              "name": "string",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "can_unlink",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": false,
-            "nullable": false,
             "has_default": false
           }
         ]
