@@ -24,16 +24,6 @@ defmodule Operately.Features.ResourceHubDocument.DeletionTest do
       |> Steps.assert_document_deleted_on_company_feed(@document.name)
     end
 
-    feature "deleting document sends notifications", ctx do
-      ctx
-      |> Steps.visit_resource_hub_page()
-      |> Steps.create_document(@document)
-      |> Steps.assert_document_content(@document)
-      |> delete_resource_from_nodes_list(@document.name, :document)
-      |> Steps.assert_document_deleted_notification_sent(@document.name)
-      |> Steps.assert_document_deleted_email_sent(@document.name)
-    end
-
     feature "delete document from content list", ctx do
       ctx
       |> Steps.visit_resource_hub_page()

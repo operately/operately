@@ -21,7 +21,7 @@ defmodule Operately.Operations.CommentDeleting do
     end
   end
 
-  def run(_author, %Comment{entity_type: type} = comment, _parent_type) when type in [:message, :resource_hub_file, :resource_hub_link] do
+  def run(_author, %Comment{entity_type: type} = comment, _parent_type) when type in [:message, :resource_hub_document, :resource_hub_file, :resource_hub_link] do
     Multi.new()
     |> Multi.delete(:comment, comment, allow_stale: true)
     |> Repo.transaction()

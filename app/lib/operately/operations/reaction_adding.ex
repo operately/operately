@@ -11,6 +11,7 @@ defmodule Operately.Operations.ReactionAdding do
     })
 
     case Ecto.Changeset.get_field(changeset, :entity_type) do
+      :resource_hub_document -> insert_with_parent(changeset, %Operately.ResourceHubs.Document{id: entity_id})
       :resource_hub_file -> insert_with_parent(changeset, %Operately.ResourceHubs.File{id: entity_id})
       :resource_hub_link -> insert_with_parent(changeset, %Operately.ResourceHubs.Link{id: entity_id})
       :message -> insert_with_parent(changeset, %Operately.Messages.Message{id: entity_id})

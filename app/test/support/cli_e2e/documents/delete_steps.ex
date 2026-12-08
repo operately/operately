@@ -139,7 +139,7 @@ defmodule Operately.Support.CliE2E.Documents.DeleteSteps do
 
   step :assert_document_deleted, ctx do
     HubScopeSteps.assert_cli_success!(ctx)
-    refute Repo.get(Document, HubScopeSteps.decode_cli_id(ctx.resource_api_id))
+    refute Repo.get(Document, HubScopeSteps.decode_cli_id(ctx.resource_api_id), with_deleted: true)
     ctx
   end
 

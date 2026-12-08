@@ -1539,12 +1539,6 @@ msgstr "%{author}: удалён комментарий к задаче <task>%{t
 msgid "%{author} deleted a comment on <task>%{taskName}</task> in the <space>%{spaceName}</space> space"
 msgstr "%{author}: удалён комментарий к задаче <task>%{taskName}</task> в пространстве <space>%{spaceName}</space>"
 
-#.elixir
-#: lib/operately_email/templates/resource_hub_document_deleted.html.eex:1
-#: lib/operately_email/templates/resource_hub_document_deleted.text.eex:1
-msgid "%{author} deleted a document: %{document_name}"
-msgstr "%{author}: удалён документ «%{document_name}»"
-
 #~ #.elixir
 #~ #: lib/operately_email/templates/resource_hub_file_deleted.html.eex:1
 #~ #: lib/operately_email/templates/resource_hub_file_deleted.text.eex:1
@@ -3633,11 +3627,6 @@ msgstr "(%{location}) %{author}: комментарий к «%{title}»"
 #: lib/operately_email/emails/resource_hub_document_created_email.ex:32
 msgid "(%{location}) %{author} copied a document: %{document_name}"
 msgstr "(%{location}) %{author}: создана копия документа «%{document_name}»"
-
-#.elixir
-#: lib/operately_email/emails/resource_hub_document_deleted_email.ex:19
-msgid "(%{location}) %{author} deleted a document: %{document_name}"
-msgstr "(%{location}) %{author}: удалён документ «%{document_name}»"
 
 #~ msgid "(%{location}) %{author} deleted a file: %{file_name}"
 #~ msgstr "(%{location}) %{author}: удалён файл «%{file_name}»"
@@ -24344,11 +24333,6 @@ msgid "View Discussion"
 msgstr "Посмотреть обсуждение"
 
 #.elixir
-#: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
-msgid "View Docs & Files"
-msgstr "Посмотреть документы и файлы"
-
-#.elixir
 #: lib/operately_email/templates/resource_hub_document_created.html.eex:17
 #: lib/operately_email/templates/resource_hub_document_edited.html.eex:13
 msgid "View Document"
@@ -26060,11 +26044,6 @@ msgstr[3] "дня"
 #: ../turboui/src/RelativeDayField/index.tsx:136
 msgid "days"
 msgstr "дни"
-
-#.elixir
-#: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
-msgid "deleted the document \"%{document_name}\""
-msgstr "— удалён документ «%{document_name}»"
 
 #~ msgid "deleted the file \"%{file_name}\""
 #~ msgstr "— удалён файл «%{file_name}»"
@@ -27862,3 +27841,24 @@ msgstr "Название"
 msgctxt "work status"
 msgid "Pending"
 msgstr "Не начато"
+
+#~ #.elixir
+#~ #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:1
+#~ #: lib/operately_email/templates/resource_hub_document_deleted.text.eex:1
+#~ msgid "%{author} deleted a document: %{document_name}"
+#~ msgstr "%{author}: удалён документ «%{document_name}»"
+
+#~ #.elixir
+#~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:19
+#~ msgid "(%{location}) %{author} deleted a document: %{document_name}"
+#~ msgstr "(%{location}) %{author}: удалён документ «%{document_name}»"
+
+#~ #.elixir
+#~ #: lib/operately_email/templates/resource_hub_document_deleted.html.eex:6
+#~ msgid "View Docs & Files"
+#~ msgstr "Посмотреть документы и файлы"
+
+#~ #.elixir
+#~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
+#~ msgid "deleted the document \"%{document_name}\""
+#~ msgstr "— удалён документ «%{document_name}»"

@@ -2,102 +2,66 @@ defmodule Operately.Operations.ResourceHubDocumentDeletingTest do
   use Operately.DataCase
   use Operately.Support.Notifications
 
-  alias Operately.Access.Binding
+  alias Operately.Activities.{Activity, NotificationDispatcher}
+  alias Operately.Notifications.{Subscription, SubscriptionList}
+  alias Operately.Operations.{InlineThreadReplying, ResourceHubDocumentDeleting}
+  alias Operately.ResourceHubs.DocumentVersion
+  alias Operately.Search.{Entry, SourceIndexer}
   alias Operately.Support.RichText
 
   setup ctx do
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
-    |> Factory.add_space_member(:mike, :space)
-    |> Factory.add_space_member(:bob, :space)
-    |> Factory.add_space_member(:jane, :space)
-    |> Factory.add_resource_hub(:hub, :space, :creator, company_access_level: Binding.no_access())
+    |> Factory.add_space_member(:subscriber, :space)
+    |> Factory.add_resource_hub(:hub, :space, :creator)
+    |> Factory.add_document(:document, :hub, content: RichText.rich_text("Hello world"))
+    |> Factory.preload(:document, [:node, :resource_hub])
   end
 
-  @action "resource_hub_document_deleted"
+  test "records the document name without notifying subscribers", ctx do
+    list = Repo.get!(SubscriptionList, ctx.document.subscription_list_id)
+    {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
 
-  test "Deleting document sends notifications to everyone", ctx do
-    document = create_document(ctx, true, [])
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      assert {:ok, _} = ResourceHubDocumentDeleting.run(ctx.creator, ctx.document)
+      activity = Repo.one!(from a in Activity, where: a.action == "resource_hub_document_deleted" and a.content["document_id"] == ^ctx.document.id)
+      assert activity.content["document_name"] == ctx.document.name
+      assert [] == Oban.Testing.all_enqueued(Repo, worker: NotificationDispatcher, args: %{activity_id: activity.id})
 
-    {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-      Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
-    end)
-
-    activity = get_activity(document, @action)
-
-    assert 0 == notifications_count(action: @action)
-
-    dispatch_activity_notifications(activity.id)
-    notifications = fetch_notifications(activity.id, action: @action)
-
-    assert 3 == notifications_count(action: @action)
-
-    [ctx.mike, ctx.bob, ctx.jane]
-    |> Enum.each(fn p ->
-      assert Enum.find(notifications, &(&1.person_id == p.id))
+      dispatch_activity_notifications(activity.id)
+      assert fetch_notifications(activity.id) == []
     end)
   end
 
-  test "Deleting document sends notifications to selected people", ctx do
-    document = create_document(ctx, false, [ctx.mike.id, ctx.jane.id])
+  test "permanently deletes the document and its owned records", ctx do
+    ctx =
+      ctx
+      |> Factory.add_comment(:comment, :document)
+      |> Factory.add_inline_thread(:thread, :document, from: 1, to: 6, quote: "Hello")
+      |> Factory.add_reactions(:reaction, :document)
+      |> Factory.add_reactions(:comment_reaction, :comment)
 
-    {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-      Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
-    end)
+    assert {:ok, thread} = InlineThreadReplying.run(ctx.subscriber, ctx.thread, RichText.rich_text("A reply"))
+    [opening, reply] = thread.messages
+    ctx = ctx |> Map.put(:reply, reply) |> Factory.add_reactions(:reply_reaction, :reply)
 
-    activity = get_activity(document, @action)
+    document = ctx.document
+    list = Repo.get!(SubscriptionList, document.subscription_list_id)
+    subscription = Repo.get_by!(Subscription, subscription_list_id: list.id, person_id: ctx.creator.id)
+    version = Repo.get_by!(DocumentVersion, document_id: document.id, version_number: 1)
+    assert {:ok, _} = SourceIndexer.sync("resource_hub_document", document.id)
+    entry = Repo.get_by!(Entry, source_type: :resource_hub_document, source_id: document.id)
 
-    assert 0 == notifications_count(action: @action)
+    assert {:ok, _} = ResourceHubDocumentDeleting.run(ctx.creator, document)
 
-    dispatch_activity_notifications(activity.id)
-    notifications = fetch_notifications(activity.id, action: @action)
+    for record <- [document, document.node, list, subscription, version, entry, ctx.comment, ctx.reaction, ctx.comment_reaction, thread, opening, reply, ctx.reply_reaction] do
+      refute Repo.reload(record, with_deleted: true)
+    end
 
-    assert 2 == notifications_count(action: @action)
-
-    [ctx.mike, ctx.jane]
-    |> Enum.each(fn p ->
-      assert Enum.find(notifications, &(&1.person_id == p.id))
-    end)
-  end
-
-  test "Person without permissions is not notified", ctx do
-    ctx = Factory.add_company_member(ctx, :person)
-
-    content = RichText.rich_text(mentioned_people: [ctx.person]) |> Jason.decode!()
-    document = create_document(ctx, false, [ctx.person.id], content)
-
-    {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-      Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
-    end)
-
-    activity = get_activity(document, @action)
-    dispatch_activity_notifications(activity.id)
-
-    assert notifications_count(action: @action) == 0
-    assert fetch_notifications(activity.id, action: @action) == []
-  end
-
-  #
-  # Helpers
-  #
-
-  defp create_document(ctx, send_to_everyone, people_list, content \\ nil) do
-    {:ok, document} = Operately.Operations.ResourceHubDocumentCreating.run(ctx.creator, ctx.hub, %{
-      name: "Some name",
-      content: content || RichText.rich_text("Content"),
-      post_as_draft: false,
-      send_to_everyone: send_to_everyone,
-      subscription_parent_type: :resource_hub_document,
-      subscriber_ids: people_list,
-    })
-    Repo.preload(document, :resource_hub)
-  end
-
-  defp get_activity(document, action) do
-    from(a in Operately.Activities.Activity,
-      where: a.action == ^action and a.content["document_id"] == ^document.id
-    )
-    |> Repo.one()
+    assert {:error, :not_found} = InlineThreadReplying.run(ctx.subscriber, thread, RichText.rich_text("Late reply"))
+    assert {:error, :not_found} = Operately.Operations.CommentAdding.run(ctx.creator, document, :resource_hub_document, ctx.comment.content)
+    assert {:error, :not_found} = Operately.Operations.ReactionAdding.run(ctx.creator, document.id, :resource_hub_document, "👍")
+    assert {:error, :not_found} = ResourceHubDocumentDeleting.run(ctx.creator, document)
   end
 end

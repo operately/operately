@@ -13,7 +13,6 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
   alias Operately.Support.RichText
   alias OperatelyWeb.Paths
   alias Operately.Activities.Activity
-  alias Operately.ResourceHubs.Node
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -374,7 +373,7 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
       assert content.new_assignee == Serializer.serialize(ctx.creator)
     end
 
-    test "resource hub activities for deleted resources are not listed", ctx do
+    test "hides document activities after deletion", ctx do
       ctx =
         ctx
         |> Factory.preload(:space, :access_context)
@@ -396,16 +395,19 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
       }
 
       {:ok, _} = Repo.insert(struct(Activity, attrs))
-      {:ok, _} = Repo.soft_delete(ctx.document)
-      {:ok, _} = Repo.soft_delete(Repo.get!(Node, ctx.document.node_id))
 
-      assert {200, res} = query(ctx.conn, [:companies, :list_activities], %{
+      params = %{
         scope_type: :company,
         scope_id: Paths.company_id(ctx.company),
         actions: ["resource_hub_document_created"]
-      })
+      }
 
-      assert res.activities == []
+      assert {200, %{activities: [activity]}} = query(ctx.conn, [:companies, :list_activities], params)
+      assert activity.content.document.id == Paths.document_id(ctx.document)
+
+      document = Repo.preload(ctx.document, [:node, :resource_hub])
+      assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
+      assert {200, %{activities: []}} = query(ctx.conn, [:companies, :list_activities], params)
     end
 
     test "goal-backed resource hub activities serialize the goal parent", ctx do

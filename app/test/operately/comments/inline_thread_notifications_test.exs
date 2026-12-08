@@ -78,7 +78,8 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     ctx.member |> Ecto.Changeset.change(suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Repo.update!()
     assert InlineThreadNotifications.recipients(activity) == []
     ctx.member |> Ecto.Changeset.change(suspended_at: nil) |> Repo.update!()
-    ctx.document |> Ecto.Changeset.change(deleted_at: DateTime.utc_now()) |> Repo.update!()
+    document = Repo.preload(ctx.document, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, document)
     assert InlineThreadNotifications.recipients(activity) == []
   end
 

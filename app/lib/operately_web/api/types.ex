@@ -1547,6 +1547,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :space, :space, null: true
     field? :resource_hub, :resource_hub, null: true
     field? :document, :resource_hub_document, null: true
+    field? :document_name, :string, null: true
   end
 
   object :activity_content_resource_hub_document_inline_thread_resolution_changed, for: Operately.Activities.Content.ResourceHubDocumentInlineThreadResolutionChanged do

@@ -319,6 +319,20 @@ describe("resource hub activity parent-aware rendering", () => {
     expect(ResourceHubLinkDeleted.NotificationTitle({ activity })).toBe("Deleted a link: Handbook");
   });
 
+  it("shows the saved document name after the document has been deleted", () => {
+    const activity: any = {
+      author: { fullName: "Jo Smith" },
+      content: { documentName: "Start Here", document: null },
+    };
+
+    const html = renderToStaticMarkup(
+      <>{ResourceHubDocumentDeleted.FeedItemTitle({ paths: usePaths(), activity, page: "feed" })}</>,
+    );
+
+    expect(html).toContain("Start Here");
+    expect(ResourceHubDocumentDeleted.NotificationTitle({ activity })).toContain("Start Here");
+  });
+
   it("shows the saved filename after the file has been deleted", () => {
     const activity: any = { content: { fileName: "Handbook.pdf", file: null } };
 

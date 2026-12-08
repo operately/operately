@@ -42,17 +42,10 @@ defmodule Operately.Operations.SpaceDeletingTest do
     assert Repo.get(Reaction, unrelated_reaction.id)
   end
 
-  @table [
-    %{parent: :space, deleted_document: false},
-    %{parent: :space, deleted_document: true},
-    %{parent: :project, deleted_document: false},
-    %{parent: :project, deleted_document: true},
-    %{parent: :goal, deleted_document: false},
-    %{parent: :goal, deleted_document: true}
-  ]
+  @table [%{parent: :space}, %{parent: :project}, %{parent: :goal}]
 
   tabletest @table do
-    test "removes inline messages and reactions for #{@test.parent} documents, deleted=#{@test.deleted_document}", ctx do
+    test "removes inline messages and reactions for #{@test.parent} documents", ctx do
       ctx =
         ctx
         |> Factory.add_resource_hub(:hub, @test.parent, :creator)
@@ -68,7 +61,6 @@ defmodule Operately.Operations.SpaceDeletingTest do
 
       [other_message] = ctx.other_thread.messages
       other = ctx |> Map.put(:other_message, other_message) |> Factory.add_reactions(:other_reaction, :other_message)
-      maybe_delete_document(ctx.document, @test.deleted_document)
 
       assert {:ok, _} = ctx.space |> Repo.preload(:company) |> SpaceDeleting.run()
 
@@ -81,12 +73,5 @@ defmodule Operately.Operations.SpaceDeletingTest do
       assert Repo.get!(Comment, other_message.id)
       assert Repo.get!(Reaction, other.other_reaction.id)
     end
-  end
-
-  defp maybe_delete_document(_document, false), do: :ok
-
-  defp maybe_delete_document(document, true) do
-    Repo.soft_delete!(document)
-    document |> Repo.preload(:node) |> Map.fetch!(:node) |> Repo.soft_delete!()
   end
 end
