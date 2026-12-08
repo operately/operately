@@ -5,11 +5,10 @@ import { UnstyledButton } from "../Button/UnstalyedButton";
 import { Textfield } from "../FormElements/Textfield";
 import { BlackLink, Link } from "../Link";
 import { SlideIn } from "../SlideIn";
-import { IconChartLine, IconPin, IconSearch } from "../icons";
+import { IconChartLine, IconSearch } from "../icons";
 import { DragHandle, DropIndicator, useSortableItem, useSortableList } from "../utils/PragmaticDragAndDrop";
+import { KpiPinButton, type TogglePin } from "./KpiPinButton";
 import type { WorkMapKpiStrip } from "./KpiStrip";
-
-type TogglePin = (id: string, event: React.MouseEvent<HTMLButtonElement>) => void;
 
 const SEARCH_DEBOUNCE_MS = 180;
 const SEARCH_PAGE_SIZE = 50;
@@ -37,18 +36,17 @@ export function PinManager({
     if (event.detail === 0) searchInput.current?.focus();
   }
 
-  const togglePin: TogglePin = (id, event) => {
+  const togglePin: TogglePin = (kpi, event) => {
     keepFocusOnKeyboardActivation(event);
-    data.save?.(pinnedIds.includes(id) ? pinnedIds.filter((pinnedId) => pinnedId !== id) : [...pinnedIds, id]);
+    data.save?.({ action: pinnedIds.includes(kpi.id) ? "unpin" : "pin", kpi });
   };
 
   function reorder(id: string, index: number) {
     const isOutOfRange = index < 0 || index >= pinnedIds.length;
-    if (!isManaging || data.saving || isOutOfRange || pinnedIds[index] === id) return;
+    if (!isManaging || isOutOfRange || pinnedIds[index] === id) return;
 
-    const reordered = pinnedIds.filter((pinnedId) => pinnedId !== id);
-    reordered.splice(index, 0, id);
-    data.save?.(reordered);
+    const kpi = data.pins.find((pin) => pin.id === id);
+    if (kpi) data.save?.({ action: "move", kpi, index });
   }
 
   useSortableList(
@@ -243,9 +241,7 @@ function SearchResults({
       {kpis.map((kpi) => (
         <div key={kpi.id} className="flex items-center gap-3 border-b border-surface-outline px-6 py-3">
           <KpiDetails kpi={kpi} href={data.detailPath(kpi)} />
-          {canPin && (
-            <PinButton kpi={kpi} pinned={false} disabled={data.saving || isPinLimitReached} onToggle={togglePin} />
-          )}
+          {canPin && <KpiPinButton kpi={kpi} pinned={false} atLimit={isPinLimitReached} onToggle={togglePin} />}
         </div>
       ))}
       {kpis.length === 0 && <p className="px-6 text-sm text-content-dimmed">{t("No matching KPIs")}</p>}
@@ -284,7 +280,6 @@ function PinnedRow({
     itemId: kpi.id,
     index,
     scope: "work-map-pins",
-    disabled: data.saving,
   });
 
   return (
@@ -306,7 +301,7 @@ function PinnedRow({
       </span>
 
       <KpiDetails kpi={kpi} href={data.detailPath(kpi)} />
-      <PinButton kpi={kpi} pinned disabled={data.saving} onToggle={togglePin} />
+      <KpiPinButton kpi={kpi} pinned onToggle={togglePin} />
       {closestEdge && !isDragging && <DropIndicator edge={closestEdge} />}
     </div>
   );
@@ -320,31 +315,5 @@ function KpiDetails({ kpi, href }: { kpi: WorkMapKpi; href: string }) {
       </BlackLink>
       <div className="text-xs text-content-dimmed">{kpi.spaceName}</div>
     </div>
-  );
-}
-
-function PinButton({
-  kpi,
-  pinned,
-  disabled,
-  onToggle,
-}: {
-  kpi: WorkMapKpi;
-  pinned: boolean;
-  disabled: boolean;
-  onToggle: TogglePin;
-}) {
-  const { t } = useTranslation();
-
-  return (
-    <UnstyledButton
-      testId={`${pinned ? "unpin" : "pin"}-${kpi.id}`}
-      ariaLabel={pinned ? t("Unpin {{name}}", { name: kpi.name }) : t("Pin {{name}}", { name: kpi.name })}
-      disabled={disabled}
-      onClick={(event) => onToggle(kpi.id, event)}
-      className={`rounded p-1.5 disabled:opacity-40 ${pinned ? "bg-surface-accent text-link-base" : "text-content-dimmed hover:bg-surface-accent"}`}
-    >
-      <IconPin size={15} />
-    </UnstyledButton>
   );
 }

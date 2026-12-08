@@ -3988,6 +3988,7 @@
   "You are viewing this account as support staff.": "Вы просматриваете эту компанию в режиме поддержки.",
   "You can edit the due date, status, and target values for up to 3 days after submitting your check-in. After that, they’re locked in to keep the history clear and decisions accountable. Need to make a changes? Leave a comment or create a new check-in.": "Срок выполнения, статус и значения показателей можно редактировать в течение 3 дней после публикации отчёта. Затем они фиксируются, чтобы сохранить достоверную историю и ответственность за решения. Нужно внести изменения? Оставьте комментарий или опубликуйте новый отчёт.",
   "You can edit the status for up to 3 days after submitting your check-in. After that, it's locked in to keep the history clear and decisions accountable. Need to make a change? Leave a comment or create a new check-in.": "Статус можно редактировать в течение 3 дней после публикации отчёта. Затем он фиксируется, чтобы сохранить достоверную историю и ответственность за решения. Нужно внести изменения? Оставьте комментарий или опубликуйте новый отчёт.",
+  "You can pin up to 3 KPIs at a time.": "Можно закрепить не более 3 KPI одновременно.",
   "You can request another code in 1 second._few": "Вы сможете запросить новый код через {{count}} секунды.",
   "You can request another code in 1 second._many": "Вы сможете запросить новый код через {{count}} секунд.",
   "You can request another code in 1 second._one": "Вы сможете запросить новый код через {{count}} секунду.",

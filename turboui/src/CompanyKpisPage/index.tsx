@@ -11,7 +11,7 @@ import { IconChevronLeft, IconPlus } from "../icons";
 
 type Option = { id: string; name: string };
 
-interface Props extends Pick<CompanyKpiTableProps, "formattedTimePreferences" | "kpiPath" | "goalPath"> {
+interface Props extends Pick<CompanyKpiTableProps, "formattedTimePreferences" | "kpiPath" | "goalPath" | "pinning"> {
   workMapPath: string;
   spaces: Option[];
   goals: Option[];
@@ -141,6 +141,7 @@ export function CompanyKpisPage(props: Props) {
               {...results}
               workMapV2Enabled
               showPinnedCount={false}
+              pinning={props.pinning}
               emptyMessage={
                 filtered ? undefined : t("No KPIs yet. Track a number over time, like weekly active teams.")
               }

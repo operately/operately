@@ -2,6 +2,7 @@ defmodule Operately.Support.Features.CompanyKpisSteps do
   use Operately.FeatureCase
 
   import Operately.KpisFixtures
+  alias Operately.Support.Features.WorkMapSteps
 
   step :setup_index_readings, ctx do
     kpi = kpi_fixture(ctx.creator, space_id: ctx.metrics.id, name: "Weekly active teams", unit: "teams", cadence: :weekly)
@@ -33,6 +34,38 @@ defmodule Operately.Support.Features.CompanyKpisSteps do
     |> UI.click(css: "section a[href='#{path}']")
     |> UI.assert_has(testid: "total-kpi-count")
     |> UI.refute_has(css: "table a[href='#{Paths.goal_path(ctx.company, ctx.launch)}']")
+  end
+
+  step :manage_filtered_pins, ctx do
+    [first, second, third, fourth] =
+      for name <- ["Existing A", "Existing B", "Filtered C", "Filtered D"] do
+        kpi_fixture(ctx.creator, space_id: ctx.metrics.id, name: name)
+      end
+
+    Operately.Repo.insert!(%Operately.WorkMaps.Settings{company_id: ctx.company.id, pinned_kpi_ids: [first.id, second.id]})
+    index = Paths.company_kpis_path(ctx.company) <> "?q=Filtered"
+    third_id = Paths.kpi_id(third)
+    fourth_id = Paths.kpi_id(fourth)
+
+    ctx
+    |> UI.visit(index)
+    |> UI.click(testid: "pin-#{third_id}")
+    |> UI.assert_has(css: "button[data-test-id='unpin-#{third_id}']:focus:enabled")
+    |> UI.assert_has(css: "button[data-test-id='pin-#{fourth_id}']:disabled")
+    |> UI.hover(css: "span:has(> button[data-test-id='pin-#{fourth_id}']:disabled)[tabindex]")
+    |> UI.assert_has(css: "[role='tooltip']")
+    |> WorkMapSteps.assert_saved_kpi_pins([company_id: ctx.company.id], [first.id, second.id, third.id])
+    |> UI.visit(Paths.work_map_path(ctx.company) <> "/v2?showKpis=true")
+    |> UI.click(testid: "manage-work-map-pins")
+    |> UI.assert_has(testid: "unpin-#{Paths.kpi_id(first)}")
+    |> UI.assert_has(testid: "unpin-#{Paths.kpi_id(second)}")
+    |> UI.assert_has(testid: "unpin-#{third_id}")
+    |> UI.visit(index)
+    |> UI.click(testid: "unpin-#{third_id}")
+    |> UI.assert_has(css: "button[data-test-id='pin-#{fourth_id}']:enabled")
+    |> WorkMapSteps.assert_saved_kpi_pins([company_id: ctx.company.id], [first.id, second.id])
+    |> UI.visit(index)
+    |> UI.assert_has(css: "button[data-test-id='pin-#{third_id}']:enabled")
   end
 
   step :filter_and_follow_kpi, ctx do

@@ -1,5 +1,4 @@
-import { useTranslation } from "react-i18next";
-import { showErrorToast, type WorkMapV2PageProps } from "turboui";
+import type { KpiPinChange, WorkMapV2PageProps } from "turboui";
 import type { Company, Space } from "@/api";
 import { useWorkMapKpiPins } from "@/models/workMap/useWorkMapKpiPins";
 import { useEditableSpaces } from "@/models/spaces";
@@ -12,9 +11,8 @@ export function useKpiStrip(
   enabled: boolean,
 ): NonNullable<WorkMapV2PageProps["kpis"]> {
   const paths = usePaths();
-  const { t } = useTranslation();
   const scope = space ? { spaceId: space.id } : {};
-  const { pins, setSearch, results, save } = useWorkMapKpiPins(scope, enabled);
+  const { pins, setSearch, results, optimisticData, savePin } = useWorkMapKpiPins(scope, enabled);
   const destinations = useEditableSpaces({ enabled: enabled && !space && pins.data?.hasKpis === false });
   const createSpace = space
     ? space.permissions?.canEdit
@@ -22,11 +20,17 @@ export function useKpiStrip(
       : undefined
     : (destinations.data?.find((s) => compareIds(s.id, company.companySpaceId)) ?? destinations.data?.[0]);
 
+  function save(change: KpiPinChange) {
+    // The search endpoint returns one reading. Keep the chart already displayed in the strip.
+    const suggestion = pins.data?.latestKpis.find((kpi) => compareIds(kpi.id, change.kpi.id));
+    savePin(change.action === "pin" && suggestion ? { ...change, kpi: suggestion } : change);
+  }
+
   return {
-    pins: pins.data?.kpis ?? [],
-    latestKpis: pins.data?.latestKpis ?? [],
+    pins: optimisticData?.kpis ?? [],
+    latestKpis: optimisticData?.latestKpis ?? [],
     loading: pins.isPending,
-    error: pins.isError,
+    error: pins.isLoadingError,
     retry: () => void pins.refetch(),
     limit: pins.data?.pinLimit ?? 3,
     detailPath: (kpi) => paths.spaceKpiPath(kpi.spaceId, kpi.id),
@@ -38,15 +42,6 @@ export function useKpiStrip(
     searchError: results.isError,
     retrySearch: () => void results.refetch(),
     hasMore: results.data?.hasMore ?? false,
-    saving: save.isPending,
-    save: canEdit
-      ? (pinnedKpiIds) =>
-          save.mutate(
-            { ...scope, pinnedKpiIds },
-            {
-              onError: () => showErrorToast(t("Couldn’t save KPI pins"), t("Please try again.")),
-            },
-          )
-      : undefined,
+    save: canEdit ? save : undefined,
   };
 }

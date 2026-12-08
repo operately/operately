@@ -3792,6 +3792,7 @@
   "You are viewing this account as support staff.": "You are viewing this account as support staff.",
   "You can edit the due date, status, and target values for up to 3 days after submitting your check-in. After that, they’re locked in to keep the history clear and decisions accountable. Need to make a changes? Leave a comment or create a new check-in.": "You can edit the due date, status, and target values for up to 3 days after submitting your check-in. After that, they’re locked in to keep the history clear and decisions accountable. Need to make a changes? Leave a comment or create a new check-in.",
   "You can edit the status for up to 3 days after submitting your check-in. After that, it's locked in to keep the history clear and decisions accountable. Need to make a change? Leave a comment or create a new check-in.": "You can edit the status for up to 3 days after submitting your check-in. After that, it's locked in to keep the history clear and decisions accountable. Need to make a change? Leave a comment or create a new check-in.",
+  "You can pin up to 3 KPIs at a time.": "You can pin up to 3 KPIs at a time.",
   "You can request another code in 1 second._one": "You can request another code in 1 second.",
   "You can request another code in 1 second._other": "You can request another code in {{count}} seconds.",
   "You can start checkout again for {{plan}}.": "You can start checkout again for {{plan}}.",

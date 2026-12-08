@@ -3890,6 +3890,7 @@
   "You are viewing this account as support staff.": "Estás viendo esta cuenta como personal de soporte.",
   "You can edit the due date, status, and target values for up to 3 days after submitting your check-in. After that, they’re locked in to keep the history clear and decisions accountable. Need to make a changes? Leave a comment or create a new check-in.": "Puedes editar la fecha de vencimiento, el estado y los valores de los indicadores durante los 3 días siguientes a la publicación del check-in. Después se bloquean para mantener un historial claro y poder justificar las decisiones. ¿Necesitas hacer un cambio? Deja un comentario o crea un nuevo check-in.",
   "You can edit the status for up to 3 days after submitting your check-in. After that, it's locked in to keep the history clear and decisions accountable. Need to make a change? Leave a comment or create a new check-in.": "Puedes editar el estado durante los 3 días siguientes a la publicación del check-in. Después se bloquea para mantener un historial claro y poder justificar las decisiones. ¿Necesitas hacer un cambio? Deja un comentario o crea un nuevo check-in.",
+  "You can pin up to 3 KPIs at a time.": "Puedes fijar hasta 3 KPI a la vez.",
   "You can request another code in 1 second._many": "Puedes solicitar otro código en {{count}} segundos.",
   "You can request another code in 1 second._one": "Puedes solicitar otro código en 1 segundo.",
   "You can request another code in 1 second._other": "Puedes solicitar otro código en {{count}} segundos.",

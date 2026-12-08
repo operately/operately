@@ -1,3 +1,4 @@
+import { applyKpiPinChange } from "./kpiPins";
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
@@ -180,11 +181,12 @@ const storyKpis = [
 type KpiState = "pinned" | "unpinned" | "first-use" | "error";
 function useStoryKpis(state: KpiState, spaceId?: string): WorkMapKpiStrip {
   const available = state === "first-use" ? [] : storyKpis.filter((kpi) => !spaceId || kpi.spaceId === spaceId);
-  const [ids, save] = React.useState(state === "unpinned" ? [] : available.slice(0, 3).map((k) => k.id));
+  const [pins, setPins] = React.useState(state === "unpinned" ? [] : available.slice(0, 3));
+  const ids = pins.map((pin) => pin.id);
   const [input, search] = React.useState<{ query: string; offset: number } | null>(null);
   const [error, setError] = React.useState(state === "error");
   return {
-    pins: ids.flatMap((id) => available.filter((k) => k.id === id)),
+    pins,
     limit: 3,
     latestKpis: available.filter((kpi) => !ids.includes(kpi.id)).slice(0, 3 - ids.length),
     loading: false,
@@ -199,8 +201,7 @@ function useStoryKpis(state: KpiState, spaceId?: string): WorkMapKpiStrip {
     searchError: false,
     retrySearch: () => {},
     hasMore: false,
-    saving: false,
-    save,
+    save: (change) => setPins((pins) => applyKpiPinChange(pins, change)),
   };
 }
 

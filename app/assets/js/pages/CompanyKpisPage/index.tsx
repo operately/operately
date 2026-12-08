@@ -1,14 +1,12 @@
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Navigate, useLocation, useNavigationType, useSearchParams } from "react-router";
 import { CompanyKpisPage } from "turboui";
-import Api from "@/api";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import { workMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { compareIds, Paths, usePaths } from "@/routes/paths";
 import { redirectIfFeatureNotEnabled } from "@/routes/redirectUtils";
 import type { PageModule } from "@/routes/types";
-import { scopeCompanyQuery } from "@/models/companies/companyQueryContext";
+import { useCompanyKpiIndex } from "@/models/kpis/useCompanyKpiIndex";
 import { useCompanyLoaderData, useCompanyLoaderInputs } from "@/routes/useCompanyLoaderData";
 import { PAGE_SIZE, readIndexParams } from "./filters";
 
@@ -49,15 +47,9 @@ function Index({ readOnly }: { readOnly: boolean }) {
     }
   }, [location.key, navigationType, query]);
 
-  const results = useQuery(scopeCompanyQuery(Api.kpis.listCompanyKpisQueryOptions(input), context));
-  const spaces = useQuery(scopeCompanyQuery(Api.spaces.listQueryOptions({ includePermissions: true }), context));
   const [goalFilterOpened, setGoalFilterOpened] = React.useState(false);
-  const goalOptions = scopeCompanyQuery(Api.goals.listQueryOptions({}), context);
-  const goals = useQuery({
-    ...goalOptions,
-    enabled: () => goalOptions.enabled() && (goalFilterOpened || Boolean(input.activeGoalId)),
-  });
-  const failedOptions = [spaces, goals].filter((options) => options.isError);
+  const { results, visibleSpaces, writableSpaces, activeGoals, pinning, pinnedCount, retryOptions } =
+    useCompanyKpiIndex(context, input, { readOnly, goalFilterOpened });
   const lastPage = Math.max(1, Math.ceil((results.data?.totalCount ?? 0) / PAGE_SIZE));
 
   function update(field: "q" | "space" | "goal" | "page", value: string) {
@@ -82,10 +74,6 @@ function Index({ readOnly }: { readOnly: boolean }) {
     return <Navigate replace to={{ search: next.toString() }} />;
   }
 
-  const visibleSpaces = spaces.data?.spaces ?? [];
-  const activeGoals = (goals.data?.goals ?? []).filter((g) => !g.isClosed && g.targets?.some((target) => target.kpiId));
-  const writableSpaces = readOnly || !spaces.isSuccess ? [] : visibleSpaces.filter((s) => s.permissions?.canEdit);
-
   return (
     <CompanyKpisPage
       workMapPath={paths.workMapPath()}
@@ -100,7 +88,7 @@ function Index({ readOnly }: { readOnly: boolean }) {
       }))}
       goals={activeGoals}
       onOpenGoals={() => setGoalFilterOpened(true)}
-      retryOptions={failedOptions.length ? () => failedOptions.forEach((options) => void options.refetch()) : undefined}
+      retryOptions={retryOptions}
       query={searchText}
       space={visibleSpaces.find((s) => compareIds(s.id, space))?.id ?? space}
       goal={activeGoals.find((g) => compareIds(g.id, goal))?.id ?? goal}
@@ -119,9 +107,10 @@ function Index({ readOnly }: { readOnly: boolean }) {
       page={page}
       lastPage={lastPage}
       onPageChange={(value) => update("page", String(value))}
-      results={results.data}
+      pinning={pinning}
+      results={results.data && { ...results.data, pinnedCount }}
       loading={searchText.trim() !== query.trim() || results.isPending}
-      error={results.isError}
+      error={results.isLoadingError}
       retry={() => void results.refetch()}
     />
   );
