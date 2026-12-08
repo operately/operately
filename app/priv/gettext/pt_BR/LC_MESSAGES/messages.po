@@ -20879,6 +20879,11 @@ msgid "Source"
 msgstr "Fonte"
 
 #.frontend
+#: ../turboui/src/GoalTargetList/KpiReadingSource.tsx:10
+msgid "Source KPI"
+msgstr "KPI de origem"
+
+#.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:289
 msgid "Source scan"
 msgstr "Varredura da fonte"

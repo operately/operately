@@ -11,7 +11,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Goals.Update do
       updated_at: OperatelyWeb.Api.Serializer.serialize(update.updated_at),
       published_at: OperatelyWeb.Api.Serializer.serialize(update.published_at),
       scheduled_at: OperatelyWeb.Api.Serializer.serialize(update.scheduled_at),
-      goal_target_updates: serialize_targets(CheckInTargets.visible_targets(update)),
+      goal_target_updates: serialize_targets(update),
       checklist: serialize_checks(update.checks),
       timeframe: OperatelyWeb.Api.Serializer.serialize(Operately.Goals.Update.timeframe(update)),
       acknowledged: !!update.acknowledged_at,
@@ -34,10 +34,22 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Goals.Update do
     })
   end
 
-  defp serialize_targets(targets) do
-    Enum.map(targets, fn target ->
+  defp serialize_targets(update) do
+    Enum.map(CheckInTargets.visible_targets(update), fn target ->
       fields = Map.from_struct(target) |> Map.drop([:kpi_id, :baseline_period])
-      if target.baseline_period, do: Map.put(fields, :baseline_period, Date.to_iso8601(target.baseline_period)), else: fields
+
+      if CheckInTargets.measured?(target) do
+        source = Map.fetch!(update.visible_kpis, target.kpi_id)
+
+        Map.merge(fields, %{
+          baseline_period: Date.to_iso8601(target.baseline_period),
+          kpi_id: OperatelyWeb.Paths.kpi_id(source.id),
+          kpi_space_id: OperatelyWeb.Paths.space_id(source.space_id),
+          kpi_name: source.name
+        })
+      else
+        fields
+      end
     end)
   end
 

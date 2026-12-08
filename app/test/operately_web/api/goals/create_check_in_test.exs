@@ -569,7 +569,9 @@ defmodule OperatelyWeb.Api.Goals.CreateCheckInTest do
       assert {200, %{update: edited}} = mutation(ctx.conn, [:goals, :update_check_in], edit)
       assert edited.goal_target_updates == update.goal_target_updates
       assert Goals.get_target(ctx.measured.id).value == ctx.measured.value
-      assert {200, %{update: saved}} = query(ctx.conn, [:goals, :get_check_in], %{id: update.id})
+      assert {200, %{update: saved}} = query(ctx.conn, [:goals, :get_check_in], %{id: update.id, include_goal_targets: true})
+      source = %{kpi_id: Paths.kpi_id(ctx.kpi.id), kpi_space_id: Paths.space_id(ctx.metrics.id), kpi_name: ctx.kpi.name}
+      assert Enum.any?(saved.goal.targets, &(Map.take(&1, Map.keys(source)) == source))
       assert saved.goal_target_updates == update.goal_target_updates
 
       viewer = Factory.log_in_person(ctx, :editor)
@@ -579,6 +581,10 @@ defmodule OperatelyWeb.Api.Goals.CreateCheckInTest do
       assert {200, %{update: edited}} = mutation(viewer.conn, [:goals, :update_check_in], manual_edit)
       assert [%{value: 135.0}] = edited.goal_target_updates
       assert {:ok, _} = Repo.delete(ctx.measured)
+      assert {200, %{update: historical}} = query(ctx.conn, [:goals, :get_check_in], %{id: update.id})
+      assert [_, reading] = historical.goal_target_updates
+      assert Map.take(reading, Map.keys(source)) == source
+      assert reading.value == 120.0
       assert {200, %{markdown: markdown}} = query(ctx.conn, [:goals, :get], %{id: ctx.inputs.goal_id, include_markdown: true})
       assert markdown =~ "#{ctx.measured.name} - 120"
       assert {200, %{markdown: markdown}} = query(viewer.conn, [:goals, :get], %{id: ctx.inputs.goal_id, include_markdown: true})
