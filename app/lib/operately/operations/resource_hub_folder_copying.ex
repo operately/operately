@@ -1,7 +1,9 @@
 defmodule Operately.Operations.ResourceHubFolderCopying do
+  import Ecto.Query, only: [from: 2]
+
   alias Ecto.Multi
   alias Operately.{Repo, Activities}
-  alias Operately.ResourceHubs.Parent
+  alias Operately.ResourceHubs.{Folder, Parent, ResourceHub}
   alias Operately.Search.ResourceHubIndex
   alias Operately.Operations.ResourceHubFolderCopying.{
     Folders,
@@ -13,6 +15,7 @@ defmodule Operately.Operations.ResourceHubFolderCopying do
 
   def run(author, folder, dest_resource_hub, attrs) do
     Multi.new()
+    |> Multi.run(:scope, fn repo, _ -> lock_copy_scope(repo, folder, dest_resource_hub, attrs[:parent_folder_id]) end)
     |> Multi.run(:folder_and_nodes, fn _, _ ->
       Folders.copy(folder, dest_resource_hub, attrs)
     end)
@@ -40,7 +43,19 @@ defmodule Operately.Operations.ResourceHubFolderCopying do
     |> insert_activity(author, folder, dest_resource_hub)
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(dest_resource_hub.project_id)
-    |> Repo.extract_result(:new_folder)
+    |> case do
+      {:error, :scope, :not_found, _} -> {:error, :not_found}
+      result -> Repo.extract_result(result, :new_folder)
+    end
+  end
+
+  defp lock_copy_scope(repo, folder, destination, parent_folder_id) do
+    hub_ids = Enum.uniq([folder.resource_hub.id, destination.id])
+    locked_hubs = repo.all(from h in ResourceHub, where: h.id in ^hub_ids, order_by: h.id, select: h.id, lock: "FOR KEY SHARE")
+    folder_ids = [folder.id, parent_folder_id] |> Enum.reject(&is_nil/1) |> Enum.uniq()
+    folder_count = repo.aggregate(from(f in Folder, where: f.id in ^folder_ids), :count)
+
+    if length(locked_hubs) == length(hub_ids) and folder_count == length(folder_ids), do: {:ok, :available}, else: {:error, :not_found}
   end
 
   defp insert_activity(multi, author, folder, dest_resource_hub) do

@@ -33,6 +33,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.RenameFolder do
       {:ok, ctx} -> {:ok, ctx.result}
       {:error, :folder, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

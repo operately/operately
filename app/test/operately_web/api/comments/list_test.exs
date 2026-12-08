@@ -399,7 +399,7 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
         ctx = resource_comment_context(ctx, unquote(resource_type))
         assert_resource_comments(ctx, :item, unquote(resource_type), [ctx.comment])
 
-        Repo.soft_delete!(ctx.item.node)
+        Repo.delete!(ctx.item.node)
 
         assert {200, %{comments: []}} = list_resource_comments(ctx, :item, unquote(resource_type))
       end

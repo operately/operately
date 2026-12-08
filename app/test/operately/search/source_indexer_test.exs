@@ -66,7 +66,7 @@ defmodule Operately.Search.SourceIndexerTest do
 
   test "deletes entries for missing or excluded sources", ctx do
     assert {:ok, _summary} = SourceIndexer.sync("resource_hub_folder", ctx.folder.id)
-    Repo.soft_delete!(ctx.folder)
+    Repo.delete!(Repo.preload(ctx.folder, :node).node)
 
     assert {:ok, %{deleted: 1}} = SourceIndexer.sync("resource_hub_folder", ctx.folder.id)
     refute Repo.get_by(Entry, source_id: ctx.folder.id)

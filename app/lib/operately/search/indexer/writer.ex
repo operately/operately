@@ -72,8 +72,10 @@ defmodule Operately.Search.Indexer.Writer do
   end
 
   defp source_keys_dynamic(source_keys) do
-    Enum.reduce(source_keys, false, fn {source_type, source_id}, dynamic ->
-      dynamic([entry], ^dynamic or (entry.source_type == ^source_type and entry.source_id == ^source_id))
+    source_keys
+    |> Enum.group_by(fn {source_type, _id} -> source_type end, fn {_type, source_id} -> source_id end)
+    |> Enum.reduce(false, fn {source_type, source_ids}, matching_keys ->
+      dynamic([entry], ^matching_keys or (entry.source_type == ^source_type and entry.source_id in ^source_ids))
     end)
   end
 

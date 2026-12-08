@@ -306,15 +306,12 @@ defmodule Operately.Repo.GetterTest do
     end
 
     test "includes soft-deleted resources only when requested", ctx do
-      ctx = ctx |> Factory.add_resource_hub(:hub, :space, :creator) |> Factory.add_folder(:folder, :hub)
-      alias Operately.ResourceHubs.Folder
-      Repo.soft_delete!(ctx.folder)
+      alias Operately.People.Account
+      Repo.soft_delete!(ctx.account)
 
-      for requester <- [:system, ctx.creator] do
-        assert [] == Folder.list(requester, id: ctx.folder.id)
-        assert [folder] = Folder.list(requester, id: ctx.folder.id, opts: [with_deleted: true])
-        assert folder.id == ctx.folder.id
-      end
+      assert [] == Account.list(:system, id: ctx.account.id)
+      assert [account] = Account.list(:system, id: ctx.account.id, opts: [with_deleted: true])
+      assert account.id == ctx.account.id
     end
 
     test "rejects ordering by unknown fields" do

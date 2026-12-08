@@ -34,7 +34,7 @@ defmodule Operately.Operations.ResourceHubDeletingTest do
       node = Node.changeset(%{resource_hub_id: ctx.hub.id, type: type}) |> Repo.insert!()
       assert {:error, :not_empty} = ResourceHubDeleting.run(ctx.creator, ctx.hub)
       assert Repo.get(ResourceHub, ctx.hub.id)
-      Repo.soft_delete!(node)
+      Repo.delete!(node)
     end
 
     assert {:ok, _} = ResourceHubDeleting.run(ctx.creator, ctx.hub)
@@ -58,7 +58,7 @@ defmodule Operately.Operations.ResourceHubDeletingTest do
     refute Repo.get(Operately.Updates.Reaction, ctx.reaction.id)
   end
 
-  test "deleting a hub cascades to all children of a soft-deleted folder", ctx do
+  test "deletes the hub after permanent removal of its last folder tree", ctx do
     ctx =
       ctx
       |> Factory.add_folder(:folder, :hub)

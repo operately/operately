@@ -86,10 +86,11 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListDraftsTest do
       |> Factory.add_document(:deleted, :hub, state: :draft)
       |> Factory.add_document(:deleted_node, :hub, state: :draft)
 
-    Repo.soft_delete!(ctx.parent)
+    folder = Repo.preload(ctx.parent, [:node, :resource_hub])
+    assert {:ok, _} = Operately.Operations.ResourceHubFolderDeleting.run(ctx.creator, folder)
     draft = Repo.preload(ctx.deleted, [:node, :resource_hub])
     assert {:ok, _} = Operately.Operations.ResourceHubDocumentDeleting.run(ctx.creator, draft)
-    Repo.soft_delete!(Repo.get!(Node, ctx.deleted_node.node_id))
+    Repo.delete!(Repo.get!(Node, ctx.deleted_node.node_id))
     assert {200, %{draft_nodes: []}} = list_drafts(ctx)
   end
 

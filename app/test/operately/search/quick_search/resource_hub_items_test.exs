@@ -43,8 +43,8 @@ defmodule Operately.Search.QuickSearch.ResourceHubItemsTest do
     ctx.document |> Ecto.Changeset.change(state: :draft) |> Repo.update!()
     file = Repo.preload(ctx.resource_file, [:node, :resource_hub])
     assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, file)
-    Repo.soft_delete!(ctx.parent_folder)
-    ctx.resource_link.node_id |> then(&Repo.get!(Operately.ResourceHubs.Node, &1)) |> Repo.soft_delete!()
+    Repo.delete!(Repo.preload(ctx.parent_folder, :node).node)
+    Repo.delete!(Repo.preload(ctx.resource_link, :node).node)
 
     results = ResourceHubItems.search(ctx.creator, "Searchable")
 

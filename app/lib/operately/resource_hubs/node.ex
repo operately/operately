@@ -28,7 +28,6 @@ defmodule Operately.ResourceHubs.Node do
     has_one :link, Operately.ResourceHubs.Link, foreign_key: :node_id
 
     timestamps()
-    soft_delete()
     request_info()
   end
 
