@@ -239,7 +239,7 @@ function Detail({
           <td className="px-3 text-[13px]">
             {item.completedOn ? (
               <time dateTime={item.completedOn}>
-                <FormattedTime {...preferences} time={item.completedOn} format="short-date" />
+                <FormattedTime {...preferences} time={new Date(item.completedOn)} format="short-date" />
               </time>
             ) : (
               "—"

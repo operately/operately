@@ -94,7 +94,7 @@ const items = [
           owner: filip,
           state: "closed",
           status: "achieved",
-          completedOn: "2026-11-04T12:00:00Z",
+          completedOn: "2026-11-04T18:00:00Z",
         }),
       ],
     },
@@ -523,11 +523,16 @@ export const ClosedParentWithActiveProject: Story = {
 };
 
 export const CompletedProjects: Story = {
-  args: { view: projectView("closed") },
+  args: {
+    view: projectView("closed"),
+    formattedTimePreferences: { ...defaultFormattedTimePreferences, timezone: "Asia/Tokyo" },
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     if (window.innerWidth >= 1024) {
-      await expect(canvasElement.querySelector('time[datetime="2026-11-04T12:00:00Z"]')).toBeVisible();
+      const completion = canvasElement.querySelector('time[datetime="2026-11-04T18:00:00Z"]');
+      await expect(completion).toBeVisible();
+      await expect(completion).toHaveTextContent(/Nov 5\b/);
     }
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(4);
     await expect(within(canvas.getByRole("table")).getAllByRole("button", { expanded: true })).toHaveLength(2);
