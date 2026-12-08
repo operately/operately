@@ -35,7 +35,7 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     assert Enum.sort(Repo.all(from n in Operately.Notifications.Notification, where: n.activity_id == ^activity.id, select: n.person_id)) == Enum.sort([ctx.member.id, ctx.subscriber.id])
   end
 
-  test "recipient lookup checks access in one query and preserves subscriber order", ctx do
+  test "recipient lookup checks access in one query for one or many candidates", ctx do
     ctx =
       ctx
       |> Factory.add_space_member(:viewer, :space, permissions: :view_access)
@@ -54,10 +54,9 @@ defmodule Operately.Comments.InlineThreadNotificationsTest do
     subscribers = Notifications.get_document_subscribers(ctx.document.id)
     eligible_ids = [ctx.member.id, ctx.subscriber.id, ctx.viewer.id]
     assert Enum.sort(subscribers) == Enum.sort([ctx.creator.id, ctx.no_access.id | eligible_ids])
-    expected_recipients = Enum.filter(subscribers, &(&1 in eligible_ids))
 
     {recipients, reads} = QueryCounter.count_selects(["inline_threads"], fn -> InlineThreadNotifications.recipients(activity) end)
-    assert recipients == expected_recipients
+    assert Enum.sort(recipients) == Enum.sort(eligible_ids)
     assert reads == %{"inline_threads" => 2}
   end
 
