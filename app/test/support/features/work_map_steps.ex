@@ -149,6 +149,19 @@ defmodule Operately.Support.Features.WorkMapSteps do
     |> UI.click(testid: "manage-work-map-pins")
     |> UI.click(testid: "pin-#{Paths.kpi_id(ctx.kpi)}")
     |> UI.assert_has(testid: "unpin-#{Paths.kpi_id(ctx.kpi)}")
+    |> assert_saved_kpi_pins([space_id: ctx.space.id], [ctx.kpi.id])
+  end
+
+  # The optimistic button changes before a full page reload is safe.
+  def assert_saved_kpi_pins(ctx, owner, expected) do
+    assert {:ok, ^expected} =
+             Wallaby.Browser.retry(fn ->
+               settings = Operately.Repo.get_by(Operately.WorkMaps.Settings, owner)
+               saved = if settings, do: settings.pinned_kpi_ids, else: []
+               if saved == expected, do: {:ok, saved}, else: {:error, saved}
+             end)
+
+    ctx
   end
 
   step :assert_kpi_pinned, ctx do

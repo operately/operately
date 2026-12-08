@@ -166,6 +166,7 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
         pageRoute("discussions/:id/edit", pages.DiscussionEditPage),
 
         pageRoute("work-map", pages.CompanyWorkMapPage),
+        pageRoute("kpis", pages.CompanyKpisPage, { preload: false }),
         pageRoute("work-map/v2", pages.WorkMapV2Page),
         pageRoute("project-templates", pages.ProjectTemplatesPage),
         pageRoute("project-templates/:templateId/discussions/new", pages.ProjectTemplateDiscussionNewPage),

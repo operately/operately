@@ -12,9 +12,10 @@ describe("KPI lifecycle queries", () => {
     const queryClient = createQueryClient();
     const getKpiKey = Api.kpis.getKpiQueryKey({ kpiId: "kpi-1" });
     const listKpisKey = Api.kpis.listKpisQueryKey({ spaceId: "space-1" });
+    const indexKey = Api.kpis.listCompanyKpisQueryKey({ spaceId: "space-1", offset: 50 });
     const spacesKey = Api.spaces.getQueryKey({ id: "space-1" });
 
-    [getKpiKey, listKpisKey, spacesKey].forEach((queryKey) => {
+    [getKpiKey, listKpisKey, indexKey, spacesKey].forEach((queryKey) => {
       queryClient.setQueryData(queryKey, {});
     });
 
@@ -22,6 +23,7 @@ describe("KPI lifecycle queries", () => {
 
     expect(queryClient.getQueryState(getKpiKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(listKpisKey)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(indexKey)?.isInvalidated).toBe(true);
     expect(queryClient.getQueryState(spacesKey)?.isInvalidated).toBe(false);
   });
 
