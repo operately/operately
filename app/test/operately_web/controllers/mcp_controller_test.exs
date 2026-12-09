@@ -484,6 +484,8 @@ defmodule OperatelyWeb.McpControllerTest do
 
   test "executes the live write tools through tools/call", %{account: account, company: company, client: client} do
     person = People.get_person(account, company)
+    reviewer = person_fixture_with_account(%{company_id: company.id, full_name: "Alex Morgan"})
+    reviewer_id = OperatelyWeb.Paths.person_id(reviewer)
     space = group_fixture(person, %{company_id: company.id, name: "Roadmap Space"})
     project = project_fixture(%{company_id: company.id, creator_id: person.id, group_id: space.id, name: "Roadmap Project"})
     goal = goal_fixture(person, %{company_id: company.id, space_id: space.id, name: "Roadmap Goal"})
@@ -498,11 +500,13 @@ defmodule OperatelyWeb.McpControllerTest do
       |> call_tool(session_id, "create_comment", %{
         "resource_id" => OperatelyWeb.Paths.document_id(document),
         "parent_type" => "document",
-        "content" => "Comment from MCP"
+        "content" => "Could <@#{reviewer_id}> review this?"
       })
       |> json_body()
 
-    assert create_comment_body["result"]["structuredContent"]["comment"]["id"]
+    comment = create_comment_body["result"]["structuredContent"]["comment"]
+    assert comment["id"]
+    assert comment["content"] |> Jason.decode!() |> Operately.RichContent.find_mentioned_ids() == [reviewer_id]
     assert [%{"type" => "text", "text" => create_comment_text}] = create_comment_body["result"]["content"]
     assert Jason.decode!(create_comment_text) == create_comment_body["result"]["structuredContent"]
 

@@ -7,11 +7,12 @@ defmodule Operately.Activities.Notifications.GoalDescriptionChanged do
   """
 
   alias Operately.Activities.Notifications.MentionedPeople
+  alias Operately.Goals.Goal
 
   def dispatch(activity) do
-    people = MentionedPeople.ids(activity.content["new_description"])
-
-    people
+    activity.content["new_description"]
+    |> MentionedPeople.ids()
+    |> Goal.authorized_person_ids(id: activity.content["goal_id"])
     |> Enum.reject(&(&1 == activity.author_id))
     |> Enum.uniq()
     |> Enum.map(fn person_id ->

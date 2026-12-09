@@ -2,7 +2,6 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateCheckIn do
   use OperatelyWeb.Mcp.Tool
 
   alias OperatelyWeb.Api.Goals.CreateCheckIn, as: GoalCreateCheckIn
-  alias Operately.RichContent.FromMarkdown
   alias OperatelyWeb.Mcp.Tools.Goals.CheckInInputs
   alias OperatelyWeb.Mcp.Helpers
 
@@ -71,7 +70,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateCheckIn do
   @impl true
   def call(conn, %{"goal_id" => goal_id, "status" => status, "content" => content} = arguments) do
     with {:ok, goal_id} <- Helpers.decode_id(goal_id),
-         {:ok, rich_content} <- FromMarkdown.to_rich_text(content),
+         {:ok, rich_content} <- Helpers.markdown_to_rich_text(conn, content),
          {:ok, progress_inputs} <- CheckInInputs.decode(arguments),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments),

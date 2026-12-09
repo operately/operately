@@ -2,7 +2,6 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
   use OperatelyWeb.Mcp.Tool
 
   alias OperatelyWeb.Api.Projects.CreateCheckIn, as: ProjectCreateCheckIn
-  alias Operately.RichContent.FromMarkdown
   alias OperatelyWeb.Mcp.Helpers
 
   @valid_statuses ["on_track", "caution", "off_track"]
@@ -69,7 +68,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateCheckIn do
   @impl true
   def call(conn, %{"project_id" => project_id, "status" => status, "content" => content} = arguments) do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
-         {:ok, rich_content} <- FromMarkdown.to_rich_text(content),
+         {:ok, rich_content} <- Helpers.markdown_to_rich_text(conn, content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       ProjectCreateCheckIn.call(

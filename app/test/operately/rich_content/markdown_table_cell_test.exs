@@ -35,6 +35,14 @@ defmodule Operately.RichContent.MarkdownTableCellTest do
            ]
   end
 
+  test "keeps unmatched backticks literal before an inline code span" do
+    assert MarkdownTableCell.parse("Two backticks (``), then `mix test`.", []) == [
+             %{"type" => "text", "text" => "Two backticks (``), then "},
+             %{"type" => "text", "text" => "mix test", "marks" => [%{"type" => "code"}]},
+             %{"type" => "text", "text" => "."}
+           ]
+  end
+
   test "retains image labels and destinations without introducing attachments" do
     assert MarkdownTableCell.parse("![Diagram](https://example.com/image.png)", []) == [
              %{"type" => "text", "text" => "Diagram", "marks" => [%{"type" => "link", "attrs" => %{"href" => "https://example.com/image.png", "title" => nil}}]}

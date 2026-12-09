@@ -66,7 +66,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateTask do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, task_id} <- Helpers.decode_id(arguments["task_id"]),
          {:ok, inputs} <- Helpers.put_present(%{template_id: template_id, task_id: task_id}, arguments, "name", :name),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "description", :description, &Helpers.markdown_to_rich_text_allow_blank/1),
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "description", :description, &Helpers.markdown_to_rich_text_allow_blank(conn, &1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "priority", :priority),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "size", :size),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "due_offset_days", :due_offset_days),
