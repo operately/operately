@@ -26,10 +26,20 @@ defmodule Operately.Messages.MessagesBoard do
   # After load hooks
   #
 
-  def load_messages_comments_count(messages_boards) when is_list(messages_boards) do
-    Enum.map(messages_boards, fn board ->
-      messages = Operately.Messages.Message.load_comments_count(board.messages)
-      Map.put(board, :messages, messages)
-    end)
+  def load_messages_comments_count(boards) when is_list(boards) do
+    case Enum.flat_map(boards, & &1.messages) do
+      [] ->
+        boards
+
+      messages ->
+        messages_by_id =
+          messages
+          |> Operately.Messages.Message.load_comments_count()
+          |> Map.new(&{&1.id, &1})
+
+        Enum.map(boards, fn board ->
+          %{board | messages: Enum.map(board.messages, &Map.fetch!(messages_by_id, &1.id))}
+        end)
+    end
   end
 end
