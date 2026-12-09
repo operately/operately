@@ -1,38 +1,17 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router";
 
 import { NewDocumentPage } from "./index";
 import { SubscribersSelector } from "../Subscriptions";
+import { emptyContent } from "../RichContent/contentOps";
+import { clearLocalDraft, writeLocalDraft } from "../RichEditor/localDrafts";
 import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
 import { asSubscriber, genPeople } from "../utils/storybook/genPeople";
 import { i18n, setupTestCatalog } from "../../test/i18n";
 
 setupTestCatalog();
-
-jest.mock("../RichEditor", () => ({
-  Editor: () => <div data-testid="rich-editor" />,
-  useEditor: () => ({
-    editor: {
-      commands: { setContent: jest.fn() },
-      getJSON: () => null,
-    },
-    localDraftRestored: false,
-    clearLocalDraft: () => undefined,
-  }),
-}));
-
-jest.mock("../icons", () => {
-  const HiddenIcon = () => <span aria-hidden="true" />;
-
-  return {
-    IconDots: HiddenIcon,
-    IconSearch: HiddenIcon,
-    IconSlash: HiddenIcon,
-    IconX: HiddenIcon,
-  };
-});
 
 const mockPeople = genPeople(3);
 
@@ -56,6 +35,43 @@ function subscriptionsProps(): SubscribersSelector.Props {
 }
 
 describe("NewDocumentPage", () => {
+  test("restores the unsaved body after document creation fails", async () => {
+    const unsavedContent = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Unsaved launch notes" }] }],
+    };
+    const draft = { key: `form:${window.location.pathname}:content` };
+    const onSubmit = jest.fn().mockResolvedValue(false);
+    const page = (
+      <MemoryRouter>
+        <NewDocumentPage
+          pageTitle="New Document"
+          navigation={navigation}
+          richTextHandlers={createMockRichEditorHandlers()}
+          cancelLink="/resource-hubs/hub-1"
+          hideSubscriptions
+          onSubmit={onSubmit}
+        />
+      </MemoryRouter>
+    );
+
+    writeLocalDraft(draft, unsavedContent, emptyContent());
+    try {
+      const { unmount } = render(page);
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "Launch Checklist" } });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Save as draft" }));
+      });
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+
+      unmount();
+      render(page);
+      expect(screen.getByText("Unsaved launch notes")).toBeInTheDocument();
+    } finally {
+      clearLocalDraft(draft);
+    }
+  });
+
   test("shows subscriptions, draft action, and discard link", () => {
     render(
       <MemoryRouter>

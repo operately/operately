@@ -9,6 +9,7 @@ export type FormErrors = Record<string, string>;
 export type AddErrorFn = (field: string, message: string) => void;
 export type FormValueUpdater<T> = T | ((currentValue: T | undefined) => T);
 export type FieldValidation = (field: string, value: unknown, addError: AddErrorFn) => void;
+export type PrepareDraftCleanup = () => (() => void) | undefined;
 
 export interface FormState<T extends FormValues = FormValues> {
   values: T;
@@ -25,6 +26,7 @@ export interface FormState<T extends FormValues = FormValues> {
     submit: (attrs?: unknown) => Promise<void>;
     cancel: () => Promise<void>;
     reset: () => void;
+    registerDraftCleanup: (prepare: PrepareDraftCleanup) => () => void;
     addValidation: (field: string, validation: FieldValidation) => void;
     removeValidation: (field: string, validation: FieldValidation) => void;
     getValue: <TValue = unknown>(field: string) => TValue | undefined;

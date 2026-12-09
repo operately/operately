@@ -82,6 +82,19 @@ export function clearLocalDraft(options: LocalDraftOptions | undefined): void {
   safeRemove(storage, key);
 }
 
+export function prepareLocalDraftCleanup(options: LocalDraftOptions): (() => void) | undefined {
+  const key = storageKey(options);
+  const storage = getLocalStorage();
+  if (!key || !storage) return;
+
+  const draftAtSubmit = safeRead(storage, key);
+  if (draftAtSubmit === null) return;
+
+  return () => {
+    if (safeRead(storage, key) === draftAtSubmit) safeRemove(storage, key);
+  };
+}
+
 export function isRichTextEmpty(content: any): boolean {
   if (!content) return true;
   if (content === "") return true;
