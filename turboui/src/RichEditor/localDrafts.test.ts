@@ -87,7 +87,7 @@ describe("local rich text drafts", () => {
   });
 
   it("leaves a draft based on another saved version alone", () => {
-    const options = { key: "document:1:content" };
+    const options = { key: "document:1:content", rebaseOnSave: true };
     const differentBase = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Other" }] }] };
     const differentDraft = {
       type: "doc",

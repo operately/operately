@@ -66,6 +66,7 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
   const [value, setValue] = useFieldValue(props.field);
   const registerDraftSave = form.actions.registerDraftSave;
   const field = props.field;
+  const rebaseOnSave = props.rebaseLocalDraftOnSave;
   const draftKey = props.localDraftKey === undefined ? defaultLocalDraftKey(props.field) : props.localDraftKey;
   const skipNextContentSync = React.useRef(false);
 
@@ -112,9 +113,9 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
   React.useEffect(() => {
     if (!draftKey) return;
     return registerDraftSave((submittedValues) => {
-      return prepareLocalDraftSave({ key: draftKey }, getValueAtPath(submittedValues, field));
+      return prepareLocalDraftSave({ key: draftKey, rebaseOnSave }, getValueAtPath(submittedValues, field));
     });
-  }, [draftKey, field, registerDraftSave]);
+  }, [draftKey, field, rebaseOnSave, registerDraftSave]);
 
   return (
     <Editor

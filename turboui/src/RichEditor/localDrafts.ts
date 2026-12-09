@@ -16,6 +16,10 @@ export interface LocalDraftOptions {
   ttlMs?: number;
 }
 
+interface LocalDraftSaveOptions extends LocalDraftOptions {
+  rebaseOnSave?: boolean;
+}
+
 export function readLocalDraft(options: LocalDraftOptions | undefined, baseContent: any): any | null {
   const key = storageKey(options);
   if (!key) return null;
@@ -83,7 +87,10 @@ export function clearLocalDraft(options: LocalDraftOptions | undefined): void {
   safeRemove(storage, key);
 }
 
-export function prepareLocalDraftSave(options: LocalDraftOptions, submittedContent: unknown): (() => void) | undefined {
+export function prepareLocalDraftSave(
+  options: LocalDraftSaveOptions,
+  submittedContent: unknown,
+): (() => void) | undefined {
   const key = storageKey(options);
   const storage = getLocalStorage();
   if (!key || !storage) return;
@@ -97,7 +104,7 @@ export function prepareLocalDraftSave(options: LocalDraftOptions, submittedConte
 
     if (contentEquals(currentDraft.content, submittedContent)) {
       safeRemove(storage, key);
-    } else {
+    } else if (options.rebaseOnSave) {
       const baseContent = normalizeEmptyContent(submittedContent);
       safeWrite(storage, key, JSON.stringify({ ...currentDraft, baseContent }));
     }

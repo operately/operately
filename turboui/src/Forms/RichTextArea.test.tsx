@@ -43,7 +43,7 @@ it.each([
 
     return (
       <Form form={form}>
-        <RichTextArea field="body" richTextHandlers={handlers} localDraftKey={draft.key} />
+        <RichTextArea field="body" richTextHandlers={handlers} localDraftKey={draft.key} rebaseLocalDraftOnSave />
         <Submit />
       </Form>
     );

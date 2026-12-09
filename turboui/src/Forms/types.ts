@@ -215,6 +215,8 @@ export interface RichTextAreaProps {
   readonly?: boolean;
   hideToolbar?: boolean;
   localDraftKey?: string | null;
+  /** Set when reopening the field loads the saved content under the same draft key. */
+  rebaseLocalDraftOnSave?: boolean;
 }
 
 export interface PasswordInputProps {

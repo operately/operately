@@ -50,6 +50,7 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
 
             <Forms.RichTextArea
               field="content"
+              rebaseLocalDraftOnSave
               richTextHandlers={props.richTextHandlers}
               placeholder={t("Write here...")}
               hideBorder

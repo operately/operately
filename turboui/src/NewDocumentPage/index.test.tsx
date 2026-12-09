@@ -35,13 +35,17 @@ function subscriptionsProps(): SubscribersSelector.Props {
 }
 
 describe("NewDocumentPage", () => {
-  test("restores the unsaved body after document creation fails", async () => {
+  test.each([
+    { outcome: "creation fails", succeeds: false, laterText: null },
+    { outcome: "creation succeeds with later edits", succeeds: true, laterText: "Launch notes with later edits" },
+  ])("restores the unsaved body when $outcome", async ({ succeeds, laterText }) => {
     const unsavedContent = {
       type: "doc",
       content: [{ type: "paragraph", content: [{ type: "text", text: "Unsaved launch notes" }] }],
     };
     const draft = { key: `form:${window.location.pathname}:content` };
-    const onSubmit = jest.fn().mockResolvedValue(false);
+    const request = Promise.withResolvers<boolean>();
+    const onSubmit = jest.fn(() => request.promise);
     const page = (
       <MemoryRouter>
         <NewDocumentPage
@@ -59,14 +63,20 @@ describe("NewDocumentPage", () => {
     try {
       const { unmount } = render(page);
       fireEvent.change(screen.getByRole("textbox"), { target: { value: "Launch Checklist" } });
-      await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: "Save as draft" }));
-      });
+      fireEvent.click(screen.getByRole("button", { name: "Save as draft" }));
       expect(onSubmit).toHaveBeenCalledTimes(1);
+      if (laterText) {
+        const laterContent = {
+          type: "doc",
+          content: [{ type: "paragraph", content: [{ type: "text", text: laterText }] }],
+        };
+        writeLocalDraft(draft, laterContent, emptyContent());
+      }
 
       unmount();
+      await act(async () => request.resolve(succeeds));
       render(page);
-      expect(screen.getByText("Unsaved launch notes")).toBeInTheDocument();
+      expect(screen.getByText(laterText ?? "Unsaved launch notes")).toBeInTheDocument();
     } finally {
       clearLocalDraft(draft);
     }
