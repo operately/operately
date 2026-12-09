@@ -504,6 +504,36 @@ defmodule Operately.Support.Features.ProfileSteps do
     |> Factory.add_task_assignee(:space_task_assignee, :space_task, :person)
   end
 
+  step :given_space_task_is_completed, ctx do
+    board = Operately.Repo.get!(Operately.Tasks.TaskBoard, ctx.space_task.board_id)
+    closed_status = Enum.find(board.task_statuses, & &1.closed)
+    {:ok, task} = Operately.Tasks.update_task(ctx.space_task, %{task_status: status_to_map(closed_status)})
+
+    %{ctx | space_task: task}
+  end
+
+  step :visit_profile_task_link, ctx, task_key do
+    task_id = Paths.task_id(Map.fetch!(ctx, task_key))
+    query = URI.encode_query(tab: "tasks", taskId: task_id)
+    UI.visit(ctx, Paths.profile_path(ctx.company, ctx.person) <> "?" <> query)
+  end
+
+  step :assert_project_task_page_open, ctx, task_name: task_name do
+    ctx
+    |> UI.assert_page(Paths.task_path(ctx.company, ctx.task))
+    |> UI.assert_text(task_name, testid: "task-name")
+  end
+
+  step :assert_space_task_board_open, ctx, task_name: task_name do
+    task = ctx.space_task
+    path = Paths.create_path([Paths.company_id(ctx.company), "spaces", Paths.space_id(task.space_id), "boards", Operately.ShortUuid.encode!(task.board_id)])
+
+    ctx
+    |> UI.assert_location(path <> "?taskId=#{Paths.task_id(task)}")
+    |> UI.assert_has(testid: "task-slide-in")
+    |> UI.assert_text(task_name, testid: "task-name")
+  end
+
   step :click_task, ctx, task_name: task_name do
     UI.click_link(ctx, task_name)
   end

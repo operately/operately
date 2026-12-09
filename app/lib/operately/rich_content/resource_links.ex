@@ -1,11 +1,14 @@
 defmodule Operately.RichContent.ResourceLinks do
   @moduledoc """
-  Parses Operately resource URLs on the current instance into company, type, and ID.
+  Parses Operately resource URLs on the current instance, including named sections and selected items.
   """
+
+  alias OperatelyWeb.Api.Helpers
 
   @path_types %{
     "tasks" => :task,
     "projects" => :project,
+    "project-templates" => :project_template,
     "goals" => :goal,
     "milestones" => :milestone,
     "discussions" => :discussion,
@@ -17,7 +20,42 @@ defmodule Operately.RichContent.ResourceLinks do
     "spaces" => :space
   }
 
-  def types, do: Map.values(@path_types)
+  @tabs %{
+    project: ~w(tasks check-ins discussions docs-and-files activity),
+    goal: ~w(check-ins discussions docs-and-files activity),
+    project_template: ~w(tasks discussions docs-and-files),
+    person: ~w(assigned reviewing paused completed activity about)
+  }
+
+  def types, do: Map.values(@path_types) ++ [:template_task, :template_milestone, :template_folder]
+
+  def decode_ref(%{id: id} = ref) do
+    with {:ok, id} <- decode_id(id),
+         {:ok, scope} <- decode_scope(Map.get(ref, :scope, %{})) do
+      decoded = Map.put(ref, :id, id)
+      {:ok, if(map_size(scope) == 0, do: decoded, else: Map.put(decoded, :scope, scope))}
+    end
+  end
+
+  defp decode_scope(scope) when is_map(scope) do
+    Enum.reduce_while(scope, {:ok, %{}}, fn {key, id}, {:ok, decoded} ->
+      case decode_id(id) do
+        {:ok, id} -> {:cont, {:ok, Map.put(decoded, key, id)}}
+        :error -> {:halt, :error}
+      end
+    end)
+  end
+
+  defp decode_scope(_), do: :error
+
+  defp decode_id(id) do
+    case Helpers.decode_id(id) do
+      {:ok, decoded} when is_binary(decoded) -> {:ok, decoded}
+      _ -> :error
+    end
+  rescue
+    ArgumentError -> :error
+  end
 
   @doc "Whether the link label is still a URL rather than a custom label."
   def url_label?(text, href) when is_binary(text) and is_binary(href) do
@@ -89,23 +127,73 @@ defmodule Operately.RichContent.ResourceLinks do
   defp default_port(_), do: nil
 
   defp parse_route(uri) do
+    query = query_parameters(uri.query)
+
     case path_segments(uri.path) do
-      [company_id, "spaces", _space_id, "boards", _board_id] ->
-        case task_id_from_query(uri.query) do
-          {:ok, task_id} -> {:ok, ref(company_id, :task, task_id)}
-          :error -> :error
+      [company_id, "spaces", space_id, "boards", board_id] ->
+        selected_board_task(company_id, query, %{space_id: space_id, board_id: board_id})
+
+      [company_id, "spaces", space_id, "kanban"] ->
+        selected_board_task(company_id, query, %{default_board_space_id: space_id})
+
+      [company_id, "spaces", space_id, section] when section in ["discussions", "work-map"] ->
+        {:ok, section_ref(company_id, :space, space_id, section)}
+
+      [company_id, "spaces", space_id, "work-map", "v2"] ->
+        {:ok, section_ref(company_id, :space, space_id, "work-map")}
+
+      [company_id, "project-templates", template_id, "milestones", milestone_id] ->
+        case query do
+          %{"taskId" => task_id} -> {:ok, scoped_ref(company_id, :template_task, task_id, %{template_id: template_id, template_milestone_id: milestone_id})}
+          _ -> {:ok, scoped_ref(company_id, :template_milestone, milestone_id, %{template_id: template_id})}
         end
 
       [company_id, type, resource_id] ->
-        case Map.fetch(@path_types, type) do
-          {:ok, resource_type} -> {:ok, ref(company_id, resource_type, resource_id)}
-          :error -> :error
+        with {:ok, resource_type} <- Map.fetch(@path_types, type) do
+          {:ok, resource_ref(company_id, resource_type, resource_id, query)}
         end
 
       _ ->
         :error
     end
+  rescue
+    ArgumentError -> :error
   end
+
+  defp selected_board_task(company_id, %{"taskId" => task_id}, scope), do: {:ok, scoped_ref(company_id, :task, task_id, scope)}
+  defp selected_board_task(_company_id, _query, _scope), do: :error
+
+  defp resource_ref(company_id, :project, project_id, %{"tab" => "tasks", "taskId" => task_id}),
+    do: scoped_ref(company_id, :task, task_id, %{project_id: project_id})
+
+  defp resource_ref(company_id, :milestone, milestone_id, %{"taskId" => task_id}),
+    do: scoped_ref(company_id, :task, task_id, %{milestone_id: milestone_id})
+
+  defp resource_ref(company_id, :person, person_id, %{"taskId" => task_id} = query) do
+    case Map.get(query, "tab", "tasks") do
+      "tasks" -> scoped_ref(company_id, :task, task_id, %{person_id: person_id})
+      tab -> tab_ref(company_id, :person, person_id, tab)
+    end
+  end
+
+  defp resource_ref(company_id, :project_template, template_id, %{"tab" => "tasks", "taskId" => task_id}),
+    do: scoped_ref(company_id, :template_task, task_id, %{template_id: template_id})
+
+  defp resource_ref(company_id, :project_template, template_id, %{"tab" => "docs-and-files", "folderId" => folder_id}),
+    do: scoped_ref(company_id, :template_folder, folder_id, %{template_id: template_id})
+
+  defp resource_ref(company_id, type, id, query), do: tab_ref(company_id, type, id, Map.get(query, "tab"))
+
+  defp tab_ref(company_id, type, id, tab) do
+    if tab in Map.get(@tabs, type, []) do
+      section_ref(company_id, type, id, tab)
+    else
+      ref(company_id, type, id)
+    end
+  end
+
+  defp section_ref(company_id, type, id, section), do: Map.put(ref(company_id, type, id), :section, section)
+  defp scoped_ref(company_id, type, id, scope), do: Map.put(ref(company_id, type, id), :scope, scope)
 
   defp ref(company_id, type, id) do
     %{company_id: company_id, type: type, id: strip_fragment(id)}
@@ -123,12 +211,12 @@ defmodule Operately.RichContent.ResourceLinks do
     |> hd()
   end
 
-  defp task_id_from_query(query) when is_binary(query) do
-    case URI.decode_query(query) do
-      %{"taskId" => task_id} when is_binary(task_id) and task_id != "" -> {:ok, strip_fragment(task_id)}
-      _ -> :error
-    end
-  end
+  defp query_parameters(nil), do: %{}
 
-  defp task_id_from_query(_), do: :error
+  defp query_parameters(query) do
+    query
+    |> URI.query_decoder()
+    |> Enum.reduce(%{}, fn {key, value}, parsed -> Map.put_new(parsed, key, value) end)
+    |> Map.reject(fn {_key, value} -> value == "" end)
+  end
 end

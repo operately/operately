@@ -5106,6 +5106,7 @@
   "{{name}} · {{date}} · Done": "{{name}} · {{date}} · Выполнено",
   "{{onTrack}}/{{total}} goals on track": "По плану: {{onTrack}}/{{total}} целей",
   "{{onTrack}}/{{total}} projects on track": "По плану: {{onTrack}}/{{total}} проектов",
+  "{{parent}} - {{destination}}": "{{parent}} - {{destination}}",
   "{{percentage}}% tasks completed": "Выполнено {{percentage}}% задач",
   "{{percentage}}% tasks completed, {{completed}}/{{total}} tasks completed": "Выполнено {{percentage}}% задач ({{completed}}/{{total}})",
   "{{personName}} now has {{access}} on this project": "Уровень доступа участника {{personName}} к этому проекту: {{access}}",
