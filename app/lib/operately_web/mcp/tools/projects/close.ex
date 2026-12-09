@@ -66,7 +66,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Close do
   def call(conn, %{"project_id" => project_id, "success_status" => success_status, "retrospective" => retrospective} = arguments) do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
          {:ok, success_status} <- decode_success_status(success_status),
-         {:ok, retrospective} <- Helpers.markdown_to_rich_text(retrospective),
+         {:ok, retrospective} <- Helpers.markdown_to_rich_text(conn, retrospective),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       ProjectClose.call(
         conn,

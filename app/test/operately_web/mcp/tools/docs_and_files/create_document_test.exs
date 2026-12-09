@@ -103,6 +103,31 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocumentTest do
     assert Enum.sort(Enum.map(list.subscriptions, & &1.person_id)) == Enum.sort([ctx.creator.id, ctx.other.id])
   end
 
+  test "stores an inline mention separately from selected notification recipients" do
+    ctx =
+      %{}
+      |> Factory.setup()
+      |> Factory.add_company_member(:mentioned)
+      |> Factory.add_company_member(:invited)
+      |> Factory.add_space(:space)
+      |> Factory.fetch_default_resource_hub(:hub, :space)
+
+    assert {:ok, %{document: document}} =
+             CreateDocument.call(ToolConnHelper.conn(ctx), %{
+               "space_id" => Paths.space_id(ctx.space),
+               "name" => "Review plan",
+               "content" => "Review with @{#{Paths.person_id(ctx.mentioned)}}",
+               "notify_person_ids" => [Paths.person_id(ctx.invited)]
+             })
+
+    document = Repo.get!(Document, ToolConnHelper.decode_id!(document.id))
+    assert Operately.RichContent.find_mentioned_ids(document.content, :decode_ids) == [ctx.mentioned.id]
+
+    subscriptions = subscription_list!(document.id).subscriptions
+    assert Enum.find(subscriptions, &(&1.person_id == ctx.mentioned.id)).type == :mentioned
+    assert Enum.find(subscriptions, &(&1.person_id == ctx.invited.id)).type == :invited
+  end
+
   test "sets send_to_everyone when notify_everyone is true" do
     ctx =
       %{}
