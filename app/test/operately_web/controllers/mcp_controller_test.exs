@@ -194,6 +194,20 @@ defmodule OperatelyWeb.McpControllerTest do
     assert create_comment_tool["_meta"]["securitySchemes"] == [%{"type" => "oauth2", "scopes" => ["mcp:write"]}]
     assert create_comment_tool["_meta"]["safetyClassification"] == "write"
 
+    for tool_name <- ["create_document", "update_document", "publish_document"] do
+      tool = Enum.find(tools_list_body["result"]["tools"], &(&1["name"] == tool_name))
+      description = tool["inputSchema"]["properties"]["content"]["description"]
+
+      assert description =~ "<@person_id>"
+      assert description =~ "list_people"
+    end
+
+    create_document_tool = Enum.find(tools_list_body["result"]["tools"], &(&1["name"] == "create_document"))
+
+    assert Enum.any?(create_document_tool["_meta"]["examples"], fn example ->
+             example["arguments"]["content"] =~ ~r/<@[A-Za-z0-9-]+>/
+           end)
+
     delete_task_tool = Enum.find(tools_list_body["result"]["tools"], &(&1["name"] == "delete_task"))
 
     assert delete_task_tool["annotations"] == %{

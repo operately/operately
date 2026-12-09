@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.UpdateLink do
             "name" => JsonSchema.string("The link name."),
             "url" => JsonSchema.string("The absolute URL for the link.", format: "uri"),
             "type" => JsonSchema.string("The link type.", enum: @valid_link_types),
-            "description" => JsonSchema.string("An optional plain text or markdown description.")
+            "description" => JsonSchema.markdown("An optional plain text or markdown description.")
           },
           required: ["link_id", "name", "url", "type"]
         ),

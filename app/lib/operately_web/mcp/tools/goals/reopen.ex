@@ -35,7 +35,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.Reopen do
         JsonSchema.object(
           %{
             "goal_id" => JsonSchema.string("The goal identifier."),
-            "message" => JsonSchema.string("The reopening message in plain text or markdown."),
+            "message" => JsonSchema.markdown("The reopening message in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

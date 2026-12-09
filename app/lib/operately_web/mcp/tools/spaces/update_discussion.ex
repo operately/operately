@@ -25,7 +25,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.UpdateDiscussion do
             "state" => JsonSchema.string("Use draft to cancel scheduling or published to publish immediately.", enum: ["draft", "published"]),
             "scheduled_at" => JsonSchema.string("Publication instant with an explicit timezone offset. Omit to preserve.", format: "date-time"),
             "title" => JsonSchema.string("The updated discussion title."),
-            "content" => JsonSchema.string("The updated discussion body in plain text or markdown.")
+            "content" => JsonSchema.markdown("The updated discussion body in plain text or markdown.")
           },
           required: ["discussion_id"]
         ),

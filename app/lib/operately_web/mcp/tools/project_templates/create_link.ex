@@ -38,7 +38,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateLink do
             "parent_folder_id" => JsonSchema.nullable(JsonSchema.string("Optional parent folder identifier.")),
             "name" => JsonSchema.string("The link name."),
             "url" => JsonSchema.string("The external URL.", format: "uri"),
-            "description" => JsonSchema.nullable(JsonSchema.string("Optional Markdown description.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Optional Markdown description.")),
             "type" => JsonSchema.string("The link provider type.", enum: @link_types)
           },
           required: ["template_id", "name", "url", "type"]

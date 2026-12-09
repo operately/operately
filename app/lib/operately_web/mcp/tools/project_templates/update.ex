@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.Update do
           %{
             "template_id" => JsonSchema.string("The project template identifier."),
             "name" => JsonSchema.string("A replacement name."),
-            "description" => JsonSchema.nullable(JsonSchema.string("Markdown description; null clears it.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Markdown description; null clears it.")),
             "duration_days" => JsonSchema.nullable(JsonSchema.integer("Duration in days; null clears it.", minimum: 0)),
             "task_statuses" =>
               JsonSchema.array(

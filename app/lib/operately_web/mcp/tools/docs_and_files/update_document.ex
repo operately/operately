@@ -27,11 +27,11 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.UpdateDocument do
           }
         },
         %{
-          "title" => "Update a document",
+          "title" => "Update a document with an inline mention",
           "arguments" => %{
             "document_id" => "document_123",
             "name" => "Updated spec",
-            "content" => "# Updated spec"
+            "content" => "# Updated spec\n\nCould <@alex-morgan-AbC123> review this?"
           }
         },
         %{
@@ -49,11 +49,11 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.UpdateDocument do
           %{
             "document_id" => JsonSchema.string("The document identifier."),
             "name" => JsonSchema.string("The document name."),
-            "content" => JsonSchema.string("The document body in plain text or markdown, including pipe tables."),
+            "content" => JsonSchema.markdown("The document body in plain text or markdown, including pipe tables."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "People to notify about this update. Omit both notification inputs to retain current subscriptions."
+                description: "People to notify about this update. Omit both notification inputs to retain current subscriptions. Place inline mentions in content."
               ),
             "notify_everyone" => JsonSchema.boolean("When true, notify everyone eligible for this document. Omit both notification inputs to retain the current setting.")
           },

@@ -27,6 +27,10 @@ defmodule OperatelyWeb.Mcp.Catalog.JsonSchema do
     |> put_if_present("enum", Keyword.get(opts, :enum), Keyword.has_key?(opts, :enum))
   end
 
+  def markdown(description) do
+    string(description <> " To mention someone inline, look up their id with list_people and insert it as <@person_id> in the text.")
+  end
+
   def boolean(description, opts \\ []) when is_binary(description) do
     %{"type" => "boolean", "description" => description}
     |> put_if_present("default", Keyword.get(opts, :default), Keyword.has_key?(opts, :default))

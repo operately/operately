@@ -30,7 +30,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.Create do
             "milestone_id" => JsonSchema.string("An optional milestone identifier for project tasks."),
             "name" => JsonSchema.string("The task name."),
             "assignee_id" => JsonSchema.string("An optional assignee person identifier."),
-            "description" => JsonSchema.string("An optional plain text or markdown task description."),
+            "description" => JsonSchema.markdown("An optional plain text or markdown task description."),
             "due_date" => JsonSchema.string("An optional ISO due date, for example 2026-07-01.")
           },
           required: ["name"]

@@ -35,7 +35,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Pause do
         JsonSchema.object(
           %{
             "project_id" => JsonSchema.string("The project identifier."),
-            "message" => JsonSchema.string("The pause message in plain text or markdown."),
+            "message" => JsonSchema.markdown("The pause message in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateComment do
           %{
             "template_id" => JsonSchema.string("The project template identifier."),
             "comment_id" => JsonSchema.string("The template comment identifier."),
-            "content" => JsonSchema.string("The replacement comment in Markdown.")
+            "content" => JsonSchema.markdown("The replacement comment in Markdown.")
           },
           required: ["template_id", "comment_id", "content"]
         ),

@@ -34,7 +34,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateDocument do
             "template_id" => JsonSchema.string("The project template identifier."),
             "document_id" => JsonSchema.string("The template document identifier."),
             "name" => JsonSchema.string("The replacement name."),
-            "content" => JsonSchema.string("The replacement content in Markdown.")
+            "content" => JsonSchema.markdown("The replacement content in Markdown.")
           },
           required: ["template_id", "document_id", "name", "content"]
         ),

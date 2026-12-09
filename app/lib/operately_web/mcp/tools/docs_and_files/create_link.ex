@@ -52,7 +52,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLink do
             "name" => JsonSchema.string("The link name."),
             "url" => JsonSchema.string("The absolute URL for the link.", format: "uri"),
             "type" => JsonSchema.string("The link type.", enum: @valid_link_types),
-            "description" => JsonSchema.string("An optional plain text or markdown link description."),
+            "description" => JsonSchema.markdown("An optional plain text or markdown link description."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

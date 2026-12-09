@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateDiscussion do
           %{
             "template_id" => JsonSchema.string("The project template identifier."),
             "title" => JsonSchema.string("The discussion title."),
-            "body" => JsonSchema.string("The discussion body in Markdown.")
+            "body" => JsonSchema.markdown("The discussion body in Markdown.")
           },
           required: ["template_id", "title", "body"]
         ),

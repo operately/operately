@@ -36,7 +36,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
                 "The type of resource identified by resource_id.",
                 enum: Helpers.comment_parent_type_values()
               ),
-            "content" => JsonSchema.string("Plain text or simple Markdown. For an inline mention, use <@person_id> with an ID from list_people.")
+            "content" => JsonSchema.markdown("Plain text or simple Markdown.")
           },
           required: ["resource_id", "parent_type", "content"]
         ),

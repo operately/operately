@@ -35,7 +35,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateTask do
             "template_id" => JsonSchema.string("The project template identifier."),
             "task_id" => JsonSchema.string("The template task identifier."),
             "name" => JsonSchema.string("A replacement name."),
-            "description" => JsonSchema.string("A replacement Markdown description; use an empty string to clear it."),
+            "description" => JsonSchema.markdown("A replacement Markdown description; use an empty string to clear it."),
             "priority" => JsonSchema.nullable(JsonSchema.string("Task priority; null clears it.")),
             "size" => JsonSchema.nullable(JsonSchema.string("Task size; null clears it.")),
             "due_offset_days" => JsonSchema.nullable(JsonSchema.integer("Days after project start; null clears it.", minimum: 0)),

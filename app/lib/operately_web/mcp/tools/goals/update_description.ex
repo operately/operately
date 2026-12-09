@@ -24,7 +24,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDescription do
           %{
             "goal_id" => JsonSchema.string("The goal identifier."),
             "description" =>
-              JsonSchema.string(
+              JsonSchema.markdown(
                 "The new plain text or markdown description. Use an empty string to clear it. Add success criteria with create_goal_check instead of listing them here."
               )
           },

@@ -32,11 +32,11 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.PublishDocument do
           %{
             "document_id" => JsonSchema.string("The document identifier."),
             "name" => JsonSchema.string("An optional final document name."),
-            "content" => JsonSchema.string("An optional final plain text or markdown body."),
+            "content" => JsonSchema.markdown("An optional final plain text or markdown body."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Replaces the saved recipient selection. An empty list opts out of automatic notifications unless notify_everyone is true."
+                description: "Replaces the saved recipient selection. An empty list opts out of automatic notifications unless notify_everyone is true. Place inline mentions in content."
               ),
             "notify_everyone" => JsonSchema.boolean("Use the existing broadcast behavior on publication. Omit both notification options to use the audience saved on the draft.")
           },
