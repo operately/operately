@@ -34,11 +34,12 @@ defmodule OperatelyWeb.Api.WorkMaps.GetSettingsTest do
     end
 
     filter = %{field: "space", operator: "is", values: [Paths.space_id(ctx.private)]}
-    attrs = %{default_view: %{view: "timeline", filters: [filter]}}
+    attrs = %{default_view: %{view: "timeline", sort: "name", reverse_sort: true, filters: [filter]}}
     assert {200, _} = mutation(ctx.conn, [:work_maps, :save_layout_and_hierarchy], attrs)
 
     id = Paths.space_id(ctx.private.id)
-    assert {200, %{default_view: %{view: "timeline", filters: [%{values: [^id]}]}}} = query(ctx.conn, [:work_maps, :get_settings], %{})
+    assert {200, %{default_view: %{view: "timeline", sort: "name", reverse_sort: true, filters: [%{values: [^id]}]}}} =
+      query(ctx.conn, [:work_maps, :get_settings], %{})
     assert {200, %{default_view: nil}} = query(ctx.conn, [:work_maps, :get_settings], space_scope)
 
     viewer = Factory.log_in_person(ctx, :viewer)

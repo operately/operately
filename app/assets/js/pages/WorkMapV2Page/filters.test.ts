@@ -31,6 +31,7 @@ it("round-trips personal adjustments and restores the shared default without rem
     ...defaults,
     view: "table",
     sort: "due_date",
+    reverseSort: true,
     columns: ["name", "reviewer"],
     timelineScale: "weeks",
     filters: [],
@@ -41,4 +42,15 @@ it("round-trips personal adjustments and restores the shared default without rem
   const reset = clearViewParams(params);
   expect(reset.toString()).toEqual("source=home");
   expect(readView(reset, defaults, readFilters(reset))).toEqual(defaults);
+});
+
+it("uses the shared reverse sort only for its configured column unless the URL overrides it", () => {
+  const defaults: WorkMapViewState = { ...builtInWorkMapView(false), sort: "name", reverseSort: true };
+  const legacy = { workTypes: [], lifecycle: [] };
+  expect(readView(new URLSearchParams("view=timeline"), defaults, legacy).reverseSort).toBe(true);
+  expect(readView(new URLSearchParams("sort=progress"), defaults, legacy).reverseSort).toBe(false);
+
+  const forward = { ...defaults, reverseSort: false };
+  const params = writeView(new URLSearchParams(), forward, defaults);
+  expect(readView(params, defaults, legacy)).toEqual(forward);
 });
