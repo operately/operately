@@ -22,6 +22,105 @@ defmodule OperatelyWeb.Api.RichContent.ResolveLinksTest do
     assert {401, _} = query(Phoenix.ConnTest.build_conn(), [:rich_content, :resolve_links], %{urls: [Paths.project_path(ctx.company, ctx.project)]})
   end
 
+  test "names the selected section or task while preserving the complete URL", ctx do
+    ctx =
+      ctx
+      |> Factory.add_resource_hub(:hub, :project, :creator)
+      |> Factory.add_project_milestone(:milestone, :project)
+      |> Factory.add_project_task(:task, :milestone, name: "Send launch brief")
+      |> Factory.add_task_assignee(:assignee, :task, :creator)
+
+    project = Paths.project_path(ctx.company, ctx.project)
+    milestone = Paths.project_milestone_path(ctx.company, ctx.milestone)
+    profile = Paths.profile_path(ctx.company, ctx.creator)
+    task_id = Paths.task_id(ctx.task)
+
+    assert_titles(ctx, [
+      {project, "Website"},
+      {project <> "?tab=unknown", "Website"},
+      {project <> "?tab=overview&tab=tasks", "Website"},
+      {project <> "?tab=tasks&milestone=#{Paths.milestone_id(ctx.milestone)}", "Website - Tasks"},
+      {OperatelyWeb.Endpoint.url() <> project <> "?tab=docs-and-files#comments", "Website - Docs & Files"},
+      {Paths.task_path(ctx.company, ctx.task), "Website - Send launch brief"},
+      {project <> "?tab=tasks&taskId=#{task_id}", "Website - Send launch brief"},
+      {milestone <> "?taskId=#{task_id}", "Website - Send launch brief"},
+      {profile <> "?tab=tasks&taskId=#{task_id}", "Website - Send launch brief"}
+    ])
+  end
+
+  test "uses the project title when its Docs & Files section is unavailable", ctx do
+    ctx = Factory.add_resource_hub(ctx, :hub, :project, :creator)
+    Repo.delete!(ctx.hub)
+
+    assert_titles(ctx, [{Paths.project_path(ctx.company, ctx.project, tab: "docs-and-files"), "Website"}])
+  end
+
+  test "uses the owning board when naming a space task", ctx do
+    ctx = ctx |> Factory.create_space_task(:task, :space, name: "Triage requests") |> Factory.add_space(:other_space)
+    board = Repo.get!(Operately.Tasks.TaskBoard, ctx.task.board_id)
+    board |> Ecto.Changeset.change(name: "Support") |> Repo.update!()
+    task_url = Paths.space_task_path(ctx.company, ctx.space, ctx.task)
+    direct_url = "/#{Paths.company_id(ctx.company)}/tasks/#{Paths.task_id(ctx.task)}"
+    legacy_url = Paths.space_path(ctx.company, ctx.space) <> "/kanban?taskId=#{Paths.task_id(ctx.task)}"
+    wrong_board_url = Paths.space_kanban_path(ctx.company, ctx.space, ctx.other_space.default_task_board_id) <> "?taskId=#{Paths.task_id(ctx.task)}"
+    wrong_space_url = Paths.space_kanban_path(ctx.company, ctx.other_space, board.id) <> "?taskId=#{Paths.task_id(ctx.task)}"
+
+    assert_titles(ctx, [
+      {task_url, "Support - Triage requests"},
+      {direct_url, "Support - Triage requests"},
+      {legacy_url, "Support - Triage requests"},
+      {wrong_board_url, nil},
+      {wrong_space_url, nil}
+    ])
+  end
+
+  test "uses template, task, and folder titles for their respective destinations", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_template(:template, :space, name: "Launch template")
+      |> Factory.add_project_template_milestone(:milestone, :template, title: "Release")
+      |> Factory.add_project_template_task(:task, :template, milestone: :milestone, name: "Send launch brief")
+      |> Factory.add_project_template_resource_folder(:folder, :template, name: "Briefs")
+      |> Factory.add_project_template(:other_template, :space)
+
+    template = Paths.project_template_path(ctx.company, ctx.template)
+    other_template = Paths.project_template_path(ctx.company, ctx.other_template)
+    milestone = template <> "/milestones/#{Paths.project_template_milestone_id(ctx.milestone)}"
+    task_query = "?tab=tasks&taskId=#{Paths.project_template_task_id(ctx.task)}"
+    folder_query = "?tab=docs-and-files&folderId=#{Operately.ShortUuid.encode!(ctx.folder.id)}"
+
+    assert_titles(ctx, [
+      {template, "Launch template"},
+      {template <> "?tab=docs-and-files", "Launch template - Docs & Files"},
+      {template <> task_query, "Launch template - Send launch brief"},
+      {milestone <> task_query, "Launch template - Send launch brief"},
+      {milestone, "Release"},
+      {template <> folder_query, "Briefs"},
+      {other_template <> task_query, nil},
+      {other_template <> folder_query, nil}
+    ])
+  end
+
+  test "uses the viewer's language for section titles and keeps user-authored names", ctx do
+    ctx.creator |> Operately.People.Person.changeset(%{language: "fr"}) |> Repo.update!()
+    ctx = Factory.log_in_person(ctx, :creator)
+    project = Paths.project_path(ctx.company, ctx.project)
+    assert_titles(ctx, [{project <> "?tab=tasks", "Website — Tâches"}])
+  end
+
+  test "labels space sections, goal sections, and non-default profile tabs", ctx do
+    ctx = ctx |> Factory.add_goal(:goal, :space, name: "Improve onboarding") |> Factory.disable_space_tool(:space, :discussions)
+    profile = Paths.profile_path(ctx.company, ctx.creator)
+
+    assert_titles(ctx, [
+      {Paths.space_work_map_path(ctx.company, ctx.space) <> "?tab=completed", ctx.space.name <> " - Work Map"},
+      {Paths.space_discussions_path(ctx.company, ctx.space), ctx.space.name <> " - Discussions"},
+      {Paths.goal_path(ctx.company, ctx.goal, tab: "check-ins"), "Improve onboarding - Check-ins"},
+      {profile <> "?tab=tasks", ctx.creator.full_name},
+      {profile <> "?tab=about", ctx.creator.full_name <> " - About"}
+    ])
+  end
+
   test "accepts exactly 100 URLs", ctx do
     projects = Enum.map(1..100, fn index -> Factory.add_project(ctx, :batch_project, :space, name: "Project #{index}").batch_project end)
     expected = Enum.map(projects, &%{url: Paths.project_path(ctx.company, &1), title: &1.name})
@@ -67,7 +166,8 @@ defmodule OperatelyWeb.Api.RichContent.ResolveLinksTest do
       |> Factory.log_in_person(:viewer)
 
     public_url = Paths.project_path(ctx.company, ctx.project)
-    private_url = Paths.project_path(ctx.company, ctx.private)
+    private_url = Paths.project_path(ctx.company, ctx.private, tab: "docs-and-files")
+
     assert {200, %{links: [%{url: ^public_url, title: "Website"}]}} =
              query(ctx.conn, [:rich_content, :resolve_links], %{urls: [private_url, public_url]})
   end
@@ -105,6 +205,7 @@ defmodule OperatelyWeb.Api.RichContent.ResolveLinksTest do
       %{url: Paths.document_path(ctx.company, ctx.document), title: ctx.document.name},
       %{url: Paths.file_path(ctx.company, ctx.file), title: ctx.file.name}
     ]
+
     urls = Enum.map(expected, & &1.url)
     viewer = Factory.log_in_person(ctx, :viewer)
     outsider = Factory.log_in_person(ctx, :outsider)
@@ -162,11 +263,17 @@ defmodule OperatelyWeb.Api.RichContent.ResolveLinksTest do
     [
       %{url: Paths.project_path(ctx.company, ctx.project), title: ctx.project.name},
       %{url: Paths.project_milestone_path(ctx.company, ctx.milestone), title: ctx.milestone.title},
-      %{url: Paths.task_path(ctx.company, ctx.task), title: ctx.task.name},
+      %{url: Paths.task_path(ctx.company, ctx.task), title: ctx.project.name <> " - " <> ctx.task.name},
       %{url: Paths.document_path(ctx.company, ctx.document), title: ctx.document.name},
       %{url: Paths.file_path(ctx.company, ctx.file), title: ctx.file.name},
       %{url: Paths.folder_path(ctx.company, ctx.folder), title: ctx.folder.name},
       %{url: Paths.link_path(ctx.company, ctx.link), title: ctx.link.name}
     ]
+  end
+
+  defp assert_titles(ctx, expected) do
+    urls = Enum.map(expected, &elem(&1, 0))
+    links = for {url, title} <- expected, title != nil, do: %{url: url, title: title}
+    assert {200, %{links: ^links}} = query(ctx.conn, [:rich_content, :resolve_links], %{urls: urls})
   end
 end

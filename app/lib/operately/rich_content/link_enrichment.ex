@@ -47,7 +47,7 @@ defmodule Operately.RichContent.LinkEnrichment do
     titles = load_titles(Enum.map(links, &elem(&1, 1)), person, company)
 
     Enum.flat_map(links, fn {url, ref} ->
-      case Map.fetch(titles, {ref.type, ref.id}) do
+      case Map.fetch(titles, ref) do
         {:ok, title} -> [%{url: url, title: title}]
         :error -> []
       end
@@ -113,15 +113,12 @@ defmodule Operately.RichContent.LinkEnrichment do
   defp generated_link(_), do: nil
 
   defp load_titles(refs, person, company) do
-    refs
-    |> Enum.uniq()
-    |> Enum.group_by(& &1.type)
-    |> Enum.flat_map(fn {_type, refs} ->
-      refs
-      |> Enum.chunk_every(ResourceLinkResolver.max_unique_refs())
-      |> Enum.flat_map(&ResourceLinkResolver.resolve(person, company, &1))
+    person
+    |> ResourceLinkResolver.resolve_all(company, refs)
+    |> Map.new(fn resolved ->
+      {title, ref} = Map.pop!(resolved, :title)
+      {ref, title}
     end)
-    |> Map.new(&{{&1.type, &1.id}, &1.title})
   rescue
     error in [DBConnection.ConnectionError] ->
       Logger.warning("Rich-text title lookup failed", error_type: inspect(error.__struct__))
@@ -155,23 +152,16 @@ defmodule Operately.RichContent.LinkEnrichment do
 
   defp url_ref(url, company_id, origin) do
     with {:ok, ref} <- ResourceLinks.parse(url, origin),
-         {:ok, ^company_id} <- Helpers.decode_company_id(ref.company_id),
-         {:ok, id} <- decode_id(ref.id) do
-      %{type: ref.type, id: id}
+         {:ok, ^company_id} <- Helpers.decode_company_id(ref.company_id) do
+      Map.delete(ref, :company_id)
     else
       _ -> nil
     end
   end
 
-  defp decode_id(id) do
-    Helpers.decode_id(id)
-  rescue
-    ArgumentError -> :error
-  end
-
   defp resolve_node(%{"type" => "text"} = node, titles, company_id, origin) do
-    with %{type: type, id: id} <- node_ref(node, company_id, origin),
-         {:ok, title} <- Map.fetch(titles, {type, id}) do
+    with %{} = ref <- node_ref(node, company_id, origin),
+         {:ok, title} <- Map.fetch(titles, ref) do
       marks =
         Enum.map(node["marks"], fn
           %{"type" => "link", "attrs" => attrs} = mark when is_map(attrs) ->

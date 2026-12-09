@@ -3227,6 +3227,11 @@ msgstr "%{onTrack}/%{total} objetivos según lo previsto"
 msgid "%{onTrack}/%{total} projects on track"
 msgstr "%{onTrack}/%{total} proyectos según lo previsto"
 
+#.elixir
+#: lib/operately/rich_content/resource_link_resolver.ex:217
+msgid "%{parent} - %{destination}"
+msgstr "%{parent} - %{destination}"
+
 #.frontend
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:92
 msgid "%{percentage}% tasks completed"
@@ -5481,8 +5486,10 @@ msgstr "Instrucciones de uso de la API"
 msgid "API tokens"
 msgstr "Tokens de API"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:181
+#: lib/operately/rich_content/resource_link_resolver.ex:213
 msgid "About"
 msgstr "Acerca de"
 
@@ -5703,6 +5710,7 @@ msgstr "Trabajo activo"
 msgid "Active work underway"
 msgstr "Trabajos activos en curso"
 
+#.elixir
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
 #: ../turboui/src/ProfilePage/index.tsx:190
@@ -5711,6 +5719,7 @@ msgstr "Trabajos activos en curso"
 #: assets/js/pages/SpacePage/page.tsx:108
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:59
 #: ../turboui/src/GoalPage/index.tsx:261
+#: lib/operately/rich_content/resource_link_resolver.ex:208
 msgid "Activity"
 msgstr "Actividad"
 
@@ -6790,8 +6799,10 @@ msgstr "Asignar revisor"
 msgid "Assign task"
 msgstr "Asignar tarea"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:161
+#: lib/operately/rich_content/resource_link_resolver.ex:209
 msgid "Assigned"
 msgstr "Asignado"
 
@@ -7949,6 +7960,7 @@ msgstr "Check-in pendiente"
 #: lib/operately/md/project.ex:188
 #: lib/operately/md/project.ex:196
 #: ../turboui/src/GoalPage/index.tsx:244
+#: lib/operately/rich_content/resource_link_resolver.ex:207
 msgid "Check-ins"
 msgstr "Check-ins"
 
@@ -8708,6 +8720,7 @@ msgstr "¿Completar «%{name}»?"
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
 #: lib/operately/md/goal/checklist.ex:22
 #: lib/operately/md/project.ex:131
+#: lib/operately/rich_content/resource_link_resolver.ex:212
 msgid "Completed"
 msgstr "Completado"
 
@@ -10390,6 +10403,7 @@ msgstr "Conversación no actualizada"
 #: lib/operately/md/project.ex:271
 #: lib/operately/md/project.ex:277
 #: ../turboui/src/GoalPage/index.tsx:250
+#: lib/operately/rich_content/resource_link_resolver.ex:205
 msgid "Discussions"
 msgstr "Conversaciones"
 
@@ -10435,6 +10449,7 @@ msgstr "¿Ya tienes una empresa? <actionLink>Impórtala aquí</actionLink>"
 msgid "Doc"
 msgstr "Documento"
 
+#.elixir
 #.frontend
 #: ../turboui/src/DocsAndFiles/PageDocsAndFiles.tsx:75
 #: ../turboui/src/DocsAndFiles/index.tsx:121
@@ -10452,6 +10467,8 @@ msgstr "Documento"
 #: assets/js/models/projectTemplates/pageNavigation.ts:19
 #: assets/js/pages/ResourceHubPage/page.tsx:37
 #: ../turboui/src/GoalPage/index.tsx:256
+#: lib/operately/rich_content/resource_link_resolver.ex:201
+#: lib/operately/rich_content/resource_link_resolver.ex:202
 msgid "Docs & Files"
 msgstr "Documentos y archivos"
 
@@ -16749,6 +16766,7 @@ msgstr "Pausar proyecto"
 msgid "Pause this project?"
 msgstr "¿Pausar este proyecto?"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:172
 #: ../turboui/src/SearchPage/index.tsx:344
@@ -16757,6 +16775,7 @@ msgstr "¿Pausar este proyecto?"
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:83
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
+#: lib/operately/rich_content/resource_link_resolver.ex:211
 msgid "Paused"
 msgstr "En pausa"
 
@@ -18956,8 +18975,10 @@ msgstr "Revisor · %{name}"
 msgid "Reviewer: Not Assigned"
 msgstr "Revisor: Sin asignar"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:168
+#: lib/operately/rich_content/resource_link_resolver.ex:210
 msgid "Reviewing"
 msgstr "Revisando"
 
@@ -21244,6 +21265,7 @@ msgstr "La tarea fue eliminada del hito «%{title}»"
 #: lib/operately/md/milestone.ex:57
 #: lib/operately/md/milestone.ex:65
 #: lib/operately/md/project.ex:144
+#: lib/operately/rich_content/resource_link_resolver.ex:206
 msgid "Tasks"
 msgstr "Tareas"
 
@@ -24690,6 +24712,7 @@ msgstr "Sin objetivos activos"
 msgid "Work Email"
 msgstr "Correo electrónico de trabajo"
 
+#.elixir
 #.frontend
 #: ../turboui/src/CompanyNavigation/index.tsx:120
 #: ../turboui/src/CompanyNavigation/index.tsx:241
@@ -24722,6 +24745,7 @@ msgstr "Correo electrónico de trabajo"
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 #: ../turboui/src/CompanyKpiTable/index.tsx:73
 #: ../turboui/src/CompanyKpisPage/index.tsx:54
+#: lib/operately/rich_content/resource_link_resolver.ex:214
 msgid "Work Map"
 msgstr "Mapa de objetivos y proyectos"
 

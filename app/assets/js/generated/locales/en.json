@@ -4846,6 +4846,7 @@
   "{{name}} · {{date}} · Done": "{{name}} · {{date}} · Done",
   "{{onTrack}}/{{total}} goals on track": "{{onTrack}}/{{total}} goals on track",
   "{{onTrack}}/{{total}} projects on track": "{{onTrack}}/{{total}} projects on track",
+  "{{parent}} - {{destination}}": "{{parent}} - {{destination}}",
   "{{percentage}}% tasks completed": "{{percentage}}% tasks completed",
   "{{percentage}}% tasks completed, {{completed}}/{{total}} tasks completed": "{{percentage}}% tasks completed, {{completed}}/{{total}} tasks completed",
   "{{personName}} now has {{access}} on this project": "{{personName}} now has {{access}} on this project",

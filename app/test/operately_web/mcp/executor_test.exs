@@ -112,7 +112,8 @@ defmodule OperatelyWeb.Mcp.ExecutorTest do
   end
 
   test "normalizes input and enriches both MCP output representations", %{conn: conn, company: company} do
-    source = Operately.Support.RichText.resource_link(OperatelyWeb.Paths.person_path(company, conn.assigns.current_person))
+    profile_url = OperatelyWeb.Paths.person_path(company, conn.assigns.current_person)
+    source = Operately.Support.RichText.resource_link(profile_url <> "?tab=about")
     enriched = OperatelyWeb.Api.RichContent.Preparation.prepare_response(conn, source)
     definition = Definition.new!(name: "rich_text", implementation: RichTextTool, input_schema: %{"type" => "object", "properties" => %{"content" => %{"type" => "string"}}})
 
@@ -120,7 +121,7 @@ defmodule OperatelyWeb.Mcp.ExecutorTest do
     assert_receive {:tool_source, encoded_source}
     assert Jason.decode!(encoded_source) == source
     assert Jason.decode!(result["structuredContent"]["content"]) == enriched
-    assert get_in(enriched, ["content", Access.at(0), "content", Access.at(0), "text"]) == conn.assigns.current_person.full_name
+    assert get_in(enriched, ["content", Access.at(0), "content", Access.at(0), "text"]) == conn.assigns.current_person.full_name <> " - About"
     assert Jason.decode!(hd(result["content"])["text"]) == result["structuredContent"]
   end
 

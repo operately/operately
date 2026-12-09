@@ -4976,6 +4976,7 @@
   "{{name}} · {{date}} · Done": "{{name}} · {{date}} · Completado",
   "{{onTrack}}/{{total}} goals on track": "{{onTrack}}/{{total}} objetivos según lo previsto",
   "{{onTrack}}/{{total}} projects on track": "{{onTrack}}/{{total}} proyectos según lo previsto",
+  "{{parent}} - {{destination}}": "{{parent}} - {{destination}}",
   "{{percentage}}% tasks completed": "{{percentage}}% de tareas completadas",
   "{{percentage}}% tasks completed, {{completed}}/{{total}} tasks completed": "{{percentage}}% de tareas completadas, {{completed}}/{{total}} tareas completadas",
   "{{personName}} now has {{access}} on this project": "{{personName}} ahora tiene {{access}} en este proyecto",

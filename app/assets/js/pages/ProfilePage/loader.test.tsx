@@ -46,6 +46,7 @@ afterEach(() => queryClient.clear());
 async function visit(id = "person1") {
   const args = { params: { id }, request: { url: "http://localhost/edit?from=admin-manage-people" } };
   const inputs = await loader(args);
+  if (!("personInput" in inputs)) throw new Error("Expected profile loader data");
   jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
   return inputs;
 }

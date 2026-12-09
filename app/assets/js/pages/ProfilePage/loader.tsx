@@ -1,10 +1,12 @@
 import Api from "@/api";
-import { useLoadedQuery } from "@/api/queryClient";
+import { queryClient, useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { prefetchPersonWithFallback } from "@/models/people/prefetchPersonWithFallback";
-import { compareIds } from "@/routes/paths";
+import { Paths, compareIds } from "@/routes/paths";
+import axios from "axios";
+import { replace } from "react-router";
 
-export async function loader({ params }) {
+export async function loader({ params, request }) {
   const personInput = {
     id: params.id,
     includeManager: true,
@@ -16,17 +18,42 @@ export async function loader({ params }) {
   const workMapInput = { championId: params.id, contributorId: params.id, includeReviewer: true, includeTasks: true };
   const reviewerWorkMapInput = { reviewerId: params.id, includeReviewer: true };
 
-  const [meInput] = await Promise.all([
+  const [meInput, { workMap }] = await Promise.all([
     prefetchPersonWithFallback(personInput),
     Api.companies.getFlatWorkMapQuery(workMapInput),
     Api.companies.getFlatWorkMapQuery(reviewerWorkMapInput),
     Api.people.getTaskOrderingQuery({}),
   ]);
 
+  const searchParams = new URL(request.url).searchParams;
+  const taskId = searchParams.get("taskId");
+  const tab = searchParams.get("tab") || "tasks";
+
+  if (tab === "tasks" && taskId && !workMap.some((item) => compareIds(item.id, taskId))) {
+    const paths = new Paths({ companyId: params.companyId });
+    const taskPath = await completedTaskPath(paths, taskId);
+    if (taskPath) return replace(taskPath);
+  }
+
   return { personInput, meInput, workMapInput, reviewerWorkMapInput };
 }
 
-type LoaderResult = Awaited<ReturnType<typeof loader>>;
+async function completedTaskPath(paths: Paths, taskId: string): Promise<string | null> {
+  const result = await queryClient.fetchQuery(Api.tasks.getQueryOptions({ id: taskId })).catch((error: unknown) => {
+    const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+    if (status === 400 || status === 403 || status === 404) return null;
+    throw error;
+  });
+
+  const task = result?.task;
+  if (!task || (!task.closedAt && !task.status?.closed)) return null;
+
+  if (task.type === "project") return paths.taskPath(task.id);
+  if (task.spaceId && task.boardId) return paths.spaceKanbanPath(task.spaceId, task.boardId, { taskId: task.id });
+  return null;
+}
+
+type LoaderResult = Exclude<Awaited<ReturnType<typeof loader>>, Response>;
 
 export function useLoadedData() {
   const { personInput, meInput, workMapInput, reviewerWorkMapInput } = Pages.useLoadedData<LoaderResult>();
