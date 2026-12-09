@@ -1,12 +1,21 @@
 import * as React from "react";
 
 import { cloneFormValue, getValueAtPath, setValueAtPath } from "./path";
-import type { AddErrorFn, FieldValidation, FormErrors, FormState, FormValues, UseFormOptions } from "./types";
+import type {
+  AddErrorFn,
+  FieldValidation,
+  FormErrors,
+  FormState,
+  FormValues,
+  PrepareDraftSave,
+  UseFormOptions,
+} from "./types";
 
 type ValidationMap = Record<string, FieldValidation[]>;
 
 export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormState<T> {
   const validations = React.useRef<ValidationMap>({});
+  const draftSavePreparers = React.useRef(new Set<PrepareDraftSave>());
   const initialValuesRef = React.useRef<T>(cloneFormValue(options.fields));
   const [values, setValues] = React.useState<T>(() => {
     const initialValues = cloneFormValue(options.fields);
@@ -122,6 +131,14 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
     return nextErrors;
   }, [getValue, options]);
 
+  const registerDraftSave = React.useCallback((prepare: PrepareDraftSave) => {
+    const preparers = draftSavePreparers.current;
+    preparers.add(prepare);
+    return () => {
+      preparers.delete(prepare);
+    };
+  }, []);
+
   const submit = React.useCallback(
     async (attrs?: unknown) => {
       if (state !== "idle") {
@@ -141,8 +158,10 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
       setState("submitting");
 
       try {
+        const confirmDraftSaves = Array.from(draftSavePreparers.current, (prepare) => prepare(values));
         const succeeded = await options.submit(attrs);
         if (succeeded === false) return;
+        confirmDraftSaves.forEach((confirm) => confirm?.());
         clearErrors();
         setLastSubmitSucceededAt(Date.now());
       } catch (error) {
@@ -152,7 +171,7 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
         setState("idle");
       }
     },
-    [clearErrors, options, runValidations, state],
+    [clearErrors, options, runValidations, state, values],
   );
 
   return {
@@ -170,6 +189,7 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
       submit,
       cancel,
       reset,
+      registerDraftSave,
       addValidation,
       removeValidation,
       getValue,
