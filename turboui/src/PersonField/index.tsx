@@ -252,7 +252,7 @@ function calcTriggerClass(state: PersonField.State) {
     });
   } else {
     return classNames({
-      "flex items-center gap-2 truncate text-left": true,
+      "flex max-w-full items-center gap-2 truncate text-left": true,
       "focus:outline-none focus:ring-2 focus:ring-primary-base hover:bg-surface-dimmed px-1.5 py-1 -my-1 -mx-1.5 rounded":
         !state.readonly || hasMenuActions,
       "cursor-pointer": !state.readonly || hasClickableProfile || hasMenuActions,
@@ -285,7 +285,7 @@ function TriggerIcon({ state }: { state: PersonField.State }) {
       <div
         className={classNames(
           {
-            "border border-content-subtle border-dashed rounded-full flex items-center justify-center": true,
+            "border border-content-subtle border-dashed rounded-full flex shrink-0 items-center justify-center": true,
             "hover:border-content-accent transition-all duration-200": state.avatarOnly && !state.readonly,
             "hover:scale-105": state.avatarOnly && !state.readonly,
           },
@@ -309,14 +309,16 @@ function TriggerText({ state }: { state: PersonField.State }) {
   if (state.person) {
     return (
       <div className="-mt-0.5 truncate">
-        <div className={(state.size === "small" ? "text-xs" : "text-sm") + " font-medium"}>{state.person.fullName}</div>
+        <div className={(state.size === "small" ? "text-xs" : "text-sm") + " truncate font-medium"}>
+          {state.person.fullName}
+        </div>
         {state.showTitle && state.person.title && <div className="text-xs truncate">{state.person.title}</div>}
       </div>
     );
   } else {
     return (
       <div className="truncate">
-        <div className={(state.size === "small" ? "text-xs" : "text-sm") + " font-medium text-content-dimmed"}>
+        <div className={(state.size === "small" ? "text-xs" : "text-sm") + " truncate font-medium text-content-dimmed"}>
           {state.readonly ? state.emptyStateReadOnlyMessage : state.emptyStateMessage}
         </div>
       </div>

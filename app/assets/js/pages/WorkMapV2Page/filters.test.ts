@@ -32,7 +32,7 @@ it("round-trips personal adjustments and restores the shared default without rem
     view: "table",
     sort: "due_date",
     reverseSort: true,
-    columns: ["name", "reviewer"],
+    columns: ["name", "reviewer", "due_date"],
     timelineScale: "weeks",
     filters: [],
     showKpis: false,

@@ -13,7 +13,10 @@ export function ChoiceGroup({
   if (compact)
     return (
       <Group aria-label={label}>
-        <Label className="px-3 font-semibold">{label}</Label>
+        <Label className="flex items-baseline justify-between gap-2 px-3 font-semibold">
+          {label}
+          {valueLabel && <span className="text-xs font-normal text-content-subtle">{valueLabel}</span>}
+        </Label>
         {children}
         <MenuSeparator />
       </Group>
@@ -25,12 +28,26 @@ export function ChoiceGroup({
   );
 }
 
-export function CheckChoice({ label, checked, onChange }: { label: string; checked: boolean; onChange?: () => void }) {
+export function CheckChoice({
+  label,
+  checked,
+  expanded,
+  onChange,
+}: {
+  label: React.ReactNode;
+  checked: boolean;
+  expanded?: boolean;
+  onChange?: () => void;
+}) {
+  const disclosure = expanded !== undefined;
   return (
     <CheckboxItem
       checked={checked}
+      role={disclosure ? "menuitem" : "menuitemcheckbox"}
+      aria-checked={disclosure ? undefined : checked}
+      aria-expanded={expanded}
       disabled={!onChange}
-      className="flex cursor-pointer items-center justify-between rounded px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-highlight data-[disabled]:text-content-dimmed"
+      className="flex cursor-pointer items-center justify-between gap-2 rounded px-3 py-2 text-sm outline-none data-[highlighted]:bg-surface-highlight data-[disabled]:text-content-dimmed"
       onSelect={(e) => e.preventDefault()}
       onCheckedChange={onChange}
     >

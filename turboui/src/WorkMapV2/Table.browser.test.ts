@@ -3,6 +3,37 @@ import type { Page } from "playwright";
 
 declare const page: Page;
 
+test("the editable reviewer fits its cell when all Work Map columns are shown", async () => {
+  await page.setViewportSize({ width: 1220, height: 800 });
+  await page.goto(
+    new URL("iframe.html?id=pages-work-map-v2--inline-editing&viewMode=story", process.env.TARGET_URL).href,
+  );
+
+  await page.getByRole("button", { name: "Display", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
+  await page.getByRole("menuitemcheckbox", { name: "Space", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  const table = page.getByRole("table");
+  await table.getByRole("columnheader").nth(7).waitFor();
+  const row = table
+    .getByRole("row")
+    .filter({ has: page.getByRole("link", { name: "GitHub Enterprise", exact: true }) });
+  await row.getByRole("button", { name: /Filip/ }).click();
+  await page.getByRole("button", { name: "Remove reviewer", exact: true }).click();
+
+  const reviewer = row.getByRole("button", { name: "Assign reviewer", exact: true });
+  assert.ok(
+    await reviewer.evaluate((button) => {
+      const cell = button.closest("td");
+      return cell && button.getBoundingClientRect().right <= cell.getBoundingClientRect().right;
+    }),
+  );
+  await reviewer.click();
+  await page.getByRole("dialog").getByRole("textbox").waitFor();
+});
+
 test("table headers and the Display menu select the same Work Map sort", async () => {
   await page.setViewportSize({ width: 1440, height: 805 });
   const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
@@ -100,7 +131,6 @@ test("phone filters stay in one toolbar row as selections change", async () => {
   await reset.waitFor({ state: "detached" });
   await actions.click();
   await page.getByRole("menuitemcheckbox", { name: "Show KPIs" }).waitFor();
-  assert.equal(await page.getByRole("group", { name: "Columns" }).count(), 0);
   await page.locator('[data-test-id="work-map-organize"]').click();
   await page.locator('[data-test-id="cancel-organize"]').waitFor();
 });
@@ -213,16 +243,89 @@ test("Work Map uses room freed by a column toggle as the window narrows", async 
   await page.getByRole("button", { name: "Display", exact: true }).click();
   await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
   const nextStepChoice = page.getByRole("menuitemcheckbox", { name: "Next step", exact: true });
-  assert.equal(await nextStepChoice.getAttribute("aria-disabled"), "true");
-  assert.equal(await nextStepChoice.getAttribute("aria-checked"), "true");
-  await page.getByRole("menuitemcheckbox", { name: "Space", exact: true }).click();
+  await page.getByRole("menuitemcheckbox", { name: "Space", exact: true }).press("Enter");
   await nextStep.waitFor();
-  assert.equal(await nextStepChoice.getAttribute("aria-disabled"), null);
+  const spaceChoice = page.getByRole("menuitem", { name: "Space", exact: true });
+  assert.ok(await spaceChoice.evaluate((element) => element === document.activeElement));
+  assert.equal(await nextStepChoice.getAttribute("aria-checked"), "true");
   assert.ok(((await name.boundingBox())?.width ?? 0) >= 352);
 
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1280, height: 800 });
   await nextStep.waitFor();
-  assert.equal(await table.getByRole("columnheader", { name: "Space", exact: true }).count(), 0);
+  const space = table.getByRole("columnheader", { name: "Space", exact: true });
+  assert.equal(await space.count(), 0);
+
+  await page.getByRole("button", { name: "Display", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
+  await page.getByRole("menuitemcheckbox", { name: "Space", exact: true }).click();
+  await space.waitFor();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1016, height: 800 });
+  await nextStep.waitFor({ state: "detached", timeout: 4000 });
+  assert.equal(await space.count(), 1);
+});
+
+test("adding a Work Map column that does not fit offers a swap before hiding anything", async () => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.goto(new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL).href);
+
+  const table = page.getByRole("table");
+  const reviewer = table.getByRole("columnheader", { name: "Reviewer", exact: true });
+  const nextStep = table.getByRole("columnheader", { name: "Next step", exact: true });
+  await nextStep.waitFor();
+  const initialHeaders = await table.getByRole("columnheader").allTextContents();
+  const display = page.getByRole("button", { name: "Display", exact: true });
+  await display.click();
+  await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
+  await page.getByRole("menuitem", { name: "Reviewer", exact: true }).press("Enter", { timeout: 4000 });
+  assert.deepEqual(await table.getByRole("columnheader").allTextContents(), initialHeaders);
+  await page.getByRole("menuitem", { name: "Replace Next step", exact: true }).press("Enter");
+  await reviewer.waitFor();
+  assert.deepEqual(
+    await table.getByRole("columnheader").allTextContents(),
+    initialHeaders.map((name) => (name === "Next step" ? "Reviewer" : name)),
+  );
+
+  await page.setViewportSize({ width: 1016, height: 800 });
+  await reviewer.waitFor({ state: "detached" });
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await reviewer.waitFor();
+  assert.equal(await nextStep.count(), 0);
+
+  await page.getByRole("button", { name: "Display", exact: true, expanded: false }).press("Enter");
+  await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
+  await page.getByRole("menuitemcheckbox", { name: "Next step", exact: true }).click();
+  await nextStep.waitFor();
+  assert.equal(await table.getByRole("columnheader").count(), 8);
+});
+
+test("the phone picker can swap in Reviewer and restore other selections on wider screens", async () => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL).href);
+
+  const table = page.getByRole("table");
+  const status = table.getByRole("columnheader", { name: "Status", exact: true });
+  const reviewer = table.getByRole("columnheader", { name: "Reviewer", exact: true });
+  const dueDate = table.getByRole("columnheader", { name: "Due date", exact: true });
+  await status.waitFor();
+  assert.equal(await dueDate.count(), 0);
+  await page.getByRole("button", { name: "Actions", exact: true }).click();
+  const columns = page.getByRole("group", { name: "Columns", exact: true });
+  await columns.getByRole("menuitem", { name: /^Next step/ }).click();
+  await columns.getByText("Hide more columns to make room.", { exact: true }).waitFor();
+  await columns.getByRole("menuitem", { name: "Reviewer", exact: true }).click();
+  await columns.getByRole("menuitem", { name: "Replace Status", exact: true }).click({ timeout: 4000 });
+
+  await reviewer.waitFor();
+  assert.equal(await status.count(), 0);
+  assert.equal(await table.getByRole("columnheader", { name: "Progress", exact: true }).count(), 1);
+  assert.equal(await dueDate.count(), 0);
+
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await dueDate.waitFor();
+  assert.equal(await reviewer.count(), 1);
+  assert.equal(await status.count(), 0);
 });

@@ -4,10 +4,10 @@ import { SecondaryButton } from "../Button";
 import { IconAdjustmentsHorizontal, IconDots, IconGripVertical, IconTable, IconTimeline } from "../icons";
 import { Menu, MenuActionItem, MenuSeparator } from "../Menu";
 import { ViewToggle } from "../ViewToggle";
+import { ColumnChoices } from "./ColumnChoices";
 import { FilterMenu } from "./FilterMenu";
 import { CheckChoice, ChoiceGroup } from "./MenuChoices";
-import { mapColumns, type WorkMapViewState, type WorkMapV2Item } from "./filterWorkMap";
-import { columnLabels } from "./Table";
+import type { WorkMapViewState, WorkMapV2Item } from "./filterWorkMap";
 import type { tableLayout } from "./tableLayout";
 import type { WorkMapSort } from "../ApiTypes";
 
@@ -42,8 +42,7 @@ export function Toolbar({
   spaceId,
 }: Props) {
   const { t } = useTranslation();
-  const labels = columnLabels(t, showCompletionDate);
-  const { phone, visibleColumns, canToggle } = layout;
+  const { phone, visibleColumns } = layout;
   const resetButton = adjusted && view.filters.length > 0 && (
     <SecondaryButton size="xs" onClick={onReset} testId="work-map-reset-view">
       {t("Reset view")}
@@ -108,26 +107,14 @@ export function Toolbar({
               <CheckChoice key={sort} checked={view.sort === sort} label={sorts[sort]} onChange={() => onSort(sort)} />
             ))}
           </ChoiceGroup>
-          {!phone && (
+          {view.view === "table" && (
             <ChoiceGroup label={t("Columns")} valueLabel={t("{{count}} shown", { count: visibleColumns.length })}>
-              {mapColumns.map((column) => (
-                <CheckChoice
-                  key={column}
-                  label={labels[column]}
-                  checked={view.columns.includes(column)}
-                  onChange={
-                    !canToggle(column)
-                      ? undefined
-                      : () =>
-                          onChange({
-                            ...view,
-                            columns: mapColumns.filter((c) =>
-                              c === column ? !view.columns.includes(c) : view.columns.includes(c),
-                            ),
-                          })
-                  }
-                />
-              ))}
+              <ColumnChoices
+                columns={view.columns}
+                layout={layout}
+                showCompletionDate={showCompletionDate}
+                onChange={(columns) => onChange({ ...view, columns })}
+              />
             </ChoiceGroup>
           )}
           <CheckChoice

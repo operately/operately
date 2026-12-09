@@ -1,4 +1,5 @@
 import type {
+  WorkMapColumn,
   WorkMapFilter,
   WorkMapFilterField,
   WorkMapFilterOperator,
@@ -114,8 +115,16 @@ function readLegacyFilters(search: URLSearchParams, legacy: LegacyFilters): Work
 function readColumns(search: URLSearchParams) {
   if (!search.has("columns")) return undefined;
 
-  const selected = search.getAll("columns");
-  return mapColumns.filter((column) => column === "name" || selected.includes(column));
+  return normalizeColumns(search.getAll("columns"));
+}
+
+export function normalizeColumns(columns: readonly string[]): WorkMapColumn[] {
+  const selected = new Set<WorkMapColumn>(["name"]);
+  for (const column of columns) {
+    const knownColumn = oneOf(column, mapColumns);
+    if (knownColumn) selected.add(knownColumn);
+  }
+  return [...selected];
 }
 
 function readBoolean(value: string | null) {

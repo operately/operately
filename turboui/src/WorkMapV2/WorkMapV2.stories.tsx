@@ -336,6 +336,10 @@ type Story = StoryObj<typeof meta>;
 
 export const ActiveWork: Story = {};
 
+export const Mobile: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};
+
 export const ManagePins: Story = {
   render: (args) => <StoryWithNavigation {...args} />,
   play: async ({ canvasElement }) => {
