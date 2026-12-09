@@ -106,6 +106,7 @@ export function Page() {
       filename={file.blob.filename || file.name}
       fileSize={findFileSize(file.blob.size)}
       viewUrl={file.blob.url}
+      previewImagesInApp={window.appConfig.desktop}
       onDownload={downloadFile}
       blob={{
         url: file.blob.url,

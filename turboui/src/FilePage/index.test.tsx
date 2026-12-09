@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router";
@@ -167,6 +167,37 @@ describe("FilePage", () => {
     expect(onDownload).toHaveBeenCalled();
   });
 
+  test("opens the original image in an in-app preview when enabled", async () => {
+    const user = userEvent.setup();
+    const viewUrl = "/blobs/original-photo";
+
+    render(
+      <MemoryRouter>
+        <FilePage
+          {...baseProps}
+          viewUrl={viewUrl}
+          previewImagesInApp
+          taskList={{ canEdit: false }}
+          hideReactions
+          hideComments
+          hideSubscriptions
+          hideDeleteModal
+        />
+      </MemoryRouter>,
+    );
+
+    const viewImage = screen.getByRole("button", { name: "View" });
+    await user.click(viewImage);
+
+    const preview = screen.getByRole("dialog", { name: baseProps.title });
+    expect(within(preview).getByRole("img")).toHaveAttribute("src", viewUrl);
+    expect(within(preview).getByRole("button", { name: "Close image preview" })).toHaveFocus();
+
+    await user.keyboard("{Escape}");
+    expect(preview).not.toBeInTheDocument();
+    expect(viewImage).toHaveFocus();
+  });
+
   test.each([
     ["local", "application/pdf"],
     ["local", "application/octet-stream"],
@@ -181,6 +212,7 @@ describe("FilePage", () => {
           filename="report.pdf"
           blob={pdf}
           viewUrl={pdf.url}
+          previewImagesInApp
           hideReactions
           hideComments
           hideSubscriptions
