@@ -45,7 +45,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateCheckIn do
   @impl true
   def call(conn, arguments) do
     with {:ok, id} <- Helpers.decode_id(arguments["check_in_id"]),
-         {:ok, content} <- Helpers.markdown_to_rich_text(arguments["content"]),
+         {:ok, content} <- Helpers.markdown_to_rich_text(conn, arguments["content"]),
          {:ok, status} <- Helpers.decode_enum(arguments["status"], ["on_track", "caution", "off_track"]),
          {:ok, publishing} <- Helpers.decode_update_publishing_inputs(arguments) do
       Api.call(conn, Map.merge(%{check_in_id: id, status: status, description: content}, publishing))

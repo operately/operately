@@ -64,7 +64,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.CreateDiscussion do
   @impl true
   def call(conn, %{"space_id" => space_id, "title" => title, "content" => content} = arguments) do
     with {:ok, space_id} <- Helpers.decode_id(space_id),
-         {:ok, content} <- Helpers.markdown_to_rich_text(content),
+         {:ok, content} <- Helpers.markdown_to_rich_text(conn, content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       SpaceCreateDiscussion.call(

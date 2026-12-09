@@ -57,7 +57,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Pause do
   @impl true
   def call(conn, %{"project_id" => project_id, "message" => message} = arguments) do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
-         {:ok, message} <- Helpers.markdown_to_rich_text(message),
+         {:ok, message} <- Helpers.markdown_to_rich_text(conn, message),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       ProjectPause.call(
         conn,

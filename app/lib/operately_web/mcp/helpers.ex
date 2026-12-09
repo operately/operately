@@ -7,6 +7,7 @@ defmodule OperatelyWeb.Mcp.Helpers do
   alias Operately.Tasks.Task
   alias OperatelyWeb.Api.Comments.List, as: CommentsList
   alias OperatelyWeb.Api.Helpers, as: ApiHelpers
+  alias OperatelyWeb.Api.RichContent.InlineMentions
 
   @comment_parent_types %{
     "goal_check_in" => :goal_update,
@@ -142,9 +143,6 @@ defmodule OperatelyWeb.Mcp.Helpers do
 
   def parse_datetime(_value), do: {:error, :invalid_arguments}
 
-  def markdown_to_rich_text_nullable(nil), do: {:ok, nil}
-  def markdown_to_rich_text_nullable(content), do: markdown_to_rich_text_allow_blank(content)
-
   def put_present(inputs, arguments, argument_key, input_key, decoder \\ &{:ok, &1}) do
     if Map.has_key?(arguments, argument_key) do
       with {:ok, value} <- decoder.(arguments[argument_key]) do
@@ -230,19 +228,24 @@ defmodule OperatelyWeb.Mcp.Helpers do
 
   def decode_status_replacements(_replacements), do: {:error, :invalid_arguments}
 
-  def markdown_to_rich_text(content) do
-    FromMarkdown.to_rich_text(content)
-  end
-
-  def markdown_to_rich_text_allow_blank(content) when is_binary(content) do
-    if String.trim(content) == "" do
-      {:ok, Builder.empty_content()}
-    else
-      FromMarkdown.to_rich_text(content)
+  def markdown_to_rich_text(conn, content) do
+    with {:ok, document} <- FromMarkdown.to_rich_text(content) do
+      {:ok, InlineMentions.resolve(document, conn.assigns[:current_person])}
     end
   end
 
-  def markdown_to_rich_text_allow_blank(_content), do: {:error, :invalid_arguments}
+  def markdown_to_rich_text_allow_blank(conn, content) when is_binary(content) do
+    if String.trim(content) == "" do
+      {:ok, Builder.empty_content()}
+    else
+      markdown_to_rich_text(conn, content)
+    end
+  end
+
+  def markdown_to_rich_text_allow_blank(_conn, _content), do: {:error, :invalid_arguments}
+
+  def markdown_to_rich_text_nullable(_conn, nil), do: {:ok, nil}
+  def markdown_to_rich_text_nullable(conn, content), do: markdown_to_rich_text_allow_blank(conn, content)
 
   def parse_day_date(nil), do: {:ok, nil}
 

@@ -37,11 +37,11 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDescription do
   @impl true
   def call(conn, arguments) do
     with {:ok, project_id} <- Helpers.decode_id(arguments["project_id"]),
-         {:ok, description} <- decode_description(arguments["description"]) do
+         {:ok, description} <- decode_description(conn, arguments["description"]) do
       ProjectUpdateDescription.call(conn, %{project_id: project_id, description: description})
     end
   end
 
-  defp decode_description(nil), do: Helpers.markdown_to_rich_text_allow_blank("")
-  defp decode_description(description), do: Helpers.markdown_to_rich_text_allow_blank(description)
+  defp decode_description(conn, nil), do: Helpers.markdown_to_rich_text_allow_blank(conn, "")
+  defp decode_description(conn, description), do: Helpers.markdown_to_rich_text_allow_blank(conn, description)
 end
