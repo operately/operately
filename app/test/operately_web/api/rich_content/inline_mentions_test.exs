@@ -63,6 +63,22 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
     assert Enum.map_join(text_nodes, &Map.fetch!(&1, "text")) == " please run `mix test`."
   end
 
+  test "does not treat an escaped backtick as the opening of a code span" do
+    ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
+    reference = "@{#{Paths.person_id(ctx.person)}}"
+
+    assert {:ok, document} = FromMarkdown.to_rich_text("Syntax: \\` followed by `#{reference}`.")
+    assert InlineMentions.resolve(document, ctx.creator) == document
+  end
+
+  test "leaves link references literal inside headings and bold text" do
+    ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
+    link = "[Profile](https://example.com/@{#{Paths.person_id(ctx.person)}})"
+
+    assert {:ok, document} = FromMarkdown.to_rich_text("# #{link}\n\n**#{link}**")
+    assert InlineMentions.resolve(document, ctx.creator) == document
+  end
+
   defp mention_nodes(%{"type" => "mention"} = node), do: [node]
   defp mention_nodes(%{"content" => children}), do: Enum.flat_map(children, &mention_nodes/1)
   defp mention_nodes(_node), do: []
