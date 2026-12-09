@@ -4,13 +4,15 @@ defmodule OperatelyWeb.Api.WorkMaps.ItemPermissions do
   alias Operately.{Goals.Goal, Projects.Project, Repo}
   alias OperatelyWeb.Api.WorkMaps
 
-  def read(_scope, true), do: %{reparentable: [], reviewer_editable: []}
+  def read(_scope, true), do: %{reparentable: [], due_date_editable: [], reviewer_editable: []}
 
   def read(scope, false) do
     items = editable_items(Goal, scope) ++ editable_items(Project, scope)
+    editable_ids = Enum.map(items, &elem(&1, 0))
 
     %{
-      reparentable: if(scope.can_edit, do: Enum.map(items, &elem(&1, 0)), else: []),
+      reparentable: if(scope.can_edit, do: editable_ids, else: []),
+      due_date_editable: editable_ids,
       reviewer_editable: for({id, level} <- items, level >= Binding.full_access(), do: id)
     }
   end

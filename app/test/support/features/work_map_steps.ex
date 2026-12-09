@@ -185,12 +185,47 @@ defmodule Operately.Support.Features.WorkMapSteps do
     ctx
   end
 
+  step :assign_goal_champion, ctx do
+    field = "champion-#{Paths.goal_id(ctx.goal)}"
+    expected_id = ctx.candidate.id
+
+    ctx =
+      ctx
+      |> UI.click(testid: field)
+      |> UI.click(testid: UI.testid([field, "search-result", ctx.candidate.full_name]))
+
+    assert {:ok, ^expected_id} =
+             Wallaby.Browser.retry(fn ->
+               saved_id = Operately.Goals.get_goal!(ctx.goal.id).champion_id
+               if saved_id == expected_id, do: {:ok, saved_id}, else: {:error, saved_id}
+             end)
+
+    ctx
+  end
+
+  step :change_goal_due_date, ctx do
+    field = "due-date-#{Paths.goal_id(ctx.goal)}"
+    date = Date.add(Date.utc_today(), 7)
+    ctx = UI.select_day_in_date_field(ctx, testid: field, date: date)
+
+    assert {:ok, ^date} =
+             Wallaby.Browser.retry(fn ->
+               goal = Operately.Goals.get_goal!(ctx.goal.id)
+               saved_date = Operately.ContextualDates.Timeframe.end_date(goal.timeframe)
+               if saved_date == date, do: {:ok, saved_date}, else: {:error, saved_date}
+             end)
+
+    ctx
+  end
+
   step :assert_read_only_map, ctx do
     ctx
     |> UI.assert_has(css: "a[href='#{Paths.goal_path(ctx.company, ctx.goal)}']")
     |> UI.refute_has(testid: "work-map-organize")
     |> UI.refute_has(testid: "work-map-add-work")
     |> UI.refute_has(testid: "reviewer-#{Paths.goal_id(ctx.goal)}")
+    |> UI.refute_has(testid: "champion-#{Paths.goal_id(ctx.goal)}")
+    |> UI.refute_has(testid: "due-date-#{Paths.goal_id(ctx.goal)}")
   end
 
   step :choose_project_template, ctx do
