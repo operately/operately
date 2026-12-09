@@ -232,3 +232,15 @@ export const LocalPdf: Story = {
     hideDeleteModal: true,
   },
 };
+
+export const DesktopImage: Story = {
+  args: {
+    ...baseProps,
+    previewImagesInApp: true,
+    taskList: { canEdit: false },
+    hideReactions: true,
+    hideComments: true,
+    hideSubscriptions: true,
+    hideDeleteModal: true,
+  },
+};

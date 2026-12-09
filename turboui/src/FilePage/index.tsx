@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Avatar } from "../Avatar";
 import { CommentSection } from "../CommentSection";
 import { FormattedTime } from "../FormattedTime";
+import { ImagePreviewModal } from "../ImagePreviewModal";
 import { calculateImageRatio, ImageWithPlaceholder } from "../ImageWithPlaceholder";
 import { DimmedActionLink, DimmedLink } from "../Link";
 import { Page } from "../Page";
@@ -23,6 +24,7 @@ export function FilePage(props: FilePageNS.Props) {
     (!mime || mime === "application/octet-stream") && props.filename.toLowerCase().endsWith(".pdf");
   const downloadOnly = props.blob.storageType === "local" && (isPdf || hasPdfFilename);
   const hasDescription = props.description != null && !isContentEmpty(props.description);
+  const previewImage = props.previewImagesInApp && mime?.startsWith("image/");
 
   return (
     <Page
@@ -46,6 +48,7 @@ export function FilePage(props: FilePageNS.Props) {
           filename={props.filename}
           fileSize={props.fileSize}
           viewUrl={downloadOnly ? null : props.viewUrl}
+          imagePreviewTitle={previewImage ? props.title : undefined}
           onDownload={props.onDownload}
         />
 
@@ -158,14 +161,19 @@ function FileInfo({
   filename,
   fileSize,
   viewUrl,
+  imagePreviewTitle,
   onDownload,
 }: {
   filename: string;
   fileSize: string;
   viewUrl: string | null;
+  imagePreviewTitle?: string;
   onDownload: () => void;
 }) {
   const { t } = useTranslation();
+  const [isImagePreviewOpen, setIsImagePreviewOpen] = React.useState(false);
+  const closeImagePreview = React.useCallback(() => setIsImagePreviewOpen(false), []);
+
   return (
     <div className="flex gap-2 justify-center items-center">
       <div className="text-content-dimmed">
@@ -176,9 +184,22 @@ function FileInfo({
       {viewUrl && (
         <>
           <div className="text-content-dimmed">•</div>
-          <DimmedLink to={viewUrl} target="_blank">
-            {t("View")}
-          </DimmedLink>
+          {imagePreviewTitle === undefined ? (
+            <DimmedLink to={viewUrl} target="_blank">
+              {t("View")}
+            </DimmedLink>
+          ) : (
+            <>
+              <DimmedActionLink onClick={() => setIsImagePreviewOpen(true)}>{t("View")}</DimmedActionLink>
+              <ImagePreviewModal
+                isOpen={isImagePreviewOpen}
+                onClose={closeImagePreview}
+                src={viewUrl}
+                title={imagePreviewTitle}
+                alt={imagePreviewTitle}
+              />
+            </>
+          )}
         </>
       )}
     </div>
