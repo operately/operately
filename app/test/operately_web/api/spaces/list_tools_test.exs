@@ -230,14 +230,6 @@ defmodule OperatelyWeb.Api.Spaces.ListToolsTest do
       |> Factory.add_goal(:goal2, :space)
       |> Factory.preload(:goal1, [:targets, :parent_goal, :checks])
       |> Factory.preload(:goal2, [:targets, :parent_goal, :checks])
-      |> Factory.add_messages_board(:board1, :space)
-      |> Factory.add_messages_board(:board2, :space)
-      |> Factory.add_message(:message1, :board1)
-      |> Factory.add_message(:message2, :board1)
-      |> Factory.add_message(:message3, :board2)
-      |> Factory.preload(:message1, :space)
-      |> Factory.add_comment(:comment1, :message1)
-      |> Factory.add_comment(:comment2, :message1)
       |> Factory.add_resource_hub(:hub1, :space, :creator)
       |> Factory.add_resource_hub(:hub2, :space, :creator)
       |> Factory.add_folder(:folder1, :hub1)
@@ -264,19 +256,40 @@ defmodule OperatelyWeb.Api.Spaces.ListToolsTest do
     end
 
     test "list messages boards", ctx do
-      assert {200, res} = query(ctx.conn, [:spaces, :list_tools], %{space_id: Paths.space_id(ctx.space)})
+      default_board = Operately.Messages.get_messages_board!(space_id: ctx.space.id)
+      ctx = Factory.add_company_member(ctx, :other_author)
 
-      # 2 munually created + 1 created with space
+      ctx =
+        ctx
+        |> Factory.add_messages_board(:board1, :space)
+        |> Factory.add_messages_board(:board2, :space)
+        |> Factory.add_message(:older_message, :board1)
+        |> Factory.add_message(:newer_message, :board1, creator: ctx.other_author)
+        |> Factory.add_message(:other_message, :board2)
+        |> Factory.add_draft_message(:draft, :board1)
+        |> Factory.preload(:older_message, :space)
+        |> Factory.add_comment(:comment1, :older_message)
+        |> Factory.add_comment(:comment2, :older_message)
+
+      ctx.older_message |> Ecto.Changeset.change(published_at: ~U[2026-01-01 10:00:00Z]) |> Repo.update!()
+      ctx.newer_message |> Ecto.Changeset.change(published_at: ~U[2026-01-01 11:00:00Z]) |> Repo.update!()
+
+      assert {200, res} = query(ctx.conn, [:spaces, :list_tools], %{space_id: Paths.space_id(ctx.space)})
       assert length(res.tools.messages_boards) == 3
 
-      board1 = Enum.find(res.tools.messages_boards, &(&1.id == Paths.messages_board_id(ctx.board1)))
-      assert length(board1.messages) == 2
+      boards =
+        Map.new(res.tools.messages_boards, fn board ->
+          {board.id, Enum.map(board.messages, &{&1.id, &1.comments_count, &1.author})}
+        end)
 
-      board2 = Enum.find(res.tools.messages_boards, &(&1.id == Paths.messages_board_id(ctx.board2)))
-      assert length(board2.messages) == 1
-
-      message = hd(board1.messages)
-      assert message.author == Serializer.serialize(ctx.creator)
+      assert boards == %{
+               Paths.messages_board_id(default_board) => [],
+               Paths.messages_board_id(ctx.board1) => [
+                 {Paths.message_id(ctx.newer_message), 0, Serializer.serialize(ctx.other_author)},
+                 {Paths.message_id(ctx.older_message), 2, Serializer.serialize(ctx.creator)}
+               ],
+               Paths.messages_board_id(ctx.board2) => [{Paths.message_id(ctx.other_message), 0, Serializer.serialize(ctx.creator)}]
+             }
     end
 
     test "list resource hubs in position and creation order", ctx do
