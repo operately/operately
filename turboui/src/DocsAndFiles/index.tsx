@@ -5,7 +5,7 @@ import * as React from "react";
 import type { AvatarPerson } from "../Avatar";
 import type { FormattedTimePreferences } from "../FormattedTime";
 import { DivLink, Link } from "../Link";
-import { ResourceHubSearchMessage } from "../ResourceHub";
+import { FileIcon, ResourceHubSearchMessage } from "../ResourceHub";
 import { NodeMetadata } from "../ResourceHub/NodeMetadata";
 import type { ResourceHubSearchProps } from "../ResourceHubPage/types";
 import type { ResourceHubSearchState } from "../ResourceHub/useResourceHubSearch";
@@ -18,7 +18,6 @@ import {
   IconFile,
   IconFolderFilled,
   IconLink,
-  IconLogs,
   IconVideo,
 } from "../icons";
 import {
@@ -526,65 +525,6 @@ function DocsAndFilesItemIcon({ item, size }: { item: DocsAndFiles.Item; size: n
     default:
       return <FileIcon size={size} icon={IconAlignJustified} />;
   }
-}
-
-function FileIcon({
-  size,
-  filetype,
-  color,
-  icon: Icon = IconLogs,
-}: {
-  size: number;
-  filetype?: string;
-  color?: string;
-  icon?: React.ComponentType<{ size: number; className?: string }>;
-}) {
-  const wrapperStyle = { width: size, height: size };
-  const docSize = { width: size * 0.7, height: size };
-  const innerIconSize = size * 0.45;
-
-  const docClass = classNames(
-    "bg-surface-base",
-    "border border-stroke-base",
-    "rounded-sm",
-    "shadow-sm",
-    "flex flex-col items-center justify-between gap-0.5",
-  );
-
-  return (
-    <div style={wrapperStyle} className="flex items-center justify-center relative shrink-0">
-      <div className={docClass} style={docSize}>
-        <div className="flex-1 flex flex-col items-center justify-center">
-          <Icon size={innerIconSize} className="text-surface-outline" />
-        </div>
-
-        {filetype && <FileIconBadge size={size} filetype={filetype} color={color} />}
-      </div>
-    </div>
-  );
-}
-
-function FileIconBadge({ size, filetype, color }: { size: number; filetype: string; color?: string }) {
-  const badgeClass = classNames(
-    "text-center",
-    "text-white-1",
-    "font-bold",
-    "tracking-widest w-full uppercase",
-    color || "bg-stone-500",
-  );
-
-  const style = {
-    fontSize: size * 0.17,
-    paddingTop: size * 0.07,
-    paddingBottom: size * 0.065,
-    lineHeight: 1,
-  };
-
-  return (
-    <div className={badgeClass} style={style}>
-      {filetype}
-    </div>
-  );
 }
 
 function Thumbnail({ thumbnail, size }: { thumbnail: ThumbnailLike; size: number }) {

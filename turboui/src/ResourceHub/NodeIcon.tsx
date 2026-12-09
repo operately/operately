@@ -69,17 +69,17 @@ export function FileIcon({ size, filetype, color, icon: Icon = IconLogs }: FileI
 
   const docClass = classNames(
     "bg-surface-base",
-    "border border-stroke-base",
+    "border border-stroke-base dark:border-neutral-500",
     "rounded-sm",
     "shadow-sm",
     "flex flex-col items-center justify-between gap-0.5",
   );
 
   return (
-    <div style={wrapperStyle} className="flex items-center justify-center relative">
+    <div style={wrapperStyle} className="flex items-center justify-center relative shrink-0">
       <div className={docClass} style={docSize}>
         <div className="flex-1 flex flex-col items-center justify-center">
-          <Icon size={innerIconSize} className="text-surface-outline" />
+          <Icon size={innerIconSize} className="text-surface-outline dark:text-content-dimmed" />
         </div>
 
         {filetype && <FileIconBadge size={size} filetype={filetype} color={color} />}
