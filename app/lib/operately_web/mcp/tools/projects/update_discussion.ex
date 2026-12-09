@@ -64,7 +64,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
          {:ok, inputs} <- Helpers.decode_update_publishing_inputs(arguments),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text/1),
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text(conn, &1)),
          {:ok, notifications} <- Helpers.decode_notification_inputs(arguments) do
       ProjectUpdateDiscussion.call(conn, Map.merge(inputs, %{id: discussion_id, subscriber_ids: notifications.subscriber_ids}))
     end

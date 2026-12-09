@@ -57,3 +57,9 @@ Scheduled goal check-ins publish their saved snapshot without applying target, c
 ## Collaboration tools
 
 MCP supports inviting members and guests, resource access, notification read state, subscribing/unsubscribing, and profile preferences. Existing company roles and resource permissions apply. `get_space` includes enabled tools; `list_goal_access_members` lists direct goal access. Use `resource_id` and `resource_type` to subscribe or unsubscribe; the tools resolve the subscription list automatically.
+
+### Inline mentions
+
+Use `list_people` to find the person's `id`, then paste it into an inline reference such as `Could @{alex-morgan-AbC123} review this?`. The ID in this example is illustrative. MCP accepts this syntax in Markdown fields such as comments, discussions, check-ins, documents, and task or project descriptions.
+
+Operately displays the person's current name and applies the resource's usual access and notification rules. A bare `@Name` or a reference to an unknown, suspended, or inaccessible person stays as text. Use `notify_person_ids` to select recipients without adding anyone to the message text.

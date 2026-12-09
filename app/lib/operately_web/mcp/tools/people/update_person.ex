@@ -47,17 +47,17 @@ defmodule OperatelyWeb.Mcp.Tools.People.UpdatePerson do
 
   @impl true
   def call(conn, arguments) do
-    with {:ok, inputs} <- decode_inputs(arguments), do: Api.call(conn, inputs)
+    with {:ok, inputs} <- decode_inputs(conn, arguments), do: Api.call(conn, inputs)
   end
 
-  defp decode_inputs(arguments) do
+  defp decode_inputs(conn, arguments) do
     with {:ok, person_id} <- Helpers.decode_id(arguments["person_id"]),
          inputs = %{id: person_id},
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "full_name", :full_name, &Inputs.string(&1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title, &Inputs.string(&1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "timezone", :timezone, &Inputs.string(&1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "manager_id", :manager_id, &Helpers.decode_optional_id(&1)),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "description", :description, &Helpers.markdown_to_rich_text_nullable(&1)),
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "description", :description, &Helpers.markdown_to_rich_text_nullable(conn, &1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "notify_about_assignments", :notify_about_assignments, &Inputs.boolean(&1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "notify_on_mention", :notify_on_mention, &Inputs.boolean(&1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "send_daily_summary", :send_daily_summary, &Inputs.boolean(&1)),

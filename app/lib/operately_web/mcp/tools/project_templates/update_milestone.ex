@@ -43,7 +43,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateMilestone do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, milestone_id} <- Helpers.decode_id(arguments["milestone_id"]),
          {:ok, inputs} <- Helpers.put_present(%{template_id: template_id, milestone_id: milestone_id}, arguments, "title", :title),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "description", :description, &Helpers.markdown_to_rich_text_nullable/1),
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "description", :description, &Helpers.markdown_to_rich_text_nullable(conn, &1)),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "due_offset_days", :due_offset_days) do
       MilestoneUpdate.call(conn, inputs)
     end

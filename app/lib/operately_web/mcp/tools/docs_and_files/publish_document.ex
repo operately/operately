@@ -53,7 +53,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.PublishDocument do
   @impl true
   def call(conn, arguments) do
     with {:ok, document_id} <- Helpers.decode_id(arguments["document_id"]),
-         {:ok, content} <- decode_optional_content(arguments["content"]),
+         {:ok, content} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["content"]),
          {:ok, notification_inputs} <- decode_optional_notification_inputs(arguments) do
       inputs =
         %{document_id: document_id}
@@ -74,7 +74,4 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.PublishDocument do
       {:ok, %{}}
     end
   end
-
-  defp decode_optional_content(nil), do: {:ok, nil}
-  defp decode_optional_content(content), do: Helpers.markdown_to_rich_text_allow_blank(content)
 end

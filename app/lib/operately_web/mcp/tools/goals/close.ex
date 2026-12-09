@@ -65,7 +65,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.Close do
   def call(conn, %{"goal_id" => goal_id, "success_status" => success_status, "retrospective" => retrospective} = arguments) do
     with {:ok, goal_id} <- Helpers.decode_id(goal_id),
          {:ok, success_status} <- decode_success_status(success_status),
-         {:ok, retrospective} <- Helpers.markdown_to_rich_text(retrospective),
+         {:ok, retrospective} <- Helpers.markdown_to_rich_text(conn, retrospective),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       GoalClose.call(
         conn,

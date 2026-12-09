@@ -64,7 +64,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateDiscussion do
   @impl true
   def call(conn, %{"project_id" => project_id, "title" => title, "content" => content} = arguments) do
     with {:ok, project_id} <- Helpers.decode_id(project_id),
-         {:ok, content} <- Helpers.markdown_to_rich_text(content),
+         {:ok, content} <- Helpers.markdown_to_rich_text(conn, content),
          {:ok, publishing_inputs} <- Helpers.decode_creation_publishing_inputs(arguments),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       inputs =
