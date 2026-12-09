@@ -25,6 +25,7 @@ import { parseDate } from "../utils/time";
 import { dateInTimezone } from "../utils/timezone";
 import type { VisibleRow, WorkMapV2Item } from "./filterWorkMap";
 import { RowName } from "./Table";
+import { useElementWidth } from "./useElementWidth";
 
 const MIN_PERIOD_WIDTH = 112;
 const FALLBACK_PANE_WIDTH = 900;
@@ -164,24 +165,6 @@ export function Timeline({
       </div>
     </section>
   );
-}
-
-function useElementWidth(ref: React.RefObject<HTMLElement>, fallback: number) {
-  const [width, setWidth] = React.useState(fallback);
-
-  React.useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-
-    const measure = () => setWidth(element.clientWidth || fallback);
-    measure();
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref, fallback]);
-
-  return width;
 }
 
 /** Horizontal pixel offset of `date`, interpolating by day inside its period. */

@@ -9,11 +9,11 @@ import { IconChevronDown, IconChevronRight, IconChevronUp, IconGoal, IconProject
 import { BlackLink, DimmedLink } from "../Link";
 import { ProgressBar } from "../ProgressBar";
 import { StatusBadge } from "../StatusBadge";
-import { useWindowSizeBreakpoints } from "../utils/useWindowSizeBreakpoint";
 import { formatNumber } from "../utils/formatting";
 import type { WorkMapColumn, WorkMapSort } from "../ApiTypes";
 import type { VisibleRow, WorkMapViewState, WorkMapV2Item } from "./filterWorkMap";
 import { DueDateEditor, PersonEditor, type ItemEditing } from "./ItemFields";
+import type { tableLayout } from "./tableLayout";
 
 type TableSorting = Pick<WorkMapViewState, "sort" | "reverseSort"> & { onSort: (sort: WorkMapSort) => void };
 
@@ -30,20 +30,9 @@ export function columnLabels(t: (key: string) => string, showCompletionDate: boo
   };
 }
 
-export function useTableLayout(columns: WorkMapColumn[]) {
-  const breakpoint = useWindowSizeBreakpoints();
-  const phone = breakpoint === "xs";
-  const visibleColumns = columns.filter((column) => {
-    if (column === "due_date" || column === "space") return breakpoint === "lg" || breakpoint === "xl";
-    if (column === "champion" || column === "reviewer" || column === "next_step") return breakpoint === "xl";
-    return true;
-  });
-  return { phone, visibleColumns };
-}
-
 export function Table({
   rows,
-  columns,
+  layout,
   showCompletionDate = false,
   onToggle,
   formattedTimePreferences,
@@ -59,7 +48,7 @@ export function Table({
     rowProps: (row: VisibleRow) => React.HTMLAttributes<HTMLTableRowElement>;
   };
   rows: VisibleRow[];
-  columns: WorkMapColumn[];
+  layout: ReturnType<typeof tableLayout>;
   sorting?: TableSorting;
   showCompletionDate?: boolean;
   onToggle: (id: string) => void;
@@ -67,21 +56,7 @@ export function Table({
 }) {
   const { t } = useTranslation();
   const labels = columnLabels(t, showCompletionDate);
-  const { phone, visibleColumns } = useTableLayout(columns);
-  const hasPendingCheckIn = rows.some(
-    ({ item, contextOnly }) => !contextOnly && item.state !== "closed" && item.status === "pending",
-  );
-  const statusWidths = phone ? { compact: "96px", wide: "128px" } : { compact: "124px", wide: "168px" };
-  const widths = {
-    name: "auto",
-    status: hasPendingCheckIn ? statusWidths.wide : statusWidths.compact,
-    progress: phone ? "80px" : "94px",
-    due_date: "110px",
-    space: "12%",
-    champion: "10%",
-    reviewer: "10%",
-    next_step: "18%",
-  };
+  const { phone, visibleColumns, widths } = layout;
   return (
     <div className="overflow-x-auto">
       <table className="w-full table-fixed border-collapse text-left text-sm">

@@ -7,12 +7,14 @@ import { ViewToggle } from "../ViewToggle";
 import { FilterMenu } from "./FilterMenu";
 import { CheckChoice, ChoiceGroup } from "./MenuChoices";
 import { mapColumns, type WorkMapViewState, type WorkMapV2Item } from "./filterWorkMap";
-import { columnLabels, useTableLayout } from "./Table";
+import { columnLabels } from "./Table";
+import type { tableLayout } from "./tableLayout";
 import type { WorkMapSort } from "../ApiTypes";
 
 interface Props {
   view: WorkMapViewState;
   items: WorkMapV2Item[];
+  layout: ReturnType<typeof tableLayout>;
   onChange: (view: WorkMapViewState) => void;
   onSort: (sort: WorkMapSort) => void;
   onReset: () => void;
@@ -27,6 +29,7 @@ interface Props {
 export function Toolbar({
   view,
   items,
+  layout,
   onChange,
   onSort,
   onReset,
@@ -40,7 +43,7 @@ export function Toolbar({
 }: Props) {
   const { t } = useTranslation();
   const labels = columnLabels(t, showCompletionDate);
-  const { phone, visibleColumns } = useTableLayout(view.columns);
+  const { phone, visibleColumns, canToggle } = layout;
   const resetButton = adjusted && view.filters.length > 0 && (
     <SecondaryButton size="xs" onClick={onReset} testId="work-map-reset-view">
       {t("Reset view")}
@@ -113,7 +116,7 @@ export function Toolbar({
                   label={labels[column]}
                   checked={view.columns.includes(column)}
                   onChange={
-                    column === "name"
+                    !canToggle(column)
                       ? undefined
                       : () =>
                           onChange({
