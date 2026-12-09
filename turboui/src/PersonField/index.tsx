@@ -52,6 +52,7 @@ export namespace PersonField {
     emptyStateReadOnlyMessage?: string;
     extraDialogMenuOptions?: DialogMenuOptionProps[];
     variant?: "inline" | "form-field";
+    trigger?: Pick<Popover.PopoverTriggerProps, "children" | "className" | "aria-label">;
     testId?: string;
     onOpenChange?: (isOpen: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
@@ -107,7 +108,7 @@ export function PersonField(props: PersonField.Props) {
 
   return (
     <Popover.Root open={state.isOpen} onOpenChange={state.setIsOpen}>
-      <Trigger state={state} />
+      <Trigger state={state} trigger={props.trigger} />
       <Dialog state={state} />
     </Popover.Root>
   );
@@ -192,7 +193,11 @@ export function useState(props: PersonField.Props): PersonField.State {
   };
 }
 
-function Trigger({ state }: { state: PersonField.State }) {
+function Trigger({ state, trigger }: { state: PersonField.State; trigger: PersonField.Props["trigger"] }) {
+  if (trigger) {
+    return <Popover.Trigger {...trigger} data-test-id={state.testId} aria-disabled={state.readonly || undefined} />;
+  }
+
   const triggerContent = (
     <>
       <TriggerIcon state={state} />

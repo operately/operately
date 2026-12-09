@@ -8,7 +8,7 @@ import { useSaveWorkMapDefaultView } from "@/models/workMap";
 import { useOrganization } from "./useOrganization";
 import { useKpiStrip } from "./useKpiStrip";
 import { useCreation } from "./useCreation";
-import { useReviewerEditing } from "./useReviewerEditing";
+import { useItemEditing } from "./useItemEditing";
 import { usePaths } from "@/routes/paths";
 import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
 import { readView, writeView, clearViewParams } from "./viewParams";
@@ -33,7 +33,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
   const scopeName = space?.name ?? company.name;
   const defaultView = useSaveWorkMapDefaultView(scopeName);
   const organization = useOrganization(settings, settingsInput);
-  const reviewerEditing = useReviewerEditing(settings.reviewerEditableItemIds);
+  const itemEditing = useItemEditing(settings);
   const creation = useCreation(workMap, company, space);
   const builtIn = builtInWorkMapView(Boolean(space));
   const defaults = { ...builtIn, ...settings.defaultView };
@@ -49,7 +49,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
       items={workMap}
       kpis={kpis}
       creation={creation}
-      reviewerEditing={reviewerEditing}
+      itemEditing={itemEditing}
       organization={organization}
       view={view}
       onViewChange={(next) => {

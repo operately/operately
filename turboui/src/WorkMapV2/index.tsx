@@ -15,7 +15,7 @@ import { Table } from "./Table";
 import { Organize, type Organization } from "./Organize";
 import { useAddWork, type WorkMapCreation } from "./AddWork";
 import { Toolbar } from "./Toolbar";
-import type { ReviewerEditing } from "./ReviewerField";
+import type { ItemEditing } from "./ItemFields";
 
 export { builtInWorkMapView, mapColumns, type WorkMapViewState, type WorkMapV2Item } from "./filterWorkMap";
 
@@ -25,7 +25,7 @@ export interface WorkMapV2PageProps {
   organization?: Organization;
   creation?: WorkMapCreation;
   kpis?: WorkMapKpiStrip;
-  reviewerEditing?: ReviewerEditing;
+  itemEditing?: ItemEditing;
   items: WorkMapV2Item[];
   view: WorkMapViewState;
   onViewChange: (view: WorkMapViewState) => void;
@@ -43,7 +43,7 @@ export function WorkMapV2Page({
   organization,
   creation,
   kpis,
-  reviewerEditing,
+  itemEditing,
   space,
   items,
   view,
@@ -165,7 +165,7 @@ export function WorkMapV2Page({
             <>
               {view.view === "table" ? (
                 <Table
-                  reviewerEditing={reviewerEditing}
+                  itemEditing={itemEditing}
                   quickAdd={addWork.quickAdd}
                   rows={visible}
                   showCompletionDate={showCompletionDate}

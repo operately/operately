@@ -1,5 +1,6 @@
 defmodule Operately.Features.WorkMap.ActionsTest do
   use Operately.FeatureCase
+  alias Operately.ContextualDates.Timeframe
   alias Operately.Support.Features.{CompaniesSteps, WorkMapSteps}
 
   feature "a pinned KPI appears before an unpinned KPI on a fresh visit", ctx do
@@ -46,19 +47,22 @@ defmodule Operately.Features.WorkMap.ActionsTest do
     |> WorkMapSteps.assert_project_created_from_work_map_template(name: "Product launch", milestone: "Kickoff")
   end
 
-  feature "a project editor with full access can assign a reviewer from the table", ctx do
+  feature "an editor can update a due date, champion, and reviewer from the table", ctx do
     ctx
     |> Factory.setup()
     |> Factory.add_space(:space)
     |> Factory.add_space_member(:candidate, :space, name: "Reviewer Candidate")
     |> Factory.add_project(:project, :space, champion: :creator)
+    |> Factory.add_goal(:goal, :space, timeframe: %Timeframe{})
     |> Factory.enable_feature("work_map_v2")
     |> Factory.log_in_person(:creator)
     |> WorkMapSteps.visit_space_work_map(:space)
     |> WorkMapSteps.assign_project_reviewer()
+    |> WorkMapSteps.change_goal_due_date()
+    |> WorkMapSteps.assign_goal_champion()
   end
 
-  feature "viewers can open work without organization, reviewer, or creation controls", ctx do
+  feature "viewers can open work without organization, field editing, or creation controls", ctx do
     ctx
     |> WorkMapSteps.setup_spaces()
     |> WorkMapSteps.given_there_are_items_in_spaces()

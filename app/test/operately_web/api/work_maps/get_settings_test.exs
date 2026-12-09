@@ -17,6 +17,7 @@ defmodule OperatelyWeb.Api.WorkMaps.GetSettingsTest do
 
     assert {200, result} = query(ctx.conn, [:work_maps, :get_settings], %{space_id: Paths.space_id(ctx.space)})
     assert Enum.sort(result.reparentable_item_ids) == Enum.sort([Paths.goal_id(ctx.editable), Paths.project_id(ctx.managed)])
+    assert Enum.sort(result.due_date_editable_item_ids) == Enum.sort([Paths.goal_id(ctx.editable), Paths.project_id(ctx.managed)])
     assert result.reviewer_editable_item_ids == [Paths.project_id(ctx.managed)]
   end
 

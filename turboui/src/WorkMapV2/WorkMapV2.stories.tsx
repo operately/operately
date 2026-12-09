@@ -1,12 +1,13 @@
 import { applyKpiPinChange } from "./kpiPins";
 import React from "react";
+import { format } from "date-fns";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import type { WorkMapKpi } from "../ApiTypes";
 import type { WorkMapKpiStrip } from "./KpiStrip";
 import { CompanyNavigation } from "../CompanyNavigation";
 import { defaultProps as navigationProps } from "../CompanyNavigation/mockData";
-import type { ReviewerEditing } from "./ReviewerField";
+import type { ItemEditing } from "./ItemFields";
 import { move, type OrganizationDraft } from "./organization";
 import { filterWorkMap, type WorkMapRow } from "./filterWorkMap";
 import { defaultFormattedTimePreferences } from "../FormattedTime";
@@ -148,7 +149,7 @@ const items = [
   item("Community office hours", 33, "2026-12-04", "Publish the agenda", { space: growth, owner: filip }, null),
 ];
 
-const searchReviewers: ReviewerEditing["search"] = async (item, query) =>
+const searchPeople: ItemEditing["searchPeople"] = async (item, query) =>
   [filip, marko].filter(
     (person) =>
       person.id !== item.owner?.id &&
@@ -207,10 +208,10 @@ function useStoryKpis(state: KpiState, spaceId?: string): WorkMapKpiStrip {
 }
 
 function StoryPage({
-  editableReviewers,
+  editableItems,
   kpiState = "pinned",
   ...props
-}: WorkMapV2PageProps & { editableReviewers?: boolean; kpiState?: KpiState }) {
+}: WorkMapV2PageProps & { editableItems?: boolean; kpiState?: KpiState }) {
   const kpis = useStoryKpis(kpiState, props.space?.id);
   const [view, setView] = React.useState(props.view);
   const [defaults, setDefaults] = React.useState(builtInWorkMapView(Boolean(props.space)));
@@ -220,23 +221,38 @@ function StoryPage({
   function toItem(row: WorkMapRow): WorkMapV2Item {
     return { ...row.item, children: row.children.map(toItem) };
   }
+  function updateItem(id: string, changes: (item: WorkMapV2Item) => Partial<WorkMapV2Item>) {
+    function update(row: WorkMapV2Item): WorkMapV2Item {
+      return row.id === id ? { ...row, ...changes(row) } : { ...row, children: row.children.map(update) };
+    }
+    setItems((items) => items.map(update));
+  }
   return (
     <WorkMapV2Page
       {...props}
       kpis={kpis}
       items={storyItems}
-      reviewerEditing={
-        editableReviewers
+      itemEditing={
+        editableItems
           ? {
-              canEdit: () => true,
-              search: searchReviewers,
-              save: async (item, reviewer) => {
-                function update(row: WorkMapV2Item): WorkMapV2Item {
-                  return row.id === item.id
-                    ? { ...row, reviewer, reviewerPath: null }
-                    : { ...row, children: row.children.map(update) };
-                }
-                setItems((items) => items.map(update));
+              canEditDueDate: () => true,
+              canEditPeople: () => true,
+              searchPeople,
+              saveDueDate: async (item, date) => {
+                const day = date ? format(date.date, "yyyy-MM-dd") : null;
+                updateItem(item.id, (row) => ({
+                  timeframe: {
+                    __typename: "timeframe",
+                    contextualStartDate: row.timeframe?.contextualStartDate ?? null,
+                    contextualEndDate:
+                      date && day
+                        ? { __typename: "contextual_date", dateType: date.dateType, date: day, value: day }
+                        : null,
+                  },
+                }));
+              },
+              savePerson: async (item, role, person) => {
+                updateItem(item.id, () => (role === "reviewer" ? { reviewer: person } : { owner: person }));
               },
             }
           : undefined
@@ -390,23 +406,31 @@ export const OrganizeMap: Story = {
   },
 };
 
-export const InlineReviewer: Story = {
+export const InlineEditing: Story = {
   args: {
     space: { id: product.id, name: product.name, href: productSpace.link },
     view: builtInWorkMapView(true),
     scopeName: product.name,
   },
-  render: (args) => <StoryPage {...args} editableReviewers />,
+  render: (args) => <StoryPage {...args} editableItems />,
   play: async ({ canvasElement }) => {
     if (window.innerWidth < 1280) return;
     const row = within(canvasElement).getByRole("link", { name: "GitHub Enterprise" }).closest("tr");
-    if (!row) throw new Error("Reviewer row is missing");
+    if (!row) throw new Error("Work Map row is missing");
     await userEvent.click(within(row).getByRole("button", { name: /Filip/ }));
     const picker = within(canvasElement.ownerDocument.body);
     await userEvent.click(picker.getByRole("button", { name: "Remove reviewer" }));
-    await userEvent.click(within(row).getByRole("button", { name: "Assign reviewer" }));
+    await userEvent.click(within(row).getByRole("button", { name: /Assign reviewer/ }));
     await userEvent.click(await within(picker.getByRole("dialog")).findByText(marko.fullName));
     await expect(within(row).getByRole("button", { name: /Marko/ })).toBeVisible();
+    await userEvent.click(within(row).getByRole("button", { name: /Champion Andre/ }));
+    await userEvent.click(await within(picker.getByRole("dialog")).findByText(filip.fullName));
+    await expect(within(row).getByRole("button", { name: /Champion Filip/ })).toBeVisible();
+    const dueDate = within(row).getByRole("button", { name: /Due date/ });
+    await userEvent.click(dueDate);
+    await userEvent.click(picker.getByRole("button", { name: "15" }));
+    await userEvent.click(picker.getByRole("button", { name: "Confirm" }));
+    await expect(dueDate).toHaveTextContent(/Dec 15/);
   },
 };
 

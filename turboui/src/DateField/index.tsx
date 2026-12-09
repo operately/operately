@@ -70,6 +70,7 @@ export namespace DateField {
     ariaDescribedBy?: string;
     ariaRequired?: boolean;
     className?: string;
+    trigger?: Pick<Popover.PopoverTriggerProps, "children" | "className" | "aria-label">;
     isOpen?: boolean;
     onOpenChange?: (isOpen: boolean) => void;
     onCloseAutoFocus?: (event: Event) => void;
@@ -124,6 +125,7 @@ export function DateField({
   ariaDescribedBy,
   ariaRequired,
   className = "",
+  trigger,
   isOpen: controlledOpen,
   onOpenChange,
   onCloseAutoFocus,
@@ -159,9 +161,15 @@ export function DateField({
   };
 
   const handleOpenChange = (isOpen: boolean) => {
+    if (trigger && readonly) return;
     changeOpen(isOpen);
 
-    if (isOpen && selectedDate) {
+    if (isOpen && trigger) {
+      const currentDate = date ?? null;
+      setSelectedDate(currentDate);
+      setPreviousSelectedDate(currentDate);
+      setDateType(calendarOnly ? "day" : (currentDate?.dateType ?? "day"));
+    } else if (isOpen && selectedDate) {
       setPreviousSelectedDate(selectedDate);
     } else if (!isOpen && selectedDate) {
       // When closing the popover with a selected date, behave like clicking "Confirm"
@@ -205,28 +213,34 @@ export function DateField({
 
   return (
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
-      <Popover.Trigger asChild disabled={readonly}>
-        <div ref={triggerRef}>
-          <DatePickerTrigger
-            selectedDate={selectedDate}
-            label={placeholder}
-            onClick={handleTriggerClick}
-            readonly={readonly}
-            showOverdueWarning={showOverdueWarning}
-            showOverdueMessage={showOverdueMessage}
-            variant={variant}
-            hideCalendarIcon={hideCalendarIcon}
-            testId={testId}
-            size={size}
-            error={error}
-            id={id}
-            ariaLabel={ariaLabel}
-            ariaDescribedBy={ariaDescribedBy}
-            ariaRequired={ariaRequired}
-            className={className}
-          />
+      {trigger ? (
+        <div ref={triggerRef} className="inline-block max-w-full">
+          <Popover.Trigger {...trigger} data-test-id={testId} aria-disabled={readonly || undefined} />
         </div>
-      </Popover.Trigger>
+      ) : (
+        <Popover.Trigger asChild disabled={readonly}>
+          <div ref={triggerRef}>
+            <DatePickerTrigger
+              selectedDate={selectedDate}
+              label={placeholder}
+              onClick={handleTriggerClick}
+              readonly={readonly}
+              showOverdueWarning={showOverdueWarning}
+              showOverdueMessage={showOverdueMessage}
+              variant={variant}
+              hideCalendarIcon={hideCalendarIcon}
+              testId={testId}
+              size={size}
+              error={error}
+              id={id}
+              ariaLabel={ariaLabel}
+              ariaDescribedBy={ariaDescribedBy}
+              ariaRequired={ariaRequired}
+              className={className}
+            />
+          </div>
+        </Popover.Trigger>
+      )}
 
       <Popover.Portal>
         <Popover.Content

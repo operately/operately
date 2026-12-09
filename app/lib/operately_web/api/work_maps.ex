@@ -17,6 +17,7 @@ defmodule OperatelyWeb.Api.WorkMaps do
     outputs do
       field :can_edit, :boolean, null: false
       field :reparentable_item_ids, list_of(:id), null: false
+      field :due_date_editable_item_ids, list_of(:id), null: false
       field :reviewer_editable_item_ids, list_of(:id), null: false
       field :default_view, :work_map_default_view, null: true
       field :ordered_item_ids, list_of(:id), null: false
@@ -32,6 +33,7 @@ defmodule OperatelyWeb.Api.WorkMaps do
          %{
            can_edit: scope.can_edit,
            reparentable_item_ids: permissions.reparentable,
+           due_date_editable_item_ids: permissions.due_date_editable,
            reviewer_editable_item_ids: permissions.reviewer_editable,
            default_view: settings.default_view,
            ordered_item_ids: Enum.map(settings.ordered_items, &WorkMaps.item_id/1),

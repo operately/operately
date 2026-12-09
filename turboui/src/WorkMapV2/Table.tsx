@@ -13,7 +13,7 @@ import { useWindowSizeBreakpoints } from "../utils/useWindowSizeBreakpoint";
 import { formatNumber } from "../utils/formatting";
 import type { WorkMapColumn, WorkMapSort } from "../ApiTypes";
 import type { VisibleRow, WorkMapViewState, WorkMapV2Item } from "./filterWorkMap";
-import { ReviewerField, type ReviewerEditing } from "./ReviewerField";
+import { DueDateEditor, PersonEditor, type ItemEditing } from "./ItemFields";
 
 type TableSorting = Pick<WorkMapViewState, "sort" | "reverseSort"> & { onSort: (sort: WorkMapSort) => void };
 
@@ -47,13 +47,13 @@ export function Table({
   showCompletionDate = false,
   onToggle,
   formattedTimePreferences,
-  reviewerEditing,
+  itemEditing,
   quickAdd,
   organize,
   sorting,
 }: {
   quickAdd?: (item: WorkMapV2Item) => React.ReactNode;
-  reviewerEditing?: ReviewerEditing;
+  itemEditing?: ItemEditing;
   organize?: {
     controls: (row: VisibleRow) => React.ReactNode;
     rowProps: (row: VisibleRow) => React.HTMLAttributes<HTMLTableRowElement>;
@@ -126,22 +126,17 @@ export function Table({
                 {showDetails &&
                   visibleColumns
                     .filter((c) => c !== "name")
-                    .map((column) =>
-                      column === "reviewer" && !row.contextOnly && reviewerEditing?.canEdit(row.item.id) ? (
-                        <td key={column} className="px-3">
-                          <ReviewerField item={row.item} editing={reviewerEditing} />
-                        </td>
-                      ) : (
-                        <Detail
-                          key={column}
-                          column={column}
-                          item={row.item}
-                          preferences={formattedTimePreferences}
-                          phone={phone}
-                          showCompletionDate={showCompletionDate}
-                        />
-                      ),
-                    )}
+                    .map((column) => (
+                      <Detail
+                        key={column}
+                        column={column}
+                        item={row.item}
+                        preferences={formattedTimePreferences}
+                        phone={phone}
+                        showCompletionDate={showCompletionDate}
+                        editing={row.contextOnly ? undefined : itemEditing}
+                      />
+                    ))}
               </tr>
             );
           })}
@@ -259,12 +254,14 @@ function Detail({
   preferences,
   phone,
   showCompletionDate,
+  editing,
 }: {
   column: WorkMapColumn;
   item: WorkMapV2Item;
   preferences: FormattedTimePreferences;
   phone: boolean;
   showCompletionDate: boolean;
+  editing?: ItemEditing;
 }) {
   const { t } = useTranslation();
   const closed = item.state === "closed";
@@ -313,13 +310,18 @@ function Detail({
       }
       const dueDate = item.timeframe?.contextualEndDate;
       const calendarDate = parseDate(dueDate?.date);
+      const date = dueDate && calendarDate ? { ...dueDate, date: calendarDate } : null;
+      const value = <DateDisplay date={date} locale={preferences.locale} placeholder="—" />;
+      const canEdit = editing?.canEditDueDate(item.id) && !(closed && item.type === "goal");
       return (
         <td className={`px-3 text-[13px] text-content-dimmed ${closed && calendarDate ? "line-through" : ""}`}>
-          <DateDisplay
-            date={dueDate && calendarDate ? { ...dueDate, date: calendarDate } : null}
-            locale={preferences.locale}
-            placeholder="—"
-          />
+          {editing && canEdit ? (
+            <DueDateEditor item={item} date={date} editing={editing}>
+              {value}
+            </DueDateEditor>
+          ) : (
+            value
+          )}
         </td>
       );
     }
@@ -343,7 +345,9 @@ function Detail({
       const path = column === "reviewer" ? item.reviewerPath : item.ownerPath;
       return (
         <td className="px-3">
-          {person ? (
+          {editing?.canEditPeople(item.id) ? (
+            <PersonEditor item={item} role={column} editing={editing} />
+          ) : person ? (
             <AvatarWithName
               person={person}
               link={path ?? undefined}
