@@ -46,7 +46,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateCheckIn do
             "status" => JsonSchema.string("The goal status for this check-in.", enum: @valid_statuses),
             "post_as_draft" => JsonSchema.boolean("Save as a draft instead of publishing. Defaults to false."),
             "scheduled_at" => JsonSchema.string("Schedule publication at an ISO 8601 instant with an explicit timezone offset.", format: "date-time"),
-            "content" => JsonSchema.string("Plain text or simple markdown content for the check-in."),
+            "content" => JsonSchema.markdown("Plain text or simple markdown content for the check-in."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

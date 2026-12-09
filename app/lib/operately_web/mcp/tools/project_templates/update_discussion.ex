@@ -34,7 +34,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateDiscussion do
             "template_id" => JsonSchema.string("The project template identifier."),
             "discussion_id" => JsonSchema.string("The template discussion identifier."),
             "title" => JsonSchema.string("The replacement title."),
-            "body" => JsonSchema.string("The replacement body in Markdown.")
+            "body" => JsonSchema.markdown("The replacement body in Markdown.")
           },
           required: ["template_id", "discussion_id", "title", "body"]
         ),

@@ -38,7 +38,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
             "state" => JsonSchema.string("Use draft to cancel scheduling or published to publish immediately.", enum: ["draft", "published"]),
             "scheduled_at" => JsonSchema.string("Schedule or reschedule publication at a future instant with an explicit timezone offset.", format: "date-time"),
             "title" => JsonSchema.string("The updated discussion title."),
-            "content" => JsonSchema.string("The updated discussion body in plain text or markdown."),
+            "content" => JsonSchema.markdown("The updated discussion body in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

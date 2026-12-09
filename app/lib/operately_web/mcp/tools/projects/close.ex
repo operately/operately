@@ -44,7 +44,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Close do
           %{
             "project_id" => JsonSchema.string("The project identifier."),
             "success_status" => JsonSchema.string("Whether the project was achieved or missed.", enum: @valid_success_statuses),
-            "retrospective" => JsonSchema.string("The closing retrospective in plain text or markdown."),
+            "retrospective" => JsonSchema.markdown("The closing retrospective in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

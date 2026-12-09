@@ -29,7 +29,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateFile do
             "template_id" => JsonSchema.string("The project template identifier."),
             "file_id" => JsonSchema.string("The template file identifier."),
             "name" => JsonSchema.string("The replacement name."),
-            "description" => JsonSchema.nullable(JsonSchema.string("Markdown description; null clears it."))
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Markdown description; null clears it."))
           },
           required: ["template_id", "file_id", "name"]
         ),

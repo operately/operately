@@ -29,7 +29,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateDocument do
             "template_id" => JsonSchema.string("The project template identifier."),
             "parent_folder_id" => JsonSchema.nullable(JsonSchema.string("Optional parent folder identifier.")),
             "name" => JsonSchema.string("The document name."),
-            "content" => JsonSchema.string("The document content in Markdown.")
+            "content" => JsonSchema.markdown("The document content in Markdown.")
           },
           required: ["template_id", "name", "content"]
         ),

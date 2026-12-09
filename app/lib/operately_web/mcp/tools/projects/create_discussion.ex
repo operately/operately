@@ -41,7 +41,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.CreateDiscussion do
           %{
             "project_id" => JsonSchema.string("The project identifier."),
             "title" => JsonSchema.string("The discussion title."),
-            "content" => JsonSchema.string("The discussion body in plain text or markdown."),
+            "content" => JsonSchema.markdown("The discussion body in plain text or markdown."),
             "post_as_draft" => JsonSchema.boolean("Save as a draft.", default: false),
             "scheduled_at" => JsonSchema.string("Schedule publication at a future instant with an explicit timezone offset.", format: "date-time"),
             "notify_person_ids" =>

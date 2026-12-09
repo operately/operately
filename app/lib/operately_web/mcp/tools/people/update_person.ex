@@ -32,7 +32,7 @@ defmodule OperatelyWeb.Mcp.Tools.People.UpdatePerson do
             "title" => JsonSchema.string("Title."),
             "timezone" => JsonSchema.string("Timezone."),
             "manager_id" => JsonSchema.nullable(JsonSchema.string("Omit to preserve; null removes the manager.")),
-            "description" => JsonSchema.nullable(JsonSchema.string("Profile description in Markdown. Null clears it; omit to preserve.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Profile description in Markdown. Null clears it; omit to preserve.")),
             "notify_about_assignments" => JsonSchema.boolean("Notify about assignments."),
             "notify_on_mention" => JsonSchema.boolean("Notify on mention."),
             "send_daily_summary" => JsonSchema.boolean("Send daily summary."),

@@ -26,7 +26,7 @@ defmodule OperatelyWeb.Mcp.Tools.Kpis.CreateKpi do
             "unit" => JsonSchema.string("Measurement unit, such as USD or percent."),
             "cadence" => JsonSchema.string("Measurement cadence.", enum: ["weekly", "monthly"]),
             "champion_id" => JsonSchema.nullable(JsonSchema.string("The champion id.")),
-            "description" => JsonSchema.nullable(JsonSchema.string("Optional description in Markdown."))
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Optional description in Markdown."))
           },
           required: ["space_id", "name", "unit", "cadence"]
         ),

@@ -29,7 +29,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateMilestone do
             "template_id" => JsonSchema.string("The project template identifier."),
             "milestone_id" => JsonSchema.string("The template milestone identifier."),
             "title" => JsonSchema.string("A replacement title."),
-            "description" => JsonSchema.nullable(JsonSchema.string("Markdown description; null clears it.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Markdown description; null clears it.")),
             "due_offset_days" => JsonSchema.nullable(JsonSchema.integer("Days after project start; null clears it.", minimum: 0))
           },
           required: ["template_id", "milestone_id"]

@@ -43,7 +43,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.CreateDiscussion do
             "title" => JsonSchema.string("The discussion title."),
             "post_as_draft" => JsonSchema.boolean("Save as a draft instead of publishing. Defaults to false."),
             "scheduled_at" => JsonSchema.string("Schedule publication at an ISO 8601 instant with an explicit timezone offset.", format: "date-time"),
-            "content" => JsonSchema.string("The discussion body in plain text or markdown."),
+            "content" => JsonSchema.markdown("The discussion body in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

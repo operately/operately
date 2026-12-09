@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateDescription do
         JsonSchema.object(
           %{
             "task_id" => JsonSchema.string("The task identifier."),
-            "description" => JsonSchema.string("The new plain text or markdown description. Omit it or use an empty string to clear it.")
+            "description" => JsonSchema.markdown("The new plain text or markdown description. Omit it or use an empty string to clear it.")
           },
           required: ["task_id"]
         ),
