@@ -36,7 +36,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateComment do
             "template_id" => JsonSchema.string("The project template identifier."),
             "parent_type" => JsonSchema.string("The parent type.", enum: @comment_parent_types),
             "parent_id" => JsonSchema.string("The parent identifier."),
-            "content" => JsonSchema.string("The comment in Markdown.")
+            "content" => JsonSchema.markdown("The comment in Markdown.")
           },
           required: ["template_id", "parent_type", "parent_id", "content"]
         ),

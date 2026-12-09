@@ -35,7 +35,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.Create do
             "champion_id" => JsonSchema.string("An optional champion person identifier."),
             "reviewer_id" => JsonSchema.string("An optional reviewer person identifier."),
             "goal_id" => JsonSchema.string("An optional parent goal identifier."),
-            "description" => JsonSchema.string("An optional plain text or markdown project description.")
+            "description" => JsonSchema.markdown("An optional plain text or markdown project description.")
           },
           required: ["space_id", "name"]
         ),

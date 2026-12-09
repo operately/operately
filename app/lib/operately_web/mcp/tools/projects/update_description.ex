@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDescription do
         JsonSchema.object(
           %{
             "project_id" => JsonSchema.string("The project identifier."),
-            "description" => JsonSchema.string("The new plain text or markdown description. Omit it or use an empty string to clear it.")
+            "description" => JsonSchema.markdown("The new plain text or markdown description. Omit it or use an empty string to clear it.")
           },
           required: ["project_id"]
         ),

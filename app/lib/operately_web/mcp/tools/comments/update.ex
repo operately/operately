@@ -32,7 +32,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Update do
           %{
             "comment_id" => JsonSchema.string("The comment identifier."),
             "parent_type" => JsonSchema.string("The type of resource that owns the comment.", enum: Helpers.comment_parent_type_values()),
-            "content" => JsonSchema.string("The updated comment text in plain text or markdown.")
+            "content" => JsonSchema.markdown("The updated comment text in plain text or markdown.")
           },
           required: ["comment_id", "parent_type", "content"]
         ),

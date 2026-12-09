@@ -32,7 +32,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateCheckIn do
               JsonSchema.string("Check-in status, subject to the latest-check-in and three-day edit window. Pass the current status for content-only edits.",
                 enum: ["on_track", "caution", "off_track"]
               ),
-            "content" => JsonSchema.string("Check-in content in Markdown."),
+            "content" => JsonSchema.markdown("Check-in content in Markdown."),
             "state" => JsonSchema.string("Use draft to cancel a schedule or published to publish.", enum: ["draft", "published"]),
             "scheduled_at" => JsonSchema.string("Publication instant with an explicit timezone offset. Omit to preserve.", format: "date-time")
           },

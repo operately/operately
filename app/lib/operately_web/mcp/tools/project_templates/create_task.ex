@@ -36,7 +36,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateTask do
             "template_id" => JsonSchema.string("The project template identifier."),
             "milestone_id" => JsonSchema.nullable(JsonSchema.string("Optional template milestone identifier.")),
             "name" => JsonSchema.string("The task name."),
-            "description" => JsonSchema.nullable(JsonSchema.string("Optional Markdown description.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Optional Markdown description.")),
             "priority" => JsonSchema.nullable(JsonSchema.string("Optional task priority.")),
             "size" => JsonSchema.nullable(JsonSchema.string("Optional task size.")),
             "due_offset_days" => JsonSchema.nullable(JsonSchema.integer("Days after project start.", minimum: 0)),

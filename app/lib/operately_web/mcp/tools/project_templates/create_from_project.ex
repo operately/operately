@@ -28,7 +28,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateFromProject do
           %{
             "project_id" => JsonSchema.string("The source project identifier."),
             "name" => JsonSchema.string("The template name."),
-            "description" => JsonSchema.nullable(JsonSchema.string("Optional Markdown description.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Optional Markdown description.")),
             "include_contributors_and_assignments" => JsonSchema.boolean("Include contributors and assignments.", default: false),
             "include_discussions" => JsonSchema.boolean("Include discussions.", default: true),
             "include_docs_and_files" => JsonSchema.boolean("Include Docs & Files.", default: true),

@@ -23,7 +23,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.Create do
           %{
             "space_id" => JsonSchema.string("The destination space identifier."),
             "name" => JsonSchema.string("The template name."),
-            "description" => JsonSchema.nullable(JsonSchema.string("Optional Markdown description; null clears it.")),
+            "description" => JsonSchema.nullable(JsonSchema.markdown("Optional Markdown description; null clears it.")),
             "duration_days" => JsonSchema.nullable(JsonSchema.integer("Optional project duration in days.", minimum: 0))
           },
           required: ["space_id", "name"]

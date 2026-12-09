@@ -43,7 +43,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.Close do
           %{
             "goal_id" => JsonSchema.string("The goal identifier."),
             "success_status" => JsonSchema.string("Whether the goal was achieved or missed.", enum: @valid_success_statuses),
-            "retrospective" => JsonSchema.string("The closing retrospective in plain text or markdown."),
+            "retrospective" => JsonSchema.markdown("The closing retrospective in plain text or markdown."),
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),

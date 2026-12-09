@@ -38,7 +38,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.Create do
             "reviewer_id" => JsonSchema.string("An optional reviewer person identifier."),
             "parent_goal_id" => JsonSchema.string("An optional parent goal identifier."),
             "description" =>
-              JsonSchema.string(
+              JsonSchema.markdown(
                 "An optional plain text or markdown goal description. Use it for context. Add success criteria with create_goal_check instead of listing them here."
               ),
             "start_date" => JsonSchema.string("An optional ISO start date, for example 2026-07-01."),

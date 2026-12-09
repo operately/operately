@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateRetrospective do
         JsonSchema.object(
           %{
             "retrospective_id" => JsonSchema.string("The retrospective id."),
-            "content" => JsonSchema.string("Retrospective content in Markdown."),
+            "content" => JsonSchema.markdown("Retrospective content in Markdown."),
             "success_status" => JsonSchema.string("Project outcome.", enum: ["achieved", "missed"])
           },
           required: ["retrospective_id", "content", "success_status"]

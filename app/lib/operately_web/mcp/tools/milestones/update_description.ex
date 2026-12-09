@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Mcp.Tools.Milestones.UpdateDescription do
         JsonSchema.object(
           %{
             "milestone_id" => JsonSchema.string("The milestone identifier."),
-            "description" => JsonSchema.string("The new plain text or markdown description. Use an empty string to clear it.")
+            "description" => JsonSchema.markdown("The new plain text or markdown description. Use an empty string to clear it.")
           },
           required: ["milestone_id", "description"]
         ),
