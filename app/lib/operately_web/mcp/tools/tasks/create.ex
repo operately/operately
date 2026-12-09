@@ -49,7 +49,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.Create do
          {:ok, board_id} <- Helpers.decode_optional_id(arguments["board_id"]),
          {:ok, milestone_id} <- decode_milestone(arguments, type),
          {:ok, assignee_id} <- Helpers.decode_optional_id(arguments["assignee_id"]),
-         {:ok, description} <- decode_optional_description(arguments["description"]),
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, due_date} <- Helpers.parse_day_date(arguments["due_date"]) do
       TaskCreate.call(conn, %{
         type: type,
@@ -83,7 +83,4 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.Create do
   defp decode_milestone(arguments, :project), do: Helpers.decode_optional_id(arguments["milestone_id"])
   defp decode_milestone(%{"milestone_id" => _milestone_id}, :space), do: {:error, :invalid_arguments}
   defp decode_milestone(_arguments, :space), do: {:ok, nil}
-
-  defp decode_optional_description(nil), do: {:ok, nil}
-  defp decode_optional_description(description), do: Helpers.markdown_to_rich_text_allow_blank(description)
 end

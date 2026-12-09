@@ -51,7 +51,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateLink do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, parent_folder_id} <- Helpers.decode_optional_id(arguments["parent_folder_id"]),
-         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(arguments["description"]),
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, type} <- Helpers.decode_enum(arguments["type"], @link_types) do
       CreateLink.call(conn, %{template_id: template_id, parent_folder_id: parent_folder_id, name: arguments["name"], url: arguments["url"], description: description, type: type})
     end

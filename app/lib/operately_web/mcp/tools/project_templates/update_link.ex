@@ -52,7 +52,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateLink do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, link_id} <- Helpers.decode_id(arguments["link_id"]),
-         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(arguments["description"]),
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, type} <- Helpers.decode_enum(arguments["type"], @link_types) do
       LinkUpdate.call(conn, %{template_id: template_id, link_id: link_id, name: arguments["name"], url: arguments["url"], description: description, type: type})
     end

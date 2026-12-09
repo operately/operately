@@ -44,7 +44,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateComment do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, comment_id} <- Helpers.decode_id(arguments["comment_id"]),
-         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(arguments["content"]) do
+         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(conn, arguments["content"]) do
       CommentUpdate.call(conn, %{template_id: template_id, comment_id: comment_id, content: content})
     end
   end
