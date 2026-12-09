@@ -480,7 +480,7 @@ function DocsAndFilesNodeIcon({ node, size }: { node: ResourceHubNode; size: num
     return <FileIcon size={size} filetype="DOC" icon={IconAlignJustified} color="bg-sky-500" />;
   }
 
-  if (thumbnail && hasNodeContentType(node, "image")) {
+  if (thumbnail) {
     return <Thumbnail thumbnail={thumbnail} size={size} />;
   }
 
@@ -507,7 +507,7 @@ function DocsAndFilesItemIcon({ item, size }: { item: DocsAndFiles.Item; size: n
     return <FileIcon size={size} filetype="DOC" icon={IconAlignJustified} color="bg-sky-500" />;
   }
 
-  if (item.thumbnail?.url && item.fileKind === "image") {
+  if (item.thumbnail?.url) {
     return <Thumbnail thumbnail={item.thumbnail} size={size} />;
   }
 
