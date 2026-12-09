@@ -33,12 +33,13 @@ it.each([
   },
 ])("waits for the save result after unmount when $outcome", async ({ succeeds, newerDraft, expectedDraft }) => {
   const draft = { key: "test:pending-save:body" };
-  const savedContent = emptyContent();
+  const initialContent = emptyContent();
+  const savedContent = { content: submittedContent.content, type: "doc" };
   const request = Promise.withResolvers<boolean>();
   const submit = jest.fn(() => request.promise);
 
   function DraftForm() {
-    const form = useForm({ fields: { body: savedContent }, submit });
+    const form = useForm({ fields: { body: initialContent }, submit });
 
     return (
       <Form form={form}>
@@ -48,7 +49,7 @@ it.each([
     );
   }
 
-  writeLocalDraft(draft, submittedContent, savedContent);
+  writeLocalDraft(draft, submittedContent, initialContent);
   try {
     const { unmount } = render(
       <MemoryRouter>
@@ -57,14 +58,13 @@ it.each([
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(submit).toHaveBeenCalledTimes(1);
+    if (newerDraft) writeLocalDraft(draft, newerDraft, initialContent);
     unmount();
-
-    const draftWhilePending = readLocalDraft(draft, savedContent);
-    if (newerDraft) writeLocalDraft(draft, newerDraft, savedContent);
+    expect(readLocalDraft(draft, initialContent)).toEqual(newerDraft ?? submittedContent);
     await act(async () => request.resolve(succeeds));
 
-    expect(draftWhilePending).toEqual(submittedContent);
-    expect(readLocalDraft(draft, savedContent)).toEqual(expectedDraft);
+    expect(readLocalDraft(draft, succeeds ? savedContent : initialContent)).toEqual(expectedDraft);
+    if (succeeds) expect(readLocalDraft(draft, initialContent)).toBeNull();
   } finally {
     clearLocalDraft(draft);
   }

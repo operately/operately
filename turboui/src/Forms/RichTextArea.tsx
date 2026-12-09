@@ -2,10 +2,11 @@ import * as React from "react";
 
 import RichContent from "../RichContent";
 import { Editor, useEditor } from "../RichEditor";
-import { prepareLocalDraftCleanup } from "../RichEditor/localDrafts";
+import { prepareLocalDraftSave } from "../RichEditor/localDrafts";
 import classNames from "../utils/classnames";
 import { useFieldError, useFieldValue, useFormContext } from "./context";
 import { InputField } from "./FieldGroup";
+import { getValueAtPath } from "./path";
 import { useValidation, validateRichContentPresence } from "./validation";
 import type { RichTextAreaProps } from "./types";
 
@@ -63,7 +64,8 @@ function ReadonlyContent(props: ResolvedRichTextAreaProps) {
 function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) {
   const form = useFormContext();
   const [value, setValue] = useFieldValue(props.field);
-  const registerDraftCleanup = form.actions.registerDraftCleanup;
+  const registerDraftSave = form.actions.registerDraftSave;
+  const field = props.field;
   const draftKey = props.localDraftKey === undefined ? defaultLocalDraftKey(props.field) : props.localDraftKey;
   const skipNextContentSync = React.useRef(false);
 
@@ -109,8 +111,10 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
 
   React.useEffect(() => {
     if (!draftKey) return;
-    return registerDraftCleanup(() => prepareLocalDraftCleanup({ key: draftKey }));
-  }, [draftKey, registerDraftCleanup]);
+    return registerDraftSave((submittedValues) => {
+      return prepareLocalDraftSave({ key: draftKey }, getValueAtPath(submittedValues, field));
+    });
+  }, [draftKey, field, registerDraftSave]);
 
   return (
     <Editor

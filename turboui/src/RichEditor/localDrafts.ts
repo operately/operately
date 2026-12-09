@@ -1,3 +1,4 @@
+import { areRichTextObjectsEqual } from "../RichContent/contentOps";
 import { restoreRichTextSource } from "../RichContent/restoreSource";
 
 const STORAGE_PREFIX = "operately:rich-text-draft:";
@@ -82,16 +83,24 @@ export function clearLocalDraft(options: LocalDraftOptions | undefined): void {
   safeRemove(storage, key);
 }
 
-export function prepareLocalDraftCleanup(options: LocalDraftOptions): (() => void) | undefined {
+export function prepareLocalDraftSave(options: LocalDraftOptions, submittedContent: unknown): (() => void) | undefined {
   const key = storageKey(options);
   const storage = getLocalStorage();
   if (!key || !storage) return;
 
-  const draftAtSubmit = safeRead(storage, key);
-  if (draftAtSubmit === null) return;
+  const submittedDraft = parsePayload(safeRead(storage, key));
+  if (!submittedDraft || !contentEquals(submittedDraft.content, submittedContent)) return;
 
   return () => {
-    if (safeRead(storage, key) === draftAtSubmit) safeRemove(storage, key);
+    const currentDraft = parsePayload(safeRead(storage, key));
+    if (!currentDraft || !contentEquals(currentDraft.baseContent, submittedDraft.baseContent)) return;
+
+    if (contentEquals(currentDraft.content, submittedContent)) {
+      safeRemove(storage, key);
+    } else {
+      const baseContent = normalizeEmptyContent(submittedContent);
+      safeWrite(storage, key, JSON.stringify({ ...currentDraft, baseContent }));
+    }
   };
 }
 
@@ -142,7 +151,9 @@ function getLocalStorage(): Storage | null {
   }
 }
 
-function parsePayload(raw: string): DraftPayload | null {
+function parsePayload(raw: string | null): DraftPayload | null {
+  if (raw === null) return null;
+
   try {
     const payload = JSON.parse(raw);
 
@@ -157,7 +168,7 @@ function parsePayload(raw: string): DraftPayload | null {
 }
 
 function contentEquals(left: any, right: any): boolean {
-  return JSON.stringify(normalizeEmptyContent(left)) === JSON.stringify(normalizeEmptyContent(right));
+  return areRichTextObjectsEqual(normalizeEmptyContent(left), normalizeEmptyContent(right));
 }
 
 function normalizeEmptyContent(content: any): any {
