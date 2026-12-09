@@ -29,7 +29,7 @@ const GoalClosing: ActivityHandler = {
 
     return (
       <div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3" data-test-id={`goal-closure-status-${data.successStatus}`}>
           <StatusBadge status={data.successStatus} />
         </div>
 
