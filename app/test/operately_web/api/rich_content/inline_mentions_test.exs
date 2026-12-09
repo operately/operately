@@ -50,6 +50,19 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
     assert Enum.map_join(nodes, &Map.get(&1, "text", "")) == "Example: #{example}. Ask ."
   end
 
+  test "preserves inline code after a mention at the start of the field" do
+    ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
+    id = Paths.person_id(ctx.person)
+
+    assert {:ok, parsed} = FromMarkdown.to_rich_text("@{#{id}} please run `mix test`.")
+    resolved = InlineMentions.resolve(parsed, ctx.creator)
+
+    assert RichContent.find_mentioned_ids(resolved) == [id]
+    assert [%{"content" => [mention | text_nodes]} | _] = resolved["content"]
+    assert mention["type"] == "mention"
+    assert Enum.map_join(text_nodes, &Map.fetch!(&1, "text")) == " please run `mix test`."
+  end
+
   defp mention_nodes(%{"type" => "mention"} = node), do: [node]
   defp mention_nodes(%{"content" => children}), do: Enum.flat_map(children, &mention_nodes/1)
   defp mention_nodes(_node), do: []

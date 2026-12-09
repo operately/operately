@@ -165,7 +165,7 @@ defmodule Operately.RichContent.FromMarkdown do
         }
 
       String.starts_with?(text, "@") ->
-        build_mention_node(text, opts)
+        text |> restore_code_spans(code_spans) |> build_mention_node(opts)
 
       true ->
         %{"type" => "text", "text" => restore_code_spans(text, code_spans)}
