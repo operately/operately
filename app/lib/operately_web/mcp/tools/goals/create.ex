@@ -57,7 +57,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.Create do
   @impl true
   def call(conn, arguments) do
     with {:ok, space_id} <- Helpers.decode_id(arguments["space_id"]),
-         {:ok, description} <- decode_optional_description(arguments["description"]),
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, champion_id} <- Helpers.decode_optional_id(arguments["champion_id"]),
          {:ok, reviewer_id} <- Helpers.decode_optional_id(arguments["reviewer_id"]),
          {:ok, parent_goal_id} <- Helpers.decode_optional_id(arguments["parent_goal_id"]),
@@ -79,9 +79,6 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.Create do
       })
     end
   end
-
-  defp decode_optional_description(nil), do: {:ok, nil}
-  defp decode_optional_description(description), do: Helpers.markdown_to_rich_text_allow_blank(description)
 
   defp decode_optional_timeframe(nil, nil), do: {:ok, nil}
 

@@ -42,7 +42,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateDiscussion do
 
   @impl true
   def call(conn, arguments) do
-    with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]), {:ok, body} <- Helpers.markdown_to_rich_text_allow_blank(arguments["body"]) do
+    with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]), {:ok, body} <- Helpers.markdown_to_rich_text_allow_blank(conn, arguments["body"]) do
       CreateDiscussion.call(conn, %{template_id: template_id, title: arguments["title"], body: body})
     end
   end
