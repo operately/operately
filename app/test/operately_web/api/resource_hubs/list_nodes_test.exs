@@ -90,7 +90,12 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListNodesTest do
       assert Enum.find(res.nodes, &(&1[:document] && &1.document.id == Paths.document_id(ctx.document2)))
       assert Enum.find(res.nodes, &(&1[:link] && &1.link.id == Paths.link_id(ctx.link1)))
       assert Enum.find(res.nodes, &(&1[:link] && &1.link.id == Paths.link_id(ctx.link2)))
-      assert Enum.find(res.nodes, &(&1[:file] && &1.file.id == Paths.file_id(ctx.file1)))
+      file1 = Enum.find_value(res.nodes, fn node ->
+        if node[:file] && node.file.id == Paths.file_id(ctx.file1), do: node.file
+      end)
+
+      assert file1.url == Paths.to_url(Paths.file_path(ctx.company, ctx.file1))
+      assert file1.original_blob_url == file1.blob.url
       assert Enum.find(res.nodes, &(&1[:file] && &1.file.id == Paths.file_id(ctx.file2)))
     end
 

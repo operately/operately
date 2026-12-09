@@ -52,7 +52,12 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
   step :given_video_file_exists, ctx do
     {:ok, hub} = ResourceHub.get(:system, space_id: ctx.space.id)
     bytes = File.read!("test/fixtures/local_media/preview.mp4")
-    file = create_file(ctx, hub, nil, blob_attrs: %{filename: "uploaded-video.mp4", content_type: "video/mp4", size: byte_size(bytes)}, contents: bytes)
+
+    file = create_file(ctx, hub, nil,
+      blob_attrs: %{filename: "uploaded-video.mp4", content_type: "video/mp4", size: byte_size(bytes)},
+      contents: bytes,
+      preview_blob_id: store_video_preview(ctx).id
+    )
 
     download_dir = Path.join(System.tmp_dir!(), "file-download-#{Ecto.UUID.generate()}")
     File.mkdir_p!(download_dir)
@@ -101,7 +106,8 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
     create_file(ctx, ctx.hub, ctx.folder.id,
       name: "Folder video.mp4",
       blob_attrs: %{filename: "uploaded-video.mp4", content_type: "video/mp4", size: byte_size(ctx.video_bytes)},
-      contents: ctx.video_bytes
+      contents: ctx.video_bytes,
+      preview_blob_id: store_video_preview(ctx).id
     )
 
     ctx
@@ -228,6 +234,22 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
   # Helpers
   #
 
+  defp store_video_preview(ctx) do
+    bytes = File.read!("test/fixtures/local_media/preview.jpg")
+
+    %{
+      filename: "video-thumbnail.jpg",
+      content_type: "image/jpeg",
+      size: byte_size(bytes),
+      width: 16,
+      height: 16,
+      author_id: ctx.creator.id,
+      company_id: ctx.company.id
+    }
+    |> Operately.BlobsFixtures.blob_fixture()
+    |> Operately.BlobsFixtures.store_blob!(bytes)
+  end
+
   defp create_file(ctx, hub, folder_id \\ nil, opts \\ []) do
     blob_attrs = Map.merge(%{author_id: ctx.creator.id, company_id: ctx.company.id}, Keyword.get(opts, :blob_attrs, %{}))
     blob = Operately.BlobsFixtures.blob_fixture(blob_attrs)
@@ -238,6 +260,7 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
         files: [
           %{
             blob_id: blob.id,
+            preview_blob_id: opts[:preview_blob_id],
             name: Keyword.get(opts, :name, "Some File"),
             description: Operately.Support.RichText.rich_text("Content")
           }

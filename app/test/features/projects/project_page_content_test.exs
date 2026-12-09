@@ -106,4 +106,12 @@ defmodule Operately.Features.Projects.ProjectPageContentTest do
     |> Steps.open_tab("docs-and-files")
     |> Steps.assert_uploaded_project_file()
   end
+
+  feature "a newly uploaded video shows its thumbnail after returning to Docs & Files", ctx do
+    ctx
+    |> Steps.visit_project_docs_and_files()
+    |> Steps.upload_project_file("app/test/fixtures/local_media/preview.webm")
+    |> Steps.visit_project_docs_and_files()
+    |> Steps.assert_uploaded_video_thumbnail("preview.webm")
+  end
 end

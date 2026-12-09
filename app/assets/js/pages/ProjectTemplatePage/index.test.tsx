@@ -216,7 +216,10 @@ test("maps a template folder node to its folder id", () => {
   ]);
 });
 
-test("maps a template image file to its preview thumbnail", () => {
+test.each([
+  { contentType: "image/png", filename: "Launch.png", fileKind: "image" },
+  { contentType: "video/webm", filename: "Launch.webm", fileKind: "video" },
+])("maps a template $fileKind to its preview thumbnail", ({ contentType, filename, fileKind }) => {
   const node: ProjectTemplateResourceNode = {
     __typename: "project_template_resource_node",
     id: "node-1",
@@ -228,11 +231,11 @@ test("maps a template image file to its preview thumbnail", () => {
       __typename: "project_template_resource_file",
       id: "file-1",
       nodeId: "node-1",
-      name: "Launch.png",
+      name: filename,
       blob: {
         __typename: "blob",
         id: "blob-1",
-        contentType: "image/png",
+        contentType,
         width: 1200,
         height: 800,
         url: "/blobs/blob-1",
@@ -254,10 +257,10 @@ test("maps a template image file to its preview thumbnail", () => {
 
   expect(toResourceNode(node, "/templates/template-1/files/node-1")).toEqual([
     expect.objectContaining({
-      fileKind: "image",
+      fileKind,
       thumbnail: {
         url: "/blobs/preview-1",
-        alt: "Launch.png",
+        alt: filename,
         width: 100,
         height: 67,
       },

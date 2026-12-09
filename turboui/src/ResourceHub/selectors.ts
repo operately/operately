@@ -74,7 +74,10 @@ export function getNodeLinkType(node: ResourceHubNode) {
 }
 
 export function getNodeContentType(node: ResourceHubNode): string | null {
-  return node.file?.blob?.contentType ?? null;
+  const file = node.file;
+  // A listing can contain an image preview in blob while type describes the original file.
+  if (file?.type?.includes("/")) return file.type;
+  return file?.blob?.contentType ?? null;
 }
 
 export function hasNodeContentType(node: ResourceHubNode, contentType: string): boolean {

@@ -1,6 +1,7 @@
 import type { AddFileUploadItem } from "turboui";
 import { uploadFile } from "./uploadFile";
 import { resizeImage } from "./utils";
+import { createVideoThumbnail } from "./videoThumbnail";
 
 interface UploadedFile {
   name: string;
@@ -84,10 +85,9 @@ class FileUploader {
   private async generatePreviews() {
     await Promise.all(
       this.items.map(async (item) => {
-        if (!item.source.mainFile.type.includes("image")) return;
-
-        const file = await resizeImage(item.source.mainFile, { width: 100 });
-        item.previewFile = { file, progress: 0 };
+        const { file } = item.mainFile;
+        const preview = await generatePreview(file);
+        if (preview) item.previewFile = { file: preview, progress: 0 };
       }),
     );
   }
@@ -98,6 +98,12 @@ class FileUploader {
       0,
     );
   }
+}
+
+async function generatePreview(file: File): Promise<File | undefined> {
+  if (file.type.startsWith("image/")) return resizeImage(file, { width: 100 });
+  if (file.type.startsWith("video/")) return createVideoThumbnail(file);
+  return undefined;
 }
 
 class UploadItem {
