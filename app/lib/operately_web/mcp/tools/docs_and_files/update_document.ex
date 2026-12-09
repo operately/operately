@@ -70,7 +70,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.UpdateDocument do
   @impl true
   def call(conn, %{"document_id" => document_id, "name" => name, "content" => content} = arguments) do
     with {:ok, document_id} <- Helpers.decode_id(document_id),
-         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(content),
+         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(conn, content),
          {:ok, notification_inputs} <- Helpers.decode_optional_notification_inputs(arguments) do
       DocumentUpdate.call(
         conn,

@@ -14,6 +14,8 @@ defmodule Operately.RichContent.FromMarkdown do
 
   @type mention_resolver :: (String.t() -> map() | nil)
 
+  @code_spans ~r/\\.|(`+)(?!`)(.+?)(?<!`)\1(?!`)/s
+
   def to_rich_text(content, opts \\ [])
 
   def to_rich_text(content, opts) when is_binary(content) do
@@ -138,30 +140,70 @@ defmodule Operately.RichContent.FromMarkdown do
   end
 
   defp parse_inline(text, opts) do
+    {text, code_spans} = protect_code_spans(text)
+
     text
     |> String.split(~r/(\*\*.*?\*\*|\[[^\]]+\]\([^)]+\)|@\w+)/, include_captures: true, trim: true)
-    |> Enum.map(&build_inline_node(&1, opts))
+    |> Enum.map(&build_inline_node(&1, opts, code_spans))
   end
 
-  defp build_inline_node(text, opts) do
+  defp build_inline_node(text, opts, code_spans) do
     cond do
       String.starts_with?(text, "**") and String.ends_with?(text, "**") ->
         %{
           "type" => "text",
-          "text" => String.trim(text, "**"),
+          "text" => text |> String.trim("**") |> restore_code_spans(code_spans),
           "marks" => [%{"type" => "bold"}]
         }
 
       Regex.match?(~r/^\[([^\]]+)\]\(([^)]+)\)$/, text) ->
         [_, label, href] = Regex.run(~r/^\[([^\]]+)\]\(([^)]+)\)$/, text)
-        %{"type" => "text", "text" => label, "marks" => [%{"type" => "link", "attrs" => %{"href" => href}}]}
+        %{
+          "type" => "text",
+          "text" => restore_code_spans(label, code_spans),
+          "marks" => [%{"type" => "link", "attrs" => %{"href" => restore_code_spans(href, code_spans)}}]
+        }
 
       String.starts_with?(text, "@") ->
-        build_mention_node(text, opts)
+        text |> restore_code_spans(code_spans) |> build_mention_node(opts)
 
       true ->
-        %{"type" => "text", "text" => text}
+        %{"type" => "text", "text" => restore_code_spans(text, code_spans)}
     end
+  end
+
+  defp protect_code_spans(text) do
+    spans =
+      @code_spans
+      |> Regex.scan(text)
+      |> Enum.flat_map(fn
+        [source, _fence, _code] -> [source]
+        _ -> []
+      end)
+      |> Enum.uniq()
+
+    mask_code_spans(text, spans)
+  end
+
+  defp mask_code_spans(text, []), do: {text, %{}}
+
+  defp mask_code_spans(text, spans) do
+    # A non-word marker stays intact next to @ and inside Markdown marks.
+    prefix = available_code_prefix(text, "\uE000")
+    placeholders = Map.new(Enum.with_index(spans), fn {source, index} -> {source, "#{prefix}#{index}\uE001"} end)
+
+    protected =
+      Regex.replace(@code_spans, text, fn source, _fence, _code -> Map.get(placeholders, source, source) end)
+
+    {protected, placeholders}
+  end
+
+  defp available_code_prefix(text, prefix) do
+    if String.contains?(text, prefix), do: available_code_prefix(text, "\uE000" <> prefix), else: prefix
+  end
+
+  defp restore_code_spans(text, code_spans) do
+    Enum.reduce(code_spans, text, fn {source, marker}, text -> String.replace(text, marker, source) end)
   end
 
   defp build_mention_node(text, opts) do

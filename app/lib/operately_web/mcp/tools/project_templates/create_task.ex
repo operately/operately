@@ -67,7 +67,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateTask do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, milestone_id} <- Helpers.decode_optional_id(arguments["milestone_id"]),
-         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(arguments["description"]),
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, reminders} <- decode_optional_reminders(arguments["reminders"]),
          {:ok, task_status} <- decode_optional_status(arguments["task_status"]),
          {:ok, assignee_ids} <- Helpers.decode_id_list(arguments["assignee_ids"]) do

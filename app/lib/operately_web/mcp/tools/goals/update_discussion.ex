@@ -45,7 +45,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDiscussion do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
          {:ok, inputs} <- Helpers.decode_update_publishing_inputs(arguments),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text/1) do
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text(conn, &1)) do
       GoalUpdateDiscussion.call(conn, Map.put(inputs, :discussion_id, discussion_id))
     end
   end

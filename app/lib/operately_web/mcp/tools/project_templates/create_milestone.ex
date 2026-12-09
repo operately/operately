@@ -40,7 +40,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateMilestone do
   @impl true
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
-         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(arguments["description"]) do
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]) do
       CreateMilestone.call(conn, %{template_id: template_id, title: arguments["title"], description: description, due_offset_days: arguments["due_offset_days"]})
     end
   end
