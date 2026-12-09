@@ -90,6 +90,7 @@ function Page() {
       filename={blob.filename || file.name}
       fileSize={findFileSize(blob.size ?? 0)}
       viewUrl={blob.url}
+      previewImagesInApp={window.appConfig.desktop}
       onDownload={downloadFile}
       blob={{
         url: blob.url,

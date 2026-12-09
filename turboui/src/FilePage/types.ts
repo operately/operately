@@ -32,6 +32,7 @@ export namespace FilePage {
     filename: string;
     fileSize: string;
     viewUrl: string;
+    previewImagesInApp?: boolean;
     onDownload: () => void;
     blob: BlobPreview;
 
