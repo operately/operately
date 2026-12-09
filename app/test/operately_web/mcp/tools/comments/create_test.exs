@@ -35,7 +35,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.CreateTest do
                Create.call(ToolConnHelper.conn(ctx), %{
                  "resource_id" => Paths.message_id(ctx.discussion),
                  "parent_type" => "project_discussion",
-                 "content" => "Ask @{#{person_id}}. Keep @Alex Morgan, @{#{missing_id}} and @{#{other_id}} as text."
+                 "content" => "Ask <@#{person_id}>. Keep @Alex Morgan, @{#{person_id}}, <@#{missing_id}> and <@#{other_id}> as text."
                })
 
       content = Jason.decode!(comment.content)
@@ -44,7 +44,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.CreateTest do
       assert %{"type" => "mention", "attrs" => %{"id" => person_id, "label" => "Alex Morgan"}} in nodes
 
       plain_text = Enum.map_join(nodes, &Map.get(&1, "text", ""))
-      assert plain_text == "Ask . Keep @Alex Morgan, @{#{missing_id}} and @{#{other_id}} as text."
+      assert plain_text == "Ask . Keep @Alex Morgan, @{#{person_id}}, <@#{missing_id}> and <@#{other_id}> as text."
     end
 
     test "creates comments for project resources" do

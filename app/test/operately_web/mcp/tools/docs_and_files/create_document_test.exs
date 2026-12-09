@@ -116,7 +116,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocumentTest do
              CreateDocument.call(ToolConnHelper.conn(ctx), %{
                "space_id" => Paths.space_id(ctx.space),
                "name" => "Review plan",
-               "content" => "Review with @{#{Paths.person_id(ctx.mentioned)}}",
+               "content" => "Review with <@#{Paths.person_id(ctx.mentioned)}>",
                "notify_person_ids" => [Paths.person_id(ctx.invited)]
              })
 

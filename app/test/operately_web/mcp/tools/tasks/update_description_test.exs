@@ -19,7 +19,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateDescriptionTest do
     assert {:ok, %{task: task}} =
              UpdateDescription.call(ToolConnHelper.conn(ctx), %{
                "task_id" => Paths.task_id(ctx.task),
-               "description" => "Review with @{#{Paths.person_id(ctx.reviewer)}}"
+               "description" => "Review with <@#{Paths.person_id(ctx.reviewer)}>"
              })
 
     assert task.id == Paths.task_id(ctx.task)

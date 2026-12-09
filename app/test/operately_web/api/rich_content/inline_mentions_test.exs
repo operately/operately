@@ -10,7 +10,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
   test "resolves IDs in headings and tables and leaves quoted references alone" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
     id = Paths.person_id(ctx.person)
-    reference = "@{#{id}}"
+    reference = "<@#{id}>"
 
     assert {:ok, parsed} =
              FromMarkdown.to_rich_text("""
@@ -31,18 +31,36 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
 
   test "leaves references to suspended people and malformed IDs unchanged" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:suspended, suspended: true)
-    markdown = "Ask @{#{Paths.person_id(ctx.suspended)}} or @{bad!id}."
+    markdown = "Ask <@#{Paths.person_id(ctx.suspended)}> or <@bad!id>."
 
     assert {:ok, document} = FromMarkdown.to_rich_text(markdown)
     assert InlineMentions.resolve(document, ctx.creator) == document
   end
 
+  test "leaves escaped and entity-encoded references literal in tables" do
+    ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
+    id = Paths.person_id(ctx.person)
+
+    assert {:ok, document} =
+             FromMarkdown.to_rich_text("""
+             | Plain | Escaped | Entity-encoded |
+             | --- | --- | --- |
+             | <@#{id}> | \\<@#{id}> | &lt;@#{id}&gt; |
+             """)
+
+    resolved = InlineMentions.resolve(document, ctx.creator)
+    assert length(mention_nodes(resolved)) == 1
+    assert [%{"content" => [_header, %{"content" => [_plain, escaped, encoded]}]}] = resolved["content"]
+    assert table_cell_text(escaped) == "<@#{id}>"
+    assert table_cell_text(encoded) == "<@#{id}>"
+  end
+
   test "keeps Markdown inside inline code literal while resolving a mention outside it" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
     id = Paths.person_id(ctx.person)
-    example = "`**@{#{id}}**`"
+    example = "`**<@#{id}>**`"
 
-    assert {:ok, parsed} = FromMarkdown.to_rich_text("Example: #{example}. Ask @{#{id}}.")
+    assert {:ok, parsed} = FromMarkdown.to_rich_text("Example: #{example}. Ask <@#{id}>.")
     resolved = InlineMentions.resolve(parsed, ctx.creator)
 
     assert length(mention_nodes(resolved)) == 1
@@ -54,7 +72,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
     id = Paths.person_id(ctx.person)
 
-    assert {:ok, parsed} = FromMarkdown.to_rich_text("@{#{id}} please run `mix test`.")
+    assert {:ok, parsed} = FromMarkdown.to_rich_text("<@#{id}> please run `mix test`.")
     resolved = InlineMentions.resolve(parsed, ctx.creator)
 
     assert RichContent.find_mentioned_ids(resolved) == [id]
@@ -65,7 +83,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
 
   test "does not treat an escaped backtick as the opening of a code span" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
-    reference = "@{#{Paths.person_id(ctx.person)}}"
+    reference = "<@#{Paths.person_id(ctx.person)}>"
 
     assert {:ok, document} = FromMarkdown.to_rich_text("Syntax: \\` followed by `#{reference}`.")
     assert InlineMentions.resolve(document, ctx.creator) == document
@@ -73,7 +91,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
 
   test "leaves link references literal inside headings and bold text" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
-    link = "[Profile](https://example.com/@{#{Paths.person_id(ctx.person)}})"
+    link = "[Profile](https://example.com/<@#{Paths.person_id(ctx.person)}>)"
 
     assert {:ok, document} = FromMarkdown.to_rich_text("# #{link}\n\n**#{link}**")
     assert InlineMentions.resolve(document, ctx.creator) == document
@@ -81,7 +99,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
 
   test "leaves code after an unmatched backtick run literal" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
-    reference = "@{#{Paths.person_id(ctx.person)}}"
+    reference = "<@#{Paths.person_id(ctx.person)}>"
 
     assert {:ok, document} = FromMarkdown.to_rich_text("Two backticks (``), then `**#{reference}**`.")
     assert InlineMentions.resolve(document, ctx.creator) == document
@@ -89,13 +107,15 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
 
   test "leaves references in nested link labels and parenthesized URL paths literal" do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
-    reference = "@{#{Paths.person_id(ctx.person)}}"
+    reference = "<@#{Paths.person_id(ctx.person)}>"
 
     assert {:ok, document} =
              FromMarkdown.to_rich_text("# [See [#{reference}]](https://example.com)\n\n[Profile](https://example.com/(section)/#{reference})")
 
     assert InlineMentions.resolve(document, ctx.creator) == document
   end
+
+  defp table_cell_text(%{"content" => [%{"content" => nodes}]}), do: Enum.map_join(nodes, &Map.fetch!(&1, "text"))
 
   defp mention_nodes(%{"type" => "mention"} = node), do: [node]
   defp mention_nodes(%{"content" => children}), do: Enum.flat_map(children, &mention_nodes/1)

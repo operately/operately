@@ -60,7 +60,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDescriptionTest do
              Oban.Testing.with_testing_mode(:manual, fn ->
                UpdateDescription.call(ToolConnHelper.conn(ctx), %{
                  "goal_id" => Paths.goal_id(ctx.goal),
-                 "description" => "Review with @{#{Paths.person_id(ctx.inside_goal)}} and @{#{Paths.person_id(ctx.outside_goal)}}."
+                 "description" => "Review with <@#{Paths.person_id(ctx.inside_goal)}> and <@#{Paths.person_id(ctx.outside_goal)}>."
                })
              end)
 

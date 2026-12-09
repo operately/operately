@@ -71,7 +71,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.CreateTest do
                Create.call(ToolConnHelper.conn(ctx), %{
                  "space_id" => Paths.space_id(ctx.space),
                  "name" => "Private goal",
-                 "description" => "Review with @{#{Paths.person_id(ctx.inside_goal)}} and @{#{Paths.person_id(ctx.outside_goal)}}."
+                 "description" => "Review with <@#{Paths.person_id(ctx.inside_goal)}> and <@#{Paths.person_id(ctx.outside_goal)}>."
                })
              end)
 

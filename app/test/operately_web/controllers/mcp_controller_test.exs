@@ -500,7 +500,7 @@ defmodule OperatelyWeb.McpControllerTest do
       |> call_tool(session_id, "create_comment", %{
         "resource_id" => OperatelyWeb.Paths.document_id(document),
         "parent_type" => "document",
-        "content" => "Could @{#{reviewer_id}} review this?"
+        "content" => "Could <@#{reviewer_id}> review this?"
       })
       |> json_body()
 

@@ -17,7 +17,7 @@ defmodule Operately.RichContent.FromMarkdown do
   alias Operately.RichContent.MarkdownInlineSyntax
 
   @code_spans ~r/#{MarkdownInlineSyntax.code_pattern()}/s
-  @inline_tokens ~r/\*\*.*?\*\*|#{MarkdownInlineSyntax.link_pattern()}|@\w+/
+  @inline_tokens ~r/\*\*.*?\*\*|#{MarkdownInlineSyntax.link_pattern()}|(?<!<)@\w+/
   @link ~r/^#{MarkdownInlineSyntax.link_pattern()}$/
 
   def to_rich_text(content, opts \\ [])

@@ -10,9 +10,10 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentions do
   alias OperatelyWeb.Api.Helpers
   alias OperatelyWeb.Paths
 
-  @reference ~r/^@\{([A-Za-z0-9-]+)\}$/
+  @reference_pattern ~S/<@([A-Za-z0-9-]+)>/
+  @reference ~r/^#{@reference_pattern}$/
   # The Markdown parser can retain literal links or backticks in unmarked text.
-  @inline_tokens ~r/#{MarkdownInlineSyntax.code_pattern()}|#{MarkdownInlineSyntax.link_pattern()}|(?<![\p{L}\p{N}_@\\])@\{[A-Za-z0-9-]+\}/su
+  @inline_tokens ~r/#{MarkdownInlineSyntax.code_pattern()}|#{MarkdownInlineSyntax.link_pattern()}|#{@reference_pattern}/su
 
   def resolve(document, %Person{} = viewer) do
     references = Map.new(collect_references(document))
@@ -32,7 +33,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentions do
   defp collect_references(%{"type" => "codeBlock"}), do: []
 
   defp collect_references(%{"type" => "text", "text" => text} = node) do
-    if not String.contains?(text, "@{") or literal?(node) do
+    if not String.contains?(text, "<@") or literal?(node) do
       []
     else
       text
@@ -64,7 +65,7 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentions do
   defp replace_references(%{"type" => "codeBlock"} = node, _references, _people), do: [node]
 
   defp replace_references(%{"type" => "text", "text" => text} = node, references, people) do
-    if not String.contains?(text, "@{") or literal?(node) do
+    if not String.contains?(text, "<@") or literal?(node) do
       [node]
     else
       text

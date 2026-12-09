@@ -60,6 +60,6 @@ MCP supports inviting members and guests, resource access, notification read sta
 
 ### Inline mentions
 
-Use `list_people` to find the person's `id`, then paste it into an inline reference such as `Could @{alex-morgan-AbC123} review this?`. The ID in this example is illustrative. MCP accepts this syntax in Markdown fields such as comments, discussions, check-ins, documents, and task or project descriptions.
+Use `list_people` to find the person's ID and insert it as `<@person_id>`. For example, write `Could <@alex-morgan-AbC123> review this?` with the actual ID in place of `alex-morgan-AbC123`. MCP accepts this syntax in Markdown fields such as comments, discussions, check-ins, documents, and task or project descriptions.
 
 Operately displays the person's current name and applies the resource's usual access and notification rules. A bare `@Name` or a reference to an unknown, suspended, or inaccessible person stays as text. Use `notify_person_ids` to select recipients without adding anyone to the message text.

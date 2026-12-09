@@ -23,7 +23,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
           "arguments" => %{
             "resource_id" => "roadmap-discussion--abc123",
             "parent_type" => "project_discussion",
-            "content" => "Could @{alex-morgan-AbC123} review this?"
+            "content" => "Could <@alex-morgan-AbC123> review this?"
           }
         }
       ],
@@ -36,7 +36,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
                 "The type of resource identified by resource_id.",
                 enum: Helpers.comment_parent_type_values()
               ),
-            "content" => JsonSchema.string("Plain text or simple Markdown. For an inline mention, use @{person_id} with an ID from list_people.")
+            "content" => JsonSchema.string("Plain text or simple Markdown. For an inline mention, use <@person_id> with an ID from list_people.")
           },
           required: ["resource_id", "parent_type", "content"]
         ),
