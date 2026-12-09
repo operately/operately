@@ -53,7 +53,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateComment do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, parent_id} <- Helpers.decode_id(arguments["parent_id"]),
          {:ok, parent_type} <- Helpers.decode_enum(arguments["parent_type"], @comment_parent_types),
-         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(arguments["content"]) do
+         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(conn, arguments["content"]) do
       CreateComment.call(conn, %{template_id: template_id, parent_type: parent_type, parent_id: parent_id, content: content})
     end
   end

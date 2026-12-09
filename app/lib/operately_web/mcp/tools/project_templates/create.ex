@@ -39,7 +39,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.Create do
   @impl true
   def call(conn, arguments) do
     with {:ok, space_id} <- Helpers.decode_id(arguments["space_id"]),
-         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(arguments["description"]) do
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]) do
       conn
       |> TemplateCreate.call(%{space_id: space_id, name: arguments["name"], description: description, duration_days: arguments["duration_days"]})
       |> Helpers.present_project_template_result()

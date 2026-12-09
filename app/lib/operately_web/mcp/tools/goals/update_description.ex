@@ -41,7 +41,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDescription do
   @impl true
   def call(conn, %{"goal_id" => goal_id, "description" => description}) do
     with {:ok, goal_id} <- Helpers.decode_id(goal_id),
-         {:ok, description} <- Helpers.markdown_to_rich_text_allow_blank(description) do
+         {:ok, description} <- Helpers.markdown_to_rich_text_allow_blank(conn, description) do
       GoalUpdateDescription.call(conn, %{goal_id: goal_id, description: description})
     end
   end

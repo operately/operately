@@ -41,7 +41,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateFile do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, file_id} <- Helpers.decode_id(arguments["file_id"]),
-         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(arguments["description"]) do
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]) do
       FileUpdate.call(conn, %{template_id: template_id, file_id: file_id, name: arguments["name"], description: description})
     end
   end
