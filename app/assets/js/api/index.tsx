@@ -4751,6 +4751,7 @@ export interface WorkMapsGetSettingsInput {
 export interface WorkMapsGetSettingsResult {
   canEdit: boolean;
   reparentableItemIds: Id[];
+  dueDateEditableItemIds: Id[];
   reviewerEditableItemIds: Id[];
   defaultView: WorkMapDefaultView | null;
   orderedItemIds: Id[];
