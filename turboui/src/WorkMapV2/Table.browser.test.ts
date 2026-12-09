@@ -163,8 +163,8 @@ test("the Work Map table fits the viewport and keeps progress tracks aligned", a
   const table = page.getByRole("table");
   for (const [width, columns] of [
     [375, 3],
-    [1024, 5],
-    [1280, 7],
+    [1050, 6],
+    [1279, 7],
   ] as const) {
     await page.setViewportSize({ width, height: 800 });
     await table
@@ -197,4 +197,32 @@ test("the Work Map table fits the viewport and keeps progress tracks aligned", a
     assert.equal(labelWidths.length, tracks.length);
     assert.ok(labelWidths.every((width) => width <= 1));
   }
+});
+
+test("Work Map uses room freed by a column toggle as the window narrows", async () => {
+  await page.setViewportSize({ width: 1016, height: 800 });
+  await page.goto(new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL).href);
+
+  const table = page.getByRole("table");
+  const champion = table.getByRole("columnheader", { name: "Champion", exact: true });
+  const name = table.getByRole("columnheader", { name: "Name", exact: true });
+  const nextStep = table.getByRole("columnheader", { name: "Next step", exact: true });
+  await champion.waitFor({ timeout: 4000 });
+  assert.equal(await nextStep.count(), 0);
+
+  await page.getByRole("button", { name: "Display", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
+  const nextStepChoice = page.getByRole("menuitemcheckbox", { name: "Next step", exact: true });
+  assert.equal(await nextStepChoice.getAttribute("aria-disabled"), "true");
+  assert.equal(await nextStepChoice.getAttribute("aria-checked"), "true");
+  await page.getByRole("menuitemcheckbox", { name: "Space", exact: true }).click();
+  await nextStep.waitFor();
+  assert.equal(await nextStepChoice.getAttribute("aria-disabled"), null);
+  assert.ok(((await name.boundingBox())?.width ?? 0) >= 352);
+
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await nextStep.waitFor();
+  assert.equal(await table.getByRole("columnheader", { name: "Space", exact: true }).count(), 0);
 });

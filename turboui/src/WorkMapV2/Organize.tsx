@@ -2,10 +2,11 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { PrimaryButton, SecondaryButton } from "../Button";
 import { IconGripVertical } from "../icons";
-import type { WorkMapParentChange } from "../ApiTypes";
+import type { WorkMapColumn, WorkMapParentChange } from "../ApiTypes";
 import { Table } from "./Table";
 import { visibleRows, type VisibleRow, type WorkMapRow } from "./filterWorkMap";
 import { move, moveDestination, openRows, type Placement, type OrganizationDraft } from "./organization";
+import { tableLayout } from "./tableLayout";
 
 export interface Organization {
   canReparent: (id: string) => boolean;
@@ -15,12 +16,15 @@ export interface Organization {
 export function Organize({
   initialRows,
   columns,
+  width,
   formattedTimePreferences,
   organization,
   onClose,
   space,
-}: Pick<React.ComponentProps<typeof Table>, "columns" | "formattedTimePreferences"> & {
+}: Pick<React.ComponentProps<typeof Table>, "formattedTimePreferences"> & {
   initialRows: WorkMapRow[];
+  columns: WorkMapColumn[];
+  width: number;
   organization: Organization;
   onClose: () => void;
   space: boolean;
@@ -33,6 +37,7 @@ export function Organize({
   const [dragged, setDragged] = React.useState<string | null>(null);
   const [drop, setDrop] = React.useState<{ id: string; placement: Placement } | null>(null);
   const rows = React.useMemo(() => openRows(draft.rows), [draft.rows]);
+  const visible = visibleRows(rows, collapsed);
 
   function apply(id: string, target: string | null, placement: Placement) {
     setDraft((current) => move(current, id, target, placement, organization.canReparent(id)));
@@ -148,8 +153,8 @@ export function Organize({
       </div>
 
       <Table
-        rows={visibleRows(rows, collapsed)}
-        columns={columns}
+        rows={visible}
+        layout={tableLayout(width, columns, visible)}
         formattedTimePreferences={formattedTimePreferences}
         onToggle={(id) =>
           setCollapsed((prev) => {

@@ -16,6 +16,8 @@ import { Organize, type Organization } from "./Organize";
 import { useAddWork, type WorkMapCreation } from "./AddWork";
 import { Toolbar } from "./Toolbar";
 import type { ItemEditing } from "./ItemFields";
+import { tableLayout } from "./tableLayout";
+import { useElementWidth } from "./useElementWidth";
 
 export { builtInWorkMapView, mapColumns, type WorkMapViewState, type WorkMapV2Item } from "./filterWorkMap";
 
@@ -66,6 +68,9 @@ export function WorkMapV2Page({
   );
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const visible = React.useMemo(() => visibleRows(rows, collapsed), [rows, collapsed]);
+  const header = React.useRef<HTMLElement>(null);
+  const width = useElementWidth(header, 1280);
+  const layout = tableLayout(width, view.columns, visible);
 
   function changeSort(sort: WorkMapSort, reverseSort = sort === view.sort && view.reverseSort) {
     onViewChange({ ...view, sort, reverseSort });
@@ -99,7 +104,7 @@ export function WorkMapV2Page({
 
   return (
     <PageNew title={title} size="fullwidth" className="dark:bg-[#202126] dark:text-[#f0f0f3]">
-      <header className="flex min-h-[78px] items-center justify-between gap-4 px-4 sm:px-7">
+      <header ref={header} className="flex min-h-[78px] items-center justify-between gap-4 px-4 sm:px-7">
         <div className="flex min-w-0 items-center gap-3">
           {space && (
             <>
@@ -133,6 +138,7 @@ export function WorkMapV2Page({
             ).rows
           }
           columns={view.columns}
+          width={width}
           formattedTimePreferences={formattedTimePreferences}
           organization={organization}
           space={Boolean(space)}
@@ -143,6 +149,7 @@ export function WorkMapV2Page({
           {items.length > 0 && (
             <Toolbar
               items={items}
+              layout={layout}
               showCompletionDate={showCompletionDate}
               view={view}
               onChange={onViewChange}
@@ -169,7 +176,7 @@ export function WorkMapV2Page({
                   quickAdd={addWork.quickAdd}
                   rows={visible}
                   showCompletionDate={showCompletionDate}
-                  columns={view.columns}
+                  layout={layout}
                   sorting={{
                     sort: view.sort,
                     reverseSort: view.reverseSort,
