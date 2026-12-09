@@ -9,6 +9,7 @@ export type FormErrors = Record<string, string>;
 export type AddErrorFn = (field: string, message: string) => void;
 export type FormValueUpdater<T> = T | ((currentValue: T | undefined) => T);
 export type FieldValidation = (field: string, value: unknown, addError: AddErrorFn) => void;
+export type PrepareDraftSave = (submittedValues: FormValues) => (() => void) | undefined;
 
 export interface FormState<T extends FormValues = FormValues> {
   values: T;
@@ -25,6 +26,7 @@ export interface FormState<T extends FormValues = FormValues> {
     submit: (attrs?: unknown) => Promise<void>;
     cancel: () => Promise<void>;
     reset: () => void;
+    registerDraftSave: (prepare: PrepareDraftSave) => () => void;
     addValidation: (field: string, validation: FieldValidation) => void;
     removeValidation: (field: string, validation: FieldValidation) => void;
     getValue: <TValue = unknown>(field: string) => TValue | undefined;
@@ -213,6 +215,8 @@ export interface RichTextAreaProps {
   readonly?: boolean;
   hideToolbar?: boolean;
   localDraftKey?: string | null;
+  /** Set when reopening the field loads the saved content under the same draft key. */
+  rebaseLocalDraftOnSave?: boolean;
 }
 
 export interface PasswordInputProps {
