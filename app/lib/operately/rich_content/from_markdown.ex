@@ -14,7 +14,11 @@ defmodule Operately.RichContent.FromMarkdown do
 
   @type mention_resolver :: (String.t() -> map() | nil)
 
-  @code_spans ~r/\\.|(`+)(?!`)(.+?)(?<!`)\1(?!`)/s
+  alias Operately.RichContent.MarkdownInlineSyntax
+
+  @code_spans ~r/#{MarkdownInlineSyntax.code_pattern()}/s
+  @inline_tokens ~r/\*\*.*?\*\*|#{MarkdownInlineSyntax.link_pattern()}|@\w+/
+  @link ~r/^#{MarkdownInlineSyntax.link_pattern()}$/
 
   def to_rich_text(content, opts \\ [])
 
@@ -142,8 +146,8 @@ defmodule Operately.RichContent.FromMarkdown do
   defp parse_inline(text, opts) do
     {text, code_spans} = protect_code_spans(text)
 
-    text
-    |> String.split(~r/(\*\*.*?\*\*|\[[^\]]+\]\([^)]+\)|@\w+)/, include_captures: true, trim: true)
+    @inline_tokens
+    |> Regex.split(text, on: :first, include_captures: true, trim: true)
     |> Enum.map(&build_inline_node(&1, opts, code_spans))
   end
 
@@ -156,12 +160,11 @@ defmodule Operately.RichContent.FromMarkdown do
           "marks" => [%{"type" => "bold"}]
         }
 
-      Regex.match?(~r/^\[([^\]]+)\]\(([^)]+)\)$/, text) ->
-        [_, label, href] = Regex.run(~r/^\[([^\]]+)\]\(([^)]+)\)$/, text)
+      link = Regex.named_captures(@link, text) ->
         %{
           "type" => "text",
-          "text" => restore_code_spans(label, code_spans),
-          "marks" => [%{"type" => "link", "attrs" => %{"href" => restore_code_spans(href, code_spans)}}]
+          "text" => restore_code_spans(link["label"], code_spans),
+          "marks" => [%{"type" => "link", "attrs" => %{"href" => restore_code_spans(link["href"], code_spans)}}]
         }
 
       String.starts_with?(text, "@") ->

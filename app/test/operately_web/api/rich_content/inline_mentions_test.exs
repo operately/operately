@@ -79,6 +79,24 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentionsTest do
     assert InlineMentions.resolve(document, ctx.creator) == document
   end
 
+  test "leaves code after an unmatched backtick run literal" do
+    ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
+    reference = "@{#{Paths.person_id(ctx.person)}}"
+
+    assert {:ok, document} = FromMarkdown.to_rich_text("Two backticks (``), then `**#{reference}**`.")
+    assert InlineMentions.resolve(document, ctx.creator) == document
+  end
+
+  test "leaves references in nested link labels and parenthesized URL paths literal" do
+    ctx = %{} |> Factory.setup() |> Factory.add_company_member(:person)
+    reference = "@{#{Paths.person_id(ctx.person)}}"
+
+    assert {:ok, document} =
+             FromMarkdown.to_rich_text("# [See [#{reference}]](https://example.com)\n\n[Profile](https://example.com/(section)/#{reference})")
+
+    assert InlineMentions.resolve(document, ctx.creator) == document
+  end
+
   defp mention_nodes(%{"type" => "mention"} = node), do: [node]
   defp mention_nodes(%{"content" => children}), do: Enum.flat_map(children, &mention_nodes/1)
   defp mention_nodes(_node), do: []

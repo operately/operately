@@ -3,6 +3,10 @@ defmodule Operately.RichContent.MarkdownTableCell do
 
   use Gettext, backend: OperatelyWeb.Gettext
 
+  alias Operately.RichContent.MarkdownInlineSyntax
+
+  @code_spans ~r/#{MarkdownInlineSyntax.code_pattern()}/s
+
   def parse(text, opts) do
     {text, codes} = protect_code_spans(text)
     text = protect_escaped_angle_brackets(text)
@@ -32,11 +36,10 @@ defmodule Operately.RichContent.MarkdownTableCell do
   # Earmark collapses code whitespace. Use placeholders so it can still parse surrounding
   # marks/links; restore literal syntax wherever it interprets a placeholder as ordinary text.
   defp protect_code_spans(text) do
-    pattern = ~r/\\.|(`+)(?!`)(.+?)(?<!`)\1(?!`)/s
     prefix = code_prefix(text, "operately-code-")
 
     codes =
-      Regex.scan(pattern, text)
+      Regex.scan(@code_spans, text)
       |> Enum.filter(fn
         [_source, _fence, _code] -> true
         _ -> false
@@ -48,7 +51,7 @@ defmodule Operately.RichContent.MarkdownTableCell do
       end)
 
     protected =
-      Regex.replace(pattern, text, fn source, fence, _code ->
+      Regex.replace(@code_spans, text, fn source, fence, _code ->
         if fence == "", do: source, else: "`" <> prefix <> Base.encode64(source) <> "`"
       end)
 

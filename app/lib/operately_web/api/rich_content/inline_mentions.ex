@@ -6,12 +6,13 @@ defmodule OperatelyWeb.Api.RichContent.InlineMentions do
   alias Operately.Access.Filters
   alias Operately.People.Person
   alias Operately.Repo
+  alias Operately.RichContent.MarkdownInlineSyntax
   alias OperatelyWeb.Api.Helpers
   alias OperatelyWeb.Paths
 
   @reference ~r/^@\{([A-Za-z0-9-]+)\}$/
   # The Markdown parser can retain literal links or backticks in unmarked text.
-  @inline_tokens ~r/\\.|(`+)(?!`).+?(?<!`)\1(?!`)|\[[^\]]+\]\([^)]+\)|(?<![\p{L}\p{N}_@\\])@\{[A-Za-z0-9-]+\}/su
+  @inline_tokens ~r/#{MarkdownInlineSyntax.code_pattern()}|#{MarkdownInlineSyntax.link_pattern()}|(?<![\p{L}\p{N}_@\\])@\{[A-Za-z0-9-]+\}/su
 
   def resolve(document, %Person{} = viewer) do
     references = Map.new(collect_references(document))
