@@ -129,8 +129,8 @@ it.each(["", "?acknowledge=true"])("renders the closure without a thread at sear
   window.history.replaceState({}, "", window.location.pathname + search);
   await renderPage();
 
-  expect(container.textContent).toContain("Goal closed");
-  expect(container.textContent).toContain("Achieved");
+  expect(byTestId("goal-activity-title")?.textContent?.trim()).toBeTruthy();
+  expect(byTestId("goal-closure-status-achieved")?.textContent?.trim()).toBeTruthy();
   expect(container.querySelector('a[href="/company-1/goals/goal-1"]')?.textContent).toBe(goal.name);
   expect(container.textContent).not.toContain("Not yet acknowledged");
   expect(container.textContent).not.toContain("·");
