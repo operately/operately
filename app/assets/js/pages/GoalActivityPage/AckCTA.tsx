@@ -47,7 +47,7 @@ export function AcknowledgementStatus({ activity }: { activity: Activity }) {
   return (
     <>
       <span>&middot;</span>
-      <span className="flex items-center gap-1">
+      <span className="flex items-center gap-1" data-test-id="goal-activity-acknowledgement-status">
         {thread.acknowledgedAt ? (
           <Trans
             i18nKey="<icon/>Acknowledged by {{fullName}}"

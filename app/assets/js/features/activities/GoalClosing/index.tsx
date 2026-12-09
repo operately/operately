@@ -30,7 +30,7 @@ const GoalClosing: ActivityHandler = {
     return (
       <div>
         <div className="flex items-center gap-3">
-          <StatusBadge status={data.successStatus} />
+          <StatusBadge status={data.successStatus} testId={`goal-closing-status-${data.successStatus}`} />
         </div>
 
         {activity.commentThread && !isContentEmpty(activity.commentThread.message) && (

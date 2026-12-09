@@ -88,7 +88,7 @@ function Title({ activity }: { activity: Activity }) {
     <div className="flex items-center gap-3">
       <Avatar person={activity.author} size={50} />
       <div>
-        <div className="text-content-accent text-2xl font-bold leading-tight">
+        <div className="text-content-accent text-2xl font-bold leading-tight" data-test-id="goal-activity-title">
           <ActivityHandler.PageTitle activity={activity} />
         </div>
         <div className="inline-flex items-center gap-1">

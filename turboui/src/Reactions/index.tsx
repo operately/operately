@@ -212,6 +212,7 @@ function AddReaction({ size, onAddReaction }: AddReactionProps) {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger
         aria-label={t("Add Reaction")}
+        data-test-id="add-reaction"
         className="text-content-accent cursor-pointer bg-surface-dimmed rounded-full p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-1"
       >
         <IconMoodPlus size={size - 2} aria-hidden />

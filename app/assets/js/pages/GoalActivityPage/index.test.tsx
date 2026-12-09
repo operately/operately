@@ -9,7 +9,6 @@ import Api, { type Activity, type CommentThread, type Goal, type Person } from "
 import { queryClient } from "@/api/queryClient";
 import { useSubscription } from "@/api/socket";
 import { useMe } from "@/contexts/CurrentCompanyContext";
-import i18n from "@/i18n";
 import GoalActivityPage from "./index";
 import { loader } from "./loader";
 
@@ -154,13 +153,13 @@ function control(testId: string) {
 
 function addThreadReaction() {
   const comment = control("comment-closing-comment");
-  const buttons = container.querySelectorAll(`button[aria-label="${i18n.t("Add Reaction")}"]`);
+  const buttons = container.querySelectorAll('[data-test-id="add-reaction"]');
   return Array.from(buttons).find((button) => !comment?.contains(button)) ?? null;
 }
 
 function expectActivityDetails() {
-  expect(container.textContent).toContain(i18n.t("Goal closed"));
-  expect(container.textContent).toContain(i18n.t("Achieved"));
+  expect(control("goal-activity-title")?.textContent?.trim()).toBeTruthy();
+  expect(control("goal-closing-status-achieved")).not.toBeNull();
   expect(container.querySelector('a[href="/company-1/goals/goal-1"]')?.textContent).toBe(goal.name);
 }
 
@@ -168,7 +167,7 @@ it.each(["", "?acknowledge=true"])("keeps a threadless goal closing readable wit
   await visit(goalClosing, search);
 
   expectActivityDetails();
-  expect(container.textContent).not.toContain(i18n.t("Not yet acknowledged"));
+  expect(control("goal-activity-acknowledgement-status")).toBeNull();
   expect(control("acknowledge-retrospective")).toBeNull();
   expect(control("add-comment")).toBeNull();
   expect(addThreadReaction()).toBeNull();
@@ -186,6 +185,7 @@ it("shows discussion controls when their data and permissions become available",
   const updateActivity = await visit(activity);
 
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
+  expect(control("goal-activity-acknowledgement-status")).not.toBeNull();
   expect(control("comment-closing-comment")).not.toBeNull();
   expect(control("add-comment")).not.toBeNull();
   expect(addThreadReaction()).toBeNull();
