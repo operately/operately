@@ -1,6 +1,7 @@
 import { Trans } from "turboui";
 import { useTranslation } from "react-i18next";
 import * as React from "react";
+import type { Activity } from "@/api";
 import * as Goals from "@/models/goals";
 
 import { PrimaryButton, IconSquareCheckFilled } from "turboui";
@@ -12,12 +13,14 @@ import { compareIds } from "@/routes/paths";
 export function AckCTA() {
   const { t } = useTranslation();
   const { activity, goal } = useLoadedData();
+  const thread = activity.commentThread;
 
   const me = useMe();
   const isChampionOrReviewer = compareIds(goal.champion?.id, me?.id) || compareIds(goal.reviewer?.id, me?.id);
   const canAcknowledge =
     activity.action === "goal_closing" &&
-    !activity.commentThread?.acknowledgedAt &&
+    !!thread &&
+    !thread.acknowledgedAt &&
     !!activity.permissions?.canAcknowledge &&
     isChampionOrReviewer;
 
@@ -35,25 +38,28 @@ export function AckCTA() {
   );
 }
 
-export function AcknowledgementStatus() {
+export function AcknowledgementStatus({ activity }: { activity: Activity }) {
   const { t } = useTranslation();
-  const { activity } = useLoadedData();
+  const thread = activity.commentThread;
 
-  if (activity.action !== "goal_closing") return null;
+  if (activity.action !== "goal_closing" || !thread) return null;
 
-  if (activity.commentThread?.acknowledgedAt) {
-    return (
-      <span className="flex items-center gap-1">
-        <Trans
-          i18nKey="<icon/>Acknowledged by {{fullName}}"
-          values={{ fullName: activity.commentThread.acknowledgedBy?.fullName }}
-          components={{ icon: <IconSquareCheckFilled size={16} className="text-accent-1" /> }}
-        />
+  return (
+    <>
+      <span>&middot;</span>
+      <span className="flex items-center gap-1" data-test-id="goal-activity-acknowledgement-status">
+        {thread.acknowledgedAt ? (
+          <Trans
+            i18nKey="<icon/>Acknowledged by {{fullName}}"
+            values={{ fullName: thread.acknowledgedBy?.fullName }}
+            components={{ icon: <IconSquareCheckFilled size={16} className="text-accent-1" /> }}
+          />
+        ) : (
+          t("Not yet acknowledged")
+        )}
       </span>
-    );
-  }
-
-  return <span className="flex items-center gap-1">{t("Not yet acknowledged")}</span>;
+    </>
+  );
 }
 
 function useAcknowledgeHandler(goal: Goals.Goal, ackOnLoad: boolean, canAcknowledge: boolean) {

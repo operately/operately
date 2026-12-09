@@ -2,10 +2,9 @@ import { Trans } from "turboui";
 import { useTranslation } from "react-i18next";
 import * as React from "react";
 import { type QueryClient } from "@tanstack/react-query";
+import type { Activity, CommentThread, Goal, Reaction } from "@/api";
 import * as Paper from "@/components/PaperContainer";
 import * as Pages from "@/components/Pages";
-import * as Goals from "@/models/goals";
-import * as Activities from "@/models/activities";
 import { useOptimisticReactions } from "@/models/reactions/useOptimisticReactions";
 
 import { usePaths } from "@/routes/paths";
@@ -55,8 +54,8 @@ function Page() {
           </div>
 
           <AckCTA />
-          <ActivityReactions />
-          <Comments goal={goal} />
+          <ActivityReactions activity={activity} />
+          <Comments activity={activity} goal={goal} />
 
           <Subscriptions />
         </Paper.Body>
@@ -80,7 +79,7 @@ function Nav() {
   return <Paper.Navigation items={items} />;
 }
 
-function Title({ activity }: { activity: Activities.Activity }) {
+function Title({ activity }: { activity: Activity }) {
   const formattedTimePreferences = useFormattedTimePreferences();
 
   if (!activity.author) throw new Error("Activity author is unavailable");
@@ -89,7 +88,7 @@ function Title({ activity }: { activity: Activities.Activity }) {
     <div className="flex items-center gap-3">
       <Avatar person={activity.author} size={50} />
       <div>
-        <div className="text-content-accent text-2xl font-bold leading-tight">
+        <div className="text-content-accent text-2xl font-bold leading-tight" data-test-id="goal-activity-title">
           <ActivityHandler.PageTitle activity={activity} />
         </div>
         <div className="inline-flex items-center gap-1">
@@ -101,45 +100,60 @@ function Title({ activity }: { activity: Activities.Activity }) {
               date: <FormattedTime {...formattedTimePreferences} time={activity.insertedAt} format="long-date" />,
             }}
           />
-          {activity.action === "goal_closing" && (
-            <>
-              <span>&middot;</span>
-              <AcknowledgementStatus />
-            </>
-          )}
+          <AcknowledgementStatus activity={activity} />
         </div>
       </div>
     </div>
   );
 }
 
-function ActivityReactions() {
-  const { activity } = useLoadedData();
-  const refresh = useRefresh();
-
-  assertPresent(
-    activity.commentThread?.reactions,
-    "commentThread and commentThread reactions must be present in activity",
-  );
-  assertPresent(activity.permissions?.canCommentOnThread, "permissions must be present in activity");
-
+function ActivityReactions({ activity }: { activity: Activity }) {
   const thread = activity.commentThread;
+  const canComment = activity.permissions?.canCommentOnThread;
+  if (!thread?.reactions || typeof canComment !== "boolean") return null;
+
+  return <ThreadReactions threadId={thread.id} reactions={thread.reactions} canComment={canComment} />;
+}
+
+function ThreadReactions({
+  threadId,
+  reactions,
+  canComment,
+}: {
+  threadId: string;
+  reactions: Reaction[];
+  canComment: boolean;
+}) {
+  const refresh = useRefresh();
   const form = useOptimisticReactions({
-    entity: { id: thread.id, type: "comment_thread" },
-    initialReactions: activity.commentThread.reactions,
+    entity: { id: threadId, type: "comment_thread" },
+    initialReactions: reactions,
     onRefresh: refresh,
   });
 
-  return <Reactions {...form} size={24} canAddReaction={activity.permissions.canCommentOnThread} />;
+  return <Reactions {...form} size={24} canAddReaction={canComment} />;
 }
 
-function Comments({ goal }: { goal: Goals.Goal }) {
-  const { t } = useTranslation();
-  const { activity } = useLoadedData();
-  assertPresent(activity.commentThread, "commentThread must be present in activity");
-  assertPresent(activity.permissions?.canCommentOnThread, "permissions must be present in activity");
-
+function Comments({ activity, goal }: { activity: Activity; goal: Goal }) {
   const thread = activity.commentThread;
+  const canComment = activity.permissions?.canCommentOnThread;
+  if (!thread || typeof canComment !== "boolean") return null;
+
+  return <ThreadComments activity={activity} goal={goal} thread={thread} canComment={canComment} />;
+}
+
+function ThreadComments({
+  activity,
+  goal,
+  thread,
+  canComment,
+}: {
+  activity: Activity;
+  goal: Goal;
+  thread: CommentThread;
+  canComment: boolean;
+}) {
+  const { t } = useTranslation();
   const context = {
     goalId: goal.id,
     resourceId: thread.id,
@@ -156,7 +170,7 @@ function Comments({ goal }: { goal: Goals.Goal }) {
     draftKeyPrefix: "goal_discussion",
     mentionSearchScope: { type: "goal", id: goal.id },
     invalidateQueries,
-    canComment: activity.permissions.canCommentOnThread,
+    canComment,
     acknowledgedAt: thread.acknowledgedAt,
     acknowledgedBy: thread.acknowledgedBy,
     ackLabel: activity.action === "goal_closing" ? t("Retrospective") : undefined,

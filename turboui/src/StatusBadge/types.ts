@@ -26,4 +26,5 @@ export interface StatusBadgeProps {
   className?: string;
   style?: React.CSSProperties;
   customLabel?: string; // Optional custom label to override default
+  testId?: string;
 }
