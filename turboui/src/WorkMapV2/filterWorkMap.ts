@@ -44,6 +44,7 @@ export function builtInWorkMapView(space: boolean): WorkMapViewState {
   return {
     view: "table",
     sort: "map_order",
+    reverseSort: false,
     columns: mapColumns.filter((c) => c !== (space ? "space" : "reviewer")),
     showKpis: true,
     timelineScale: "months",
@@ -86,6 +87,12 @@ function itemDate(value: string | null | undefined, timezone: string) {
   if (value.length === 10) return value;
   const date = parseISO(value);
   return isValid(date) ? format(dateInTimezone(date, timezone), "yyyy-MM-dd") : "";
+}
+
+function compareOptional<T>(a: T | null | undefined, b: T | null | undefined, compare: (a: T, b: T) => number) {
+  if (a == null) return b == null ? 0 : 1;
+  if (b == null) return -1;
+  return compare(a, b);
 }
 
 function matches(item: WorkMapV2Item, filter: WorkMapFilter, today: Date, timezone: string) {
@@ -142,17 +149,22 @@ export function filterWorkMap(
   const ranks = new Map(order.map((id, index) => [referenceId(id), index]));
   const statuses = view.filters.filter((f) => f.field === "goal_status" || f.field === "project_status");
   const common = view.filters.filter((f) => !statuses.includes(f));
+  const direction = view.reverseSort ? -1 : 1;
 
   function compare({ item: a }: WorkMapRow, { item: b }: WorkMapRow) {
     switch (view.sort) {
       case "name":
-        return a.name.localeCompare(b.name, locale);
+        return direction * a.name.localeCompare(b.name, locale);
       case "status":
-        return a.status.localeCompare(b.status);
+        return direction * a.status.localeCompare(b.status);
       case "due_date":
-        return (a.timeframe?.contextualEndDate?.date ?? "~").localeCompare(b.timeframe?.contextualEndDate?.date ?? "~");
+        return compareOptional(
+          a.timeframe?.contextualEndDate?.date,
+          b.timeframe?.contextualEndDate?.date,
+          (a, b) => direction * a.localeCompare(b),
+        );
       case "progress":
-        return (b.progress ?? -1) - (a.progress ?? -1);
+        return compareOptional(a.progress, b.progress, (a, b) => direction * (b - a));
       case "map_order":
         return (ranks.get(referenceId(a.id)) ?? order.length) - (ranks.get(referenceId(b.id)) ?? order.length);
     }

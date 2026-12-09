@@ -25505,6 +25505,17 @@
           },
           {
             "default": null,
+            "name": "reverse_sort",
+            "type": {
+              "name": "boolean",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "columns",
             "type": {
               "item": {

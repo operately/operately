@@ -3086,6 +3086,7 @@ defmodule OperatelyWeb.Api.Types do
   object :work_map_default_view do
     field? :view, :work_map_view, null: false
     field? :sort, :work_map_sort, null: false
+    field? :reverse_sort, :boolean, null: false
     field? :columns, list_of(:work_map_column), null: false
     field? :show_kpis, :boolean, null: false
     field? :filters, list_of(:work_map_filter), null: false

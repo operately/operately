@@ -83,6 +83,29 @@ it("uses the viewer’s local creation date and treats due dates as calendar day
   expect(result.rows.map((r) => r.item.id)).toEqual(["late night"]);
 });
 
+it.each(["due_date", "progress"] as const)("reverses %s within a goal and keeps missing values last", (sort) => {
+  const timeframe = (date: string): WorkMapV2Item["timeframe"] => ({
+    __typename: "timeframe",
+    contextualStartDate: null,
+    contextualEndDate: { __typename: "contextual_date", dateType: "day", date, value: date },
+  });
+  const tree = [
+    item("goal", {
+      type: "goal",
+      children: [
+        item("missing"),
+        item("first", { timeframe: timeframe("2026-12-08"), progress: 80 }),
+        item("second", { timeframe: timeframe("2026-12-09"), progress: 20 }),
+      ],
+    }),
+  ];
+  const view = { ...builtInWorkMapView(false), sort };
+  const names = (reverseSort: boolean) =>
+    visibleRows(filterWorkMap(tree, { ...view, reverseSort }, [], "en", "UTC").rows, new Set()).map((r) => r.item.id);
+  expect(names(false)).toEqual(["goal", "first", "second", "missing"]);
+  expect(names(true)).toEqual(["goal", "second", "first", "missing"]);
+});
+
 it("keeps an ancestor from another space only as context for matching work in the current space", () => {
   const tree = [
     item("company objective", {

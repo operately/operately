@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import type { WorkMapSort } from "../ApiTypes";
 import { SecondaryButton } from "../Button";
 import type { FormattedTimePreferences } from "../FormattedTime";
 import { tn } from "../i18n";
@@ -65,6 +66,11 @@ export function WorkMapV2Page({
   );
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const visible = React.useMemo(() => visibleRows(rows, collapsed), [rows, collapsed]);
+
+  function changeSort(sort: WorkMapSort, reverseSort = sort === view.sort && view.reverseSort) {
+    onViewChange({ ...view, sort, reverseSort });
+  }
+
   function toggle(id: string) {
     setCollapsed((previous) => {
       const next = new Set(previous);
@@ -140,6 +146,7 @@ export function WorkMapV2Page({
               showCompletionDate={showCompletionDate}
               view={view}
               onChange={onViewChange}
+              onSort={changeSort}
               onReset={onReset}
               adjusted={adjusted}
               scopeName={scopeName}
@@ -163,6 +170,11 @@ export function WorkMapV2Page({
                   rows={visible}
                   showCompletionDate={showCompletionDate}
                   columns={view.columns}
+                  sorting={{
+                    sort: view.sort,
+                    reverseSort: view.reverseSort,
+                    onSort: (sort) => changeSort(sort, sort === view.sort && !view.reverseSort),
+                  }}
                   onToggle={toggle}
                   formattedTimePreferences={formattedTimePreferences}
                 />
