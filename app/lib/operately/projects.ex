@@ -7,8 +7,11 @@ defmodule Operately.Projects do
   alias Operately.People.Person
   alias Operately.Activities
   alias Operately.Access.Fetch
+  alias Operately.Messages.Message
+  alias Operately.Repo.Locking
   alias Operately.Search.IndexUpdates
   alias Operately.Search.CoreWorkIndexUpdates
+  alias Operately.Updates.{Comment, Reaction}
 
   alias Operately.Projects.{
     Project,
@@ -109,18 +112,25 @@ defmodule Operately.Projects do
 
   def delete_project(%Project{} = project) do
     Multi.new()
+    # Message inserts lock the project through the foreign key. Replies and reactions lock the message.
+    |> Multi.run(:locked_project, fn repo, _ -> Locking.lock_for_update(repo, project) end)
+    |> Multi.run(:discussion_ids, fn repo, _ ->
+      query = from(m in Message, where: m.project_id == ^project.id, order_by: m.id, select: m.id, lock: "FOR UPDATE")
+      {:ok, repo.all(query)}
+    end)
+    |> Multi.delete_all(:discussion_replies, fn %{discussion_ids: ids} ->
+      from(c in Comment, where: c.entity_type == :message and c.entity_id in ^ids)
+    end)
+    |> Multi.delete_all(:discussion_reactions, fn %{discussion_ids: ids} ->
+      from(r in Reaction, where: r.entity_type == :message and r.entity_id in ^ids)
+    end)
     |> IndexUpdates.delete_scope(:search_project_scope, :project_id, project.id)
-    |> Multi.delete(:project, project)
+    |> Multi.delete(:project, fn %{locked_project: locked_project} -> locked_project end)
     |> Repo.transaction()
-    |> Repo.extract_result(:project)
-  end
-
-  def delete_project_discussions(project_id) do
-    from(t in Operately.Comments.CommentThread,
-      where: t.parent_type == :project,
-      where: t.parent_id == ^project_id
-    )
-    |> Repo.delete_all()
+    |> case do
+      {:error, :locked_project, :not_found, _} -> {:error, :not_found}
+      result -> Repo.extract_result(result, :project)
+    end
   end
 
   def get_milestones(ids) do

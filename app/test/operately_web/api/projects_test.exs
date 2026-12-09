@@ -1869,6 +1869,14 @@ defmodule OperatelyWeb.Api.ProjectsTest do
         |> Factory.add_project_retrospective(:retrospective, :project, :creator)
         |> Factory.add_project_check_in(:check_in, :project, :creator)
         |> Factory.add_project_discussion(:discussion, :project)
+        |> Factory.add_comment(:reply, :discussion)
+        |> Factory.add_reactions(:discussion_reaction, :discussion)
+        |> Factory.add_reactions(:reply_reaction, :reply)
+        |> Factory.add_project(:other_project, :engineering)
+        |> Factory.add_project_discussion(:other_discussion, :other_project)
+        |> Factory.add_comment(:other_reply, :other_discussion)
+        |> Factory.add_reactions(:other_discussion_reaction, :other_discussion)
+        |> Factory.add_reactions(:other_reply_reaction, :other_reply)
         |> Factory.log_in_person(:creator)
 
       assert count_activities(project_id: ctx.project.id) > 0
@@ -1903,9 +1911,17 @@ defmodule OperatelyWeb.Api.ProjectsTest do
       assert_raise Ecto.NoResultsError, fn ->
         Repo.get!(Operately.Messages.Message, ctx.discussion.id)
       end
+      refute Repo.get(Operately.Updates.Comment, ctx.reply.id)
+      refute Repo.get(Operately.Updates.Reaction, ctx.discussion_reaction.id)
+      refute Repo.get(Operately.Updates.Reaction, ctx.reply_reaction.id)
       assert_raise Ecto.NoResultsError, fn ->
         Operately.Projects.get_contributor!(ctx.contrib.id)
       end
+
+      assert Repo.get(Operately.Messages.Message, ctx.other_discussion.id)
+      assert Repo.get(Operately.Updates.Comment, ctx.other_reply.id)
+      assert Repo.get(Operately.Updates.Reaction, ctx.other_discussion_reaction.id)
+      assert Repo.get(Operately.Updates.Reaction, ctx.other_reply_reaction.id)
     end
   end
 

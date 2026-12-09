@@ -85,9 +85,10 @@ defmodule Operately.Search.Sources.CoreWork.Discussion do
   end
 
   # Use an inner join for the owner so PostgreSQL can lock the row supplying the search scope.
+  # Lock the owner first to match project deletion.
   defp lock_owner(query, owner) do
     binding = if owner == :space, do: :board, else: owner
-    lock(query, [{^binding, parent}, discussion: message, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", message, parent, space, context))
+    lock(query, [{^binding, parent}, discussion: message, space: space, context: context], fragment("FOR SHARE OF ?, ?, ?, ?", parent, message, space, context))
   end
 
   defp after_cursor(query, nil), do: query
