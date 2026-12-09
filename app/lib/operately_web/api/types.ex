@@ -2778,11 +2778,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :author, :person, null: true
     field? :subscription_list, :subscription_list, null: true
     field? :potential_subscribers, list_of(:subscriber), null: true
-    field? :notifications, list_of(:notification)
-    field? :project, :project
-    field? :project_permissions, :project_permissions
-    field? :space, :space
-    field? :can_comment, :boolean
     field? :acknowledged_at, :datetime, null: true
     field? :acknowledged_by, :person, null: true
   end

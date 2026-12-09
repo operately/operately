@@ -128,20 +128,19 @@ defmodule OperatelyWeb.Api.RichContent.SetTaskItemCheckedTest do
     end
   end
 
-  test "the legacy project discussion field and reply checkboxes update the stored content", ctx do
+  test "a project discussion reply checkbox updates the stored reply", ctx do
     ctx = ctx |> Factory.add_project_discussion(:discussion, :project) |> Factory.add_comment(:reply, :discussion, content: content())
-    discussion = ctx.discussion |> Ecto.Changeset.change(body: content()) |> Repo.update!()
 
-    assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(discussion, :project_discussion, :message, content()))
-    assert checked(Repo.reload!(discussion).body)
     assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(ctx.reply, :comment, :content, content()))
     assert checked(Repo.reload!(ctx.reply).content)
   end
 
-  test "legacy goal discussion checkboxes update the message body", ctx do
-    discussion = target(ctx, :goal_discussion) |> Ecto.Changeset.change(body: content()) |> Repo.update!()
-    assert {200, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(discussion, :goal_discussion, :message, content()))
-    assert checked(Repo.reload!(discussion).body)
+  test "discussion checkboxes require the body field", ctx do
+    for type <- [:project_discussion, :goal_discussion] do
+      discussion = target(ctx, type) |> Ecto.Changeset.change(body: content()) |> Repo.update!()
+      assert {400, _} = mutation(ctx.conn, [:rich_content, :set_task_item_checked], inputs(discussion, type, :message, content()))
+      assert Repo.reload!(discussion).body == content()
+    end
   end
 
   test "editing an unpublished message checkbox requires authorship even with goal edit access", ctx do

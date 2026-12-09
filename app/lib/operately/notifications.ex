@@ -5,7 +5,6 @@ defmodule Operately.Notifications do
   alias Operately.Access.Fetch
   alias Operately.Comments.CommentThread
   alias Operately.Messages
-  alias Operately.Messages.Message
   alias Operately.Notifications.{EmailBatch, Notification}
 
   def list_notifications do
@@ -109,18 +108,7 @@ defmodule Operately.Notifications do
   alias Operately.Notifications.SubscriptionList
 
   def get_subscription_resource(person, :message, filters), do: Messages.get_discussion(person, filters)
-
-  # Clients used the thread type and ID before project discussions moved to messages.
-  def get_subscription_resource(person, :comment_thread, filters) do
-    case CommentThread.get(person, filters) do
-      {:error, :not_found} ->
-        opts = filters |> Keyword.get(:opts, []) |> Keyword.put(:getter_profile, :project_discussion)
-        Message.get(person, Keyword.put(filters, :opts, opts))
-
-      result ->
-        result
-    end
-  end
+  def get_subscription_resource(person, :comment_thread, filters), do: CommentThread.get(person, filters)
 
   def get_subscription_list_with_access_level(id, :message, person_id) do
     with {:ok, message} <- Messages.get_discussion(person_id, subscription_list_id: id, opts: [preload: :subscription_list]) do

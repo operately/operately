@@ -15,11 +15,12 @@ defmodule OperatelyWeb.Mcp.Tools.Notifications.UnsubscribeTest do
              OperatelyWeb.Api.Notifications.IsSubscribed.call(conn, %{resource_id: ctx.document.id, resource_type: :resource_hub_document})
   end
 
-  test "unsubscribes from a project discussion using its legacy type" do
+  test "unsubscribes from a project discussion as a message" do
     ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_project(:project, :space) |> Factory.add_project_discussion(:discussion, :project)
     conn = ToolConnHelper.conn(ctx)
 
-    assert {:ok, _} = Tool.call(conn, %{"resource_id" => OperatelyWeb.Paths.comment_thread_id(ctx.discussion), "resource_type" => "comment_thread"})
+    assert {:ok, _} = OperatelyWeb.Api.Notifications.Subscribe.call(conn, %{subscription_list_id: ctx.discussion.subscription_list_id, type: :message})
+    assert {:ok, _} = Tool.call(conn, %{"resource_id" => OperatelyWeb.Paths.message_id(ctx.discussion), "resource_type" => "message"})
     assert {:ok, %{subscribed: false}} = OperatelyWeb.Api.Notifications.IsSubscribed.call(conn, %{resource_id: ctx.discussion.id, resource_type: :message})
   end
 

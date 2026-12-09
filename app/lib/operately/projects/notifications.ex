@@ -33,12 +33,12 @@ defmodule Operately.Projects.Notifications do
     SubscribersLoader.load_for_notifications(retrospective, people, ignore)
   end
 
-  def get_discussion_subscribers(discussion_id, opts \\ []) do
+  def get_thread_subscribers(thread_id, opts \\ []) do
     ignore = Keyword.get(opts, :ignore, [])
 
-    {:ok, discussion} = Operately.Comments.CommentThread.get(:system, id: discussion_id, opts: [preload: :access_context])
+    {:ok, thread} = Operately.Comments.CommentThread.get(:system, id: thread_id, opts: [preload: :access_context])
 
-    SubscribersLoader.load_for_notifications(discussion, [], ignore)
+    SubscribersLoader.load_for_notifications(thread, [], ignore)
   end
 
   def get_milestone_subscribers(milestone, opts \\ []) do

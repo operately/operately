@@ -39,7 +39,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
 
     assert {:ok, %{discussion: discussion}} =
              UpdateDiscussion.call(ToolConnHelper.conn(ctx), %{
-               "discussion_id" => Paths.comment_thread_id(ctx.discussion),
+               "discussion_id" => Paths.message_id(ctx.discussion),
                "title" => "Updated project discussion",
                "content" => "Updated project discussion content"
              })
@@ -63,7 +63,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
 
     assert {:ok, %{discussion: discussion}} =
              UpdateDiscussion.call(ToolConnHelper.conn(ctx), %{
-               "discussion_id" => Paths.comment_thread_id(ctx.discussion),
+               "discussion_id" => Paths.message_id(ctx.discussion),
                "title" => "Updated with recipients",
                "content" => "Updated body",
                "notify_person_ids" => [Paths.person_id(ctx.other)],
@@ -83,7 +83,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
 
     assert {:error, :invalid_arguments} =
              UpdateDiscussion.call(ToolConnHelper.conn(ctx), %{
-               "discussion_id" => Paths.comment_thread_id(ctx.discussion),
+               "discussion_id" => Paths.message_id(ctx.discussion),
                "title" => "Updated",
                "content" => "Updated body",
                "notify_person_ids" => ["definitely-not-a-valid-operately-id-%%%"]

@@ -66,7 +66,7 @@ defmodule Operately.Notifications.Subscriber do
     merge_subs_and_potential_subs(subs, potential_subs)
   end
 
-  def from_goal_discussion(comment_thread, goal) do
+  def from_goal_thread(comment_thread, goal) do
     subs =
       exclude_canceled_subscriptions(comment_thread.subscription_list)
       |> Enum.into(%{}, fn s ->
