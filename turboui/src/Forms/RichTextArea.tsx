@@ -2,6 +2,7 @@ import * as React from "react";
 
 import RichContent from "../RichContent";
 import { Editor, useEditor } from "../RichEditor";
+import { prepareLocalDraftCleanup } from "../RichEditor/localDrafts";
 import classNames from "../utils/classnames";
 import { useFieldError, useFieldValue, useFormContext } from "./context";
 import { InputField } from "./FieldGroup";
@@ -62,8 +63,8 @@ function ReadonlyContent(props: ResolvedRichTextAreaProps) {
 function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) {
   const form = useFormContext();
   const [value, setValue] = useFieldValue(props.field);
-  const formState = React.useRef(form.state);
-  const clearLocalDraft = React.useRef<() => void>(() => undefined);
+  const registerDraftCleanup = form.actions.registerDraftCleanup;
+  const draftKey = props.localDraftKey === undefined ? defaultLocalDraftKey(props.field) : props.localDraftKey;
   const skipNextContentSync = React.useRef(false);
 
   const editor = useEditor({
@@ -71,7 +72,7 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
     placeholder: props.placeholder,
     className: contentClassName(props),
     handlers: props.richTextHandlers,
-    localDraft: localDraftOptions(props.field, props.localDraftKey),
+    localDraft: draftKey ? { key: draftKey } : { enabled: false },
     onBlur: ({ json }) => {
       skipNextContentSync.current = true;
       setValue(json);
@@ -107,28 +108,9 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
   }, [editor.editor, editor.localDraftRestored, setValue]);
 
   React.useEffect(() => {
-    if (!form.lastSubmitSucceededAt) {
-      return;
-    }
-
-    clearLocalDraft.current();
-  }, [form.lastSubmitSucceededAt]);
-
-  React.useEffect(() => {
-    formState.current = form.state;
-  }, [form.state]);
-
-  React.useEffect(() => {
-    clearLocalDraft.current = editor.clearLocalDraft;
-  }, [editor.clearLocalDraft]);
-
-  React.useEffect(() => {
-    return () => {
-      if (formState.current === "submitting") {
-        clearLocalDraft.current();
-      }
-    };
-  }, []);
+    if (!draftKey) return;
+    return registerDraftCleanup(() => prepareLocalDraftCleanup({ key: draftKey }));
+  }, [draftKey, registerDraftCleanup]);
 
   return (
     <Editor
@@ -141,23 +123,6 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
       })}
     />
   );
-}
-
-function localDraftOptions(field: string, localDraftKey?: string | null) {
-  if (localDraftKey === null) {
-    return { enabled: false };
-  }
-
-  if (localDraftKey !== undefined) {
-    return { key: localDraftKey };
-  }
-
-  const defaultKey = defaultLocalDraftKey(field);
-  if (!defaultKey) {
-    return { enabled: false };
-  }
-
-  return { key: defaultKey };
 }
 
 function defaultLocalDraftKey(field: string): string | undefined {

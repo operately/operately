@@ -1,12 +1,21 @@
 import * as React from "react";
 
 import { cloneFormValue, getValueAtPath, setValueAtPath } from "./path";
-import type { AddErrorFn, FieldValidation, FormErrors, FormState, FormValues, UseFormOptions } from "./types";
+import type {
+  AddErrorFn,
+  FieldValidation,
+  FormErrors,
+  FormState,
+  FormValues,
+  PrepareDraftCleanup,
+  UseFormOptions,
+} from "./types";
 
 type ValidationMap = Record<string, FieldValidation[]>;
 
 export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormState<T> {
   const validations = React.useRef<ValidationMap>({});
+  const prepareDraftCleanups = React.useRef(new Set<PrepareDraftCleanup>());
   const initialValuesRef = React.useRef<T>(cloneFormValue(options.fields));
   const [values, setValues] = React.useState<T>(() => {
     const initialValues = cloneFormValue(options.fields);
@@ -122,6 +131,14 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
     return nextErrors;
   }, [getValue, options]);
 
+  const registerDraftCleanup = React.useCallback((prepare: PrepareDraftCleanup) => {
+    const cleanups = prepareDraftCleanups.current;
+    cleanups.add(prepare);
+    return () => {
+      cleanups.delete(prepare);
+    };
+  }, []);
+
   const submit = React.useCallback(
     async (attrs?: unknown) => {
       if (state !== "idle") {
@@ -141,8 +158,10 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
       setState("submitting");
 
       try {
+        const draftCleanups = Array.from(prepareDraftCleanups.current, (prepare) => prepare());
         const succeeded = await options.submit(attrs);
         if (succeeded === false) return;
+        draftCleanups.forEach((cleanup) => cleanup?.());
         clearErrors();
         setLastSubmitSucceededAt(Date.now());
       } catch (error) {
@@ -170,6 +189,7 @@ export function useForm<T extends FormValues>(options: UseFormOptions<T>): FormS
       submit,
       cancel,
       reset,
+      registerDraftCleanup,
       addValidation,
       removeValidation,
       getValue,

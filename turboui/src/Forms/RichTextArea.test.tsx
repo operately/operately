@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 
 import { Form } from "./Form";
@@ -8,10 +8,67 @@ import { Submit } from "./Submit";
 import { TitleInput } from "./TitleInput";
 import { useForm } from "./useForm";
 import { emptyContent } from "../RichContent/contentOps";
+import { clearLocalDraft, readLocalDraft, writeLocalDraft } from "../RichEditor/localDrafts";
 import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
 
 const url = "http://localhost:4100/operately-0big/projects/launch-customer-referral-EwQh6iWhvcvMDGDo6zt2Yp";
 const handlers = createMockRichEditorHandlers();
+const submittedContent = {
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "Draft" }] }],
+};
+const newerContent = {
+  type: "doc",
+  content: [{ type: "paragraph", content: [{ type: "text", text: "Newer draft" }] }],
+};
+
+it.each([
+  { outcome: "the save fails", succeeds: false, newerDraft: null, expectedDraft: submittedContent },
+  { outcome: "the save succeeds", succeeds: true, newerDraft: null, expectedDraft: null },
+  {
+    outcome: "the save succeeds and a newer draft exists",
+    succeeds: true,
+    newerDraft: newerContent,
+    expectedDraft: newerContent,
+  },
+])("waits for the save result after unmount when $outcome", async ({ succeeds, newerDraft, expectedDraft }) => {
+  const draft = { key: "test:pending-save:body" };
+  const savedContent = emptyContent();
+  const request = Promise.withResolvers<boolean>();
+  const submit = jest.fn(() => request.promise);
+
+  function DraftForm() {
+    const form = useForm({ fields: { body: savedContent }, submit });
+
+    return (
+      <Form form={form}>
+        <RichTextArea field="body" richTextHandlers={handlers} localDraftKey={draft.key} />
+        <Submit />
+      </Form>
+    );
+  }
+
+  writeLocalDraft(draft, submittedContent, savedContent);
+  try {
+    const { unmount } = render(
+      <MemoryRouter>
+        <DraftForm />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    unmount();
+
+    const draftWhilePending = readLocalDraft(draft, savedContent);
+    if (newerDraft) writeLocalDraft(draft, newerDraft, savedContent);
+    await act(async () => request.resolve(succeeds));
+
+    expect(draftWhilePending).toEqual(submittedContent);
+    expect(readLocalDraft(draft, savedContent)).toEqual(expectedDraft);
+  } finally {
+    clearLocalDraft(draft);
+  }
+});
 
 it("keeps a pasted project link when immediately submitting a new discussion", async () => {
   const submit = jest.fn();
