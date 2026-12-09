@@ -42,7 +42,7 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.UpdateDiscussion do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
          {:ok, inputs} <- Helpers.decode_update_publishing_inputs(arguments),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :body, &Helpers.markdown_to_rich_text/1) do
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :body, &Helpers.markdown_to_rich_text(conn, &1)) do
       SpaceUpdateDiscussion.call(conn, Map.put(inputs, :id, discussion_id))
     end
   end

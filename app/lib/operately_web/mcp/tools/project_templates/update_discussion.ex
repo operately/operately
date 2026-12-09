@@ -50,7 +50,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateDiscussion do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, discussion_id} <- Helpers.decode_id(arguments["discussion_id"]),
-         {:ok, body} <- Helpers.markdown_to_rich_text_allow_blank(arguments["body"]) do
+         {:ok, body} <- Helpers.markdown_to_rich_text_allow_blank(conn, arguments["body"]) do
       DiscussionUpdate.call(conn, %{template_id: template_id, discussion_id: discussion_id, title: arguments["title"], body: body})
     end
   end

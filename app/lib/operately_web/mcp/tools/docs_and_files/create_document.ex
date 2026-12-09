@@ -81,7 +81,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateDocument do
     with {:ok, scope_inputs} <- Helpers.decode_hub_scope(arguments),
          {:ok, post_as_draft} <- OperatelyWeb.Mcp.CollaborationInputs.boolean(Map.get(arguments, "post_as_draft", false)),
          {:ok, folder_id} <- Helpers.decode_optional_id(arguments["folder_id"]),
-         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(arguments["content"]),
+         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(conn, arguments["content"]),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       DocumentCreate.call(
         conn,

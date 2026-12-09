@@ -3,6 +3,10 @@ defmodule Operately.RichContent.MarkdownTableCell do
 
   use Gettext, backend: OperatelyWeb.Gettext
 
+  alias Operately.RichContent.MarkdownInlineSyntax
+
+  @code_spans ~r/#{MarkdownInlineSyntax.code_pattern()}/s
+
   def parse(text, opts) do
     {text, codes} = protect_code_spans(text)
     text = protect_escaped_angle_brackets(text)
@@ -32,11 +36,10 @@ defmodule Operately.RichContent.MarkdownTableCell do
   # Earmark collapses code whitespace. Use placeholders so it can still parse surrounding
   # marks/links; restore literal syntax wherever it interprets a placeholder as ordinary text.
   defp protect_code_spans(text) do
-    pattern = ~r/\\.|(`+)(?!`)(.+?)(?<!`)\1(?!`)/s
     prefix = code_prefix(text, "operately-code-")
 
     codes =
-      Regex.scan(pattern, text)
+      Regex.scan(@code_spans, text)
       |> Enum.filter(fn
         [_source, _fence, _code] -> true
         _ -> false
@@ -48,8 +51,10 @@ defmodule Operately.RichContent.MarkdownTableCell do
       end)
 
     protected =
-      Regex.replace(pattern, text, fn source, fence, _code ->
-        if fence == "", do: source, else: "`" <> prefix <> Base.encode64(source) <> "`"
+      Regex.replace(@code_spans, text, fn
+        "`" <> _ = run, "", _code -> String.replace(run, "`", "&#96;")
+        source, "", _code -> source
+        source, _fence, _code -> "`" <> prefix <> Base.encode64(source) <> "`"
       end)
 
     {protected, codes}
@@ -71,7 +76,7 @@ defmodule Operately.RichContent.MarkdownTableCell do
     |> restore_code_syntax(opts)
     |> String.split(~r/(<br\s*\/?\s*>)/i, include_captures: true, trim: true)
     |> Enum.flat_map(fn part ->
-      if Regex.match?(~r/^<br\s*\/?\s*>$/i, part), do: [%{"type" => "hardBreak"}], else: mentions(HtmlEntities.decode(part), marks, opts)
+      if Regex.match?(~r/^<br\s*\/?\s*>$/i, part), do: [%{"type" => "hardBreak"}], else: decode_text(part, marks, opts)
     end)
   end
 
@@ -114,9 +119,22 @@ defmodule Operately.RichContent.MarkdownTableCell do
     %{"type" => "link", "attrs" => attrs}
   end
 
+  defp decode_text(source, marks, opts) do
+    decoded = HtmlEntities.decode(source)
+
+    # An angle-bracket mention must be present in the source, before entity decoding.
+    if decoded != source and String.contains?(decoded, "<@") do
+      source
+      |> String.split(~r/(&[a-zA-Z0-9#+-]+;)/, include_captures: true, trim: true)
+      |> Enum.flat_map(&mentions(HtmlEntities.decode(&1), marks, opts))
+    else
+      mentions(decoded, marks, opts)
+    end
+  end
+
   defp mentions(text, marks, opts) do
     text
-    |> String.split(~r/(@\w+)/u, include_captures: true, trim: true)
+    |> String.split(~r/((?<!<)@\w+)/u, include_captures: true, trim: true)
     |> Enum.map(fn part ->
       resolver = Keyword.get(opts, :mention_resolver)
       resolved = if String.starts_with?(part, "@") and is_function(resolver, 1), do: resolver.(String.trim_leading(part, "@"))

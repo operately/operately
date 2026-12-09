@@ -2,7 +2,6 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
   use OperatelyWeb.Mcp.Tool
 
   alias OperatelyWeb.Api.Comments.Create, as: CommentCreate
-  alias Operately.RichContent.FromMarkdown
   alias OperatelyWeb.Mcp.Helpers
 
   @impl true
@@ -20,11 +19,11 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
       discovery_metadata: %{"category" => "comments"},
       examples: [
         %{
-          "title" => "Comment on a project discussion",
+          "title" => "Mention someone in a project discussion comment",
           "arguments" => %{
             "resource_id" => "roadmap-discussion--abc123",
             "parent_type" => "project_discussion",
-            "content" => "Looks good to me."
+            "content" => "Could <@alex-morgan-AbC123> review this?"
           }
         }
       ],
@@ -37,7 +36,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
                 "The type of resource identified by resource_id.",
                 enum: Helpers.comment_parent_type_values()
               ),
-            "content" => JsonSchema.string("Plain text or simple markdown content for the comment.")
+            "content" => JsonSchema.string("Plain text or simple Markdown. For an inline mention, use <@person_id> with an ID from list_people.")
           },
           required: ["resource_id", "parent_type", "content"]
         ),
@@ -53,7 +52,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Create do
 
   @impl true
   def call(conn, %{"resource_id" => resource_id, "parent_type" => parent_type, "content" => content}) do
-    with {:ok, rich_content} <- FromMarkdown.to_rich_text(content),
+    with {:ok, rich_content} <- Helpers.markdown_to_rich_text(conn, content),
          {:ok, entity_type} <- Helpers.decode_comment_parent_type(parent_type),
          {:ok, entity_id} <- Helpers.decode_id(resource_id) do
       case CommentCreate.call(conn, %{

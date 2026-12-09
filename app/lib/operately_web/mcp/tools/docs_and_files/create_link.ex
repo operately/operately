@@ -78,7 +78,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLink do
     with {:ok, scope_inputs} <- Helpers.decode_hub_scope(arguments),
          {:ok, folder_id} <- Helpers.decode_optional_id(arguments["folder_id"]),
          {:ok, type} <- decode_link_type(arguments["type"]),
-         {:ok, description} <- decode_optional_description(arguments["description"]),
+         {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, notification_inputs} <- Helpers.decode_posting_notification_inputs(arguments) do
       LinkCreate.call(
         conn,
@@ -98,7 +98,4 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.CreateLink do
 
   defp decode_link_type(type) when type in @valid_link_types, do: {:ok, String.to_existing_atom(type)}
   defp decode_link_type(_), do: {:error, :invalid_arguments}
-
-  defp decode_optional_description(nil), do: {:ok, nil}
-  defp decode_optional_description(description), do: Helpers.markdown_to_rich_text_allow_blank(description)
 end

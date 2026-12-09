@@ -39,11 +39,11 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateDescription do
     with {:ok, task_id} <- Helpers.decode_id(arguments["task_id"]),
          {:ok, task} <- Helpers.load_task(conn.assigns.current_person, task_id),
          {:ok, type} <- Helpers.resolve_task_type(task),
-         {:ok, description} <- decode_description(arguments["description"]) do
+         {:ok, description} <- decode_description(conn, arguments["description"]) do
       TaskUpdateDescription.call(conn, %{task_id: task_id, description: description, type: type})
     end
   end
 
-  defp decode_description(nil), do: Helpers.markdown_to_rich_text_allow_blank("")
-  defp decode_description(description), do: Helpers.markdown_to_rich_text_allow_blank(description)
+  defp decode_description(conn, nil), do: Helpers.markdown_to_rich_text_allow_blank(conn, "")
+  defp decode_description(conn, description), do: Helpers.markdown_to_rich_text_allow_blank(conn, description)
 end

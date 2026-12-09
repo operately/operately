@@ -41,7 +41,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.CreateDocument do
   def call(conn, arguments) do
     with {:ok, template_id} <- Helpers.decode_id(arguments["template_id"]),
          {:ok, parent_folder_id} <- Helpers.decode_optional_id(arguments["parent_folder_id"]),
-         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(arguments["content"]) do
+         {:ok, content} <- Helpers.markdown_to_rich_text_allow_blank(conn, arguments["content"]) do
       CreateDocument.call(conn, %{template_id: template_id, parent_folder_id: parent_folder_id, name: arguments["name"], content: content})
     end
   end

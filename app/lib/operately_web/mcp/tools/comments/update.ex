@@ -48,7 +48,7 @@ defmodule OperatelyWeb.Mcp.Tools.Comments.Update do
   def call(conn, %{"comment_id" => comment_id, "parent_type" => parent_type, "content" => content}) do
     with {:ok, comment_id} <- Helpers.decode_id(comment_id),
          {:ok, parent_type} <- Helpers.decode_comment_parent_type(parent_type),
-         {:ok, content} <- Helpers.markdown_to_rich_text(content) do
+         {:ok, content} <- Helpers.markdown_to_rich_text(conn, content) do
       CommentUpdate.call(conn, %{comment_id: comment_id, parent_type: parent_type, content: content})
     end
   end
