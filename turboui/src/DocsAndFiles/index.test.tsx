@@ -65,6 +65,28 @@ describe("DocsAndFilesTab", () => {
     expect(screen.getByText("Plan summary")).not.toHaveClass("hidden");
     expect(screen.getByText("Plan summary")).toHaveClass("basis-full");
   });
+
+  test("shows a still image for a video with a thumbnail", () => {
+    render(
+      <MemoryRouter>
+        <DocsAndFilesTab
+          title="Docs & Files"
+          items={[
+            {
+              id: "video-1",
+              name: "Launch demo.webm",
+              type: "file",
+              link: "/files/video-1",
+              fileKind: "video",
+              thumbnail: { url: "/blobs/preview.jpg", alt: "Launch demo.webm", width: 100, height: 56 },
+            },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole("img", { name: "Launch demo.webm" })).toHaveAttribute("src", "/blobs/preview.jpg");
+  });
 });
 
 describe("DocsAndFilesDraftPrompt", () => {

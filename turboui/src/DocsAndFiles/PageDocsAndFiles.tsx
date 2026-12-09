@@ -158,7 +158,7 @@ function mapNodeToItem(node: ResourceHubNode, docsAndFiles: PageDocsAndFiles): D
       details: buildNodeDetails(node, docsAndFiles),
       fileKind: buildFileKind(node),
       fileTypeLabel: buildFileTypeLabel(node),
-      thumbnail: buildThumbnail(node),
+      thumbnail: getNodeThumbnail(node),
       menu: <NodeMenu node={node} />,
     },
   ];
@@ -214,12 +214,4 @@ function buildFileTypeLabel(node: ResourceHubNode) {
   if (isNodeMovFile(node)) return "MOV";
 
   return contentType.split("/").pop()?.toUpperCase();
-}
-
-function buildThumbnail(node: ResourceHubNode) {
-  const thumbnail = getNodeThumbnail(node);
-
-  if (!thumbnail || !hasNodeContentType(node, "image")) return null;
-
-  return thumbnail;
 }

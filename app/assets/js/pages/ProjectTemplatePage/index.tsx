@@ -368,7 +368,7 @@ export function toResourceNode(
       updatedAt: node.updatedAt,
       fileKind: fileKind(contentType),
       thumbnail:
-        contentType?.includes("image") && thumbnailBlob?.url
+        thumbnailBlob?.contentType?.startsWith("image/") && thumbnailBlob.url
           ? {
               url: thumbnailBlob.url,
               alt: resource.name,
