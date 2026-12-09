@@ -51,8 +51,10 @@ defmodule Operately.RichContent.MarkdownTableCell do
       end)
 
     protected =
-      Regex.replace(@code_spans, text, fn source, fence, _code ->
-        if fence == "", do: source, else: "`" <> prefix <> Base.encode64(source) <> "`"
+      Regex.replace(@code_spans, text, fn
+        "`" <> _ = run, "", _code -> String.replace(run, "`", "&#96;")
+        source, "", _code -> source
+        source, _fence, _code -> "`" <> prefix <> Base.encode64(source) <> "`"
       end)
 
     {protected, codes}
