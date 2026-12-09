@@ -303,6 +303,26 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.close_task_and_assert_back_on_profile(task_name: task_name)
   end
 
+  feature "a profile link opens the completed project task on its own page", ctx do
+    task_name = "Completed project task"
+
+    ctx
+    |> Steps.given_task_assigned_to_person(task_name: task_name)
+    |> Steps.given_task_has_closed_status(task_key: :task, project_key: :task_project)
+    |> Steps.visit_profile_task_link(:task)
+    |> Steps.assert_project_task_page_open(task_name: task_name)
+  end
+
+  feature "a profile link opens the completed space task on its board", ctx do
+    task_name = "Completed space task"
+
+    ctx
+    |> Steps.given_space_task_assigned_to_person(task_name: task_name)
+    |> Steps.given_space_task_is_completed()
+    |> Steps.visit_profile_task_link(:space_task)
+    |> Steps.assert_space_task_board_open(task_name: task_name)
+  end
+
   feature "assignments email toggle controls cron emails", ctx do
     ctx
     |> Steps.visit_notification_settings_page()

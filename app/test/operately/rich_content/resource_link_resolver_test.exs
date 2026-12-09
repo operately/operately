@@ -69,7 +69,7 @@ defmodule Operately.RichContent.ResourceLinkResolverTest do
         {:space, Paths.space_id(ctx.space)}
       ])
 
-    assert title(links, :task) == ctx.task.name
+    assert title(links, :task) == "Website - Write copy"
     assert title(links, :project) == "Website"
     assert title(links, :goal) == "Increase NPS"
     assert title(links, :milestone) == "Beta launch"

@@ -3278,6 +3278,11 @@ msgstr "По плану: %{onTrack}/%{total} целей"
 msgid "%{onTrack}/%{total} projects on track"
 msgstr "По плану: %{onTrack}/%{total} проектов"
 
+#.elixir
+#: lib/operately/rich_content/resource_link_resolver.ex:217
+msgid "%{parent} - %{destination}"
+msgstr "%{parent} - %{destination}"
+
 #.frontend
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:92
 msgid "%{percentage}% tasks completed"
@@ -5676,8 +5681,10 @@ msgstr "Инструкции по использованию API"
 msgid "API tokens"
 msgstr "API-токены"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:181
+#: lib/operately/rich_content/resource_link_resolver.ex:213
 msgid "About"
 msgstr "О нас"
 
@@ -5898,6 +5905,7 @@ msgstr "В работе"
 msgid "Active work underway"
 msgstr "Ведется активная работа"
 
+#.elixir
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
 #: ../turboui/src/ProfilePage/index.tsx:190
@@ -5906,6 +5914,7 @@ msgstr "Ведется активная работа"
 #: assets/js/pages/SpacePage/page.tsx:108
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:59
 #: ../turboui/src/GoalPage/index.tsx:261
+#: lib/operately/rich_content/resource_link_resolver.ex:208
 msgid "Activity"
 msgstr "Действия"
 
@@ -6987,8 +6996,10 @@ msgstr "Назначить куратора"
 msgid "Assign task"
 msgstr "Назначить задачу"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:161
+#: lib/operately/rich_content/resource_link_resolver.ex:209
 msgid "Assigned"
 msgstr "Назначено"
 
@@ -8146,6 +8157,7 @@ msgstr "Ожидается отчёт"
 #: lib/operately/md/project.ex:188
 #: lib/operately/md/project.ex:196
 #: ../turboui/src/GoalPage/index.tsx:244
+#: lib/operately/rich_content/resource_link_resolver.ex:207
 msgid "Check-ins"
 msgstr "Отчёты о ходе работы"
 
@@ -8907,6 +8919,7 @@ msgstr "Завершить «%{name}»?"
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
 #: lib/operately/md/goal/checklist.ex:22
 #: lib/operately/md/project.ex:131
+#: lib/operately/rich_content/resource_link_resolver.ex:212
 msgid "Completed"
 msgstr "Завершено"
 
@@ -10591,6 +10604,7 @@ msgstr "Обсуждение не обновлено"
 #: lib/operately/md/project.ex:271
 #: lib/operately/md/project.ex:277
 #: ../turboui/src/GoalPage/index.tsx:250
+#: lib/operately/rich_content/resource_link_resolver.ex:205
 msgid "Discussions"
 msgstr "Обсуждения"
 
@@ -10636,6 +10650,7 @@ msgstr "У вас уже есть компания? <actionLink>Импортир
 msgid "Doc"
 msgstr "Документ"
 
+#.elixir
 #.frontend
 #: ../turboui/src/DocsAndFiles/PageDocsAndFiles.tsx:75
 #: ../turboui/src/DocsAndFiles/index.tsx:121
@@ -10653,6 +10668,8 @@ msgstr "Документ"
 #: assets/js/models/projectTemplates/pageNavigation.ts:19
 #: assets/js/pages/ResourceHubPage/page.tsx:37
 #: ../turboui/src/GoalPage/index.tsx:256
+#: lib/operately/rich_content/resource_link_resolver.ex:201
+#: lib/operately/rich_content/resource_link_resolver.ex:202
 msgid "Docs & Files"
 msgstr "Документы и файлы"
 
@@ -16958,6 +16975,7 @@ msgstr "Приостановить проект"
 msgid "Pause this project?"
 msgstr "Приостановить этот проект?"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:172
 #: ../turboui/src/SearchPage/index.tsx:344
@@ -16966,6 +16984,7 @@ msgstr "Приостановить этот проект?"
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:83
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
+#: lib/operately/rich_content/resource_link_resolver.ex:211
 msgid "Paused"
 msgstr "Приостановлено"
 
@@ -19167,8 +19186,10 @@ msgstr "Куратор · %{name}"
 msgid "Reviewer: Not Assigned"
 msgstr "Куратор: не назначен"
 
+#.elixir
 #.frontend
 #: ../turboui/src/ProfilePage/index.tsx:168
+#: lib/operately/rich_content/resource_link_resolver.ex:210
 msgid "Reviewing"
 msgstr "На проверке"
 
@@ -21468,6 +21489,7 @@ msgstr "Задача убрана из вехи «%{title}»"
 #: lib/operately/md/milestone.ex:57
 #: lib/operately/md/milestone.ex:65
 #: lib/operately/md/project.ex:144
+#: lib/operately/rich_content/resource_link_resolver.ex:206
 msgid "Tasks"
 msgstr "Задачи"
 
@@ -24952,6 +24974,7 @@ msgstr "Без активных целей"
 msgid "Work Email"
 msgstr "Рабочая почта"
 
+#.elixir
 #.frontend
 #: ../turboui/src/CompanyNavigation/index.tsx:120
 #: ../turboui/src/CompanyNavigation/index.tsx:241
@@ -24984,6 +25007,7 @@ msgstr "Рабочая почта"
 #: assets/js/pages/WorkMapV2Page/page.tsx:47
 #: ../turboui/src/CompanyKpiTable/index.tsx:73
 #: ../turboui/src/CompanyKpisPage/index.tsx:54
+#: lib/operately/rich_content/resource_link_resolver.ex:214
 msgid "Work Map"
 msgstr "Карта целей и проектов"
 

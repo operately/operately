@@ -11,11 +11,11 @@ defmodule Operately.RichContent.LinkEnrichmentTest do
   end
 
   test "enriches nested documents and JSON strings together without changing source or destinations", ctx do
-    href = ctx.origin <> ctx.href <> "?tab=overview#comments"
+    href = ctx.origin <> ctx.href <> "?tab=discussions#comments"
     doc = document(href)
     payload = %{project: %{description: Jason.encode!(doc)}, comments: [%{content: doc}], other: "{invalid", scalar: "123"}
     result = LinkEnrichment.enrich(payload, context(ctx))
-    assert text(result.comments |> hd() |> Map.fetch!(:content)) == "Website"
+    assert text(result.comments |> hd() |> Map.fetch!(:content)) == "Website - Discussions"
     assert Jason.decode!(result.project.description) == hd(result.comments).content
     assert get_in(hd(result.comments).content, ["content", Access.at(0), "content", Access.at(0), "marks", Access.at(0), "attrs", "href"]) == href
     assert result.other == payload.other
@@ -85,7 +85,8 @@ defmodule Operately.RichContent.LinkEnrichmentTest do
     docs = Enum.map(tasks, &document(Paths.task_path(ctx.company, &1)))
     track_queries()
     result = LinkEnrichment.enrich(docs, context(ctx))
-    assert Enum.map(result, &text/1) == Enum.map(tasks, & &1.name)
+    assert Enum.map(result, &text/1) == Enum.map(tasks, &("Website - " <> &1.name))
+    assert_receive :resource_query
     assert_receive :resource_query
     assert_receive :resource_query
     refute_receive :resource_query
@@ -94,9 +95,9 @@ defmodule Operately.RichContent.LinkEnrichmentTest do
   test "batches mixed resource types and normalized URL aliases", ctx do
     ctx = Factory.add_goal(ctx, :goal, :space, name: "Goal")
     aliases = [ctx.href, "/#{Paths.company_id(ctx.company)}/projects/#{ctx.project.id}", "/#{Paths.company_id(ctx.company)}/projects/#{Operately.ShortUuid.encode!(ctx.project.id)}"]
-    docs = Enum.map(aliases, &document/1) ++ [document(Paths.goal_path(ctx.company, ctx.goal))]
+    docs = Enum.map(aliases, &document/1) ++ [document(ctx.href <> "?tab=tasks"), document(Paths.goal_path(ctx.company, ctx.goal))]
     track_queries()
-    assert Enum.map(LinkEnrichment.enrich(docs, context(ctx)), &text/1) == ["Website", "Website", "Website", "Goal"]
+    assert Enum.map(LinkEnrichment.enrich(docs, context(ctx)), &text/1) == ["Website", "Website", "Website", "Website - Tasks", "Goal"]
     assert_receive :resource_query
     assert_receive :resource_query
     refute_receive :resource_query
