@@ -5,15 +5,17 @@ import { UnstyledButton } from "../Button/UnstalyedButton";
 import { DateDisplay } from "../DateField";
 import { parseDate } from "../utils/time";
 import FormattedTime, { type FormattedTimePreferences } from "../FormattedTime";
-import { IconChevronDown, IconChevronRight, IconGoal, IconProject } from "../icons";
+import { IconChevronDown, IconChevronRight, IconChevronUp, IconGoal, IconProject } from "../icons";
 import { BlackLink, DimmedLink } from "../Link";
 import { ProgressBar } from "../ProgressBar";
 import { StatusBadge } from "../StatusBadge";
 import { useWindowSizeBreakpoints } from "../utils/useWindowSizeBreakpoint";
 import { formatNumber } from "../utils/formatting";
-import type { WorkMapColumn } from "../ApiTypes";
-import type { VisibleRow, WorkMapV2Item } from "./filterWorkMap";
+import type { WorkMapColumn, WorkMapSort } from "../ApiTypes";
+import type { VisibleRow, WorkMapViewState, WorkMapV2Item } from "./filterWorkMap";
 import { ReviewerField, type ReviewerEditing } from "./ReviewerField";
+
+type TableSorting = Pick<WorkMapViewState, "sort" | "reverseSort"> & { onSort: (sort: WorkMapSort) => void };
 
 export function columnLabels(t: (key: string) => string, showCompletionDate: boolean) {
   return {
@@ -48,6 +50,7 @@ export function Table({
   reviewerEditing,
   quickAdd,
   organize,
+  sorting,
 }: {
   quickAdd?: (item: WorkMapV2Item) => React.ReactNode;
   reviewerEditing?: ReviewerEditing;
@@ -57,6 +60,7 @@ export function Table({
   };
   rows: VisibleRow[];
   columns: WorkMapColumn[];
+  sorting?: TableSorting;
   showCompletionDate?: boolean;
   onToggle: (id: string) => void;
   formattedTimePreferences: FormattedTimePreferences;
@@ -88,10 +92,14 @@ export function Table({
         </colgroup>
         <thead className="h-9 border-b border-surface-outline bg-surface-dimmed text-xs text-content-dimmed dark:bg-[#282b32]">
           <tr>
-            {visibleColumns.map((c) => (
-              <th key={c} scope="col" className="px-1 font-medium first:pl-2 sm:px-3 md:first:pl-4">
-                {labels[c]}
-              </th>
+            {visibleColumns.map((column) => (
+              <ColumnHeader
+                key={column}
+                column={column}
+                label={labels[column]}
+                showCompletionDate={showCompletionDate}
+                sorting={sorting}
+              />
             ))}
           </tr>
         </thead>
@@ -141,6 +149,62 @@ export function Table({
       </table>
     </div>
   );
+}
+
+function ColumnHeader({
+  column,
+  label,
+  showCompletionDate,
+  sorting,
+}: {
+  column: WorkMapColumn;
+  label: string;
+  showCompletionDate: boolean;
+  sorting?: TableSorting;
+}) {
+  const sort = headerSort(column, showCompletionDate);
+  const active = sort !== undefined && sort === sorting?.sort;
+  const descending = (sort === "progress") !== (active && Boolean(sorting?.reverseSort));
+  const Chevron = descending ? IconChevronDown : IconChevronUp;
+
+  return (
+    <th
+      scope="col"
+      aria-sort={active ? (descending ? "descending" : "ascending") : undefined}
+      className="px-1 font-medium first:pl-2 sm:px-3 md:first:pl-4"
+    >
+      {sorting && sort ? (
+        <UnstyledButton
+          className="group/sort flex min-h-8 items-center gap-1 rounded text-left focus-visible:outline-2 focus-visible:outline-brand-1"
+          onClick={() => sorting.onSort(sort)}
+        >
+          {label}
+          <Chevron
+            size={12}
+            aria-hidden
+            className={
+              active ? "shrink-0" : "invisible shrink-0 group-hover/sort:visible group-focus-visible/sort:visible"
+            }
+          />
+        </UnstyledButton>
+      ) : (
+        label
+      )}
+    </th>
+  );
+}
+
+function headerSort(column: WorkMapColumn, showCompletionDate: boolean): WorkMapSort | undefined {
+  switch (column) {
+    case "name":
+    case "status":
+    case "progress":
+      return column;
+    case "due_date":
+      return showCompletionDate ? undefined : column;
+    default:
+      return undefined;
+  }
 }
 
 export function RowName({

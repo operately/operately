@@ -3068,6 +3068,7 @@ export interface UpdateTargetInput {
 export interface WorkMapDefaultView {
   view?: WorkMapView;
   sort?: WorkMapSort;
+  reverseSort?: boolean;
   columns?: WorkMapColumn[];
   showKpis?: boolean;
   filters?: WorkMapFilter[];

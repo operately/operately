@@ -39,12 +39,24 @@ const FILTER_OPERATORS: WorkMapFilterOperator[] = [
 ];
 
 const LEGACY_PARAMS = ["tab", "workType", "lifecycle"];
-const VIEW_PARAMS = ["view", "sort", "columns", "timelineScale", "showKpis", "filters", ...LEGACY_PARAMS];
+const VIEW_PARAMS = [
+  "view",
+  "sort",
+  "reverseSort",
+  "columns",
+  "timelineScale",
+  "showKpis",
+  "filters",
+  ...LEGACY_PARAMS,
+];
 
 export function readView(search: URLSearchParams, defaults: WorkMapViewState, legacy: LegacyFilters): WorkMapViewState {
+  const sort = oneOf(search.get("sort"), SORTS) ?? defaults.sort;
+
   return {
     view: oneOf(search.get("view"), VIEWS) ?? defaults.view,
-    sort: oneOf(search.get("sort"), SORTS) ?? defaults.sort,
+    sort,
+    reverseSort: sort !== "map_order" && (readBoolean(search.get("reverseSort")) ?? defaultReverseSort(sort, defaults)),
     columns: readColumns(search) ?? defaults.columns,
     showKpis: readBoolean(search.get("showKpis")) ?? defaults.showKpis,
     timelineScale: oneOf(search.get("timelineScale"), TIMELINE_SCALES) ?? defaults.timelineScale,
@@ -57,12 +69,19 @@ export function writeView(search: URLSearchParams, view: WorkMapViewState, defau
 
   if (view.view !== defaults.view) result.set("view", view.view);
   if (view.sort !== defaults.sort) result.set("sort", view.sort);
+  if (view.sort !== "map_order" && view.reverseSort !== defaultReverseSort(view.sort, defaults)) {
+    result.set("reverseSort", String(view.reverseSort));
+  }
   if (view.timelineScale !== defaults.timelineScale) result.set("timelineScale", view.timelineScale);
   if (view.showKpis !== defaults.showKpis) result.set("showKpis", String(view.showKpis));
   if (!isSame(view.columns, defaults.columns)) view.columns.forEach((column) => result.append("columns", column));
   if (!isSame(view.filters, defaults.filters)) result.set("filters", JSON.stringify(view.filters));
 
   return result;
+}
+
+function defaultReverseSort(sort: WorkMapSort, defaults: WorkMapViewState) {
+  return sort === defaults.sort && defaults.reverseSort;
 }
 
 export function clearViewParams(search: URLSearchParams) {

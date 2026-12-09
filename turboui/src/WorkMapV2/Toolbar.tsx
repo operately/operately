@@ -14,6 +14,7 @@ interface Props {
   view: WorkMapViewState;
   items: WorkMapV2Item[];
   onChange: (view: WorkMapViewState) => void;
+  onSort: (sort: WorkMapSort) => void;
   onReset: () => void;
   onOrganize?: () => void;
   onSave?: () => void;
@@ -27,6 +28,7 @@ export function Toolbar({
   view,
   items,
   onChange,
+  onSort,
   onReset,
   onSave,
   onOrganize,
@@ -100,12 +102,7 @@ export function Toolbar({
           )}
           <ChoiceGroup label={t("Sort within each goal")} valueLabel={sorts[view.sort]}>
             {(Object.keys(sorts) as WorkMapSort[]).map((sort) => (
-              <CheckChoice
-                key={sort}
-                checked={view.sort === sort}
-                label={sorts[sort]}
-                onChange={() => onChange({ ...view, sort })}
-              />
+              <CheckChoice key={sort} checked={view.sort === sort} label={sorts[sort]} onChange={() => onSort(sort)} />
             ))}
           </ChoiceGroup>
           {!phone && (

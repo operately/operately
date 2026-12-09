@@ -3,6 +3,47 @@ import type { Page } from "playwright";
 
 declare const page: Page;
 
+test("table headers and the Display menu select the same Work Map sort", async () => {
+  await page.setViewportSize({ width: 1440, height: 805 });
+  const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
+  await page.goto(url.href);
+
+  const table = page.getByRole("table");
+  const name = table.getByRole("columnheader", { name: "Name", exact: true });
+  const rowNames = () => table.getByRole("rowheader").getByRole("link").allTextContents();
+  await name.getByRole("button").press("Enter");
+  assert.equal(await name.getAttribute("aria-sort"), "ascending");
+  const alphabetical = await rowNames();
+  assert.equal(alphabetical[0], "Community office hours");
+
+  await name.getByRole("button").click();
+  assert.equal(await name.getAttribute("aria-sort"), "descending");
+  assert.equal(
+    await name.getByRole("button").evaluate((button) => getComputedStyle(button).textDecorationLine),
+    "none",
+  );
+  const reverseAlphabetical = await rowNames();
+  assert.equal(reverseAlphabetical[0], "Ship Nexus Dynamics v1.2");
+
+  await page.getByRole("button", { name: "Display", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Sort within each goal/ }).press("ArrowRight");
+  assert.equal(
+    await page.getByRole("menuitemcheckbox", { name: "Name", exact: true }).getAttribute("aria-checked"),
+    "true",
+  );
+  await page.getByRole("menuitemcheckbox", { name: "Progress", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+
+  const progress = table.getByRole("columnheader", { name: "Progress", exact: true });
+  assert.equal(await progress.getAttribute("aria-sort"), "descending");
+  assert.equal(await name.getAttribute("aria-sort"), null);
+  await progress.getByRole("button").click();
+  assert.equal(await progress.getAttribute("aria-sort"), "ascending");
+  await progress.getByRole("button").click();
+  assert.equal(await progress.getAttribute("aria-sort"), "descending");
+});
+
 test("Work Map status badges have a visible border", async () => {
   const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
   await page.goto(url.href);
