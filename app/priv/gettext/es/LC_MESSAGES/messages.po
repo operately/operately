@@ -5273,6 +5273,11 @@ msgid "<date/> at <time/>"
 msgstr "<date/> a las <time/>"
 
 #.frontend
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:191
+msgid "<goal>Add a goal</goal> to track a result."
+msgstr "<goal>Añade un objetivo</goal> para seguir el avance hacia un resultado."
+
+#.frontend
 #: assets/js/pages/GoalActivityPage/AckCTA.tsx:47
 #: assets/js/pages/ProjectRetrospectivePage/page.tsx:126
 msgid "<icon/>Acknowledged by %{fullName}"
@@ -20659,10 +20664,10 @@ msgstr "¿Iniciar el mantenimiento del índice de búsqueda?"
 msgid "Start with a blank project"
 msgstr "Empezar con un proyecto en blanco"
 
-#.frontend
-#: ../turboui/src/WorkMap/components/ZeroState.tsx:163
-msgid "Start with something your team is already working on."
-msgstr "Empieza con algo en lo que tu equipo ya esté trabajando."
+#~ #.frontend
+#~ #: ../turboui/src/WorkMap/components/ZeroState.tsx:163
+#~ msgid "Start with something your team is already working on."
+#~ msgstr "Empieza con algo en lo que tu equipo ya esté trabajando."
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:73
@@ -21503,6 +21508,11 @@ msgstr "El cliente MCP ya no puede acceder a tu cuenta."
 #: lib/operately_web/controllers/mcp_oauth_controller.ex:201
 msgid "The OAuth client is not registered for this Operately MCP server."
 msgstr "El cliente OAuth no está registrado para este servidor Operately MCP."
+
+#.frontend
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:168
+msgid "The Work Map shows your team's projects and goals."
+msgstr "El mapa de objetivos y proyectos te muestra los proyectos y objetivos de tu equipo."
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:31
@@ -23102,10 +23112,10 @@ msgstr "Sigue las métricas clave de este espacio y registra valores a lo largo 
 msgid "Track the numbers this space cares about and log updates on a weekly or monthly cadence."
 msgstr "Sigue las cifras importantes para este espacio y registra valores cada semana o cada mes."
 
-#.frontend
-#: ../turboui/src/WorkMap/components/ZeroState.tsx:191
-msgid "Tracking an outcome instead? <goal>Add a goal</goal>."
-msgstr "¿Quieres seguir un resultado? <goal>Añade un objetivo</goal>."
+#~ #.frontend
+#~ #: ../turboui/src/WorkMap/components/ZeroState.tsx:191
+#~ msgid "Tracking an outcome instead? <goal>Add a goal</goal>."
+#~ msgstr "¿Quieres seguir un resultado? <goal>Añade un objetivo</goal>."
 
 #.frontend
 #: assets/js/pages/CompanyAdminTrustedEmailDomainsPage/page.tsx:19

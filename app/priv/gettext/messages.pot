@@ -5152,6 +5152,11 @@ msgid "<date/> at <time/>"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:191
+msgid "<goal>Add a goal</goal> to track a result."
+msgstr ""
+
+#.frontend
 #: assets/js/pages/GoalActivityPage/AckCTA.tsx:47
 #: assets/js/pages/ProjectRetrospectivePage/page.tsx:126
 msgid "<icon/>Acknowledged by %{fullName}"
@@ -20180,11 +20185,6 @@ msgid "Start with a blank project"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/WorkMap/components/ZeroState.tsx:163
-msgid "Start with something your team is already working on."
-msgstr ""
-
-#.frontend
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:73
 msgid "Start with this template and customize it for your team."
 msgstr ""
@@ -21017,6 +21017,11 @@ msgstr ""
 #.elixir
 #: lib/operately_web/controllers/mcp_oauth_controller.ex:201
 msgid "The OAuth client is not registered for this Operately MCP server."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:168
+msgid "The Work Map shows your team's projects and goals."
 msgstr ""
 
 #.frontend
@@ -22580,11 +22585,6 @@ msgstr ""
 #: ../turboui/src/SpaceKpisPage/KpiSummaryCard.tsx:119
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:71
 msgid "Track the numbers this space cares about and log updates on a weekly or monthly cadence."
-msgstr ""
-
-#.frontend
-#: ../turboui/src/WorkMap/components/ZeroState.tsx:191
-msgid "Tracking an outcome instead? <goal>Add a goal</goal>."
 msgstr ""
 
 #.frontend
