@@ -2503,6 +2503,7 @@ export interface ResourceHubFile {
   type: string;
   size?: number | null;
   blob?: Blob | null;
+  originalBlobUrl?: string | null;
   pathToFile?: ResourceHubFolder[] | null;
 }
 

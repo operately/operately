@@ -1,6 +1,7 @@
 import { uploadFile } from "./uploadFile";
 import { resizeImage } from "./utils";
 import { uploadFilesWithPreviews } from "./uploadFiles";
+import { createVideoThumbnail } from "./videoThumbnail";
 import type { AddFileUploadItem } from "turboui";
 
 jest.mock("./uploadFile", () => ({
@@ -9,6 +10,10 @@ jest.mock("./uploadFile", () => ({
 
 jest.mock("./utils", () => ({
   resizeImage: jest.fn(),
+}));
+
+jest.mock("./videoThumbnail", () => ({
+  createVideoThumbnail: jest.fn(),
 }));
 
 const uploadBlob = uploadFile as jest.Mock;
@@ -54,6 +59,19 @@ test("uploads an image and its generated preview", async () => {
   expect(uploadBlob).toHaveBeenNthCalledWith(1, image, expect.any(Function));
   expect(uploadBlob).toHaveBeenNthCalledWith(2, preview, expect.any(Function));
   expect(persist).toHaveBeenCalledWith([expect.objectContaining({ blobId: "blob-1", previewBlobId: "preview-1" })]);
+});
+
+test("uploads the original video when a thumbnail cannot be generated", async () => {
+  const video = new File(["video"], "Launch.webm", { type: "video/webm" });
+  const persist = jest.fn().mockResolvedValue(undefined);
+  jest.mocked(createVideoThumbnail).mockResolvedValue(undefined);
+  uploadBlob.mockResolvedValueOnce({ id: "video-1" });
+
+  await uploadFilesWithPreviews({ items: [uploadItem(video)], setProgress: jest.fn(), persist });
+
+  expect(uploadBlob).toHaveBeenCalledTimes(1);
+  expect(uploadBlob).toHaveBeenCalledWith(video, expect.any(Function));
+  expect(persist).toHaveBeenCalledWith([expect.objectContaining({ blobId: "video-1", previewBlobId: undefined })]);
 });
 
 test("completes progress without NaN when uploading zero-byte files", async () => {

@@ -5419,6 +5419,17 @@
           },
           {
             "default": null,
+            "name": "original_blob_url",
+            "type": {
+              "name": "string",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
             "name": "path_to_file",
             "type": {
               "item": {

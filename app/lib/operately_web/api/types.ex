@@ -2049,6 +2049,7 @@ defmodule OperatelyWeb.Api.Types do
     field :type, :string, null: false
     field? :size, :integer, null: true
     field? :blob, :blob, null: true
+    field? :original_blob_url, :string, null: true
     field? :path_to_file, list_of(:resource_hub_folder), null: true
   end
 

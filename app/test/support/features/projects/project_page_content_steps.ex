@@ -19,6 +19,10 @@ defmodule Operately.Support.Features.Projects.ProjectPageContentSteps do
     UI.visit(ctx, Paths.space_work_map_path(ctx.company, ctx.space) <> "?tab=projects")
   end
 
+  step :visit_project_docs_and_files, ctx do
+    UI.visit(ctx, Paths.project_path(ctx.company, ctx.project, tab: "docs-and-files"))
+  end
+
   step :visit_task, ctx do
     ctx
     |> UI.visit(Paths.task_path(ctx.company, ctx.task))
@@ -118,6 +122,12 @@ defmodule Operately.Support.Features.Projects.ProjectPageContentSteps do
   end
 
   step :upload_project_file, ctx do
+    ctx
+    |> upload_project_file("README.md")
+    |> assert_uploaded_project_file()
+  end
+
+  step :upload_project_file, ctx, relative_path do
     # The picker creates a detached input; expose it to WebDriver without opening
     # the operating system file dialog. The real upload pipeline still runs.
     script = """
@@ -135,10 +145,9 @@ defmodule Operately.Support.Features.Projects.ProjectPageContentSteps do
     |> then(fn ctx -> UI.execute("prepare_file_picker", ctx, fn session -> Wallaby.Browser.execute_script(session, script) end) end)
     |> UI.click(testid: "add-options")
     |> UI.click(testid: "upload-files")
-    |> UI.upload_file(testid: "project-file-upload", path: "/home/dev/app/README.md")
+    |> UI.upload_file(testid: "project-file-upload", path: Path.join("/home/dev/app", relative_path))
     |> UI.click(testid: "submit")
     |> UI.refute_has(testid: "submit")
-    |> assert_uploaded_project_file()
   end
 
   step :assert_uploaded_project_file, ctx do
@@ -150,5 +159,16 @@ defmodule Operately.Support.Features.Projects.ProjectPageContentSteps do
       blob = Operately.Repo.get!(Operately.Blobs.Blob, file.blob_id)
       assert blob.status == :uploaded
     end)
+  end
+
+  step :assert_uploaded_video_thumbnail, ctx, filename do
+    ctx = UI.assert_has(ctx, css: "img[alt='#{filename}']")
+    file = Operately.Repo.get_by!(Operately.ResourceHubs.File, author_id: ctx.creator.id, name: filename) |> Operately.Repo.preload([:blob, :preview_blob])
+
+    assert file.blob.content_type == "video/webm"
+    assert file.preview_blob.content_type == "image/jpeg"
+    assert file.preview_blob.status == :uploaded
+
+    ctx
   end
 end
