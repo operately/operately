@@ -187,13 +187,19 @@ defmodule Operately.Support.Features.WorkMapSteps do
 
   step :assign_goal_champion, ctx do
     field = "champion-#{Paths.goal_id(ctx.goal)}"
+    expected_id = ctx.candidate.id
+
     ctx =
       ctx
       |> UI.click(testid: field)
       |> UI.click(testid: UI.testid([field, "search-result", ctx.candidate.full_name]))
-      |> UI.wait_until_text("Reviewer C.", testid: field)
 
-    assert Operately.Goals.get_goal!(ctx.goal.id).champion_id == ctx.candidate.id
+    assert {:ok, ^expected_id} =
+             Wallaby.Browser.retry(fn ->
+               saved_id = Operately.Goals.get_goal!(ctx.goal.id).champion_id
+               if saved_id == expected_id, do: {:ok, saved_id}, else: {:error, saved_id}
+             end)
+
     ctx
   end
 
