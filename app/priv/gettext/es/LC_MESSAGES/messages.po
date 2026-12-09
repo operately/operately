@@ -2945,7 +2945,7 @@ msgstr[0] "%{count} resultado disponible."
 msgstr[1] "%{count} resultados disponibles."
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:97
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:111
 msgid "%{count} shown"
 msgstr "%{count} visibles"
 
@@ -8422,7 +8422,7 @@ msgid "Column deleted"
 msgstr "Columna eliminada"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:97
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:111
 msgid "Columns"
 msgstr "Columnas"
 
@@ -12879,6 +12879,11 @@ msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this li
 msgstr "Hola, %{name}. Te he invitado a unirte a %{company} en Operately. Usa este enlace para terminar de configurar tu cuenta: %{link}"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:54
+msgid "Hidden at this width"
+msgstr "Oculta con este ancho"
+
+#.frontend
 #: ../turboui/src/TaskBoard/components/TaskList.tsx:191
 msgid "Hide completed"
 msgstr "Ocultar completados"
@@ -12887,6 +12892,11 @@ msgstr "Ocultar completados"
 #: ../turboui/src/CommentSection/CommentInput.tsx:301
 msgid "Hide list"
 msgstr "Ocultar lista"
+
+#.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:72
+msgid "Hide more columns to make room."
+msgstr "Oculta más columnas para hacer espacio."
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:308
@@ -14427,7 +14437,7 @@ msgid "Managers have full access to resources in this space, including team and 
 msgstr "Los administradores tienen acceso completo a los recursos de este espacio, incluida la gestión del equipo y del acceso."
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:40
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:52
 msgid "Map order"
 msgstr "Orden del mapa"
 
@@ -16507,7 +16517,7 @@ msgid "Org Chart"
 msgstr "Organigrama"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:134
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:102
 msgid "Organize"
 msgstr "Organizar"
 
@@ -18251,6 +18261,11 @@ msgid "Remove from goal"
 msgstr "Quitar del objetivo"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:76
+msgid "Remove from selection"
+msgstr "Quitar de la selección"
+
+#.frontend
 #: assets/js/pages/SpaceAccessManagementPage/page.tsx:229
 msgid "Remove from space"
 msgstr "Quitar del espacio"
@@ -18481,6 +18496,11 @@ msgid "Repeat password"
 msgstr "Repite la contraseña"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:68
+msgid "Replace %{column}"
+msgstr "Reemplazar «%{column}»"
+
+#.frontend
 #: ../turboui/src/ContributorsSection/ContributorModal.tsx:114
 msgid "Replace contributor"
 msgstr "Reemplazar colaborador"
@@ -18571,17 +18591,17 @@ msgstr "Instrucciones para restablecer la contraseña"
 #~ msgstr "Restablecer el orden de las tareas"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:129
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:132
 msgid "Reset to company default"
 msgstr "Restablecer la vista de la empresa"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:129
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:132
 msgid "Reset to space default"
 msgstr "Restablecer la vista del espacio"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:77
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:48
 msgid "Reset view"
 msgstr "Restablecer vista"
 
@@ -19891,7 +19911,7 @@ msgid "Set date"
 msgstr "Establecer fecha"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:125
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:128
 msgid "Set default view for %{name}"
 msgstr "Establecer como vista predeterminada de %{name}"
 
@@ -20090,7 +20110,7 @@ msgstr[0] "Mostrar 1 más"
 msgstr[1] "Mostrar %{count} más"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:118
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:121
 msgid "Show KPIs"
 msgstr "Mostrar KPI"
 
@@ -20398,7 +20418,7 @@ msgid "Sort results"
 msgstr "Ordenar resultados"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:87
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:105
 msgid "Sort within each goal"
 msgstr "Orden dentro de cada objetivo"
 

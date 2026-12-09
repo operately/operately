@@ -9,10 +9,13 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     ({ item, contextOnly }) => !contextOnly && item.state !== "closed" && item.status === "pending",
   );
   const statusWidths = phone ? { compact: 96, wide: 128 } : { compact: 124, wide: 168 };
+  const progressWidth = phone ? 80 : 94;
+  // Names can wrap on phones. Leave room for the default Status and Progress columns.
+  const nameWidth = phone ? Math.max(112, Math.min(352, width - statusWidths.wide - progressWidth)) : 352;
   const minimums: Record<WorkMapColumn, number> = {
-    name: 352,
+    name: nameWidth,
     status: hasPendingCheckIn ? statusWidths.wide : statusWidths.compact,
-    progress: phone ? 80 : 94,
+    progress: progressWidth,
     due_date: 110,
     space: 108,
     champion: 112,
@@ -20,6 +23,8 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     next_step: 152,
   };
   const visibleColumns = columnsThatFit(columns, minimums, width);
+  const defaultOrder = mapColumns.filter((column) => columns.includes(column));
+  const usesDefaultOrder = columns.every((column, index) => column === defaultOrder[index]);
 
   // Match the wide layout when there is room. Share the remaining width between
   // flexible detail columns as the table approaches their minimum widths.
@@ -38,14 +43,28 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     widths[column] += (preferred[column] - minimums[column]) * share;
   }
 
-  function canToggle(column: WorkMapColumn) {
-    if (column === "name") return false;
-    return columns.includes(column)
-      ? visibleColumns.includes(column)
-      : columnsThatFit([...columns, column], minimums, width).includes(column);
+  function showColumn(column: WorkMapColumn, replacing?: WorkMapColumn) {
+    if (!replacing && columns.includes(column)) return undefined;
+
+    const remaining = columns.filter((c) => c !== column && c !== replacing);
+    let selected = [...remaining, column];
+    if (replacing) {
+      // Keep the requested column ahead of temporarily hidden selections after a swap.
+      const shown = remaining.filter((c) => visibleColumns.includes(c));
+      const hidden = remaining.filter((c) => !visibleColumns.includes(c));
+      selected = [...shown, column, ...hidden];
+    } else if (usesDefaultOrder) {
+      selected = mapColumns.filter((c) => selected.includes(c));
+    }
+    const shown = columnsThatFit(selected, minimums, width);
+    // Adding a column must keep every visible column except the one the user chose to replace.
+    if (shown.includes(column) && visibleColumns.every((c) => c === replacing || shown.includes(c))) {
+      return selected;
+    }
+    return undefined;
   }
 
-  return { phone, visibleColumns, widths: { ...widths, name: "auto" }, canToggle };
+  return { phone, visibleColumns, widths: { ...widths, name: "auto" }, showColumn };
 }
 
 function columnsThatFit(columns: WorkMapColumn[], minimums: Record<WorkMapColumn, number>, width: number) {
@@ -53,11 +72,11 @@ function columnsThatFit(columns: WorkMapColumn[], minimums: Record<WorkMapColumn
   const fitted = new Set(primaryColumns.filter((column) => columns.includes(column)));
   let remaining = width - Array.from(fitted).reduce((sum, column) => sum + minimums[column], 0);
 
-  for (const column of mapColumns) {
-    if (fitted.has(column) || !columns.includes(column) || minimums[column] > remaining) continue;
+  for (const column of columns) {
+    if (fitted.has(column) || minimums[column] > remaining) continue;
     fitted.add(column);
     remaining -= minimums[column];
   }
 
-  return columns.filter((column) => fitted.has(column));
+  return mapColumns.filter((column) => fitted.has(column));
 }
