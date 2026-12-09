@@ -17103,64 +17103,6 @@
           },
           {
             "default": null,
-            "name": "notifications",
-            "type": {
-              "item": {
-                "name": "notification",
-                "kind": "named"
-              },
-              "kind": "list"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "project",
-            "type": {
-              "name": "project",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "project_permissions",
-            "type": {
-              "name": "project_permissions",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "space",
-            "type": {
-              "name": "space",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
-            "name": "can_comment",
-            "type": {
-              "name": "boolean",
-              "kind": "named"
-            },
-            "optional": true,
-            "nullable": false,
-            "has_default": false
-          },
-          {
-            "default": null,
             "name": "acknowledged_at",
             "type": {
               "name": "datetime",

@@ -192,19 +192,22 @@ defmodule OperatelyWeb.Api.Companies.GetActivityTest do
       |> Factory.add_project(:project, :space)
     end
 
-    test "project discussions with a suspended contributor", ctx do
+    test "loads potential subscribers for a project activity thread with a suspended contributor", ctx do
+      ctx = Factory.add_project_contributor(ctx, :contributor, :project, :as_person)
       ctx = Factory.add_project_contributor(ctx, :suspended_contributor, :project, :as_person)
       ctx = Factory.suspend_company_member(ctx, :suspended_contributor)
-      ctx = Factory.add_project_discussion(ctx, :discussion, :project)
+      Factory.pause_project(ctx, :project)
 
-      activity =
-        from(a in Operately.Activities.Activity, where: a.action == "project_discussion_submitted")
-        |> Repo.one!()
+      activity = Repo.get_by!(Operately.Activities.Activity, action: "project_pausing")
 
-      assert {200, _res} = query(ctx.conn, [:companies, :get_activity], %{
+      assert {200, %{activity: %{comment_thread: %{potential_subscribers: subscribers}}}} = query(ctx.conn, [:companies, :get_activity], %{
         id: Paths.activity_id(activity),
         include_potential_subscribers: true,
       })
+
+      subscriber_ids = Enum.map(subscribers, & &1.person.id)
+      assert Paths.person_id(ctx.contributor) in subscriber_ids
+      refute Paths.person_id(ctx.suspended_contributor) in subscriber_ids
     end
   end
 

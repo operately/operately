@@ -9,7 +9,7 @@ defmodule Operately.Activities.Notifications.ProjectPausing do
   alias Operately.Projects.Notifications
 
   def dispatch(activity) do
-    subscriber_ids = Notifications.get_discussion_subscribers(activity.comment_thread_id, ignore: [activity.author_id])
+    subscriber_ids = Notifications.get_thread_subscribers(activity.comment_thread_id, ignore: [activity.author_id])
 
     subscriber_ids
     |> Enum.uniq_by(& &1)

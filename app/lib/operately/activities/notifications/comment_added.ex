@@ -29,6 +29,6 @@ defmodule Operately.Activities.Notifications.CommentAdded do
   end
 
   defp thread_subscribers(%{"project_id" => project_id}, thread_id, author_id) when is_binary(project_id) do
-    Projects.Notifications.get_discussion_subscribers(thread_id, ignore: [author_id])
+    Projects.Notifications.get_thread_subscribers(thread_id, ignore: [author_id])
   end
 end

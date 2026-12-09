@@ -17,7 +17,7 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Projects.Discussions.Upda
   @impl true
   def inputs(ctx) do
     %{
-      id: Paths.comment_thread_id(ctx.project_discussion),
+      id: Paths.message_id(ctx.project_discussion),
       title: "Updated Title",
       message: rich_text_string("Updated content")
     }

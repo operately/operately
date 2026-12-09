@@ -39,7 +39,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       ctx = Factory.log_in_person(ctx, :creator)
       ctx = Factory.add_project_discussion(ctx, :discussion, :project)
 
-      id = Paths.comment_thread_id(ctx.discussion)
+      id = Paths.message_id(ctx.discussion)
 
       assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
       assert res.discussion.id == id
@@ -55,7 +55,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: Paths.message_id(ctx.space_post), title: "Edited", message: RichText.rich_text("Edited", :as_string)})
 
       assert {200, %{discussions: [discussion]}} = query(ctx.conn, [:projects, :list_discussions], %{project_id: Paths.project_id(ctx.project)})
-      assert discussion.id == Paths.comment_thread_id(ctx.discussion)
+      assert discussion.id == Paths.message_id(ctx.discussion)
     end
 
     test "a space member cannot open or edit a discussion in a private project", ctx do
@@ -66,7 +66,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
         |> Factory.add_project_discussion(:discussion, :private_project)
         |> Factory.log_in_person(:viewer)
 
-      id = Paths.comment_thread_id(ctx.discussion)
+      id = Paths.message_id(ctx.discussion)
       assert {404, _} = query(ctx.conn, [:projects, :get_discussion], %{id: id})
       assert {404, _} = mutation(ctx.conn, [:projects, :update_discussion], %{id: id, title: "Edited", message: RichText.rich_text("Edited", :as_string)})
 
@@ -80,7 +80,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       ctx = Factory.log_in_person(ctx, :creator)
       ctx = Factory.add_project_discussion(ctx, :discussion, :project)
 
-      id = Paths.comment_thread_id(ctx.discussion)
+      id = Paths.message_id(ctx.discussion)
 
       assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{id: id, include_space: true})
       assert res.discussion.space.id == Paths.space_id(ctx.marketing)
@@ -92,7 +92,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       ctx = Factory.add_project_discussion(ctx, :discussion, :project)
       ctx = Factory.log_in_person(ctx, :contributor)
 
-      id = Paths.comment_thread_id(ctx.discussion)
+      id = Paths.message_id(ctx.discussion)
 
       assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{id: id, include_space: true})
       assert res.discussion.space == nil
@@ -104,7 +104,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       ctx = Factory.suspend_company_member(ctx, :suspended_contributor)
       ctx = Factory.add_project_discussion(ctx, :discussion, :project)
 
-      id = Paths.comment_thread_id(ctx.discussion)
+      id = Paths.message_id(ctx.discussion)
 
       assert {200, res} = query(ctx.conn, [:projects, :get_discussion], %{
         id: id,
@@ -346,7 +346,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       ctx = Factory.add_project_discussion(ctx, :discussion, :project)
 
       inputs = %{
-        id: Paths.comment_thread_id(ctx.discussion),
+        id: Paths.message_id(ctx.discussion),
         title: "Updated Discussion Title",
         message: RichText.rich_text("Updated content", :as_string)
       }
@@ -366,7 +366,7 @@ defmodule OperatelyWeb.Api.Projects.DiscussionsTest do
       assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, ctx.author)
 
       new_body = RichText.rich_text("Updated content")
-      inputs = %{id: Paths.comment_thread_id(discussion), title: "Updated title", message: Jason.encode!(new_body)}
+      inputs = %{id: Paths.message_id(discussion), title: "Updated title", message: Jason.encode!(new_body)}
 
       assert {200, _} = mutation(ctx.conn, [:projects, :update_discussion], inputs)
       assert %{author_id: nil, title: "Updated title", body: ^new_body} = Repo.reload!(discussion)

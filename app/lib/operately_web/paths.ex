@@ -313,11 +313,11 @@ defmodule OperatelyWeb.Paths do
   end
 
   def project_discussion_path(company = %Company{}, discussion) do
-    create_path([company_id(company), "project-discussions", comment_thread_id(discussion)])
+    create_path([company_id(company), "project-discussions", message_id(discussion)])
   end
 
   def project_discussion_path(company = %Company{}, discussion, comment = %Comment{}) do
-    discussion_with_comment = comment_thread_id(discussion) <> "#" <> comment_id(comment)
+    discussion_with_comment = message_id(discussion) <> "#" <> comment_id(comment)
 
     create_path([company_id(company), "project-discussions", discussion_with_comment])
   end

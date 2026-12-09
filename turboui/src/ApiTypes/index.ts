@@ -1481,11 +1481,6 @@ export interface CommentThread {
   author?: Person | null;
   subscriptionList?: SubscriptionList | null;
   potentialSubscribers?: Subscriber[] | null;
-  notifications?: Notification[];
-  project?: Project;
-  projectPermissions?: ProjectPermissions;
-  space?: Space;
-  canComment?: boolean;
   acknowledgedAt?: string | null;
   acknowledgedBy?: Person | null;
 }
