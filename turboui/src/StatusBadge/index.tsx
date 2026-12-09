@@ -8,7 +8,14 @@ import classNames from "../utils/classnames";
 
 export type { BadgeStatus };
 
-export function StatusBadge({ status, hideIcon = false, className = "", style, customLabel }: StatusBadgeProps) {
+export function StatusBadge({
+  status,
+  hideIcon = false,
+  className = "",
+  style,
+  customLabel,
+  testId,
+}: StatusBadgeProps) {
   const { t } = useTranslation();
 
   if (isStatusOption(status)) {
@@ -30,6 +37,7 @@ export function StatusBadge({ status, hideIcon = false, className = "", style, c
           className,
         )}
         style={style}
+        data-test-id={testId}
       >
         {!hideIcon && <IconComponent size={12} className={classNames("mr-1 flex-shrink-0", textColor)} />}
         {label}
@@ -44,6 +52,7 @@ export function StatusBadge({ status, hideIcon = false, className = "", style, c
     <span
       className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium whitespace-nowrap ${bgColor} ${textColor} border ${borderColor} shadow-sm ${className}`}
       style={style}
+      data-test-id={testId}
     >
       {icon}
       {customLabel || label}
