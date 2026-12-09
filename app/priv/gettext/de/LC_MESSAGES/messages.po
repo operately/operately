@@ -2946,7 +2946,7 @@ msgstr[0] "%{count} Ergebnis verfügbar."
 msgstr[1] "%{count} Ergebnisse verfügbar."
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:97
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:111
 msgid "%{count} shown"
 msgstr "%{count} sichtbar"
 
@@ -8423,7 +8423,7 @@ msgid "Column deleted"
 msgstr "Spalte gelöscht"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:97
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:111
 msgid "Columns"
 msgstr "Spalten"
 
@@ -12880,6 +12880,11 @@ msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this li
 msgstr "Hallo %{name}, ich habe dich zu %{company} auf Operately eingeladen. Schließe über diesen Link die Einrichtung deines Kontos ab: %{link}"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:54
+msgid "Hidden at this width"
+msgstr "Bei dieser Breite ausgeblendet"
+
+#.frontend
 #: ../turboui/src/TaskBoard/components/TaskList.tsx:191
 msgid "Hide completed"
 msgstr "Abgeschlossene ausblenden"
@@ -12888,6 +12893,11 @@ msgstr "Abgeschlossene ausblenden"
 #: ../turboui/src/CommentSection/CommentInput.tsx:301
 msgid "Hide list"
 msgstr "Liste ausblenden"
+
+#.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:72
+msgid "Hide more columns to make room."
+msgstr "Blende weitere Spalten aus, um Platz zu schaffen."
 
 #.frontend
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:308
@@ -14428,7 +14438,7 @@ msgid "Managers have full access to resources in this space, including team and 
 msgstr "Die Arbeitsbereichsverwaltung hat Vollzugriff auf die Inhalte dieses Arbeitsbereichs, einschließlich Team- und Zugriffsverwaltung."
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:40
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:52
 msgid "Map order"
 msgstr "Kartenreihenfolge"
 
@@ -16508,7 +16518,7 @@ msgid "Org Chart"
 msgstr "Organigramm"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:134
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:102
 msgid "Organize"
 msgstr "Anordnen"
 
@@ -18252,6 +18262,11 @@ msgid "Remove from goal"
 msgstr "Aus Ziel entfernen"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:76
+msgid "Remove from selection"
+msgstr "Aus der Auswahl entfernen"
+
+#.frontend
 #: assets/js/pages/SpaceAccessManagementPage/page.tsx:229
 msgid "Remove from space"
 msgstr "Aus Arbeitsbereich entfernen"
@@ -18482,6 +18497,11 @@ msgid "Repeat password"
 msgstr "Passwort wiederholen"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/ColumnChoices.tsx:68
+msgid "Replace %{column}"
+msgstr "„%{column}“ ersetzen"
+
+#.frontend
 #: ../turboui/src/ContributorsSection/ContributorModal.tsx:114
 msgid "Replace contributor"
 msgstr "Mitwirkende Person ersetzen"
@@ -18572,17 +18592,17 @@ msgstr "Anweisungen zum Zurücksetzen des Passworts"
 #~ msgstr "Aufgabenreihenfolge zurücksetzen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:129
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:132
 msgid "Reset to company default"
 msgstr "Firmenstandard wiederherstellen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:129
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:132
 msgid "Reset to space default"
 msgstr "Bereichsstandard wiederherstellen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:77
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:48
 msgid "Reset view"
 msgstr "Ansicht zurücksetzen"
 
@@ -19892,7 +19912,7 @@ msgid "Set date"
 msgstr "Datum festlegen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:125
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:128
 msgid "Set default view for %{name}"
 msgstr "Als Standardansicht für %{name} festlegen"
 
@@ -20091,7 +20111,7 @@ msgstr[0] "1 weiteren Eintrag anzeigen"
 msgstr[1] "%{count} weitere Einträge anzeigen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:118
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:121
 msgid "Show KPIs"
 msgstr "KPIs anzeigen"
 
@@ -20404,7 +20424,7 @@ msgid "Sort results"
 msgstr "Ergebnisse sortieren"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:87
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:105
 msgid "Sort within each goal"
 msgstr "Innerhalb jedes Ziels sortieren"
 

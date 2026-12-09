@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
-import { builtInWorkMapView, mapColumns, ContentListSkeleton, WorkMapV2Page } from "turboui";
+import { builtInWorkMapView, ContentListSkeleton, WorkMapV2Page } from "turboui";
 
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import { useSaveWorkMapDefaultView } from "@/models/workMap";
@@ -11,7 +11,7 @@ import { useCreation } from "./useCreation";
 import { useItemEditing } from "./useItemEditing";
 import { usePaths } from "@/routes/paths";
 import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
-import { readView, writeView, clearViewParams } from "./viewParams";
+import { readView, writeView, clearViewParams, normalizeColumns } from "./viewParams";
 import { readFilters } from "./filters";
 import { useLoadedData } from "./loader";
 
@@ -37,7 +37,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
   const creation = useCreation(workMap, company, space);
   const builtIn = builtInWorkMapView(Boolean(space));
   const defaults = { ...builtIn, ...settings.defaultView };
-  defaults.columns = mapColumns.filter((c) => c === "name" || defaults.columns.includes(c));
+  defaults.columns = normalizeColumns(defaults.columns);
   const view = readView(search, defaults, readFilters(search));
 
   const kpis = useKpiStrip(company, space, settings.canEdit, view.showKpis);
