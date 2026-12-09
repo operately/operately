@@ -1,3 +1,4 @@
+import { areRichTextObjectsEqual } from "../RichContent/contentOps";
 import { restoreRichTextSource } from "../RichContent/restoreSource";
 
 const STORAGE_PREFIX = "operately:rich-text-draft:";
@@ -13,6 +14,7 @@ export interface LocalDraftOptions {
   key?: string;
   enabled?: boolean;
   ttlMs?: number;
+  rebaseOnSave?: boolean;
 }
 
 export function readLocalDraft(options: LocalDraftOptions | undefined, baseContent: any): any | null {
@@ -22,6 +24,10 @@ export function readLocalDraft(options: LocalDraftOptions | undefined, baseConte
   const storage = getLocalStorage();
   if (!storage) return null;
 
+  return readRestorableDraft(storage, key, baseContent, options?.ttlMs)?.content ?? null;
+}
+
+function readRestorableDraft(storage: Storage, key: string, baseContent: unknown, ttlMs = DEFAULT_TTL_MS) {
   const raw = safeRead(storage, key);
   if (!raw) return null;
 
@@ -30,8 +36,6 @@ export function readLocalDraft(options: LocalDraftOptions | undefined, baseConte
     safeRemove(storage, key);
     return null;
   }
-
-  const ttlMs = options?.ttlMs ?? DEFAULT_TTL_MS;
 
   if (Date.now() - payload.updatedAt > ttlMs) {
     safeRemove(storage, key);
@@ -42,7 +46,7 @@ export function readLocalDraft(options: LocalDraftOptions | undefined, baseConte
     return null;
   }
 
-  return restoreRichTextSource(payload.content);
+  return { raw, content: restoreRichTextSource(payload.content) };
 }
 
 export function writeLocalDraft(options: LocalDraftOptions | undefined, content: any, baseContent: any): void {
@@ -57,15 +61,7 @@ export function writeLocalDraft(options: LocalDraftOptions | undefined, content:
     return;
   }
 
-  safeWrite(
-    storage,
-    key,
-    JSON.stringify({
-      content: restoreRichTextSource(content),
-      baseContent: normalizeEmptyContent(baseContent),
-      updatedAt: Date.now(),
-    } satisfies DraftPayload),
-  );
+  safeWrite(storage, key, serializeDraft(content, baseContent));
 }
 
 export function hasLocalDraft(options: LocalDraftOptions | undefined, baseContent: any): boolean {
@@ -80,6 +76,69 @@ export function clearLocalDraft(options: LocalDraftOptions | undefined): void {
   if (!storage) return;
 
   safeRemove(storage, key);
+}
+
+export function openLocalDraft(options: LocalDraftOptions, initialBase: unknown) {
+  const key = storageKey(options);
+  const storage = getLocalStorage();
+  if (!key || !storage) return;
+
+  const restored = readRestorableDraft(storage, key, initialBase, options.ttlMs);
+  let ownedSnapshot = restored?.raw ?? null;
+  let baseContent = initialBase;
+  let latestContent: unknown;
+  let editCount = 0;
+
+  const clear = () => {
+    if (safeRemove(storage, key)) ownedSnapshot = null;
+  };
+
+  const persist = (content: unknown) => {
+    if (contentEquals(content, baseContent) || (!options.rebaseOnSave && isRichTextEmpty(content))) {
+      if (safeRead(storage, key) === ownedSnapshot) clear();
+      return;
+    }
+
+    const snapshot = serializeDraft(content, baseContent);
+    if (safeWrite(storage, key, snapshot)) ownedSnapshot = snapshot;
+  };
+
+  const update = (content: unknown) => {
+    latestContent = content;
+    editCount++;
+    persist(content);
+  };
+
+  const prepareSave = (submittedContent: unknown) => {
+    const editsAtSubmit = editCount;
+
+    return () => {
+      if (options.rebaseOnSave) baseContent = submittedContent;
+      // A different editor may have written to this key while the request was pending.
+      if (safeRead(storage, key) !== ownedSnapshot) return;
+
+      if (editCount === editsAtSubmit || contentEquals(latestContent, submittedContent)) {
+        clear();
+      } else {
+        persist(latestContent);
+      }
+    };
+  };
+
+  return {
+    restoredContent: restored?.content ?? null,
+    update,
+    clear,
+    prepareSave,
+  };
+}
+
+function serializeDraft(content: unknown, baseContent: unknown): string {
+  return JSON.stringify({
+    content: restoreRichTextSource(content),
+    baseContent: normalizeEmptyContent(baseContent),
+    updatedAt: Date.now(),
+  } satisfies DraftPayload);
 }
 
 export function isRichTextEmpty(content: any): boolean {
@@ -144,7 +203,7 @@ function parsePayload(raw: string): DraftPayload | null {
 }
 
 function contentEquals(left: any, right: any): boolean {
-  return JSON.stringify(normalizeEmptyContent(left)) === JSON.stringify(normalizeEmptyContent(right));
+  return areRichTextObjectsEqual(normalizeEmptyContent(left), normalizeEmptyContent(right));
 }
 
 function normalizeEmptyContent(content: any): any {
@@ -159,18 +218,20 @@ function safeRead(storage: Storage, key: string): string | null {
   }
 }
 
-function safeWrite(storage: Storage, key: string, value: string): void {
+function safeWrite(storage: Storage, key: string, value: string): boolean {
   try {
     storage.setItem(key, value);
+    return true;
   } catch {
-    // Local drafts are best-effort only.
+    return false;
   }
 }
 
-function safeRemove(storage: Storage, key: string): void {
+function safeRemove(storage: Storage, key: string): boolean {
   try {
     storage.removeItem(key);
+    return true;
   } catch {
-    // Local drafts are best-effort only.
+    return false;
   }
 }

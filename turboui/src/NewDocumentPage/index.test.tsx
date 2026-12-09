@@ -1,38 +1,17 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router";
 
 import { NewDocumentPage } from "./index";
 import { SubscribersSelector } from "../Subscriptions";
+import { emptyContent } from "../RichContent/contentOps";
+import { clearLocalDraft, writeLocalDraft } from "../RichEditor/localDrafts";
 import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
 import { asSubscriber, genPeople } from "../utils/storybook/genPeople";
 import { i18n, setupTestCatalog } from "../../test/i18n";
 
 setupTestCatalog();
-
-jest.mock("../RichEditor", () => ({
-  Editor: () => <div data-testid="rich-editor" />,
-  useEditor: () => ({
-    editor: {
-      commands: { setContent: jest.fn() },
-      getJSON: () => null,
-    },
-    localDraftRestored: false,
-    clearLocalDraft: () => undefined,
-  }),
-}));
-
-jest.mock("../icons", () => {
-  const HiddenIcon = () => <span aria-hidden="true" />;
-
-  return {
-    IconDots: HiddenIcon,
-    IconSearch: HiddenIcon,
-    IconSlash: HiddenIcon,
-    IconX: HiddenIcon,
-  };
-});
 
 const mockPeople = genPeople(3);
 
@@ -56,6 +35,53 @@ function subscriptionsProps(): SubscribersSelector.Props {
 }
 
 describe("NewDocumentPage", () => {
+  test.each([
+    { outcome: "creation fails", succeeds: false, laterText: null },
+    { outcome: "creation succeeds with later edits", succeeds: true, laterText: "Launch notes with later edits" },
+  ])("restores the unsaved body when $outcome", async ({ succeeds, laterText }) => {
+    const unsavedContent = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Unsaved launch notes" }] }],
+    };
+    const draft = { key: `form:${window.location.pathname}:content` };
+    const request = Promise.withResolvers<boolean>();
+    const onSubmit = jest.fn(() => request.promise);
+    const page = (
+      <MemoryRouter>
+        <NewDocumentPage
+          pageTitle="New Document"
+          navigation={navigation}
+          richTextHandlers={createMockRichEditorHandlers()}
+          cancelLink="/resource-hubs/hub-1"
+          hideSubscriptions
+          onSubmit={onSubmit}
+        />
+      </MemoryRouter>
+    );
+
+    writeLocalDraft(draft, unsavedContent, emptyContent());
+    try {
+      const { container, unmount } = render(page);
+      fireEvent.change(screen.getByRole("textbox"), { target: { value: "Launch Checklist" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save as draft" }));
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      if (laterText) {
+        const editor = container.querySelector('[contenteditable="true"]');
+        if (!editor) throw new Error("Editor did not mount");
+        fireEvent.paste(editor, {
+          clipboardData: { getData: (type: string) => (type === "text/plain" ? laterText : ""), items: [], files: [] },
+        });
+      }
+
+      unmount();
+      await act(async () => request.resolve(succeeds));
+      render(page);
+      expect(screen.getByText(laterText ?? "Unsaved launch notes", { exact: false })).toBeInTheDocument();
+    } finally {
+      clearLocalDraft(draft);
+    }
+  });
+
   test("shows subscriptions, draft action, and discard link", () => {
     render(
       <MemoryRouter>

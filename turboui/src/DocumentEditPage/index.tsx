@@ -30,9 +30,9 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
       }
     },
     cancel: () => navigate(props.cancelLink),
-    submit: async (action: "save" | "publish-draft" = "save") => {
+    submit: (action: "save" | "publish-draft" = "save") => {
       const contentChanged = hasContentChanged(props.initialTitle, props.initialContent, form.values);
-      await props.onSubmit(form.values, { action, contentChanged });
+      return props.onSubmit(form.values, { action, contentChanged });
     },
   });
 
@@ -50,6 +50,7 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
 
             <Forms.RichTextArea
               field="content"
+              rebaseLocalDraftOnSave
               richTextHandlers={props.richTextHandlers}
               placeholder={t("Write here...")}
               hideBorder

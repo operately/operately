@@ -5,7 +5,7 @@ import * as TipTap from "@tiptap/react";
 
 import { isUploadInProgress } from "./Blob";
 import { createRichEditorExtensions } from "./createRichEditorExtensions";
-import { clearLocalDraft, isRichTextEmpty, LocalDraftOptions, readLocalDraft, writeLocalDraft } from "./localDrafts";
+import { isRichTextEmpty, LocalDraftOptions, openLocalDraft } from "./localDrafts";
 import { SearchFn } from "./extensions/MentionPeople";
 import { ResourceSearchFn } from "./extensions/MentionResources";
 import { restoreRichTextSource } from "../RichContent/restoreSource";
@@ -81,6 +81,7 @@ export interface EditorState {
   getJson: () => any;
   localDraftRestored: boolean;
   clearLocalDraft: () => void;
+  prepareLocalDraftSave?: (submittedContent: unknown) => () => void;
 }
 
 const DEFAULT_EDITOR_PROPS: Partial<UseEditorProps> = {
@@ -100,7 +101,12 @@ export function useEditor(props: UseEditorProps): EditorState {
   const [baseContent] = React.useState(() =>
     normalizeRichTextContent(props.editable ? restoreRichTextSource(props.content) : props.content),
   );
-  const [restoredDraft] = React.useState(() => readLocalDraft(props.localDraft, baseContent));
+  const { key, enabled, ttlMs, rebaseOnSave } = props.localDraft ?? {};
+  const draft = React.useMemo(
+    () => openLocalDraft({ key, enabled, ttlMs, rebaseOnSave }, baseContent),
+    [key, enabled, ttlMs, rebaseOnSave, baseContent],
+  );
+  const [restoredDraft] = React.useState(() => draft?.restoredContent ?? null);
   const sourceContent = props.editable ? (restoredDraft ?? baseContent) : baseContent;
   const initialContent = normalizeRichTextContent(props.transformContent?.(sourceContent) ?? sourceContent);
   const [empty, setEmpty] = React.useState(isRichTextEmpty(initialContent));
@@ -181,7 +187,7 @@ export function useEditor(props: UseEditorProps): EditorState {
       setEmpty(editor.state.doc.childCount === 1 && editor.state.doc.firstChild?.childCount === 0);
 
       if (props.editable && !isUploading) {
-        writeLocalDraft(props.localDraft, json, baseContent);
+        draft?.update(json);
       }
 
       if (props.onUpdate) {
@@ -272,8 +278,8 @@ export function useEditor(props: UseEditorProps): EditorState {
   }, [editor, props.editable]);
 
   const clearDraft = React.useCallback(() => {
-    clearLocalDraft(props.localDraft);
-  }, [props.localDraft?.key, props.localDraft?.enabled, props.localDraft?.ttlMs]);
+    draft?.clear();
+  }, [draft]);
 
   React.useEffect(() => {
     if (!editor) return;
@@ -298,6 +304,7 @@ export function useEditor(props: UseEditorProps): EditorState {
     getJson,
     localDraftRestored: Boolean(restoredDraft),
     clearLocalDraft: clearDraft,
+    prepareLocalDraftSave: draft?.prepareSave,
   };
 }
 
