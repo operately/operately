@@ -31,14 +31,14 @@ export function LinkEditPage(props: LinkEditPageNS.Props) {
       }
     },
     cancel: () => navigate(props.cancelLink),
-    submit: async () => {
+    submit: () => {
       const contentChanged = hasContentChanged(
         props.initialTitle,
         props.initialUrl,
         props.initialDescription,
         form.values,
       );
-      await props.onSubmit(form.values, { contentChanged });
+      return props.onSubmit(form.values, { contentChanged });
     },
   });
 
@@ -63,6 +63,7 @@ export function LinkEditPage(props: LinkEditPageNS.Props) {
             <Forms.RichTextArea
               label={t("Notes (optional)")}
               field="description"
+              rebaseLocalDraftOnSave
               richTextHandlers={props.richTextHandlers}
               placeholder={t("Add any notes here...")}
             />

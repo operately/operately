@@ -2,7 +2,7 @@ import {
   clearLocalDraft,
   hasLocalDraft,
   isRichTextEmpty,
-  prepareLocalDraftSave,
+  openLocalDraft,
   readLocalDraft,
   writeLocalDraft,
 } from "./localDrafts";
@@ -86,21 +86,22 @@ describe("local rich text drafts", () => {
     expect(readLocalDraft({ key: "task:1:description" }, changedBase)).toBeNull();
   });
 
-  it("leaves a draft based on another saved version alone", () => {
+  it("leaves a draft written by another editor alone even when both started from the same version", () => {
     const options = { key: "document:1:content", rebaseOnSave: true };
-    const differentBase = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Other" }] }] };
     const differentDraft = {
       type: "doc",
       content: [{ type: "paragraph", content: [{ type: "text", text: "Other draft" }] }],
     };
     writeLocalDraft(options, draftDoc, baseDoc);
-    const confirmSave = prepareLocalDraftSave(options, draftDoc);
-    if (!confirmSave) throw new Error("The submitted draft was not found");
+    const draft = openLocalDraft(options, baseDoc);
+    if (!draft) throw new Error("Local draft storage is unavailable");
+    const confirmSave = draft.prepareSave(draftDoc);
 
-    writeLocalDraft(options, differentDraft, differentBase);
+    writeLocalDraft(options, differentDraft, baseDoc);
     confirmSave();
 
-    expect(readLocalDraft(options, differentBase)).toEqual(differentDraft);
+    expect(readLocalDraft(options, baseDoc)).toEqual(differentDraft);
+    expect(readLocalDraft(options, draftDoc)).toBeNull();
   });
 
   it("removes drafts that match the base content or are empty", () => {

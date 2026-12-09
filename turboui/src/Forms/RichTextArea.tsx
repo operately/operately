@@ -2,7 +2,6 @@ import * as React from "react";
 
 import RichContent from "../RichContent";
 import { Editor, useEditor } from "../RichEditor";
-import { prepareLocalDraftSave } from "../RichEditor/localDrafts";
 import classNames from "../utils/classnames";
 import { useFieldError, useFieldValue, useFormContext } from "./context";
 import { InputField } from "./FieldGroup";
@@ -75,7 +74,7 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
     placeholder: props.placeholder,
     className: contentClassName(props),
     handlers: props.richTextHandlers,
-    localDraft: draftKey ? { key: draftKey } : { enabled: false },
+    localDraft: draftKey ? { key: draftKey, ...(rebaseOnSave && { rebaseOnSave }) } : { enabled: false },
     onBlur: ({ json }) => {
       skipNextContentSync.current = true;
       setValue(json);
@@ -110,12 +109,11 @@ function EditableContent(props: ResolvedRichTextAreaProps & { error: boolean }) 
     setValue(editor.editor.getJSON());
   }, [editor.editor, editor.localDraftRestored, setValue]);
 
+  const prepareLocalDraftSave = editor.prepareLocalDraftSave;
   React.useEffect(() => {
-    if (!draftKey) return;
-    return registerDraftSave((submittedValues) => {
-      return prepareLocalDraftSave({ key: draftKey, rebaseOnSave }, getValueAtPath(submittedValues, field));
-    });
-  }, [draftKey, field, rebaseOnSave, registerDraftSave]);
+    if (!prepareLocalDraftSave) return;
+    return registerDraftSave((submittedValues) => prepareLocalDraftSave(getValueAtPath(submittedValues, field)));
+  }, [field, prepareLocalDraftSave, registerDraftSave]);
 
   return (
     <Editor

@@ -61,22 +61,22 @@ describe("NewDocumentPage", () => {
 
     writeLocalDraft(draft, unsavedContent, emptyContent());
     try {
-      const { unmount } = render(page);
+      const { container, unmount } = render(page);
       fireEvent.change(screen.getByRole("textbox"), { target: { value: "Launch Checklist" } });
       fireEvent.click(screen.getByRole("button", { name: "Save as draft" }));
       expect(onSubmit).toHaveBeenCalledTimes(1);
       if (laterText) {
-        const laterContent = {
-          type: "doc",
-          content: [{ type: "paragraph", content: [{ type: "text", text: laterText }] }],
-        };
-        writeLocalDraft(draft, laterContent, emptyContent());
+        const editor = container.querySelector('[contenteditable="true"]');
+        if (!editor) throw new Error("Editor did not mount");
+        fireEvent.paste(editor, {
+          clipboardData: { getData: (type: string) => (type === "text/plain" ? laterText : ""), items: [], files: [] },
+        });
       }
 
       unmount();
       await act(async () => request.resolve(succeeds));
       render(page);
-      expect(screen.getByText(laterText ?? "Unsaved launch notes")).toBeInTheDocument();
+      expect(screen.getByText(laterText ?? "Unsaved launch notes", { exact: false })).toBeInTheDocument();
     } finally {
       clearLocalDraft(draft);
     }
