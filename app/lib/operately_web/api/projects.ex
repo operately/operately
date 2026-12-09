@@ -441,10 +441,9 @@ defmodule OperatelyWeb.Api.Projects do
       |> Steps.start_transaction()
       |> Steps.find_project(inputs.project_id)
       |> Steps.check_permissions(:has_full_access)
-      |> Steps.delete_discussions(inputs.project_id)
       |> Steps.collect_check_ins(inputs.project_id)
-      |> Steps.delete_comments()
-      |> Steps.delete_reactions()
+      |> Steps.delete_check_in_comments()
+      |> Steps.delete_check_in_reactions()
       |> Steps.delete_project()
       |> Steps.commit()
       |> Steps.broadcast_project_update()
@@ -911,13 +910,6 @@ defmodule OperatelyWeb.Api.Projects do
     defp get_champion_id(nil), do: nil
     defp get_champion_id(champion), do: champion.id
 
-    def delete_discussions(multi, project_id) do
-      Ecto.Multi.run(multi, :discussions, fn _, _ ->
-        {_count, discussions} = Operately.Projects.delete_project_discussions(project_id)
-        {:ok, discussions}
-      end)
-    end
-
     def collect_check_ins(multi, project_id) do
       Ecto.Multi.run(multi, :check_ins, fn _, _ ->
         check_ins = Operately.Projects.list_check_ins(project_id) |> Enum.map(& &1.id)
@@ -925,24 +917,16 @@ defmodule OperatelyWeb.Api.Projects do
       end)
     end
 
-    def delete_comments(multi) do
-      Ecto.Multi.run(multi, :comments, fn _, changes ->
-        %{discussions: discussion_ids, check_ins: check_in_ids} = changes
-        discussion_ids = discussion_ids || []
-        check_in_ids = check_in_ids || []
-
-        {_count, comments} = Operately.Updates.delete_comments(discussion_ids ++ check_in_ids)
+    def delete_check_in_comments(multi) do
+      Ecto.Multi.run(multi, :comments, fn _, %{check_ins: check_in_ids} ->
+        {_count, comments} = Operately.Updates.delete_comments(check_in_ids)
         {:ok, comments}
       end)
     end
 
-    def delete_reactions(multi) do
-      Ecto.Multi.run(multi, :reactions, fn _, changes ->
-        %{discussions: discussion_ids, check_ins: check_in_ids} = changes
-        discussion_ids = discussion_ids || []
-        check_in_ids = check_in_ids || []
-
-        {_count, reactions} = Operately.Updates.delete_reactions(discussion_ids ++ check_in_ids)
+    def delete_check_in_reactions(multi) do
+      Ecto.Multi.run(multi, :reactions, fn _, %{check_ins: check_in_ids} ->
+        {_count, reactions} = Operately.Updates.delete_reactions(check_in_ids)
         {:ok, reactions}
       end)
     end
