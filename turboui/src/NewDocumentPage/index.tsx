@@ -64,9 +64,7 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
         addError("content", t("Content is required"));
       }
     },
-    submit: async (isDraft?: boolean) => {
-      await props.onSubmit(form.values, { isDraft: Boolean(isDraft) });
-    },
+    submit: (isDraft?: boolean) => props.onSubmit(form.values, { isDraft: Boolean(isDraft) }),
   });
 
   return (

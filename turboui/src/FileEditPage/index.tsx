@@ -25,13 +25,13 @@ export function FileEditPage(props: FileEditPageNS.Props) {
       }
     },
     cancel: () => navigate(props.cancelLink),
-    submit: async () => {
+    submit: () => {
       const values = {
         title: withExtension(form.values.title, extension),
         description: form.values.description,
       };
       const contentChanged = hasContentChanged(props.initialTitle, props.initialDescription, values);
-      await props.onSubmit(values, { contentChanged });
+      return props.onSubmit(values, { contentChanged });
     },
   });
 
@@ -43,6 +43,7 @@ export function FileEditPage(props: FileEditPageNS.Props) {
             <Forms.TitleInput field="title" placeholder={t("Title...")} />
             <Forms.RichTextArea
               field="description"
+              rebaseLocalDraftOnSave
               richTextHandlers={props.richTextHandlers}
               placeholder={t("Write here...")}
               hideBorder
