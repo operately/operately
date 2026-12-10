@@ -158,6 +158,9 @@ defmodule Operately.Activities.ContextAutoAssigner do
     end)
   end
 
+  # The notification recipient is the only viewer of a reaction activity.
+  defp fetch_context(%{action: "reaction_received"}), do: nil
+
   defp fetch_context(activity) do
     cond do
       activity.action in @deprecated_actions -> :ok

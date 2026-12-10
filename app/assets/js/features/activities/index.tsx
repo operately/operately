@@ -335,12 +335,14 @@ import ProjectMilestoneUpdating from "./ProjectMilestoneUpdating";
 import GoalCheckAdding from "./GoalCheckAdding";
 import GoalCheckRemoving from "./GoalCheckRemoving";
 import GoalCheckToggled from "./GoalCheckToggled";
+import ReactionReceived from "./ReactionReceived";
 
 function handler(activity: Activity) {
   return match(activity.action)
     .with("message_archiving", () => MessageArchiving)
     .with("company_editing", () => CompanyEditing)
     .with("comment_added", () => CommentAdded)
+    .with("reaction_received", () => ReactionReceived)
     .with("company_adding", () => CompanyAdding)
     .with("company_admin_added", () => CompanyAdminAdded)
     .with("company_admin_removed", () => CompanyAdminRemoved)

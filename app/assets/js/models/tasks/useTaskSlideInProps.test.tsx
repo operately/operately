@@ -16,7 +16,7 @@ jest.mock("@/models/subscriptions", () => ({ useSubscription: () => ({}) }));
 jest.mock("@/models/people", () => ({}));
 jest.mock("@/routes/paths", () => ({ compareIds: (a: string, b: string) => a === b }));
 jest.mock("@/hooks/useFormattedTimePreferences", () => ({ useFormattedTimePreferences: () => ({}) }));
-jest.mock("react-router", () => ({ useNavigate: () => mockNavigate }));
+jest.mock("react-router", () => ({ useNavigate: () => mockNavigate, useLocation: () => ({ hash: "" }) }));
 jest.mock("./taskLifecycle", () => ({
   ...jest.requireActual("./taskLifecycle"),
   useMoveTask: () => ({ mutateAsync: mockMoveTask }),

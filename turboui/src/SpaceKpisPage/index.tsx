@@ -297,6 +297,7 @@ function KpisContent(props: KpisContentProps) {
         onDeleteEntry={props.onOpenDeleteEntry}
         onDelete={props.onOpenDelete}
         richTextHandlers={props.richTextHandlers}
+        initialEntryCommentsId={props.initialEntryCommentsId}
         renderEntryComments={props.renderEntryComments}
         subscriptions={props.subscriptions}
       />

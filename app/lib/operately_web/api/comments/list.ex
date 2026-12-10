@@ -9,6 +9,7 @@ defmodule OperatelyWeb.Api.Comments.List do
   import Operately.Access.Filters, only: [filter_by_view_access: 3]
 
   alias Operately.Access.{Binding, Context}
+  alias Operately.Notifications.UnreadNotificationsLoader
   alias Operately.Updates.Comment
   alias Operately.Projects.CheckIn
 
@@ -182,20 +183,10 @@ defmodule OperatelyWeb.Api.Comments.List do
   defp load_notifications(comments, person, actions: actions) do
     comment_ids = Enum.map(comments, & &1.id)
 
-    notifications =
-      from(n in Operately.Notifications.Notification,
-        join: a in assoc(n, :activity),
-        where: a.action in ^actions,
-        where: a.content["comment_id"] in ^comment_ids,
-        where: n.person_id == ^person.id,
-        where: not n.read,
-        preload: [activity: a],
-        select: n
-      )
-      |> Repo.all()
+    notifications = UnreadNotificationsLoader.for_comments(comment_ids, person, actions)
 
     Enum.map(comments, fn comment ->
-      case Enum.find(notifications, &(&1.activity.content["comment_id"] == comment.id)) do
+      case Map.get(notifications, comment.id) do
         nil -> comment
         notification -> Map.put(comment, :notification, notification)
       end
