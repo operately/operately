@@ -220,7 +220,17 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
         manifest: %{
           "files_count" => 1
         },
-        tables: [],
+        tables: [
+          account_table([account_row(email: "member@example.com"), account_row(email: "member@example.com")]),
+          %{
+            "name" => "activities",
+            "rows" => [
+              %{"action" => "project_discussion_submitted", "content" => %{}},
+              %{"action" => "resource_hub_file_deleted", "content" => %{}}
+            ]
+          },
+          message_table([%{"id" => Ecto.UUID.generate(), "author_id" => nil}])
+        ],
         files: [%{"path" => "files.zip"}]
       })
 
@@ -228,6 +238,10 @@ defmodule Operately.CompanyTransfers.Import.ValidatorTest do
 
     assert Enum.map(errors, & &1["code"]) == [
              "invalid_company_count",
+             "duplicate_account_emails",
+             "unsupported_project_discussions",
+             "unsupported_resource_activities",
+             "invalid_message_authors",
              "invalid_file_entries"
            ]
   end
