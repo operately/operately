@@ -13338,7 +13338,7 @@ msgstr "Ungültige Systemmitteilungsparameter"
 #: lib/operately/operations/kanban_state_updating.ex:103
 #: lib/operately/operations/kanban_state_updating.ex:107
 #: lib/operately_web/api/tasks.ex:728
-#: lib/operately_web/api/tasks.ex:1138
+#: lib/operately_web/api/tasks.ex:1146
 #: lib/operately_web/api/tasks/board_multi_steps.ex:85
 msgid "Invalid status"
 msgstr "Ungültiger Status"
@@ -14599,8 +14599,8 @@ msgstr "Meilenstein ist nicht %{name}"
 
 #.elixir
 #: lib/operately/operations/milestone_ordering_state_updating.ex:56
-#: lib/operately_web/api/tasks.ex:915
-#: lib/operately_web/api/tasks.ex:935
+#: lib/operately_web/api/tasks.ex:923
+#: lib/operately_web/api/tasks.ex:943
 msgid "Milestone must belong to the same project as the task"
 msgstr "Der Meilenstein muss zum selben Projekt wie die Aufgabe gehören"
 
@@ -14969,6 +14969,7 @@ msgstr "Name darf nicht leer sein"
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:230
 #: lib/operately_web/api/resource_hubs/create.ex:27
 #: lib/operately_web/api/resource_hubs/rename.ex:37
+#: lib/operately_web/api/tasks.ex:801
 #: lib/operately_web/api/tasks/create_board.ex:26
 #: lib/operately_web/api/tasks/rename_board.ex:27
 msgid "Name is required"

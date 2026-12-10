@@ -793,8 +793,16 @@ defmodule OperatelyWeb.Api.Tasks do
 
     def update_task_name(multi, new_name) do
       multi
-      |> Ecto.Multi.update(:updated_task, fn %{locked_task: task} ->
-        Operately.Tasks.Task.changeset(task, %{name: new_name})
+      |> Ecto.Multi.run(:updated_task, fn repo, %{locked_task: task} ->
+        changeset = Operately.Tasks.Task.changeset(task, %{name: new_name})
+
+        case repo.update(changeset) do
+          {:error, %Ecto.Changeset{errors: [name: {"can't be blank", _}]}} ->
+            {:error, {:bad_request, gettext("Name is required"), %{field: "name"}}}
+
+          result ->
+            result
+        end
       end)
       |> Operately.Search.IndexUpdates.enqueue(:search_task, "task", fn changes -> changes.updated_task.id end)
     end
