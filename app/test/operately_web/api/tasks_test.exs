@@ -2863,6 +2863,31 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       assert res.message == "Missing required fields: type"
     end
 
+    test "it rejects a blank task name without changing the task", ctx do
+      ctx =
+        ctx
+        |> Factory.create_space_task(:space_task, :engineering)
+        |> Factory.log_in_person(:creator)
+
+      assert {400, %{details: %{field: "name"}}} = mutation(ctx.conn, [:tasks, :update_name], %{
+        task_id: Paths.task_id(ctx.space_task),
+        name: "  ",
+        type: "space"
+      })
+
+      assert Repo.reload!(ctx.space_task).name == ctx.space_task.name
+    end
+
+    test "the external API returns the task name validation error", ctx do
+      ctx = Factory.add_api_token(ctx, :write_token, :creator, read_only: false)
+
+      assert {400, %{details: %{field: "name"}}} = external_mutation(ctx.conn, ctx.write_token, "tasks/update_name", %{
+        task_id: Paths.task_id(ctx.task),
+        name: "",
+        type: "project"
+      })
+    end
+
     test "it updates a task name", ctx do
       ctx = Factory.log_in_person(ctx, :creator)
 
