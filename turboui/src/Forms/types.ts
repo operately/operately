@@ -96,6 +96,7 @@ export interface TextInputProps {
   minLength?: number;
   maxLength?: number;
   placeholder?: string;
+  inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"];
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
   onEnter?: (event: React.KeyboardEvent) => void;
@@ -145,6 +146,9 @@ export interface SelectBoxProps {
   hidden?: boolean;
   placeholder?: string;
   options: SelectBoxOption[];
+  portalMenu?: boolean;
+  searchable?: boolean;
+  maxMenuHeight?: number;
   required?: boolean;
 }
 

@@ -5563,13 +5563,13 @@ msgstr "Tokens de API"
 
 #.elixir
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:181
+#: ../turboui/src/ProfilePage/index.tsx:197
 #: lib/operately/rich_content/resource_link_resolver.ex:213
 msgid "About"
 msgstr "Acerca de"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:115
+#: ../turboui/src/ProfileEditPage/index.tsx:140
 #: ../turboui/src/ProfilePage/components/AboutMe.tsx:22
 msgid "About me"
 msgstr "Sobre mí"
@@ -5718,6 +5718,7 @@ msgid "Actions"
 msgstr "Acciones"
 
 #.frontend
+#: ../turboui/src/ProfileContactDetails/index.tsx:196
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:255
 msgid "Actions for %{name}"
 msgstr "Acciones para %{name}"
@@ -5788,12 +5789,12 @@ msgstr "Trabajos activos en curso"
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
-#: ../turboui/src/ProfilePage/index.tsx:190
+#: ../turboui/src/GoalPage/index.tsx:260
+#: ../turboui/src/ProfilePage/index.tsx:196
 #: ../turboui/src/ProjectPage/index.tsx:347
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:57
 #: assets/js/pages/SpacePage/page.tsx:108
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:59
-#: ../turboui/src/GoalPage/index.tsx:261
 #: lib/operately/rich_content/resource_link_resolver.ex:208
 msgid "Activity"
 msgstr "Actividad"
@@ -6038,6 +6039,12 @@ msgstr "Insertar columna a la derecha"
 #: ../turboui/src/InlineComments/SelectionAction.tsx:73
 msgid "Add comment"
 msgstr "Añadir comentario"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:51
+#: ../turboui/src/ProfileContactDetails/index.tsx:132
+msgid "Add contact method"
+msgstr "Añadir método de contacto"
 
 #.frontend
 #: ../turboui/src/ContributorsSection/ContributorModal.tsx:113
@@ -6876,7 +6883,7 @@ msgstr "Asignar tarea"
 
 #.elixir
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:161
+#: ../turboui/src/ProfilePage/index.tsx:177
 #: lib/operately/rich_content/resource_link_resolver.ex:209
 msgid "Assigned"
 msgstr "Asignado"
@@ -6892,7 +6899,7 @@ msgid "Assigned goals and projects will appear here."
 msgstr "Los objetivos y proyectos asignados aparecerán aquí."
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:104
+#: ../turboui/src/ProfilePage/index.tsx:117
 msgid "Assigned tasks will appear here."
 msgstr "Las tareas asignadas aparecerán aquí."
 
@@ -7389,6 +7396,7 @@ msgid "Bold"
 msgstr "Negrita"
 
 #.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:96
 #: ../turboui/src/SpaceKpisPage/index.tsx:217
 msgid "Breadcrumb"
 msgstr "Ruta de navegación"
@@ -7537,12 +7545,18 @@ msgstr "No puede ser la misma persona que el responsable"
 #: ../turboui/src/DateField/components/ActionButtons.tsx:23
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
 #: ../turboui/src/DiscussionEditPage/index.tsx:74
-#: ../turboui/src/DocumentEditPage/index.tsx:97
+#: ../turboui/src/DocumentEditPage/index.tsx:98
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:143
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:155
 #: ../turboui/src/Forms/Submit.tsx:24
 #: ../turboui/src/GoalPage/DeleteModal.tsx:40
 #: ../turboui/src/GoalPage/DeleteModal.tsx:78
+#: ../turboui/src/GoalPage/KpiTargetForm.tsx:97
+#: ../turboui/src/GoalPage/KpiTargetForm.tsx:267
+#: ../turboui/src/GoalTargetList/index.tsx:301
+#: ../turboui/src/GoalTargetList/index.tsx:359
+#: ../turboui/src/GoalTargetList/index.tsx:444
+#: ../turboui/src/GoalTargetList/index.tsx:487
 #: ../turboui/src/InviteMemberForm/index.tsx:113
 #: ../turboui/src/InvitePeoplePage/index.tsx:168
 #: ../turboui/src/MilestoneList/AddMilestoneForm.tsx:107
@@ -7552,7 +7566,7 @@ msgstr "No puede ser la misma persona que el responsable"
 #: ../turboui/src/NewDiscussionPage/index.tsx:49
 #: ../turboui/src/PageDescription/index.tsx:209
 #: ../turboui/src/PrivacyField/index.tsx:117
-#: ../turboui/src/ProfileEditPage/index.tsx:147
+#: ../turboui/src/ProfileEditPage/index.tsx:168
 #: ../turboui/src/ProjectPage/DeleteModal.tsx:50
 #: ../turboui/src/ProjectTemplateLifecycle/index.tsx:89
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:432
@@ -7576,19 +7590,19 @@ msgstr "No puede ser la misma persona que el responsable"
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:103
 #: ../turboui/src/StatusCustomization/index.tsx:205
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:135
-#: ../turboui/src/TaskBoard/KanbanView/Column.tsx:276
+#: ../turboui/src/TaskBoard/KanbanView/Column.tsx:273
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:92
 #: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:104
-#: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:109
+#: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:110
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:596
-#: ../turboui/src/TaskCreationModal/index.tsx:408
+#: ../turboui/src/TaskCreationModal/index.tsx:391
 #: ../turboui/src/TaskPage/DeleteModal.tsx:75
 #: ../turboui/src/TaskPage/MoveModal.tsx:197
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:75
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:82
 #: ../turboui/src/TemplateProjectPage/TemplateMoveResourceModal.tsx:63
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:183
-#: ../turboui/src/WorkMapV2/Organize.tsx:127
+#: ../turboui/src/WorkMapV2/Organize.tsx:148
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:114
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:83
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
@@ -7601,12 +7615,6 @@ msgstr "No puede ser la misma persona que el responsable"
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:354
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:99
-#: ../turboui/src/GoalPage/KpiTargetForm.tsx:96
-#: ../turboui/src/GoalPage/KpiTargetForm.tsx:264
-#: ../turboui/src/GoalTargetList/index.tsx:301
-#: ../turboui/src/GoalTargetList/index.tsx:359
-#: ../turboui/src/GoalTargetList/index.tsx:444
-#: ../turboui/src/GoalTargetList/index.tsx:487
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -7794,7 +7802,8 @@ msgid "Change password"
 msgstr "Cambiar contraseña"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:247
+#: ../turboui/src/ProfileEditPage/index.tsx:263
+#: ../turboui/src/ProfileEditPage/index.tsx:267
 msgid "Change photo"
 msgstr "Cambiar foto"
 
@@ -7889,6 +7898,12 @@ msgstr "Publicar check-in"
 #: lib/operately_web/api/goal_checks.ex:213
 msgid "Check not found"
 msgstr "No se encontró el elemento de verificación"
+
+#.elixir
+#: lib/operately_web/api/people/update_contact_details.ex:28
+#: lib/operately_web/api/people/update_contact_details.ex:31
+msgid "Check the contact method and its visibility settings."
+msgstr "Revisa el método de contacto y sus ajustes de visibilidad."
 
 #.frontend
 #: ../turboui/src/RichEditor/extensions/Mermaid/MermaidCodeBlockView.tsx:96
@@ -8621,7 +8636,7 @@ msgstr "Administración de la empresa"
 
 #.frontend
 #: ../turboui/src/CompanyAdminPage/index.tsx:63
-#: ../turboui/src/ProfileEditPage/index.tsx:77
+#: ../turboui/src/ProfileEditPage/index.tsx:81
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:40
 #: assets/js/pages/CompanyAdminManageAdminsPage/page.tsx:29
 #: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:90
@@ -8785,16 +8800,16 @@ msgstr "¿Completar «%{name}»?"
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:124
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:144
 #: ../turboui/src/MilestonePage/index.tsx:363
-#: ../turboui/src/ProfilePage/index.tsx:176
+#: ../turboui/src/ProfilePage/index.tsx:192
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:276
 #: ../turboui/src/SearchPage/index.tsx:340
-#: ../turboui/src/StatusBadge/index.tsx:111
-#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:43
+#: ../turboui/src/StatusBadge/index.tsx:120
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:44
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:90
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:68
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:71
 #: lib/operately/md/goal/checklist.ex:22
-#: lib/operately/md/project.ex:131
+#: lib/operately/md/project.ex:130
 #: lib/operately/rich_content/resource_link_resolver.ex:212
 msgid "Completed"
 msgstr "Completado"
@@ -9002,15 +9017,36 @@ msgstr "Vinculó un proyecto al objetivo %{goalName}"
 msgid "Connection Revoked"
 msgstr "Conexión revocada"
 
-#.frontend
-#: ../turboui/src/ProfilePage/components/index.tsx:38
-msgid "Contact"
-msgstr "Contacto"
+#~ #.frontend
+#~ #: ../turboui/src/ProfilePage/components/index.tsx:38
+#~ msgid "Contact"
+#~ msgstr "Contacto"
 
 #.frontend
 #: assets/js/models/billing/memberLimitGuidance.ts:57
 msgid "Contact an admin or owner to review billing and change the plan before trying again."
 msgstr "Contacta con un administrador o propietario para revisar la facturación y cambiar el plan antes de volver a intentarlo."
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:110
+#: ../turboui/src/ProfileContactDetails/index.tsx:103
+msgid "Contact details"
+msgstr "Datos de contacto"
+
+#.frontend
+#: assets/js/models/people/profileContactDetailsLifecycle.ts:45
+msgid "Contact details changed. Close the editor and try again."
+msgstr "Los datos de contacto han cambiado. Cierra el editor e inténtalo de nuevo."
+
+#.elixir
+#: lib/operately_web/api/people/update_contact_details.ex:25
+msgid "Contact details changed. Refresh and try again."
+msgstr "Los datos de contacto han cambiado. Actualiza la página e inténtalo de nuevo."
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:59
+msgid "Contact type"
+msgstr "Tipo de contacto"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/HelpDropdown.tsx:37
@@ -9289,6 +9325,11 @@ msgstr "No se pudo eliminar el elemento del historial de actividad"
 msgid "Could not load boards."
 msgstr "No se pudieron cargar los tableros."
 
+#.frontend
+#: ../turboui/src/ProfileContactDetails/index.tsx:105
+msgid "Could not load contact details."
+msgstr "No se pudieron cargar los datos de contacto."
+
 #~ #.frontend
 #~ #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:55
 #~ msgid "Could not rename Docs & Files. Try again."
@@ -9306,7 +9347,12 @@ msgid "Could not save all preferences. Please try again."
 msgstr "No se pudieron guardar todas las preferencias. Inténtalo de nuevo."
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:75
+#: assets/js/models/people/profileContactDetailsLifecycle.ts:46
+msgid "Could not save contact details."
+msgstr "No se pudieron guardar los datos de contacto."
+
+#.frontend
+#: ../turboui/src/ProfilePage/index.tsx:87
 msgid "Could not save task order. Please try again."
 msgstr "No se pudo guardar el orden de las tareas. Inténtalo de nuevo."
 
@@ -10688,6 +10734,7 @@ msgstr "Borradores"
 #~ msgstr "Arrastra los KPI fijados para ordenarlos en el mapa de objetivos y proyectos."
 
 #.frontend
+#: ../turboui/src/ProfileContactDetails/index.tsx:182
 #: ../turboui/src/WorkMapV2/PinManager.tsx:166
 msgid "Drag to reorder."
 msgstr "Arrastra para reordenar."
@@ -10862,12 +10909,13 @@ msgstr "Versión anterior"
 #: ../turboui/src/GoalTargetList/EditButton.tsx:24
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:176
 #: ../turboui/src/PageDescription/index.tsx:109
-#: ../turboui/src/ProfileEditPage/index.tsx:241
+#: ../turboui/src/ProfileContactDetails/index.tsx:201
 #: ../turboui/src/ResourceHub/nodeMenus/DocumentMenu.tsx:70
-#: ../turboui/src/ResourceHub/nodeMenus/FileMenu.tsx:81
+#: ../turboui/src/ResourceHub/nodeMenus/FileMenu.tsx:85
 #: ../turboui/src/ResourceHub/nodeMenus/LinkMenu.tsx:56
 #: ../turboui/src/SchedulePosting/ScheduleNotice.tsx:33
-#: ../turboui/src/TaskBoard/KanbanView/Column.tsx:331
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:523
+#: ../turboui/src/TaskBoard/KanbanView/Column.tsx:328
 #: assets/js/pages/DiscussionPage/page.tsx:201
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:123
 #: assets/js/pages/GoalCheckInPage/Options.tsx:34
@@ -10886,7 +10934,6 @@ msgstr "Versión anterior"
 #: assets/js/pages/SpaceAddPage/index.tsx:157
 #: assets/js/pages/SpacePage/page.tsx:221
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:155
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:544
 msgid "Edit"
 msgstr "Editar"
 
@@ -10938,8 +10985,9 @@ msgstr "Editar enlace"
 
 #.frontend
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:49
-#: ../turboui/src/ProfileEditPage/index.tsx:91
-#: ../turboui/src/ProfilePage/components/index.tsx:27
+#: ../turboui/src/ProfileEditPage/index.tsx:92
+#: ../turboui/src/ProfileEditPage/index.tsx:114
+#: ../turboui/src/ProfilePage/components/index.tsx:26
 msgid "Edit Profile"
 msgstr "Editar perfil"
 
@@ -10964,6 +11012,11 @@ msgstr "Editar acceso"
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:96
 msgid "Edit annotation"
 msgstr "Editar anotación"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:51
+msgid "Edit contact method"
+msgstr "Editar método de contacto"
 
 #.frontend
 #: ../turboui/src/ContributorsSection/ContributorModal.tsx:112
@@ -11134,6 +11187,7 @@ msgstr "En vigor a partir del %{date}."
 
 #.frontend
 #: ../turboui/src/InviteMemberForm/index.tsx:66
+#: ../turboui/src/ProfileContactDetails/useContactMethodNames.ts:10
 #: assets/js/pages/ForgotPasswordPage/index.tsx:57
 #: assets/js/pages/LoginPage/index.tsx:110
 #: assets/js/pages/ResetPasswordPage/index.tsx:66
@@ -11153,6 +11207,16 @@ msgstr "Configuración de correo electrónico"
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:21
 msgid "Email Settings"
 msgstr "Configuración de correo electrónico"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:93
+msgid "Email address"
+msgstr "Dirección de correo electrónico"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:108
+msgid "Email address or link"
+msgstr "Dirección de correo electrónico o enlace"
 
 #.elixir
 #: lib/operately/i18n/validation_errors.ex:40
@@ -11424,21 +11488,22 @@ msgstr "Introduce cero o un número positivo de días."
 
 #.frontend
 #: ../turboui/src/DiscussionForm/index.tsx:41
-#: ../turboui/src/ProfilePage/index.tsx:75
-#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:52
-#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:61
+#: ../turboui/src/ProfilePage/index.tsx:87
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:53
+#: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:62
 #: assets/js/models/comments/useDeleteComment.tsx:34
 #: assets/js/models/comments/useEditComment.tsx:36
 #: assets/js/models/comments/useOptimisticCommentUpdates.ts:124
-#: assets/js/models/comments/useOptimisticComments.tsx:110
-#: assets/js/models/comments/useOptimisticComments.tsx:133
 #: assets/js/models/comments/useOptimisticComments.tsx:42
 #: assets/js/models/comments/useOptimisticComments.tsx:77
 #: assets/js/models/comments/useOptimisticComments.tsx:94
-#: assets/js/models/goals/useGoalTargets.ts:65
-#: assets/js/models/goals/useGoalTargets.ts:89
+#: assets/js/models/comments/useOptimisticComments.tsx:110
+#: assets/js/models/comments/useOptimisticComments.tsx:133
+#: assets/js/models/goals/useGoalTargets.ts:70
+#: assets/js/models/goals/useGoalTargets.ts:94
 #: assets/js/models/milestones/useMilestoneCompletion.ts:33
 #: assets/js/models/milestones/useMilestoneCompletion.ts:73
+#: assets/js/models/people/profileContactDetailsLifecycle.ts:47
 #: assets/js/models/projects/useProjectMilestoneOrdering.ts:132
 #: assets/js/models/projects/useTaskStatuses.tsx:67
 #: assets/js/models/projects/useTaskStatuses.tsx:73
@@ -11473,26 +11538,31 @@ msgstr "Introduce cero o un número positivo de días."
 #: assets/js/models/tasks/useTaskArchiveChange.ts:25
 #: assets/js/pages/AccountNotificationSettingsPage/index.tsx:73
 #: assets/js/pages/CompanyAdminPage/page.tsx:27
-#: assets/js/pages/GoalDiscussionPage/index.tsx:88
-#: assets/js/pages/HomePage/index.tsx:74
-#: assets/js/pages/MilestonePage/index.tsx:74
+#: assets/js/pages/GoalDiscussionPage/index.tsx:89
+#: assets/js/pages/HomePage/index.tsx:97
+#: assets/js/pages/MilestonePage/index.tsx:80
 #: assets/js/pages/MilestonePage/useComments.tsx:78
-#: assets/js/pages/ProfilePage/index.tsx:89
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:51
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:83
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:104
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:193
+#: assets/js/pages/ProfilePage/index.tsx:97
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/ProjectPage/index.tsx:215
 #: assets/js/pages/ProjectPage/index.tsx:292
 #: assets/js/pages/ProjectPage/index.tsx:795
 #: assets/js/pages/ProjectPage/index.tsx:824
 #: assets/js/pages/SpaceKanbanPage/useSpaceTaskStatuses.tsx:67
+#: assets/js/pages/SpaceKpisPage/page.tsx:113
 #: assets/js/pages/SpacePage/page.tsx:119
-#: assets/js/pages/TaskPage/index.tsx:102
-#: assets/js/pages/TaskPage/index.tsx:115
-#: assets/js/pages/TaskPage/index.tsx:132
-#: assets/js/pages/TaskPage/index.tsx:140
-#: assets/js/pages/TaskPage/index.tsx:170
-#: assets/js/pages/TaskPage/index.tsx:84
-#: assets/js/pages/TaskPage/index.tsx:93
-#: assets/js/pages/SpaceKpisPage/page.tsx:112
+#: assets/js/pages/TaskPage/index.tsx:85
+#: assets/js/pages/TaskPage/index.tsx:94
+#: assets/js/pages/TaskPage/index.tsx:103
+#: assets/js/pages/TaskPage/index.tsx:116
+#: assets/js/pages/TaskPage/index.tsx:133
+#: assets/js/pages/TaskPage/index.tsx:141
+#: assets/js/pages/TaskPage/index.tsx:173
+#: assets/js/pages/WorkMapV2Page/useItemEditing.ts:85
 msgid "Error"
 msgstr "Error"
 
@@ -12162,7 +12232,7 @@ msgid "Failed to update assignees."
 msgstr "No se pudieron actualizar las personas asignadas."
 
 #.frontend
-#: assets/js/pages/ProfileEditPage/index.tsx:193
+#: assets/js/pages/ProfileEditPage/index.tsx:216
 msgid "Failed to update avatar. Please try again."
 msgstr "No se pudo actualizar el avatar. inténtalo de nuevo."
 
@@ -12333,7 +12403,7 @@ msgid "Failed to upload %{name}. Please try again."
 msgstr "No se pudo subir %{name}. Vuelve a intentarlo."
 
 #.frontend
-#: assets/js/pages/ProfileEditPage/index.tsx:166
+#: assets/js/pages/ProfileEditPage/index.tsx:189
 msgid "Failed to upload avatar. Please try again."
 msgstr "No se pudo subir la foto de perfil. Vuelve a intentarlo."
 
@@ -13016,7 +13086,7 @@ msgstr "Mmmm, algo no está bien con este enlace. Vuelve a verificarlo o pídele
 #: ../turboui/src/CompanyNavigation/index.tsx:116
 #: ../turboui/src/CompanyNavigation/index.tsx:233
 #: ../turboui/src/HomePage/index.tsx:20
-#: ../turboui/src/ProfileEditPage/index.tsx:81
+#: ../turboui/src/ProfileEditPage/index.tsx:84
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:23
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:53
 #: assets/js/pages/ProjectTemplatesPage/index.tsx:74
@@ -13867,6 +13937,11 @@ msgid "LINKS"
 msgstr "ENLACES"
 
 #.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:75
+msgid "Label (optional)"
+msgstr "Etiqueta (opcional)"
+
+#.frontend
 #: ../turboui/src/AccountSettingsPage/index.tsx:70
 msgid "Language"
 msgstr "Idioma"
@@ -14275,11 +14350,14 @@ msgstr "Cargando tareas"
 
 #.frontend
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:129
+#: ../turboui/src/ProfileContactDetails/index.tsx:104
 #: ../turboui/src/SelectLocalization/index.ts:56
 #: ../turboui/src/TaskPage/MoveModal.tsx:260
-#: assets/js/pages/ProfilePage/index.tsx:88
+#: assets/js/pages/GoalPage/index.tsx:458
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:51
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:104
+#: assets/js/pages/ProfilePage/index.tsx:96
 #: assets/js/pages/SpacePage/page.tsx:118
-#: assets/js/pages/GoalPage/index.tsx:461
 msgid "Loading..."
 msgstr "Cargando..."
 
@@ -14400,7 +14478,7 @@ msgstr "Hacer que el proyecto sea visible en las listas de proyectos activos"
 #.frontend
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:36
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:148
-#: ../turboui/src/ProfileEditPage/index.tsx:78
+#: ../turboui/src/ProfileEditPage/index.tsx:82
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:41
 #: assets/js/pages/InviteTeamPage/index.tsx:28
 #: assets/js/pages/MemberTypeSelectionPage/index.tsx:18
@@ -15001,7 +15079,11 @@ msgstr "Puntuación NPS"
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:120
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:34
 #: ../turboui/src/GoalAddForm/index.tsx:93
-#: ../turboui/src/ProfileEditPage/index.tsx:99
+#: ../turboui/src/GoalPage/KpiTargetForm.tsx:187
+#: ../turboui/src/GoalTargetList/index.tsx:189
+#: ../turboui/src/GoalTargetList/index.tsx:254
+#: ../turboui/src/GoalTargetList/index.tsx:400
+#: ../turboui/src/ProfileEditPage/index.tsx:123
 #: ../turboui/src/ResourceHub/AddFolderModal.tsx:46
 #: ../turboui/src/ResourceHub/nodeMenus/FolderMenu.tsx:176
 #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:53
@@ -15010,16 +15092,12 @@ msgstr "Puntuación NPS"
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:393
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:117
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:125
-#: ../turboui/src/WorkMap/components/WorkMapTable.tsx:201
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:33
-#: ../turboui/src/WorkMapV2/Table.tsx:19
-#: ../turboui/src/WorkMapV2/Timeline.tsx:274
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:41
+#: ../turboui/src/WorkMap/components/WorkMapTable.tsx:214
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:34
+#: ../turboui/src/WorkMapV2/Table.tsx:22
+#: ../turboui/src/WorkMapV2/Timeline.tsx:257
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:53
 #: assets/js/pages/SpaceEditPage/index.tsx:51
-#: ../turboui/src/GoalPage/KpiTargetForm.tsx:184
-#: ../turboui/src/GoalTargetList/index.tsx:189
-#: ../turboui/src/GoalTargetList/index.tsx:254
-#: ../turboui/src/GoalTargetList/index.tsx:400
 msgid "Name"
 msgstr "Nombre"
 
@@ -16611,6 +16689,7 @@ msgstr "Elementos huérfanos eliminados"
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/McpSetupInstructions.tsx:37
 #: ../turboui/src/LinkNewPage/index.tsx:101
+#: ../turboui/src/ProfileContactDetails/useContactMethodNames.ts:17
 #: ../turboui/src/ResourceHub/AddFilesButton.tsx:110
 msgid "Other"
 msgstr "Otro"
@@ -16855,13 +16934,13 @@ msgstr "¿Pausar este proyecto?"
 
 #.elixir
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:172
+#: ../turboui/src/ProfilePage/index.tsx:188
 #: ../turboui/src/SearchPage/index.tsx:344
 #: ../turboui/src/SmallStatusIndicator/constants.ts:22
-#: ../turboui/src/StatusBadge/index.tsx:119
+#: ../turboui/src/StatusBadge/index.tsx:128
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:83
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
-#: ../turboui/src/WorkMapV2/FilterMenu.tsx:70
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:68
+#: ../turboui/src/WorkMapV2/FilterMenu.tsx:71
 #: lib/operately/rich_content/resource_link_resolver.ex:211
 msgid "Paused"
 msgstr "En pausa"
@@ -17033,6 +17112,21 @@ msgid "Phase"
 msgstr "Fase"
 
 #.frontend
+#: ../turboui/src/ProfileContactDetails/useContactMethodNames.ts:9
+msgid "Phone"
+msgstr "Teléfono"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:91
+msgid "Phone number"
+msgstr "Número de teléfono"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:102
+msgid "Phone number or link"
+msgstr "Número de teléfono o enlace"
+
+#.frontend
 #: assets/js/features/goals/GoalCheckIn/StatusSelector.tsx:162
 msgid "Pick a status…"
 msgstr "Elige un estado..."
@@ -17140,7 +17234,7 @@ msgid "Please choose an image file."
 msgstr "Elige un archivo de imagen."
 
 #.frontend
-#: assets/js/pages/ProfileEditPage/index.tsx:143
+#: assets/js/pages/ProfileEditPage/index.tsx:166
 msgid "Please choose an image smaller than 12 MB."
 msgstr "Elige una imagen de menos de 12 MB."
 
@@ -17553,9 +17647,14 @@ msgstr "Productos"
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:49
 #: ../turboui/src/CompanyNavigation/User.tsx:88
-#: assets/js/pages/ProfilePage/index.tsx:59
+#: assets/js/pages/ProfilePage/index.tsx:60
 msgid "Profile"
 msgstr "Perfil"
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:96
+msgid "Profile link"
+msgstr "Enlace al perfil"
 
 #.elixir
 #.frontend
@@ -18240,7 +18339,7 @@ msgid "Receive a daily email with your upcoming check-ins, reviews, and other wo
 msgstr "Recibe un correo diario con tus próximos check-ins, revisiones y otros trabajos que requieren tu atención."
 
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:194
+#: ../turboui/src/ProfilePage/index.tsx:210
 msgid "Recent activity"
 msgstr "Actividad reciente"
 
@@ -18388,6 +18487,8 @@ msgstr "Recordatorios"
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:187
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:53
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:91
+#: ../turboui/src/ProfileContactDetails/index.tsx:203
+#: ../turboui/src/WorkMapV2/ItemFields.tsx:111
 #: assets/js/pages/CompanyAdminManageAdminsPage/page.tsx:130
 msgid "Remove"
 msgstr "Eliminar"
@@ -18450,7 +18551,7 @@ msgstr "Quitar personas"
 
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:205
-#: ../turboui/src/ProfileEditPage/index.tsx:255
+#: ../turboui/src/ProfileEditPage/index.tsx:275
 msgid "Remove photo"
 msgstr "Quitar foto"
 
@@ -18641,6 +18742,7 @@ msgid "Reopening Goal"
 msgstr "Reapertura del objetivo"
 
 #.frontend
+#: ../turboui/src/ProfileContactDetails/index.tsx:185
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:340
 #: ../turboui/src/WorkMapV2/PinManager.tsx:298
 msgid "Reorder %{name}"
@@ -19164,7 +19266,7 @@ msgstr "Revisor: Sin asignar"
 
 #.elixir
 #.frontend
-#: ../turboui/src/ProfilePage/index.tsx:168
+#: ../turboui/src/ProfilePage/index.tsx:184
 #: lib/operately/rich_content/resource_link_resolver.ex:210
 msgid "Reviewing"
 msgstr "Revisando"
@@ -19347,8 +19449,8 @@ msgstr "Guardar"
 #: ../turboui/src/CommentSection/CommentItem.tsx:401
 #: ../turboui/src/DiscussionEditPage/index.tsx:42
 #: ../turboui/src/DiscussionEditPage/index.tsx:67
-#: ../turboui/src/DocumentEditPage/index.tsx:84
-#: ../turboui/src/ProfileEditPage/index.tsx:142
+#: ../turboui/src/DocumentEditPage/index.tsx:85
+#: ../turboui/src/ProfileEditPage/index.tsx:173
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:446
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:456
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:133
@@ -19448,7 +19550,7 @@ msgid "Save visibility"
 msgstr "Guardar visibilidad"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:267
+#: ../turboui/src/ProfileEditPage/index.tsx:287
 msgid "Saving..."
 msgstr "Guardando..."
 
@@ -19858,7 +19960,7 @@ msgid "Select goal..."
 msgstr "Seleccionar objetivo..."
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:134
+#: ../turboui/src/ProfileEditPage/index.tsx:158
 msgid "Select manager"
 msgstr "Seleccionar responsable directo"
 
@@ -20178,7 +20280,7 @@ msgid "Share a link"
 msgstr "Compartir un enlace"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:171
+#: ../turboui/src/ProfileEditPage/index.tsx:195
 msgid "Share a short bio, what you work on, or anything you'd like others to know."
 msgstr "Comparte una breve biografía, en qué trabajas o cualquier cosa que quieras que otros sepan."
 
@@ -21441,7 +21543,7 @@ msgstr "La tarea fue eliminada del hito «%{title}»"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:87
 #: ../turboui/src/MilestonePage/components/TaskSectionLayout.tsx:34
 #: ../turboui/src/MilestonePage/index.tsx:209
-#: ../turboui/src/ProfilePage/index.tsx:157
+#: ../turboui/src/ProfilePage/index.tsx:173
 #: ../turboui/src/ProjectPageLayout/useProjectPageTabs.tsx:34
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:261
 #: ../turboui/src/SearchPage/filterOptions.ts:13
@@ -21451,7 +21553,7 @@ msgstr "La tarea fue eliminada del hito «%{title}»"
 #: ../turboui/src/TemplateProjectPage/index.tsx:31
 #: lib/operately/md/milestone.ex:57
 #: lib/operately/md/milestone.ex:65
-#: lib/operately/md/project.ex:144
+#: lib/operately/md/project.ex:143
 #: lib/operately/rich_content/resource_link_resolver.ex:206
 msgid "Tasks"
 msgstr "Tareas"
@@ -23138,7 +23240,7 @@ msgid "Title cannot be empty"
 msgstr "El título no puede estar vacío"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:107
+#: ../turboui/src/ProfileEditPage/index.tsx:131
 #: ../turboui/src/TitleSetupPrompt/index.tsx:83
 msgid "Title in Company"
 msgstr "Cargo en la empresa"
@@ -23953,7 +24055,7 @@ msgid "Uploading %{name}..."
 msgstr "Subiendo %{name}..."
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:266
+#: ../turboui/src/ProfileEditPage/index.tsx:286
 msgid "Uploading %{progress}%"
 msgstr "Subiendo %{progress}%"
 
@@ -24119,6 +24221,12 @@ msgstr "Usa estos valores al llamar a la API externa de Operately."
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:296
 msgid "Use your work email — keep work and life separate."
 msgstr "Usa tu correo electrónico del trabajo para mantener separados el trabajo y la vida personal."
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:104
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:106
+msgid "Username or link"
+msgstr "Nombre de usuario o enlace"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:97
@@ -24869,12 +24977,12 @@ msgid "Who is listed as a contributor?"
 msgstr "¿Quién figura como colaborador?"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:72
+#: ../turboui/src/ProfileEditPage/index.tsx:76
 msgid "Who is their manager?"
 msgstr "¿Quién es su responsable directo?"
 
 #.frontend
-#: ../turboui/src/ProfileEditPage/index.tsx:72
+#: ../turboui/src/ProfileEditPage/index.tsx:76
 msgid "Who is your manager?"
 msgstr "¿Quién es tu responsable directo?"
 

@@ -3,7 +3,6 @@ import React from "react";
 
 import { Avatar } from "../../Avatar";
 import { SecondaryButton } from "../../Button";
-import { IconMail } from "../../icons";
 import { ProfilePage } from "../index";
 
 export { AboutMe } from "./AboutMe";
@@ -27,19 +26,6 @@ export function PageHeader(props: ProfilePage.Props) {
           {t("Edit Profile")}
         </SecondaryButton>
       )}
-    </div>
-  );
-}
-
-export function Contact({ person }: { person: ProfilePage.Person }) {
-  const { t } = useTranslation();
-  return (
-    <div>
-      <div className="text-xs mb-2 uppercase font-bold">{t("Contact")}</div>
-      <div className="flex items-center gap-1 font-medium">
-        <IconMail size={20} className="text-content-dimmed" />
-        {person.email}
-      </div>
     </div>
   );
 }
