@@ -10,6 +10,13 @@ defmodule OperatelyWeb.EndpointTest do
     Map.put(ctx, :conn, log_in_account(ctx.conn, ctx.account, ctx.company))
   end
 
+  test "missing static assets return an empty, uncached 404" do
+    conn = get(build_conn(), "/assets/missing-chunk.js")
+
+    assert response(conn, 404) == ""
+    assert get_resp_header(conn, "cache-control") == ["no-store"]
+  end
+
   for {stage, module, function, arity} <- [
         {:account, Operately.People, :get_account_by_session_token, 1},
         {:company, Operately.Companies.Company, :get, 2},

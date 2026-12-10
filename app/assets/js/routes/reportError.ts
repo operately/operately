@@ -8,7 +8,7 @@ export const reportError: ClientOnErrorFunction = (error, { errorInfo }) => {
   if (typeof error === "object" && "status" in error && error.status === 404) return;
 
   console.error(error);
-  if (errorInfo) handleDynamicImportError(error);
+  if (errorInfo) void handleDynamicImportError(error);
 
   // Axios interceptors already report request failures.
   if (!window.appConfig.sentry.enabled || axios.isAxiosError(error)) return;
