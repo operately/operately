@@ -3523,6 +3523,7 @@
   "This email domain is not allowed by the invitation.": "Этот домен электронной почты не разрешён приглашением.",
   "This email is already registered. Use a different address.": "Этот адрес электронной почты уже зарегистрирован. Используйте другой.",
   "This error is visible only in dev and test environments.": "Эта ошибка видна только в средах разработки и тестирования.",
+  "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again.": "В этом экспорте есть записи о действиях с удалёнными элементами раздела «Документы и файлы». Обновите исходную установку и снова экспортируйте компанию.",
   "This export package is missing some people data and can't be imported.": "В этом пакете данных отсутствует часть сведений о людях, поэтому его нельзя импортировать.",
   "This folder is empty. Click 'Add' to upload your first file.": "Эта папка пуста. Нажмите «Добавить», чтобы загрузить свой первый файл.",
   "This goal contains 1 project that will remain active: _few": "В этой цели останутся активными проекты ({{count}}): ",

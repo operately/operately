@@ -1,9 +1,7 @@
 defmodule Operately.Operations.ResourceHubFileDeletingTest do
   use Operately.DataCase
-  use Operately.Support.Notifications
 
   alias Operately.Activities.Activity
-  alias Operately.Activities.NotificationDispatcher
 
   setup ctx do
     ctx
@@ -15,20 +13,16 @@ defmodule Operately.Operations.ResourceHubFileDeletingTest do
     |> Factory.preload(:upload, [:node, :resource_hub])
   end
 
-  test "records deletion without notifying subscribers", ctx do
-    list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.upload.subscription_list_id)
-    {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
+  test "deletes the file's activities", ctx do
+    activity = Operately.ActivitiesFixtures.activity_fixture(
+      author_id: ctx.creator.id,
+      action: "resource_hub_file_edited",
+      content: %{"node_id" => ctx.upload.node_id}
+    )
 
-    Oban.Testing.with_testing_mode(:manual, fn ->
-      assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, ctx.upload)
-      activity = Repo.one!(from a in Activity, where: a.action == "resource_hub_file_deleted" and a.content["file_id"] == ^ctx.upload.id)
-      assert activity.content["file_name"] == ctx.upload.name
-      assert [] == Oban.Testing.all_enqueued(Operately.Repo, worker: NotificationDispatcher, args: %{activity_id: activity.id})
-
-      # A dispatcher job queued before the upgrade can still run.
-      dispatch_activity_notifications(activity.id)
-      assert fetch_notifications(activity.id) == []
-    end)
+    assert {:ok, _} = Operately.Operations.ResourceHubFileDeleting.run(ctx.creator, ctx.upload)
+    refute Repo.reload(activity)
+    refute Repo.exists?(from a in Activity, where: a.action == "resource_hub_file_deleted" and a.content["node_id"] == ^ctx.upload.node_id)
   end
 
   test "deletes the file's children and rejects writes to the removed file", ctx do

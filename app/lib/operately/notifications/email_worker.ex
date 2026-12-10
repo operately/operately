@@ -3,14 +3,16 @@ defmodule Operately.Notifications.EmailWorker do
   use Oban.Worker
 
   alias Operately.Notifications.EmailDelivery
+  alias Operately.Notifications.Notification
   alias Operately.People.Person
+  alias Operately.Repo
 
   def perform(job) do
-    notification_id = job.args["notification_id"]
-    notification = Operately.Notifications.get_notification!(notification_id)
-
-    case deliver(notification) do
-      {:ok, _result} -> :ok
+    with %Notification{} = notification <- Repo.get(Notification, job.args["notification_id"]),
+         {:ok, _result} <- deliver(notification) do
+      :ok
+    else
+      nil -> :ok
       {:error, reason} -> {:error, reason}
     end
   rescue
@@ -23,8 +25,8 @@ defmodule Operately.Notifications.EmailWorker do
   def deliver(notification) do
     person = Operately.People.get_person!(notification.person_id)
 
-    if Person.active?(person) and person.account_id != nil do
-      activity = Operately.Activities.get_activity!(notification.activity_id)
+    with true <- Person.active?(person) and person.account_id != nil,
+         %Operately.Activities.Activity{} = activity <- Operately.Activities.get_activity(notification.activity_id) do
       module = email_module(activity)
 
       Operately.I18n.EffectiveLanguage.with_locale(person, fn ->
@@ -37,7 +39,7 @@ defmodule Operately.Notifications.EmailWorker do
         end
       end)
     else
-      {:ok, :skipped}
+      _ -> {:ok, :skipped}
     end
   end
 

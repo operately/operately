@@ -28,10 +28,17 @@ defmodule Operately.Notifications.EmailWorkerTest do
     {:ok, company: company, person: person, activity: activity, notification: notification}
   end
 
+  test "completes queued delivery when deleting the activity removed its notification", ctx do
+    Repo.delete!(ctx.activity)
+
+    assert :ok = EmailWorker.perform(%{args: %{"notification_id" => ctx.notification.id}})
+    refute_email_sent()
+  end
+
   test "marks notification as sent after successful delivery", ctx do
     with_mocks([
       {Operately.People, [:passthrough], [get_person!: fn _id -> ctx.person end]},
-      {Operately.Activities, [:passthrough], [get_activity!: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]},
+      {Operately.Activities, [:passthrough], [get_activity: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]},
       {OperatelyEmail.Emails.ProjectCreatedEmail, [:passthrough], [send: fn _person, _activity -> {:ok, :delivered} end]}
     ]) do
       assert :ok = EmailWorker.perform(%{args: %{"notification_id" => ctx.notification.id}})
@@ -64,7 +71,7 @@ defmodule Operately.Notifications.EmailWorkerTest do
   test "does not mark notification as sent when delivery returns an error", ctx do
     with_mocks([
       {Operately.People, [:passthrough], [get_person!: fn _id -> ctx.person end]},
-      {Operately.Activities, [:passthrough], [get_activity!: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]},
+      {Operately.Activities, [:passthrough], [get_activity: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]},
       {OperatelyEmail.Emails.ProjectCreatedEmail, [:passthrough], [send: fn _person, _activity -> {:error, :smtp_failure} end]}
     ]) do
       assert {:error, :smtp_failure} = EmailWorker.perform(%{args: %{"notification_id" => ctx.notification.id}})
@@ -78,7 +85,7 @@ defmodule Operately.Notifications.EmailWorkerTest do
 
   test "completes skipped delivery without marking the notification as sent", ctx do
     with_mocks([
-      {Operately.Activities, [:passthrough], [get_activity!: fn _id -> %Operately.Activities.Activity{action: "goal_check_in"} end]},
+      {Operately.Activities, [:passthrough], [get_activity: fn _id -> %Operately.Activities.Activity{action: "goal_check_in"} end]},
       {OperatelyEmail.Emails.GoalCheckInEmail, [:passthrough], [send: fn _person, _activity -> :skip end]}
     ]) do
       assert {:ok, :skipped} = EmailWorker.deliver(ctx.notification)
@@ -101,7 +108,7 @@ defmodule Operately.Notifications.EmailWorkerTest do
 
     with_mocks([
       {Operately.People, [:passthrough], [get_person!: fn _id -> person end]},
-      {Operately.Activities, [:passthrough], [get_activity!: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]},
+      {Operately.Activities, [:passthrough], [get_activity: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]},
       {OperatelyEmail.Emails.ProjectCreatedEmail, [:passthrough],
        [
          send: fn _person, _activity ->
@@ -130,7 +137,7 @@ defmodule Operately.Notifications.EmailWorkerTest do
 
     with_mocks([
       {Operately.People, [:passthrough], [get_person!: fn _id -> person_without_account end]},
-      {Operately.Activities, [:passthrough], [get_activity!: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]}
+      {Operately.Activities, [:passthrough], [get_activity: fn _id -> %Operately.Activities.Activity{action: "project_created"} end]}
     ]) do
       assert :ok = EmailWorker.perform(%{args: %{"notification_id" => notification.id}})
     end
