@@ -190,18 +190,6 @@ defmodule Operately.Support.Features.ResourceHubFileSteps do
     |> UI.assert_text("commented on #{ctx.file.name}")
   end
 
-  step :assert_file_deleted_on_space_feed, ctx do
-    ctx
-    |> UI.visit(Paths.space_path(ctx.company, ctx.space))
-    |> UI.assert_text("deleted \"Some File\" from Documents & Files")
-  end
-
-  step :assert_file_deleted_on_company_feed, ctx do
-    ctx
-    |> UI.visit(Paths.feed_path(ctx.company))
-    |> UI.assert_text("deleted \"Some File\" from Documents & Files in the Product Space space")
-  end
-
   #
   # Notifications
   #

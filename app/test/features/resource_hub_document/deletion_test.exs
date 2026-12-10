@@ -14,14 +14,12 @@ defmodule Operately.Features.ResourceHubDocument.DeletionTest do
   }
 
   describe "Delete" do
-    feature "deleting document adds event to feed", ctx do
+    feature "deleting a document removes its activity from the feeds", ctx do
       ctx
       |> Steps.visit_resource_hub_page()
       |> Steps.create_document(@document)
       |> Steps.assert_document_content(@document)
-      |> delete_resource_from_nodes_list(@document.name, :document)
-      |> Steps.assert_document_deleted_on_space_feed(@document.name)
-      |> Steps.assert_document_deleted_on_company_feed(@document.name)
+      |> delete_resource_and_assert_activity_removed(@document.name, :document)
     end
 
     feature "delete document from content list", ctx do

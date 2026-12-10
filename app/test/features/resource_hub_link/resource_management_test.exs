@@ -15,14 +15,12 @@ defmodule Operately.Features.ResourceHubLink.ResourceManagementTest do
   }
 
   describe "Delete" do
-    feature "deleting link adds event to feed", ctx do
+    feature "deleting a link removes its activity from the feeds", ctx do
       ctx
       |> Steps.visit_resource_hub_page()
       |> Steps.create_link(@link)
       |> Steps.visit_resource_hub_page()
-      |> delete_resource_from_nodes_list(@link.title, :link)
-      |> Steps.assert_link_deleted_on_space_feed()
-      |> Steps.assert_link_deleted_on_company_feed()
+      |> delete_resource_and_assert_activity_removed(@link.title, :link)
     end
 
     feature "delete link from content list", ctx do

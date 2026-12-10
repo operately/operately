@@ -22470,6 +22470,11 @@ msgid "This error is visible only in dev and test environments."
 msgstr "Cette erreur est visible uniquement dans les environnements de développement et de test."
 
 #.elixir
+#: lib/operately/company_transfers/public_error_message.ex:21
+msgid "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again."
+msgstr "Cet export contient des activités liées à des éléments supprimés dans Documents et fichiers. Mettez à jour l’installation source et exportez de nouveau l’entreprise."
+
+#.elixir
 #: lib/operately/company_transfers/public_error_message.ex:19
 msgid "This export package is missing some people data and can't be imported."
 msgstr "Cette archive d’export ne contient pas toutes les données des personnes et ne peut pas être importée."

@@ -9,7 +9,7 @@ defmodule Operately.Operations.ResourceHubFolderDeletingTest do
   alias Operately.Search.{Entry, SourceIndexer}
   alias Operately.Support.RichText
 
-  test "permanently deletes the complete folder tree and preserves the deletion activity", ctx do
+  test "permanently deletes the complete folder tree and its activities", ctx do
     ctx =
       ctx
       |> Factory.setup()
@@ -32,19 +32,40 @@ defmodule Operately.Operations.ResourceHubFolderDeletingTest do
     ctx = ctx |> Map.put(:message, message) |> Factory.add_reactions(:message_reaction, :message)
     resources = [ctx.folder, ctx.nested, ctx.document, ctx.draft, ctx.file, ctx.link]
     nodes = Enum.map(resources, &Repo.preload(&1, :node).node)
+
+    activities =
+      for node <- nodes do
+        Operately.ActivitiesFixtures.activity_fixture(
+          author_id: ctx.creator.id,
+          action: "resource_hub_parent_folder_edited",
+          content: %{"node_id" => node.id, "resource_type" => to_string(node.type)}
+        )
+      end
+
+    kept = Operately.ActivitiesFixtures.activity_fixture(
+      author_id: ctx.creator.id,
+      action: "resource_hub_document_created",
+      content: %{"node_id" => ctx.sibling.node_id}
+    )
+
+    upload = Operately.ActivitiesFixtures.activity_fixture(
+      author_id: ctx.creator.id,
+      action: "resource_hub_file_created",
+      content: %{"files" => [%{"node_id" => ctx.file.node_id, "file_id" => ctx.file.id}]}
+    )
     assert {:ok, _} = SourceIndexer.sync("resource_hub_document", ctx.document.id)
     entry = Repo.get_by!(Entry, source_type: :resource_hub_document, source_id: ctx.document.id)
     list = Repo.get!(SubscriptionList, ctx.document.subscription_list_id)
 
     assert {:ok, _} = ResourceHubFolderDeleting.run(ctx.creator, ctx.folder)
 
-    for record <- resources ++ nodes ++ [entry, list, ctx.comment, ctx.thread, message, ctx.reaction, ctx.message_reaction] do
+    for record <- resources ++ nodes ++ activities ++ [upload, entry, list, ctx.comment, ctx.thread, message, ctx.reaction, ctx.message_reaction] do
       refute Repo.reload(record, with_deleted: true)
     end
 
     assert Repo.reload!(ctx.sibling)
-    activity = Repo.get_by!(Activity, action: "resource_hub_folder_deleted", author_id: ctx.creator.id)
-    assert activity.content["folder_name"] == ctx.folder.name
+    assert Repo.reload!(kept)
+    refute Repo.get_by(Activity, action: "resource_hub_folder_deleted", author_id: ctx.creator.id)
     assert {:error, :not_found} = ResourceHubFolderDeleting.run(ctx.creator, ctx.folder)
     assert {:error, :not_found} = ResourceHubFolderCreating.run(ctx.creator, ctx.hub, %{name: "Late folder", parent_folder_id: ctx.folder.id})
   end

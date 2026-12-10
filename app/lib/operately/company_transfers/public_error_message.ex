@@ -8,6 +8,7 @@ defmodule Operately.CompanyTransfers.PublicErrorMessage do
   @import_damaged_zip "This ZIP file looks incomplete or damaged. Export the company again and try again."
   @import_duplicate_emails "This package contains duplicate email addresses and can't be imported until that is fixed."
   @import_missing_people_data "This export package is missing some people data and can't be imported."
+  @import_unsupported_resource_activities "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again."
   @import_too_large "This package is too large to import here."
   @import_generic "We couldn't import this company. Please try again with a new export package. If it keeps failing, contact support."
 
@@ -17,14 +18,17 @@ defmodule Operately.CompanyTransfers.PublicErrorMessage do
   def translate(@import_damaged_zip), do: gettext("This ZIP file looks incomplete or damaged. Export the company again and try again.")
   def translate(@import_duplicate_emails), do: gettext("This package contains duplicate email addresses and can't be imported until that is fixed.")
   def translate(@import_missing_people_data), do: gettext("This export package is missing some people data and can't be imported.")
+  def translate(@import_unsupported_resource_activities), do: gettext("This export contains activity for deleted Docs & Files items. Update the source installation and export the company again.")
   def translate(@import_too_large), do: gettext("This package is too large to import here.")
   def translate(@import_generic), do: gettext("We couldn't import this company. Please try again with a new export package. If it keeps failing, contact support.")
   def translate(nil), do: nil
 
   def translate(message) do
-    Enum.reduce([@export_company_missing, @export_generic, @import_damaged_zip, @import_duplicate_emails, @import_missing_people_data, @import_too_large, @import_generic], message, fn source, text ->
-      String.replace(text, source, translate(source))
-    end)
+    Enum.reduce(
+      [@export_company_missing, @export_generic, @import_damaged_zip, @import_duplicate_emails, @import_missing_people_data, @import_unsupported_resource_activities, @import_too_large, @import_generic],
+      message,
+      fn source, text -> String.replace(text, source, translate(source)) end
+    )
   end
 
   def for_export(%ExportRun{} = run) do
@@ -98,6 +102,7 @@ defmodule Operately.CompanyTransfers.PublicErrorMessage do
       "duplicate_account_emails" -> @import_duplicate_emails
       "invalid_message_authors" -> @import_missing_people_data
       "invalid_goal_update_authors" -> @import_missing_people_data
+      "unsupported_resource_activities" -> @import_unsupported_resource_activities
       "invalid_company_count" -> @import_damaged_zip
       "file_count_mismatch" -> @import_damaged_zip
       "invalid_file_entries" -> @import_damaged_zip
