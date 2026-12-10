@@ -2,7 +2,7 @@ defmodule Operately.People.Person do
   use Operately.Schema
   use Operately.Repo.Getter
 
-  alias Operately.People.Preferences
+  alias Operately.People.{ContactMethod, Preferences}
   alias Operately.People.Preferences.Notifications, as: NotificationPreferences
 
   schema "people" do
@@ -26,6 +26,9 @@ defmodule Operately.People.Person do
     field :timezone, :string
     field :language, :string
     field :description, :map
+
+    embeds_many :contact_methods, ContactMethod, on_replace: :delete
+    field :contact_details_revision, :integer, default: 0
 
     embeds_one :preferences, Preferences, on_replace: :update, defaults_to_struct: true
 

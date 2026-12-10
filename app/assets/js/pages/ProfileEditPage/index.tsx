@@ -6,7 +6,8 @@ import { useNavigate } from "react-router";
 import { useMe } from "@/contexts/CurrentCompanyContext";
 import { useTranslation } from "react-i18next";
 import { PageModule } from "@/routes/types";
-import { usePaths } from "@/routes/paths";
+import { compareIds, usePaths } from "@/routes/paths";
+import { ProfileContactDetailsSection } from "@/models/people/ProfileContactDetailsSection";
 import { emptyContent, parseContent, ProfileEditPage } from "turboui";
 import * as Blobs from "@/models/blobs";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
@@ -24,7 +25,7 @@ function Page() {
   const { person, from } = useLoadedData();
   const { mutateAsync: updateProfile } = People.useUpdateProfile();
 
-  const isCurrentUser = me?.id === person.id;
+  const isCurrentUser = compareIds(me?.id, person.id);
 
   // Form state
   const [fullName, setFullName] = React.useState(person.fullName || "");
@@ -131,6 +132,15 @@ function Page() {
       richTextHandlers={richTextHandlers}
       localDraftKeyBase={`profile:${person.id}`}
       isCurrentUser={isCurrentUser}
+      contactDetails={
+        isCurrentUser && (
+          <ProfileContactDetailsSection
+            key={person.id}
+            personId={person.id}
+            canEdit={me?.permissions?.canEditProfile ?? false}
+          />
+        )
+      }
       fromLocation={from}
       companyAdminPath={paths.companyAdminPath()}
       managePeoplePath={paths.companyManagePeoplePath()}

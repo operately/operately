@@ -176,8 +176,19 @@ defmodule Operately.Support.Features.ProfileSteps do
     |> UI.assert_has(css: "[data-test-id='profile-feed'] a[href='#{Paths.project_path(ctx.company, ctx.project1)}']")
   end
 
-  step :assert_contact_email_visible, ctx do
-    UI.assert_text(ctx, ctx.person.email)
+  step :add_contact_phone, ctx do
+    ctx
+    |> UI.click(testid: "add-contact-method")
+    |> UI.fill(testid: "label", with: "Work mobile")
+    |> UI.fill(testid: "value", with: "+1 (202) 555-0147")
+    |> UI.click(css: "[data-test-id='contact-method-form'] [data-test-id='submit']")
+    |> UI.refute_has(testid: "contact-method-form")
+  end
+
+  step :assert_contact_phone_linked, ctx do
+    ctx
+    |> UI.assert_has(css: "[data-test-id='profile-contact-details'] a[href='tel:+12025550147']")
+    |> UI.refute_has(testid: "add-contact-method")
   end
 
   step :given_person_about_me, ctx, opts \\ [] do

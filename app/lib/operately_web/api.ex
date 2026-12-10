@@ -426,6 +426,8 @@ defmodule OperatelyWeb.Api do
 
       namespace :people do
         query :get_task_ordering, OperatelyWeb.Api.People.GetTaskOrdering
+        query :get_contact_details, OperatelyWeb.Api.People.GetContactDetails, catalog: :omit
+        mutation :update_contact_details, OperatelyWeb.Api.People.UpdateContactDetails, catalog: :omit
         mutation :update_task_ordering, OperatelyWeb.Api.People.UpdateTaskOrdering
       end
 

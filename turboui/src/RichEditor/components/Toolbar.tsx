@@ -18,6 +18,7 @@ import { StrikeButton } from "./StrikeButton";
 import { UndoButton } from "./UndoButton";
 
 import { useWindowSizeBreakpoints } from "../../utils/useWindowSizeBreakpoint";
+import classNames from "../../utils/classnames";
 import { useTipTapEditor, useUploadFile } from "../EditorContext";
 import { LinkEditForm } from "../LinkEditForm";
 import { CodeBlockButton } from "./CodeBlockButton";
@@ -27,14 +28,14 @@ import { MarkdownHelp, MarkdownHelpContent, markdownHelpPopoverClassName } from 
 import { ToolbarButton } from "./ToolbarButton";
 import { MermaidButton } from "./MermaidButton";
 
-export function Toolbar({ compact }: { compact?: boolean } = {}): JSX.Element {
+export function Toolbar({ compact, hideTopBorder }: { compact?: boolean; hideTopBorder?: boolean } = {}): JSX.Element {
   const size = useWindowSizeBreakpoints();
   const editor = useTipTapEditor();
   const isCompactToolbar = compact || size === "xs";
 
   return (
     <div className="sticky bg-surface-base z-10 rounded-t-lg top-0" data-test-id="rich-editor-toolbar">
-      {isCompactToolbar ? <MobileToolbar /> : <DesktopToolbar />}
+      {isCompactToolbar ? <MobileToolbar hideTopBorder={hideTopBorder} /> : <DesktopToolbar />}
       <LinkEditForm editor={editor} />
     </div>
   );
@@ -132,12 +133,12 @@ function DesktopExtraTools() {
   );
 }
 
-function MobileToolbar() {
+function MobileToolbar({ hideTopBorder }: { hideTopBorder?: boolean }) {
   const editor = useTipTapEditor();
   const uploadFile = useUploadFile();
 
   return (
-    <div className="flex items-center gap-3 border-y border-stroke-base">
+    <div className={classNames("flex items-center gap-3 border-b border-stroke-base", !hideTopBorder && "border-t")}>
       <div className="flex justify-between items-center w-full min-w-0">
         <div className="flex flex-1 items-center min-w-0" data-test-id="rich-editor-primary-controls">
           <BoldButton editor={editor} iconSize={20} />

@@ -5,8 +5,10 @@ import { Avatar } from "../Avatar";
 import { SecondaryButton, PrimaryButton } from "../Button";
 import { Menu, MenuActionItem } from "../Menu";
 import { Textfield } from "../FormElements/Textfield";
+import { DimmedLink } from "../Link";
 import { PersonField } from "../PersonField";
-import { IconPencil } from "../icons";
+import { createTestId } from "../TestableElement";
+import { IconCamera, IconChevronRight } from "../icons";
 import { translationText } from "../i18n";
 import { Editor, useEditor } from "../RichEditor";
 import { RichEditorHandlers } from "../RichEditor/useEditor";
@@ -28,6 +30,7 @@ export namespace ProfileEditPage {
     fullName: string;
     title: string;
     aboutMe: any;
+    contactDetails?: React.ReactNode;
     manager: Person | null;
 
     // Form handlers
@@ -69,18 +72,16 @@ export namespace ProfileEditPage {
 
 export function ProfileEditPage(props: ProfileEditPage.Props) {
   const { t } = useTranslation();
+  const formId = React.useId();
   const managerLabel = props.isCurrentUser ? t("Who is your manager?") : t("Who is their manager?");
 
-  const navigation = React.useMemo(() => {
-    if (props.fromLocation === "admin-manage-people") {
-      return [
-        { label: t("Company Administration"), to: props.companyAdminPath },
-        { label: t("Manage Team Members"), to: props.managePeoplePath },
-      ];
-    } else {
-      return [{ label: t("Home"), to: props.homePath }];
-    }
-  }, [props.fromLocation, props.companyAdminPath, props.managePeoplePath, props.homePath, t]);
+  const navigation =
+    props.fromLocation === "admin-manage-people"
+      ? [
+          { label: t("Company Administration"), to: props.companyAdminPath },
+          { label: t("Manage Team Members"), to: props.managePeoplePath },
+        ]
+      : [{ label: t("Home"), to: props.homePath }];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,27 +89,51 @@ export function ProfileEditPage(props: ProfileEditPage.Props) {
   };
 
   return (
-    <Page title={translationText(t("Edit Profile"))} size="small" navigation={navigation} testId="profile-edit-page">
-      <div className="p-8">
-        <form onSubmit={handleSubmit}>
+    <Page title={translationText(t("Edit Profile"))} size="small" testId="profile-edit-page">
+      <div className="p-5 sm:p-8">
+        <header className="mb-6">
+          <nav
+            aria-label={t("Breadcrumb")}
+            className="mb-1 flex flex-wrap items-center gap-1.5"
+            data-test-id="navigation"
+          >
+            {navigation.map((item, index) => (
+              <React.Fragment key={item.to}>
+                {index > 0 && <IconChevronRight size={12} className="shrink-0 text-content-dimmed" aria-hidden />}
+                <DimmedLink
+                  to={item.to}
+                  underline="hover"
+                  className="text-sm"
+                  testId={createTestId("nav-item", item.label)}
+                >
+                  {item.label}
+                </DimmedLink>
+              </React.Fragment>
+            ))}
+          </nav>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("Edit Profile")}</h1>
+        </header>
+
+        <form id={formId} onSubmit={handleSubmit}>
           <AvatarSection {...props} />
 
-          {/* Form Fields */}
-          <div className="space-y-4">
-            <Textfield
-              label={translationText(t("Name"))}
-              value={props.fullName}
-              onChange={(e) => props.onFullNameChange(e.target.value)}
-              testId="name"
-              required
-            />
+          <div className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Textfield
+                label={translationText(t("Name"))}
+                value={props.fullName}
+                onChange={(e) => props.onFullNameChange(e.target.value)}
+                testId="name"
+                required
+              />
 
-            <Textfield
-              label={translationText(t("Title in Company"))}
-              value={props.title}
-              onChange={(e) => props.onTitleChange(e.target.value)}
-              testId="title"
-            />
+              <Textfield
+                label={translationText(t("Title in Company"))}
+                value={props.title}
+                onChange={(e) => props.onTitleChange(e.target.value)}
+                testId="title"
+              />
+            </div>
 
             {props.isCurrentUser && (
               <div data-test-id="about-me">
@@ -122,7 +147,6 @@ export function ProfileEditPage(props: ProfileEditPage.Props) {
               </div>
             )}
 
-            {/* Manager Section */}
             <div>
               <label className="font-bold text-sm mb-1 block">{managerLabel}</label>
               <PersonField
@@ -135,20 +159,20 @@ export function ProfileEditPage(props: ProfileEditPage.Props) {
               />
             </div>
           </div>
-
-          {/* Submit Button */}
-          <div className="mt-6 flex gap-2">
-            <PrimaryButton type="submit" loading={props.isSubmitting} testId="submit">
-              {t("Save Changes")}
-            </PrimaryButton>
-
-            {props.onCancel && (
-              <SecondaryButton type="button" onClick={props.onCancel} disabled={props.isSubmitting}>
-                {t("Cancel")}
-              </SecondaryButton>
-            )}
-          </div>
         </form>
+        {props.isCurrentUser && props.contactDetails && <div className="mt-8">{props.contactDetails}</div>}
+
+        <div className="mt-8 flex flex-wrap justify-end gap-2">
+          {props.onCancel && (
+            <SecondaryButton type="button" onClick={props.onCancel} disabled={props.isSubmitting}>
+              {t("Cancel")}
+            </SecondaryButton>
+          )}
+
+          <PrimaryButton type="submit" form={formId} loading={props.isSubmitting} testId="submit">
+            {t("Save Changes")}
+          </PrimaryButton>
+        </div>
       </div>
     </Page>
   );
@@ -186,7 +210,7 @@ function AboutMeEditor({
     onChange(editor.editor.getJSON());
   }, [editor.editor, editor.localDraftRestored]);
 
-  return <Editor editor={editor} compactToolbar />;
+  return <Editor editor={editor} compactToolbar variant="form-field" />;
 }
 
 function AvatarSection(props: ProfileEditPage.Props) {
@@ -226,22 +250,18 @@ function AvatarSection(props: ProfileEditPage.Props) {
   };
 
   return (
-    <section className="flex flex-col w-full justify-center items-center text-center mb-8">
-      <div className="relative inline-block">
+    <div className="mb-6">
+      <div className="relative w-fit">
         <Avatar person={previewPerson} size="xxlarge" />
 
         {props.canChangeAvatar && (
           <Menu
             size="tiny"
+            align="start"
             testId="profile-avatar-menu"
-            customTrigger={
-              <div className="absolute bottom-2 -right-7 opacity-85 hover:opacity-100 transition-all duration-200 focus:outline-none">
-                <div className="flex items-center gap-0.5 text-xs text-content-dimmed cursor-pointer">
-                  <IconPencil size={16} />
-                  {t("Edit")}
-                </div>
-              </div>
-            }
+            triggerIcon={IconCamera}
+            ariaLabel={t("Change photo")}
+            triggerClassName="absolute -bottom-0.5 -end-0.5 grid size-8 place-items-center border border-surface-outline bg-surface-base shadow-sm ring-2 ring-surface-base transition-colors [&_svg]:size-4"
           >
             <MenuActionItem onClick={handleChangePhotoClick} testId="profile-avatar-menu-change">
               {t("Change photo")}
@@ -275,6 +295,6 @@ function AvatarSection(props: ProfileEditPage.Props) {
       {props.canChangeAvatar && (
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
       )}
-    </section>
+    </div>
   );
 }
