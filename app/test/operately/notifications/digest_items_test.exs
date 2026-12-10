@@ -7,8 +7,10 @@ defmodule Operately.Notifications.DigestItemsTest do
   alias Operately.Notifications.DigestItems
   alias Operately.Support.Factory
   alias Operately.Support.QueryCounter
+  alias OperatelyEmail.Emails.GoalCheckInCommentedEmail
 
   @check_in_sources ~w(projects project_check_ins people companies)
+  @goal_check_in_comment_sources ~w(comments goals people companies)
 
   setup ctx do
     ctx =
@@ -174,6 +176,78 @@ defmodule Operately.Notifications.DigestItemsTest do
 
       assert_raise Ecto.NoResultsError, fn -> DigestItems.build([notification], ctx.creator) end
     end
+  end
+
+  test "goal check-in comment digests read each resource once for small and large batches", ctx do
+    ctx = Factory.add_company_member(ctx, :commenter)
+
+    ctx =
+      ctx
+      |> Factory.add_goal(:first_goal, :space, name: "First goal")
+      |> Factory.add_goal(:second_goal, :space, name: "Second goal")
+      |> Factory.add_goal_update(:first_check_in, :first_goal, :creator)
+      |> Factory.add_goal_update(:second_check_in, :second_goal, :creator)
+      |> Factory.preload(:first_check_in, :goal)
+      |> Factory.preload(:second_check_in, :goal)
+      |> Factory.add_comment(:first_comment, :first_check_in)
+      |> Factory.add_comment(:second_comment, :second_check_in, creator: ctx.commenter)
+      |> Factory.add_comment(:deleted_comment, :first_check_in)
+
+    notifications =
+      [{ctx.first_comment, ctx.first_goal.id}, {ctx.second_comment, ctx.second_goal.id}]
+      |> Stream.cycle()
+      |> Enum.take(20)
+      |> Enum.map(fn {comment, goal_id} -> goal_check_in_comment_notification(ctx.creator, comment, goal_id) end)
+
+    deleted = goal_check_in_comment_notification(ctx.creator, ctx.deleted_comment, ctx.first_goal.id)
+    {:ok, _} = Operately.Updates.delete_comment(ctx.deleted_comment)
+
+    for {expected_notifications, locale} <- [{Enum.take(notifications, 3), "en"}, {notifications, "pt_BR"}] do
+      batch = List.insert_at(expected_notifications, 1, deleted)
+
+      Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+        expected_items =
+          Enum.map(expected_notifications, &GoalCheckInCommentedEmail.buffered_item(ctx.creator, &1.activity))
+
+        {{items, included}, reads} =
+          QueryCounter.count_selects(@goal_check_in_comment_sources, fn -> DigestItems.build(batch, ctx.creator) end)
+
+        assert items == expected_items
+        assert included == expected_notifications
+        assert reads == Map.new(@goal_check_in_comment_sources, &{&1, 1})
+      end)
+    end
+  end
+
+  test "goal check-in comment digests only require the goal when the comment exists", ctx do
+    ctx =
+      ctx
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_goal_update(:check_in, :goal, :creator)
+      |> Factory.preload(:check_in, :goal)
+      |> Factory.add_comment(:comment, :check_in)
+      |> Factory.add_comment(:valid_comment, :check_in)
+
+    description = "Private goal description"
+    {:ok, goal} = Operately.Goals.update_goal(ctx.goal, %{description: Operately.Support.RichText.rich_text(description)})
+    missing_goal_id = Ecto.UUID.generate()
+    notification = goal_check_in_comment_notification(ctx.creator, ctx.comment, missing_goal_id)
+    valid = goal_check_in_comment_notification(ctx.creator, ctx.valid_comment, goal.id)
+
+    error = assert_raise KeyError, fn -> DigestItems.build([notification, valid], ctx.creator) end
+    assert Exception.message(error) =~ missing_goal_id
+    refute Exception.message(error) =~ description
+
+    {:ok, _} = Operately.Updates.delete_comment(ctx.comment)
+
+    assert {{[], []}, %{"comments" => 1}} =
+             QueryCounter.count_selects(@goal_check_in_comment_sources, fn -> DigestItems.build([notification], ctx.creator) end)
+  end
+
+  defp goal_check_in_comment_notification(recipient, comment, goal_id) do
+    content = %{"goal_id" => goal_id, "goal_check_in_id" => comment.entity_id, "comment_id" => comment.id}
+    activity = activity_fixture(action: "goal_check_in_commented", author_id: comment.author_id, content: content)
+    notification_fixture(activity_id: activity.id, person_id: recipient.id) |> Repo.preload(:activity)
   end
 
   defp check_in_notifications(ctx, count) do

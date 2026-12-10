@@ -32,19 +32,23 @@ defmodule OperatelyEmail.Emails.GoalCheckInCommentedEmail do
     |> render("goal_check_in_commented")
   end
 
-  def buffered_item(_person, activity) do
+  def buffered_item(person, activity) do
     case Repo.get(Comment, activity.content["comment_id"]) do
-      nil -> :skip
-      comment -> build_buffered_item(activity, comment)
+      nil ->
+        :skip
+
+      comment ->
+        goal = Goals.get_goal!(activity.content["goal_id"])
+        activity = Repo.preload(activity, author: :company)
+
+        buffered_item(person, activity, {goal, comment})
     end
   end
 
-  defp build_buffered_item(activity, comment) do
-    goal = Operately.Goals.get_goal!(activity.content["goal_id"])
-    content = comment.content
-    author = Operately.Repo.preload(activity, :author).author
-    company = Operately.Repo.preload(author, :company).company
-    %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(content)
+  def buffered_item(_person, activity, {goal, comment}) do
+    author = activity.author
+    company = author.company
+    %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(comment.content)
 
     %{
       parent_id: goal.id,
@@ -53,7 +57,7 @@ defmodule OperatelyEmail.Emails.GoalCheckInCommentedEmail do
       headline: gettext("commented on a goal check-in"),
       excerpt_html: excerpt_html,
       excerpt_text: excerpt_text,
-      item_url: OperatelyWeb.Paths.goal_path(company, goal) |> OperatelyWeb.Paths.to_url(),
+      item_url: Paths.goal_path(company, goal) |> Paths.to_url(),
       actor_name: Operately.People.Person.short_name(author),
       occurred_at: activity.inserted_at,
       coalesce_key: nil
