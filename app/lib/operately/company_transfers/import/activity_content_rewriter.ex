@@ -6,6 +6,7 @@ defmodule Operately.CompanyTransfers.Import.ActivityContentRewriter do
   """
 
   alias Operately.Activities
+  alias Operately.Notifications.ReactionTarget
   alias Operately.CompanyTransfers.Import.TranslationPlan
 
   @override_registry %{
@@ -35,6 +36,14 @@ defmodule Operately.CompanyTransfers.Import.ActivityContentRewriter do
     ],
     "company_members_permissions_edited" => [
       %{path: ["company_id"], table: "companies"}
+    ],
+    "reaction_received" => [
+      %{
+        path: ["target_id"],
+        type_path: ["target_type"],
+        table_map: Map.new(ReactionTarget.types(), fn type -> {Atom.to_string(type), ReactionTarget.schema(type).__schema__(:source)} end)
+      },
+      %{path: ["reactor_ids", :all], table: "people"}
     ],
     "resource_hub_parent_folder_edited" => [
       %{
@@ -134,6 +143,10 @@ defmodule Operately.CompanyTransfers.Import.ActivityContentRewriter do
     Enum.reduce(Map.get(@override_registry, action, []), content, fn override, acc ->
       rewrite_override(acc, override.path, override, plan)
     end)
+  end
+
+  defp rewrite_override(value, [:all], %{table: table}, %TranslationPlan{} = plan) when is_list(value) do
+    Enum.map(value, fn source_id -> TranslationPlan.translate(plan, table, source_id) || source_id end)
   end
 
   defp rewrite_override(value, [:all | rest], override, %TranslationPlan{} = plan) when is_list(value) do

@@ -225,6 +225,7 @@ export function Page() {
       onEditAnnotation={onEditAnnotation}
       onDeleteAnnotation={onDeleteAnnotation}
       canComment={space.permissions?.canComment ?? false}
+      initialEntryCommentsId={params.get("entryId")}
       renderEntryComments={
         selectedKpi
           ? (entry) => (

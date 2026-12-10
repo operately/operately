@@ -249,7 +249,7 @@ defmodule OperatelyWeb.Paths do
   end
 
   def space_kpi_path(company = %Company{}, space = %Group{}, kpi, comment = %Comment{}) do
-    space_kpi_path(company, space, kpi) <> "#" <> comment_id(comment)
+    space_kpi_path(company, space, kpi) <> "?entryId=" <> kpi_entry_id(comment.entity_id) <> "#" <> comment_id(comment)
   end
 
   def space_task_path(company = %Company{}, space = %Group{}, task = %Operately.Tasks.Task{}) do

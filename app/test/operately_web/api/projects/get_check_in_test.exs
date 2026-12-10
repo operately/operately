@@ -170,6 +170,25 @@ defmodule OperatelyWeb.Api.Projects.GetCheckInTest do
       assert Serializer.serialize(n) == hd(res.project_check_in.notifications)
     end
 
+    test "include_unread_notifications includes a reaction to the check-in", ctx do
+      ctx = Factory.add_space_member(ctx, :reactor, :space)
+      assert {:ok, _} = Operately.Operations.ReactionAdding.run(ctx.reactor, ctx.check_in.id, :project_check_in, "👍")
+
+      reaction_activity =
+        Repo.get_by!(Operately.Activities.Activity, action: "reaction_received", author_id: ctx.reactor.id)
+
+      reaction_notification =
+        Repo.get_by!(Operately.Notifications.Notification, activity_id: reaction_activity.id, person_id: ctx.creator.id)
+
+      assert {200, %{project_check_in: %{notifications: notifications}}} =
+               query(ctx.conn, [:projects, :get_check_in], %{
+                 id: Paths.project_check_in_id(ctx.check_in),
+                 include_unread_notifications: true
+               })
+
+      assert Enum.any?(notifications, &(&1.id == reaction_notification.id))
+    end
+
     test "include_author", ctx do
       assert {200, res} = query(ctx.conn, [:projects, :get_check_in], %{
         id: Paths.project_check_in_id(ctx.check_in),

@@ -1287,6 +1287,7 @@ defmodule OperatelyWeb.Api.Types do
       :activity_content_guest_invited,
       :activity_content_company_editing,
       :activity_content_comment_added,
+      :activity_content_reaction_received,
       :activity_content_discussion_comment_submitted,
       :activity_content_discussion_editing,
       :activity_content_discussion_posting,
@@ -2480,6 +2481,15 @@ defmodule OperatelyWeb.Api.Types do
     field? :company_id, :string, null: true
     field? :space_id, :string, null: true
     field? :task_id, :string, null: true
+  end
+
+  enum(:reaction_notification_target_type, values: Ecto.Enum.values(Operately.Activities.Content.ReactionReceived, :target_type))
+
+  object :activity_content_reaction_received, for: Operately.Activities.Content.ReactionReceived do
+    field :target_type, :reaction_notification_target_type, null: false
+    field :reactor_count, :integer, null: false
+    field? :path, :string, null: true
+    field? :location, :string, null: true
   end
 
   object :activity_content_discussion_comment_submitted, for: Operately.Activities.Content.DiscussionCommentSubmitted do

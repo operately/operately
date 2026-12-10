@@ -2,7 +2,7 @@ defmodule Operately.Notifications.UnreadNotificationsLoader do
   import Ecto.Query, only: [from: 2]
 
   alias Operately.Repo
-  alias Operately.Notifications.NotifiableResource
+  alias Operately.Notifications.{NotifiableResource, ReactionTarget}
 
   def load(person = %Operately.People.Person{}) do
     fn resource ->
@@ -13,11 +13,14 @@ defmodule Operately.Notifications.UnreadNotificationsLoader do
   def load(resource, person) do
     actions = NotifiableResource.actions(resource)
     id_field = NotifiableResource.field(resource)
+    reaction_type = resource |> ReactionTarget.type() |> to_string()
 
     notifications =
       from(n in Operately.Notifications.Notification,
         join: a in assoc(n, :activity),
-        where: a.action in ^actions and a.content[^id_field] == ^resource.id,
+        where:
+          (a.action in ^actions and a.content[^id_field] == ^resource.id) or
+            (a.action == "reaction_received" and a.content["target_type"] == ^reaction_type and a.content["target_id"] == ^resource.id),
         where: n.person_id == ^person.id and not n.read,
         select: n
       )

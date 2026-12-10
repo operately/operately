@@ -41,6 +41,7 @@ interface KpiDetailProps {
   onDeleteEntry: (entry: SpaceKpisPage.KpiEntry) => void;
   onDelete: () => void;
   richTextHandlers: RichTextHandlers;
+  initialEntryCommentsId?: string | null;
   renderEntryComments?: SpaceKpisPage.Props["renderEntryComments"];
   subscriptions?: SpaceKpisPage.Props["subscriptions"];
 }
@@ -64,6 +65,7 @@ export function KpiDetail({
   onDeleteEntry,
   onDelete,
   richTextHandlers,
+  initialEntryCommentsId,
   renderEntryComments,
   subscriptions,
 }: KpiDetailProps) {
@@ -139,6 +141,7 @@ export function KpiDetail({
           canComment={canComment}
           onEditEntry={onEditEntry}
           onDeleteEntry={onDeleteEntry}
+          initialEntryCommentsId={initialEntryCommentsId}
           renderEntryComments={renderEntryComments}
         />
       </div>
@@ -397,6 +400,7 @@ function EntriesTable({
   canComment,
   onEditEntry,
   onDeleteEntry,
+  initialEntryCommentsId,
   renderEntryComments,
 }: {
   entries: SpaceKpisPage.KpiEntry[];
@@ -406,11 +410,16 @@ function EntriesTable({
   canComment: boolean;
   onEditEntry: (entry: SpaceKpisPage.KpiEntry) => void;
   onDeleteEntry: (entry: SpaceKpisPage.KpiEntry) => void;
+  initialEntryCommentsId?: string | null;
   renderEntryComments?: SpaceKpisPage.Props["renderEntryComments"];
 }) {
   const { formatValue } = useKpiFormatting();
   const { t } = useTranslation();
-  const [openEntryId, setOpenEntryId] = React.useState<string | null>(null);
+  const [openEntryId, setOpenEntryId] = React.useState(initialEntryCommentsId ?? null);
+
+  React.useEffect(() => {
+    setOpenEntryId(initialEntryCommentsId ?? null);
+  }, [initialEntryCommentsId]);
   const openEntry = entries.find((entry) => entry.id === openEntryId) ?? null;
 
   if (entries.length === 0) return null;

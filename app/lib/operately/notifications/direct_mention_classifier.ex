@@ -71,6 +71,7 @@ defmodule Operately.Notifications.DirectMentionClassifier do
     "password_first_time_changed",
     "group_edited",
     "message_archiving",
+    "reaction_received",
     "space_added",
     "space_joining",
     "space_member_removed",

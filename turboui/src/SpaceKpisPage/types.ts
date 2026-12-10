@@ -182,6 +182,7 @@ export namespace SpaceKpisPage {
 
     // Comments on a recorded update. The app supplies the comment thread so
     // TurboUI stays free of API calls; opening a row shows it in a slide-in.
+    initialEntryCommentsId?: string | null;
     renderEntryComments?: (entry: KpiEntry) => ReactNode;
     canComment?: boolean;
 
