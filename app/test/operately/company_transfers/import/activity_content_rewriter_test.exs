@@ -117,6 +117,36 @@ defmodule Operately.CompanyTransfers.Import.ActivityContentRewriterTest do
     assert rewritten["content"]["people"] == [%{"id" => destination_person_id, "full_name" => "Admin", "email" => "admin@example.com"}]
   end
 
+  test "remaps the reaction notification target and all reactors" do
+    source_id = Ecto.UUID.generate()
+    first_reactor_id = Ecto.UUID.generate()
+    second_reactor_id = Ecto.UUID.generate()
+    plan =
+      translation_plan(%{
+        "messages" => %{source_id => Ecto.UUID.generate()},
+        "comments" => %{source_id => Ecto.UUID.generate()},
+        "project_check_ins" => %{source_id => Ecto.UUID.generate()},
+        "resource_documents" => %{source_id => Ecto.UUID.generate()},
+        "people" => %{first_reactor_id => Ecto.UUID.generate(), second_reactor_id => Ecto.UUID.generate()}
+      })
+
+    for {type, table} <- [
+          {"message", "messages"},
+          {"comment", "comments"},
+          {"project_check_in", "project_check_ins"},
+          {"resource_hub_document", "resource_documents"}
+        ] do
+      row = %{
+        "action" => "reaction_received",
+        "content" => %{"target_type" => type, "target_id" => source_id, "reactor_ids" => [first_reactor_id, second_reactor_id]}
+      }
+
+      assert {:ok, %{"content" => content}} = ActivityContentRewriter.rewrite_row_content(row, "activities", plan)
+      assert content["target_id"] == plan.id_map[table][source_id]
+      assert content["reactor_ids"] == Enum.map([first_reactor_id, second_reactor_id], &plan.id_map["people"][&1])
+    end
+  end
+
   test "translates override-registry target ids" do
     added_target_id = Ecto.UUID.generate()
     updated_target_id = Ecto.UUID.generate()

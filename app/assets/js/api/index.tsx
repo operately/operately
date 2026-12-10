@@ -903,6 +903,14 @@ export interface ActivityContentProjectTimelineEdited {
   updatedMilestones?: ActivityMilestone[] | null;
 }
 
+export interface ActivityContentReactionReceived {
+  __typename: "activity_content_reaction_received";
+  targetType: ReactionNotificationTargetType;
+  reactorCount: number;
+  path?: string | null;
+  location?: string | null;
+}
+
 export interface ActivityContentResourceHubDeleted {
   __typename: "activity_content_resource_hub_deleted";
   space?: Space | null;
@@ -3154,6 +3162,7 @@ export type ActivityContent =
   | ActivityContentGuestInvited
   | ActivityContentCompanyEditing
   | ActivityContentCommentAdded
+  | ActivityContentReactionReceived
   | ActivityContentDiscussionCommentSubmitted
   | ActivityContentDiscussionEditing
   | ActivityContentDiscussionPosting
@@ -3414,6 +3423,17 @@ export type ReactionEntityType =
   | "goal_discussion"
   | "message"
   | "comment"
+  | "resource_hub_document"
+  | "resource_hub_file"
+  | "resource_hub_link";
+
+export type ReactionNotificationTargetType =
+  | "message"
+  | "comment"
+  | "goal_update"
+  | "project_check_in"
+  | "comment_thread"
+  | "project_retrospective"
   | "resource_hub_document"
   | "resource_hub_file"
   | "resource_hub_link";

@@ -1,0 +1,12 @@
+<%= title(@subject) %>
+<%= spacer() %>
+<%= row do %>
+  <%= @reactors %>
+<% end %>
+<%= row do %>
+  <%= @location %>
+<% end %>
+<%= spacer() %>
+<%= row do %>
+  <%= cta_button(@cta_url, gettext("View reaction")) %>
+<% end %>

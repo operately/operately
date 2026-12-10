@@ -1,0 +1,6 @@
+<%= @subject %>
+
+<%= @reactors %>
+<%= @location %>
+
+<%= gettext("Link: %{url}", url: @cta_url) %>

@@ -6,8 +6,9 @@ defmodule OperatelyWeb.Api.Notifications.List do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
-  alias Operately.Notifications.Notification
+  alias Operately.Notifications.{Notification, ReactionTarget}
   alias Operately.Activities.Activity
+  alias Operately.Activities.Content.ReactionReceived
   alias Operately.Activities.Preloader
 
   import Ecto.Query, only: [from: 2]
@@ -48,6 +49,7 @@ defmodule OperatelyWeb.Api.Notifications.List do
     query
     |> Operately.Repo.all()
     |> load_data_for_activities()
+    |> load_reaction_destinations(me)
     |> inject_my_role_into_goals(me)
   end
 
@@ -62,6 +64,19 @@ defmodule OperatelyWeb.Api.Notifications.List do
       activity = Enum.find(activities, fn a -> a.id == notification.activity_id end)
 
       %{notification | activity: activity}
+    end)
+  end
+
+  defp load_reaction_destinations(notifications, person) do
+    Enum.map(notifications, fn
+      %{activity: %{content: %ReactionReceived{} = content} = activity} = notification ->
+        case ReactionTarget.destination(person, content) do
+          {:ok, target} -> %{notification | activity: %{activity | content: %{content | path: target.path, location: target.name}}}
+          _ -> notification
+        end
+
+      notification ->
+        notification
     end)
   end
 

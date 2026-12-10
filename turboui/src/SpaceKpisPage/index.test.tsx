@@ -832,6 +832,23 @@ describe("SpaceKpisPage KPI update comments", () => {
     );
   });
 
+  test("opens the comments for a linked update", async () => {
+    const target = mockKpis[0];
+    assertPresent(target, "mock KPI must be present");
+    const entry = target.entries[0];
+    assertPresent(entry, "mock KPI entry must be present");
+
+    renderPage({
+      selectedKpi: target,
+      initialEntryCommentsId: entry.id,
+      renderEntryComments: () => null,
+    });
+
+    expect(await findByTestId("entry-comments-slide-in")).toContainElement(
+      await findByTestId(`entry-comments-${entry.id}`),
+    );
+  });
+
   test("opens comments on a recorded update in a slide-in", async () => {
     const user = userEvent.setup();
     const target = mockKpis[0]!;
