@@ -2,7 +2,7 @@ defmodule Operately.Notifications.UnreadNotificationsLoader do
   import Ecto.Query, only: [from: 2]
 
   alias Operately.Repo
-  alias Operately.Notifications.{NotifiableResource, ReactionTarget}
+  alias Operately.Notifications.{NotifiableResource, Notification, ReactionTarget}
 
   def load(person = %Operately.People.Person{}) do
     fn resource ->
@@ -16,7 +16,7 @@ defmodule Operately.Notifications.UnreadNotificationsLoader do
     reaction_type = resource |> ReactionTarget.type() |> to_string()
 
     notifications =
-      from(n in Operately.Notifications.Notification,
+      from(n in Notification,
         join: a in assoc(n, :activity),
         where:
           (a.action in ^actions and a.content[^id_field] == ^resource.id) or
@@ -27,6 +27,21 @@ defmodule Operately.Notifications.UnreadNotificationsLoader do
       |> Repo.all()
 
     Map.put(resource, :notifications, notifications)
+  end
+
+  def for_comments([], _person, _actions), do: %{}
+
+  def for_comments(comment_ids, person, actions) do
+    from(n in Notification,
+      join: a in assoc(n, :activity),
+      where:
+        (a.action in ^actions and a.content["comment_id"] in ^comment_ids) or
+          (a.action == "reaction_received" and a.content["target_type"] == "comment" and a.content["target_id"] in ^comment_ids),
+      where: n.person_id == ^person.id and not n.read,
+      select: {coalesce(a.content["comment_id"], a.content["target_id"]), n}
+    )
+    |> Repo.all()
+    |> Map.new()
   end
 end
 
@@ -70,6 +85,7 @@ defimpl Operately.Notifications.NotifiableResource, for: Operately.Projects.Proj
       "project_timeline_edited"
     ]
   end
+
   def field(_), do: "project_id"
 end
 

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 
 import { DateField, TaskBoard, TaskPage } from "turboui";
 import { useOptimisticComments } from "@/models/comments/useOptimisticComments";
+import { useReadLinkedCommentNotification } from "@/models/notifications/notificationLifecycle";
 import * as People from "@/models/people";
 import { compareIds, Paths } from "@/routes/paths";
 
@@ -82,6 +83,10 @@ export function useTaskSlideInProps(opts: {
     },
     [queryClient, commentEntityType],
   );
+
+  useReadLinkedCommentNotification(comments, async () => {
+    if (activeTaskId) await refreshTimeline(activeTaskId);
+  });
 
   const wrapNameChange = React.useCallback(
     async (taskId: string, name: string) => {

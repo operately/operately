@@ -1,6 +1,7 @@
 defmodule Operately.Activities.Notifications.ReactionReceived do
   import Ecto.Query, only: [from: 2]
 
+  alias Ecto.Multi
   alias Operately.Activities
   alias Operately.Activities.Activity
   alias Operately.Notifications.{Notification, ReactionTarget}
@@ -55,15 +56,22 @@ defmodule Operately.Activities.Notifications.ReactionReceived do
   end
 
   defp create_notification(repo, recipient, reaction) do
-    with {:ok, content} <-
-           Activities.build_content("reaction_received", %{
-             company_id: recipient.company_id,
-             target_id: reaction.entity_id,
-             target_type: reaction.entity_type,
-             reactor_ids: [reaction.person_id]
-           }),
-         {:ok, activity} <- repo.insert(Activity.changeset(%{action: "reaction_received", content: content, author_id: reaction.person_id})) do
+    Multi.new()
+    |> Activities.insert_sync(
+      reaction.person_id,
+      :reaction_received,
+      fn _ ->
+        %{company_id: recipient.company_id, target_id: reaction.entity_id, target_type: reaction.entity_type, reactor_ids: [reaction.person_id]}
+      end,
+      include_notification: false
+    )
+    |> Multi.run(:notifications, fn repo, %{activity: activity} ->
       NotificationsBulkCreate.insert(repo, [%{person_id: recipient.id, activity_id: activity.id, should_send_email: true}])
+    end)
+    |> repo.transaction()
+    |> case do
+      {:ok, %{notifications: notifications}} -> {:ok, notifications}
+      {:error, _step, reason, _changes} -> {:error, reason}
     end
   end
 

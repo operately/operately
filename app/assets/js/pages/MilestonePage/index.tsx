@@ -6,6 +6,7 @@ import type { ProjectsCreateMilestoneCommentInput, ProjectsCreateMilestoneCommen
 import * as Time from "@/utils/time";
 import * as People from "@/models/people";
 import * as Milestones from "@/models/milestones";
+import { useReadLinkedCommentNotification } from "@/models/notifications/notificationLifecycle";
 import * as Tasks from "@/models/tasks";
 import * as Projects from "@/models/projects";
 import * as Activities from "@/models/activities";
@@ -38,6 +39,11 @@ function Page() {
 
   const { milestone, childrenCount, activities, tasks: backendTasks } = useLoadedData();
   const refreshPageData = useRefresh();
+
+  useReadLinkedCommentNotification(
+    (milestone.comments ?? []).map(({ comment }) => comment),
+    refreshPageData,
+  );
 
   assertPresent(milestone.project, "Milestone must have a project");
   assertPresent(milestone.permissions, "Milestone must have permissions");

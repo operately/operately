@@ -115,17 +115,7 @@ defmodule Operately.Projects.Milestone do
     fn milestone ->
       comment_ids = Enum.map(milestone.comments, &(&1.comment_id))
 
-      notifications_map =
-        from(n in Operately.Notifications.Notification,
-          join: a in assoc(n, :activity),
-          where: a.action == "project_milestone_commented",
-          where: a.content["comment_id"] in ^comment_ids,
-          where: n.person_id == ^person.id,
-          where: not n.read,
-          select: {a.content["comment_id"], n}
-        )
-        |> Repo.all()
-        |> Map.new()
+      notifications_map = Operately.Notifications.UnreadNotificationsLoader.for_comments(comment_ids, person, ["project_milestone_commented"])
 
       comments =
         Enum.map(milestone.comments, fn comment ->

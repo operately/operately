@@ -5,6 +5,7 @@ import * as Tasks from "@/models/tasks";
 import * as Projects from "@/models/projects";
 import * as People from "@/models/people";
 import * as Comments from "@/models/comments";
+import { useReadLinkedCommentNotification } from "@/models/notifications/notificationLifecycle";
 import { parseContextualDate, serializeContextualDate } from "@/models/contextualDates";
 import { parseMilestoneForTurboUi } from "@/models/milestones";
 import * as Time from "@/utils/time";
@@ -150,6 +151,8 @@ function Page() {
         void refreshPageData();
       },
     });
+
+  useReadLinkedCommentNotification(comments, refreshPageData);
 
   const timelineItems = useMemo(
     () => Tasks.prepareTaskTimelineItems(paths, activities, comments),
