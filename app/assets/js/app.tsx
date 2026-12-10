@@ -33,6 +33,7 @@ import { filterExpectedRequestErrors, installSentryAxiosInterceptor } from "@/ut
 import { configureSentryUser } from "@/utils/sentryContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/api/queryClient";
+import { recordDynamicImportError } from "@/api/staleClient";
 import { registerApplicationTeardown } from "@/applicationTeardown";
 
 Api.default.setBasePath("/api/v2");
@@ -61,6 +62,8 @@ if (window.appConfig.sentry.enabled) {
   configureSentryUser();
   installSentryAxiosInterceptor(axios);
 }
+
+window.addEventListener("vite:preloadError", recordDynamicImportError);
 
 const createRouter = window.appConfig.sentry.enabled
   ? Sentry.wrapCreateBrowserRouterV7(createBrowserRouter)
@@ -96,6 +99,7 @@ const App: JSX.Element = (
 if (rootElement !== null) {
   const root = createRoot(rootElement);
   registerApplicationTeardown(() => {
+    window.removeEventListener("vite:preloadError", recordDynamicImportError);
     root.unmount();
     routes.dispose();
   });

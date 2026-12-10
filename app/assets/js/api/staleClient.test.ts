@@ -1,4 +1,9 @@
-import { handleDynamicImportError, handleStaleClientError, resetStaleClientReloadForTest } from "./staleClient";
+import {
+  handleDynamicImportError,
+  handleStaleClientError,
+  recordDynamicImportError,
+  resetStaleClientReloadForTest,
+} from "./staleClient";
 import { showErrorToast } from "turboui";
 
 jest.mock("turboui", () => ({
@@ -28,6 +33,7 @@ function createAxiosError(status: number, version?: string) {
 
 describe("client reload recovery", () => {
   const reload = jest.fn();
+  const fetch = jest.fn<ReturnType<typeof window.fetch>, Parameters<typeof window.fetch>>();
 
   beforeEach(() => {
     jest.useFakeTimers();
@@ -36,6 +42,7 @@ describe("client reload recovery", () => {
       configurable: true,
       value: {
         appConfig: { version: "v1" },
+        fetch,
         location: {
           href: "https://app.operately.com/company/projects/project?tab=tasks#calendar",
           origin: "https://app.operately.com",
@@ -54,6 +61,7 @@ describe("client reload recovery", () => {
     });
 
     reload.mockReset();
+    fetch.mockReset();
     jest.mocked(showErrorToast).mockReset();
   });
 
@@ -109,59 +117,73 @@ describe("client reload recovery", () => {
   });
 
   describe("handleDynamicImportError", () => {
-    const assetUrl = "https://app.operately.com/assets/Calendar-test.js";
-    const importError = () => new TypeError(`Failed to fetch dynamically imported module: ${assetUrl}`);
+    function reportPreloadError(error: Error) {
+      recordDynamicImportError(Object.assign(new Event("vite:preloadError", { cancelable: true }), { payload: error }));
+      return handleDynamicImportError(error);
+    }
 
-    it("reloads the current address once for a failed same-origin JavaScript asset", () => {
+    function versionResponse(version?: string, status = 200) {
+      return new Response(null, { status, headers: version ? { "x-operately-version": version } : {} });
+    }
+
+    it("reloads the current address once after a Vite import failure on an older release", async () => {
+      fetch.mockResolvedValue(versionResponse("v2"));
       const address = window.location.href;
-
-      handleDynamicImportError(importError());
-      handleDynamicImportError(importError());
+      const error = new TypeError("'text/html' is not a valid JavaScript MIME type for module script");
+      await Promise.all([reportPreloadError(error), reportPreloadError(error)]);
       jest.runOnlyPendingTimers();
 
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch).toHaveBeenCalledWith("/health", { method: "HEAD", cache: "no-store" });
       expect(reload).toHaveBeenCalledTimes(1);
       expect(window.location.href).toBe(address);
 
       resetStaleClientReloadForTest(); // Simulate the next application initialization in the same tab.
-      handleDynamicImportError(importError());
+      await reportPreloadError(error);
       jest.runOnlyPendingTimers();
       expect(reload).toHaveBeenCalledTimes(1);
-
-      window.appConfig.version = "v2";
-      handleDynamicImportError(importError());
-      jest.runOnlyPendingTimers();
-      expect(reload).toHaveBeenCalledTimes(2);
     });
 
     it.each([
-      new Error(`Failed to fetch dynamically imported module: ${assetUrl}`),
-      new TypeError("Failed to fetch"),
-      new TypeError("Failed to fetch dynamically imported module: https://other.example/assets/Calendar.js"),
-      new TypeError("Failed to fetch dynamically imported module: https://app.operately.com/other/Calendar.js"),
-      new TypeError("Failed to fetch dynamically imported module: https://app.operately.com/assets/Calendar.css"),
-    ])("ignores unrelated failures (%#)", (error) => {
-      handleDynamicImportError(error);
+      ["the current release", "v1", 200],
+      ["no release header", undefined, 200],
+      ["an unhealthy server", "v2", 503],
+    ])("keeps the error page when the version check returns %s", async (_, version, status) => {
+      fetch.mockResolvedValue(versionResponse(version, status));
+      await reportPreloadError(new TypeError("Importing a module script failed."));
       jest.runOnlyPendingTimers();
       expect(reload).not.toHaveBeenCalled();
     });
 
-    it("leaves the fallback in place when offline or unversioned", () => {
+    it("does not check the release for errors Vite did not report", async () => {
+      await handleDynamicImportError(new TypeError("Failed to fetch dynamically imported module: /assets/chunk.js"));
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("leaves the fallback in place when offline or unversioned", async () => {
       Object.defineProperty(window, "navigator", { configurable: true, value: { onLine: false } });
-      handleDynamicImportError(importError());
+      await reportPreloadError(new TypeError("Importing a module script failed."));
 
       Object.defineProperty(window, "navigator", { configurable: true, value: { onLine: true } });
       window.appConfig.version = "";
-      handleDynamicImportError(importError());
+      await reportPreloadError(new TypeError("Importing a module script failed."));
 
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("keeps the error page when the version request fails", async () => {
+      fetch.mockRejectedValue(new TypeError("Failed to fetch"));
+      await reportPreloadError(new TypeError("Importing a module script failed."));
       jest.runOnlyPendingTimers();
       expect(reload).not.toHaveBeenCalled();
     });
 
-    it.each(["getItem", "setItem"])("does not reload when session storage %s fails", (method) => {
+    it.each(["getItem", "setItem"])("does not reload when session storage %s fails", async (method) => {
+      fetch.mockResolvedValue(versionResponse("v2"));
       jest.spyOn(sessionStorage, method).mockImplementation(() => {
         throw new Error("storage blocked");
       });
-      expect(() => handleDynamicImportError(importError())).not.toThrow();
+      await reportPreloadError(new TypeError("Importing a module script failed."));
 
       jest.runOnlyPendingTimers();
       expect(reload).not.toHaveBeenCalled();
