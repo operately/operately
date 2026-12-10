@@ -1,14 +1,21 @@
 defmodule OperatelyEmail.Emails.ProjectMilestoneCommentedEmail do
   use Gettext, backend: OperatelyWeb.Gettext
   import OperatelyEmail.Mailers.ActivityMailer
-  alias Operately.{Repo, Projects, Updates}
+  alias Operately.{Repo, Projects}
+  alias Operately.Updates.Comment
 
   def send(person, activity) do
+    case Repo.get(Comment, activity.content["comment_id"]) do
+      nil -> :skip
+      comment -> send_email(person, activity, comment)
+    end
+  end
+
+  defp send_email(person, activity, comment) do
     author = Repo.preload(activity, :author).author
     company = Repo.preload(author, :company).company
     project = Projects.get_project!(activity.content["project_id"])
     milestone = Projects.get_milestone!(activity.content["milestone_id"])
-    comment = Updates.get_comment!(activity.content["comment_id"])
     action = activity.content["comment_action"]
     link = OperatelyWeb.Paths.project_milestone_path(company, milestone, comment) |> OperatelyWeb.Paths.to_url()
 
@@ -92,12 +99,18 @@ defmodule OperatelyEmail.Emails.ProjectMilestoneCommentedEmail do
   end
 
   def buffered_item(_person, activity) do
-    milestone = Operately.Projects.get_milestone!(activity.content["milestone_id"])
-    comment = Operately.Updates.get_comment!(activity.content["comment_id"])
+    case Repo.get(Comment, activity.content["comment_id"]) do
+      nil -> :skip
+      comment -> build_buffered_item(activity, comment)
+    end
+  end
+
+  defp build_buffered_item(activity, comment) do
+    milestone = Projects.get_milestone!(activity.content["milestone_id"])
     content = comment.content
     action = activity.content["comment_action"]
-    author = Operately.Repo.preload(activity, :author).author
-    company = Operately.Repo.preload(author, :company).company
+    author = Repo.preload(activity, :author).author
+    company = Repo.preload(author, :company).company
     parent = OperatelyEmail.DigestParent.for_milestone(milestone)
 
     {excerpt_html, excerpt_text} =
