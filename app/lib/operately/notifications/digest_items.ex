@@ -88,7 +88,13 @@ defmodule Operately.Notifications.DigestItems do
         :skip
 
       {:ok, comment} ->
-        goal = Map.fetch!(resources.goals, activity.content["goal_id"])
+        goal_id = activity.content["goal_id"]
+
+        goal =
+          Map.get_lazy(resources.goals, goal_id, fn ->
+            raise KeyError, key: goal_id
+          end)
+
         activity = Map.fetch!(resources.activities, activity.id)
 
         {:ok, GoalCheckInCommentedEmail.buffered_item(person, activity, {goal, comment})}

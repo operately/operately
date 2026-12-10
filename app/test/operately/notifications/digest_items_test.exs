@@ -226,10 +226,17 @@ defmodule Operately.Notifications.DigestItemsTest do
       |> Factory.add_goal_update(:check_in, :goal, :creator)
       |> Factory.preload(:check_in, :goal)
       |> Factory.add_comment(:comment, :check_in)
+      |> Factory.add_comment(:valid_comment, :check_in)
 
-    notification = goal_check_in_comment_notification(ctx.creator, ctx.comment, Ecto.UUID.generate())
+    description = "Private goal description"
+    {:ok, goal} = Operately.Goals.update_goal(ctx.goal, %{description: Operately.Support.RichText.rich_text(description)})
+    missing_goal_id = Ecto.UUID.generate()
+    notification = goal_check_in_comment_notification(ctx.creator, ctx.comment, missing_goal_id)
+    valid = goal_check_in_comment_notification(ctx.creator, ctx.valid_comment, goal.id)
 
-    assert_raise KeyError, fn -> DigestItems.build([notification], ctx.creator) end
+    error = assert_raise KeyError, fn -> DigestItems.build([notification, valid], ctx.creator) end
+    assert Exception.message(error) =~ missing_goal_id
+    refute Exception.message(error) =~ description
 
     {:ok, _} = Operately.Updates.delete_comment(ctx.comment)
 
