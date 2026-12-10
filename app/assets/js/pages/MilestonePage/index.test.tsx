@@ -15,6 +15,7 @@ jest.mock("@/components/Pages", () => ({ useLoadedData: jest.fn() }));
 jest.mock("react-router", () => ({
   ...jest.requireActual("react-router"),
   useNavigate: () => jest.fn(),
+  useLocation: () => ({ hash: "" }),
 }));
 jest.mock("@/routes/paths", () => ({
   ...jest.requireActual("@/routes/paths"),

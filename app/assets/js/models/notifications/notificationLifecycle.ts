@@ -1,6 +1,7 @@
-import Api, { type Notification } from "@/api";
+import Api, { type Comment, type Notification } from "@/api";
 import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef } from "react";
+import { useLocation } from "react-router";
 import { LocalSignal, publish } from "@/signals";
 
 type InvalidateResourceQueries = (client: QueryClient) => Promise<void>;
@@ -72,4 +73,14 @@ export function useReadNotificationsOnLoad(
   useEffect(() => {
     void read(notifications).catch((error) => console.error("Failed to mark notifications as read", error));
   }, [notifications, read]);
+}
+
+export function useReadLinkedCommentNotification(
+  comments: readonly Pick<Comment, "id" | "notification">[],
+  invalidateResourceQueries?: InvalidateResourceQueries,
+) {
+  const { hash } = useLocation();
+  const notification = comments.find((comment) => comment.id === hash.slice(1))?.notification;
+
+  useReadNotificationsOnLoad(notification ? [notification] : [], invalidateResourceQueries);
 }

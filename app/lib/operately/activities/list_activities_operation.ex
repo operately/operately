@@ -18,11 +18,9 @@ defmodule Operately.Activities.ListActivitiesOperation do
   end
 
   def actions_filter(query, actions) do
-    if actions == [] do
-      from a in query, where: a.action not in ^Activity.deprecated_actions()
-    else
-      from a in query, where: a.action in ^actions and a.action not in ^Activity.deprecated_actions()
-    end
+    query = from a in query, where: a.action not in ^Activity.deprecated_actions() and a.action != "reaction_received"
+
+    if actions == [], do: query, else: from(a in query, where: a.action in ^actions)
   end
 
   def scope_query(query, "person", scope_id) do

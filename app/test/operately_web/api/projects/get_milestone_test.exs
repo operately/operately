@@ -155,6 +155,26 @@ defmodule OperatelyWeb.Api.Projects.GetMilestoneTest do
       assert comment.comment.notification.read == false
     end
 
+    test "includes the author's unread reaction notification on a milestone comment", ctx do
+      ctx = Factory.add_space_member(ctx, :reactor, :space)
+
+      assert {:ok, milestone_comment} =
+               Operately.Comments.create_milestone_comment(ctx.creator, ctx.milestone, "none", %{
+                 content: RichText.rich_text("some message"),
+                 author_id: ctx.creator.id,
+                 entity_id: ctx.milestone.id,
+                 entity_type: :project_milestone
+               })
+
+      assert {:ok, _} = Operately.Operations.ReactionAdding.run(ctx.reactor, milestone_comment.comment_id, :comment, "👍")
+
+      assert {200, %{milestone: %{comments: [comment]}}} =
+               query(ctx.conn, [:projects, :get_milestone], %{id: Paths.milestone_id(ctx.milestone), include_comments: true})
+
+      assert comment.comment.id == Paths.comment_id(%{id: milestone_comment.comment_id})
+      assert %{read: false} = comment.comment.notification
+    end
+
     test "include_markdown", ctx do
       {:ok, milestone} =
         Operately.Projects.update_milestone(ctx.milestone, %{

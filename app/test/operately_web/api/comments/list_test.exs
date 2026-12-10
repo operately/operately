@@ -33,6 +33,34 @@ defmodule OperatelyWeb.Api.Comments.ListTest do
     assert Enum.map(response.comments, & &1.id) == [Paths.comment_id(ctx.comment)]
   end
 
+  test "includes the comment author's unread reaction notification", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.log_in_person(:creator)
+      |> Factory.add_space(:space)
+      |> Factory.add_space_member(:reactor, :space)
+      |> Factory.add_messages_board(:board, :space)
+      |> Factory.add_message(:message, :board)
+      |> Factory.preload(:message, :space)
+      |> Factory.add_comment(:comment, :message)
+      |> Factory.add_comment(:other_comment, :message)
+
+    assert {:ok, _} = Operately.Operations.ReactionAdding.run(ctx.reactor, ctx.comment.id, :comment, "👍")
+
+    inputs = %{entity_id: Paths.message_id(ctx.message), entity_type: "message"}
+    comment_id = Paths.comment_id(ctx.comment)
+    other_comment_id = Paths.comment_id(ctx.other_comment)
+
+    assert {200, %{comments: comments}} = query(ctx.conn, [:comments, :list], inputs)
+    assert %{id: notification_id, read: false} = Enum.find(comments, &(&1.id == comment_id)).notification
+    assert Enum.find(comments, &(&1.id == other_comment_id)).notification == nil
+
+    assert {:ok, _} = notification_id |> Operately.Notifications.get_notification!() |> Operately.Notifications.mark_as_read()
+    assert {200, %{comments: comments}} = query(ctx.conn, [:comments, :list], inputs)
+    assert Enum.find(comments, &(&1.id == comment_id)).notification == nil
+  end
+
   describe "security" do
     test "it requires authentication", ctx do
       assert {401, _} = query(ctx.conn, [:comments, :list], %{})

@@ -1,7 +1,6 @@
 defmodule Operately.Operations.NotificationsBulkCreate do
   import Ecto.Query, warn: false
 
-  alias Ecto.Multi
   alias Operately.Notifications.{
     BufferedEmailPolicy,
     BufferedEmailWorker,
@@ -13,34 +12,33 @@ defmodule Operately.Operations.NotificationsBulkCreate do
   alias Operately.Repo
 
   def run(notifications) do
-    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-
-    notifications = Enum.map(notifications, fn notification ->
-      Map.merge(notification, %{inserted_at: now, updated_at: now})
-    end)
-
-    Multi.new()
-    |> Multi.run(:notifications, fn repo, _ ->
-      {_, notifications} = repo.insert_all(Notification, notifications, returning: [:id, :person_id])
-      {:ok, notifications}
-    end)
-    |> Multi.run(:email_routing, fn repo, %{notifications: notifications} ->
-      route_email_delivery(repo, notifications, now)
-    end)
-    |> Repo.transaction()
-    |> case do
-      {:ok, %{notifications: notifications}} ->
-        unique_person_ids = Enum.uniq(Enum.map(notifications, & &1.person_id))
-
-        Enum.each(unique_person_ids, fn person_id ->
-          OperatelyWeb.ApiSocket.broadcast!("api:unread_notifications_count:#{person_id}")
-        end)
-
+    case Repo.transact(fn -> insert(Repo, notifications) end) do
+      {:ok, notifications} ->
+        broadcast_unread_counts(notifications)
         {:ok, notifications}
 
-      {:error, _operation, _value, _changes} ->
+      {:error, _reason} ->
         {:error, :failed_to_create_notifications}
     end
+  end
+
+  def insert(repo, notifications) do
+    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+    notifications = Enum.map(notifications, &Map.merge(&1, %{inserted_at: now, updated_at: now}))
+    {_, inserted} = repo.insert_all(Notification, notifications, returning: [:id, :person_id])
+
+    with {:ok, _} <- route_email_delivery(repo, inserted, now) do
+      {:ok, inserted}
+    end
+  end
+
+  def broadcast_unread_counts(notifications) do
+    notifications
+    |> Enum.map(& &1.person_id)
+    |> Enum.uniq()
+    |> Enum.each(fn person_id ->
+      OperatelyWeb.ApiSocket.broadcast!("api:unread_notifications_count:#{person_id}")
+    end)
   end
 
   defp route_email_delivery(repo, inserted_notifications, now) do

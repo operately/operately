@@ -712,6 +712,13 @@ msgstr ""
 msgid "%{author} added you to the %{space_name} space."
 msgstr ""
 
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:60
+msgid "%{author} and %{count} other person"
+msgid_plural "%{author} and %{count} other people"
+msgstr[0] ""
+msgstr[1] ""
+
 #.frontend
 #: assets/js/features/activities/TaskArchiveUpdating/index.tsx:44
 msgid "%{author} archived <task>%{taskName}</task>"
@@ -2872,6 +2879,69 @@ msgstr ""
 #: lib/operately_email/digest_subject.ex:28
 msgid "%{count} new comment on “%{document_title}”"
 msgid_plural "%{count} new comments on “%{document_title}”"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:44
+msgid "%{count} person reacted to your activity"
+msgid_plural "%{count} people reacted to your activity"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:17
+msgid "%{count} person reacted to your comment"
+msgid_plural "%{count} people reacted to your comment"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:56
+msgid "%{count} person reacted to your document"
+msgid_plural "%{count} people reacted to your document"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:60
+msgid "%{count} person reacted to your file"
+msgid_plural "%{count} people reacted to your file"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:28
+msgid "%{count} person reacted to your goal check-in"
+msgid_plural "%{count} people reacted to your goal check-in"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:64
+msgid "%{count} person reacted to your link"
+msgid_plural "%{count} people reacted to your link"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:22
+msgid "%{count} person reacted to your message"
+msgid_plural "%{count} people reacted to your message"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:36
+msgid "%{count} person reacted to your project check-in"
+msgid_plural "%{count} people reacted to your project check-in"
+msgstr[0] ""
+msgstr[1] ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:48
+msgid "%{count} person reacted to your project retrospective"
+msgid_plural "%{count} people reacted to your project retrospective"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -13727,6 +13797,7 @@ msgstr ""
 #: lib/operately_email/templates/task_description_change.text.eex:14
 #: lib/operately_email/templates/task_due_date_updating.text.eex:3
 #: lib/operately_email/templates/task_moving.text.eex:5
+#: lib/operately_email/templates/reaction_received.text.eex:6
 msgid "Link: %{url}"
 msgstr ""
 
@@ -17565,6 +17636,51 @@ msgid "Re: timeframe change"
 msgstr ""
 
 #.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:43
+msgid "Reacted to your activity"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:16
+msgid "Reacted to your comment"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:55
+msgid "Reacted to your document"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:59
+msgid "Reacted to your file"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:27
+msgid "Reacted to your goal check-in"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:63
+msgid "Reacted to your link"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:21
+msgid "Reacted to your message"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:35
+msgid "Reacted to your project check-in"
+msgstr ""
+
+#.frontend
+#: assets/js/features/activities/ReactionReceived/index.ts:47
+msgid "Reacted to your project retrospective"
+msgstr ""
+
+#.frontend
 #: ../turboui/src/Reactions/index.tsx:205
 msgid "Reaction not added"
 msgstr ""
@@ -17577,6 +17693,51 @@ msgstr ""
 #.elixir
 #: lib/operately/md/goal/discussions.ex:65
 msgid "Reactions"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:56
+msgid "Reactions to your activity"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:53
+msgid "Reactions to your comment"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:58
+msgid "Reactions to your document"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:59
+msgid "Reactions to your file"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:54
+msgid "Reactions to your goal check-in"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:60
+msgid "Reactions to your link"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:52
+msgid "Reactions to your message"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:55
+msgid "Reactions to your project check-in"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/reaction_received_email.ex:57
+msgid "Reactions to your project retrospective"
 msgstr ""
 
 #.frontend
@@ -23769,6 +23930,11 @@ msgstr ""
 #: ../turboui/src/PersonField/index.tsx:351
 #: ../turboui/src/PersonField/index.tsx:402
 msgid "View profile"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/templates/reaction_received.html.eex:11
+msgid "View reaction"
 msgstr ""
 
 #.frontend

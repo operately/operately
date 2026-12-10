@@ -2,13 +2,19 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import Api, { type Notification } from "@/api";
-import { useMarkNotificationRead, useMarkAllNotificationsRead, useReadNotifications } from "./notificationLifecycle";
+import Api, { type Comment, type Notification } from "@/api";
+import { useLocation } from "react-router";
+import {
+  useMarkNotificationRead,
+  useMarkAllNotificationsRead,
+  useReadLinkedCommentNotification,
+  useReadNotifications,
+} from "./notificationLifecycle";
 import { publish } from "@/signals";
-import { renderHook } from "@/__tests__/renderHook";
+import { renderHook, waitFor } from "@/__tests__/renderHook";
 
 jest.mock("@/signals", () => ({ publish: jest.fn(), LocalSignal: { RefreshNotificationCount: "refresh" } }));
-jest.mock("react-router", () => ({}));
+jest.mock("react-router", () => ({ useLocation: jest.fn() }));
 jest.mock("turboui", () => ({}));
 
 it("reads only unread IDs once, updates unread caches and permits retry after failure", async () => {
@@ -68,6 +74,42 @@ it("reads only unread IDs once, updates unread caches and permits retry after fa
     expect(invalidateResourceQueries).toHaveBeenCalledWith(client);
   } finally {
     await act(async () => root.unmount());
+    client.clear();
+    jest.restoreAllMocks();
+  }
+});
+
+it("marks only the notification for the linked timeline comment as read", async () => {
+  const save = jest.fn().mockResolvedValue({});
+  jest.spyOn(Api.notifications, "markManyAsReadMutationOptions").mockReturnValue({ mutationFn: save });
+  jest
+    .mocked(useLocation)
+    .mockReturnValue({ pathname: "/tasks/task", search: "", hash: "#linked", key: "link", state: null });
+  const client = new QueryClient();
+  const comments: Pick<Comment, "id" | "notification">[] = ["neighbor", "linked"].map((id) => ({
+    id,
+    notification: {
+      __typename: "notification",
+      id: `${id}-notification`,
+      read: false,
+      insertedAt: "2026-12-10",
+      readAt: null,
+    },
+  }));
+  const wrapper = ({ children }: React.PropsWithChildren) => (
+    <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  );
+
+  const { unmount } = renderHook(() => useReadLinkedCommentNotification(comments), {
+    initialProps: undefined,
+    wrapper,
+  });
+
+  try {
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0]?.[0]).toEqual({ ids: ["linked-notification"] });
+  } finally {
+    unmount();
     client.clear();
     jest.restoreAllMocks();
   }
