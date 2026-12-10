@@ -163,18 +163,6 @@ defmodule Operately.Support.Features.ResourceHubFolderSteps do
     |> UI.assert_text("created a folder in the #{ctx.space.name} space: #{folder_name}")
   end
 
-  step :assert_folder_deleted_on_space_feed, ctx, folder_name do
-    ctx
-    |> UI.visit(Paths.space_path(ctx.company, ctx.space))
-    |> UI.assert_text("deleted the \"#{folder_name}\" folder from Documents & Files")
-  end
-
-  step :assert_folder_deleted_on_company_feed, ctx, folder_name do
-    ctx
-    |> UI.visit(Paths.feed_path(ctx.company))
-    |> UI.assert_text("deleted the \"#{folder_name}\" folder from Documents & Files in the #{ctx.space.name} space")
-  end
-
   step :assert_folder_copied_on_space_feed, ctx, attrs do
     ctx
     |> UI.visit(Paths.space_path(ctx.company, ctx.space))

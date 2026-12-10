@@ -9,12 +9,10 @@ defmodule Operately.Features.ResourceHubFile.DeletionTest do
   setup ctx, do: Steps.setup(ctx)
 
   describe "Delete" do
-    feature "deleting file adds event to feed", ctx do
+    feature "deleting a file removes its upload activity from the feeds", ctx do
       ctx
       |> Steps.given_file_exists()
-      |> delete_resource_from_nodes_list("Some File", :file)
-      |> Steps.assert_file_deleted_on_space_feed()
-      |> Steps.assert_file_deleted_on_company_feed()
+      |> delete_resource_and_assert_activity_removed("Some File", :file)
     end
 
     feature "delete file from content list", ctx do

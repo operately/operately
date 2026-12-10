@@ -8,16 +8,14 @@ defmodule Operately.Features.ResourceHubFolder.DeletionAndMovementTest do
   setup ctx, do: Steps.setup(ctx)
 
   describe "Delete" do
-    feature "deleting folder adds event to feed", ctx do
+    feature "deleting a folder removes its activity from the feeds", ctx do
       name = "Folder"
 
       ctx
       |> Steps.visit_resource_hub_page()
       |> Steps.create_folder(name)
       |> Steps.assert_folder_created(%{name: name, index: 0})
-      |> delete_resource_from_nodes_list(name, :folder)
-      |> Steps.assert_folder_deleted_on_space_feed(name)
-      |> Steps.assert_folder_deleted_on_company_feed(name)
+      |> delete_resource_and_assert_activity_removed(name, :folder)
     end
 
     feature "delete folder from content list", ctx do

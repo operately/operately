@@ -257,18 +257,6 @@ defmodule Operately.Support.Features.ResourceHubLinkSteps do
     |> UI.refute_text("edited a link in the #{ctx.space.name} space: #{attrs.title}")
   end
 
-  step :assert_link_deleted_on_space_feed, ctx do
-    ctx
-    |> UI.visit(Paths.space_path(ctx.company, ctx.space))
-    |> UI.assert_text("deleted the \"Link\" link from Documents & Files")
-  end
-
-  step :assert_link_deleted_on_company_feed, ctx do
-    ctx
-    |> UI.visit(Paths.feed_path(ctx.company))
-    |> UI.assert_text("deleted the \"Link\" link from Documents & Files in the Product Space space")
-  end
-
   step :assert_link_commented_on_space_feed, ctx, link_title do
     ctx
     |> UI.visit(Paths.space_path(ctx.company, ctx.space))
