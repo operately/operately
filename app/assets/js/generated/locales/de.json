@@ -3349,6 +3349,7 @@
   "This email domain is not allowed by the invitation.": "Diese E-Mail-Domain ist für die Einladung nicht zugelassen.",
   "This email is already registered. Use a different address.": "Diese E-Mail-Adresse ist bereits registriert. Verwende eine andere Adresse.",
   "This error is visible only in dev and test environments.": "Dieser Fehler ist nur in Entwicklungs- und Testumgebungen sichtbar.",
+  "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again.": "Dieser Export enthält Aktivitäten zu gelöschten Einträgen in Dokumente & Dateien. Aktualisiere die Quellinstallation und exportiere das Unternehmen erneut.",
   "This export package is missing some people data and can't be imported.": "In diesem Exportpaket fehlen Personendaten. Es kann nicht importiert werden.",
   "This folder is empty. Click 'Add' to upload your first file.": "Dieser Ordner ist leer. Klicke auf „Hinzufügen“, um deine erste Datei hochzuladen.",
   "This goal contains 1 project that will remain active: _one": "Dieses Ziel enthält 1 Projekt, das aktiv bleibt: ",

@@ -435,8 +435,7 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
       refute Enum.any?(table_rows(package, "resource_nodes"), &(&1["type"] == "file"))
       assert package["manifest"]["files_count"] == 2
 
-      activity = Enum.find(table_rows(package, "activities"), &(&1["action"] == "resource_hub_file_deleted"))
-      assert activity["content"]["file_name"] == ctx.resource_file.name
+      refute Enum.any?(table_rows(package, "activities"), &(&1["action"] == "resource_hub_file_deleted"))
     end
 
     cleanup_blob_storage([ctx.avatar_blob, ctx.file_blob, ctx.preview_blob, ctx.embedded_blob])

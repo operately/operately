@@ -6,6 +6,16 @@ defmodule Operately.CompanyTransfers.Import.Validator do
   alias Operately.CompanyTransfers.Import.Package
   alias Operately.CompanyTransfers.Package.Limits
 
+  @resource_deletion_actions ~w(resource_hub_document_deleted resource_hub_file_deleted resource_hub_folder_deleted resource_hub_link_deleted)
+  @actions_requiring_node ~w(
+    resource_hub_document_commented resource_hub_document_inline_thread_resolution_changed
+    resource_hub_document_created resource_hub_document_edited resource_hub_document_version_restored
+    resource_hub_document_public_sharing_changed
+    resource_hub_file_commented resource_hub_file_edited
+    resource_hub_folder_created resource_hub_folder_renamed resource_hub_folder_copied
+    resource_hub_link_commented resource_hub_link_created resource_hub_link_edited
+  )
+
   def validate(%Package{} = package) do
     []
     |> validate_package_limits(package)
@@ -13,6 +23,7 @@ defmodule Operately.CompanyTransfers.Import.Validator do
     |> validate_account_emails(package)
     |> validate_project_discussions(package)
     |> validate_goal_discussions(package)
+    |> validate_resource_activities(package)
     |> validate_message_authors(package)
     |> validate_goal_update_authors(package)
     |> validate_files(package)
@@ -135,6 +146,41 @@ defmodule Operately.CompanyTransfers.Import.Validator do
       "Package contains discussions without a valid author"
     )
   end
+
+  defp validate_resource_activities(errors, package) do
+    node_ids = for %{"id" => id} <- Package.table_rows(package, "resource_nodes"), is_binary(id), into: MapSet.new(), do: id
+    activities = Package.table_rows(package, "activities")
+
+    if Enum.any?(activities, &stale_resource_activity?(&1, node_ids)) do
+      [error("unsupported_resource_activities", "Package contains obsolete resource activities or missing resource nodes", %{}) | errors]
+    else
+      errors
+    end
+  end
+
+  defp stale_resource_activity?(%{"action" => action}, _node_ids) when action in @resource_deletion_actions, do: true
+
+  defp stale_resource_activity?(activity, node_ids) do
+    action = activity["action"]
+    content = if is_map(activity["content"]), do: activity["content"], else: %{}
+    node_id = content["node_id"]
+
+    requires_node =
+      action in @actions_requiring_node or
+        (action == "resource_hub_parent_folder_edited" and content["resource_type"] in ~w(document file folder link))
+
+    ((not is_nil(node_id) or requires_node) and not MapSet.member?(node_ids, node_id)) or
+      (action == "resource_hub_file_created" and not live_upload?(content["files"], node_ids))
+  end
+
+  defp live_upload?([_ | _] = files, node_ids) do
+    Enum.all?(files, fn
+      %{"node_id" => node_id} -> MapSet.member?(node_ids, node_id)
+      _ -> false
+    end)
+  end
+
+  defp live_upload?(_files, _node_ids), do: false
 
   defp validate_goal_update_authors(errors, %Package{} = package) do
     validate_author_references(

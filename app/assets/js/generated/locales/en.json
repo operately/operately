@@ -3349,6 +3349,7 @@
   "This email domain is not allowed by the invitation.": "This email domain is not allowed by the invitation.",
   "This email is already registered. Use a different address.": "This email is already registered. Use a different address.",
   "This error is visible only in dev and test environments.": "This error is visible only in dev and test environments.",
+  "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again.": "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again.",
   "This export package is missing some people data and can't be imported.": "This export package is missing some people data and can't be imported.",
   "This folder is empty. Click 'Add' to upload your first file.": "This folder is empty. Click 'Add' to upload your first file.",
   "This goal contains 1 project that will remain active: _one": "This goal contains 1 project that will remain active: ",

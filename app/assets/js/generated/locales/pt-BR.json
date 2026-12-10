@@ -3523,6 +3523,7 @@
   "This email domain is not allowed by the invitation.": "O domínio deste e-mail não é permitido pelo convite.",
   "This email is already registered. Use a different address.": "Este e-mail já está cadastrado. Use outro endereço.",
   "This error is visible only in dev and test environments.": "Este erro é visível apenas nos ambientes de desenvolvimento e teste.",
+  "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again.": "Esta exportação contém atividades de itens excluídos em Docs & Arquivos. Atualize a instalação de origem e exporte a empresa novamente.",
   "This export package is missing some people data and can't be imported.": "Faltam dados de algumas pessoas neste pacote de exportação e ele não pode ser importado.",
   "This folder is empty. Click 'Add' to upload your first file.": "Esta pasta está vazia. Clique em 'Adicionar' para enviar seu primeiro arquivo.",
   "This goal contains 1 project that will remain active: _many": "Este objetivo contém {{count}} projetos que permanecerão ativos: ",

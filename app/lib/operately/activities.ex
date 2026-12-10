@@ -28,6 +28,18 @@ defmodule Operately.Activities do
     |> Repo.update()
   end
 
+  def delete_for_resource_nodes([]), do: {0, nil}
+
+  def delete_for_resource_nodes(node_ids) do
+    from(a in Activity,
+      where:
+        fragment("? ->> 'node_id' = ANY(?)", a.content, type(^node_ids, {:array, :string})) or
+          (fragment("? = 'resource_hub_file_created'", a.action) and
+             fragment("jsonb_path_query_array(?, '$.files[*].node_id') \\?| ?", a.content, type(^node_ids, {:array, :string})))
+    )
+    |> Repo.delete_all()
+  end
+
   def without_notification_dispatch(fun) when is_function(fun, 0) do
     previous = Process.get(@notification_dispatch_suppressed_key, false)
     Process.put(@notification_dispatch_suppressed_key, true)

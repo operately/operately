@@ -1,8 +1,7 @@
 defmodule Operately.Operations.ResourceHubDocumentDeletingTest do
   use Operately.DataCase
-  use Operately.Support.Notifications
 
-  alias Operately.Activities.{Activity, NotificationDispatcher}
+  alias Operately.Activities.Activity
   alias Operately.Notifications.{Subscription, SubscriptionList}
   alias Operately.Operations.{InlineThreadReplying, ResourceHubDocumentDeleting}
   alias Operately.ResourceHubs.DocumentVersion
@@ -19,19 +18,16 @@ defmodule Operately.Operations.ResourceHubDocumentDeletingTest do
     |> Factory.preload(:document, [:node, :resource_hub])
   end
 
-  test "records the document name without notifying subscribers", ctx do
-    list = Repo.get!(SubscriptionList, ctx.document.subscription_list_id)
-    {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
+  test "deletes the document's activities", ctx do
+    activity = Operately.ActivitiesFixtures.activity_fixture(
+      author_id: ctx.creator.id,
+      action: "resource_hub_document_created",
+      content: %{"node_id" => ctx.document.node_id}
+    )
 
-    Oban.Testing.with_testing_mode(:manual, fn ->
-      assert {:ok, _} = ResourceHubDocumentDeleting.run(ctx.creator, ctx.document)
-      activity = Repo.one!(from a in Activity, where: a.action == "resource_hub_document_deleted" and a.content["document_id"] == ^ctx.document.id)
-      assert activity.content["document_name"] == ctx.document.name
-      assert [] == Oban.Testing.all_enqueued(Repo, worker: NotificationDispatcher, args: %{activity_id: activity.id})
-
-      dispatch_activity_notifications(activity.id)
-      assert fetch_notifications(activity.id) == []
-    end)
+    assert {:ok, _} = ResourceHubDocumentDeleting.run(ctx.creator, ctx.document)
+    refute Repo.reload(activity)
+    refute Repo.exists?(from a in Activity, where: a.action == "resource_hub_document_deleted" and a.content["node_id"] == ^ctx.document.node_id)
   end
 
   test "permanently deletes the document and its owned records", ctx do

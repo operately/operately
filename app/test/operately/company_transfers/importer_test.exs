@@ -882,6 +882,24 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert imported_activity.content["new_champion_id"] == missing_champion_id
   end
 
+  test "rejects an export with stale resource activity before importing company data", ctx do
+    Operately.ActivitiesFixtures.activity_fixture(
+      author_id: ctx.creator.id,
+      action: "resource_hub_document_created",
+      content: %{"company_id" => ctx.company.id, "node_id" => Ecto.UUID.generate()}
+    )
+
+    assert {:ok, import_run} = export_and_stage_import(ctx)
+    company_count = Repo.aggregate(Company, :count)
+    assert :ok = Operately.CompanyTransfers.ImportWorker.perform(%Oban.Job{args: %{"import_run_id" => import_run.id}})
+
+    failed = Repo.reload!(import_run)
+    assert failed.status == :failed
+    assert [%{"code" => "unsupported_resource_activities"}] = failed.validation_errors
+    assert failed.error_message == "This export contains activity for deleted Docs & Files items. Update the source installation and export the company again."
+    assert Repo.aggregate(Company, :count) == company_count
+  end
+
   test "rejects a legacy project discussion export before importing a company", ctx do
     alias Operately.Comments.CommentThread
     alias Operately.CompanyTransfers.ImportWorker
