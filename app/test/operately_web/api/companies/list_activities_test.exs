@@ -219,6 +219,30 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
       assert {200, after_deletion} = query(ctx.conn, [:companies, :list_activities], attrs)
       refute Enum.any?(after_deletion.activities, &(&1.id == Paths.activity_id(activity)))
     end
+
+    test "folder moves remain visible only while the moved folder exists", ctx do
+      ctx =
+        ctx
+        |> Factory.add_resource_hub(:hub, :space, :creator)
+        |> Factory.add_folder(:destination, :hub)
+        |> Factory.add_folder(:folder, :hub)
+
+      folder_id = Paths.folder_id(ctx.folder)
+
+      assert {200, _} =
+               mutation(ctx.conn, [:resource_hubs, :update_parent_folder], %{
+                 resource_id: folder_id,
+                 resource_type: "folder",
+                 new_folder_id: Paths.folder_id(ctx.destination)
+               })
+
+      attrs = %{ctx.attrs | actions: ["resource_hub_parent_folder_edited", "goal_created"]}
+      assert {200, before_deletion} = query(ctx.conn, [:companies, :list_activities], attrs)
+      assert Enum.sort(Enum.map(before_deletion.activities, & &1.action)) == ["goal_created", "resource_hub_parent_folder_edited"]
+
+      assert {200, _} = mutation(ctx.conn, [:resource_hubs, :delete_folder], %{folder_id: folder_id})
+      assert {200, %{activities: [%{action: "goal_created"}]}} = query(ctx.conn, [:companies, :list_activities], attrs)
+    end
   end
 
   describe "activity scope types" do

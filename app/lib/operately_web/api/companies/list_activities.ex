@@ -20,16 +20,6 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
 
   @page_size 20
 
-  @actions_requiring_node ~w(
-    resource_hub_document_commented resource_hub_document_inline_thread_resolution_changed
-    resource_hub_document_created resource_hub_document_edited resource_hub_document_version_restored
-    resource_hub_document_public_sharing_changed
-    resource_hub_file_commented resource_hub_file_edited
-    resource_hub_folder_created resource_hub_folder_renamed resource_hub_folder_copied
-    resource_hub_link_commented resource_hub_link_created resource_hub_link_edited
-  )
-  @resource_hub_resource_actions ["resource_hub_parent_folder_edited" | @actions_requiring_node]
-
   inputs do
     field :scope_id, :string, null: false
     field :scope_type, :activity_scope_type, null: false
@@ -89,7 +79,6 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
     |> limit_search_to_current_company(person.company_id)
     |> scope_query(inputs.scope_type, scope_id)
     |> filter_by_action(inputs[:actions] || [])
-    |> filter_deleted_resource_hub_resources()
     |> filter_by_view_access(person.id)
     |> before_cursor(cursor)
     |> order_desc()
@@ -133,22 +122,6 @@ defmodule OperatelyWeb.Api.Companies.ListActivities do
 
   def filter_by_action(query, actions) do
     from a in query, where: a.action in ^actions and a.action not in ^Activity.deprecated_actions()
-  end
-
-  def filter_deleted_resource_hub_resources(query) do
-    from a in query,
-      left_join: n in "resource_nodes",
-      on: a.action in ^@resource_hub_resource_actions and n.id == fragment("(? ->> 'node_id')::uuid", a.content),
-      where:
-        not is_nil(n.id) or
-          (a.action not in ^@actions_requiring_node and
-             (a.action != "resource_hub_parent_folder_edited" or fragment("COALESCE(? ->> 'resource_type', '') NOT IN ('document', 'file', 'folder', 'link')", a.content))),
-      where:
-        a.action != "resource_hub_file_created" or
-          fragment(
-            "NOT EXISTS (SELECT 1 FROM jsonb_array_elements(? -> 'files') file_ref LEFT JOIN resource_nodes n ON n.id = ((file_ref ->> 'node_id')::uuid) WHERE n.id IS NULL)",
-            a.content
-          )
   end
 
   defp decode_cursor(nil), do: {:ok, nil}

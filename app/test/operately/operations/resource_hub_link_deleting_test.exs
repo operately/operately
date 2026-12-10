@@ -1,9 +1,7 @@
 defmodule Operately.Operations.ResourceHubLinkDeletingTest do
   use Operately.DataCase
-  use Operately.Support.Notifications
 
   alias Operately.Activities.Activity
-  alias Operately.Activities.NotificationDispatcher
 
   setup ctx do
     ctx
@@ -15,20 +13,16 @@ defmodule Operately.Operations.ResourceHubLinkDeletingTest do
     |> Factory.preload(:link, [:node, :resource_hub])
   end
 
-  test "records deletion without notifying subscribers", ctx do
-    list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.link.subscription_list_id)
-    {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
+  test "deletes the link's activities", ctx do
+    activity = Operately.ActivitiesFixtures.activity_fixture(
+      author_id: ctx.creator.id,
+      action: "resource_hub_link_created",
+      content: %{"node_id" => ctx.link.node_id}
+    )
 
-    Oban.Testing.with_testing_mode(:manual, fn ->
-      assert {:ok, _} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, ctx.link)
-      activity = Repo.one!(from a in Activity, where: a.action == "resource_hub_link_deleted" and a.content["link_id"] == ^ctx.link.id)
-      assert activity.content["link_name"] == ctx.link.name
-      assert [] == Oban.Testing.all_enqueued(Operately.Repo, worker: NotificationDispatcher, args: %{activity_id: activity.id})
-
-      # A dispatcher job queued before the upgrade can still run.
-      dispatch_activity_notifications(activity.id)
-      assert fetch_notifications(activity.id) == []
-    end)
+    assert {:ok, _} = Operately.Operations.ResourceHubLinkDeleting.run(ctx.creator, ctx.link)
+    refute Repo.reload(activity)
+    refute Repo.exists?(from a in Activity, where: a.action == "resource_hub_link_deleted" and a.content["node_id"] == ^ctx.link.node_id)
   end
 
   test "deletes the link's children and rejects writes to the removed link", ctx do

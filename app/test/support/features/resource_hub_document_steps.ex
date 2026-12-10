@@ -454,18 +454,6 @@ defmodule Operately.Support.Features.ResourceHubDocumentSteps do
     |> UI.assert_text("commented on #{document_name}")
   end
 
-  step :assert_document_deleted_on_space_feed, ctx, document_name do
-    ctx
-    |> UI.visit(Paths.space_path(ctx.company, ctx.space))
-    |> UI.assert_text("deleted \"#{document_name}\" from Documents & Files")
-  end
-
-  step :assert_document_deleted_on_company_feed, ctx, document_name do
-    ctx
-    |> UI.visit(Paths.feed_path(ctx.company))
-    |> UI.assert_text("deleted \"#{document_name}\" from Documents & Files in the #{ctx.space.name} space")
-  end
-
   #
   # Notifications
   #

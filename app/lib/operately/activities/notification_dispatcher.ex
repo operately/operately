@@ -4,11 +4,14 @@ defmodule Operately.Activities.NotificationDispatcher do
   alias Operately.Activities.Activity
 
   def perform(job) do
-    acitivity_id = job.args["activity_id"]
-    activity = Operately.Repo.get!(Activity, acitivity_id)
-    handler = find_module("Operately.Activities.Notifications", activity.action)
+    case Operately.Repo.get(Activity, job.args["activity_id"]) do
+      nil ->
+        :ok
 
-    apply(handler, :dispatch, [activity])
+      activity ->
+        handler = find_module("Operately.Activities.Notifications", activity.action)
+        apply(handler, :dispatch, [activity])
+    end
   rescue
     err -> Logger.error(Exception.format(:error, err, __STACKTRACE__))
   end

@@ -70,7 +70,7 @@ defmodule OperatelyWeb.Api.Files.DeleteTest do
       |> Factory.add_file(:my_file, :hub)
     end
 
-    test "permanently removes the file and keeps its last name in the feed", ctx do
+    test "permanently removes the file and its activity from the feed", ctx do
       assert {200, _} = mutation(ctx.conn, [:files, :update], %{
         file_id: Paths.file_id(ctx.my_file),
         name: "Team handbook",
@@ -85,15 +85,11 @@ defmodule OperatelyWeb.Api.Files.DeleteTest do
 
       refute Repo.get(File, ctx.my_file.id, with_deleted: true)
 
-      assert {200, %{activities: [activity]}} = query(ctx.conn, [:companies, :list_activities], %{
+      assert {200, %{activities: []}} = query(ctx.conn, [:companies, :list_activities], %{
         scope_type: :company,
         scope_id: Paths.company_id(ctx.company),
         actions: ["resource_hub_file_deleted", "resource_hub_file_edited"],
       })
-
-      assert activity.action == "resource_hub_file_deleted"
-      assert activity.content.file_name == "Team handbook"
-      assert activity.content.file == nil
     end
   end
 

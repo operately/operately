@@ -21,10 +21,12 @@ defmodule Operately.Search.ResourceHubIndex.Tree do
   @empty_manifest Map.new(@resource_types, fn {_node_type, {source_type, _id_field}} -> {source_type, []} end)
 
   def manifest(root_folder_id) do
-    root_folder_id
-    |> subtree_resources_query()
-    |> Repo.all()
-    |> Enum.reduce(@empty_manifest, &add_to_manifest/2)
+    load(root_folder_id).manifest
+  end
+
+  def load(root_folder_id) do
+    resources = root_folder_id |> subtree_resources_query() |> Repo.all()
+    %{node_ids: Enum.map(resources, & &1.node_id), manifest: Enum.reduce(resources, @empty_manifest, &add_to_manifest/2)}
   end
 
   def keys(manifest) do
@@ -43,9 +45,9 @@ defmodule Operately.Search.ResourceHubIndex.Tree do
       on: file.node_id == subtree.node_id and subtree.node_type == "file",
       left_join: link in Link,
       on: link.node_id == subtree.node_id and subtree.node_type == "link",
-      where: not is_nil(folder.id) or not is_nil(document.id) or not is_nil(file.id) or not is_nil(link.id),
       distinct: true,
       select: %{
+        node_id: type(subtree.node_id, :binary_id),
         node_type: type(subtree.node_type, :string),
         folder_id: folder.id,
         document_id: document.id,
@@ -88,6 +90,10 @@ defmodule Operately.Search.ResourceHubIndex.Tree do
 
   defp add_to_manifest(%{node_type: node_type} = resource, manifest) do
     {source_type, id_field} = Map.fetch!(@resource_types, node_type)
-    Map.update!(manifest, source_type, &[Map.fetch!(resource, id_field) | &1])
+
+    case Map.fetch!(resource, id_field) do
+      nil -> manifest
+      id -> Map.update!(manifest, source_type, &[id | &1])
+    end
   end
 end
