@@ -12,7 +12,7 @@ defmodule OperatelyWeb.Api.Companies.UpdateContactPolicyTest do
     admin = Factory.log_in_person(ctx, :admin)
 
     assert {200, %{required_types: ["phone", "slack"], missing_types: ["phone", "slack"]}} =
-             update_policy(admin, [:phone, :slack, :phone])
+             update_policy(admin, ["phone", "slack", "phone"])
 
     member = Factory.log_in_person(ctx, :member)
     assert {200, %{required_types: ["phone", "slack"]}} = query(member.conn, [:companies, :get_contact_policy], %{})
@@ -23,7 +23,7 @@ defmodule OperatelyWeb.Api.Companies.UpdateContactPolicyTest do
 
   test "regular members cannot change the policy", ctx do
     member = Factory.log_in_person(ctx, :member)
-    assert {403, _} = update_policy(member, [:phone])
+    assert {403, _} = update_policy(member, ["phone"])
   end
 
   defp update_policy(ctx, types), do: mutation(ctx.conn, [:companies, :update_contact_policy], %{required_types: types})

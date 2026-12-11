@@ -1,6 +1,7 @@
 defmodule OperatelyWeb.Api.Companies.GetContactPolicyTest do
   use OperatelyWeb.TurboCase
 
+  alias Operately.Companies.ContactPolicy
   alias Operately.People.ContactDetails
 
   setup ctx do
@@ -45,7 +46,6 @@ defmodule OperatelyWeb.Api.Companies.GetContactPolicyTest do
   defp get_policy(ctx), do: query(ctx.conn, [:companies, :get_contact_policy], %{})
 
   defp set_policy(ctx) do
-    owner = Factory.log_in_person(ctx, :creator)
-    assert {200, _} = mutation(owner.conn, [:companies, :update_contact_policy], %{required_types: [:phone, :email]})
+    assert {:ok, _} = ContactPolicy.update(ctx.company, [:phone, :email])
   end
 end
