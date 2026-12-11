@@ -1,12 +1,14 @@
 defmodule OperatelyEmail.Mailers.NotificationMailer do
-  defstruct [:company, :to, :from, :subject, :assigns]
+  alias OperatelyWeb.DesktopLinks
+
+  defstruct [:company, :to, :account_id, :from, :subject, :assigns]
 
   def new(company) do
     %__MODULE__{company: company, assigns: %{}}
   end
 
   def to(email, person) do
-    %{email | to: person.email}
+    %{email | to: person.email, account_id: Map.get(person, :account_id)}
   end
 
   def assign(email, key, value) do
@@ -26,7 +28,13 @@ defmodule OperatelyEmail.Mailers.NotificationMailer do
     unless email.from, do: raise "You must set a from before rendering an email"
     unless email.to, do: raise "You must set a to before rendering an email"
 
-    full_assigns = Map.put(email.assigns, :subject, email.subject)
+    full_assigns =
+      Enum.reduce([:cta_url, :file_url, :link, :button_url], Map.put(email.assigns, :subject, email.subject), fn key, assigns ->
+        case Map.fetch(assigns, key) do
+          {:ok, url} -> Map.put(assigns, key, DesktopLinks.for_email(url, email.account_id))
+          :error -> assigns
+        end
+      end)
 
     swoosh_email = Swoosh.Email.new()
     |> Swoosh.Email.to(email.to)

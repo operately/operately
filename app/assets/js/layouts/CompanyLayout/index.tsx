@@ -12,6 +12,7 @@ import { Outlet, useNavigate } from "react-router";
 import { KeyboardShortcutsModal, useKeyboardShortcutsModal } from "./KeyboardShortcutsModal";
 
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { useBrowserDesktopLinks } from "@/features/desktopLinks";
 import { DevBar } from "@/features/DevBar";
 import { useScrollToTopOnNavigationChange } from "@/hooks/useScrollToTopOnNavigationChange";
 import * as Billing from "@/models/billing";
@@ -79,7 +80,9 @@ function Navigation({
 
   const switchAccountInput = React.useRef<HTMLInputElement>(null);
   const desktopAccounts = window.appConfig.desktopAccounts;
+  const browserDesktopLinks = useBrowserDesktopLinks();
   const props: CompanyNavigation.Props = {
+    browserDesktopLinks,
     desktopAccounts: desktopAccounts && {
       accounts: desktopAccounts,
       currentAccountId: window.appConfig.account.id,
