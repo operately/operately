@@ -1,11 +1,23 @@
 import * as Sentry from "@sentry/react";
 import axios, { AxiosError, AxiosHeaders, CanceledError } from "axios";
 
-import { installSentryAxiosInterceptor } from "./axiosErrorReporting";
+import { filterExpectedRequestErrors, installSentryAxiosInterceptor } from "./axiosErrorReporting";
 
 jest.mock("@sentry/react", () => ({
   captureException: jest.fn(),
 }));
+
+function mockBrowser({ page = "/", online = true, visibilityState = "visible" } = {}) {
+  Object.defineProperty(global, "window", {
+    configurable: true,
+    value: {
+      appConfig: { sentry: { enabled: true } },
+      location: new URL(page, "https://app.operately.com"),
+      navigator: { onLine: online },
+      document: { visibilityState },
+    },
+  });
+}
 
 function getResponseHandlers(client: any) {
   return client.interceptors.response.handlers.filter(Boolean);
@@ -25,19 +37,7 @@ function getRejectedHandler(client: any) {
 describe("installSentryAxiosInterceptor", () => {
   beforeEach(() => {
     jest.mocked(Sentry.captureException).mockReset();
-
-    Object.defineProperty(global, "window", {
-      configurable: true,
-      value: {
-        appConfig: {
-          sentry: {
-            enabled: true,
-          },
-        },
-        navigator: { onLine: true },
-        document: { visibilityState: "visible" },
-      },
-    });
+    mockBrowser();
   });
 
   it("ignores explicit cancellations and preserves the rejection", async () => {
@@ -119,8 +119,6 @@ describe("installSentryAxiosInterceptor", () => {
   it.each([
     ["Network Error", AxiosError.ERR_NETWORK],
     ["Request aborted", AxiosError.ECONNABORTED],
-    ["timeout of 5000ms exceeded", AxiosError.ECONNABORTED],
-    ["timeout of 5000ms exceeded", AxiosError.ETIMEDOUT],
   ])("reports %s (%s) without a response", async (message, code) => {
     const client = axios.create();
     installSentryAxiosInterceptor(client);
@@ -146,12 +144,63 @@ describe("installSentryAxiosInterceptor", () => {
     );
   });
 
+  describe("theme request aborts", () => {
+    const signInPage = "/log_in?redirect_to=%2Fworkspace%2Fprojects";
+    const themeRequest = { headers: new AxiosHeaders(), method: "get", url: "/api/v2/get_theme", timeout: 0 };
+    const event: Sentry.ErrorEvent = { type: undefined, event_id: "theme-request-error" };
+
+    it("skips capture on the hidden sign-in page and preserves the rejection", async () => {
+      mockBrowser({ page: signInPage, visibilityState: "hidden" });
+      const client = installSentryAxiosInterceptor(axios.create());
+      const error = new AxiosError("Request aborted", AxiosError.ECONNABORTED, themeRequest);
+
+      await expect(getRejectedHandler(client)(error)).rejects.toBe(error);
+      expect(Sentry.captureException).not.toHaveBeenCalled();
+    });
+
+    it("drops the Sentry event when the original exception is the hidden sign-in theme abort", () => {
+      mockBrowser({ page: signInPage, visibilityState: "hidden" });
+      const error = new AxiosError("Request aborted", AxiosError.ECONNABORTED, themeRequest);
+
+      expect(filterExpectedRequestErrors(event, { originalException: error })).toBeNull();
+    });
+
+    it.each([
+      { scenario: "the page is visible", browser: { visibilityState: "visible" } },
+      { scenario: "the browser is offline", browser: { online: false } },
+      { scenario: "the page is not sign-in", browser: { page: "/sign_up" } },
+      { scenario: "the request is for a different endpoint", request: { url: "/api/v2/get_language" } },
+      { scenario: "the request uses a different method", request: { method: "post" } },
+      { scenario: "the request has a configured timeout", request: { timeout: 5000 } },
+    ])("reports the abort when $scenario", async ({ browser, request }) => {
+      mockBrowser({ page: signInPage, visibilityState: "hidden", ...browser });
+      const client = installSentryAxiosInterceptor(axios.create());
+      const error = new AxiosError("Request aborted", AxiosError.ECONNABORTED, { ...themeRequest, ...request });
+
+      await expect(getRejectedHandler(client)(error)).rejects.toBe(error);
+      expect(Sentry.captureException).toHaveBeenCalledWith(error, expect.anything());
+      expect(filterExpectedRequestErrors(event, { originalException: error })).toBe(event);
+    });
+
+    it.each([AxiosError.ECONNABORTED, AxiosError.ETIMEDOUT])(
+      "reports a configured timeout (%s) on hidden sign-in",
+      async (code) => {
+        mockBrowser({ page: signInPage, visibilityState: "hidden" });
+        const client = installSentryAxiosInterceptor(axios.create());
+        const error = new AxiosError("timeout of 5000ms exceeded", code, { ...themeRequest, timeout: 5000 });
+
+        await expect(getRejectedHandler(client)(error)).rejects.toBe(error);
+        expect(Sentry.captureException).toHaveBeenCalledWith(error, expect.anything());
+        expect(filterExpectedRequestErrors(event, { originalException: error })).toBe(event);
+      },
+    );
+  });
+
   it.each([
     { online: true, visibilityState: "visible", signalAborted: false },
     { online: false, visibilityState: "hidden", signalAborted: true },
   ])("includes diagnostic context: %j", async ({ online, visibilityState, signalAborted }) => {
-    Object.defineProperty(window.navigator, "onLine", { value: online });
-    Object.defineProperty(window.document, "visibilityState", { value: visibilityState });
+    mockBrowser({ online, visibilityState });
     const controller = new AbortController();
     if (signalAborted) controller.abort();
 
