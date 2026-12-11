@@ -15,7 +15,11 @@ export default function ErrorPage() {
       ? error.status
       : undefined;
 
-  return status === 404 ? <NotFoundPage.Page /> : <ServerErrorPage status={status === 503 ? 503 : 500} />;
+  return status === 404 || (status === 403 && window.appConfig?.desktop) ? (
+    <NotFoundPage.Page />
+  ) : (
+    <ServerErrorPage status={status === 503 ? 503 : 500} />
+  );
 }
 
 function ServerErrorPage({ status }: { status: 500 | 503 }) {

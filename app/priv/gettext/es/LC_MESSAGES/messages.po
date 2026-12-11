@@ -7,19 +7,45 @@ msgstr "Language: es\n"
 "X-Generator: Operately I18n\n"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:51
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:70
 msgid "Return to the Operately desktop app."
 msgstr "Vuelve a la aplicación de escritorio de Operately."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:41
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:59
 msgid "Sign in to the desktop app as %{email}?"
 msgstr "¿Quieres iniciar sesión en la aplicación de escritorio como %{email}?"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:32
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:43
 msgid "Sign in with your browser"
 msgstr "Iniciar sesión en el navegador"
+
+#.frontend
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+msgid "Always open links in desktop app"
+msgstr "Abrir siempre los enlaces en la aplicación de escritorio"
+
+#.frontend
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+msgid "Keep links in browser"
+msgstr "Abrir los enlaces en el navegador"
+
+#.frontend
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:19
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:36
+msgid "Open in desktop app"
+msgstr "Abrir en la aplicación de escritorio"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:50
+msgid "Open"
+msgstr "Abrir"
+
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:53
+msgid "Sign in with the account that received this notification."
+msgstr "Inicia sesión con la cuenta que recibió esta notificación."
 
 #.frontend
 #: assets/js/layouts/CompanyLayout/contactUsLink.ts:6
@@ -3447,12 +3473,12 @@ msgid "%{version} content"
 msgstr "Contenido de %{version}"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:84
+#: lib/operately_email/emails/task_adding_email.ex:83
 msgid "%{who} added the task \"%{task_name}\""
 msgstr "%{who} añadió la tarea «%{task_name}»"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:76
+#: lib/operately_email/emails/task_adding_email.ex:75
 msgid "%{who} mentioned you in the description for \"%{task_name}\""
 msgstr "%{who} te mencionó en la descripción de «%{task_name}»"
 
@@ -3896,12 +3922,12 @@ msgid "(%{where}) %{author} updated the description for \"%{task_name}\""
 msgstr "(%{where}) %{author} actualizó la descripción de «%{task_name}»"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:83
+#: lib/operately_email/emails/task_adding_email.ex:82
 msgid "(%{where}) %{who} added the task \"%{task_name}\""
 msgstr "(%{where}) %{who} añadió la tarea «%{task_name}»"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:75
+#: lib/operately_email/emails/task_adding_email.ex:74
 msgid "(%{where}) %{who} mentioned you in the description for \"%{task_name}\""
 msgstr "(%{where}) %{who} te mencionó en la descripción de «%{task_name}»"
 
@@ -5465,7 +5491,7 @@ msgid "A new milestone was added to %{project_name}."
 msgstr "Se añadió un nuevo hito a %{project_name}."
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:85
+#: lib/operately_email/emails/task_adding_email.ex:84
 msgid "A new task named %{task_name} was created in this project."
 msgstr "En este proyecto se creó una nueva tarea llamada %{task_name}."
 
@@ -5546,7 +5572,7 @@ msgstr "Token de API creado"
 #: ../turboui/src/AccountApiTokensPage/index.tsx:75
 #: ../turboui/src/AccountApiTokensPage/index.tsx:82
 #: ../turboui/src/AccountApiTokensUsagePage/index.tsx:24
-#: ../turboui/src/CompanyNavigation/User.tsx:100
+#: ../turboui/src/CompanyNavigation/User.tsx:104
 msgid "API Tokens"
 msgstr "Tokens de API"
 
@@ -5611,9 +5637,9 @@ msgid "Access mode for new token"
 msgstr "Modo de acceso del nuevo token"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/User.tsx:39
-#: ../turboui/src/CompanyNavigation/index.tsx:140
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:311
+#: ../turboui/src/CompanyNavigation/User.tsx:42
+#: ../turboui/src/CompanyNavigation/index.tsx:140
 msgid "Account"
 msgstr "Cuenta"
 
@@ -5650,8 +5676,8 @@ msgstr "Cuenta no encontrada"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyNavigation/User.tsx:51
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:25
+#: ../turboui/src/CompanyNavigation/User.tsx:54
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:36
 msgid "Accounts on this device"
 msgstr "Cuentas en este dispositivo"
 
@@ -6007,7 +6033,7 @@ msgid "Add annotation"
 msgstr "Añadir anotación"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/User.tsx:83
+#: ../turboui/src/CompanyNavigation/User.tsx:86
 msgid "Add another account"
 msgstr "Añadir otra cuenta"
 
@@ -6594,7 +6620,7 @@ msgid "An admin or owner needs to review billing or free up member space before 
 msgstr "Un administrador o propietario debe revisar la facturación o liberar capacidad para más miembros antes de que alguien más pueda unirse."
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:22
+#: ../turboui/src/ErrorPage/index.tsx:23
 msgid "An unexpected error has occurred."
 msgstr "Ha ocurrido un error inesperado."
 
@@ -7017,7 +7043,7 @@ msgstr "Autenticación completada. Vuelve a la CLI para terminar la configuraci�
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:53
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:72
 msgid "Authentication failed"
 msgstr "Falló la autenticación"
 
@@ -7095,7 +7121,7 @@ msgstr "El archivo Avatar es demasiado grande"
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:95
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:90
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:34
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:45
 msgid "Back"
 msgstr "Atrás"
 
@@ -9496,9 +9522,9 @@ msgstr "Crear token de API"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:68
-#: ../turboui/src/CompanyNavigation/index.tsx:151
 #: ../turboui/src/LobbyPage/index.tsx:126
 #: assets/js/pages/NewCompanyPage/index.tsx:85
+#: ../turboui/src/CompanyNavigation/index.tsx:151
 msgid "Create Company"
 msgstr "Crear empresa"
 
@@ -9587,7 +9613,7 @@ msgid "Create a template"
 msgstr "Crear una plantilla"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:33
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:44
 msgid "Create an account"
 msgstr "Crear una cuenta"
 
@@ -9840,7 +9866,7 @@ msgid "Current Value"
 msgstr "Valor actual"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/User.tsx:76
+#: ../turboui/src/CompanyNavigation/User.tsx:79
 msgid "Current account"
 msgstr "Cuenta actual"
 
@@ -11567,7 +11593,7 @@ msgid "Error"
 msgstr "Error"
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:51
+#: ../turboui/src/ErrorPage/index.tsx:57
 msgid "Error Stack Trace"
 msgstr "Seguimiento de la pila de errores"
 
@@ -12760,7 +12786,7 @@ msgid "Global"
 msgstr "Global"
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:45
+#: ../turboui/src/ErrorPage/index.tsx:46
 msgid "Go back to Home"
 msgstr "Volver a Inicio"
 
@@ -12773,8 +12799,8 @@ msgstr "Volver a Inicio"
 
 #.elixir
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:45
 #: lib/operately_web/controllers/error_html/service_unavailable.html.heex:22
+#: ../turboui/src/ErrorPage/index.tsx:46
 msgid "Go back to company selection"
 msgstr "Volver a la selección de empresa"
 
@@ -13083,13 +13109,13 @@ msgstr "Mmmm, algo no está bien con este enlace. Vuelve a verificarlo o pídele
 #: ../turboui/src/AccountSecurityPage/index.tsx:21
 #: ../turboui/src/AccountSettingsPage/index.tsx:45
 #: ../turboui/src/CompanyAdminPage/index.tsx:53
-#: ../turboui/src/CompanyNavigation/index.tsx:116
-#: ../turboui/src/CompanyNavigation/index.tsx:233
 #: ../turboui/src/HomePage/index.tsx:20
 #: ../turboui/src/ProfileEditPage/index.tsx:84
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:23
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:53
 #: assets/js/pages/ProjectTemplatesPage/index.tsx:74
+#: ../turboui/src/CompanyNavigation/index.tsx:116
+#: ../turboui/src/CompanyNavigation/index.tsx:233
 msgid "Home"
 msgstr "Inicio"
 
@@ -14200,7 +14226,6 @@ msgid "Link:"
 msgstr "Enlace:"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:35
 #: lib/operately_email/templates/goal_archived.text.eex:3
 #: lib/operately_email/templates/goal_champion_updating.text.eex:3
 #: lib/operately_email/templates/goal_check_in_acknowledgement.text.eex:3
@@ -14231,6 +14256,7 @@ msgstr "Enlace:"
 #: lib/operately_email/templates/task_due_date_updating.text.eex:3
 #: lib/operately_email/templates/task_moving.text.eex:5
 #: lib/operately_email/templates/reaction_received.text.eex:6
+#: lib/operately_email/templates/task_adding.text.eex:3
 msgid "Link: %{url}"
 msgstr "Enlace: %{url}"
 
@@ -14446,7 +14472,7 @@ msgstr "Resultados a largo plazo que quieres alcanzar. Sigue el avance general y
 #.frontend
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:50
 #: ../turboui/src/AccountMcpConnectionsPage/index.tsx:57
-#: ../turboui/src/CompanyNavigation/User.tsx:103
+#: ../turboui/src/CompanyNavigation/User.tsx:107
 msgid "MCP Connections"
 msgstr "Conexiones MCP"
 
@@ -14508,7 +14534,7 @@ msgid "Manage and revoke your active API tokens."
 msgstr "Gestiona y revoca tus tokens de API activos."
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:53
+#: lib/operately_email/mailers/digest_mailer.ex:64
 msgid "Manage email settings"
 msgstr "Administrar la configuración de correo electrónico"
 
@@ -15802,7 +15828,7 @@ msgid "No mission provided."
 msgstr "No se proporcionó ninguna misión."
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:51
+#: lib/operately_email/mailers/digest_mailer.ex:62
 msgid "No new updates."
 msgstr "Sin nuevas actualizaciones."
 
@@ -16233,11 +16259,11 @@ msgstr "Configuración de notificaciones"
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:61
 #: ../turboui/src/CompanyNavigation/Bell.tsx:26
-#: ../turboui/src/CompanyNavigation/User.tsx:94
-#: ../turboui/src/CompanyNavigation/index.tsx:136
 #: ../turboui/src/SidebarSection/index.tsx:34
 #: assets/js/pages/NotificationsPage/index.tsx:38
 #: assets/js/pages/NotificationsPage/index.tsx:41
+#: ../turboui/src/CompanyNavigation/User.tsx:98
+#: ../turboui/src/CompanyNavigation/index.tsx:136
 msgid "Notifications"
 msgstr "Notificaciones"
 
@@ -16440,7 +16466,7 @@ msgid "Ooops, something went wrong while loading the feed"
 msgstr "Algo salió mal al cargar el historial de actividad"
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:21
+#: ../turboui/src/ErrorPage/index.tsx:22
 msgid "Oops! Something went wrong."
 msgstr "¡Ups! Algo salió mal."
 
@@ -16799,7 +16825,7 @@ msgid "Package"
 msgstr "Paquete de datos"
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:17
+#: ../turboui/src/ErrorPage/index.tsx:18
 msgid "Page Not Found"
 msgstr "Página no encontrada"
 
@@ -16861,8 +16887,8 @@ msgstr "Contraseña"
 #: ../turboui/src/AccountPage/index.tsx:67
 #: ../turboui/src/AccountSecurityPage/index.tsx:24
 #: ../turboui/src/AccountSecurityPage/index.tsx:26
-#: ../turboui/src/CompanyNavigation/User.tsx:97
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:54
+#: ../turboui/src/CompanyNavigation/User.tsx:101
 msgid "Password & Security"
 msgstr "Contraseña y seguridad"
 
@@ -17646,8 +17672,8 @@ msgstr "Productos"
 
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:49
-#: ../turboui/src/CompanyNavigation/User.tsx:88
 #: assets/js/pages/ProfilePage/index.tsx:60
+#: ../turboui/src/CompanyNavigation/User.tsx:92
 msgid "Profile"
 msgstr "Perfil"
 
@@ -19154,9 +19180,9 @@ msgstr "Se revirtió la fecha de inicio a su valor anterior."
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/Review.tsx:18
-#: ../turboui/src/CompanyNavigation/index.tsx:128
 #: ../turboui/src/ReviewPage/index.tsx:83
 #: ../turboui/src/ReviewPage/index.tsx:132
+#: ../turboui/src/CompanyNavigation/index.tsx:128
 msgid "Review"
 msgstr "Pendientes"
 
@@ -19200,7 +19226,7 @@ msgid "Review cancellation"
 msgstr "Revisar cancelación"
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:59
+#: lib/operately_email/mailers/digest_mailer.ex:70
 msgid "Review check-in"
 msgstr "Revisar el check-in"
 
@@ -19409,8 +19435,8 @@ msgstr "Sá"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:74
-#: ../turboui/src/CompanyNavigation/index.tsx:156
 #: ee/assets/js/layouts/SaasAdminLayout.tsx:37
+#: ../turboui/src/CompanyNavigation/index.tsx:156
 msgid "Saas Admin Panel"
 msgstr "Administración de la instancia"
 
@@ -20269,8 +20295,8 @@ msgstr "Establecer fecha de vencimiento"
 #: ../turboui/src/AccountPage/index.tsx:55
 #: ../turboui/src/AccountSettingsPage/index.tsx:50
 #: ../turboui/src/AccountSettingsPage/index.tsx:52
-#: ../turboui/src/CompanyNavigation/User.tsx:91
 #: ../turboui/src/TaskBoard/components/TasksMenu.tsx:45
+#: ../turboui/src/CompanyNavigation/User.tsx:95
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -20430,7 +20456,7 @@ msgstr "Iniciar sesión"
 
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:76
-#: ../turboui/src/CompanyNavigation/User.tsx:106
+#: ../turboui/src/CompanyNavigation/User.tsx:110
 msgid "Sign Out"
 msgstr "Cerrar sesión"
 
@@ -20450,7 +20476,7 @@ msgstr "Registrarse y unirse a %{companyName}"
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:42
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:60
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -20470,12 +20496,12 @@ msgid "Sign in with Google"
 msgstr "Iniciar sesión con Google"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:49
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:68
 msgid "Sign out in this browser and use another account"
 msgstr "Cerrar sesión en este navegador y usar otra cuenta"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/User.tsx:106
+#: ../turboui/src/CompanyNavigation/User.tsx:110
 msgid "Sign out of this account"
 msgstr "Cerrar sesión en esta cuenta"
 
@@ -20657,7 +20683,7 @@ msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Vuelve a intentarlo."
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:18
+#: ../turboui/src/ErrorPage/index.tsx:19
 msgid "Sorry, we couldn't find that page you were looking for."
 msgstr "Lo siento, no pudimos encontrar esa página que buscabas."
 
@@ -21266,8 +21292,9 @@ msgid "Switch Company"
 msgstr "Cambiar de empresa"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:162
 #: ../turboui/src/LobbyPage/index.tsx:44
+#: ../turboui/src/CompanyNavigation/index.tsx:162
+#: ../turboui/src/ErrorPage/index.tsx:50
 msgid "Switch account"
 msgstr "Cambiar de cuenta"
 
@@ -21277,7 +21304,7 @@ msgid "Switch server…"
 msgstr "Cambiar de servidor…"
 
 #.frontend
-#: assets/js/app.tsx:76
+#: assets/js/app.tsx:82
 msgid "Switched to %{email}"
 msgstr "Has cambiado a %{email}"
 
@@ -21686,9 +21713,9 @@ msgstr "Activa temporalmente un acceso de soporte con permisos elevados para res
 
 #.elixir
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:25
 #: lib/operately_web/controllers/error_html/service_unavailable.html.heex:6
 #: lib/operately_web/controllers/error_html/service_unavailable.html.heex:15
+#: ../turboui/src/ErrorPage/index.tsx:26
 msgid "Temporarily unavailable"
 msgstr "Temporalmente no disponible"
 
@@ -22507,7 +22534,7 @@ msgid "This account cannot be demoted because it is the last site admin. Promote
 msgstr "No se pueden retirar los permisos de esta cuenta porque es la última con el rol de administrador de la instancia. Primero asigna ese rol a otra cuenta."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:22
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:33
 msgid "This account is no longer signed in on this device."
 msgstr "La sesión de esta cuenta en este dispositivo ha finalizado."
 
@@ -22729,7 +22756,7 @@ msgid "This email is already registered. Use a different address."
 msgstr "Este correo electrónico ya está registrado. Usa otra dirección."
 
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:53
+#: ../turboui/src/ErrorPage/index.tsx:59
 msgid "This error is visible only in dev and test environments."
 msgstr "Este error solo es visible en los entornos de desarrollo y pruebas."
 
@@ -23431,9 +23458,9 @@ msgstr "Solo dominios de correo de confianza"
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:54
 #: ../turboui/src/WorkMapV2/PinManager.tsx:223
 #: ../turboui/src/CompanyKpisPage/index.tsx:169
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:73
 msgid "Try again"
 msgstr "Inténtalo de nuevo."
 
@@ -23679,9 +23706,9 @@ msgstr "Se requiere una unidad"
 #: lib/operately/md/task.ex:93
 #: lib/operately/md/task.ex:124
 #: lib/operately/md/task.ex:131
-#: lib/operately_email/emails/task_adding_email.ex:110
 #: lib/operately_email/emails/task_description_change_email.ex:55
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:493
+#: lib/operately_email/emails/task_adding_email.ex:109
 msgid "Unknown"
 msgstr "Desconocida"
 
@@ -24498,11 +24525,11 @@ msgid "View Space"
 msgstr "Ver espacio"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:33
 #: lib/operately_email/templates/task_assignee_updating.html.eex:52
 #: lib/operately_email/templates/task_description_change.html.eex:22
 #: lib/operately_email/templates/task_due_date_updating.html.eex:28
 #: lib/operately_email/templates/task_moving.html.eex:12
+#: lib/operately_email/emails/task_adding_email.ex:33
 msgid "View Task"
 msgstr "Ver la tarea"
 
@@ -24625,7 +24652,7 @@ msgid "View the project to read the updated details."
 msgstr "Consulta el proyecto para leer los detalles actualizados."
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:61
+#: lib/operately_email/mailers/digest_mailer.ex:72
 msgid "View update"
 msgstr "Ver actualización"
 
@@ -24682,8 +24709,8 @@ msgstr "Mi"
 
 #.elixir
 #.frontend
-#: ../turboui/src/ErrorPage/index.tsx:26
 #: lib/operately_web/controllers/error_html/service_unavailable.html.heex:16
+#: ../turboui/src/ErrorPage/index.tsx:27
 msgid "We can't load this page right now. Please try again."
 msgstr "No podemos cargar esta página en este momento. Inténtalo de nuevo."
 
@@ -25024,8 +25051,6 @@ msgstr "Correo electrónico de trabajo"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:120
-#: ../turboui/src/CompanyNavigation/index.tsx:241
 #: ../turboui/src/GoalPage/PageHeader.tsx:19
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:98
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:112
@@ -25056,6 +25081,8 @@ msgstr "Correo electrónico de trabajo"
 #: ../turboui/src/CompanyKpiTable/index.tsx:73
 #: ../turboui/src/CompanyKpisPage/index.tsx:54
 #: lib/operately/rich_content/resource_link_resolver.ex:214
+#: ../turboui/src/CompanyNavigation/index.tsx:120
+#: ../turboui/src/CompanyNavigation/index.tsx:241
 msgid "Work Map"
 msgstr "Mapa de objetivos y proyectos"
 
@@ -25373,7 +25400,7 @@ msgid "You were invited by %{author} to join %{company}."
 msgstr "%{author} te invitó a unirte a %{company}."
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:77
+#: lib/operately_email/emails/task_adding_email.ex:76
 msgid "You were mentioned in the description for %{task_name}."
 msgstr "Te mencionaron en la descripción de %{task_name}."
 
@@ -25445,12 +25472,12 @@ msgstr "Recibirás el paquete aquí cuando termine el trabajo."
 #.elixir
 #.frontend
 #: ../turboui/src/ReviewPage/index.tsx:193
-#: lib/operately_email/mailers/digest_mailer.ex:50
+#: lib/operately_email/mailers/digest_mailer.ex:61
 msgid "You're all caught up"
 msgstr "Estás al día"
 
 #.elixir
-#: lib/operately_email/mailers/digest_mailer.ex:52
+#: lib/operately_email/mailers/digest_mailer.ex:63
 msgid "You're all caught up."
 msgstr "Estás al día."
 
@@ -25598,7 +25625,7 @@ msgid "Your confirmation code is below. Enter it in Operately to confirm your em
 msgstr "Tu código de confirmación está abajo. Introdúcelo en Operately para confirmar tu dirección de correo electrónico o terminar de iniciar sesión."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:23
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:34
 msgid "Your current account will stay signed in on this device."
 msgstr "Tu cuenta actual seguirá conectada en este dispositivo."
 
@@ -26088,7 +26115,7 @@ msgid "created the project"
 msgstr "creó el proyecto"
 
 #.elixir
-#: lib/operately_email/emails/task_adding_email.ex:63
+#: lib/operately_email/emails/task_adding_email.ex:62
 msgid "created the task \"%{task_name}\""
 msgstr "creó la tarea «%{task_name}»"
 
@@ -27863,8 +27890,8 @@ msgstr "Empresa"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:45
-#: ../turboui/src/CompanyNavigation/index.tsx:132
 #: assets/js/pages/PeoplePage/page.tsx:14
+#: ../turboui/src/CompanyNavigation/index.tsx:132
 msgctxt "navigation"
 msgid "People"
 msgstr "Personas"

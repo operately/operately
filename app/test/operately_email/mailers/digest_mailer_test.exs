@@ -5,7 +5,7 @@ defmodule OperatelyEmail.Mailers.DigestMailerTest do
   import Operately.PeopleFixtures
 
   alias Operately.Activities.Activity
-  alias OperatelyWeb.Paths
+  alias OperatelyWeb.{DesktopLinks, Paths}
   alias OperatelyEmail.Emails.GoalCheckInEmail
   alias OperatelyEmail.Mailers.DigestMailer
 
@@ -503,9 +503,16 @@ defmodule OperatelyEmail.Mailers.DigestMailerTest do
     for email <- [DigestMailer.build_digest_email(person, nil, items), DigestMailer.build_daily_summary_email(person, items)] do
       assert_digest_subject(email, subject)
 
+      document = Floki.parse_document!(email.html_body)
+
       for {item, label} <- Enum.zip(items, labels) do
-        assert email.html_body =~ ~s(<a href="#{item.item_url}">#{label}</a>)
-        assert email.text_body =~ "#{label}: #{item.item_url}"
+        [link] = Floki.find(document, "a[href^='#{item.item_url}?']")
+        [url] = Floki.attribute(link, "href")
+        uri = URI.parse(url)
+        token = URI.decode_query(uri.query)["desktop_recipient"]
+        assert DesktopLinks.recipient_id(token) == {:ok, person.account_id}
+        assert Floki.text(link) == label
+        assert email.text_body =~ "#{label}: #{url}"
       end
     end
   end

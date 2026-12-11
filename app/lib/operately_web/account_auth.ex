@@ -89,7 +89,7 @@ defmodule OperatelyWeb.AccountAuth do
     if secret = conn.cookies[@device_cookie], do: :crypto.hash(:sha256, secret)
   end
 
-  def log_in_desktop_account(conn, account) do
+  def log_in_desktop_account(conn, account, destination \\ nil) do
     conn = fetch_cookies(conn, signed: [@device_cookie])
     existing_device = conn.cookies[@device_cookie]
     secret = existing_device || :crypto.strong_rand_bytes(32)
@@ -99,13 +99,13 @@ defmodule OperatelyWeb.AccountAuth do
 
     conn
     |> put_desktop_cookies(secret)
-    |> activate_session(token, %{"remember_me" => "true"}, after_login_path(account))
+    |> activate_session(token, %{"remember_me" => "true"}, destination || after_login_path(account))
   end
 
-  def switch_desktop_account(conn, account, token) do
+  def switch_desktop_account(conn, account, token, destination \\ nil) do
     conn
     |> put_flash(:desktop_account, account.email)
-    |> activate_session(token, %{"remember_me" => "true"}, after_login_path(account))
+    |> activate_session(token, %{"remember_me" => "true"}, destination || after_login_path(account))
   end
 
   defp put_desktop_cookies(conn, nil), do: conn

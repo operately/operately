@@ -3,6 +3,7 @@ defmodule OperatelyEmail.Mailers.DigestMailer do
   import OperatelyEmail.Mailers.NotificationMailer
 
   alias OperatelyEmail.DigestSubject
+  alias OperatelyWeb.DesktopLinks
 
   def send(person, batch, digest_items) do
     person
@@ -26,10 +27,11 @@ defmodule OperatelyEmail.Mailers.DigestMailer do
 
   defp build_email(person, digest_items, template) do
     company = Operately.Repo.preload(person, :company).company
-    settings_url = OperatelyWeb.Paths.account_notification_settings_path(company) |> OperatelyWeb.Paths.to_url()
+    settings_url = OperatelyWeb.Paths.account_notification_settings_path(company) |> OperatelyWeb.Paths.to_url() |> DesktopLinks.for_email(person.account_id)
     check_in_ids = for %{goal_check_in_id: id} <- digest_items, do: id
     pending_ids = Operately.Assignments.Loader.goal_check_in_ids_pending_review(person, check_in_ids)
-    assigns = digest_assigns(digest_items, settings_url, pending_ids)
+    items = Enum.map(digest_items, &link_to_recipient(&1, person.account_id))
+    assigns = digest_assigns(items, settings_url, pending_ids)
 
     Swoosh.Email.new()
     |> Swoosh.Email.to(person.email)
@@ -37,6 +39,15 @@ defmodule OperatelyEmail.Mailers.DigestMailer do
     |> Swoosh.Email.subject(assigns.subject)
     |> Swoosh.Email.html_body(html(template, assigns))
     |> Swoosh.Email.text_body(text(template, assigns))
+  end
+
+  defp link_to_recipient(item, account_id) do
+    Enum.reduce([:item_url, :parent_url], item, fn key, item ->
+      case Map.fetch(item, key) do
+        {:ok, url} -> Map.put(item, key, DesktopLinks.for_email(url, account_id))
+        :error -> item
+      end
+    end)
   end
 
   def digest_assigns(digest_items, settings_url, pending_ids \\ MapSet.new()) do
