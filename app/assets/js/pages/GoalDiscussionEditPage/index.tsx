@@ -11,6 +11,8 @@ import { Navigate, useNavigate } from "react-router";
 import { useGoalDiscussionNavigation } from "@/features/goals/useGoalDiscussionNavigation";
 import type { PageModule } from "@/routes/types";
 import { useDiscussionEditNotifications } from "@/models/discussions/useDiscussionEditNotifications";
+import { useDiscardGoalDiscussion } from "@/models/goals/goalDiscussionLifecycle";
+import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
 
 export default { name: "GoalDiscussionEditPage", loader, Page } as PageModule;
 
@@ -25,7 +27,9 @@ function EditPage({ discussion, goal }: ReturnType<typeof useLoadedData>) {
   const { t } = useTranslation();
   const paths = usePaths();
   const navigate = useNavigate();
+  const { billingAccessState } = useCompanyLoaderData();
   const update = Goals.useEditGoalDiscussion(goal.id);
+  const discard = useDiscardGoalDiscussion(goal.id);
   const scheduleFlow = useScheduleFlow({ initialScheduledAt: discussion.scheduledAt });
   const richTextHandlers = useRichEditorHandlers({ scope: { type: "goal", id: goal.id } });
   const formattedTimePreferences = useFormattedTimePreferences();
@@ -43,6 +47,16 @@ function EditPage({ discussion, goal }: ReturnType<typeof useLoadedData>) {
       formattedTimePreferences={formattedTimePreferences}
       scheduleFlow={scheduleFlow}
       subscriptions={subscriptions}
+      discardDraft={
+        billingAccessState?.accessState === "read_only"
+          ? undefined
+          : {
+              onDiscard: async () => {
+                await discard.mutateAsync({ id: discussion.id });
+              },
+              onSuccess: () => navigate(paths.goalPath(goal.id, { tab: "discussions" })),
+            }
+      }
       onSubmit={async ({ title, message, state, scheduledAt }) => {
         await update.mutateAsync({
           discussionId: discussion.id,

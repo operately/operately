@@ -10,6 +10,7 @@ import { useLoadedData } from "./loader";
 import { Navigate, useNavigate } from "react-router";
 import { assertPresent } from "@/utils/assertions";
 import { useDiscussionEditNotifications } from "@/models/discussions/useDiscussionEditNotifications";
+import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
 
 export function Page() {
   const { discussion } = useLoadedData();
@@ -23,7 +24,9 @@ function EditPage({ discussion, project }: { discussion: Projects.Discussion; pr
   const { t } = useTranslation();
   const paths = usePaths();
   const navigate = useNavigate();
+  const { billingAccessState } = useCompanyLoaderData();
   const update = Projects.useUpdateProjectDiscussion();
+  const discard = Projects.useDiscardProjectDiscussion();
   const scheduleFlow = useScheduleFlow({ initialScheduledAt: discussion.scheduledAt });
   const richTextHandlers = useRichEditorHandlers({ scope: { type: "project", id: project.id } });
   const formattedTimePreferences = useFormattedTimePreferences();
@@ -43,6 +46,16 @@ function EditPage({ discussion, project }: { discussion: Projects.Discussion; pr
       formattedTimePreferences={formattedTimePreferences}
       scheduleFlow={scheduleFlow}
       subscriptions={subscriptions}
+      discardDraft={
+        billingAccessState?.accessState === "read_only"
+          ? undefined
+          : {
+              onDiscard: async () => {
+                await discard.mutateAsync({ id: discussion.id });
+              },
+              onSuccess: () => navigate(paths.projectPath(project.id, { tab: "discussions" })),
+            }
+      }
       onSubmit={async ({ title, message, state, scheduledAt }) => {
         const result = await update.mutateAsync({
           id: discussion.id,
