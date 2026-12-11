@@ -166,7 +166,11 @@ export function filterWorkMap(
       case "progress":
         return compareOptional(a.progress, b.progress, (a, b) => direction * (b - a));
       case "map_order":
-        return (ranks.get(referenceId(a.id)) ?? order.length) - (ranks.get(referenceId(b.id)) ?? order.length);
+        // Work without a saved position goes after ranked work, oldest first, so new items land at the end.
+        return (
+          (ranks.get(referenceId(a.id)) ?? order.length) - (ranks.get(referenceId(b.id)) ?? order.length) ||
+          compareOptional(a.insertedAt, b.insertedAt, (a, b) => Date.parse(a) - Date.parse(b))
+        );
     }
   }
 
