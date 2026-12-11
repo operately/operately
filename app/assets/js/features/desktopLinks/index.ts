@@ -1,9 +1,13 @@
-import React from "react";
 import { useLocation } from "react-router";
 import { internalReturnPath } from "@/routes/paths";
+import {
+  canConfigureDesktopLinks,
+  prefersDesktop,
+  saveDesktopLinkPreference,
+  useDesktopLinkPreference,
+} from "./preference";
 
 const recipientParam = "desktop_recipient";
-const preferenceKey = "prefer-operately-desktop-links";
 const nonPagePaths =
   /^\/(?:accounts|analytics|api|blobs|desktop|dev|log_in|log_out|media|oauth|sign_up|webhooks)(?:\/|$)/;
 
@@ -45,14 +49,6 @@ export function shouldOpenOnEntry(referrer: string, origin: string, navigationTy
   return navigationType === "navigate" && (!referrer || new URL(referrer).origin !== origin);
 }
 
-function prefersDesktop(): boolean {
-  try {
-    return window.localStorage.getItem(preferenceKey) === "true";
-  } catch {
-    return false;
-  }
-}
-
 function tryOpening(url: string) {
   try {
     window.location.assign(url);
@@ -62,7 +58,7 @@ function tryOpening(url: string) {
 }
 
 export function openDesktopOnEntry() {
-  if (window.operatelyDesktop || window.appConfig.desktop || window.top !== window || !prefersDesktop()) return;
+  if (!canConfigureDesktopLinks() || !prefersDesktop()) return;
 
   const { origin, pathname, search, hash } = window.location;
   const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
@@ -74,11 +70,8 @@ export function openDesktopOnEntry() {
 
 export function useBrowserDesktopLinks() {
   const { pathname, search, hash } = useLocation();
-  const [alwaysOpen, setAlwaysOpen] = React.useState(prefersDesktop);
-  const url =
-    !window.operatelyDesktop && !window.appConfig?.desktop && window.top === window
-      ? desktopLinkUrl(window.location.origin, pathname + search + hash)
-      : null;
+  const alwaysOpen = useDesktopLinkPreference();
+  const url = canConfigureDesktopLinks() ? desktopLinkUrl(window.location.origin, pathname + search + hash) : null;
 
   if (!url) return undefined;
   return {
@@ -86,8 +79,7 @@ export function useBrowserDesktopLinks() {
     onOpen: () => tryOpening(url),
     onTogglePreference: () => {
       try {
-        window.localStorage.setItem(preferenceKey, String(!alwaysOpen));
-        setAlwaysOpen(!alwaysOpen);
+        saveDesktopLinkPreference(!alwaysOpen);
       } catch {
         // The explicit open action also works when the browser disables local storage.
       }

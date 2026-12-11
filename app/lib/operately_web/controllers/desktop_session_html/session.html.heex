@@ -23,6 +23,9 @@
       .approval p { margin: 0 0 1.25rem; overflow-wrap: anywhere; text-wrap: balance; }
       .approval button { max-width: 100%; text-wrap: balance; }
       .approval .secondary { margin-top: .25rem; }
+      .link-preference { margin: 0 0 1.25rem; text-align: start; }
+      .link-preference label { display: flex; align-items: baseline; gap: .5rem; }
+      .link-preference small { display: block; margin-top: .25rem; }
     </style>
   </head>
   <body>
@@ -51,14 +54,43 @@
       </form>
       <script :if={@step == :open_link}>document.querySelector("#open-desktop-link").requestSubmit();</script>
       <p :if={@step == :approve && !@can_approve}><%= gettext("Sign in with the account that received this notification.") %></p>
-      <form :if={@step == :approve && @can_approve} action="/desktop/authorize" method="post">
+      <form :if={@step == :approve && @can_approve} id="desktop-approval" action="/desktop/authorize" method="post">
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="port" value={@port} />
         <input type="hidden" name="challenge" value={@challenge} />
         <input :if={@recipient} type="hidden" name="recipient" value={@recipient} />
         <p><%= gettext("Sign in to the desktop app as %{email}?", email: @conn.assigns.current_account.email) %></p>
+        <div id="desktop-link-preference" class="link-preference" hidden>
+          <label>
+            <input id="open-desktop-links" type="checkbox" aria-describedby="desktop-link-preference-help" />
+            <%= gettext("Always open links in desktop app") %>
+          </label>
+          <small id="desktop-link-preference-help"><%= gettext("You can change this later in Settings.") %></small>
+        </div>
         <button type="submit"><%= gettext("Sign in") %></button>
       </form>
+      <script :if={@step == :approve && @can_approve}>
+        (() => {
+          const key = "prefer-operately-desktop-links";
+          const hasChoice = () => ["true", "false"].includes(window.localStorage.getItem(key));
+
+          try {
+            if (hasChoice()) return;
+          } catch {
+            return;
+          }
+
+          document.getElementById("desktop-link-preference").hidden = false;
+          document.getElementById("desktop-approval").addEventListener("submit", () => {
+            try {
+              if (hasChoice()) return;
+              window.localStorage.setItem(key, String(document.getElementById("open-desktop-links").checked));
+            } catch {
+              // Sign-in can continue when browser storage is unavailable.
+            }
+          });
+        })();
+      </script>
       <form :if={@step == :approve} action="/desktop/change-browser-account" method="post">
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="port" value={@port} />

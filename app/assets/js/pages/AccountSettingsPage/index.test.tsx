@@ -38,6 +38,7 @@ const wrapper = ({ children }: React.PropsWithChildren) => (
 beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
+  window.localStorage.clear();
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
   jest.mocked(useMe).mockReturnValue(person as ReturnType<typeof useMe>);
@@ -64,7 +65,25 @@ it("loads the saved preferences", async () => {
     language: "de",
     timezone: "Europe/Berlin",
     timeFormat: "hour_24",
+    openDesktopLinks: false,
   });
+});
+
+it("follows another tab's preference change and saves an explicit browser choice", async () => {
+  const key = "prefer-operately-desktop-links";
+  await mountPage();
+  const initialProps = props();
+  expect(initialProps.preferences.openDesktopLinks).toBe(false);
+
+  await act(() => {
+    window.localStorage.setItem(key, "true");
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue: "true" }));
+  });
+  expect(props().preferences.openDesktopLinks).toBe(true);
+
+  await act(() => initialProps.onSave({ ...initialProps.preferences, openDesktopLinks: false }));
+  expect(window.localStorage.getItem(key)).toBe("false");
+  expect(props().preferences.openDesktopLinks).toBe(false);
 });
 
 it.each([null, ""])("preserves an unset timezone (%p) when saving other preferences", async (timezone) => {
