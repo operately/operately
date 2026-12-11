@@ -179,6 +179,7 @@ export { ProjectPage } from "./ProjectPage";
 export { ProjectRoleSelect } from "./ProjectPage/ProjectRoleLabel";
 export { TemplateProjectPage } from "./TemplateProjectPage";
 export { DiscussionPage } from "./DiscussionPage";
+export { SpaceDiscussionPage } from "./SpaceDiscussionPage";
 export { TemplateResourcePage } from "./TemplateResourcePage";
 export { NewDiscussionPage } from "./NewDiscussionPage";
 export { DiscussionEditPage } from "./DiscussionEditPage";
