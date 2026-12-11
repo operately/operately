@@ -22,10 +22,12 @@ import IconBold from "@tabler/icons-react/dist/esm/icons/IconBold.mjs";
 import IconBook from "@tabler/icons-react/dist/esm/icons/IconBook.mjs";
 import IconBrandDiscordFilled from "@tabler/icons-react/dist/esm/icons/IconBrandDiscordFilled.mjs";
 import IconBrandGithub from "@tabler/icons-react/dist/esm/icons/IconBrandGithub.mjs";
+import IconBrandLinkedin from "@tabler/icons-react/dist/esm/icons/IconBrandLinkedin.mjs";
 import IconBrandSlack from "@tabler/icons-react/dist/esm/icons/IconBrandSlack.mjs";
 import IconBrandTeams from "@tabler/icons-react/dist/esm/icons/IconBrandTeams.mjs";
 import IconBrandTelegram from "@tabler/icons-react/dist/esm/icons/IconBrandTelegram.mjs";
 import IconBrandWhatsapp from "@tabler/icons-react/dist/esm/icons/IconBrandWhatsapp.mjs";
+import IconBrandX from "@tabler/icons-react/dist/esm/icons/IconBrandX.mjs";
 import IconBriefcase from "@tabler/icons-react/dist/esm/icons/IconBriefcase.mjs";
 import IconBuilding from "@tabler/icons-react/dist/esm/icons/IconBuilding.mjs";
 import IconBuildingCommunity from "@tabler/icons-react/dist/esm/icons/IconBuildingCommunity.mjs";
@@ -202,10 +204,12 @@ export {
   IconBook,
   IconBrandDiscordFilled,
   IconBrandGithub,
+  IconBrandLinkedin,
   IconBrandSlack,
   IconBrandTeams,
   IconBrandTelegram,
   IconBrandWhatsapp,
+  IconBrandX,
   IconBriefcase,
   IconBuilding,
   IconBuildingCommunity,

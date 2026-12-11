@@ -35,3 +35,36 @@ it.each([
 ])("leaves the invalid GitHub username %j unlinked", (value) => {
   expect(contactMethodLink({ type: "github", value })).toBeNull();
 });
+
+it.each([
+  ["linkedin", "https://LINKEDIN.COM/in/alex?trk=public_profile"],
+  ["linkedin", "https://uk.linkedin.com/in/alex"],
+  ["x", "https://X.COM/alex"],
+  ["x", "http://www.x.com/alex"],
+  ["x", "https://twitter.com/alex"],
+  ["x", "https://www.TWITTER.COM/alex?lang=en"],
+] as const)("links a %s profile to %s", (type, value) => {
+  expect(contactMethodLink({ type, value: `  ${value}  ` })).toBe(value);
+});
+
+it.each([
+  ["linkedin", "linkedin.com/in/alex"],
+  ["linkedin", "https:///linkedin.com/in/alex"],
+  ["linkedin", "https://linkedin.com/in/al ex"],
+  ["linkedin", "https://linkedin.com/in/alex%ZZ"],
+  ["linkedin", "https://linkedin.com:99999/in/alex"],
+  ["linkedin", "https://linkedin.com.evil.example/in/alex"],
+  ["linkedin", "https://notlinkedin.com/in/alex"],
+  ["linkedin", "https://jobs..linkedin.com/in/alex"],
+  ["linkedin", "ftp://linkedin.com/in/alex"],
+  ["linkedin", "https://linkedin.com?trk=public_profile"],
+  ["linkedin", "https://linkedin.com/in/%2E%2E"],
+  ["x", "https://x.com/"],
+  ["x", "https://api.x.com/alex"],
+  ["x", "https://linkedin.com/in/alex"],
+  ["x", "https://user:password@twitter.com/alex"],
+  ["x", "https://@x.com/alex"],
+  ["x", `https://x.com/${"a".repeat(2048)}`],
+] as const)("leaves an invalid %s profile URL unlinked (%j)", (type, value) => {
+  expect(contactMethodLink({ type, value })).toBeNull();
+});

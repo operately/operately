@@ -61,10 +61,24 @@ defmodule Operately.Features.ProfileTest do
   feature "add a GitHub username from the profile editor and view it on the profile", ctx do
     ctx
     |> Steps.visit_profile_edit_page()
-    |> Steps.add_github_contact()
+    |> Steps.add_contact_method(type: "github", value: "@Alex-Dev")
     |> Steps.visit_profile_page()
     |> Steps.click_about_tab()
-    |> Steps.assert_github_contact_linked()
+    |> Steps.assert_contact_method_linked(href: "https://github.com/Alex-Dev", value: "Alex-Dev")
+  end
+
+  feature "add LinkedIn and X profile links from the profile editor and view them on the profile", ctx do
+    linkedin = "https://www.linkedin.com/in/alex?trk=public_profile"
+    x = "https://twitter.com/alex"
+
+    ctx
+    |> Steps.visit_profile_edit_page()
+    |> Steps.add_contact_method(type: "linkedin", value: linkedin)
+    |> Steps.add_contact_method(type: "x", value: x)
+    |> Steps.visit_profile_page()
+    |> Steps.click_about_tab()
+    |> Steps.assert_contact_method_linked(href: linkedin, value: linkedin)
+    |> Steps.assert_contact_method_linked(href: x, value: x)
   end
 
   feature "view about me on your profile", ctx do

@@ -176,19 +176,19 @@ defmodule Operately.Support.Features.ProfileSteps do
     |> UI.assert_has(css: "[data-test-id='profile-feed'] a[href='#{Paths.project_path(ctx.company, ctx.project1)}']")
   end
 
-  step :add_github_contact, ctx do
+  step :add_contact_method, ctx, type: type, value: value do
     ctx
     |> UI.click(testid: "add-contact-method")
     |> UI.click(testid: "type")
-    |> UI.click(testid: "type-option-github")
-    |> UI.fill(testid: "value", with: "@Alex-Dev")
+    |> UI.click(testid: "type-option-#{type}")
+    |> UI.fill(testid: "value", with: value)
     |> UI.click(css: "[data-test-id='contact-method-form'] [data-test-id='submit']")
     |> UI.refute_has(testid: "contact-method-form")
   end
 
-  step :assert_github_contact_linked, ctx do
+  step :assert_contact_method_linked, ctx, href: href, value: value do
     ctx
-    |> UI.assert_has(Wallaby.Query.css("[data-test-id='profile-contact-details'] a[href='https://github.com/Alex-Dev']", text: "Alex-Dev"))
+    |> UI.assert_has(Wallaby.Query.css("[data-test-id='profile-contact-details'] a[href='#{href}']", text: value))
     |> UI.refute_has(testid: "add-contact-method")
   end
 
