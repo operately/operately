@@ -5,7 +5,7 @@ defmodule OperatelyEmail.Emails.DiscussionEditingEmailTest do
   alias Operately.Operations.DiscussionEditing
   alias Operately.People.Person
   alias Operately.Support.RichText
-  alias OperatelyEmail.Emails.{DiscussionEditingEmail, GoalDiscussionEditingEmail}
+  alias OperatelyEmail.Emails.DiscussionEditingEmail
   alias OperatelyWeb.Paths
 
   test "project edit email and digest refer to the saved edit even after a later change" do
@@ -42,11 +42,11 @@ defmodule OperatelyEmail.Emails.DiscussionEditingEmailTest do
       |> Factory.add_goal_discussion(:discussion, :goal)
 
     assert {:ok, edited} = DiscussionEditing.run(ctx.creator, ctx.discussion, %{title: "Updated goal discussion", edit_notification_recipients: []})
-    activity = Repo.get_by!(Activity, action: "goal_discussion_editing")
-    assert {:ok, _} = GoalDiscussionEditingEmail.send(ctx.reader, activity)
+    activity = Repo.get_by!(Activity, action: "discussion_editing")
+    assert {:ok, _} = DiscussionEditingEmail.send(ctx.reader, activity)
     subject = ~s|(#{ctx.goal.name}) #{Person.short_name(ctx.creator)} edited the discussion "Updated goal discussion"|
     assert_received {:email, %{subject: ^subject, text_body: text_body}}
     assert text_body =~ Paths.goal_discussion_path(ctx.company, edited)
-    assert :skip = GoalDiscussionEditingEmail.send(ctx.outsider, activity)
+    assert :skip = DiscussionEditingEmail.send(ctx.outsider, activity)
   end
 end

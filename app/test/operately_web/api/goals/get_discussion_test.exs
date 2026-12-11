@@ -33,14 +33,19 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussionTest do
     assert {404, _} = query(ctx.conn, [:goals, :get_discussion], %{id: id})
   end
 
-  test "loads the reader's unread publication notification by discussion ID", ctx do
-    creation = Repo.get_by!(Operately.Activities.Activity, action: "goal_discussion_creation")
-    unread = Operately.NotificationsFixtures.notification_fixture(activity_id: creation.id, person_id: ctx.creator.id, read: false)
-    Operately.NotificationsFixtures.notification_fixture(activity_id: creation.id, person_id: ctx.member.id, read: false)
+  test "loads only the reader's unread publication and edit notifications", ctx do
+    {:ok, _} = Operately.Operations.DiscussionEditing.run(ctx.creator, ctx.discussion, %{title: "Revised discussion"})
+
+    unread_ids =
+      for action <- ["goal_discussion_creation", "discussion_editing"] do
+        activity = Repo.get_by!(Operately.Activities.Activity, action: action)
+        Operately.NotificationsFixtures.notification_fixture(activity_id: activity.id, person_id: ctx.member.id, read: false)
+        Operately.NotificationsFixtures.notification_fixture(activity_id: activity.id, person_id: ctx.creator.id, read: false).id
+      end
 
     assert {200, %{discussion: result}} = query(ctx.conn, [:goals, :get_discussion], %{id: Paths.message_id(ctx.discussion)})
-    assert [%{id: id, read: false}] = result.notifications
-    assert id == unread.id
+    assert Enum.sort(Enum.map(result.notifications, & &1.id)) == Enum.sort(unread_ids)
+    refute Enum.any?(result.notifications, & &1.read)
   end
 
   test "replies belong to the message and inherit goal visibility", ctx do

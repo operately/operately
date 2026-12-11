@@ -24,8 +24,7 @@ defmodule Operately.Notifications.DirectMentionClassifier do
     {"milestone_description_updating", "description"},
     {"goal_description_changed", "new_description"},
     {"resource_hub_document_edited", "content"},
-    {"discussion_editing", "body"},
-    {"goal_discussion_editing", "body"}
+    {"discussion_editing", "body"}
   ]
 
   @preloaded_content_actions [
