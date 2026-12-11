@@ -31,6 +31,12 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     ctx |> UI.refute_has(testid: "new-discussion")
   end
 
+  step :assert_new_discussion_redirects_to_discussion_board, ctx do
+    ctx
+    |> UI.visit(Paths.space_discussions_new_path(ctx.company, ctx.marketing_space))
+    |> UI.assert_page(Paths.space_discussions_path(ctx.company, ctx.marketing_space))
+  end
+
   step :post_a_discussion, ctx do
     ctx
     |> UI.visit(Paths.space_discussions_path(ctx.company, ctx.marketing_space))
@@ -41,6 +47,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :assert_discussion_is_posted, ctx do
+    ctx = UI.assert_has(ctx, testid: "discussion-page")
     message = last_message(ctx)
 
     assert message.state == :published
@@ -51,14 +58,10 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.assert_text(@body)
   end
 
-  step :assert_discussion_is_posted_with_blank_body, ctx do
-    message = last_message(ctx)
-
-    assert message.state == :published
-
+  step :assert_discussion_requires_body, ctx do
+    ctx = UI.assert_has(ctx, Wallaby.Query.css("form [role='alert']", minimum: 1))
+    refute Repo.get_by(Message, author_id: ctx.author.id, title: @title)
     ctx
-    |> UI.assert_page(Paths.message_path(ctx.company, message))
-    |> UI.assert_text(@title)
   end
 
   step :assert_discussion_email_sent, ctx do
@@ -99,12 +102,8 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.assert_page(Paths.space_discussions_new_path(ctx.company, ctx.marketing_space))
   end
 
-  step :start_writting_discussion_with_blank_body, ctx do
-    ctx
-    |> UI.visit(Paths.space_discussions_path(ctx.company, ctx.marketing_space))
-    |> UI.click(testid: "new-discussion")
-    |> UI.assert_page(Paths.space_discussions_new_path(ctx.company, ctx.marketing_space))
-    |> UI.fill(testid: "discussion-title", with: @title)
+  step :fill_discussion_body, ctx do
+    UI.fill_rich_text(ctx, @body)
   end
 
   step :try_to_submit_draft, ctx do
@@ -143,6 +142,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :assert_discussion_is_posted_with_attachment, ctx do
+    ctx = UI.assert_has(ctx, testid: "discussion-page")
     message = last_message(ctx)
 
     ctx
@@ -211,6 +211,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :assert_draft_discussion_is_posted, ctx do
+    ctx = UI.assert_has(ctx, testid: "discussion-page")
     discussion = last_message(ctx)
 
     assert discussion.state == :draft
@@ -241,15 +242,27 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.assert_has(testid: "discussion-page")
   end
 
-  step :select_draft_schedule, ctx do
+  step :select_discussion_schedule, ctx, options \\ [] do
     date = Date.utc_today() |> Date.end_of_month() |> Date.add(1)
+    button = Keyword.get(options, :button, "publish-now")
 
     ctx
-    |> UI.click(testid: "publish-now-options")
+    |> UI.click(testid: "#{button}-options")
     |> UI.click(testid: "schedule-for-later")
     |> UI.DateField.select_day_in_inline_calendar(date)
     |> UI.click(testid: "confirm-schedule")
     |> UI.refute_has(testid: "confirm-schedule")
+  end
+
+  step :assert_discussion_is_scheduled, ctx do
+    ctx = UI.assert_has(ctx, testid: "discussion-page")
+    message = last_message(ctx)
+    assert message.state == :scheduled
+    assert DateTime.compare(message.scheduled_at, DateTime.utc_now()) == :gt
+
+    ctx
+    |> UI.assert_page(Paths.message_path(ctx.company, message))
+    |> UI.assert_text(@body)
   end
 
   step :assert_draft_edit_is_saved, ctx, message_name \\ :draft_discussion do

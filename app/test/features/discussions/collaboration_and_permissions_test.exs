@@ -61,12 +61,13 @@ defmodule Operately.Features.Discussions.CollaborationAndPermissionsTest do
   end
 
   describe "permissions" do
-    feature "'New discussion' button is hidden if user has no permissions", ctx do
+    feature "a commenter cannot open the new discussion form", ctx do
       ctx
       |> Steps.given_comment_access_member()
       |> Steps.login_as_commenter()
       |> Steps.visit_the_discussion_board()
       |> Steps.assert_new_discussion_button_not_visible()
+      |> Steps.assert_new_discussion_redirects_to_discussion_board()
     end
   end
 end

@@ -7766,7 +7766,6 @@ msgstr "Não pode ser a mesma pessoa que o champion"
 #: ../turboui/src/MilestoneList/MilestoneItem.tsx:131
 #: ../turboui/src/MilestonePage/components/DeleteModal.tsx:51
 #: ../turboui/src/Modal/MoveModal.tsx:73
-#: ../turboui/src/NewDiscussionPage/index.tsx:49
 #: ../turboui/src/PageDescription/index.tsx:209
 #: ../turboui/src/PrivacyField/index.tsx:117
 #: ../turboui/src/ProfileEditPage/index.tsx:168
@@ -10797,6 +10796,7 @@ msgstr "Discussão não atualizada"
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:38
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:60
 #: assets/js/pages/DiscussionEditPage/index.tsx:47
+#: assets/js/pages/DiscussionNewPage/index.tsx:40
 #: assets/js/pages/DiscussionPage/page.tsx:163
 #: assets/js/pages/GoalActivityPage/index.tsx:82
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:37
@@ -15678,7 +15678,7 @@ msgstr "Nova empresa"
 
 #.frontend
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:85
-#: assets/js/pages/DiscussionNewPage/index.tsx:22
+#: assets/js/pages/DiscussionNewPage/index.tsx:37
 #: assets/js/pages/GoalDiscussionNewPage/index.tsx:39
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:41
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:40
@@ -17114,6 +17114,7 @@ msgstr "Opções"
 
 #.frontend
 #: ../turboui/src/DiscussionEditPage/index.tsx:112
+#: ../turboui/src/NewDiscussionPage/index.tsx:50
 msgid "Or, <cancel>Cancel</cancel>"
 msgstr "Ou <cancel>Cancelar</cancel>"
 
@@ -17127,10 +17128,10 @@ msgstr "Ou <cancel>Cancelar</cancel> ou <discard>Descartar rascunho</discard>"
 msgid "Or, <discard>Discard this document</discard>"
 msgstr "Ou <discard>Descartar este documento</discard>"
 
-#.frontend
-#: assets/js/pages/DiscussionNewPage/index.tsx:70
-msgid "Or, <discard>Discard this message</discard>"
-msgstr "Ou <discard>Descartar esta mensagem</discard>"
+#~ #.frontend
+#~ #: assets/js/pages/DiscussionNewPage/index.tsx:70
+#~ msgid "Or, <discard>Discard this message</discard>"
+#~ msgstr "Ou <discard>Descartar esta mensagem</discard>"
 
 #~ #.frontend
 #~ #: ../turboui/src/ProjectCheckInFormPage/index.tsx:398
@@ -17750,7 +17751,6 @@ msgstr "Planos"
 #.frontend
 #: ../turboui/src/DiscussionForm/index.tsx:67
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:38
-#: assets/js/features/DiscussionForm/Form.tsx:21
 msgid "Please add a title"
 msgstr "Adicione um título"
 
@@ -17852,7 +17852,6 @@ msgstr "Aguarde…"
 
 #.frontend
 #: ../turboui/src/CommentSection/CommentInput.tsx:266
-#: assets/js/pages/DiscussionNewPage/index.tsx:56
 msgid "Post"
 msgstr "Publicar"
 
@@ -17862,7 +17861,7 @@ msgid "Post Announcements"
 msgstr "Publicar comunicados"
 
 #.frontend
-#: ../turboui/src/NewDiscussionPage/index.tsx:34
+#: ../turboui/src/NewDiscussionPage/index.tsx:35
 #: assets/js/pages/ProjectTemplateDiscussionNewPage/index.tsx:44
 msgid "Post Discussion"
 msgstr "Publicar discussão"
@@ -20038,13 +20037,12 @@ msgstr "Salvar anotação"
 #.frontend
 #: ../turboui/src/DiscussionEditPage/index.tsx:78
 #: ../turboui/src/DiscussionEditPage/index.tsx:88
-#: ../turboui/src/NewDiscussionPage/index.tsx:43
+#: ../turboui/src/NewDiscussionPage/index.tsx:44
 #: ../turboui/src/NewDocumentPage/index.tsx:138
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:428
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:474
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:120
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:164
-#: assets/js/pages/DiscussionNewPage/index.tsx:64
 msgid "Save as draft"
 msgstr "Salvar como rascunho"
 
@@ -20136,8 +20134,7 @@ msgstr "Agendar check-in"
 
 #.frontend
 #: ../turboui/src/DiscussionEditPage/index.tsx:64
-#: ../turboui/src/NewDiscussionPage/index.tsx:35
-#: assets/js/pages/DiscussionNewPage/index.tsx:61
+#: ../turboui/src/NewDiscussionPage/index.tsx:36
 msgid "Schedule Discussion"
 msgstr "Agendar discussão"
 
@@ -21450,7 +21447,7 @@ msgid "Start a new chat, open + → Connectors, and enable Operately. Then copy 
 msgstr "Inicie uma nova conversa, abra + → Conectores e ative Operately. Depois, copie e execute um destes prompts."
 
 #.frontend
-#: ../turboui/src/NewDiscussionPage/index.tsx:27
+#: ../turboui/src/NewDiscussionPage/index.tsx:28
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:56
 msgid "Start a new discussion..."
 msgstr "Comece uma nova discussão..."
@@ -23910,7 +23907,6 @@ msgstr "O cargo é obrigatório"
 #: ../turboui/src/FileEditPage/index.tsx:43
 #: ../turboui/src/NewDocumentPage/index.tsx:82
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:51
-#: assets/js/features/DiscussionForm/Form.tsx:18
 msgid "Title..."
 msgstr "Título..."
 
@@ -25822,7 +25818,6 @@ msgstr "Anote os próximos passos..."
 #: ../turboui/src/DocumentEditPage/index.tsx:54
 #: ../turboui/src/FileEditPage/index.tsx:47
 #: ../turboui/src/NewDocumentPage/index.tsx:87
-#: assets/js/features/DiscussionForm/Form.tsx:26
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:378
 #: assets/js/pages/GoalReopenPage/useForm.tsx:23
 #: assets/js/pages/ProjectPausePage/Form.tsx:60
