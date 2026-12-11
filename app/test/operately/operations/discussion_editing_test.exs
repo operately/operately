@@ -56,6 +56,8 @@ defmodule Operately.Operations.DiscussionEditingTest do
     body = RichText.rich_text(mentioned_people: [ctx.mentioned]) |> Jason.decode!()
     activity = edit(ctx, message, %{body: body, edit_notification_recipients: []})
 
+    assert activity.content["goal_id"] == ctx.goal.id
+    assert activity.access_context_id == Repo.preload(ctx.goal, :access_context).access_context.id
     assert recipients(activity) == MapSet.new()
     assert subscriptions(message) == %{ctx.creator.id => false, ctx.subscriber.id => false, ctx.mentioned.id => false}
   end
@@ -74,7 +76,7 @@ defmodule Operately.Operations.DiscussionEditingTest do
 
     Repo.one!(
       from a in Activity,
-        where: a.action in ["discussion_editing", "goal_discussion_editing"] and a.content["discussion_id"] == ^message.id
+        where: a.action == "discussion_editing" and a.content["discussion_id"] == ^message.id
     )
   end
 

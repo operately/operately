@@ -355,9 +355,9 @@ defmodule Operately.AccessActivityContextAssignerTest do
       assert activity.access_context_id == ctx.goal.access_context.id
     end
 
-    test "goal_discussion_editing action", ctx do
+    test "discussion_editing action for a goal", ctx do
       attrs = %{
-        action: "goal_discussion_editing",
+        action: "discussion_editing",
         author_id: ctx.author.id,
         content: %{goal_id: ctx.goal.id, company_id: ctx.company.id, space_id: ctx.group.id, discussion_id: "-"}
       }

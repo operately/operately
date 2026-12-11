@@ -241,6 +241,7 @@ export interface ActivityContentDiscussionEditing {
   title?: string | null;
   space?: Space | null;
   project?: Project | null;
+  goal?: Goal | null;
 }
 
 export interface ActivityContentDiscussionPosting {
@@ -345,17 +346,6 @@ export interface ActivityContentGoalDiscussionCreation {
   __typename: "activity_content_goal_discussion_creation";
   discussion?: Discussion | null;
   goal: Goal;
-}
-
-export interface ActivityContentGoalDiscussionEditing {
-  __typename: "activity_content_goal_discussion_editing";
-  companyId?: string | null;
-  spaceId?: string | null;
-  goalId?: string | null;
-  discussionId?: string | null;
-  title?: string | null;
-  space?: Space | null;
-  goal?: Goal | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {
@@ -3228,7 +3218,6 @@ export type ActivityContent =
   | ActivityContentGoalRetrospectiveAcknowledged
   | ActivityContentGoalCreated
   | ActivityContentGoalDiscussionCreation
-  | ActivityContentGoalDiscussionEditing
   | ActivityContentGoalEditing
   | ActivityContentGoalReopening
   | ActivityContentGoalReparent

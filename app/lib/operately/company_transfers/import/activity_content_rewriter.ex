@@ -65,18 +65,23 @@ defmodule Operately.CompanyTransfers.Import.ActivityContentRewriter do
   def rewrite_row_content(row, "activities", %TranslationPlan{} = plan) when is_map(row) do
     with action when is_binary(action) <- row["action"],
          content when is_map(content) <- row["content"] do
+      action = imported_action(action)
+
       content =
         content
         |> translate_schema_fields(action, plan)
         |> apply_overrides(action, plan)
 
-      {:ok, Map.put(row, "content", content)}
+      {:ok, %{row | "action" => action, "content" => content}}
     else
       _ -> {:ok, row}
     end
   end
 
   def rewrite_row_content(row, _table, %TranslationPlan{}), do: {:ok, row}
+
+  defp imported_action("goal_discussion_editing"), do: "discussion_editing"
+  defp imported_action(action), do: action
 
   defp translate_schema_fields(content, action, %TranslationPlan{} = plan) do
     case Activities.content_module(action) do

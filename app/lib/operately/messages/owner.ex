@@ -88,7 +88,7 @@ defmodule Operately.Messages.Owner do
   end
 
   defp edited(%Goal{} = goal, message, _edit_recipients) do
-    {:goal_discussion_editing, %{company_id: goal.company_id, space_id: goal.group_id, goal_id: goal.id, discussion_id: message.id}}
+    {:discussion_editing, %{company_id: goal.company_id, space_id: goal.group_id, goal_id: goal.id, discussion_id: message.id}}
   end
 
   def subscriber_preloads(%Message{project_id: id}) when not is_nil(id), do: [project: [:access_context, contributors: :person]]

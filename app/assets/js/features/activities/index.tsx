@@ -115,7 +115,6 @@ export const DISPLAYED_IN_FEED = [
   "goal_closing",
   "goal_created",
   "goal_discussion_creation",
-  "goal_discussion_editing",
   "goal_editing",
   "goal_reopening",
   "goal_reparent",
@@ -379,7 +378,6 @@ function handler(activity: Activity) {
     .with("kpi_annotation_edited", () => KpiAnnotationEdited)
     .with("kpi_annotation_deleted", () => KpiAnnotationDeleted)
     .with("goal_discussion_creation", () => GoalDiscussionCreation)
-    .with("goal_discussion_editing", () => DiscussionEditing)
     .with("goal_editing", () => GoalEditing)
     .with("goal_reopening", () => GoalReopening)
     .with("goal_reparent", () => GoalReparent)
