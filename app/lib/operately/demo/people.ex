@@ -1,6 +1,7 @@
 defmodule Operately.Demo.People do
   alias Operately.Demo.{Resources, RichText}
   alias Operately.People
+  alias Operately.People.ContactDetails
 
   def create_people(resources, data) do
     Resources.create(resources, data, fn {resources, d, _index} ->
@@ -37,8 +38,17 @@ defmodule Operately.Demo.People do
     {:ok, person} = set_manager(person, resources, data[:reports_to])
     {:ok, person} = set_description(person, data[:description])
     {:ok, person} = set_first_login(person, invited)
+    {:ok, person} = set_contact_methods(person, data[:contact_methods])
 
     person
+  end
+
+  defp set_contact_methods(person, nil), do: {:ok, person}
+  defp set_contact_methods(person, []), do: {:ok, person}
+
+  defp set_contact_methods(person, methods) do
+    methods = Enum.map(methods, &Map.put(&1, :visibility, :company))
+    ContactDetails.replace(person, person.contact_details_revision, methods)
   end
 
   defp create_guest_person(owner, company, data) do
@@ -51,6 +61,7 @@ defmodule Operately.Demo.People do
     person = changes[:person]
 
     {:ok, person} = set_avatar(person, data.avatar)
+    {:ok, person} = set_description(person, data[:description])
     {:ok, person} = set_first_login(person, false)
 
     person

@@ -21,7 +21,6 @@ export interface CompanyNavigationLinks {
   profile: string;
   review: string;
   people: string;
-  orgChart: string;
   notifications: string;
   account: string;
   companyAdmin: string;

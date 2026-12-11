@@ -30,7 +30,7 @@ const nodes = [
 ];
 
 function Interactive(props: PeopleOrgChartPage.Props) {
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState(props.chart.expanded);
   return (
     <PeopleOrgChartPage
       {...props}
@@ -38,13 +38,12 @@ function Interactive(props: PeopleOrgChartPage.Props) {
         ...props.chart,
         expanded,
         toggle: (id) => setExpanded((ids) => (ids.includes(id) ? [] : [id])),
-        collapse: () => setExpanded([]),
       }}
     />
   );
 }
 const args: PeopleOrgChartPage.Props = {
-  chart: { root: [root], nodes, expanded: [], toggle: () => {}, collapse: () => {} },
+  chart: { root: [root], nodes, expanded: [manager.id], toggle: () => {} },
   profileHref: (id) => `/people/${id}`,
   idsMatch: (a, b) => !!a && a === b,
 };

@@ -30,13 +30,12 @@ defmodule Operately.Features.OutsideCollaborator.DirectoryTest do
       Steps.setup_outside_collaborator(ctx)
     end
 
-    feature "outside collaborator does not see people links in the company dropdown", ctx do
+    feature "outside collaborator does not see the people link in the company dropdown", ctx do
       ctx
       |> Steps.log_in_as_collaborator()
       |> Steps.visit_home_page()
       |> Steps.open_company_dropdown()
       |> Steps.assert_people_link_not_visible_in_company_dropdown()
-      |> Steps.assert_org_chart_link_not_visible_in_company_dropdown()
     end
 
     feature "outside collaborator can access people page but sees no people", ctx do

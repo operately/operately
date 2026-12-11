@@ -21,6 +21,7 @@ export interface SlideInProps {
   header?: React.ReactNode;
   testId?: string;
   showCloseButton?: boolean;
+  closeButtonAccessory?: React.ReactNode;
 }
 
 export function SlideIn({
@@ -34,6 +35,7 @@ export function SlideIn({
   header,
   testId,
   showCloseButton = true,
+  closeButtonAccessory,
   trapFocus = false,
   title,
 }: SlideInProps) {
@@ -123,15 +125,18 @@ export function SlideIn({
         {header && header}
 
         {showCloseButton && (
-          <button
-            onClick={onClose}
-            className="absolute top-3 right-3 z-10 cursor-pointer text-content-dimmed hover:text-content-base rounded-full hover:bg-surface-highlight transition-colors"
-            aria-label={t("Close")}
-            data-test-id="slide-in-close-button"
-            title={t("Close")}
-          >
-            <IconX size={18} />
-          </button>
+          <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+            {closeButtonAccessory}
+            <button
+              onClick={onClose}
+              className="cursor-pointer text-content-dimmed hover:text-content-base rounded-full hover:bg-surface-highlight transition-colors"
+              aria-label={t("Close")}
+              data-test-id="slide-in-close-button"
+              title={t("Close")}
+            >
+              <IconX size={18} />
+            </button>
+          </div>
         )}
 
         <div className="flex-1 overflow-auto">{children}</div>

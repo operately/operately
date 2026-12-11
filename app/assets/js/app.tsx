@@ -34,8 +34,11 @@ import { configureSentryUser } from "@/utils/sentryContext";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/api/queryClient";
 import { recordDynamicImportError } from "@/api/staleClient";
-import { registerApplicationTeardown } from "@/applicationTeardown";
+import { registerApplicationTeardown, teardownApplication } from "@/applicationTeardown";
 import { openDesktopOnEntry } from "@/features/desktopLinks";
+
+// Development can reload the entry module while its previous root is still mounted.
+if (window.appConfig.environment === "dev") teardownApplication();
 
 Api.default.setBasePath("/api/v2");
 AdminApi.default.setBasePath("/admin/api/v1");

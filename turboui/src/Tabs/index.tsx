@@ -62,14 +62,16 @@ export function Tabs({
   tabs,
   showBorder = true,
   onChange,
+  leftPaddingClassName = "pl-1 sm:pl-4",
 }: {
   tabs: TabsState;
   showBorder?: boolean;
   onChange?: (id: string) => void;
+  leftPaddingClassName?: string;
 }) {
   return (
     <div
-      className={classNames("pl-1 mt-2 overflow-x-auto sm:pl-4", {
+      className={classNames("mt-2 overflow-x-auto", leftPaddingClassName, {
         "border-stroke-base border-b shadow-b-xs": showBorder,
       })}
     >
@@ -99,7 +101,7 @@ function TabItem({
   const labelClass = classNames(
     "flex items-center gap-1 px-1 py-1.5 text-sm relative -mb-px font-medium sm:px-1.5 sm:-mx-1.5",
     {
-      "text-white rounded-t": activeTab === tab.id,
+      "text-content-base rounded-t": activeTab === tab.id,
       "text-content-dimmed hover:text-content-base": activeTab !== tab.id,
       "hover:bg-surface-dimmed rounded-lg": activeTab !== tab.id,
     },
@@ -126,7 +128,12 @@ function TabItem({
           {content}
         </button>
       ) : (
-        <DivLink className={labelClass} to={tabPath} testId={testId}>
+        <DivLink
+          className={labelClass}
+          to={tabPath}
+          testId={testId}
+          aria-current={activeTab === tab.id ? "page" : undefined}
+        >
           {content}
         </DivLink>
       )}

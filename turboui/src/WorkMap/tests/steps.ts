@@ -1,4 +1,5 @@
 import { expect, within, userEvent, waitFor } from "storybook/test";
+import { assertPresent } from "../../utils/assertions";
 
 type StoryCanvas = HTMLElement;
 type StoryStep = (label: string, play: () => Promise<void> | void) => Promise<void> | void;
@@ -32,11 +33,11 @@ export const selectTab = async (canvasElement: StoryCanvas, step: StoryStep, tab
   await step("Select the " + tab + " tab", async () => {
     const tabTestId = `tab-${tab}`;
     const tabElement = canvasElement.querySelector(`[data-test-id="${tabTestId}"]`);
-    expect(tabElement).not.toBeNull();
-    await userEvent.click(tabElement!);
+    assertPresent(tabElement, `Expected the ${tab} tab`);
+    await userEvent.click(tabElement);
 
     await waitFor(() => {
-      expect(tabElement!.className).toContain("text-white");
+      expect(tabElement).toHaveAttribute("aria-current", "page");
     });
   });
 };

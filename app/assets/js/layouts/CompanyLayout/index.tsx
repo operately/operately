@@ -114,7 +114,6 @@ function Navigation({
       profile: paths.profilePath(me.id),
       review: paths.reviewPath(),
       people: paths.peoplePath(),
-      orgChart: paths.orgChartPath(),
       notifications: paths.notificationsPath(),
       account: paths.accountPath(),
       companyAdmin: paths.companyAdminPath(),
