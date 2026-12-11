@@ -9,6 +9,7 @@ import { usePaths } from "@/routes/paths";
 import { useLoadedData } from "./loader";
 import { Navigate, useNavigate } from "react-router";
 import { assertPresent } from "@/utils/assertions";
+import { useDiscussionEditNotifications } from "@/models/discussions/useDiscussionEditNotifications";
 
 export function Page() {
   const { discussion } = useLoadedData();
@@ -26,6 +27,7 @@ function EditPage({ discussion, project }: { discussion: Projects.Discussion; pr
   const scheduleFlow = useScheduleFlow({ initialScheduledAt: discussion.scheduledAt });
   const richTextHandlers = useRichEditorHandlers({ scope: { type: "project", id: project.id } });
   const formattedTimePreferences = useFormattedTimePreferences();
+  const { subscriptions, editNotificationRecipientIds } = useDiscussionEditNotifications(discussion);
 
   const navigation: DiscussionEditPage.Props["navigation"] = [];
   if (discussion.space) navigation.push({ to: paths.spacePath(discussion.space.id), label: discussion.space.name });
@@ -40,6 +42,7 @@ function EditPage({ discussion, project }: { discussion: Projects.Discussion; pr
       richTextHandlers={richTextHandlers}
       formattedTimePreferences={formattedTimePreferences}
       scheduleFlow={scheduleFlow}
+      subscriptions={subscriptions}
       onSubmit={async ({ title, message, state, scheduledAt }) => {
         const result = await update.mutateAsync({
           id: discussion.id,
@@ -47,6 +50,7 @@ function EditPage({ discussion, project }: { discussion: Projects.Discussion; pr
           message: JSON.stringify(message),
           state,
           scheduledAt,
+          editNotificationRecipientIds,
         });
         navigate(paths.projectDiscussionPath(result.discussion.id));
       }}

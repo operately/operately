@@ -1,0 +1,3 @@
+<%= gettext("%{author} edited the discussion \"%{title}\"", author: short_name(@author), title: @title) %>
+
+<%= gettext("Link:") %> <%= @cta_url %>

@@ -17,9 +17,9 @@ defmodule Operately.Operations.Discussions.SharedSteps do
     end)
   end
 
-  def record_activity(multi, actor_id \\ nil) do
+  def record_activity(multi, actor_id \\ nil, edit_recipients \\ nil) do
     Multi.merge(multi, fn %{message: message} = changes ->
-      Owner.record_activity(Multi.new(), changes[:current], message, actor_id || message.author_id)
+      Owner.record_activity(Multi.new(), changes[:current], message, actor_id || message.author_id, edit_recipients)
     end)
   end
 

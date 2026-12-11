@@ -17,11 +17,20 @@ defmodule OperatelyWeb.Api.Goals.UpdateDiscussion do
     field? :message, :json, null: false
     field? :state, :discussion_state, null: true
     field? :scheduled_at, :datetime, null: true
+    field? :edit_notification_recipient_ids, list_of(:id), null: true
   end
 
   def call(conn, inputs) do
     person = me(conn)
-    attrs = %{title: inputs[:title], body: inputs[:message], state: inputs[:state], scheduled_at: inputs[:scheduled_at]}
+    recipients = Inputs.optional_list(inputs, conn.body_params, :edit_notification_recipient_ids)
+
+    attrs = %{
+      title: inputs[:title],
+      body: inputs[:message],
+      state: inputs[:state],
+      scheduled_at: inputs[:scheduled_at],
+      edit_notification_recipients: recipients || :all_subscribers
+    }
 
     with {:ok, %{goal_id: goal_id} = message} when not is_nil(goal_id) <- Messages.get_discussion(person, id: inputs.discussion_id),
          {:ok, :allowed} <- Permissions.check(message.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)),

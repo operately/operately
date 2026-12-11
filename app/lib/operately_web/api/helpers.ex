@@ -149,6 +149,14 @@ defmodule OperatelyWeb.Api.Helpers do
   defdelegate decode_company_id(id), to: OperatelyWeb.Api.Types.CompanyId, as: :decode
 
   defmodule Inputs do
+    def optional_list(inputs, body_params, key) do
+      # TurboConnect decodes explicit null as [], so check the raw request to treat null as omitted.
+      case Map.get(body_params, Atom.to_string(key), :omitted) do
+        nil -> nil
+        _ -> inputs[key]
+      end
+    end
+
     def parse_includes(inputs, includes) do
       always_include = Keyword.get_values(includes, :always_include)
 

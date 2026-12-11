@@ -1,5 +1,6 @@
 defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
   use Operately.DataCase, async: true
+  use Operately.Support.Notifications
 
   alias Operately.Support.Factory
   alias OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion
@@ -52,13 +53,14 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
     assert ToolConnHelper.rich_text_to_string(discussion.body) == "Updated project discussion content"
   end
 
-  test "accepts notify_person_ids and notify_everyone without error" do
+  test "notify_person_ids limits a published edit to selected subscribers" do
     ctx =
       %{}
       |> Factory.setup()
-      |> Factory.add_company_member(:other)
       |> Factory.add_space(:space)
       |> Factory.add_project(:project, :space)
+      |> Factory.add_project_contributor(:selected, :project, :as_person)
+      |> Factory.add_project_contributor(:other, :project, :as_person)
       |> Factory.add_project_discussion(:discussion, :project)
 
     assert {:ok, %{discussion: discussion}} =
@@ -66,11 +68,13 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussionTest do
                "discussion_id" => Paths.message_id(ctx.discussion),
                "title" => "Updated with recipients",
                "content" => "Updated body",
-               "notify_person_ids" => [Paths.person_id(ctx.other)],
-               "notify_everyone" => true
+               "notify_person_ids" => [Paths.person_id(ctx.selected)],
+               "notify_everyone" => false
              })
 
     assert discussion.title == "Updated with recipients"
+    activity = Repo.get_by!(Operately.Activities.Activity, action: "discussion_editing")
+    assert Enum.map(fetch_notifications(activity.id), & &1.person_id) == [ctx.selected.id]
   end
 
   test "returns invalid_arguments for malformed notify_person_ids" do
