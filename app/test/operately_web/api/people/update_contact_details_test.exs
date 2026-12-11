@@ -31,6 +31,13 @@ defmodule OperatelyWeb.Api.People.UpdateContactDetailsTest do
     assert {200, %{revision: 4, methods: []}} = save(ctx, 3, [])
   end
 
+  test "contact details update responses cannot be cached", ctx do
+    conn = Phoenix.ConnTest.dispatch(ctx.conn, OperatelyWeb.Endpoint, :post, "/api/v2/people/update_contact_details", %{revision: 0, methods: []})
+
+    assert conn.status == 200
+    assert get_resp_header(conn, "cache-control") == ["private, no-store"]
+  end
+
   test "the owner can clear a custom label", ctx do
     method = %{type: "email", label: "Work", value: "mail@example.com", visibility: "company"}
     assert {200, %{revision: 1, methods: [%{id: id, label: "Work"}]}} = save(ctx, 0, [method])

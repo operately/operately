@@ -36,6 +36,14 @@ defmodule OperatelyWeb.Api.People.GetContactDetailsTest do
     assert ContactDetails.visible_methods(owner, ctx.guest) == []
   end
 
+  test "contact details responses cannot be cached", ctx do
+    ctx = Factory.log_in_person(ctx, :creator)
+    conn = Phoenix.ConnTest.dispatch(ctx.conn, OperatelyWeb.Endpoint, :get, "/api/v2/people/get_contact_details", %{id: Paths.person_id(ctx.creator)})
+
+    assert conn.status == 200
+    assert get_resp_header(conn, "cache-control") == ["private, no-store"]
+  end
+
   test "a signed-out viewer cannot access contact details", ctx do
     assert {401, _} = get_details(ctx, Paths.person_id(ctx.creator))
   end
