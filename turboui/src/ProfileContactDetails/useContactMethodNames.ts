@@ -14,6 +14,7 @@ export function useContactMethodNames(): Record<ProfileContactMethodType, string
     signal: "Signal",
     discord: "Discord",
     microsoft_teams: "Microsoft Teams",
+    github: "GitHub",
     other: t("Other"),
   };
 }

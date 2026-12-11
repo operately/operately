@@ -13057,6 +13057,11 @@ msgid "Get started in a minute. No credit card required."
 msgstr "Начните за минуту. Банковская карта не нужна."
 
 #.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:110
+msgid "GitHub username"
+msgstr "Имя пользователя GitHub"
+
+#.frontend
 #: assets/js/layouts/CompanyLayout/KeyboardShortcutsModal.tsx:83
 msgid "Global"
 msgstr "Глобально"

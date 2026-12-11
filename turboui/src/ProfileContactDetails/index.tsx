@@ -7,6 +7,7 @@ import { ErrorMessage } from "../Forms";
 import {
   IconArrowUpRight,
   IconBrandDiscordFilled,
+  IconBrandGithub,
   IconBrandSlack,
   IconBrandTeams,
   IconBrandTelegram,
@@ -33,6 +34,7 @@ const methodIcons: Record<ProfileContactMethodType, React.ComponentType<{ size?:
   signal: IconMessageCircle,
   discord: IconBrandDiscordFilled,
   microsoft_teams: IconBrandTeams,
+  github: IconBrandGithub,
   other: IconLink,
 };
 

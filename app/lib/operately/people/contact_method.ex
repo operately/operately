@@ -2,8 +2,9 @@ defmodule Operately.People.ContactMethod do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @types [:phone, :email, :slack, :whatsapp, :telegram, :signal, :discord, :microsoft_teams, :other]
+  @types [:phone, :email, :slack, :whatsapp, :telegram, :signal, :discord, :microsoft_teams, :github, :other]
   @visibilities [:selected_people, :company]
+  @github_username ~r/\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\z/
 
   @primary_key {:id, :binary_id, autogenerate: true}
   embedded_schema do
@@ -23,6 +24,7 @@ defmodule Operately.People.ContactMethod do
     |> cast(attrs, [:type, :label, :value, :preferred, :visibility, :viewer_ids])
     |> update_change(:label, &trim/1)
     |> update_change(:value, &trim/1)
+    |> normalize_github_username()
     |> validate_required([:type, :value, :preferred, :visibility])
     |> validate_length(:label, max: 100)
     |> validate_length(:value, max: 2048)
@@ -32,6 +34,22 @@ defmodule Operately.People.ContactMethod do
 
   defp trim(nil), do: nil
   defp trim(value), do: String.trim(value)
+
+  defp normalize_github_username(changeset) do
+    case {get_field(changeset, :type), get_field(changeset, :value)} do
+      {:github, value} when is_binary(value) ->
+        username = String.replace_prefix(value, "@", "")
+
+        if byte_size(username) <= 39 and Regex.match?(@github_username, username) do
+          put_change(changeset, :value, username)
+        else
+          add_error(changeset, :value, "has invalid format", validation: :format)
+        end
+
+      _ ->
+        changeset
+    end
+  end
 
   defp normalize_audience(changeset) do
     viewer_ids =
