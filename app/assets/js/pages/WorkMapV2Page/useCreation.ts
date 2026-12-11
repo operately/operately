@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Company, Space, WorkMapItem } from "@/api";
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { useCreateKpi } from "@/models/kpis";
 import { useActiveProjectTemplates } from "@/models/projectTemplates";
 import { parseSpaceForTurboUI, useEditableSpaces, useGetSpacePrivacy, useSpaceSearch } from "@/models/spaces";
 import { invalidateWorkMapSettingsQueries, useWorkMapItems } from "@/models/workMap";
@@ -19,7 +20,6 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
   const options = useCreationOptions(space);
   const spaceSearch = useSpaceSearch({ accessLevel: "edit_access" });
   const defaultSpace = space ?? options?.spaces.find((s) => compareIds(s.id, company.companySpaceId));
-  const kpiSpace = defaultSpace ?? options?.spaces[0];
   const onboarding =
     !space &&
     shouldShowFirstProjectOnboarding({
@@ -31,6 +31,7 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
 
   const [, addItem] = useWorkMapItems(workMap, { projectChampionId: onboarding ? me?.id : undefined });
   const getSpacePrivacy = useGetSpacePrivacy();
+  const createKpi = useCreateKpi();
 
   if (!options) return undefined;
 
@@ -47,7 +48,10 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
     templates: options.templates,
     onCreateProjectTemplate: (id) => navigate(paths.newProjectTemplatePath(id)),
     templateLibraryPath: space ? paths.spaceProjectTemplatesPath(space.id) : paths.projectTemplatesPath(),
-    kpiPath: kpiSpace ? paths.spaceKpisPath(kpiSpace.id) + "?new=true" : paths.companyKpisPath(),
+    saveKpi: async ({ space: kpiSpace, name, unit, cadence }) => {
+      const { kpi } = await createKpi.mutateAsync({ spaceId: kpiSpace.id, name, unit, cadence });
+      navigate(paths.spaceKpiPath(kpiSpace.id, kpi.id));
+    },
     onFirstItemCreated: onboarding
       ? (type, id) => navigate(type === "project" ? paths.projectPath(id) : paths.goalPath(id))
       : undefined,

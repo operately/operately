@@ -147,19 +147,36 @@ defmodule Operately.Support.Features.WorkMapSteps do
     Map.put(ctx, :kpi, Operately.KpisFixtures.kpi_fixture(ctx.creator, %{space_id: ctx.space1.id}))
   end
 
-  step :add_kpi_from_add_work, ctx do
+  step :add_kpi_from_add_work, ctx, space_name do
     ctx
     |> UI.assert_has(testid: "work-map-kpi-#{Paths.kpi_id(ctx.kpi)}")
     |> UI.click(testid: "work-map-add-work")
     |> UI.click(testid: "work-map-add-kpi")
+    |> UI.fill_text_field(testid: "kpi-name", with: "Weekly active teams")
+    |> UI.click(testid: "kpi-space")
+    |> UI.click(testid: UI.testid(["kpi-space", "search-result", space_name]))
+    |> UI.fill_text_field(testid: "kpi-unit", with: "teams")
+    |> UI.click(testid: "kpi-cadence")
+    |> UI.click(testid: "kpi-cadence-option-weekly")
+    |> UI.click(testid: "submit")
   end
 
-  step :assert_new_kpi_form_in_company_space, ctx do
-    company_space = Operately.Companies.get_company_space!(ctx.company.id)
+  step :assert_kpi_created_and_opened, ctx, space_key do
+    space = Map.fetch!(ctx, space_key)
 
-    ctx
-    |> UI.assert_page(Paths.space_kpis_path(ctx.company, company_space))
-    |> UI.assert_has(testid: "new-kpi-modal")
+    {:ok, kpi} =
+      Wallaby.Browser.retry(fn ->
+        case Operately.Repo.get_by(Operately.Kpis.Kpi, name: "Weekly active teams") do
+          nil -> {:error, :not_created}
+          kpi -> {:ok, kpi}
+        end
+      end)
+
+    assert kpi.space_id == space.id
+    assert kpi.unit == "teams"
+    assert kpi.cadence == :weekly
+
+    UI.assert_page(ctx, Paths.space_kpi_path(ctx.company, space, kpi))
   end
 
   step :pin_kpi, ctx do
