@@ -32,10 +32,23 @@ form.addEventListener("submit", (event) => {
   connect(address.value.trim());
 });
 
-if (savedAddress && savedAddress !== cloudAddress) address.value = savedAddress;
-if (savedAddress && !new URLSearchParams(location.search).has("choose-instance")) {
-  connect(savedAddress);
-} else {
-  picker.hidden = false;
-  cloud.focus();
+async function start() {
+  const pending = await window.__TAURI__.core.invoke("pending_link_instance");
+  if (pending && (!savedAddress || new URL(pending).origin !== new URL(savedAddress).origin)) {
+    picker.hidden = false;
+    custom.open = true;
+    address.value = pending;
+    address.focus();
+    return;
+  }
+
+  if (savedAddress && savedAddress !== cloudAddress) address.value = savedAddress;
+  if (savedAddress && !new URLSearchParams(location.search).has("choose-instance")) {
+    connect(savedAddress);
+  } else {
+    picker.hidden = false;
+    cloud.focus();
+  }
 }
+
+start();

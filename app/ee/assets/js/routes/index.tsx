@@ -1,6 +1,7 @@
 import React from "react";
 import { Outlet } from "react-router";
 import { RouteLanguageProvider } from "@/contexts/RouteLanguageProvider";
+import { BrowserDesktopMenu } from "@/features/desktopLinks/BrowserDesktopMenu";
 
 import adminpages from "@/ee/pages";
 import { pageRoute } from "@/routes/pageRoute";
@@ -11,6 +12,7 @@ function SaasAdminRoutes() {
   return (
     <RouteLanguageProvider accountOnly>
       <Outlet />
+      <BrowserDesktopMenu />
     </RouteLanguageProvider>
   );
 }

@@ -266,7 +266,13 @@ function DesktopNavigation(props: CompanyNavigationProps) {
             onOpenKeyboardShortcuts={props.onOpenKeyboardShortcuts}
           />
           <Bell path={links.notifications} unreadCount={props.unreadNotificationCount} />
-          <User desktopAccounts={props.desktopAccounts} me={props.me} links={links} onLogOut={props.onLogOut} />
+          <User
+            desktopAccounts={props.desktopAccounts}
+            browserDesktopLinks={props.browserDesktopLinks}
+            me={props.me}
+            links={links}
+            onLogOut={props.onLogOut}
+          />
         </div>
       </div>
     </div>

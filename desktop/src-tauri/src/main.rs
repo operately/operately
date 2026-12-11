@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod browser_login;
+mod deep_links;
 mod menu;
 
 use std::sync::{
@@ -9,7 +10,7 @@ use std::sync::{
 };
 use tauri::{
     webview::{NewWindowResponse, PageLoadEvent},
-    Listener, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
+    AppHandle, Listener, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
 };
 
 fn instance_url(input: &str) -> Result<Url, &'static str> {
@@ -42,7 +43,8 @@ fn open_link(url: &Url) {
 fn check_workspace_document(window: &WebviewWindow, loaded: &tokio::sync::mpsc::Sender<bool>) {
     let reply = loaded.clone();
     let check = window.eval_with_callback(
-        r#"Boolean(document.querySelector('a[href^="/desktop/browser?"]') || window.appConfig?.account?.id)"#,
+        r#"Boolean(document.querySelector('[data-desktop-launcher], a[href^="/desktop/browser?"]') || window.appConfig?.account?.id ||
+            (window.appConfig?.configured && /^\/public\/documents\/[^/]+\/?$/.test(location.pathname)))"#,
         move |value| {
             let _ = reply.try_send(value == "true");
         },
@@ -55,17 +57,43 @@ fn check_workspace_document(window: &WebviewWindow, loaded: &tokio::sync::mpsc::
 #[tauri::command]
 async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'static str> {
     let app = launcher.app_handle();
+    let state = app.state::<deep_links::State>();
+    let _workspace = state.workspace.lock().await;
+    if app.get_webview_window(launcher.label()).is_none() {
+        return Err("window_failed");
+    }
     let instance = instance_url(&address)?;
-    let start = instance.join("/desktop").expect("instance URL");
+    let pending = deep_links::approved_destination(app, &instance);
+    let start = pending
+        .clone()
+        .unwrap_or_else(|| instance.join("/desktop").expect("instance URL"));
+    connect_workspace(app, &instance, start, Some(&launcher)).await?;
+    if let Some(destination) = pending {
+        deep_links::complete_approval(app, &destination);
+    }
+    if let Err(error) = deep_links::remember_instance(app, &instance) {
+        eprintln!("Could not remember the instance for desktop links: {error}");
+    }
+    Ok(())
+}
+
+async fn connect_workspace(
+    app: &AppHandle,
+    instance: &Url,
+    start: Url,
+    launcher: Option<&WebviewWindow>,
+) -> Result<(), &'static str> {
     let origin = instance.origin();
+    let sign_in = instance.join("/desktop").expect("instance URL");
     let navigation_app = app.clone();
     let attempts = Arc::new(AtomicUsize::new(0));
 
     static NEXT_WORKSPACE: AtomicUsize = AtomicUsize::new(0);
-    let previous = app
-        .webview_windows()
-        .into_values()
-        .find(|w| w.label().starts_with("workspace-") && w.is_visible().unwrap_or(false));
+    let previous = launcher.and_then(|_| {
+        app.webview_windows()
+            .into_values()
+            .find(|w| w.label().starts_with("workspace-") && w.is_visible().unwrap_or(false))
+    });
     let label = format!(
         "workspace-{}",
         NEXT_WORKSPACE.fetch_add(1, Ordering::Relaxed)
@@ -74,12 +102,15 @@ async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'stati
     let login_attempts = attempts.clone();
     let (loaded, mut result) = tokio::sync::mpsc::channel(1);
     let canceled = loaded.clone();
-    let listener = launcher.once("tauri://destroyed", move |_| {
-        let _ = canceled.try_send(false);
+    let listener = launcher.map(|window| {
+        window.once("tauri://destroyed", move |_| {
+            let _ = canceled.try_send(false);
+        })
     });
     let expected_origin = origin.clone();
     let candidate = WebviewWindowBuilder::new(app, label, WebviewUrl::External(start.clone()))
         .visible(false)
+        .initialization_script("window.operatelyDesktop = true;")
         .on_page_load(move |window, page| {
             if page.event() == PageLoadEvent::Finished && window.is_focused().unwrap_or(false) {
                 menu::update_copy_link(window.app_handle());
@@ -109,7 +140,7 @@ async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'stati
                 }
                 "/log_in" | "/accounts/auth/google" => {
                     if let Some(window) = navigation_app.get_webview_window(&navigation_label) {
-                        let target = start.clone();
+                        let target = sign_in.clone();
                         tauri::async_runtime::spawn(async move {
                             let _ = window.navigate(target);
                         });
@@ -132,7 +163,9 @@ async fn connect(launcher: WebviewWindow, address: String) -> Result<(), &'stati
             tokio::time::timeout(std::time::Duration::from_secs(20), result.recv()).await,
             Ok(Some(true))
         );
-    launcher.unlisten(listener);
+    if let Some((launcher, listener)) = launcher.zip(listener) {
+        launcher.unlisten(listener);
+    }
     let window = candidate.map_err(|_| "window_failed")?;
     if !ready || window.show().is_err() {
         let _ = window.destroy();
@@ -168,6 +201,28 @@ fn main() {
     }
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if args.iter().any(|arg| arg == "--choose-instance") {
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = menu::show_chooser(&app);
+                });
+                return;
+            }
+            if let Some(window) = app
+                .webview_windows()
+                .into_values()
+                .find(|window| window.is_visible().unwrap_or(false))
+            {
+                let _ = window.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_deep_link::init())
+        .manage(deep_links::State::default())
+        .setup(|app| {
+            deep_links::listen(app.handle())?;
+            Ok(())
+        })
         .plugin(tauri_plugin_clipboard_manager::init())
         .menu(menu::build)
         .on_window_event(|window, event| {
@@ -188,7 +243,10 @@ fn main() {
                 });
             }
         })
-        .invoke_handler(tauri::generate_handler![connect])
+        .invoke_handler(tauri::generate_handler![
+            connect,
+            deep_links::pending_link_instance
+        ])
         .run(context)
         .expect("desktop runtime failed");
 }

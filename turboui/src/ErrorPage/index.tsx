@@ -6,11 +6,12 @@ export namespace ErrorPage {
   export interface Props {
     status: 404 | 500 | 503;
     homePath?: string;
+    switchAccountPath?: string;
     diagnostics?: { stack?: string };
   }
 }
 
-export function ErrorPage({ status, homePath, diagnostics }: ErrorPage.Props) {
+export function ErrorPage({ status, homePath, switchAccountPath, diagnostics }: ErrorPage.Props) {
   const { t } = useTranslation();
   const { title, description } = {
     404: {
@@ -40,10 +41,15 @@ export function ErrorPage({ status, homePath, diagnostics }: ErrorPage.Props) {
         <h1 className="text-3xl font-bold mt-4">{title}</h1>
         <p className="text-lg font-medium my-4">{description}</p>
 
-        <div className="flex w-full justify-center mt-4">
+        <div className="flex flex-wrap w-full justify-center gap-2 mt-4">
           <GhostButton linkTo={homePath ?? "/"} testId="back-to-lobby">
             {homePath ? t("Go back to Home") : t("Go back to company selection")}
           </GhostButton>
+          {switchAccountPath && (
+            <GhostButton linkTo={switchAccountPath} testId="switch-account-for-page">
+              {t("Switch account")}
+            </GhostButton>
+          )}
         </div>
 
         {diagnostics && (

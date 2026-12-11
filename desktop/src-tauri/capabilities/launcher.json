@@ -6,6 +6,7 @@
   ],
   "permissions": [
     "allow-connect",
+    "allow-pending-link-instance",
     "core:window:allow-close"
   ]
 }
