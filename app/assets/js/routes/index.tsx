@@ -20,11 +20,13 @@ import { TimezoneProvider } from "@/contexts/TimezoneContext";
 import { saasAdminRoutes } from "@/ee/routes";
 import CompanyLayout from "@/layouts/CompanyLayout";
 import NonCompanyLayout from "@/layouts/NonCompanyLayout";
+import { BrowserDesktopMenu } from "@/features/desktopLinks/BrowserDesktopMenu";
 
 function NonCompanyRoutes() {
   return (
     <RouteLanguageProvider>
       <NonCompanyLayout />
+      <BrowserDesktopMenu />
     </RouteLanguageProvider>
   );
 }
@@ -54,6 +56,7 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
       errorElement: (
         <RouteLanguageProvider>
           <ErrorPage />
+          <BrowserDesktopMenu />
         </RouteLanguageProvider>
       ),
       children: [
@@ -84,6 +87,7 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
       errorElement: (
         <RouteLanguageProvider>
           <ErrorPage />
+          <BrowserDesktopMenu />
         </RouteLanguageProvider>
       ),
       shouldRevalidate: companyShouldRevalidate,

@@ -1,3 +1,4 @@
+import type { BrowserDesktopLinksProps } from "../BrowserDesktopLinks";
 import type { GlobalSearch } from "../GlobalSearch";
 
 export interface CompanyNavigationPerson {
@@ -40,6 +41,7 @@ export interface CompanyNavigationLinks {
 }
 
 export interface CompanyNavigationProps {
+  browserDesktopLinks?: BrowserDesktopLinksProps;
   desktopAccounts?: {
     accounts: CompanyNavigationPerson[];
     currentAccountId: string;

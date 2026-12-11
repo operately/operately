@@ -89,6 +89,8 @@ defmodule OperatelyWeb.Router do
     delete("/accounts/log_out", AccountSessionController, :delete)
 
     get("/desktop", DesktopSessionController, :start)
+    get("/desktop/open", DesktopSessionController, :open_link)
+    post("/desktop/open", DesktopSessionController, :switch_for_link)
     get("/desktop/add", DesktopSessionController, :add)
     get("/desktop/accounts", DesktopSessionController, :accounts)
     post("/desktop/switch", DesktopSessionController, :switch)

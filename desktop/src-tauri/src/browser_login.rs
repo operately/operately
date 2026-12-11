@@ -52,8 +52,16 @@ fn receive_approval(
         .query_pairs_mut()
         .append_pair("challenge", &challenge)
         .append_pair("port", &port.to_string());
-    if url.query_pairs().any(|(key, value)| key == "intent" && value == "signup") {
+    if url
+        .query_pairs()
+        .any(|(key, value)| key == "intent" && value == "signup")
+    {
         authorize.query_pairs_mut().append_pair("intent", "signup");
+    }
+    if let Some((_, recipient)) = url.query_pairs().find(|(key, _)| key == "recipient") {
+        authorize
+            .query_pairs_mut()
+            .append_pair("recipient", &recipient);
     }
     open_browser(&authorize)?;
 
@@ -97,7 +105,7 @@ mod tests {
         let challenge = "a".repeat(43);
         let code = "b".repeat(43);
         let start = Url::parse(&format!(
-            "https://work.example/desktop/browser?challenge={challenge}&intent=signup"
+            "https://work.example/desktop/browser?challenge={challenge}&intent=signup&recipient=opaque-reference"
         ))
         .unwrap();
         let mut pending_browser = None;
@@ -105,6 +113,7 @@ mod tests {
             assert_eq!(authorize.origin(), start.origin());
             assert_eq!(authorize.path(), "/desktop/authorize");
             assert!(authorize.query_pairs().any(|(k, v)| k == "intent" && v == "signup"));
+            assert!(authorize.query_pairs().any(|(k, v)| k == "recipient" && v == "opaque-reference"));
             let port: u16 = authorize.query_pairs().find(|(name, _)| name == "port").unwrap().1.parse().unwrap();
             let mut browser = TcpStream::connect(("127.0.0.1", port))?;
             browser.set_read_timeout(Some(Duration::from_secs(5)))?;

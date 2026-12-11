@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { Avatar } from "../Avatar";
+import { BrowserDesktopLinkItems, type BrowserDesktopLinksProps } from "../BrowserDesktopLinks";
 import {
   IconBell,
   IconCheck,
@@ -18,11 +19,13 @@ import { CompanyNavigationLinks, CompanyNavigationPerson, CompanyNavigationProps
 
 export function User({
   desktopAccounts,
+  browserDesktopLinks,
   me,
   links,
   onLogOut,
 }: {
   desktopAccounts?: CompanyNavigationProps["desktopAccounts"];
+  browserDesktopLinks?: BrowserDesktopLinksProps;
   me: CompanyNavigationPerson;
   links: CompanyNavigationLinks;
   onLogOut: () => void;
@@ -84,6 +87,7 @@ export function User({
         </MenuActionItem>
       )}
       {desktopAccounts && <MenuSeparator />}
+      {browserDesktopLinks && <BrowserDesktopLinkItems {...browserDesktopLinks} />}
       <MenuLinkItem icon={IconUserCircle} to={links.profileEdit} testId="profile-link">
         {t("Profile")}
       </MenuLinkItem>

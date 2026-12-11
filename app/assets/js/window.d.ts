@@ -45,6 +45,7 @@ declare global {
 
   interface Window {
     appConfig: AppConfig;
+    operatelyDesktop?: boolean;
     posthog?: AnalyticsSdk;
     __tests?: any;
   }
