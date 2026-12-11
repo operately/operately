@@ -409,6 +409,22 @@ export const OrganizeMap: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Organize" }));
     await expect(canvas.getByRole("link", { name: "Design partner program" })).toBeVisible();
     await expect(canvas.queryByRole("link", { name: "Pilot onboarding guide" })).not.toBeInTheDocument();
+    await expect(canvasElement.querySelector('[data-test-id="cancel-organize"]')).toBeVisible();
+    await expect(canvasElement.querySelector('[data-test-id="organize-filters-paused"]')).not.toBeInTheDocument();
+  },
+};
+
+export const OrganizeFilteredMap: Story = {
+  args: {
+    view: {
+      ...builtInWorkMapView(false),
+      filters: [{ field: "work_type", operator: "is_any_of", values: ["goal"] }],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Organize" }));
+    await expect(canvasElement.querySelector('[data-test-id="organize-filters-paused"]')).toBeVisible();
   },
 };
 

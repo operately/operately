@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { PrimaryButton, SecondaryButton } from "../Button";
-import { IconGripVertical } from "../icons";
+import { IconFilterOff, IconGripVertical } from "../icons";
 import type { WorkMapColumn, WorkMapParentChange } from "../ApiTypes";
 import { Table } from "./Table";
 import { visibleRows, type VisibleRow, type WorkMapRow } from "./filterWorkMap";
@@ -21,6 +21,7 @@ export function Organize({
   organization,
   onClose,
   space,
+  filtersPaused,
 }: Pick<React.ComponentProps<typeof Table>, "formattedTimePreferences"> & {
   initialRows: WorkMapRow[];
   columns: WorkMapColumn[];
@@ -28,6 +29,7 @@ export function Organize({
   organization: Organization;
   onClose: () => void;
   space: boolean;
+  filtersPaused: boolean;
 }) {
   const { t } = useTranslation();
   const [original] = React.useState<OrganizationDraft>(() => ({ rows: initialRows, parentChanges: [] }));
@@ -144,7 +146,22 @@ export function Organize({
             {t("Drag to reorder. Drop on a goal to change its parent.")}
           </span>
         )}
-        <SecondaryButton testId="cancel-organize" className="ml-auto" size="xs" disabled={saving} onClick={onClose}>
+        {filtersPaused && (
+          <span
+            data-test-id="organize-filters-paused"
+            className="flex basis-full items-center gap-1.5 text-xs text-content-dimmed sm:ml-auto sm:basis-auto"
+          >
+            <IconFilterOff size={14} aria-hidden />
+            {t("Filters are paused while you organize.")}
+          </span>
+        )}
+        <SecondaryButton
+          testId="cancel-organize"
+          className={filtersPaused ? "max-sm:ml-auto" : "ml-auto"}
+          size="xs"
+          disabled={saving}
+          onClick={onClose}
+        >
           {t("Cancel")}
         </SecondaryButton>
         <PrimaryButton size="xs" testId="save-map-order" disabled={draft === original} loading={saving} onClick={save}>

@@ -1,5 +1,5 @@
 import type { WorkMapRow } from "./filterWorkMap";
-import { move, openRows } from "./organization";
+import { move, openRows, showsFilteredWork } from "./organization";
 
 function goal(id: string, children: WorkMapRow[] = []): WorkMapRow {
   return {
@@ -76,4 +76,15 @@ it("lets an editable child leave a cross-space parent by dropping beside that pa
   const moved = move(draft, "child", "external", "after", true);
   expect(moved.rows.map((row) => row.item.id)).toEqual(["external", "child"]);
   expect(moved.parentChanges).toEqual([{ type: "goal", itemId: "child", parentId: null }]);
+});
+
+it("reports filtered-out work only when Organize shows an item the filtered map hid", () => {
+  const closed = goal("closed");
+  closed.item.state = "closed";
+  const all = [goal("a", [goal("b")]), goal("c"), closed];
+
+  expect(showsFilteredWork([goal("a", [goal("b")]), goal("c")], all)).toBe(false);
+  expect(showsFilteredWork([{ ...goal("a", [goal("b")]), contextOnly: true }, goal("c")], all)).toBe(false);
+  expect(showsFilteredWork([goal("a", [goal("b")])], all)).toBe(true);
+  expect(showsFilteredWork([goal("a"), goal("c")], all)).toBe(true);
 });

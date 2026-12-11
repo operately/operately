@@ -1705,6 +1705,7 @@
   "Fill out all the required fields": "Completa todos los campos obligatorios",
   "Filter": "Filtrar",
   "Filter ({{activeCount}})": "Filtrar ({{activeCount}})",
+  "Filters are paused while you organize.": "Los filtros están en pausa mientras organizas.",
   "Finalizing Import": "Finalizando la importación",
   "Find a KPI to pin…": "Buscar un KPI para fijar…",
   "Find a filter…": "Buscar un filtro…",
