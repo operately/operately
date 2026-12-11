@@ -1,14 +1,21 @@
-import IconBrandTeams from "@tabler/icons-react/dist/esm/icons/IconBrandTeams.mjs";
-import IconBrandTelegram from "@tabler/icons-react/dist/esm/icons/IconBrandTelegram.mjs";
-import IconBrandWhatsapp from "@tabler/icons-react/dist/esm/icons/IconBrandWhatsapp.mjs";
-import IconPhone from "@tabler/icons-react/dist/esm/icons/IconPhone.mjs";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ProfileContactMethod, ProfileContactMethodInput, ProfileContactMethodType } from "../ApiTypes";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { ErrorMessage } from "../Forms";
-import { IconBrandDiscordFilled, IconBrandSlack, IconLink, IconMail, IconMessageCircle, IconPlus } from "../icons";
+import {
+  IconBrandDiscordFilled,
+  IconBrandSlack,
+  IconBrandTeams,
+  IconBrandTelegram,
+  IconBrandWhatsapp,
+  IconLink,
+  IconMail,
+  IconMessageCircle,
+  IconPhone,
+  IconPlus,
+} from "../icons";
 import { DimmedActionLink, DivLink } from "../Link";
 import { Menu, MenuActionItem } from "../Menu";
 import { DragHandle, DropIndicator, useSortableItem, useSortableList } from "../utils/PragmaticDragAndDrop";
