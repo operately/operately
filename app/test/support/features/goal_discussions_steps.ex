@@ -270,7 +270,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     ctx
     |> UI.login_as(ctx.reviewer)
     |> NotificationsSteps.visit_notifications_page()
-    |> NotificationsSteps.click_on_notification("notification-item-goal_discussion_editing")
+    |> NotificationsSteps.click_on_notification("notification-item-discussion_editing")
     |> UI.assert_page(Paths.goal_discussion_path(ctx.company, last_discussion()))
   end
 

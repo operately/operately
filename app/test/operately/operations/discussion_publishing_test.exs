@@ -45,7 +45,7 @@ defmodule Operately.Operations.DiscussionPublishingTest do
         assert edited.title == "Edited"
 
         if owner == ctx.goal do
-          assert Repo.exists?(from a in Activity, where: a.action == "goal_discussion_editing" and a.content["discussion_id"] == ^published.id)
+          assert Repo.exists?(from a in Activity, where: a.action == "discussion_editing" and a.content["discussion_id"] == ^published.id)
         end
       end
     end)

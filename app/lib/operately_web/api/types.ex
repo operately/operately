@@ -1310,7 +1310,6 @@ defmodule OperatelyWeb.Api.Types do
       :activity_content_goal_retrospective_acknowledged,
       :activity_content_goal_created,
       :activity_content_goal_discussion_creation,
-      :activity_content_goal_discussion_editing,
       :activity_content_goal_editing,
       :activity_content_goal_reopening,
       :activity_content_goal_reparent,
@@ -2276,6 +2275,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :title, :string, null: true
     field? :space, :space, null: true
     field? :project, :project, null: true
+    field? :goal, :goal, null: true
   end
 
   union(:panel_linked_resource,
@@ -2508,16 +2508,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :creator_role, :string, null: true
     field? :creator, :person, null: true
     field? :champion, :person, null: true
-  end
-
-  object :activity_content_goal_discussion_editing, for: Operately.Activities.Content.GoalDiscussionEditing do
-    field? :company_id, :string, null: true
-    field? :space_id, :string, null: true
-    field? :goal_id, :string, null: true
-    field? :discussion_id, :string, null: true
-    field? :title, :string, null: true
-    field? :space, :space, null: true
-    field? :goal, :goal, null: true
   end
 
   object :activity_content_task_status_change, for: Operately.Activities.Content.TaskStatusChange do

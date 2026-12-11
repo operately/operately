@@ -1,4 +1,4 @@
-import type { Activity, ActivityContentDiscussionEditing, ActivityContentGoalDiscussionEditing } from "@/api";
+import type { Activity, ActivityContentDiscussionEditing, Goal } from "@/api";
 import { Paths } from "@/routes/paths";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,18 +10,17 @@ jest.mock("turboui", () => ({
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
 }));
 
-type EditContent = ActivityContentDiscussionEditing | ActivityContentGoalDiscussionEditing;
-
 const paths = new Paths({ companyId: "acme" });
 const spaceEdit: ActivityContentDiscussionEditing = {
   __typename: "activity_content_discussion_editing",
   discussionId: "discussion",
 };
+const goal: Goal = { __typename: "goal", id: "goal", name: "Launch the website", status: "on_track" };
 
-const cases: { owner: string; content: EditContent; href: string }[] = [
-  { owner: "space", content: spaceEdit, href: "/acme/discussions/discussion" },
+const cases: { scenario: string; content: ActivityContentDiscussionEditing; href: string }[] = [
+  { scenario: "space discussion edit", content: spaceEdit, href: "/acme/discussions/discussion" },
   {
-    owner: "project",
+    scenario: "project discussion edit",
     content: {
       ...spaceEdit,
       project: {
@@ -37,24 +36,22 @@ const cases: { owner: string; content: EditContent; href: string }[] = [
     href: "/acme/project-discussions/discussion",
   },
   {
-    owner: "goal",
-    content: {
-      __typename: "activity_content_goal_discussion_editing",
-      discussionId: "discussion",
-      goal: { __typename: "goal", id: "goal", name: "Launch the website", status: "on_track" },
-    },
+    scenario: "goal discussion edit",
+    content: { ...spaceEdit, goal },
     href: "/acme/goal-discussions/discussion",
+  },
+  {
+    scenario: "goal edit without a discussion",
+    content: { ...spaceEdit, discussionId: null, goal },
+    href: "/acme/goals/goal",
   },
 ];
 
-it.each(cases)("includes a $owner discussion edit in the feed and links to the discussion", ({ content, href }) => {
+it.each(cases)("shows a $scenario in the feed and links to the right page", ({ content, href }) => {
   const activity: Activity = {
     __typename: "activity",
     id: "edit",
-    action:
-      content.__typename === "activity_content_goal_discussion_editing"
-        ? "goal_discussion_editing"
-        : "discussion_editing",
+    action: "discussion_editing",
     insertedAt: "2026-12-11T15:00:00Z",
     content,
   };

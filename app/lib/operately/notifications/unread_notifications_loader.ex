@@ -105,7 +105,7 @@ defimpl Operately.Notifications.NotifiableResource, for: Operately.Groups.Group 
 end
 
 defimpl Operately.Notifications.NotifiableResource, for: Operately.Messages.Message do
-  def actions(%{goal_id: id}) when not is_nil(id), do: ["goal_discussion_creation", "goal_discussion_editing"]
+  def actions(%{goal_id: id}) when not is_nil(id), do: ["goal_discussion_creation", "discussion_editing"]
   def actions(%{project_id: id}) when not is_nil(id), do: ["project_discussion_submitted", "discussion_editing"]
   def actions(_), do: ["discussion_posting", "discussion_editing"]
   def field(_), do: "discussion_id"

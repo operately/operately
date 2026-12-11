@@ -20,7 +20,7 @@ defmodule Operately.CompanyTransfers.Import.Validator.ActivityReferences do
   end
 
   defp validate_project_discussions(errors, package) do
-    if legacy_project_threads?(package) or unresolved_discussions?(package, "project_id", ["project_discussion_submitted"]) do
+    if legacy_project_threads?(package) or unresolved_discussions?(package, "project_id", &(&1["action"] == "project_discussion_submitted")) do
       [Error.new("unsupported_project_discussions", "Package contains legacy project discussions or unresolved discussion references", %{}) | errors]
     else
       errors
@@ -36,14 +36,17 @@ defmodule Operately.CompanyTransfers.Import.Validator.ActivityReferences do
   defp validate_goal_discussions(errors, package) do
     activity_ids = MapSet.new(Package.table_rows(package, "activities"), & &1["id"])
 
-    if unresolved_discussions?(package, "goal_id", ["goal_discussion_creation", "goal_discussion_editing"], activity_ids) do
+    if unresolved_discussions?(package, "goal_id", &goal_discussion_activity?/1, activity_ids) do
       [Error.new("unsupported_goal_discussions", "Package contains legacy goal discussions or unresolved discussion references", %{}) | errors]
     else
       errors
     end
   end
 
-  defp unresolved_discussions?(package, owner_key, actions, activity_ids \\ nil) do
+  defp goal_discussion_activity?(%{"action" => "discussion_editing", "content" => %{"goal_id" => id}}), do: not is_nil(id)
+  defp goal_discussion_activity?(activity), do: activity["action"] in ["goal_discussion_creation", "goal_discussion_editing"]
+
+  defp unresolved_discussions?(package, owner_key, discussion_activity?, activity_ids \\ nil) do
     discussions =
       for %{"id" => discussion_id, ^owner_key => owner_id} <- Package.table_rows(package, "messages"),
           is_binary(discussion_id) and is_binary(owner_id),
@@ -52,7 +55,7 @@ defmodule Operately.CompanyTransfers.Import.Validator.ActivityReferences do
 
     package
     |> Package.table_rows("activities")
-    |> Enum.filter(&(&1["action"] in actions))
+    |> Enum.filter(discussion_activity?)
     |> Enum.any?(fn
       %{"action" => "goal_discussion_creation", "comment_thread_id" => id} when not is_nil(id) ->
         true
@@ -61,7 +64,7 @@ defmodule Operately.CompanyTransfers.Import.Validator.ActivityReferences do
         not MapSet.member?(discussions, {owner_id, id})
 
       # A legacy edit can outlive its creation activity, leaving no discussion to migrate.
-      %{"action" => "goal_discussion_editing", "content" => %{"goal_id" => goal_id, "activity_id" => id}} ->
+      %{"action" => action, "content" => %{"goal_id" => goal_id, "activity_id" => id}} when action in ["goal_discussion_editing", "discussion_editing"] ->
         not valid_uuid?(goal_id) or not valid_uuid?(id) or MapSet.member?(activity_ids, id)
 
       _ ->

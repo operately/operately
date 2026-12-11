@@ -1,4 +1,4 @@
-import type { ActivityContentDiscussionEditing, ActivityContentGoalDiscussionEditing } from "@/api";
+import type { ActivityContentDiscussionEditing } from "@/api";
 import i18n from "@/i18n";
 import type { Activity } from "@/models/activities";
 import React from "react";
@@ -8,32 +8,22 @@ import { activityAuthorName } from "../feedItemLinks";
 import type { ActivityHandler } from "../interfaces";
 
 function content(activity: Activity) {
-  return activity.content as ActivityContentDiscussionEditing | ActivityContentGoalDiscussionEditing;
-}
-
-function project(data: ReturnType<typeof content>) {
-  return data.__typename === "activity_content_discussion_editing" ? data.project : undefined;
-}
-
-function goal(data: ReturnType<typeof content>) {
-  return data.__typename === "activity_content_goal_discussion_editing" ? data.goal : undefined;
+  return activity.content as ActivityContentDiscussionEditing;
 }
 
 const DiscussionEditing: ActivityHandler = {
   pagePath(paths, activity) {
-    const data = content(activity);
-    const projectOwner = project(data);
-    const goalOwner = goal(data);
+    const { discussionId, project, goal, space } = content(activity);
 
-    if (data.discussionId) {
-      if (projectOwner) return paths.projectDiscussionPath(data.discussionId);
-      if (goalOwner) return paths.goalDiscussionPath(data.discussionId);
-      return paths.discussionPath(data.discussionId);
+    if (discussionId) {
+      if (project) return paths.projectDiscussionPath(discussionId);
+      if (goal) return paths.goalDiscussionPath(discussionId);
+      return paths.discussionPath(discussionId);
     }
 
-    if (projectOwner) return paths.projectPath(projectOwner.id);
-    if (goalOwner) return paths.goalPath(goalOwner.id);
-    return data.space ? paths.spaceDiscussionsPath(data.space.id) : paths.homePath();
+    if (project) return paths.projectPath(project.id);
+    if (goal) return paths.goalPath(goal.id);
+    return space ? paths.spaceDiscussionsPath(space.id) : paths.homePath();
   },
 
   pageHtmlTitle(activity) {
@@ -75,8 +65,8 @@ const DiscussionEditing: ActivityHandler = {
   },
 
   NotificationLocation({ activity }) {
-    const data = content(activity);
-    return project(data)?.name ?? goal(data)?.name ?? data.space?.name ?? null;
+    const { project, goal, space } = content(activity);
+    return project?.name ?? goal?.name ?? space?.name ?? null;
   },
 
   commentCount() {

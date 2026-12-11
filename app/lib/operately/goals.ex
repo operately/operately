@@ -17,7 +17,6 @@ defmodule Operately.Goals do
     "goal_retrospective_acknowledged",
     "goal_created",
     "goal_discussion_creation",
-    "goal_discussion_editing",
     "goal_editing",
     "goal_reopening",
     "goal_timeframe_editing",

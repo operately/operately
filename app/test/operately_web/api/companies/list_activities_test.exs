@@ -583,7 +583,7 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
     assert content.comment.id == Paths.comment_id(ctx.reply)
   end
 
-  test "old and new goal discussion edits identify the same published discussion in the feed", ctx do
+  test "old and new goal discussion edits use the shared action", ctx do
     ctx =
       ctx
       |> Factory.setup()
@@ -603,12 +603,23 @@ defmodule OperatelyWeb.Api.Companies.ListActivitiesTest do
     end
 
     :ok = Operately.Data.Change125MigratePublishedGoalDiscussions.run()
+    :ok = Operately.Data.Change136ConsolidateDiscussionEditingActivities.run()
     {:ok, edited} = Operately.Operations.DiscussionEditing.run(ctx.creator, ctx.discussion, %{title: "Edited title"})
     id = Paths.message_id(edited)
+    goal_id = Paths.goal_id(ctx.goal)
 
     assert {200, %{activities: edits}} =
-             query(ctx.conn, [:companies, :list_activities], %{scope_type: "goal", scope_id: Paths.goal_id(ctx.goal), actions: ["goal_discussion_editing"]})
+             query(ctx.conn, [:companies, :list_activities], %{scope_type: "goal", scope_id: goal_id, actions: ["discussion_editing"]})
+
     assert Enum.frequencies_by(edits, & &1.content.discussion_id) == %{id => 2, nil => 1}
+    assert Enum.all?(edits, &(&1.action == "discussion_editing" and &1.content.goal.id == goal_id))
+
+    assert {200, %{activities: [], next_cursor: nil}} =
+             query(ctx.conn, [:companies, :list_activities], %{
+               scope_type: "company",
+               scope_id: Paths.company_id(ctx.company),
+               actions: ["goal_discussion_editing"]
+             })
   end
 
   defp feed_ids(person, inputs) do

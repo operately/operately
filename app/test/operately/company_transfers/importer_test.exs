@@ -953,7 +953,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert {:ok, import_run} = export_and_stage_import(ctx)
     assert {:ok, imported} = Importer.run(import_run)
     goal = Repo.get_by!(Goal, company_id: imported.company_id, name: ctx.goal.name)
-    edit = Repo.one!(from a in Activity, where: a.action == "goal_discussion_editing" and a.content["goal_id"] == ^goal.id)
+    edit = Repo.one!(from a in Activity, where: a.action == "discussion_editing" and a.content["goal_id"] == ^goal.id)
     assert edit.content["activity_id"] == creation.id
     refute Map.has_key?(edit.content, "discussion_id")
   end
@@ -989,7 +989,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert goal_discussion.title == "Edited goal discussion"
     assert Repo.get_by!(Operately.Updates.Comment, entity_type: :message, entity_id: goal_discussion.id).content == ctx.reply.content
 
-    for action <- ["goal_discussion_creation", "goal_discussion_editing", "discussion_comment_submitted"] do
+    for action <- ["goal_discussion_creation", "discussion_editing", "discussion_comment_submitted"] do
       event = Repo.one!(from a in Activity, where: a.action == ^action and a.content["goal_id"] == ^goal.id)
       assert event.content["discussion_id"] == goal_discussion.id
     end

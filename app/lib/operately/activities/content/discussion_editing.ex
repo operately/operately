@@ -5,6 +5,7 @@ defmodule Operately.Activities.Content.DiscussionEditing do
     belongs_to :company, Operately.Companies.Company
     belongs_to :space, Operately.Groups.Group
     belongs_to :project, Operately.Projects.Project
+    belongs_to :goal, Operately.Goals.Goal
     belongs_to :discussion, Operately.Messages.Message
     field :title, :string
     field :body, :map
