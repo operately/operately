@@ -12,7 +12,9 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     approval = get(build_conn(), "/desktop/authorize", params)
     assert %{"redirect_to" => return_to} = URI.decode_query(URI.parse(redirected_to(approval)).query)
     assert URI.parse(return_to).path == "/desktop/authorize"
-    assert html_response(get(browser, return_to), 200) =~ account.email
+    approval_page = html_response(get(browser, return_to), 200)
+    assert approval_page =~ account.email
+    assert Floki.find(Floki.parse_document!(approval_page), "form[action='/desktop/authorize'] #open-desktop-links[type=checkbox]") != []
 
     callback = browser |> post("/desktop/authorize", params) |> redirected_to() |> URI.parse()
     assert {callback.scheme, callback.host, callback.port, callback.path} == {"http", "127.0.0.1", 43210, "/operately/" <> challenge}
