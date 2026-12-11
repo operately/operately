@@ -22,13 +22,15 @@ defmodule OperatelyWeb.Api.People.GetContactDetailsTest do
 
     viewer = Factory.log_in_person(ctx, :selected)
     assert {200, %{revision: nil, methods: [selected, company]}} = get_details(viewer, id)
-    assert selected.value == "selected@example.com"
+    assert selected.type == "github"
+    assert selected.value == "Alex-Personal"
     assert selected[:viewer_ids] == nil
     assert selected[:visibility] == nil
-    assert company.value == "company@example.com"
+    assert company.type == "github"
+    assert company.value == "Alex-Dev"
 
     admin = Factory.log_in_person(ctx, :admin)
-    assert {200, %{methods: [%{value: "company@example.com"}]}} = get_details(admin, id)
+    assert {200, %{methods: [%{type: "github", value: "Alex-Dev"}]}} = get_details(admin, id)
   end
 
   test "company-wide methods exclude outside collaborators", ctx do
@@ -52,8 +54,8 @@ defmodule OperatelyWeb.Api.People.GetContactDetailsTest do
 
   defp save_methods(ctx) do
     ContactDetails.replace(ctx.creator, 0, [
-      %{type: :email, label: "Selected", value: "selected@example.com", viewer_ids: [ctx.selected.id]},
-      %{type: :email, label: "Company", value: "company@example.com", visibility: :company}
+      %{type: :github, label: "Selected", value: "Alex-Personal", viewer_ids: [ctx.selected.id]},
+      %{type: :github, label: "Company", value: "Alex-Dev", visibility: :company}
     ])
   end
 end

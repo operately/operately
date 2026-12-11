@@ -32,11 +32,21 @@ const mobile: ProfileContactMethod = {
   viewerIds: ["jordan"],
 };
 
-export const Viewer: Story = { args: { methods: [workEmail] } };
+const github: ProfileContactMethod = {
+  __typename: "contact_method",
+  id: "github",
+  type: "github",
+  label: "",
+  value: "Alex-Dev",
+  preferred: false,
+  visibility: "company",
+};
+
+export const Viewer: Story = { args: { methods: [workEmail, github] } };
 
 export const Owner: Story = {
   args: {
-    methods: [{ ...workEmail, visibility: "company", viewerIds: [] }, mobile],
+    methods: [{ ...workEmail, visibility: "company", viewerIds: [] }, mobile, github],
   },
   render: function OwnerStory(args) {
     const [methods, setMethods] = React.useState(args.methods);

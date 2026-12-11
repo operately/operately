@@ -106,6 +106,8 @@ function useContactValueField(type: ProfileContactMethodType) {
       return { label: t("Username or link"), placeholder: "alex" };
     case "microsoft_teams":
       return { label: t("Email address or link"), placeholder: "alex@example.com" };
+    case "github":
+      return { label: t("GitHub username"), placeholder: "alex-dev" };
     case "other":
       return { label: t("Contact details") };
   }

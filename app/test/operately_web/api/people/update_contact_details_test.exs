@@ -38,6 +38,44 @@ defmodule OperatelyWeb.Api.People.UpdateContactDetailsTest do
     assert get_resp_header(conn, "cache-control") == ["private, no-store"]
   end
 
+  test "the owner can add, edit, and remove a GitHub username", ctx do
+    method = %{type: "github", label: "", value: "  @Alex-Dev  ", visibility: "company"}
+    assert {200, %{revision: 1, methods: [%{id: id, type: "github", value: "Alex-Dev", visibility: "company"}]}} = save(ctx, 0, [method])
+
+    username = String.duplicate("a", 38) <> "7"
+    edited = Map.merge(method, %{id: id, value: username, label: "Work GitHub"})
+    assert {200, %{revision: 2, methods: [%{id: ^id, value: ^username, label: "Work GitHub"}]}} = save(ctx, 1, [edited])
+
+    assert {200, %{revision: 3, methods: []}} = save(ctx, 2, [])
+  end
+
+  test "invalid GitHub usernames do not replace a saved contact method", ctx do
+    method = %{type: "github", label: "", value: "Alex-Dev", visibility: "company"}
+    assert {200, %{revision: 1, methods: [%{id: id}]}} = save(ctx, 0, [method])
+
+    invalid_usernames = [
+      "",
+      " @ ",
+      "@@Alex",
+      "https://github.com/Alex",
+      "Alex/Dev",
+      "Alex?tab=stars",
+      "Alex--Dev",
+      "-Alex",
+      "Alex-",
+      "Alex_Dev",
+      "Álex",
+      String.duplicate("a", 40)
+    ]
+
+    for value <- invalid_usernames do
+      assert {400, _} = save(ctx, 1, [Map.merge(method, %{id: id, value: value})])
+    end
+
+    assert {200, %{revision: 1, methods: [%{id: ^id, value: "Alex-Dev"}]}} =
+             query(ctx.conn, [:people, :get_contact_details], %{id: Paths.person_id(ctx.creator)})
+  end
+
   test "the owner can clear a custom label", ctx do
     method = %{type: "email", label: "Work", value: "mail@example.com", visibility: "company"}
     assert {200, %{revision: 1, methods: [%{id: id, label: "Work"}]}} = save(ctx, 0, [method])

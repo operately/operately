@@ -21,6 +21,10 @@ export function contactMethodLink({ type, value }: Pick<ProfileContactMethod, "t
       return /^\d{17,20}$/.test(value) ? `https://discord.com/users/${value}` : webLink(value);
     case "microsoft_teams":
       return email ? `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(value)}` : webLink(value);
+    case "github":
+      return value.length <= 39 && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value)
+        ? `https://github.com/${value}`
+        : null;
     default:
       return webLink(value);
   }
