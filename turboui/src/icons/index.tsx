@@ -23,6 +23,9 @@ import IconBook from "@tabler/icons-react/dist/esm/icons/IconBook.mjs";
 import IconBrandDiscordFilled from "@tabler/icons-react/dist/esm/icons/IconBrandDiscordFilled.mjs";
 import IconBrandGithub from "@tabler/icons-react/dist/esm/icons/IconBrandGithub.mjs";
 import IconBrandSlack from "@tabler/icons-react/dist/esm/icons/IconBrandSlack.mjs";
+import IconBrandTeams from "@tabler/icons-react/dist/esm/icons/IconBrandTeams.mjs";
+import IconBrandTelegram from "@tabler/icons-react/dist/esm/icons/IconBrandTelegram.mjs";
+import IconBrandWhatsapp from "@tabler/icons-react/dist/esm/icons/IconBrandWhatsapp.mjs";
 import IconBriefcase from "@tabler/icons-react/dist/esm/icons/IconBriefcase.mjs";
 import IconBuilding from "@tabler/icons-react/dist/esm/icons/IconBuilding.mjs";
 import IconBuildingCommunity from "@tabler/icons-react/dist/esm/icons/IconBuildingCommunity.mjs";
@@ -32,6 +35,7 @@ import IconCalendar from "@tabler/icons-react/dist/esm/icons/IconCalendar.mjs";
 import IconCalendarEvent from "@tabler/icons-react/dist/esm/icons/IconCalendarEvent.mjs";
 import IconCalendarMinus from "@tabler/icons-react/dist/esm/icons/IconCalendarMinus.mjs";
 import IconCalendarPlus from "@tabler/icons-react/dist/esm/icons/IconCalendarPlus.mjs";
+import IconCamera from "@tabler/icons-react/dist/esm/icons/IconCamera.mjs";
 import IconChartLine from "@tabler/icons-react/dist/esm/icons/IconChartLine.mjs";
 import IconPin from "@tabler/icons-react/dist/esm/icons/IconPin.mjs";
 import IconChartColumn from "@tabler/icons-react/dist/esm/icons/IconChartColumn.mjs";
@@ -127,6 +131,7 @@ import IconPalette from "@tabler/icons-react/dist/esm/icons/IconPalette.mjs";
 import IconPaperclip from "@tabler/icons-react/dist/esm/icons/IconPaperclip.mjs";
 import IconPdf from "@tabler/icons-react/dist/esm/icons/IconPdf.mjs";
 import IconPencil from "@tabler/icons-react/dist/esm/icons/IconPencil.mjs";
+import IconPhone from "@tabler/icons-react/dist/esm/icons/IconPhone.mjs";
 import IconPlayerPause from "@tabler/icons-react/dist/esm/icons/IconPlayerPause.mjs";
 import IconPlayerPauseFilled from "@tabler/icons-react/dist/esm/icons/IconPlayerPauseFilled.mjs";
 import IconPlayerPlayFilled from "@tabler/icons-react/dist/esm/icons/IconPlayerPlayFilled.mjs";
@@ -198,6 +203,9 @@ export {
   IconBrandDiscordFilled,
   IconBrandGithub,
   IconBrandSlack,
+  IconBrandTeams,
+  IconBrandTelegram,
+  IconBrandWhatsapp,
   IconBriefcase,
   IconBuilding,
   IconBuildingCommunity,
@@ -207,6 +215,7 @@ export {
   IconCalendarEvent,
   IconCalendarMinus,
   IconCalendarPlus,
+  IconCamera,
   IconChartColumn,
   IconChartLine,
   IconPin,
@@ -302,6 +311,7 @@ export {
   IconPaperclip,
   IconPdf,
   IconPencil,
+  IconPhone,
   IconPlayerPause,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,

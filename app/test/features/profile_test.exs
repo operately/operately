@@ -58,11 +58,13 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.assert_recent_activity_visible()
   end
 
-  feature "view how to contact the person", ctx do
+  feature "add a contact method from the profile editor and view it on the profile", ctx do
     ctx
+    |> Steps.visit_profile_edit_page()
+    |> Steps.add_contact_phone()
     |> Steps.visit_profile_page()
     |> Steps.click_about_tab()
-    |> Steps.assert_contact_email_visible()
+    |> Steps.assert_contact_phone_linked()
   end
 
   feature "view about me on your profile", ctx do

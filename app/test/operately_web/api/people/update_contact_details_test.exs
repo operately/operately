@@ -1,0 +1,81 @@
+defmodule OperatelyWeb.Api.People.UpdateContactDetailsTest do
+  use OperatelyWeb.TurboCase
+
+  setup ctx do
+    ctx
+    |> Factory.setup()
+    |> Factory.add_company_member(:member)
+    |> Factory.log_in_person(:creator)
+  end
+
+  test "the owner can add, edit, reorder, and remove contact methods", ctx do
+    viewer_ids = [Operately.ShortUuid.encode!(ctx.member.id)]
+    first = %{type: "phone", label: "Work mobile", value: "+1 555 0100", preferred: true, viewer_ids: viewer_ids}
+    second = %{type: "phone", label: "Personal mobile", value: "+1 555 0101", preferred: true, viewer_ids: viewer_ids}
+
+    assert {200, %{revision: 1, methods: [first_result, second_result]}} = save(ctx, 0, [first, second])
+    assert first_result.preferred and second_result.preferred
+    assert first_result.visibility == "selected_people"
+
+    edited = Map.merge(second, %{id: second_result.id, label: "Mobile", visibility: "company"})
+    assert {200, %{revision: 2, methods: [updated, %{id: first_id}]}} = save(ctx, 1, [edited, Map.put(first, :id, first_result.id)])
+    assert first_id == first_result.id
+    assert updated.id == second_result.id
+    assert updated.label == "Mobile"
+    assert updated.visibility == "company"
+
+    assert {200, %{revision: 3, methods: [%{id: ^first_id}, %{id: second_id}]}} =
+      save(ctx, 2, [Map.put(first, :id, first_id), edited])
+
+    assert second_id == updated.id
+    assert {200, %{revision: 4, methods: []}} = save(ctx, 3, [])
+  end
+
+  test "contact details update responses cannot be cached", ctx do
+    conn = Phoenix.ConnTest.dispatch(ctx.conn, OperatelyWeb.Endpoint, :post, "/api/v2/people/update_contact_details", %{revision: 0, methods: []})
+
+    assert conn.status == 200
+    assert get_resp_header(conn, "cache-control") == ["private, no-store"]
+  end
+
+  test "the owner can clear a custom label", ctx do
+    method = %{type: "email", label: "Work", value: "mail@example.com", visibility: "company"}
+    assert {200, %{revision: 1, methods: [%{id: id, label: "Work"}]}} = save(ctx, 0, [method])
+
+    assert {200, %{methods: [%{id: ^id, label: ""}]}} = save(ctx, 1, [Map.merge(method, %{id: id, label: ""})])
+  end
+
+  test "a stale save cannot overwrite newer visibility settings", ctx do
+    method = %{type: "email", label: "Work", value: "mail@example.com", viewer_ids: [Operately.ShortUuid.encode!(ctx.member.id)]}
+    assert {200, %{revision: 1}} = save(ctx, 0, [method])
+    assert {400, _} = save(ctx, 0, [Map.put(method, :visibility, "company")])
+    assert {200, %{methods: [%{visibility: "selected_people"}]}} =
+      query(ctx.conn, [:people, :get_contact_details], %{id: Paths.person_id(ctx.creator)})
+  end
+
+  test "selected visibility requires another person", ctx do
+    method = %{type: "email", label: "Work", value: "mail@example.com"}
+    assert {400, _} = save(ctx, 0, [method])
+    assert {400, _} = save(ctx, 0, [Map.put(method, :viewer_ids, [Operately.ShortUuid.encode!(ctx.creator.id)])])
+  end
+
+  test "an owner cannot grant access to an unknown person or use another method's id", ctx do
+    method = %{type: "email", label: "Work", value: "mail@example.com"}
+    viewer_id = Operately.ShortUuid.encode!(Ecto.UUID.generate())
+    assert {400, _} = save(ctx, 0, [Map.put(method, :viewer_ids, [viewer_id])])
+    assert {400, _} = save(ctx, 0, [Map.merge(method, %{id: Ecto.UUID.generate(), visibility: "company"})])
+  end
+
+  test "a different person cannot update the owner's methods", ctx do
+    method = %{type: "email", label: "Work", value: "mail@example.com", visibility: "company"}
+    assert {200, %{revision: 1, methods: [saved]}} = save(ctx, 0, [method])
+
+    viewer = Factory.log_in_person(ctx, :member)
+    assert {400, _} = save(viewer, 0, [Map.put(method, :id, saved.id)])
+    assert {200, %{revision: 1, methods: [%{id: id}]}} =
+      query(ctx.conn, [:people, :get_contact_details], %{id: Paths.person_id(ctx.creator)})
+    assert id == saved.id
+  end
+
+  defp save(ctx, revision, methods), do: mutation(ctx.conn, [:people, :update_contact_details], %{revision: revision, methods: methods})
+end
