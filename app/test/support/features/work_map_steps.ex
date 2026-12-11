@@ -143,6 +143,25 @@ defmodule Operately.Support.Features.WorkMapSteps do
     Map.merge(ctx, %{kpi: kpi, unpinned_kpi: other})
   end
 
+  step :add_company_kpi, ctx do
+    Map.put(ctx, :kpi, Operately.KpisFixtures.kpi_fixture(ctx.creator, %{space_id: ctx.space1.id}))
+  end
+
+  step :add_kpi_from_add_work, ctx do
+    ctx
+    |> UI.assert_has(testid: "work-map-kpi-#{Paths.kpi_id(ctx.kpi)}")
+    |> UI.click(testid: "work-map-add-work")
+    |> UI.click(testid: "work-map-add-kpi")
+  end
+
+  step :assert_new_kpi_form_in_company_space, ctx do
+    company_space = Operately.Companies.get_company_space!(ctx.company.id)
+
+    ctx
+    |> UI.assert_page(Paths.space_kpis_path(ctx.company, company_space))
+    |> UI.assert_has(testid: "new-kpi-modal")
+  end
+
   step :pin_kpi, ctx do
     ctx
     |> UI.assert_has(testid: "work-map-kpi-#{Paths.kpi_id(ctx.kpi)}")

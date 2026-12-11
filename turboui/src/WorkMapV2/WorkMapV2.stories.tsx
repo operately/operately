@@ -284,6 +284,7 @@ function StoryPage({
           { id: "launch", name: "Integration launch", spaceId: product.id, milestoneCount: 4, taskCount: 12 },
         ],
         templateLibraryPath: "/project-templates",
+        kpiPath: "#new-kpi",
         save: async ({ name, type, space, parentId }) => {
           const created = item(name, 0, null, "", { type, space, status: "pending", owner: null });
           function insert(rows: WorkMapV2Item[]): WorkMapV2Item[] {
@@ -444,6 +445,7 @@ export const AddWorkMenu: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Add work" }));
+    await body.findByRole("menuitem", { name: "KPI" });
     await userEvent.hover(await body.findByRole("menuitem", { name: "Project from template…" }));
   },
 };

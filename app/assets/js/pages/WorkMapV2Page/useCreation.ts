@@ -19,6 +19,7 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
   const options = useCreationOptions(space);
   const spaceSearch = useSpaceSearch({ accessLevel: "edit_access" });
   const defaultSpace = space ?? options?.spaces.find((s) => compareIds(s.id, company.companySpaceId));
+  const kpiSpace = defaultSpace ?? options?.spaces[0];
   const onboarding =
     !space &&
     shouldShowFirstProjectOnboarding({
@@ -46,6 +47,7 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
     templates: options.templates,
     onCreateProjectTemplate: (id) => navigate(paths.newProjectTemplatePath(id)),
     templateLibraryPath: space ? paths.spaceProjectTemplatesPath(space.id) : paths.projectTemplatesPath(),
+    kpiPath: kpiSpace ? paths.spaceKpisPath(kpiSpace.id) + "?new=true" : paths.companyKpisPath(),
     onFirstItemCreated: onboarding
       ? (type, id) => navigate(type === "project" ? paths.projectPath(id) : paths.goalPath(id))
       : undefined,

@@ -7,6 +7,7 @@ import {
   IconArrowUpRight,
   IconBook,
   IconBuilding,
+  IconChartLine,
   IconCheck,
   IconChevronRight,
   IconFileText,
@@ -37,6 +38,7 @@ export interface WorkMapCreation {
   templates: (ProjectTemplateSelection.Template & { milestoneCount: number; taskCount: number })[];
   onCreateProjectTemplate?: AddItemModal.Props["onCreateProjectTemplate"];
   templateLibraryPath: string;
+  kpiPath: string;
   onFirstItemCreated?: AddItemModal.Props["onSaved"];
 }
 
@@ -107,6 +109,9 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
         >
           {t("Project from template…")}
         </MenuActionItem>
+        <MenuLinkItem to={creation.kpiPath} testId="work-map-add-kpi" className={menuItemClass} icon={IconChartLine}>
+          {t("KPI")}
+        </MenuLinkItem>
         <MenuSeparator />
         <MenuLinkItem to={templateLibraryPath} className={menuItemClass} icon={IconBook}>
           <span className="flex items-center justify-between gap-2">
