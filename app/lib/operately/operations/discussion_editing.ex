@@ -15,7 +15,7 @@ defmodule Operately.Operations.DiscussionEditing do
     |> Multi.update(:message, fn %{current: current, attributes: attrs} -> Message.changeset(current, attrs) end)
     |> update_mentions(attrs[:body])
     |> SharedSteps.update_schedule(attrs[:scheduled_at])
-    |> SharedSteps.record_activity(editor.id)
+    |> SharedSteps.record_activity(editor.id, attrs[:edit_notification_recipients])
     |> IndexUpdates.enqueue(:search_discussion, "discussion", message.id)
     |> Repo.transaction()
     |> SharedSteps.result()

@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDiscussion do
           "title" => "Schedule a goal discussion draft",
           "arguments" => %{"discussion_id" => "discussion_123", "scheduled_at" => "2030-05-14T09:00:00-04:00"}
         },
-        %{"title" => "Edit a goal discussion", "arguments" => %{"discussion_id" => "discussion_123", "title" => "Updated title", "content" => "Updated body"}}
+        %{"title" => "Edit a goal discussion", "arguments" => %{"discussion_id" => "discussion_123", "title" => "Updated title", "content" => "Updated body", "notify_everyone" => false}}
       ],
       input_schema:
         JsonSchema.object(
@@ -31,7 +31,9 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDiscussion do
             "state" => JsonSchema.string("Use draft to cancel scheduling or published to publish immediately.", enum: ["draft", "published"]),
             "scheduled_at" => JsonSchema.string("Schedule or reschedule publication at a future instant with an explicit timezone offset.", format: "date-time"),
             "title" => JsonSchema.string("The updated discussion title."),
-            "content" => JsonSchema.markdown("The updated discussion body in plain text or markdown.")
+            "content" => JsonSchema.markdown("The updated discussion body in plain text or markdown."),
+            "notify_person_ids" => JsonSchema.array(JsonSchema.string("A person identifier."), description: "Subscribers to notify about this edit. Pass [] to notify no one. Use get_goal_discussion to find subscribers."),
+            "notify_everyone" => JsonSchema.boolean("Notify all current subscribers about this edit. This is the default when both notification inputs are omitted.")
           },
           required: ["discussion_id"]
         ),
@@ -45,8 +47,9 @@ defmodule OperatelyWeb.Mcp.Tools.Goals.UpdateDiscussion do
     with {:ok, discussion_id} <- Helpers.decode_id(discussion_id),
          {:ok, inputs} <- Helpers.decode_update_publishing_inputs(arguments),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title),
-         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text(conn, &1)) do
-      GoalUpdateDiscussion.call(conn, Map.put(inputs, :discussion_id, discussion_id))
+         {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text(conn, &1)),
+         {:ok, notifications} <- Helpers.decode_edit_notification_inputs(arguments) do
+      GoalUpdateDiscussion.call(conn, inputs |> Map.merge(notifications) |> Map.put(:discussion_id, discussion_id))
     end
   end
 end

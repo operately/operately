@@ -10,6 +10,7 @@ import { loader, useLoadedData } from "../GoalDiscussionPage/loader";
 import { Navigate, useNavigate } from "react-router";
 import { useGoalDiscussionNavigation } from "@/features/goals/useGoalDiscussionNavigation";
 import type { PageModule } from "@/routes/types";
+import { useDiscussionEditNotifications } from "@/models/discussions/useDiscussionEditNotifications";
 
 export default { name: "GoalDiscussionEditPage", loader, Page } as PageModule;
 
@@ -28,6 +29,7 @@ function EditPage({ discussion, goal }: ReturnType<typeof useLoadedData>) {
   const scheduleFlow = useScheduleFlow({ initialScheduledAt: discussion.scheduledAt });
   const richTextHandlers = useRichEditorHandlers({ scope: { type: "goal", id: goal.id } });
   const formattedTimePreferences = useFormattedTimePreferences();
+  const { subscriptions, editNotificationRecipientIds } = useDiscussionEditNotifications(discussion);
 
   const navigation = useGoalDiscussionNavigation(goal);
 
@@ -40,6 +42,7 @@ function EditPage({ discussion, goal }: ReturnType<typeof useLoadedData>) {
       richTextHandlers={richTextHandlers}
       formattedTimePreferences={formattedTimePreferences}
       scheduleFlow={scheduleFlow}
+      subscriptions={subscriptions}
       onSubmit={async ({ title, message, state, scheduledAt }) => {
         await update.mutateAsync({
           discussionId: discussion.id,
@@ -47,6 +50,7 @@ function EditPage({ discussion, goal }: ReturnType<typeof useLoadedData>) {
           message: JSON.stringify(message),
           state,
           scheduledAt,
+          editNotificationRecipientIds,
         });
         navigate(paths.goalDiscussionPath(discussion.id));
       }}

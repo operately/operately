@@ -106,6 +106,7 @@ export const DISPLAYED_IN_FEED = [
   "company_admin_added",
   "company_admin_removed",
   "discussion_posting",
+  "discussion_editing",
   "goal_archived",
   "goal_check_in",
   "goal_check_in_acknowledgement",
@@ -114,6 +115,7 @@ export const DISPLAYED_IN_FEED = [
   "goal_closing",
   "goal_created",
   "goal_discussion_creation",
+  "goal_discussion_editing",
   "goal_editing",
   "goal_reopening",
   "goal_reparent",
@@ -219,6 +221,7 @@ import CompanyMemberConvertedToGuest from "@/features/activities/CompanyMemberCo
 import GuestInvited from "@/features/activities/GuestInvited";
 import DiscussionCommentSubmitted from "@/features/activities/DiscussionCommentSubmitted";
 import DiscussionPosting from "@/features/activities/DiscussionPosting";
+import DiscussionEditing from "@/features/activities/DiscussionEditing";
 import GoalArchived from "@/features/activities/GoalArchived";
 import GoalCheckIn from "@/features/activities/GoalCheckIn";
 import GoalCheckInAcknowledgement from "@/features/activities/GoalCheckInAcknowledgement";
@@ -355,6 +358,7 @@ function handler(activity: Activity) {
     .with("company_member_converted_to_guest", () => CompanyMemberConvertedToGuest)
     .with("guest_invited", () => GuestInvited)
     .with("discussion_posting", () => DiscussionPosting)
+    .with("discussion_editing", () => DiscussionEditing)
     .with("discussion_comment_submitted", () => DiscussionCommentSubmitted)
     .with("goal_archived", () => GoalArchived)
     .with("goal_check_in", () => GoalCheckIn)
@@ -375,6 +379,7 @@ function handler(activity: Activity) {
     .with("kpi_annotation_edited", () => KpiAnnotationEdited)
     .with("kpi_annotation_deleted", () => KpiAnnotationDeleted)
     .with("goal_discussion_creation", () => GoalDiscussionCreation)
+    .with("goal_discussion_editing", () => DiscussionEditing)
     .with("goal_editing", () => GoalEditing)
     .with("goal_reopening", () => GoalReopening)
     .with("goal_reparent", () => GoalReparent)

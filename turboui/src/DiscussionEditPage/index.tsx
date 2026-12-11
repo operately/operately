@@ -8,11 +8,13 @@ import { Page } from "../Page";
 import { PageFooter } from "../Page/PageFooter";
 import { emptyContent } from "../RichContent/contentOps";
 import { ScheduleFlowControls } from "../SchedulePosting";
+import { SubscribersSelector } from "../Subscriptions";
 import type { Discussion } from "../ApiTypes";
 
 export namespace DiscussionEditPage {
   export interface Props extends DiscussionFormProps {
     discussion: Pick<Discussion, "title" | "body" | "state">;
+    subscriptions?: SubscribersSelector.Props;
   }
 }
 
@@ -32,6 +34,11 @@ export function DiscussionEditPage(props: DiscussionEditPage.Props) {
       <Forms.Form form={form} preventSubmitOnEnter={!isPublished}>
         <DiscussionFields richTextHandlers={props.richTextHandlers} placeholder={t("Write here...")} />
         <PageFooter className="px-6 py-6 sm:px-12 sm:py-10">
+          {isPublished && props.subscriptions && (
+            <div className="mb-6">
+              <SubscribersSelector {...props.subscriptions} />
+            </div>
+          )}
           {isPublished ? (
             <Forms.Submit saveText={t("Save")} buttonSize="base" testId="post-discussion" containerClassName="mt-0" />
           ) : (

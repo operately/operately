@@ -27,7 +27,7 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
           "arguments" => %{
             "discussion_id" => "discussion_123",
             "title" => "Updated title",
-            "content" => "Updated body"
+            "content" => "Updated body", "notify_everyone" => false
           }
         }
       ],
@@ -42,11 +42,11 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "Accepted for compatibility and ignored on update. Set recipients when creating the discussion."
+                description: "Subscribers to notify about this edit. Pass [] to notify no one. Use get_project_discussion to find subscribers with include_potential_subscribers."
               ),
             "notify_everyone" =>
               JsonSchema.boolean(
-                "Accepted for compatibility and ignored on update. Set this option when creating the discussion."
+                "Notify all current subscribers about this edit. This is the default when both notification inputs are omitted."
               )
           },
           required: ["discussion_id"]
@@ -65,8 +65,8 @@ defmodule OperatelyWeb.Mcp.Tools.Projects.UpdateDiscussion do
          {:ok, inputs} <- Helpers.decode_update_publishing_inputs(arguments),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "title", :title),
          {:ok, inputs} <- Helpers.put_present(inputs, arguments, "content", :message, &Helpers.markdown_to_rich_text(conn, &1)),
-         {:ok, notifications} <- Helpers.decode_notification_inputs(arguments) do
-      ProjectUpdateDiscussion.call(conn, Map.merge(inputs, %{id: discussion_id, subscriber_ids: notifications.subscriber_ids}))
+         {:ok, notifications} <- Helpers.decode_edit_notification_inputs(arguments) do
+      ProjectUpdateDiscussion.call(conn, inputs |> Map.merge(notifications) |> Map.put(:id, discussion_id))
     end
   end
 end

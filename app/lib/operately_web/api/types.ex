@@ -2273,6 +2273,9 @@ defmodule OperatelyWeb.Api.Types do
     field? :company_id, :string, null: true
     field? :space_id, :string, null: true
     field? :discussion_id, :string, null: true
+    field? :title, :string, null: true
+    field? :space, :space, null: true
+    field? :project, :project, null: true
   end
 
   union(:panel_linked_resource,
@@ -2512,6 +2515,9 @@ defmodule OperatelyWeb.Api.Types do
     field? :space_id, :string, null: true
     field? :goal_id, :string, null: true
     field? :discussion_id, :string, null: true
+    field? :title, :string, null: true
+    field? :space, :space, null: true
+    field? :goal, :goal, null: true
   end
 
   object :activity_content_task_status_change, for: Operately.Activities.Content.TaskStatusChange do
