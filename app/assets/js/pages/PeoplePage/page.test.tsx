@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter, useLocation } from "react-router";
 import type { PeoplePage } from "turboui";
 import i18n, { applyLanguage } from "@/i18n";
+import { assertPresent } from "@/utils/assertions";
 import { Page } from "./page";
 
 jest.mock("./loader", () => ({
@@ -23,8 +24,12 @@ jest.mock("turboui", () => ({
   ...jest.requireActual("turboui"),
   PeoplePage: ({ title, people, preview }: PeoplePage.Props) => (
     <main data-title={title} data-person={preview?.person?.id}>
-      <button onClick={() => preview?.onChange(people[0])}>Open preview</button>
-      <button onClick={() => preview?.onChange(undefined)}>Close preview</button>
+      <button data-test-id="open-preview" onClick={() => preview?.onChange(people[0])}>
+        Open preview
+      </button>
+      <button data-test-id="close-preview" onClick={() => preview?.onChange(undefined)}>
+        Close preview
+      </button>
     </main>
   ),
 }));
@@ -85,12 +90,15 @@ test("restores the sidebar from the URL and updates the selected person without 
     act(() => root.render(<RoutedPage url="/people?other=value&person=person-1" />));
     expect(container.querySelector("main")?.dataset.person).toBe("person-1");
 
-    const [open, close] = container.querySelectorAll("button");
-    act(() => close.click());
+    const closePreview = container.querySelector<HTMLButtonElement>('[data-test-id="close-preview"]');
+    assertPresent(closePreview, "Expected the close preview button");
+    act(() => closePreview.click());
     expect(container.querySelector("output")?.textContent).toBe("?other=value");
     expect(container.querySelector("main")?.dataset.person).toBeUndefined();
 
-    act(() => open.click());
+    const openPreview = container.querySelector<HTMLButtonElement>('[data-test-id="open-preview"]');
+    assertPresent(openPreview, "Expected the open preview button");
+    act(() => openPreview.click());
     expect(container.querySelector("output")?.textContent).toBe("?other=value&person=person-1");
   } finally {
     act(() => root.unmount());

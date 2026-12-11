@@ -128,7 +128,12 @@ function TabItem({
           {content}
         </button>
       ) : (
-        <DivLink className={labelClass} to={tabPath} testId={testId}>
+        <DivLink
+          className={labelClass}
+          to={tabPath}
+          testId={testId}
+          aria-current={activeTab === tab.id ? "page" : undefined}
+        >
           {content}
         </DivLink>
       )}
