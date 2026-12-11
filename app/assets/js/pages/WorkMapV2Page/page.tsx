@@ -52,6 +52,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
       itemEditing={itemEditing}
       organization={organization}
       view={view}
+      defaultFilters={defaults.filters}
       onViewChange={(next) => {
         const params = writeView(search, next, defaults);
         if (params.toString() !== search.toString()) setSearch(params);

@@ -297,6 +297,7 @@ function StoryPage({
         },
       }}
       view={view}
+      defaultFilters={defaults.filters}
       onViewChange={setView}
       onReset={() => setView(defaults)}
       onSaveDefault={() => setDefaults(view)}
@@ -323,6 +324,7 @@ const meta = {
     title: "Nexus Dynamics Work Map",
     items,
     view: builtInWorkMapView(false),
+    defaultFilters: builtInWorkMapView(false).filters,
     scopeName: "Nexus Dynamics",
     onViewChange: () => {},
     onReset: () => {},
@@ -624,7 +626,23 @@ export const ClearFilters: Story = {
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "Filter" })).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Clear filters" }));
-    await expect(canvas.getAllByRole("rowheader")).toHaveLength(11);
+    await expect(canvas.getByRole("button", { name: "Active work" })).toBeVisible();
+    await expect(canvas.getAllByRole("rowheader")).toHaveLength(9);
+  },
+};
+
+export const ClearFiltersWhenDefaultsMatchNothing: Story = {
+  args: {
+    items: [
+      item("Pilot onboarding guide", 100, "2026-10-30", "", { state: "closed", status: "achieved" }),
+      item("Release candidate testing", 100, "2026-10-23", "", { state: "closed", status: "achieved" }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Clear filters" }));
+    await expect(canvas.queryByRole("button", { name: "Active work" })).not.toBeInTheDocument();
+    await expect(canvas.getAllByRole("rowheader")).toHaveLength(2);
   },
 };
 
