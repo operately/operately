@@ -5,10 +5,13 @@ defmodule OperatelyEmail.Emails.ProjectMilestoneCommentedEmailTest do
   import Operately.CommentsFixtures
   import Operately.CompaniesFixtures
   import Operately.GroupsFixtures
+  import Operately.NotificationsFixtures
   import Operately.PeopleFixtures
   import Operately.ProjectsFixtures
   import Swoosh.TestAssertions
 
+  alias Operately.Notifications.EmailWorker
+  alias Operately.Updates
   alias OperatelyEmail.Emails.ProjectMilestoneCommentedEmail
 
   setup do
@@ -34,20 +37,7 @@ defmodule OperatelyEmail.Emails.ProjectMilestoneCommentedEmailTest do
 
   test "status changes skip rich text rendering when the stored comment content is empty", ctx do
     comment = comment_fixture(ctx.author, %{content: %{}})
-
-    activity =
-      activity_fixture(%{
-        author_id: ctx.author.id,
-        action: "project_milestone_commented",
-        content: %{
-          "company_id" => ctx.company.id,
-          "space_id" => ctx.group.id,
-          "project_id" => ctx.project.id,
-          "milestone_id" => ctx.milestone.id,
-          "comment_id" => comment.id,
-          "comment_action" => "complete"
-        }
-      })
+    activity = milestone_comment_activity(ctx, comment, "complete")
 
     flush_emails()
     ProjectMilestoneCommentedEmail.send(ctx.recipient, activity)
@@ -58,6 +48,25 @@ defmodule OperatelyEmail.Emails.ProjectMilestoneCommentedEmailTest do
       assert email.text_body =~ "Link:"
       true
     end)
+  end
+
+  test "skips individual delivery when a queued milestone comment is deleted", ctx do
+    comment = milestone_comment(ctx)
+    activity = milestone_comment_activity(ctx, comment, "none")
+    notification = notification_fixture(activity_id: activity.id, person_id: ctx.recipient.id, email_sent: false, email_sent_at: nil)
+    {:ok, _} = Updates.delete_comment(comment)
+    flush_emails()
+
+    assert {:ok, :skipped} = EmailWorker.deliver(notification)
+    refute_email_sent()
+  end
+
+  test "skips the digest item when a queued milestone comment is deleted", ctx do
+    comment = milestone_comment(ctx)
+    activity = milestone_comment_activity(ctx, comment, "none")
+    {:ok, _} = Updates.delete_comment(comment)
+
+    assert :skip = ProjectMilestoneCommentedEmail.buffered_item(ctx.recipient, activity)
   end
 
   test "comment and status-change subjects translate with unchanged action identifiers", ctx do
@@ -71,6 +80,25 @@ defmodule OperatelyEmail.Emails.ProjectMilestoneCommentedEmailTest do
           "(#{ctx.project.name}) Michael S. #{expected}"
       end)
     end
+  end
+
+  defp milestone_comment(ctx) do
+    comment_fixture(ctx.author, %{entity_type: :project_milestone, entity_id: ctx.milestone.id})
+  end
+
+  defp milestone_comment_activity(ctx, comment, action) do
+    activity_fixture(%{
+      author_id: ctx.author.id,
+      action: "project_milestone_commented",
+      content: %{
+        "company_id" => ctx.company.id,
+        "space_id" => ctx.group.id,
+        "project_id" => ctx.project.id,
+        "milestone_id" => ctx.milestone.id,
+        "comment_id" => comment.id,
+        "comment_action" => action
+      }
+    })
   end
 
   defp flush_emails do
