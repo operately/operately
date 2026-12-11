@@ -22,12 +22,16 @@ export interface DiscussionFormProps {
   onSubmit: (values: Values & { state?: DiscussionState; scheduledAt?: string }) => Promise<void>;
 }
 
-export function useDiscussionForm(fields: Values, { onSubmit, scheduleFlow }: DiscussionFormProps) {
+export function useDiscussionForm(
+  fields: Values,
+  { onSubmit, scheduleFlow }: DiscussionFormProps,
+  currentState?: DiscussionState,
+) {
   const { t } = useTranslation();
   const form = Forms.useForm({
     fields,
     submit: async (state?: DiscussionState) => {
-      if (state !== "draft" && isContentEmpty(form.values.message)) {
+      if ((state ?? currentState) !== "draft" && isContentEmpty(form.values.message)) {
         form.actions.addErrors({ message: t("Body is required") });
         return false;
       }

@@ -121,7 +121,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
   step :discard_draft, ctx, title do
     ctx =
       ctx
-      |> UI.click(testid: "options-button")
+      |> UI.click(testid: "continue-editing")
       |> UI.click(testid: "discard-draft")
       |> UI.click(testid: "submit")
       |> UI.assert_has(testid: "start-discussion")

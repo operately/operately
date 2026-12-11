@@ -29,14 +29,15 @@ defmodule Operately.Features.Discussions.PublishingTest do
     |> Steps.assert_discussion_notification_sent()
   end
 
-  feature "edit a posted discussion", ctx do
+  feature "edit a posted discussion without notifying subscribers", ctx do
     ctx
     |> Steps.given_a_discussion_exists()
     |> Steps.set_page_reload_marker()
     |> Steps.assert_published_on_cached_board()
     |> Steps.open_posted_discussion()
-    |> Steps.edit_discussion()
+    |> Steps.edit_discussion_without_notifying_subscribers()
     |> Steps.assert_discussion_is_edited()
+    |> Steps.assert_discussion_edit_has_no_recipients()
     |> Steps.assert_edit_on_cached_board()
     |> Steps.assert_page_was_not_reloaded()
   end

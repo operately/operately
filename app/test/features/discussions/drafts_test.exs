@@ -40,10 +40,11 @@ defmodule Operately.Features.Discussions.DraftsTest do
     |> Steps.assert_link_is_visible()
   end
 
-  feature "continue editing a draft message", ctx do
+  feature "saving a draft after picking a schedule keeps it unscheduled", ctx do
     ctx
     |> Steps.post_a_draft_discussion()
     |> Steps.click_on_continue_editing()
+    |> Steps.select_draft_schedule()
     |> Steps.modify_the_draft_discussion_and_save()
     |> Steps.assert_draft_edit_is_saved()
   end
@@ -110,12 +111,22 @@ defmodule Operately.Features.Discussions.DraftsTest do
     |> Steps.assert_discussion_notification_sent()
   end
 
-  feature "discard a draft discussion from the edit page", ctx do
+  feature "a collaborator can save a draft without publishing it", ctx do
     ctx
-    |> Steps.post_a_draft_discussion()
-    |> Steps.discard_draft_from_edit_page()
-    |> Steps.assert_draft_discussion_is_discarded()
-    |> Steps.assert_draft_is_not_in_drafts_list()
+    |> Steps.given_a_draft_discussion_exists(body: %{type: "doc", content: [%{type: "paragraph"}]})
+    |> Steps.open_draft_editor_as_reader()
+    |> Steps.assert_publish_and_discard_are_hidden()
+    |> Steps.rename_and_save_draft()
+    |> Steps.assert_draft_edit_is_saved()
+  end
+
+  feature "a collaborator's edit preserves a schedule set while the draft was open", ctx do
+    ctx
+    |> Steps.given_a_draft_discussion_exists()
+    |> Steps.open_draft_editor_as_reader()
+    |> Steps.schedule_open_draft_as_author()
+    |> Steps.rename_and_save_draft()
+    |> Steps.assert_draft_edit_preserved_schedule()
   end
 
   feature "discard a draft discussion from the options menu", ctx do
@@ -124,6 +135,14 @@ defmodule Operately.Features.Discussions.DraftsTest do
     |> Steps.discard_draft_from_options_menu()
     |> Steps.assert_draft_discussion_is_discarded()
     |> Steps.assert_draft_is_not_in_drafts_list()
+  end
+
+  feature "a space admin can discard another person's draft from the editor", ctx do
+    ctx
+    |> Steps.given_a_draft_discussion_exists()
+    |> Steps.open_draft_editor_as_space_admin()
+    |> Steps.discard_draft_from_editor()
+    |> Steps.assert_draft_discussion_is_discarded()
   end
 
   feature "discard a draft discussion from the drafts list", ctx do

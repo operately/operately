@@ -16,7 +16,7 @@ export default { name: "DiscussionNewPage", loader, Page } as PageModule;
 function Page() {
   const { t } = useTranslation();
   const { space } = useLoadedData();
-  const form = useForm({ space: space, mode: "create", potentialSubscribers: space.potentialSubscribers ?? [] });
+  const form = useForm({ space, potentialSubscribers: space.potentialSubscribers ?? [] });
 
   return (
     <Pages.Page title={t("New Discussion")} testId="new-discussion">
