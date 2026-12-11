@@ -129,3 +129,29 @@ it("includes both closure outcomes when filtering for completed projects", () =>
   view.filters = [{ field: "project_status", operator: "is", values: ["closed"] }];
   expect(filterWorkMap(tree, view, [], "en", "UTC").counts.project).toBe(2);
 });
+
+it("places work without a saved map position after ranked work, in creation order", () => {
+  const created = (day: number) => `2026-12-${String(day).padStart(2, "0")}T12:00:00Z`;
+  const tree = [
+    item("new goal", { type: "goal", insertedAt: created(5) }),
+    item("ranked goal", {
+      type: "goal",
+      insertedAt: created(1),
+      children: [
+        item("new subgoal", { type: "goal", insertedAt: created(7) }),
+        item("new subproject", { insertedAt: created(6) }),
+      ],
+    }),
+    item("new project", { insertedAt: created(4) }),
+    item("ranked project", { insertedAt: created(2) }),
+  ];
+  const result = filterWorkMap(tree, builtInWorkMapView(false), ["ranked project", "ranked goal"], "en", "UTC");
+  expect(visibleRows(result.rows, new Set()).map((r) => r.item.id)).toEqual([
+    "ranked project",
+    "ranked goal",
+    "new subproject",
+    "new subgoal",
+    "new project",
+    "new goal",
+  ]);
+});
