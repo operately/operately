@@ -40,6 +40,7 @@ interface DivLinkProps extends Props {
   className?: string;
   style?: React.CSSProperties;
   external?: boolean;
+  "aria-current"?: React.AriaAttributes["aria-current"];
 }
 
 const baseLinkClass = classNames("cursor-pointer", "transition-colors");

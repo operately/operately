@@ -2,11 +2,13 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import type { Person } from "../ApiTypes";
 import { Avatar } from "../Avatar";
-import { Link } from "../Link";
+import { BlackLink } from "../Link";
 import { UnstyledButton } from "../Button/UnstalyedButton";
-import { IconChevronUp, IconChevronDown } from "../icons";
+import { IconChevronDown } from "../icons";
 import { tn } from "../i18n";
+import { Menu, MenuActionItem, MenuLinkItem } from "../Menu";
 import classNames from "../utils/classnames";
+import { BranchConnections } from "./BranchConnections";
 
 export namespace PeopleOrgChartPage {
   export interface Node {
@@ -19,12 +21,13 @@ export namespace PeopleOrgChartPage {
     root: Node[];
     nodes: Node[];
     expanded: string[];
-    collapse: (id: string) => void;
     toggle: (id: string) => void;
   }
 
   export interface Props {
     chart: Chart;
+    embedded?: boolean;
+    onPersonSelect?: (person: Person) => void;
     profileHref: (id: string) => string;
     idsMatch: (a: string | null | undefined, b: string | null | undefined) => boolean;
   }
@@ -32,130 +35,253 @@ export namespace PeopleOrgChartPage {
 
 export function PeopleOrgChartPage(props: PeopleOrgChartPage.Props) {
   const { t } = useTranslation();
-  const { chart } = props;
+  const [hoveredId, setHoveredId] = React.useState<string>();
+  const [focusedId, setFocusedId] = React.useState<string>();
+  const interaction: ChartInteraction = {
+    path: reportingPath(hoveredId ?? focusedId, props.chart.nodes, props.idsMatch),
+    setHoveredId,
+    setFocusedId,
+  };
+  const roots = sortNodes(props.chart.root);
+  const reportingRoots = roots.filter((node) => node.totalReports > 0);
+  const hasReportingTree = reportingRoots.length > 0;
+  const mainRoots = hasReportingTree ? reportingRoots : roots;
+  const unconnectedPeople = hasReportingTree ? roots.filter((node) => node.totalReports === 0) : [];
 
   return (
-    <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 mt-20">
-      <h1 className="text-3xl font-bold text-center mt-2 mb-16">{t("Org Chart")}</h1>
-      <Root {...props} />
-
-      {chart.expanded.map((personId) => {
-        const node = chart.nodes.find((n) => n.person.id === personId);
-        if (!node) return null;
-
-        return <Subtree key={personId} node={node} {...props} />;
-      })}
-    </div>
-  );
-}
-
-function Root(props: PeopleOrgChartPage.Props) {
-  const { chart } = props;
-  const sortedReports = sortNodes(chart.root);
-
-  return <Reports reports={sortedReports} {...props} />;
-}
-
-function Reports({ reports, ...props }: { reports: PeopleOrgChartPage.Node[] } & PeopleOrgChartPage.Props) {
-  return (
-    <div className="flex items-center justify-center gap-4 flex-wrap">
-      {reports.map((node) => (
-        <PersonCard key={node.person.id} node={node} {...props} />
-      ))}
-    </div>
-  );
-}
-
-function Subtree({ node, ...props }: { node: PeopleOrgChartPage.Node } & PeopleOrgChartPage.Props) {
-  const { t } = useTranslation();
-  const { chart, idsMatch } = props;
-  const reports = chart.nodes.filter((n) => idsMatch(n.person.manager?.id, node.person.id));
-  const sortedReports = sortNodes(reports);
-
-  return (
-    <div className="mt-12">
-      <div className="flex items-center gap-1 text-xs justify-center">
-        <Avatar person={node.person} size={20} />
-        {node.person.fullName}
-      </div>
-
-      <div className="h-3 border-l w-0.5 bg-dark-8 mx-auto mt-2" />
-      <div className="border-t border-x border-dark-8 mb-4 h-3 rounded-t-lg" />
-
-      <UnstyledButton
-        className="text-xs text-content-dimmed text-right cursor-pointer flex items-center gap-1 justify-end -mt-5 px-2 ml-auto"
-        ariaLabel={t("Collapse reports for {{name}}", { name: node.person.fullName })}
-        onClick={() => chart.collapse(node.person.id)}
+    <div className={props.embedded ? "flex min-h-0 min-w-0 flex-1 flex-col" : "mx-auto mt-8 max-w-7xl"}>
+      {!props.embedded && <h1 className="mb-5 px-4 text-2xl font-semibold tracking-tight sm:px-7">{t("Org Chart")}</h1>}
+      {unconnectedPeople.length > 0 && <UnconnectedPeopleMenu people={unconnectedPeople} {...props} />}
+      <div
+        role="region"
+        aria-label={t("Org Chart")}
+        tabIndex={0}
+        className={classNames(
+          "min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-1",
+          props.embedded ? "min-h-0 flex-1 overflow-auto overscroll-contain" : "overflow-x-auto",
+        )}
       >
-        {t("Collapse")} <IconChevronUp size={14} />
-      </UnstyledButton>
-
-      <div className="px-8 mt-4 mb-4">
-        <Reports reports={sortedReports} {...props} />
+        {mainRoots.length === 0 ? (
+          <p className="py-12 text-center text-sm text-content-dimmed">{t("No people found")}</p>
+        ) : (
+          <ul
+            className={classNames(
+              "flex flex-col gap-8 px-4 pb-8 pt-5 sm:px-7 sm:pt-7",
+              hasReportingTree ? "lg:w-max lg:min-w-full lg:gap-12" : "lg:flex-row lg:flex-wrap lg:justify-center",
+            )}
+          >
+            {mainRoots.map((node, index) => (
+              <li key={node.person.id}>
+                <OrgChartBranch
+                  node={node}
+                  {...props}
+                  interaction={interaction}
+                  lead={hasReportingTree && index === 0}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
 }
 
-function PersonCard({ node, chart, profileHref }: { node: PeopleOrgChartPage.Node } & PeopleOrgChartPage.Props) {
-  const { t } = useTranslation();
-  const person = node.person;
-  const path = profileHref(person.id);
-  const expanded = chart.expanded.includes(person.id);
+function UnconnectedPeopleMenu({
+  people,
+  onPersonSelect,
+  profileHref,
+}: Pick<PeopleOrgChartPage.Props, "onPersonSelect" | "profileHref"> & { people: PeopleOrgChartPage.Node[] }) {
+  return (
+    <div className="shrink-0 px-4 pt-3 sm:px-7">
+      <Menu
+        align="start"
+        triggerClassName="-ml-1.5 max-w-full text-left hover:underline underline-offset-2 [&>svg]:shrink-0"
+        triggerLabel={tn(
+          "{{count}} person is not shown because they have no reporting connections in the company.",
+          "{{count}} people are not shown because they have no reporting connections in the company.",
+          people.length,
+        )}
+        testId="unconnected-people"
+      >
+        {people.map(({ person }) => {
+          const label = (
+            <span className="flex items-center gap-2">
+              <span className="shrink-0" aria-hidden="true">
+                <Avatar person={person} size={24} />
+              </span>
+              <span className="min-w-0 break-words">{person.fullName}</span>
+            </span>
+          );
+
+          return onPersonSelect ? (
+            <MenuActionItem key={person.id} onClick={() => onPersonSelect(person)}>
+              {label}
+            </MenuActionItem>
+          ) : (
+            <MenuLinkItem key={person.id} to={profileHref(person.id)}>
+              {label}
+            </MenuLinkItem>
+          );
+        })}
+      </Menu>
+    </div>
+  );
+}
+
+interface ChartInteraction {
+  path: ReadonlySet<string>;
+  setHoveredId: (id: string | undefined) => void;
+  setFocusedId: (id: string | undefined) => void;
+}
+
+type BranchProps = PeopleOrgChartPage.Props & {
+  node: PeopleOrgChartPage.Node;
+  interaction: ChartInteraction;
+  lead?: boolean;
+};
+
+function OrgChartBranch({ node, lead, ...props }: BranchProps) {
+  const reportList = React.useRef<HTMLUListElement>(null);
+  const { chart, idsMatch } = props;
+  const personId = node.person.id;
+  const expanded = chart.expanded.includes(personId);
+  const reports = React.useMemo(
+    () => (expanded ? sortNodes(chart.nodes.filter((report) => idsMatch(report.person.manager?.id, personId))) : []),
+    [chart.nodes, expanded, idsMatch, personId],
+  );
+  const reportIds = React.useMemo(() => reports.map((report) => report.person.id), [reports]);
 
   return (
-    <div className="">
-      <div className="flex justify-center">
-        <Avatar person={person} size={50} />
-      </div>
-
-      <div className="bg-surface-base border border-stroke-base rounded-2xl w-52 -mt-[25px] pt-[25px] -mb-3 pb-3">
-        <div className="my-3">
-          <div className="font-semibold leading-tight text-center text-sm px-4 mb-1">
-            <Link to={path} underline="never">
-              {person.fullName}
-            </Link>
-          </div>
-          <div className="font-medium text-sm text-content-dimmed text-center px-4">{person.title}</div>
+    <>
+      <PersonCard node={node} expanded={expanded} lead={lead} {...props} />
+      {reports.length > 0 && (
+        <div className="relative">
+          <ul
+            ref={reportList}
+            className="space-y-6 pl-8 pt-6 lg:flex lg:justify-center lg:space-y-0 lg:pl-0 lg:pt-[72px]"
+          >
+            {reports.map((report) => (
+              <li key={report.person.id} className="lg:px-3">
+                <OrgChartBranch node={report} {...props} />
+              </li>
+            ))}
+          </ul>
+          <BranchConnections reportList={reportList} reportIds={reportIds} highlightedIds={props.interaction.path} />
         </div>
-      </div>
+      )}
+    </>
+  );
+}
 
-      <div className="flex items-center justify-center">
+function PersonCard({
+  node,
+  expanded,
+  chart,
+  profileHref,
+  onPersonSelect,
+  lead,
+  interaction,
+}: BranchProps & { expanded: boolean }) {
+  const { t } = useTranslation();
+  const { person, totalReports } = node;
+  const cardBodyClass =
+    "flex h-[92px] w-full items-center gap-3 rounded-xl px-3 text-left transition-colors hover:bg-surface-dimmed focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-1 sm:px-4";
+  const cardBody = (
+    <>
+      <span aria-hidden="true" className="flex shrink-0">
+        <Avatar person={person} size={44} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-semibold leading-tight">{person.fullName}</span>
+        {person.title && (
+          <span className="mt-1 line-clamp-2 text-xs leading-4 text-content-dimmed">{person.title}</span>
+        )}
+      </span>
+    </>
+  );
+
+  return (
+    <div
+      className={classNames(
+        "relative mx-auto rounded-xl border border-stroke-base bg-surface-base transition-colors hover:border-brand-1/40",
+        lead ? "lg:w-[232px]" : "lg:w-52",
+      )}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "touch") interaction.setHoveredId(person.id);
+      }}
+      onPointerLeave={() => interaction.setHoveredId(undefined)}
+      onFocus={() => interaction.setFocusedId(person.id)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) interaction.setFocusedId(undefined);
+      }}
+    >
+      {onPersonSelect ? (
         <UnstyledButton
-          disabled={node.totalReports === 0}
+          ariaLabel={person.fullName}
+          onClick={() => onPersonSelect(person)}
+          className={classNames(cardBodyClass, "cursor-pointer")}
+        >
+          {cardBody}
+        </UnstyledButton>
+      ) : (
+        <BlackLink
+          aria-label={person.fullName}
+          to={profileHref(person.id)}
+          underline="never"
+          disableColorHoverEffect
+          className={cardBodyClass}
+        >
+          {cardBody}
+        </BlackLink>
+      )}
+
+      {totalReports > 0 && (
+        <UnstyledButton
           ariaLabel={
             expanded
               ? t("Collapse reports for {{name}}", { name: person.fullName })
-              : tn("Expand 1 report for {{name}}", "Expand {{count}} reports for {{name}}", node.totalReports, {
+              : tn("Expand 1 report for {{name}}", "Expand {{count}} reports for {{name}}", totalReports, {
                   name: person.fullName,
                 })
           }
-          className={classNames({
-            "rounded-xl text-xs px-1.5 py-0.5 flex items-center gap-0.5 ": true,
-            "bg-dark-3 text-white-1": chart.expanded.includes(person.id),
-            "bg-stone-400 text-white-1": !chart.expanded.includes(person.id),
-            "opacity-0": node.totalReports === 0,
-            "cursor-pointer": node.totalReports > 0,
-          })}
-          onClick={() => {
-            if (node.totalReports > 0) {
-              chart.toggle(person.id);
-            }
-          }}
+          aria-expanded={expanded}
+          className={classNames(
+            "absolute -bottom-3 left-1/2 z-10 flex min-h-6 -translate-x-1/2 cursor-pointer items-center gap-1 rounded-full border border-surface-outline bg-surface-base px-2 text-[11px] font-medium tabular-nums transition-colors hover:border-brand-1/50 hover:text-content-accent focus-visible:ring-2 focus-visible:ring-brand-1",
+            expanded ? "text-content-accent" : "text-content-dimmed",
+          )}
+          onClick={() => chart.toggle(person.id)}
         >
-          {node.totalReports}
-          {chart.expanded.includes(person.id) ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
+          {totalReports}
+          <IconChevronDown
+            size={13}
+            aria-hidden="true"
+            className={classNames("motion-safe:transition-transform", { "rotate-180": expanded })}
+          />
         </UnstyledButton>
-      </div>
+      )}
     </div>
   );
 }
 
-function sortNodes(nodes: PeopleOrgChartPage.Node[]) {
-  return [...nodes].sort((a, b) => {
-    if (a.totalReports > b.totalReports) return -1;
-    if (a.totalReports < b.totalReports) return 1;
+function reportingPath(
+  personId: string | undefined,
+  nodes: PeopleOrgChartPage.Node[],
+  idsMatch: PeopleOrgChartPage.Props["idsMatch"],
+) {
+  const path = new Set<string>();
+  let currentId = personId;
+  while (currentId) {
+    const person = nodes.find((node) => idsMatch(node.person.id, currentId))?.person;
+    if (!person || path.has(person.id)) break;
+    path.add(person.id);
+    currentId = person.manager?.id;
+  }
+  return path;
+}
 
-    return a.person.fullName.localeCompare(b.person.fullName);
-  });
+function sortNodes(nodes: PeopleOrgChartPage.Node[]) {
+  return [...nodes].sort(
+    (a, b) => b.totalReports - a.totalReports || a.person.fullName.localeCompare(b.person.fullName),
+  );
 }

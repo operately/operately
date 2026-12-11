@@ -5,6 +5,7 @@ import type { ProfileContactMethod, ProfileContactMethodInput, ProfileContactMet
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { ErrorMessage } from "../Forms";
 import {
+  IconArrowUpRight,
   IconBrandDiscordFilled,
   IconBrandSlack,
   IconBrandTeams,
@@ -40,14 +41,18 @@ export interface ProfileContactDetailsProps {
   loading?: boolean;
   failed?: boolean;
   busy?: boolean;
+  compact?: boolean;
   onSave?: (
     methods: ProfileContactMethodInput[],
     options?: { optimisticOrder: ProfileContactMethod[] },
   ) => Promise<boolean>;
 }
 
-export function ProfileContactDetails({ methods, loading, failed, busy, onSave }: ProfileContactDetailsProps) {
+export function ProfileContactDetails({ methods, loading, failed, busy, compact, onSave }: ProfileContactDetailsProps) {
   const { t } = useTranslation();
+  const compactReadOnly = compact === true && !onSave;
+  const isEmpty = !methods.length && !onSave && !loading && !failed;
+  const Heading = compactReadOnly ? "h3" : "h2";
   const contactNames = useContactMethodNames();
   const [editor, setEditor] = React.useState<{
     method: ProfileContactMethod | "new";
@@ -87,7 +92,7 @@ export function ProfileContactDetails({ methods, loading, failed, busy, onSave }
 
   useSortableList(sortableItems, reorderMethod);
 
-  if (!methods.length && !onSave && !loading && !failed) return null;
+  if (isEmpty && !compactReadOnly) return null;
 
   function openEditor(method: ProfileContactMethod | "new") {
     if (!onSave) return;
@@ -107,11 +112,12 @@ export function ProfileContactDetails({ methods, loading, failed, busy, onSave }
 
   return (
     <section data-test-id="profile-contact-details">
-      <h2 className="mb-2 text-sm font-semibold">{t("Contact details")}</h2>
+      <Heading className="mb-2 text-sm font-semibold">{t("Contact details")}</Heading>
       {loading && <p className="text-sm text-content-dimmed">{t("Loading...")}</p>}
       {failed && <ErrorMessage error={t("Could not load contact details.")} />}
+      {isEmpty && <p className="text-sm text-content-dimmed">{t("None")}</p>}
       {methods.length > 0 && (
-        <ul className="max-w-xl space-y-1">
+        <ul className={compactReadOnly ? "max-w-xl" : "max-w-xl space-y-1"}>
           {methods.map((method, index) => (
             <ContactMethodRow
               key={method.id}
@@ -120,6 +126,7 @@ export function ProfileContactDetails({ methods, loading, failed, busy, onSave }
               index={index}
               scope={listScope}
               busy={busy}
+              compact={compactReadOnly}
               onReorder={canReorder ? reorderMethod : undefined}
               onEdit={onSave ? () => openEditor(method) : undefined}
               onRemove={onSave ? () => removeMethod(method.id) : undefined}
@@ -157,12 +164,23 @@ interface ContactMethodRowProps {
   index: number;
   scope: string;
   busy?: boolean;
+  compact: boolean;
   onReorder?: (id: string, index: number) => void;
   onEdit?: () => void;
   onRemove?: () => void;
 }
 
-function ContactMethodRow({ method, name, index, scope, busy, onReorder, onEdit, onRemove }: ContactMethodRowProps) {
+function ContactMethodRow({
+  method,
+  name,
+  index,
+  scope,
+  busy,
+  compact,
+  onReorder,
+  onEdit,
+  onRemove,
+}: ContactMethodRowProps) {
   const { t } = useTranslation();
   const { ref, dragHandleRef, closestEdge, isDragging } = useSortableItem<HTMLLIElement>({
     itemId: method.id,
@@ -180,7 +198,7 @@ function ContactMethodRow({ method, name, index, scope, busy, onReorder, onEdit,
   return (
     <li
       ref={ref}
-      className={`relative -mx-2 flex items-start gap-2 rounded-lg px-2 py-2 sm:items-center ${isDragging ? "opacity-50" : ""}`}
+      className={`relative -mx-2 flex items-start gap-2 rounded-lg px-2 sm:items-center ${compact ? "py-1" : "py-2"} ${isDragging ? "opacity-50" : ""}`}
     >
       {onReorder && (
         <span
@@ -197,7 +215,7 @@ function ContactMethodRow({ method, name, index, scope, busy, onReorder, onEdit,
           </UnstyledButton>
         </span>
       )}
-      <ContactMethod method={method} name={name} />
+      <ContactMethod method={method} name={name} compact={compact} />
       {onEdit && onRemove && (
         <Menu
           ariaLabel={t("Actions for {{name}}", { name: method.label || method.value })}
@@ -216,27 +234,40 @@ function ContactMethodRow({ method, name, index, scope, busy, onReorder, onEdit,
   );
 }
 
-function ContactMethod({ method, name }: { method: ProfileContactMethod; name: string }) {
+function ContactMethod({ method, name, compact }: { method: ProfileContactMethod; name: string; compact: boolean }) {
+  const { t } = useTranslation();
   const Icon = methodIcons[method.type];
   const href = contactMethodLink(method);
 
   return (
     <div className="flex min-w-0 flex-1 items-start gap-2.5 sm:items-center">
       <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-dimmed text-content-dimmed"
+        className={`flex shrink-0 items-center justify-center text-content-dimmed ${compact ? "h-5 w-5" : "h-8 w-8 rounded-md bg-surface-dimmed"}`}
         aria-hidden="true"
       >
-        <Icon size={16} />
+        <Icon size={compact ? 14 : 16} />
       </span>
-      <div className="min-w-0 text-sm leading-snug">
-        <div className="font-medium [overflow-wrap:anywhere]">{name}</div>
+      <div
+        className={
+          compact
+            ? "grid min-w-0 flex-1 grid-cols-[min(6rem,38%)_minmax(0,1fr)] items-baseline gap-2 text-xs leading-snug"
+            : "min-w-0 text-sm leading-snug"
+        }
+      >
+        <div className={`font-medium [overflow-wrap:anywhere] ${compact ? "text-content-dimmed" : ""}`}>{name}</div>
         {href ? (
           <DivLink
             to={href}
             external
             className="text-link-base underline-offset-2 [overflow-wrap:anywhere] hover:underline focus-visible:underline"
           >
-            {method.value}
+            {method.type === "slack" ? (
+              <span className="inline-flex items-center gap-1">
+                {t("Open link")} <IconArrowUpRight size={13} className="shrink-0" aria-hidden="true" />
+              </span>
+            ) : (
+              method.value
+            )}
           </DivLink>
         ) : (
           <span className="[overflow-wrap:anywhere]">{method.value}</span>

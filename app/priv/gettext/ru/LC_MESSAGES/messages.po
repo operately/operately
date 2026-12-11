@@ -7,10 +7,49 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: assets/js/pages/PeoplePage/page.tsx:41
+msgid "%{company} People"
+msgstr "Люди в компании %{company}"
+
+#.frontend
+#: ../turboui/src/PeopleOrgChartPage/index.tsx:100
+msgid "%{count} person is not shown because they have no reporting connections in the company."
+msgid_plural "%{count} people are not shown because they have no reporting connections in the company."
+msgstr[0] "%{count} человек не показан, поскольку у него нет связей подчинения в компании."
+msgstr[1] "%{count} человека не показаны, поскольку у них нет связей подчинения в компании."
+msgstr[2] "%{count} человек не показаны, поскольку у них нет связей подчинения в компании."
+msgstr[3] "%{count} человека не показаны, поскольку у них нет связей подчинения в компании."
+
+#.frontend
+#: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:42
+msgid "Could not load work."
+msgstr "Не удалось загрузить работу."
+
+#.frontend
+#: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:72
+msgid "Direct reports"
+msgstr "Прямые подчинённые"
+
+#.frontend
+#: ../turboui/src/PeoplePage/index.tsx:83
+msgid "Directory"
+msgstr "Люди"
+
 #.elixir
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:102
 msgid "Return to the Operately desktop app."
 msgstr "Вернитесь в настольное приложение Operately."
+
+#.frontend
+#: ../turboui/src/PeoplePage/PeopleSearch.tsx:20
+msgid "Search by name or title"
+msgstr "Поиск по имени или должности"
+
+#.frontend
+#: ../turboui/src/PeoplePage/PeopleSearch.tsx:19
+msgid "Search people"
+msgstr "Поиск людей"
 
 #.elixir
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:62
@@ -14953,10 +14992,10 @@ msgstr "Значение лимита участников"
 msgid "Members"
 msgstr "Участники"
 
-#.frontend
-#: ../turboui/src/PeoplePage/index.tsx:21
-msgid "Members of %{company}"
-msgstr "Участники компании «%{company}»"
+#~ #.frontend
+#~ #: ../turboui/src/PeoplePage/index.tsx:39
+#~ msgid "Members of %{company}"
+#~ msgstr "Участники компании «%{company}»"
 
 #.elixir
 #: lib/operately/resource_hubs/public_document.ex:44

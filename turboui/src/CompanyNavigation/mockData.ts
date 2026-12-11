@@ -13,7 +13,6 @@ export const mockLinks: CompanyNavigationLinks = {
   profile: "/people/person-1",
   review: "/review",
   people: "/people",
-  orgChart: "/org-chart",
   notifications: "/notifications",
   account: "/account",
   companyAdmin: "/admin",
