@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import type { WorkMapSort } from "../ApiTypes";
+import type { WorkMapFilter, WorkMapSort } from "../ApiTypes";
 import { SecondaryButton } from "../Button";
 import type { FormattedTimePreferences } from "../FormattedTime";
 import { tn } from "../i18n";
@@ -30,6 +30,7 @@ export interface WorkMapV2PageProps {
   itemEditing?: ItemEditing;
   items: WorkMapV2Item[];
   view: WorkMapViewState;
+  defaultFilters: WorkMapFilter[];
   onViewChange: (view: WorkMapViewState) => void;
   onReset: () => void;
   adjusted: boolean;
@@ -49,6 +50,7 @@ export function WorkMapV2Page({
   space,
   items,
   view,
+  defaultFilters,
   onViewChange,
   onReset,
   adjusted,
@@ -74,6 +76,13 @@ export function WorkMapV2Page({
 
   function changeSort(sort: WorkMapSort, reverseSort = sort === view.sort && view.reverseSort) {
     onViewChange({ ...view, sort, reverseSort });
+  }
+
+  function clearFilters() {
+    const defaults = { ...view, filters: defaultFilters };
+    const defaultsMatch =
+      filterWorkMap(items, defaults, orderedItemIds ?? [], locale, timezone, space?.id).rows.length > 0;
+    onViewChange(defaultsMatch ? defaults : { ...view, filters: [] });
   }
 
   function toggle(id: string) {
@@ -219,7 +228,7 @@ export function WorkMapV2Page({
                 {onlyType === "project" ? t("No projects match these filters") : t("No matching work.")}
               </h2>
               <p className="text-sm text-content-dimmed">{t("Try another filter or clear them to see more work.")}</p>
-              <SecondaryButton className="mt-2" size="sm" onClick={() => onViewChange({ ...view, filters: [] })}>
+              <SecondaryButton className="mt-2" size="sm" onClick={clearFilters}>
                 {t("Clear filters")}
               </SecondaryButton>
             </div>
