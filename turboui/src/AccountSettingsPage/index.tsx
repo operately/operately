@@ -5,6 +5,7 @@ import type { AccountTheme, Language, TimeFormat } from "../ApiTypes";
 import * as Forms from "../Forms";
 import { Dropdown } from "../FormElements/Dropdown";
 import { Page } from "../Page";
+import { SwitchToggle } from "../SwitchToggle";
 import { translationText } from "../i18n";
 import { IconSun, IconMoon, IconDeviceLaptop } from "../icons";
 
@@ -14,6 +15,7 @@ export namespace AccountSettingsPage {
     language: Language;
     timezone: string;
     timeFormat: TimeFormat;
+    openDesktopLinks?: boolean;
   };
 
   export interface Props {
@@ -36,9 +38,14 @@ const languages: Dropdown.Item[] = [
 
 export function AccountSettingsPage(props: AccountSettingsPage.Props) {
   const { t } = useTranslation();
+  const { openDesktopLinks, ...fields } = props.preferences;
+  const [desktopLinkDraft, setDesktopLinkDraft] = React.useState<boolean>();
   const form = Forms.useForm({
-    fields: props.preferences,
-    submit: () => props.onSave(form.values),
+    fields,
+    submit: async () => {
+      await props.onSave({ ...form.values, openDesktopLinks: desktopLinkDraft });
+      setDesktopLinkDraft((current) => (current === desktopLinkDraft ? undefined : current));
+    },
     onError: () => form.actions.addErrors({ save: t("Could not save all preferences. Please try again.") }),
   });
   const navigation = [
@@ -83,6 +90,9 @@ export function AccountSettingsPage(props: AccountSettingsPage.Props) {
                   { id: "hour_24", name: t("24-hour clock") },
                 ]}
               />
+              {openDesktopLinks !== undefined && (
+                <DesktopLinkPreference value={desktopLinkDraft ?? openDesktopLinks} onChange={setDesktopLinkDraft} />
+              )}
             </Forms.FieldGroup>
           </fieldset>
           <Forms.FormError message={t("Could not save all preferences. Please try again.")} />
@@ -90,6 +100,22 @@ export function AccountSettingsPage(props: AccountSettingsPage.Props) {
         </Forms.Form>
       </div>
     </Page>
+  );
+}
+
+function DesktopLinkPreference({ value, onChange }: { value: boolean; onChange: (value: boolean) => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="space-y-2">
+      <SwitchToggle
+        label={t("Always open links in desktop app")}
+        value={value}
+        setValue={onChange}
+        testId="open-desktop-links"
+      />
+      <p className="text-sm text-content-dimmed">{t("This setting applies to this browser.")}</p>
+    </div>
   );
 }
 

@@ -13,7 +13,13 @@ type Story = StoryObj<typeof meta>;
 const defaultArgs: AccountSettingsPage.Props = {
   homePath: "#",
   accountPath: "#",
-  preferences: { theme: "system", language: "en", timezone: "America/New_York", timeFormat: "automatic" },
+  preferences: {
+    theme: "system",
+    language: "en",
+    timezone: "America/New_York",
+    timeFormat: "automatic",
+    openDesktopLinks: false,
+  },
   timezones: [
     { value: "America/New_York", label: "America/New_York" },
     { value: "Europe/Berlin", label: "Europe/Berlin" },
