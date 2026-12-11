@@ -14,6 +14,16 @@ defmodule Operately.Features.WorkMap.ActionsTest do
     |> WorkMapSteps.assert_kpi_pinned()
   end
 
+  feature "Add work opens the new KPI form when KPIs already exist", ctx do
+    ctx
+    |> WorkMapSteps.setup_company_work_map()
+    |> Factory.enable_feature("work_map_v2")
+    |> WorkMapSteps.add_company_kpi()
+    |> WorkMapSteps.visit_company_work_map()
+    |> WorkMapSteps.add_kpi_from_add_work()
+    |> WorkMapSteps.assert_new_kpi_form_in_company_space()
+  end
+
   feature "organizing stages a parent change until saved", ctx do
     ctx
     |> WorkMapSteps.setup_company_work_map()
