@@ -5,11 +5,24 @@ defmodule Operately.Features.Discussions.PublishingTest do
 
   setup ctx, do: Steps.setup(ctx)
 
-  feature "post a discussion with blank body", ctx do
+  feature "a title-only discussion can be saved as a draft but cannot be posted", ctx do
     ctx
-    |> Steps.start_writting_discussion_with_blank_body()
+    |> Steps.start_writting_discussion()
     |> Steps.submit_discussion()
-    |> Steps.assert_discussion_is_posted_with_blank_body()
+    |> Steps.assert_discussion_requires_body()
+    |> Steps.try_to_submit_draft()
+    |> Steps.assert_draft_discussion_is_posted()
+  end
+
+  feature "a new discussion needs a body before it can be scheduled", ctx do
+    ctx
+    |> Steps.start_writting_discussion()
+    |> Steps.select_discussion_schedule(button: "post-discussion")
+    |> Steps.submit_discussion()
+    |> Steps.assert_discussion_requires_body()
+    |> Steps.fill_discussion_body()
+    |> Steps.submit_discussion()
+    |> Steps.assert_discussion_is_scheduled()
   end
 
   feature "edit draft and publish (from the edit draft page)", ctx do

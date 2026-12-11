@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import { GhostButton } from "../Button";
 import { DiscussionFields, useDiscussionForm, type DiscussionFormProps } from "../DiscussionForm";
 import * as Forms from "../Forms";
-import { DimmedLink } from "../Link";
+import { Link } from "../Link";
 import { Page } from "../Page";
 import { PageFooter } from "../Page/PageFooter";
 import { emptyContent } from "../RichContent/contentOps";
 import { ScheduleFlowControls } from "../SchedulePosting";
 import { SubscribersSelector } from "../Subscriptions";
+import { Trans } from "../Translate";
 
 export namespace NewDiscussionPage {
   export interface Props extends DiscussionFormProps {
@@ -27,7 +28,7 @@ export function NewDiscussionPage(props: NewDiscussionPage.Props) {
         <DiscussionFields richTextHandlers={props.richTextHandlers} placeholder={t("Start a new discussion...")} />
         <PageFooter className="px-6 py-6 sm:px-12 sm:py-10">
           <SubscribersSelector {...props.subscribers} />
-          <div className="mt-4">
+          <div className="mt-8">
             <ScheduleFlowControls
               scheduleFlow={props.scheduleFlow}
               formattedTimePreferences={props.formattedTimePreferences}
@@ -45,9 +46,14 @@ export function NewDiscussionPage(props: NewDiscussionPage.Props) {
               }
             />
           </div>
-          <DimmedLink to={props.cancelPath} className="inline-block mt-4">
-            {t("Cancel")}
-          </DimmedLink>
+          <div className="mt-4">
+            <Trans
+              i18nKey="Or, <cancel>Cancel</cancel>"
+              components={{
+                cancel: <Link to={props.cancelPath} testId="cancel-new-discussion" className="font-medium" />,
+              }}
+            />
+          </div>
         </PageFooter>
       </Forms.Form>
     </Page>

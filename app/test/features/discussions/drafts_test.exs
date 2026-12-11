@@ -44,7 +44,7 @@ defmodule Operately.Features.Discussions.DraftsTest do
     ctx
     |> Steps.post_a_draft_discussion()
     |> Steps.click_on_continue_editing()
-    |> Steps.select_draft_schedule()
+    |> Steps.select_discussion_schedule()
     |> Steps.modify_the_draft_discussion_and_save()
     |> Steps.assert_draft_edit_is_saved()
   end
