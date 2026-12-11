@@ -25,19 +25,21 @@ msgstr "Entrar pelo navegador"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountSettingsPage/index.tsx:106
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:18
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:71
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:66
 msgid "Always open links in desktop app"
 msgstr "Sempre abrir links no aplicativo para computador"
 
 #.frontend
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:18
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:74
 msgid "Keep links in browser"
 msgstr "Abrir links no navegador"
 
 #.frontend
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:19
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:36
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:17
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:45
 msgid "Open in desktop app"
 msgstr "Abrir no aplicativo para computador"
 
@@ -12143,7 +12145,7 @@ msgid "Existing Tokens"
 msgstr "Tokens existentes"
 
 #.frontend
-#: ee/assets/js/layouts/SaasAdminLayout.tsx:43
+#: ee/assets/js/layouts/SaasAdminLayout.tsx:45
 msgid "Exit Admin Panel"
 msgstr "Sair do painel de administração"
 
@@ -16887,6 +16889,11 @@ msgid "Open Link"
 msgstr "Abrir link"
 
 #.frontend
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:59
+msgid "Open Operately links in the desktop app?"
+msgstr "Abrir links do Operately no aplicativo para computador?"
+
+#.frontend
 #: assets/js/layouts/CompanyLayout/KeyboardShortcutsModal.tsx:95
 msgid "Open assignee picker for the selected task"
 msgstr "Abrir seletor de responsáveis da tarefa selecionada"
@@ -16962,7 +16969,7 @@ msgstr "Abra ~/.cursor/mcp.json e adicione Operately a mcpServers. Mantenha os s
 #.frontend
 #: ../turboui/src/InviteLinkJoinPage/index.tsx:50
 #: assets/js/pages/LoginPage/index.tsx:75
-#: ee/assets/js/layouts/SaasAdminLayout.tsx:36
+#: ee/assets/js/layouts/SaasAdminLayout.tsx:38
 msgid "Operately"
 msgstr "Operately"
 
@@ -19894,8 +19901,8 @@ msgstr "Sá"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:74
-#: ee/assets/js/layouts/SaasAdminLayout.tsx:37
 #: ../turboui/src/CompanyNavigation/index.tsx:156
+#: ee/assets/js/layouts/SaasAdminLayout.tsx:39
 msgid "Saas Admin Panel"
 msgstr "Painel de administração SaaS"
 

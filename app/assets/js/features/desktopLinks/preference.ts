@@ -7,11 +7,14 @@ export function canConfigureDesktopLinks(): boolean {
   return !window.operatelyDesktop && !window.appConfig?.desktop && window.top === window;
 }
 
-export function prefersDesktop(): boolean {
+export function getDesktopLinkPreference(): boolean | null | undefined {
   try {
-    return window.localStorage.getItem(preferenceKey) === "true";
+    const saved = window.localStorage.getItem(preferenceKey);
+    if (saved === "true") return true;
+    if (saved === "false") return false;
+    return null;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -21,7 +24,7 @@ export function saveDesktopLinkPreference(openInDesktop: boolean) {
 }
 
 export function useDesktopLinkPreference() {
-  return useSyncExternalStore(subscribe, prefersDesktop);
+  return useSyncExternalStore(subscribe, getDesktopLinkPreference);
 }
 
 function subscribe(onChange: () => void) {

@@ -31,7 +31,7 @@ export * from "./icons";
 export * from "./Link";
 export * from "./ActivityTaskList";
 export * from "./Menu";
-export { BrowserDesktopLinkMenu } from "./BrowserDesktopLinks";
+export { BrowserDesktopLinkMenu, DesktopLinkPromptBanner } from "./BrowserDesktopLinks";
 export * from "./NotificationRow";
 export * from "./OptionsMenuItem";
 export * from "./Page";

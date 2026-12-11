@@ -13,6 +13,7 @@ import { KeyboardShortcutsModal, useKeyboardShortcutsModal } from "./KeyboardSho
 
 import { useMe } from "@/contexts/CurrentCompanyContext";
 import { useBrowserDesktopLinks } from "@/features/desktopLinks";
+import { BrowserDesktopLinkPrompt } from "@/features/desktopLinks/BrowserDesktopLinkPrompt";
 import { DevBar } from "@/features/DevBar";
 import { useScrollToTopOnNavigationChange } from "@/hooks/useScrollToTopOnNavigationChange";
 import * as Billing from "@/models/billing";
@@ -41,6 +42,7 @@ export default function CompanyLayout() {
 
   return (
     <div className="flex flex-col h-screen">
+      <BrowserDesktopLinkPrompt />
       <SiteMessageBanner />
       <ProductReleaseAnnouncementBanner productRelease={productRelease} canAnnounce={canAnnounce} />
       <Navigation onOpenKeyboardShortcuts={keyboardShortcutsModal.open} productRelease={productRelease} />
