@@ -10,20 +10,28 @@ export interface BrowserDesktopLinksProps {
   onTogglePreference: () => void;
 }
 
-export function BrowserDesktopLinkItems({ alwaysOpen, onOpen, onTogglePreference }: BrowserDesktopLinksProps) {
+export function useBrowserDesktopLinkLabels(alwaysOpen: boolean) {
   const { t } = useTranslation();
+  return {
+    open: t("Open in desktop app"),
+    preference: alwaysOpen ? t("Keep links in browser") : t("Always open links in desktop app"),
+  };
+}
+
+export function BrowserDesktopLinkItems({ alwaysOpen, onOpen, onTogglePreference }: BrowserDesktopLinksProps) {
+  const labels = useBrowserDesktopLinkLabels(alwaysOpen);
 
   return (
     <>
       <MenuActionItem icon={IconExternalLink} onClick={onOpen} testId="open-in-desktop">
-        {t("Open in desktop app")}
+        {labels.open}
       </MenuActionItem>
       <MenuActionItem
         icon={alwaysOpen ? IconCheck : undefined}
         onClick={onTogglePreference}
         testId="desktop-link-preference"
       >
-        {alwaysOpen ? t("Keep links in browser") : t("Always open links in desktop app")}
+        {labels.preference}
       </MenuActionItem>
       <MenuSeparator />
     </>

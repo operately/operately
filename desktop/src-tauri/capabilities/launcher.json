@@ -7,6 +7,7 @@
   "permissions": [
     "allow-connect",
     "allow-pending-link-instance",
+    "core:event:allow-listen",
     "core:window:allow-close"
   ]
 }

@@ -189,6 +189,29 @@ describe("CompanyNavigation", () => {
     }
   });
 
+  it("opens the desktop app and changes the preference from the narrow navigation menu", async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 500 });
+    const user = userEvent.setup();
+    const onOpen = jest.fn();
+    const onTogglePreference = jest.fn();
+    const view = renderNav({ browserDesktopLinks: { alwaysOpen: true, onOpen, onTogglePreference } });
+
+    try {
+      const navigationMenu = screen.getByRole("button", { name: "Navigation menu" });
+      await user.click(navigationMenu);
+      await user.click(getByTestId("open-in-desktop"));
+      expect(onOpen).toHaveBeenCalledTimes(1);
+
+      await user.click(navigationMenu);
+      await user.click(getByTestId("desktop-link-preference"));
+      expect(onTogglePreference).toHaveBeenCalledTimes(1);
+    } finally {
+      view.unmount();
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+    }
+  });
+
   it("does not show the update badge when it is disabled", () => {
     renderNav({ availableUpdate: { version: "v1.8" } });
 

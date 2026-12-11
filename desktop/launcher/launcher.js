@@ -32,13 +32,25 @@ form.addEventListener("submit", (event) => {
   connect(address.value.trim());
 });
 
+function showLinkApproval(instance) {
+  error.hidden = true;
+  picker.hidden = false;
+  custom.open = true;
+  address.value = instance;
+  address.focus();
+}
+
 async function start() {
+  let receivedLink = false;
+  await window.__TAURI__.event.listen("desktop-link-approval-requested", ({ payload: instance }) => {
+    receivedLink = true;
+    showLinkApproval(instance);
+  });
+
   const pending = await window.__TAURI__.core.invoke("pending_link_instance");
+  if (receivedLink) return;
   if (pending && (!savedAddress || new URL(pending).origin !== new URL(savedAddress).origin)) {
-    picker.hidden = false;
-    custom.open = true;
-    address.value = pending;
-    address.focus();
+    showLinkApproval(pending);
     return;
   }
 

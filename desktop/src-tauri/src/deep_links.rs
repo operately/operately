@@ -5,7 +5,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use tauri::{AppHandle, Manager, Url};
+use tauri::{AppHandle, Emitter, EventTarget, Manager, Url};
 use tauri_plugin_deep_link::DeepLinkExt;
 
 use crate::{connect_workspace, instance_url};
@@ -135,8 +135,14 @@ async fn open(app: &AppHandle, link: WorkspaceLink) {
         return;
     }
     if !trusted_instance(app, &link.instance) {
+        let instance = link.instance.as_str().to_owned();
         *state.pending_approval.lock().expect("pending desktop link") = Some(link);
         let _ = crate::menu::show_chooser(app);
+        let _ = app.emit_to(
+            EventTarget::webview_window("launcher"),
+            "desktop-link-approval-requested",
+            instance,
+        );
         return;
     }
     if connect_workspace(app, &link.instance, link.destination, None)
