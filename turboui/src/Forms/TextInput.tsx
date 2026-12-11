@@ -14,7 +14,7 @@ const DEFAULT_VALIDATION_PROPS = {
 };
 
 export function TextInput(props: TextInputProps) {
-  const { field, label, hidden, testId, autoFocus, placeholder, onEnter, onBlur, onChange, okSign } = props;
+  const { field, label, hidden, testId, autoFocus, placeholder, inputMode, onEnter, onBlur, onChange, okSign } = props;
   const { required, minLength, maxLength } = { ...DEFAULT_VALIDATION_PROPS, ...props };
   const [value, setValue] = useFieldValue<string>(field);
   const error = useFieldError(field);
@@ -33,6 +33,7 @@ export function TextInput(props: TextInputProps) {
         value={value ?? ""}
         autoFocus={autoFocus}
         placeholder={placeholder}
+        inputMode={inputMode}
         required={required}
         minLength={minLength}
         maxLength={maxLength}

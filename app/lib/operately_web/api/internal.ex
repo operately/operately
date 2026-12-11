@@ -6,6 +6,9 @@ defmodule OperatelyWeb.Api.Internal do
 
   plug OperatelyWeb.Api.Plugs.PublicDocumentHeaders
 
+  plug OperatelyWeb.Api.Plugs.PrivateResponse,
+    only: [{:query, "people/get_contact_details"}, {:mutation, "people/update_contact_details"}]
+
   @public_endpoints [
     {:mutation, "analytics/sync_context"},
     {:query, "get_language"},
@@ -83,6 +86,7 @@ defmodule OperatelyWeb.Api.Internal do
   plug OperatelyWeb.Api.Plugs.RenewPasswordChangeSession
 
   use_types(OperatelyWeb.Api.Types)
+  use_types(OperatelyWeb.Api.Types.ProfileContacts)
 
   import OperatelyWeb.Api
 

@@ -2145,6 +2145,27 @@ export interface ProductRelease {
   teaser?: string | null;
 }
 
+export interface ProfileContactMethod {
+  __typename: "contact_method";
+  id: string;
+  type: ProfileContactMethodType;
+  label: string;
+  value: string;
+  preferred: boolean;
+  visibility?: ProfileContactVisibility;
+  viewerIds?: string[];
+}
+
+export interface ProfileContactMethodInput {
+  id?: string;
+  type: ProfileContactMethodType;
+  label: string;
+  value: string;
+  preferred?: boolean;
+  visibility?: ProfileContactVisibility;
+  viewerIds?: Id[];
+}
+
 export interface Project {
   __typename: "project";
   id: string;
@@ -3389,6 +3410,11 @@ export type MilestoneOpenTasksResolutionAction = "move_to_no_milestone" | "set_s
 
 export type MilestoneStatus = "pending" | "done";
 
+export type ProfileContactMethodType =
+  "phone" | "email" | "slack" | "whatsapp" | "telegram" | "signal" | "discord" | "microsoft_teams" | "other";
+
+export type ProfileContactVisibility = "selected_people" | "company";
+
 export type ProjectCheckInStatus = "on_track" | "caution" | "off_track";
 
 export type ProjectContributorRole = "champion" | "reviewer" | "contributor";
@@ -4176,6 +4202,15 @@ export interface PeopleGetBindedInput {
 
 export interface PeopleGetBindedResult {
   people: Person[];
+}
+
+export interface PeopleGetContactDetailsInput {
+  id: Id;
+}
+
+export interface PeopleGetContactDetailsResult {
+  methods: ProfileContactMethod[];
+  revision: number | null;
 }
 
 export interface PeopleGetMeInput {
@@ -6108,6 +6143,16 @@ export interface PeopleUpdateResult {
   person: Person;
 }
 
+export interface PeopleUpdateContactDetailsInput {
+  revision: number;
+  methods: ProfileContactMethodInput[];
+}
+
+export interface PeopleUpdateContactDetailsResult {
+  revision: number;
+  methods: ProfileContactMethod[];
+}
+
 export interface PeopleUpdatePictureInput {
   personId: Id;
   avatarBlobId: Id | null;
@@ -7903,6 +7948,10 @@ class ApiNamespacePeople {
 
   async update(input: PeopleUpdateInput): Promise<PeopleUpdateResult> {
     return this.client.post("/people/update", input);
+  }
+
+  async updateContactDetails(input: PeopleUpdateContactDetailsInput): Promise<PeopleUpdateContactDetailsResult> {
+    return this.client.post("/people/update_contact_details", input);
   }
 
   async updatePicture(input: PeopleUpdatePictureInput): Promise<PeopleUpdatePictureResult> {
@@ -10865,6 +10914,25 @@ export default {
         staleTime: Infinity,
       }),
 
+    getContactDetailsQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/people/get_contact_details"),
+    getContactDetailsQueryKey: (input: PeopleGetContactDetailsInput) =>
+      buildApiQueryKey(defaultApiClient, "/people/get_contact_details", input),
+    getContactDetailsQueryOptions: (input: PeopleGetContactDetailsInput) =>
+      buildApiQueryOptions<PeopleGetContactDetailsInput, PeopleGetContactDetailsResult>(
+        defaultApiClient,
+        "/people/get_contact_details",
+        input,
+      ),
+    getContactDetailsQuery: (input: PeopleGetContactDetailsInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<PeopleGetContactDetailsInput, PeopleGetContactDetailsResult>(
+          defaultApiClient,
+          "/people/get_contact_details",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
     getMeQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/people/get_me"),
     getMeQueryKey: (input: PeopleGetMeInput) => buildApiQueryKey(defaultApiClient, "/people/get_me", input),
     getMeQueryOptions: (input: PeopleGetMeInput) =>
@@ -10970,6 +11038,18 @@ export default {
       queryClient.query({
         ...buildApiQueryOptions<PeopleSearchInput, PeopleSearchResult>(defaultApiClient, "/people/search", input),
         staleTime: Infinity,
+      }),
+
+    updateContactDetails: (input: PeopleUpdateContactDetailsInput) =>
+      defaultApiClient.apiNamespacePeople.updateContactDetails(input),
+    useUpdateContactDetails: () =>
+      useMutation<PeopleUpdateContactDetailsInput, PeopleUpdateContactDetailsResult>((input) =>
+        defaultApiClient.apiNamespacePeople.updateContactDetails(input),
+      ),
+    updateContactDetailsMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: PeopleUpdateContactDetailsInput) =>
+          defaultApiClient.apiNamespacePeople.updateContactDetails(input),
       }),
 
     update: (input: PeopleUpdateInput) => defaultApiClient.apiNamespacePeople.update(input),

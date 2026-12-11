@@ -11,6 +11,7 @@ import { PageModule } from "@/routes/types";
 import { assertPresentOr404 } from "@/utils/assertions";
 import { ProfilePage, WorkMap } from "turboui";
 
+import { ProfileContactDetailsSection } from "@/models/people/ProfileContactDetailsSection";
 import { ProfileTaskSlideIn } from "./ProfileTaskSlideIn";
 import { loader, useLoadedData } from "./loader";
 
@@ -79,6 +80,7 @@ function Page() {
 
     activityFeed: <ActivityFeed personId={person.id} />,
     aboutMe: person.description,
+    contactDetails: <ProfileContactDetailsSection key={person.id} personId={person.id} canEdit={false} />,
     mentionedPersonLookup,
     taskList,
     formattedTimePreferences,

@@ -2049,6 +2049,27 @@ export interface ProductRelease {
   teaser?: string | null;
 }
 
+export interface ProfileContactMethod {
+  __typename: "contact_method";
+  id: string;
+  type: ProfileContactMethodType;
+  label: string;
+  value: string;
+  preferred: boolean;
+  visibility?: ProfileContactVisibility;
+  viewerIds?: string[];
+}
+
+export interface ProfileContactMethodInput {
+  id?: string;
+  type: ProfileContactMethodType;
+  label: string;
+  value: string;
+  preferred?: boolean;
+  visibility?: ProfileContactVisibility;
+  viewerIds?: Id[];
+}
+
 export interface Project {
   __typename: "project";
   id: string;
@@ -3292,6 +3313,11 @@ export type MilestoneCommentAction = "none" | "complete" | "reopen";
 export type MilestoneOpenTasksResolutionAction = "move_to_no_milestone" | "set_status";
 
 export type MilestoneStatus = "pending" | "done";
+
+export type ProfileContactMethodType =
+  "phone" | "email" | "slack" | "whatsapp" | "telegram" | "signal" | "discord" | "microsoft_teams" | "other";
+
+export type ProfileContactVisibility = "selected_people" | "company";
 
 export type ProjectCheckInStatus = "on_track" | "caution" | "off_track";
 

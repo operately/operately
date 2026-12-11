@@ -25,9 +25,11 @@ export interface BaseButtonProps extends MenuOptions, Linkable, Clickable, Testa
   children: React.ReactNode;
   ariaLabel?: string;
   "aria-expanded"?: boolean;
+  "aria-keyshortcuts"?: string;
   "aria-pressed"?: boolean;
   loading?: boolean;
   type?: "button" | "submit";
+  form?: string;
   size?: "xxs" | "xs" | "sm" | "base" | "lg";
   spanButton?: boolean;
   icon?: React.ComponentType<IconProps>;
@@ -130,11 +132,13 @@ function UnstyledActionButton(props: UnstyledButtonProps) {
   return (
     <button
       type={type}
+      form={props.form}
       className={props.className}
       onClick={handleClick}
       disabled={disabled}
       aria-label={props.ariaLabel}
       aria-expanded={props["aria-expanded"]}
+      aria-keyshortcuts={props["aria-keyshortcuts"]}
       aria-pressed={props["aria-pressed"]}
       data-test-id={props.testId}
     >
