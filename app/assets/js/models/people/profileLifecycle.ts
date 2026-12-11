@@ -11,6 +11,8 @@ async function invalidateProfileQueries(client: QueryClient): Promise<void> {
     Api.companies.getWorkMapQueryKeyPrefix(),
     // Company administration embeds people in the admin and owner lists.
     Api.companies.getQueryKeyPrefix(),
+    Api.companies.getMyProfilePolicyQueryKeyPrefix(),
+    Api.companies.getProfilePolicySettingsQueryKeyPrefix(),
   ];
 
   await Promise.all(prefixes.map((queryKey) => client.invalidateQueries({ queryKey })));

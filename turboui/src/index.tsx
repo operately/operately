@@ -147,6 +147,9 @@ export {
 } from "./CompanyBillingPlanSelectionPage";
 export { CompanyAdminManagePeoplePage } from "./CompanyAdminManagePeoplePage";
 export { CompanyAdminPage } from "./CompanyAdminPage";
+export { ContactPolicyMemberList, ContactPolicyReminder, ContactPolicySettings } from "./ContactPolicy";
+export { CompanyPoliciesIndex, CompanyPoliciesPage, type CompanyPolicySummary } from "./ContactPolicy/CompanyPoliciesPage";
+export { ProfilePolicySettings } from "./ContactPolicy/ProfilePolicySettings";
 export { CompanyNavigation } from "./CompanyNavigation";
 export { CompanyExportPage } from "./CompanyExportPage";
 export { MilestoneList } from "./MilestoneList";

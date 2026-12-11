@@ -14,6 +14,10 @@ defmodule Operately.Companies.Company do
     field :mission, :string
     field :name, :string
     field :trusted_email_domains, {:array, :string}
+    field :required_contact_method_types, {:array, Ecto.Enum}, values: Operately.People.ContactMethod.types(), default: []
+    field :require_manager, :boolean, default: false
+    field :require_profile_picture, :boolean, default: false
+    field :top_level_member_ids, {:array, :binary_id}, default: []
     field :enabled_experimental_features, {:array, :string}, default: []
     field :company_space_id, :binary_id
     field :short_id, :integer

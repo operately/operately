@@ -18,6 +18,11 @@ defmodule Operately.People do
     Repo.all(from p in Person, where: p.company_id == ^company_id and not p.suspended)
   end
 
+  def active_internal_members_query(company_id) do
+    from person in Person,
+      where: person.company_id == ^company_id and person.type == :human and not person.suspended and is_nil(person.suspended_at)
+  end
+
   def count_accounts do
     Repo.aggregate(Account, :count, :id)
   end

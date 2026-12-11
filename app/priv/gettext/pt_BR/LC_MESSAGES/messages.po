@@ -28752,3 +28752,182 @@ msgstr "Pendente"
 #~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
 #~ msgid "deleted the document \"%{document_name}\""
 #~ msgstr "excluiu o documento \"%{document_name}\""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:62
+msgid "Choose which contact methods members must share with the company in their profile."
+msgstr "Escolha quais meios de contato os membros devem compartilhar com a empresa no perfil."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:58
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:67
+msgid "Contact requirements"
+msgstr "Requisitos de contato"
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:15
+msgid "Could not load contact requirements."
+msgstr "Não foi possível carregar os requisitos de contato."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:45
+msgid "Could not save contact requirements. Try again."
+msgstr "Não foi possível salvar os requisitos de contato. Tente novamente."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:27
+msgid "Edit requirements"
+msgstr "Editar requisitos"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:25
+msgid "No contact methods required."
+msgstr "Nenhum meio de contato é obrigatório."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:68
+msgid "Required contact methods"
+msgstr "Meios de contato obrigatórios"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:126
+msgid "Add these contact methods to your profile and share them with your company."
+msgstr "Adicione estes meios de contato ao seu perfil e compartilhe-os com sua empresa."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:113
+msgid "Update contact details"
+msgstr "Atualizar dados de contato"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:143
+msgid "Work email"
+msgstr "E-mail de trabalho"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:95
+msgid "Your profile is missing contact details required by company policy"
+msgstr "Faltam no seu perfil dados de contato exigidos pela política da empresa"
+
+#.frontend
+#: ../turboui/src/CompanyAdminPage/index.tsx:136
+msgid "Set up company policies"
+msgstr "Configurar políticas da empresa"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:17
+msgid "Company policies"
+msgstr "Políticas da empresa"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:141
+msgid "Missing required contact details"
+msgstr "Faltam dados de contato obrigatórios"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:146
+msgid "Meets contact requirements"
+msgstr "Atendem aos requisitos de contato"
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:45
+msgid "Could not load contact policy status."
+msgstr "Não foi possível carregar o status dos requisitos de contato."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:134
+msgid "Profile picture"
+msgstr "Foto de perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a manager"
+msgstr "Exigir um gestor"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a profile picture"
+msgstr "Exigir uma foto de perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:41
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:118
+msgid "Exempt members"
+msgstr "Membros isentos"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:113
+msgid "Select the members who can leave their manager unset."
+msgstr "Selecione os membros que podem deixar o gestor em branco."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:51
+msgid "Missing required profile information"
+msgstr "Faltam informações obrigatórias no perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:52
+msgid "Meets profile requirements"
+msgstr "Atendem aos requisitos do perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:84
+msgid "Could not save profile requirements. Try again."
+msgstr "Não foi possível salvar os requisitos do perfil. Tente novamente."
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyProfilePolicy.tsx:28
+msgid "Could not load profile requirements."
+msgstr "Não foi possível carregar os requisitos do perfil."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:107
+msgid "Your profile is missing information required by company policy"
+msgstr "Faltam no seu perfil informações exigidas pela política da empresa"
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:122
+msgid "Company policy requires a profile picture."
+msgstr "A política da empresa exige uma foto de perfil."
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:166
+msgid "Company policy requires you to select a manager."
+msgstr "A política da empresa exige que você selecione um gestor."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Reporting lines"
+msgstr "Linhas de reporte"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:68
+msgid "Profile picture requirement"
+msgstr "Requisito de foto de perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:65
+msgid "Enabled"
+msgstr "Ativada"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:63
+msgid "Disabled"
+msgstr "Desativada"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Members needing an update"
+msgstr "Membros que precisam atualizar o perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:62
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:66
+msgid "Could not load policy status."
+msgstr "Não foi possível carregar o status da política."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:45
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:145
+msgid "Edit exemptions"
+msgstr "Editar exceções"

@@ -7,7 +7,16 @@ defmodule OperatelyWeb.Api.Internal do
   plug OperatelyWeb.Api.Plugs.PublicDocumentHeaders
 
   plug OperatelyWeb.Api.Plugs.PrivateResponse,
-    only: [{:query, "people/get_contact_details"}, {:mutation, "people/update_contact_details"}]
+    only: [
+      {:query, "people/get_contact_details"},
+      {:mutation, "people/update_contact_details"},
+      {:query, "companies/get_contact_policy"},
+      {:query, "companies/list_contact_policy_statuses"},
+      {:query, "companies/get_my_profile_policy"},
+      {:query, "companies/get_profile_policy_settings"},
+      {:mutation, "companies/update_profile_policy"},
+      {:mutation, "companies/update_contact_policy"}
+    ]
 
   @public_endpoints [
     {:mutation, "analytics/sync_context"},
