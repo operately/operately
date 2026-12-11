@@ -27404,3 +27404,182 @@ msgstr ""
 msgctxt "work status"
 msgid "Pending"
 msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:62
+msgid "Choose which contact methods members must share with the company in their profile."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:58
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:67
+msgid "Contact requirements"
+msgstr ""
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:15
+msgid "Could not load contact requirements."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:45
+msgid "Could not save contact requirements. Try again."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:27
+msgid "Edit requirements"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:25
+msgid "No contact methods required."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:68
+msgid "Required contact methods"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:126
+msgid "Add these contact methods to your profile and share them with your company."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:113
+msgid "Update contact details"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:143
+msgid "Work email"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:95
+msgid "Your profile is missing contact details required by company policy"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyAdminPage/index.tsx:136
+msgid "Set up company policies"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:17
+msgid "Company policies"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:141
+msgid "Missing required contact details"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:146
+msgid "Meets contact requirements"
+msgstr ""
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:45
+msgid "Could not load contact policy status."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:134
+msgid "Profile picture"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a manager"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a profile picture"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:41
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:118
+msgid "Exempt members"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:113
+msgid "Select the members who can leave their manager unset."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:51
+msgid "Missing required profile information"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:52
+msgid "Meets profile requirements"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:84
+msgid "Could not save profile requirements. Try again."
+msgstr ""
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyProfilePolicy.tsx:28
+msgid "Could not load profile requirements."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:107
+msgid "Your profile is missing information required by company policy"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:122
+msgid "Company policy requires a profile picture."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:166
+msgid "Company policy requires you to select a manager."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Reporting lines"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:68
+msgid "Profile picture requirement"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:65
+msgid "Enabled"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:63
+msgid "Disabled"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Members needing an update"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:62
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:66
+msgid "Could not load policy status."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:45
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:145
+msgid "Edit exemptions"
+msgstr ""

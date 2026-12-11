@@ -3,7 +3,7 @@ import React from "react";
 import * as Switch from "@radix-ui/react-switch";
 import { TestableElement } from "../TestableElement";
 
-export function SwitchToggle({ label, value, setValue, testId, labelHidden }: SwitchToggle.Props) {
+export function SwitchToggle({ label, value, setValue, testId, labelHidden, disabled }: SwitchToggle.Props) {
   const toggleLabelClass = labelHidden ? "sr-only" : "ml-3 text-sm text-content-base cursor-pointer select-none";
 
   return (
@@ -11,8 +11,9 @@ export function SwitchToggle({ label, value, setValue, testId, labelHidden }: Sw
       <Switch.Root
         aria-label={label}
         checked={value}
+        disabled={disabled}
         onCheckedChange={setValue}
-        className={`w-11 h-6 rounded-full relative outline-none cursor-pointer focus:ring-2 focus:ring-primary-base focus:ring-offset-2 transition-all duration-200 ${
+        className={`w-11 h-6 rounded-full relative outline-none cursor-pointer focus:ring-2 focus:ring-primary-base focus:ring-offset-2 transition-all duration-200 disabled:cursor-default disabled:opacity-60 ${
           value ? "bg-brand-1" : "bg-content-dimmed"
         }`}
       >
@@ -22,7 +23,7 @@ export function SwitchToggle({ label, value, setValue, testId, labelHidden }: Sw
         />
       </Switch.Root>
       {labelHidden ? null : (
-        <label className={toggleLabelClass} onClick={() => setValue(!value)}>
+        <label className={toggleLabelClass} onClick={disabled ? undefined : () => setValue(!value)}>
           {label}
         </label>
       )}
@@ -36,5 +37,6 @@ export namespace SwitchToggle {
     value: boolean;
     setValue: (value: boolean) => void;
     labelHidden?: boolean;
+    disabled?: boolean;
   }
 }

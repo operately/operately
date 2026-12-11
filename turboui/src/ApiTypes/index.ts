@@ -1583,6 +1583,13 @@ export interface CompanyPermissions {
   canEditMembersAccessLevels: boolean;
 }
 
+export interface ContactPolicyMemberStatus {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  missingTypes: ProfileContactMethodType[];
+}
+
 export interface ContextualDate {
   __typename: "contextual_date";
   dateType: ContextualDateType;
@@ -2074,6 +2081,14 @@ export interface ProfileContactMethodInput {
   preferred?: boolean;
   visibility?: ProfileContactVisibility;
   viewerIds?: Id[];
+}
+
+export interface ProfilePolicyMemberStatus {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  topLevel: boolean;
+  missingRequirements: ProfilePolicyRequirement[];
 }
 
 export interface Project {
@@ -3336,6 +3351,8 @@ export type ProfileContactMethodType =
   | "other";
 
 export type ProfileContactVisibility = "selected_people" | "company";
+
+export type ProfilePolicyRequirement = "manager" | "profile_picture";
 
 export type ProjectCheckInStatus = "on_track" | "caution" | "off_track";
 

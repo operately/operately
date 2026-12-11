@@ -150,6 +150,12 @@ export class Paths {
     return this.createCompanyPath(["admin"]);
   }
 
+  companyPoliciesPath(policy?: "contact-details" | "profile-picture" | "reporting-lines") {
+    const segments = ["admin", "policies"];
+    if (policy) segments.push(policy);
+    return this.createCompanyPath(segments);
+  }
+
   companyBillingPath(opts?: { checkoutId?: string | null }) {
     const path = this.createCompanyPath(["admin", "billing"]);
 

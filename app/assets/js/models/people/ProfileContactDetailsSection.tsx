@@ -9,9 +9,10 @@ interface Props {
   personId: string;
   canEdit: boolean;
   compact?: boolean;
+  notice?: React.ReactNode;
 }
 
-export function ProfileContactDetailsSection({ personId, canEdit, compact }: Props) {
+export function ProfileContactDetailsSection({ personId, canEdit, compact, notice }: Props) {
   const mutation = useSaveProfileContactDetails(personId);
   const details = useQuery({
     ...Api.people.getContactDetailsQueryOptions({ id: personId }),
@@ -34,6 +35,7 @@ export function ProfileContactDetailsSection({ personId, canEdit, compact }: Pro
       failed={details.isError}
       busy={mutation.isPending}
       compact={compact}
+      notice={notice}
       onSave={
         canEdit && !details.isError && revision != null
           ? (methods, options) =>

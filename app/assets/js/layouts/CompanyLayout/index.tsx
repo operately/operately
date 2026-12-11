@@ -27,6 +27,7 @@ import { useProductRelease } from "@/models/productReleases/useProductRelease";
 import { useCompanyLoaderData, useRefreshCompanyLoader } from "@/routes/useCompanyLoaderData";
 import { toAvailableUpdate } from "@/utils/versions";
 import { BillingDangerBanner } from "./BillingDangerBanner";
+import { ContactPolicyBanner } from "./ContactPolicyBanner";
 import { ProductReleaseAnnouncementBanner } from "./ProductReleaseAnnouncementBanner";
 import { SiteMessageBanner } from "./SiteMessageBanner";
 import { SupportSessionBanner } from "./SupportSessionBanner";
@@ -49,6 +50,7 @@ export default function CompanyLayout() {
       <SupportSessionBanner />
 
       <BillingDangerBanner />
+      <ContactPolicyBanner />
 
       <div className="relative flex-1 min-h-0 overflow-y-auto [anchor-name:--company-page]" ref={outletDiv}>
         <Outlet />

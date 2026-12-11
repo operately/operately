@@ -1679,6 +1679,13 @@ export interface CompanyPermissions {
   canEditMembersAccessLevels: boolean;
 }
 
+export interface ContactPolicyMemberStatus {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  missingTypes: ProfileContactMethodType[];
+}
+
 export interface ContextualDate {
   __typename: "contextual_date";
   dateType: ContextualDateType;
@@ -2170,6 +2177,14 @@ export interface ProfileContactMethodInput {
   preferred?: boolean;
   visibility?: ProfileContactVisibility;
   viewerIds?: Id[];
+}
+
+export interface ProfilePolicyMemberStatus {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  topLevel: boolean;
+  missingRequirements: ProfilePolicyRequirement[];
 }
 
 export interface Project {
@@ -3433,6 +3448,8 @@ export type ProfileContactMethodType =
 
 export type ProfileContactVisibility = "selected_people" | "company";
 
+export type ProfilePolicyRequirement = "manager" | "profile_picture";
+
 export type ProjectCheckInStatus = "on_track" | "caution" | "off_track";
 
 export type ProjectContributorRole = "champion" | "reviewer" | "contributor";
@@ -3715,6 +3732,13 @@ export interface CompaniesGetActivityResult {
   activity: Activity;
 }
 
+export interface CompaniesGetContactPolicyInput {}
+
+export interface CompaniesGetContactPolicyResult {
+  requiredTypes: ProfileContactMethodType[];
+  missingTypes: ProfileContactMethodType[];
+}
+
 export interface CompaniesGetFlatWorkMapInput {
   spaceId?: Id | null;
   parentGoalId?: Id | null;
@@ -3729,6 +3753,20 @@ export interface CompaniesGetFlatWorkMapInput {
 
 export interface CompaniesGetFlatWorkMapResult {
   workMap: WorkMapItem[];
+}
+
+export interface CompaniesGetMyProfilePolicyInput {}
+
+export interface CompaniesGetMyProfilePolicyResult {
+  missingRequirements: ProfilePolicyRequirement[];
+}
+
+export interface CompaniesGetProfilePolicySettingsInput {}
+
+export interface CompaniesGetProfilePolicySettingsResult {
+  requireManager: boolean;
+  requireProfilePicture: boolean;
+  members: ProfilePolicyMemberStatus[];
 }
 
 export interface CompaniesGetWorkMapInput {
@@ -3768,6 +3806,12 @@ export interface CompaniesListActivitiesInput {
 export interface CompaniesListActivitiesResult {
   activities: Activity[];
   nextCursor: string | null;
+}
+
+export interface CompaniesListContactPolicyStatusesInput {}
+
+export interface CompaniesListContactPolicyStatusesResult {
+  members: ContactPolicyMemberStatus[];
 }
 
 export interface CompaniesQuickSearchInput {
@@ -5246,11 +5290,30 @@ export interface CompaniesUpdateResult {
   company: Company;
 }
 
+export interface CompaniesUpdateContactPolicyInput {
+  requiredTypes: ProfileContactMethodType[];
+}
+
+export interface CompaniesUpdateContactPolicyResult {
+  requiredTypes: ProfileContactMethodType[];
+  missingTypes: ProfileContactMethodType[];
+}
+
 export interface CompaniesUpdateMembersPermissionsInput {
   members: EditCompanyMemberPermissionsInput[];
 }
 
 export interface CompaniesUpdateMembersPermissionsResult {
+  success: boolean;
+}
+
+export interface CompaniesUpdateProfilePolicyInput {
+  requireManager?: boolean;
+  requireProfilePicture?: boolean;
+  topLevelMemberIds?: Id[];
+}
+
+export interface CompaniesUpdateProfilePolicyResult {
   success: boolean;
 }
 
@@ -7959,10 +8022,18 @@ class ApiNamespaceCompanies {
     return this.client.post("/companies/update", input);
   }
 
+  async updateContactPolicy(input: CompaniesUpdateContactPolicyInput): Promise<CompaniesUpdateContactPolicyResult> {
+    return this.client.post("/companies/update_contact_policy", input);
+  }
+
   async updateMembersPermissions(
     input: CompaniesUpdateMembersPermissionsInput,
   ): Promise<CompaniesUpdateMembersPermissionsResult> {
     return this.client.post("/companies/update_members_permissions", input);
+  }
+
+  async updateProfilePolicy(input: CompaniesUpdateProfilePolicyInput): Promise<CompaniesUpdateProfilePolicyResult> {
+    return this.client.post("/companies/update_profile_policy", input);
   }
 }
 
@@ -10623,6 +10694,25 @@ export default {
         staleTime: Infinity,
       }),
 
+    getContactPolicyQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/companies/get_contact_policy"),
+    getContactPolicyQueryKey: (input: CompaniesGetContactPolicyInput) =>
+      buildApiQueryKey(defaultApiClient, "/companies/get_contact_policy", input),
+    getContactPolicyQueryOptions: (input: CompaniesGetContactPolicyInput) =>
+      buildApiQueryOptions<CompaniesGetContactPolicyInput, CompaniesGetContactPolicyResult>(
+        defaultApiClient,
+        "/companies/get_contact_policy",
+        input,
+      ),
+    getContactPolicyQuery: (input: CompaniesGetContactPolicyInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<CompaniesGetContactPolicyInput, CompaniesGetContactPolicyResult>(
+          defaultApiClient,
+          "/companies/get_contact_policy",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
     getFlatWorkMapQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/companies/get_flat_work_map"),
     getFlatWorkMapQueryKey: (input: CompaniesGetFlatWorkMapInput) =>
       buildApiQueryKey(defaultApiClient, "/companies/get_flat_work_map", input),
@@ -10637,6 +10727,46 @@ export default {
         ...buildApiQueryOptions<CompaniesGetFlatWorkMapInput, CompaniesGetFlatWorkMapResult>(
           defaultApiClient,
           "/companies/get_flat_work_map",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
+    getMyProfilePolicyQueryKeyPrefix: () =>
+      buildApiQueryKeyPrefix(defaultApiClient, "/companies/get_my_profile_policy"),
+    getMyProfilePolicyQueryKey: (input: CompaniesGetMyProfilePolicyInput) =>
+      buildApiQueryKey(defaultApiClient, "/companies/get_my_profile_policy", input),
+    getMyProfilePolicyQueryOptions: (input: CompaniesGetMyProfilePolicyInput) =>
+      buildApiQueryOptions<CompaniesGetMyProfilePolicyInput, CompaniesGetMyProfilePolicyResult>(
+        defaultApiClient,
+        "/companies/get_my_profile_policy",
+        input,
+      ),
+    getMyProfilePolicyQuery: (input: CompaniesGetMyProfilePolicyInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<CompaniesGetMyProfilePolicyInput, CompaniesGetMyProfilePolicyResult>(
+          defaultApiClient,
+          "/companies/get_my_profile_policy",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
+    getProfilePolicySettingsQueryKeyPrefix: () =>
+      buildApiQueryKeyPrefix(defaultApiClient, "/companies/get_profile_policy_settings"),
+    getProfilePolicySettingsQueryKey: (input: CompaniesGetProfilePolicySettingsInput) =>
+      buildApiQueryKey(defaultApiClient, "/companies/get_profile_policy_settings", input),
+    getProfilePolicySettingsQueryOptions: (input: CompaniesGetProfilePolicySettingsInput) =>
+      buildApiQueryOptions<CompaniesGetProfilePolicySettingsInput, CompaniesGetProfilePolicySettingsResult>(
+        defaultApiClient,
+        "/companies/get_profile_policy_settings",
+        input,
+      ),
+    getProfilePolicySettingsQuery: (input: CompaniesGetProfilePolicySettingsInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<CompaniesGetProfilePolicySettingsInput, CompaniesGetProfilePolicySettingsResult>(
+          defaultApiClient,
+          "/companies/get_profile_policy_settings",
           input,
         ),
         staleTime: Infinity,
@@ -10685,6 +10815,26 @@ export default {
         ...buildApiQueryOptions<CompaniesListActivitiesInput, CompaniesListActivitiesResult>(
           defaultApiClient,
           "/companies/list_activities",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
+    listContactPolicyStatusesQueryKeyPrefix: () =>
+      buildApiQueryKeyPrefix(defaultApiClient, "/companies/list_contact_policy_statuses"),
+    listContactPolicyStatusesQueryKey: (input: CompaniesListContactPolicyStatusesInput) =>
+      buildApiQueryKey(defaultApiClient, "/companies/list_contact_policy_statuses", input),
+    listContactPolicyStatusesQueryOptions: (input: CompaniesListContactPolicyStatusesInput) =>
+      buildApiQueryOptions<CompaniesListContactPolicyStatusesInput, CompaniesListContactPolicyStatusesResult>(
+        defaultApiClient,
+        "/companies/list_contact_policy_statuses",
+        input,
+      ),
+    listContactPolicyStatusesQuery: (input: CompaniesListContactPolicyStatusesInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<CompaniesListContactPolicyStatusesInput, CompaniesListContactPolicyStatusesResult>(
+          defaultApiClient,
+          "/companies/list_contact_policy_statuses",
           input,
         ),
         staleTime: Infinity,
@@ -10807,6 +10957,18 @@ export default {
           defaultApiClient.apiNamespaceCompanies.updateMembersPermissions(input),
       }),
 
+    updateProfilePolicy: (input: CompaniesUpdateProfilePolicyInput) =>
+      defaultApiClient.apiNamespaceCompanies.updateProfilePolicy(input),
+    useUpdateProfilePolicy: () =>
+      useMutation<CompaniesUpdateProfilePolicyInput, CompaniesUpdateProfilePolicyResult>((input) =>
+        defaultApiClient.apiNamespaceCompanies.updateProfilePolicy(input),
+      ),
+    updateProfilePolicyMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: CompaniesUpdateProfilePolicyInput) =>
+          defaultApiClient.apiNamespaceCompanies.updateProfilePolicy(input),
+      }),
+
     convertMemberToGuest: (input: CompaniesConvertMemberToGuestInput) =>
       defaultApiClient.apiNamespaceCompanies.convertMemberToGuest(input),
     useConvertMemberToGuest: () =>
@@ -10817,6 +10979,18 @@ export default {
       mutationOptions({
         mutationFn: (input: CompaniesConvertMemberToGuestInput) =>
           defaultApiClient.apiNamespaceCompanies.convertMemberToGuest(input),
+      }),
+
+    updateContactPolicy: (input: CompaniesUpdateContactPolicyInput) =>
+      defaultApiClient.apiNamespaceCompanies.updateContactPolicy(input),
+    useUpdateContactPolicy: () =>
+      useMutation<CompaniesUpdateContactPolicyInput, CompaniesUpdateContactPolicyResult>((input) =>
+        defaultApiClient.apiNamespaceCompanies.updateContactPolicy(input),
+      ),
+    updateContactPolicyMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: CompaniesUpdateContactPolicyInput) =>
+          defaultApiClient.apiNamespaceCompanies.updateContactPolicy(input),
       }),
 
     deleteAdmin: (input: CompaniesDeleteAdminInput) => defaultApiClient.apiNamespaceCompanies.deleteAdmin(input),

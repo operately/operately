@@ -25,6 +25,7 @@ import CompanyBillingPlanSelectionPage from "./CompanyBillingPlanSelectionPage";
 import CompanyExportPage from "./CompanyExportPage";
 import CompanyImportPage from "./CompanyImportPage";
 import CompanyPermissionsPage from "./CompanyPermissionsPage";
+import CompanyPoliciesPage from "./CompanyPoliciesPage";
 import CompanyRenamePage from "./CompanyRenamePage";
 import CompanyWorkMapPage from "./CompanyWorkMapPage";
 import CuratedTemplateEntryPage from "./CuratedTemplateEntryPage";
@@ -155,6 +156,7 @@ export default {
   CompanyExportPage,
   CompanyImportPage,
   CompanyPermissionsPage,
+  CompanyPoliciesPage,
   CompanyRenamePage,
   CompanyWorkMapPage,
   CuratedTemplateEntryPage,

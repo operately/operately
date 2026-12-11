@@ -46,6 +46,7 @@ export function Page() {
       restoreSuspendedPeoplePath={paths.companyAdminRestoreSuspendedPeoplePath()}
       billingPath={paths.companyBillingPath()}
       renameCompanyPath={paths.companyRenamePath()}
+      companyPoliciesPath={paths.companyPoliciesPath()}
       manageAdminsPath={paths.companyManageAdminsPath()}
       trustedDomainsPath={paths.companyAdminManageTrustedDomainsPath()}
       exportPath={paths.companyExportPath()}
