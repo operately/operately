@@ -5,7 +5,7 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
 
   alias Operately.Activities.Activity
   alias OperatelyEmail.Emails.{CommentAddedEmail, DiscussionCommentSubmittedEmail, GoalDiscussionCreationEmail, ProjectDiscussionSubmittedEmail}
-  alias OperatelyWeb.Paths
+  alias OperatelyWeb.{DesktopLinks, Paths}
 
   test "all supported comment contexts use complete localized subjects and headings" do
     author = %{full_name: "Ana Silva"}
@@ -35,6 +35,8 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
       |> Factory.add_comment(:project_reply, :project_discussion)
       |> Factory.add_comment(:goal_reply, :goal_discussion)
 
+    recipient_id = ctx.creator.account_id
+
     for {owner_type, owner, email, activity, path} <- [
           {:project, ctx.project, ProjectDiscussionSubmittedEmail, Repo.get_by!(Activity, action: "project_discussion_submitted"), Paths.project_discussion_path(ctx.company, ctx.project_discussion)},
           {:project, ctx.project, DiscussionCommentSubmittedEmail, reply_activity(ctx.project_reply), Paths.project_discussion_path(ctx.company, ctx.project_discussion, ctx.project_reply)},
@@ -47,8 +49,14 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
 
       assert_email_sent(fn sent ->
         assert sent.subject =~ owner.name
-        assert sent.text_body =~ url
-        assert sent.html_body =~ url
+        expected_uri = URI.parse(url)
+        base_url = URI.to_string(%{expected_uri | fragment: nil})
+        [link] = sent.html_body |> Floki.parse_document!() |> Floki.attribute("a[href^='#{base_url}?']", "href")
+        uri = URI.parse(link)
+        assert %{uri | query: nil} == expected_uri
+        assert %{"desktop_recipient" => token} = URI.decode_query(uri.query)
+        assert {:ok, %{recipient_id: ^recipient_id}} = DesktopLinks.resolve(path, token)
+        assert sent.text_body =~ link
         true
       end)
 

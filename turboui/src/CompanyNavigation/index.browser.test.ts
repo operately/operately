@@ -89,7 +89,7 @@ describe("mobile navigation in a browser", () => {
     await panel.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
-    const lastItem = await panel.locator("div").last().boundingBox();
+    const lastItem = await panel.locator('[data-test-id="log-out-button"]').boundingBox();
     assert.ok(lastItem && lastItem.y + lastItem.height <= 360);
     assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight));
 
