@@ -21,11 +21,26 @@ import { saasAdminRoutes } from "@/ee/routes";
 import CompanyLayout from "@/layouts/CompanyLayout";
 import NonCompanyLayout from "@/layouts/NonCompanyLayout";
 import { BrowserDesktopMenu } from "@/features/desktopLinks/BrowserDesktopMenu";
+import { BrowserDesktopLinkPrompt } from "@/features/desktopLinks/BrowserDesktopLinkPrompt";
 
 function NonCompanyRoutes() {
   return (
     <RouteLanguageProvider>
       <NonCompanyLayout />
+      <BrowserDesktopMenu />
+    </RouteLanguageProvider>
+  );
+}
+
+function BrowserRouteErrorPage() {
+  return (
+    <RouteLanguageProvider>
+      <div className="flex h-dvh flex-col">
+        <BrowserDesktopLinkPrompt />
+        <div className="relative min-h-0 flex-1 overflow-y-auto">
+          <ErrorPage />
+        </div>
+      </div>
       <BrowserDesktopMenu />
     </RouteLanguageProvider>
   );
@@ -53,12 +68,7 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
     {
       path: "/",
       element: <NonCompanyRoutes />,
-      errorElement: (
-        <RouteLanguageProvider>
-          <ErrorPage />
-          <BrowserDesktopMenu />
-        </RouteLanguageProvider>
-      ),
+      errorElement: <BrowserRouteErrorPage />,
       children: [
         pageRoute("/public/documents/:token", pages.PublicDocumentPage, { auth: false, preload: false }),
         pageRoute("/log_in", pages.LoginPage, { auth: false }),
@@ -84,12 +94,7 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
       path: "/:companyId",
       loader: companyLoader,
       element: <CompanyRoutes />,
-      errorElement: (
-        <RouteLanguageProvider>
-          <ErrorPage />
-          <BrowserDesktopMenu />
-        </RouteLanguageProvider>
-      ),
+      errorElement: <BrowserRouteErrorPage />,
       shouldRevalidate: companyShouldRevalidate,
       children: [
         pageRoute("", pages.HomePage),

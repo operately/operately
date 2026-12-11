@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
+import { PrimaryButton, SecondaryButton } from "../Button";
 import { IconCheck, IconExternalLink } from "../icons";
 import { Menu, MenuActionItem, MenuSeparator } from "../Menu";
 
@@ -44,5 +45,36 @@ export function BrowserDesktopLinkMenu(props: BrowserDesktopLinksProps) {
     <Menu triggerIcon={IconExternalLink} ariaLabel={t("Open in desktop app")} align="end">
       <BrowserDesktopLinkItems {...props} />
     </Menu>
+  );
+}
+
+export function DesktopLinkPromptBanner({
+  onOpenDesktop,
+  onKeepBrowser,
+}: {
+  onOpenDesktop: () => void;
+  onKeepBrowser: () => void;
+}) {
+  const { t } = useTranslation();
+  const question = t("Open Operately links in the desktop app?");
+
+  return (
+    <section
+      aria-label={question}
+      data-test-id="desktop-link-prompt"
+      className="shrink-0 border-b border-surface-outline bg-surface-dimmed text-content-base"
+    >
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm font-semibold">{question}</p>
+        <div className="flex flex-wrap gap-2">
+          <PrimaryButton size="xs" onClick={onOpenDesktop} testId="desktop-link-prompt-open">
+            {t("Always open links in desktop app")}
+          </PrimaryButton>
+          <SecondaryButton size="xs" onClick={onKeepBrowser} testId="desktop-link-prompt-keep-browser">
+            {t("Keep links in browser")}
+          </SecondaryButton>
+        </div>
+      </div>
+    </section>
   );
 }

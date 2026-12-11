@@ -3,6 +3,7 @@ import * as React from "react";
 
 import { Outlet } from "react-router";
 
+import { BrowserDesktopLinkPrompt } from "@/features/desktopLinks/BrowserDesktopLinkPrompt";
 import { DevBar } from "@/features/DevBar";
 import { useScrollToTopOnNavigationChange } from "@/hooks/useScrollToTopOnNavigationChange";
 import { DivLink } from "turboui";
@@ -16,6 +17,7 @@ export default function SaasAdminLayout() {
 
   return (
     <div className="flex flex-col h-screen">
+      <BrowserDesktopLinkPrompt />
       <Navigation />
       <div className="flex-1 overflow-y-auto" ref={outletDiv}>
         <Outlet />
