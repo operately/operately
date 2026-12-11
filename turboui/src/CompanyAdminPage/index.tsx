@@ -5,6 +5,7 @@ import { Avatar, type AvatarPerson } from "../Avatar";
 import { translationText } from "../i18n";
 import { ConfirmByTypingModal } from "../ConfirmByTypingModal";
 import {
+  IconChecklist,
   IconFileExport,
   IconFileText,
   IconLetterCase,
@@ -40,6 +41,7 @@ export namespace CompanyAdminPage {
     restoreSuspendedPeoplePath: string;
     billingPath: string;
     renameCompanyPath: string;
+    companyPoliciesPath: string;
     manageAdminsPath: string;
     trustedDomainsPath: string;
     exportPath: string;
@@ -126,6 +128,12 @@ function AdminsMenu(props: CompanyAdminPage.Props) {
           linkTo={props.renameCompanyPath}
           icon={IconLetterCase}
           title={t("Rename the company")}
+        />
+        <OptionsMenuItem
+          hidden={!props.canEditDetails}
+          linkTo={props.companyPoliciesPath}
+          icon={IconChecklist}
+          title={t("Set up company policies")}
         />
       </div>
     </PageSection>

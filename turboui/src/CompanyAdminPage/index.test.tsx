@@ -24,6 +24,7 @@ const props: CompanyAdminPage.Props = {
   restoreSuspendedPeoplePath: "/restore",
   billingPath: "/billing",
   renameCompanyPath: "/rename",
+  companyPoliciesPath: "/admin/policies",
   manageAdminsPath: "/admins",
   trustedDomainsPath: "/domains",
   exportPath: "/export",

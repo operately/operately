@@ -14,6 +14,7 @@ jest.mock("./KeyboardShortcutsModal", () => ({
   useKeyboardShortcutsModal: () => ({ open: jest.fn(), close: jest.fn(), isOpen: false }),
 }));
 jest.mock("./BillingDangerBanner", () => ({ BillingDangerBanner: () => null }));
+jest.mock("./ContactPolicyBanner", () => ({ ContactPolicyBanner: () => null }));
 jest.mock("./ProductReleaseAnnouncementBanner", () => ({ ProductReleaseAnnouncementBanner: () => null }));
 jest.mock("./SiteMessageBanner", () => ({ SiteMessageBanner: () => null }));
 jest.mock("./SupportSessionBanner", () => ({ SupportSessionBanner: () => null }));

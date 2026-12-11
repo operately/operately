@@ -116,6 +116,8 @@ export function createAppRoutes(createRouter: typeof createBrowserRouter = creat
         pageRoute("admin/manage-trusted-email-domains", pages.CompanyAdminTrustedEmailDomainsPage),
         pageRoute("admin/restore-suspended-people", pages.CompanyAdminRestoreSuspendedPeoplePage),
         pageRoute("admin/permissions", pages.CompanyPermissionsPage),
+        pageRoute("admin/policies", pages.CompanyPoliciesPage),
+        pageRoute("admin/policies/:policy", pages.CompanyPoliciesPage),
         pageRoute("admin/rename", pages.CompanyRenamePage),
 
         pageRoute("account", pages.AccountPage),

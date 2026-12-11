@@ -48,13 +48,22 @@ export interface ProfileContactDetailsProps {
   failed?: boolean;
   busy?: boolean;
   compact?: boolean;
+  notice?: React.ReactNode;
   onSave?: (
     methods: ProfileContactMethodInput[],
     options?: { optimisticOrder: ProfileContactMethod[] },
   ) => Promise<boolean>;
 }
 
-export function ProfileContactDetails({ methods, loading, failed, busy, compact, onSave }: ProfileContactDetailsProps) {
+export function ProfileContactDetails({
+  methods,
+  loading,
+  failed,
+  busy,
+  compact,
+  notice,
+  onSave,
+}: ProfileContactDetailsProps) {
   const { t } = useTranslation();
   const compactReadOnly = compact === true && !onSave;
   const isEmpty = !methods.length && !onSave && !loading && !failed;
@@ -119,6 +128,7 @@ export function ProfileContactDetails({ methods, loading, failed, busy, compact,
   return (
     <section data-test-id="profile-contact-details">
       <Heading className="mb-2 text-sm font-semibold">{t("Contact details")}</Heading>
+      {notice && <div className="my-3">{notice}</div>}
       {loading && <p className="text-sm text-content-dimmed">{t("Loading...")}</p>}
       {failed && <ErrorMessage error={t("Could not load contact details.")} />}
       {isEmpty && <p className="text-sm text-content-dimmed">{t("None")}</p>}
