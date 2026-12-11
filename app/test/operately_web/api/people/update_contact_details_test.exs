@@ -76,6 +76,54 @@ defmodule OperatelyWeb.Api.People.UpdateContactDetailsTest do
              query(ctx.conn, [:people, :get_contact_details], %{id: Paths.person_id(ctx.creator)})
   end
 
+  test "the owner can save full LinkedIn and X profile URLs with surrounding whitespace", ctx do
+    links = [
+      {"linkedin", "https://LINKEDIN.COM/in/alex?trk=public_profile"},
+      {"linkedin", "https://uk.linkedin.com/in/alex"},
+      {"x", "https://X.COM/alex"},
+      {"x", "http://www.x.com/alex"},
+      {"x", "https://twitter.com/alex"},
+      {"x", "https://www.TWITTER.COM/alex?lang=en"}
+    ]
+
+    methods = Enum.map(links, fn {type, value} -> %{type: type, label: "", value: "  #{value}  ", visibility: "company"} end)
+
+    assert {200, %{revision: 1, methods: saved}} = save(ctx, 0, methods)
+    assert Enum.map(saved, &{&1.type, &1.value}) == links
+  end
+
+  test "invalid social profile URLs do not replace saved contact methods or advance the revision", ctx do
+    method = %{type: "linkedin", label: "", value: "https://www.linkedin.com/in/alex", visibility: "company"}
+    assert {200, %{revision: 1, methods: [%{id: id}]}} = save(ctx, 0, [method])
+
+    invalid_links = [
+      {"linkedin", "linkedin.com/in/alex"},
+      {"linkedin", "https:///linkedin.com/in/alex"},
+      {"linkedin", "https://linkedin.com/in/al ex"},
+      {"linkedin", "https://linkedin.com/in/alex%ZZ"},
+      {"linkedin", "https://linkedin.com:99999/in/alex"},
+      {"linkedin", "https://linkedin.com.evil.example/in/alex"},
+      {"linkedin", "https://notlinkedin.com/in/alex"},
+      {"linkedin", "https://jobs..linkedin.com/in/alex"},
+      {"linkedin", "ftp://linkedin.com/in/alex"},
+      {"linkedin", "https://linkedin.com?trk=public_profile"},
+      {"linkedin", "https://linkedin.com/in/%2E%2E"},
+      {"x", "https://x.com/"},
+      {"x", "https://api.x.com/alex"},
+      {"x", "https://linkedin.com/in/alex"},
+      {"x", "https://user:password@twitter.com/alex"},
+      {"x", "https://@x.com/alex"},
+      {"x", "https://x.com/" <> String.duplicate("a", 2048)}
+    ]
+
+    for {type, value} <- invalid_links do
+      assert {400, _} = save(ctx, 1, [Map.merge(method, %{id: id, type: type, value: value})])
+    end
+
+    assert {200, %{revision: 1, methods: [%{id: ^id, type: "linkedin", value: "https://www.linkedin.com/in/alex"}]}} =
+             query(ctx.conn, [:people, :get_contact_details], %{id: Paths.person_id(ctx.creator)})
+  end
+
   test "the owner can clear a custom label", ctx do
     method = %{type: "email", label: "Work", value: "mail@example.com", visibility: "company"}
     assert {200, %{revision: 1, methods: [%{id: id, label: "Work"}]}} = save(ctx, 0, [method])

@@ -3322,7 +3322,18 @@ export type MilestoneOpenTasksResolutionAction = "move_to_no_milestone" | "set_s
 export type MilestoneStatus = "pending" | "done";
 
 export type ProfileContactMethodType =
-  "phone" | "email" | "slack" | "whatsapp" | "telegram" | "signal" | "discord" | "microsoft_teams" | "github" | "other";
+  | "phone"
+  | "email"
+  | "slack"
+  | "whatsapp"
+  | "telegram"
+  | "signal"
+  | "discord"
+  | "microsoft_teams"
+  | "github"
+  | "linkedin"
+  | "x"
+  | "other";
 
 export type ProfileContactVisibility = "selected_people" | "company";
 

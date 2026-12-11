@@ -22,15 +22,15 @@ defmodule OperatelyWeb.Api.People.GetContactDetailsTest do
 
     viewer = Factory.log_in_person(ctx, :selected)
     assert {200, %{revision: nil, methods: [selected, company]}} = get_details(viewer, id)
-    assert selected.type == "github"
-    assert selected.value == "Alex-Personal"
+    assert selected.type == "linkedin"
+    assert selected.value == "https://www.linkedin.com/in/alex-personal"
     assert selected[:viewer_ids] == nil
     assert selected[:visibility] == nil
-    assert company.type == "github"
-    assert company.value == "Alex-Dev"
+    assert company.type == "linkedin"
+    assert company.value == "https://www.linkedin.com/in/alex-dev"
 
     admin = Factory.log_in_person(ctx, :admin)
-    assert {200, %{methods: [%{type: "github", value: "Alex-Dev"}]}} = get_details(admin, id)
+    assert {200, %{methods: [%{type: "linkedin", value: "https://www.linkedin.com/in/alex-dev"}]}} = get_details(admin, id)
   end
 
   test "company-wide methods exclude outside collaborators", ctx do
@@ -54,8 +54,8 @@ defmodule OperatelyWeb.Api.People.GetContactDetailsTest do
 
   defp save_methods(ctx) do
     ContactDetails.replace(ctx.creator, 0, [
-      %{type: :github, label: "Selected", value: "Alex-Personal", viewer_ids: [ctx.selected.id]},
-      %{type: :github, label: "Company", value: "Alex-Dev", visibility: :company}
+      %{type: :linkedin, label: "Selected", value: "https://www.linkedin.com/in/alex-personal", viewer_ids: [ctx.selected.id]},
+      %{type: :linkedin, label: "Company", value: "https://www.linkedin.com/in/alex-dev", visibility: :company}
     ])
   end
 end

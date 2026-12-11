@@ -42,7 +42,27 @@ const github: ProfileContactMethod = {
   visibility: "company",
 };
 
-export const Viewer: Story = { args: { methods: [workEmail, github] } };
+const linkedin: ProfileContactMethod = {
+  __typename: "contact_method",
+  id: "linkedin",
+  type: "linkedin",
+  label: "",
+  value: "https://www.linkedin.com/in/alex",
+  preferred: false,
+  visibility: "company",
+};
+
+const x: ProfileContactMethod = {
+  __typename: "contact_method",
+  id: "x",
+  type: "x",
+  label: "",
+  value: "https://twitter.com/alex",
+  preferred: false,
+  visibility: "company",
+};
+
+export const Viewer: Story = { args: { methods: [workEmail, github, linkedin, x] } };
 
 export const Owner: Story = {
   args: {
