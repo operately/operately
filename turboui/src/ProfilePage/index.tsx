@@ -14,7 +14,7 @@ import {
 
 import { PageNew } from "../Page";
 import { Tabs, useTabs } from "../Tabs";
-import { AboutMe, Colleagues, Contact, PageHeader } from "./components";
+import { AboutMe, Colleagues, PageHeader } from "./components";
 
 import type { FormattedTimePreferences } from "../FormattedTime";
 import type { TaskPage } from "../TaskPage";
@@ -58,6 +58,7 @@ export namespace ProfilePage {
     viewer: Person | null;
 
     aboutMe?: string | null;
+    contactDetails?: React.ReactNode;
     mentionedPersonLookup: MentionedPersonLookupFn;
     taskList: TaskListInteraction;
     formattedTimePreferences: FormattedTimePreferences;
@@ -225,7 +226,7 @@ function About(props: ProfilePage.Props) {
             mentionedPersonLookup={props.mentionedPersonLookup}
           />
         )}
-        <Contact person={props.person} />
+        {props.contactDetails}
         <Colleagues {...props} />
       </div>
     </div>

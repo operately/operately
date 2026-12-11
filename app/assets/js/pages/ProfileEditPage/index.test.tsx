@@ -84,6 +84,7 @@ function props(): ProfileEditPage.Props {
 it.each([true, false])("saves the profile and returns to the correct page (self: %s)", async (self) => {
   if (!self) jest.mocked(useMe).mockReturnValue({ ...person, id: "admin1" } as ReturnType<typeof useMe>);
   await mountPage();
+  expect(Boolean(props().contactDetails)).toBe(self);
   act(() => {
     props().onFullNameChange(" Updated ");
     props().onManagerChange({ id: "manager2", fullName: "Manager", avatarUrl: null });

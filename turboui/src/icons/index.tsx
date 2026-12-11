@@ -32,6 +32,7 @@ import IconCalendar from "@tabler/icons-react/dist/esm/icons/IconCalendar.mjs";
 import IconCalendarEvent from "@tabler/icons-react/dist/esm/icons/IconCalendarEvent.mjs";
 import IconCalendarMinus from "@tabler/icons-react/dist/esm/icons/IconCalendarMinus.mjs";
 import IconCalendarPlus from "@tabler/icons-react/dist/esm/icons/IconCalendarPlus.mjs";
+import IconCamera from "@tabler/icons-react/dist/esm/icons/IconCamera.mjs";
 import IconChartLine from "@tabler/icons-react/dist/esm/icons/IconChartLine.mjs";
 import IconPin from "@tabler/icons-react/dist/esm/icons/IconPin.mjs";
 import IconChartColumn from "@tabler/icons-react/dist/esm/icons/IconChartColumn.mjs";
@@ -207,6 +208,7 @@ export {
   IconCalendarEvent,
   IconCalendarMinus,
   IconCalendarPlus,
+  IconCamera,
   IconChartColumn,
   IconChartLine,
   IconPin,

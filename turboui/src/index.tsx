@@ -167,6 +167,8 @@ export { PrivacyField } from "./PrivacyField";
 export { PrivacyIndicator, SpacePrivacyIndicator } from "./PrivacyIndicator";
 export type { SpacePrivacyIndicatorProps } from "./PrivacyIndicator";
 export { ProfileEditPage } from "./ProfileEditPage";
+export { ProfileContactDetails } from "./ProfileContactDetails";
+export type { ProfileContactDetailsProps } from "./ProfileContactDetails";
 export { ProfilePage } from "./ProfilePage";
 export { ProjectField } from "./ProjectField";
 export { ProjectPage } from "./ProjectPage";

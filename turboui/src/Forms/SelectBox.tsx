@@ -1,3 +1,4 @@
+import { portalPosition, useEmbedding } from "../Embedding";
 import { useSelectLocalization } from "../SelectLocalization";
 import * as React from "react";
 import Select, { type StylesConfig } from "react-select";
@@ -19,7 +20,8 @@ export function SelectBox(props: SelectBoxProps) {
   );
 }
 
-function SelectBoxInput({ field, placeholder, options }: SelectBoxProps) {
+function SelectBoxInput({ field, placeholder, options, portalMenu, searchable, maxMenuHeight }: SelectBoxProps) {
+  const embedding = useEmbedding();
   const localization = useSelectLocalization<SelectBoxOption>();
   const [value, setValue] = useFieldValue(field);
   const error = useFieldError(field);
@@ -28,6 +30,14 @@ function SelectBoxInput({ field, placeholder, options }: SelectBoxProps) {
     <div data-test-id={createTestId(field)} className="min-w-0 flex-1">
       <Select
         {...localization}
+        inputId={field}
+        isSearchable={searchable}
+        maxMenuHeight={maxMenuHeight}
+        menuPosition={portalMenu ? "fixed" : undefined}
+        menuPlacement={portalMenu ? "auto" : undefined}
+        menuPortalTarget={
+          portalMenu && typeof document !== "undefined" ? (embedding?.portalContainer ?? document.body) : undefined
+        }
         unstyled={true}
         className="min-w-0 flex-1"
         placeholder={placeholder ?? localization.placeholder}
@@ -42,7 +52,7 @@ function SelectBoxInput({ field, placeholder, options }: SelectBoxProps) {
             option.label
           )
         }
-        styles={selectBoxStyles()}
+        styles={selectBoxStyles(embedding?.portalContainer)}
       />
     </div>
   );
@@ -75,8 +85,16 @@ function selectBoxOptionStyles({ isFocused }: { isFocused: boolean }) {
   });
 }
 
-function selectBoxStyles(): StylesConfig<SelectBoxOption, false> {
+function selectBoxStyles(container?: HTMLElement): StylesConfig<SelectBoxOption, false> {
   return {
+    menuPortal: (provided) => ({
+      ...provided,
+      ...portalPosition(
+        { left: Number(provided.left), top: Number(provided.top), width: Number(provided.width) },
+        container,
+      ),
+      zIndex: 60,
+    }),
     valueContainer: (provided) => ({ ...provided, minWidth: 0 }),
     singleValue: (provided) => ({
       ...provided,
