@@ -1,5 +1,6 @@
 defmodule Operately.Support.Features.ResourceHubDocumentSteps do
   use Operately.FeatureCase
+  use Operately.Support.Notifications
 
   alias Operately.ResourceHubs.{Document, DocumentVersion, ResourceHub, Node}
   alias Operately.Notifications.SubscriptionList
@@ -214,12 +215,33 @@ defmodule Operately.Support.Features.ResourceHubDocumentSteps do
   end
 
   step :edit_document, ctx, attrs do
+    ctx
+    |> open_document_editor()
+    |> save_document_edits(attrs)
+  end
+
+  step :edit_document_without_notifying, ctx, attrs do
+    ctx
+    |> open_document_editor()
+    |> UI.assert_has(css: ~s([data-test-id="subscribe-all"]:checked))
+    |> UI.click(testid: "subscribe-specific-people")
+    |> UI.find(UI.query(testid: "subscribers-selection-modal"), &UI.click(&1, testid: "cancel"))
+    |> UI.assert_has(css: ~s([data-test-id="subscribe-all"]:checked))
+    |> UI.click(testid: "subscribe-no-one")
+    |> save_document_edits(attrs)
+  end
+
+  defp open_document_editor(ctx) do
     {:ok, node} = Node.get(:system, type: :document, opts: [preload: :document])
 
     ctx
     |> UI.click(testid: "edit-document-link")
     |> UI.assert_page(Paths.edit_document_path(ctx.company, node.document))
     |> UI.sleep(500)
+  end
+
+  defp save_document_edits(ctx, attrs) do
+    ctx
     |> UI.fill(testid: "title", with: attrs.name)
     |> UI.fill_rich_text(attrs.content)
     |> UI.click(testid: "submit")
@@ -466,6 +488,11 @@ defmodule Operately.Support.Features.ResourceHubDocumentSteps do
       author: ctx.creator,
       action: "Added: #{document_name}"
     })
+  end
+
+  step :refute_document_edited_notification_sent, ctx do
+    assert notifications_count(action: "resource_hub_document_edited") == 0
+    ctx
   end
 
   step :assert_document_copied_notification_sent, ctx, attrs do

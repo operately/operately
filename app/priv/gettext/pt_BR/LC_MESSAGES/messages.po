@@ -5571,8 +5571,8 @@ msgid "A new task named %{task_name} was created in this project."
 msgstr "Uma nova tarefa chamada %{task_name} foi criada neste projeto."
 
 #.elixir
+#: lib/operately_web/api/documents/update.ex:50
 #: lib/operately_web/api/documents/restore_version.ex:57
-#: lib/operately_web/api/documents/update.ex:44
 #: lib/operately_web/api/inline_threads/create.ex:41
 msgid "A newer version of this document exists"
 msgstr "Existe uma versão mais recente deste documento"
@@ -6658,6 +6658,11 @@ msgstr "Todos os espaços"
 #~ #: ../turboui/src/CuratedTemplates/CatalogPage.tsx:79
 #~ msgid "All templates"
 #~ msgstr "Todos os Templates"
+
+#.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:126
+msgid "All subscribers"
+msgstr "Todos os inscritos"
 
 #.frontend
 #: assets/js/models/search/useCompanySearch.ts:195
@@ -8072,6 +8077,7 @@ msgid "Check the diagram source and try again."
 msgstr "Verifique o código-fonte do diagrama e tente novamente."
 
 #.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:103
 #: assets/js/pages/ProjectCheckInEditPage/page.tsx:86
 #: assets/js/pages/ProjectCheckInNewPage/page.tsx:68
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:42
@@ -8081,7 +8087,6 @@ msgstr "Verifique o código-fonte do diagrama e tente novamente."
 #: assets/js/pages/ProjectTemplateEditLinkPage/index.tsx:42
 #: assets/js/pages/ProjectTemplateNewDocumentPage/index.tsx:35
 #: assets/js/pages/ProjectTemplateNewLinkPage/index.tsx:38
-#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:101
 #: assets/js/pages/ResourceHubEditFilePage/page.tsx:47
 #: assets/js/pages/ResourceHubEditLinkPage/page.tsx:49
 #: assets/js/pages/ResourceHubNewDocumentPage/page.tsx:50
@@ -10845,8 +10850,8 @@ msgid "Document not created"
 msgstr "O documento não foi criado"
 
 #.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:103
 #: assets/js/pages/ProjectTemplateEditDocumentPage/index.tsx:42
-#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:101
 msgid "Document not updated"
 msgstr "O documento não foi atualizado"
 
@@ -11194,8 +11199,8 @@ msgid "Edit Discussion"
 msgstr "Editar discussão"
 
 #.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:109
 #: assets/js/pages/ProjectTemplateEditDocumentPage/index.tsx:49
-#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:107
 msgid "Edit Document"
 msgstr "Editar documento"
 
@@ -16193,7 +16198,7 @@ msgid "No new updates."
 msgstr "Nenhuma atualização nova."
 
 #.frontend
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:67
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:85
 #: ../turboui/src/TemplateProjectPage/DocsAndFiles.tsx:36
 msgid "No one"
 msgstr "Ninguém"
@@ -16831,7 +16836,7 @@ msgid "Only the S256 PKCE challenge method is supported."
 msgstr "Somente o método de desafio PKCE S256 é compatível."
 
 #.frontend
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:58
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:75
 msgid "Only the people I select"
 msgstr "Somente as pessoas que eu selecionar"
 
@@ -22264,21 +22269,21 @@ msgid "The %{name} tool is not implemented yet."
 msgstr "A ferramenta %{name} ainda não foi implementada."
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:122
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:120
 msgid "The 1 person contributing to %{name}"
 msgid_plural "All %{count} people contributing to %{name}"
 msgstr[0] "A pessoa que contribui para %{name}"
 msgstr[1] "Todas as %{count} pessoas que contribuem para %{name}"
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:126
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:124
 msgid "The 1 person who are members of the %{name} space"
 msgid_plural "All %{count} people who are members of the %{name} space"
 msgstr[0] "A pessoa que é membro do espaço %{name}"
 msgstr[1] "Todas as %{count} pessoas que são membros do espaço %{name}"
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:133
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:131
 msgid "The 1 person who have access to %{name}"
 msgid_plural "All %{count} people who have access to %{name}"
 msgstr[0] "A pessoa que tem acesso a %{name}"
@@ -25555,8 +25560,7 @@ msgid "What's your title?"
 msgstr "Qual é seu cargo?"
 
 #.frontend
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:41
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:97
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:33
 msgid "When I post this, notify:"
 msgstr "Quando eu publicar, notificar:"
 
@@ -25599,6 +25603,11 @@ msgstr "Quem é o gestor dessa pessoa?"
 #: ../turboui/src/ProfileEditPage/index.tsx:76
 msgid "Who is your manager?"
 msgstr "Quem é seu gestor?"
+
+#.frontend
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:33
+msgid "Who should be notified about this edit?"
+msgstr "Quem deve receber uma notificação sobre esta edição?"
 
 #.frontend
 #: assets/js/pages/ProjectPausePage/Form.tsx:58

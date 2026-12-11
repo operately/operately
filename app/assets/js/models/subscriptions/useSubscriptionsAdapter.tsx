@@ -7,15 +7,13 @@ import { compareIds } from "@/routes/paths";
 import { SubscribersSelector } from "turboui";
 
 type LabelContext =
-  | { projectName: string }
-  | { spaceName: string }
-  | { resourceHubName: string }
-  | { goalName: string };
+  { projectName: string } | { spaceName: string } | { resourceHubName: string } | { goalName: string };
 
 type UseSubscriptionsAdapterOpts = {
   notifyPrioritySubscribers?: boolean;
   ignoreMe?: boolean;
   sendNotificationsToEveryone?: boolean;
+  preselectSubscribedPeople?: boolean;
 } & LabelContext;
 
 interface SubscriptionsAdapterState extends SubscribersSelector.Props {
@@ -44,8 +42,8 @@ export function useSubscriptionsAdapter(
   );
 
   const initialSelectedSubscribers = useMemo(
-    () => findAlreadySelected(subscribers, alwaysNotify),
-    [subscribers, alwaysNotify],
+    () => (opts.preselectSubscribedPeople === false ? alwaysNotify : findAlreadySelected(subscribers, alwaysNotify)),
+    [subscribers, alwaysNotify, opts.preselectSubscribedPeople],
   );
 
   const [selectedSubscribers, setSelectedSubscribers] = useState<Subscriber[]>(initialSelectedSubscribers);

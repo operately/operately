@@ -423,9 +423,9 @@
         "goal",
         "milestone",
         "document",
+        "kpi",
         "project_check_in",
         "project_retrospective",
-        "kpi",
         "project_discussion",
         "goal_discussion",
         "goal_check_in",
@@ -4759,6 +4759,20 @@
           {
             "default": null,
             "name": "potential_subscribers",
+            "type": {
+              "item": {
+                "name": "subscriber",
+                "kind": "named"
+              },
+              "kind": "list"
+            },
+            "optional": true,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "edit_subscribers",
             "type": {
               "item": {
                 "name": "subscriber",
@@ -28668,6 +28682,17 @@
         },
         {
           "default": null,
+          "name": "include_edit_subscribers",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
+          "default": null,
           "name": "include_unread_notifications",
           "type": {
             "name": "boolean",
@@ -29865,6 +29890,20 @@
         {
           "default": null,
           "name": "subscriber_ids",
+          "type": {
+            "item": {
+              "name": "id",
+              "kind": "named"
+            },
+            "kind": "list"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
+        },
+        {
+          "default": null,
+          "name": "edit_notification_recipient_ids",
           "type": {
             "item": {
               "name": "id",

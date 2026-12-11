@@ -17,16 +17,17 @@ defmodule OperatelyWeb.Api.Documents.Update do
     field? :expected_version, :integer, null: true
     field? :send_notifications_to_everyone, :boolean, null: true
     field? :subscriber_ids, list_of(:id), null: true
+    field? :edit_notification_recipient_ids, list_of(:id), null: true
   end
 
   outputs do
     field? :document, :resource_hub_document, null: true
   end
 
-  def call(conn, inputs) do
+  def call(conn, inputs, opts \\ []) do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
-    |> run(:attrs, fn -> parse_attrs(inputs, conn.body_params) end)
+    |> run(:attrs, fn -> parse_attrs(inputs, conn.body_params, opts) end)
     |> run(:document, fn ctx -> find_document(ctx.me, ctx.attrs) end)
     |> run(:permissions, fn ctx -> Permissions.check(ctx.document.request_info.access_level, :can_edit_document, company_read_only: company_read_only(conn)) end)
     |> run(:operation, fn ctx -> ResourceHubDocumentEditing.run(ctx.me, ctx.document, ctx.attrs) end)
@@ -48,13 +49,8 @@ defmodule OperatelyWeb.Api.Documents.Update do
     end
   end
 
-  defp parse_attrs(inputs, body_params) do
-    # TurboConnect normalizes a null list to [], so use the request body to keep null distinct from an explicit empty list.
-    subscriber_ids =
-      case body_params do
-        %{"subscriber_ids" => nil} -> nil
-        _ -> inputs[:subscriber_ids]
-      end
+  defp parse_attrs(inputs, body_params, opts) do
+    subscriber_ids = optional_list(inputs, body_params, :subscriber_ids)
 
     subscription_attrs =
       if is_nil(inputs[:send_notifications_to_everyone]) and is_nil(subscriber_ids) do
@@ -66,7 +62,24 @@ defmodule OperatelyWeb.Api.Documents.Update do
         }
       end
 
-    {:ok, Map.merge(inputs, subscription_attrs)}
+    recipient_ids = optional_list(inputs, body_params, :edit_notification_recipient_ids)
+
+    attrs =
+      inputs
+      |> Map.merge(subscription_attrs)
+      |> Map.put(:edit_notification_recipients, recipient_ids || :all_subscribers)
+      |> Map.put(:draft_subscriptions_only, Keyword.get(opts, :draft_subscriptions_only, false))
+
+    {:ok, attrs}
+  end
+
+  defp optional_list(inputs, body_params, key) do
+    # TurboConnect decodes explicit null as [], so check the raw request to treat null as omitted.
+    # For edit notifications, null and omission mean all eligible subscribers. [] means no one.
+    case Map.get(body_params, Atom.to_string(key), :omitted) do
+      nil -> nil
+      _ -> inputs[key]
+    end
   end
 
   defp find_document(me, inputs) do

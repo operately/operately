@@ -7,6 +7,7 @@ defmodule Operately.ResourceHubs.Document do
   import Ecto.Query, only: [from: 2]
 
   alias Operately.Notifications
+  alias Operately.Notifications.{Subscriber, SubscribersLoader}
   alias Operately.Repo
   alias Operately.Repo.Getter.Profile
   alias Operately.ResourceHubs.{DocumentVersion, Parent}
@@ -40,6 +41,7 @@ defmodule Operately.ResourceHubs.Document do
     # populated with after load hooks
     field :access_context, :any, virtual: true
     field :potential_subscribers, :any, virtual: true
+    field :edit_subscribers, :any, virtual: true
     field :permissions, :any, virtual: true
     field :notifications, :any, virtual: true, default: []
     field :comments_count, :integer, virtual: true
@@ -83,14 +85,38 @@ defmodule Operately.ResourceHubs.Document do
   #
 
   def load_potential_subscribers(document = %__MODULE__{}) do
-    document = Parent.prepare_for_notifications(document)
+    document = preload_subscriber_data(document)
 
-    subs =
+    %{document | potential_subscribers: Subscriber.from_resource_hub_child(document)}
+  end
+
+  def load_edit_subscribers(%__MODULE__{state: :draft} = document) do
+    document = preload_subscriber_data(document)
+    %{document | edit_subscribers: Subscriber.from_resource_hub_child(document)}
+  end
+
+  def load_edit_subscribers(%__MODULE__{state: :published} = document) do
+    document = preload_subscriber_data(document)
+    people = Parent.notification_people(document.resource_hub)
+
+    subscriber_ids =
       document
-      |> Notifications.SubscribersLoader.preload_subscriptions()
-      |> Notifications.Subscriber.from_resource_hub_child()
+      |> SubscribersLoader.recipient_ids(people)
+      |> authorized_person_ids(id: document.id)
+      |> MapSet.new()
 
-    %{document | potential_subscribers: subs}
+    edit_subscribers =
+      document
+      |> Subscriber.from_resource_hub_child()
+      |> Enum.filter(&MapSet.member?(subscriber_ids, &1.person.id))
+
+    %{document | edit_subscribers: edit_subscribers}
+  end
+
+  defp preload_subscriber_data(document) do
+    document
+    |> Parent.prepare_for_notifications()
+    |> SubscribersLoader.preload_subscriptions()
   end
 
   def set_permissions(document = %__MODULE__{}, company_read_only \\ false) do
