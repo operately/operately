@@ -10,24 +10,15 @@ const RadioContext = React.createContext<RadioGroupContextDescriptor | null>(nul
 
 interface RadioGroupProps {
   name: string;
-  defaultValue: string;
+  value: string;
   onChange: (value: string) => void;
   children: React.ReactNode;
 }
 
-export function RadioGroup({ name, defaultValue, onChange, children }: RadioGroupProps) {
-  const [checked, setChecked] = React.useState<string | null>(defaultValue);
-
-  const changeChecked = (value: string) => {
-    setChecked(value);
-    onChange(value);
-  };
-
-  React.useEffect(() => {
-    setChecked(defaultValue);
-  }, [defaultValue]);
-
-  return <RadioContext.Provider value={{ name, checked, changeChecked }}>{children}</RadioContext.Provider>;
+export function RadioGroup({ name, value, onChange, children }: RadioGroupProps) {
+  return (
+    <RadioContext.Provider value={{ name, checked: value, changeChecked: onChange }}>{children}</RadioContext.Provider>
+  );
 }
 
 interface RadioProps {
@@ -56,7 +47,7 @@ interface InputElementProps {
 
 function InputElement({ value, testId, disabled }: InputElementProps) {
   const context = React.useContext(RadioContext);
-  
+
   if (!context) {
     throw new Error("Radio must be used within a RadioGroup");
   }

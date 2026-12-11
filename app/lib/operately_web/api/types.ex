@@ -2023,6 +2023,7 @@ defmodule OperatelyWeb.Api.Types do
     field? :reactions, list_of(:reaction), null: true
     field? :comments_count, :integer, null: true
     field? :potential_subscribers, list_of(:subscriber), null: true
+    field? :edit_subscribers, list_of(:subscriber), null: true
     field? :subscription_list, :subscription_list, null: true
     field? :notifications, list_of(:notification), null: true
     field? :path_to_document, list_of(:resource_hub_folder), null: true

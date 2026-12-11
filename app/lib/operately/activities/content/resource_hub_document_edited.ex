@@ -10,12 +10,15 @@ defmodule Operately.Activities.Content.ResourceHubDocumentEdited do
     belongs_to :node, Operately.ResourceHubs.Node
     belongs_to :document, Operately.ResourceHubs.Document
     field :content, :map
+
+    # Recipient IDs for this edit only
+    field :edit_notification_recipient_ids, {:array, :string}
   end
 
   def changeset(attrs) do
     %__MODULE__{}
     |> cast(attrs, __schema__(:fields))
-    |> validate_required(__schema__(:fields) -- [:project_id, :goal_id, :content])
+    |> validate_required(__schema__(:fields) -- [:project_id, :goal_id, :content, :edit_notification_recipient_ids])
   end
 
   def build(params) do
