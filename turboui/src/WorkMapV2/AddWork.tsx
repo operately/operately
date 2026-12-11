@@ -7,6 +7,7 @@ import {
   IconArrowUpRight,
   IconBook,
   IconBuilding,
+  IconChartLine,
   IconCheck,
   IconChevronRight,
   IconFileText,
@@ -24,6 +25,7 @@ import { ZeroState } from "../WorkMap/components/ZeroState";
 import type { ProjectTemplateSelection } from "../ProjectTemplateSelection";
 import type { WorkMapV2Item } from "./filterWorkMap";
 import { compareIds } from "../utils/ids";
+import { AddKpiModal, type NewWorkMapKpi } from "./AddKpiModal";
 
 const menuItemClass =
   "min-h-[35px] rounded-md !gap-2 !px-2.5 !text-[13px] !font-normal !text-content-base [&_svg]:size-3.5 [&_svg]:text-content-dimmed dark:data-[highlighted]:bg-[#3b4050]";
@@ -37,6 +39,7 @@ export interface WorkMapCreation {
   templates: (ProjectTemplateSelection.Template & { milestoneCount: number; taskCount: number })[];
   onCreateProjectTemplate?: AddItemModal.Props["onCreateProjectTemplate"];
   templateLibraryPath: string;
+  saveKpi: (kpi: NewWorkMapKpi) => Promise<void>;
   onFirstItemCreated?: AddItemModal.Props["onSaved"];
 }
 
@@ -51,6 +54,7 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
   } | null>(null);
   const addWorkButton = React.useRef<HTMLButtonElement>(null);
   const [choosing, setChoosing] = React.useState(false);
+  const [addingKpi, setAddingKpi] = React.useState(false);
 
   if (!creation) return {};
 
@@ -80,7 +84,7 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
       <Menu
         triggerRef={addWorkButton}
         onCloseAutoFocus={(event) => {
-          if (choosing || form) event.preventDefault();
+          if (choosing || form || addingKpi) event.preventDefault();
         }}
         testId="work-map-add-work"
         align="end"
@@ -107,6 +111,14 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
         >
           {t("Project from template…")}
         </MenuActionItem>
+        <MenuActionItem
+          testId="work-map-add-kpi"
+          className={menuItemClass}
+          icon={IconChartLine}
+          onClick={() => setAddingKpi(true)}
+        >
+          {t("KPI")}
+        </MenuActionItem>
         <MenuSeparator />
         <MenuLinkItem to={templateLibraryPath} className={menuItemClass} icon={IconBook}>
           <span className="flex items-center justify-between gap-2">
@@ -129,6 +141,17 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
     ),
     dialogs: (
       <>
+        {addingKpi && (
+          <AddKpiModal
+            space={creation.defaultSpace}
+            spaceSearch={creation.spaceSearch}
+            save={creation.saveKpi}
+            close={() => {
+              setAddingKpi(false);
+              addWorkButton.current?.focus();
+            }}
+          />
+        )}
         {choosing && (
           <TemplatePicker
             scopeName={scopeName}

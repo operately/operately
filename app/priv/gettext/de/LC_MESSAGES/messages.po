@@ -5957,6 +5957,12 @@ msgid "Add Goal"
 msgstr "Ziel hinzufügen"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:59
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:128
+msgid "Add KPI"
+msgstr "KPI hinzufügen"
+
+#.frontend
 #: assets/js/pages/SpaceAccessManagementPage/page.tsx:66
 msgid "Add Members"
 msgstr "Mitglieder hinzufügen"
@@ -12101,6 +12107,11 @@ msgstr "Produkt konnte nicht in Polar erstellt werden"
 #: assets/js/models/tasks/useSpaceTasksForTurboUi.tsx:110
 msgid "Failed to create task"
 msgstr "Aufgabe konnte nicht erstellt werden"
+
+#.frontend
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:51
+msgid "Failed to create the KPI."
+msgstr "Die KPI konnte nicht erstellt werden."
 
 #.frontend
 #: ../turboui/src/GoalAddForm/index.tsx:183
