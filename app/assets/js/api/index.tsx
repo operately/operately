@@ -2595,6 +2595,7 @@ export interface ResourceHubDocument {
   reactions?: Reaction[] | null;
   commentsCount?: number | null;
   potentialSubscribers?: Subscriber[] | null;
+  editSubscribers?: Subscriber[] | null;
   subscriptionList?: SubscriptionList | null;
   notifications?: Notification[] | null;
   pathToDocument?: ResourceHubFolder[] | null;
@@ -3852,6 +3853,7 @@ export interface DocumentsGetInput {
   includePermissions?: boolean | null;
   includeSubscriptionsList?: boolean | null;
   includePotentialSubscribers?: boolean | null;
+  includeEditSubscribers?: boolean | null;
   includeUnreadNotifications?: boolean | null;
   includePathToDocument?: boolean | null;
   includeVersionsCount?: boolean | null;
@@ -5376,6 +5378,7 @@ export interface DocumentsUpdateInput {
   expectedVersion?: number | null;
   sendNotificationsToEveryone?: boolean | null;
   subscriberIds?: Id[] | null;
+  editNotificationRecipientIds?: Id[] | null;
 }
 
 export interface DocumentsUpdateResult {

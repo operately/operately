@@ -5380,8 +5380,8 @@ msgid "A new task named %{task_name} was created in this project."
 msgstr ""
 
 #.elixir
+#: lib/operately_web/api/documents/update.ex:50
 #: lib/operately_web/api/documents/restore_version.ex:57
-#: lib/operately_web/api/documents/update.ex:44
 #: lib/operately_web/api/inline_threads/create.ex:41
 msgid "A newer version of this document exists"
 msgstr ""
@@ -6425,6 +6425,11 @@ msgstr ""
 #: assets/js/models/search/useCompanySearch.ts:179
 #: ../turboui/src/CompanyKpisPage/index.tsx:94
 msgid "All spaces"
+msgstr ""
+
+#.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:126
+msgid "All subscribers"
 msgstr ""
 
 #.frontend
@@ -7758,6 +7763,7 @@ msgid "Check the diagram source and try again."
 msgstr ""
 
 #.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:103
 #: assets/js/pages/ProjectCheckInEditPage/page.tsx:86
 #: assets/js/pages/ProjectCheckInNewPage/page.tsx:68
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:42
@@ -7767,7 +7773,6 @@ msgstr ""
 #: assets/js/pages/ProjectTemplateEditLinkPage/index.tsx:42
 #: assets/js/pages/ProjectTemplateNewDocumentPage/index.tsx:35
 #: assets/js/pages/ProjectTemplateNewLinkPage/index.tsx:38
-#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:101
 #: assets/js/pages/ResourceHubEditFilePage/page.tsx:47
 #: assets/js/pages/ResourceHubEditLinkPage/page.tsx:49
 #: assets/js/pages/ResourceHubNewDocumentPage/page.tsx:50
@@ -10392,8 +10397,8 @@ msgid "Document not created"
 msgstr ""
 
 #.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:103
 #: assets/js/pages/ProjectTemplateEditDocumentPage/index.tsx:42
-#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:101
 msgid "Document not updated"
 msgstr ""
 
@@ -10720,8 +10725,8 @@ msgid "Edit Discussion"
 msgstr ""
 
 #.frontend
+#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:109
 #: assets/js/pages/ProjectTemplateEditDocumentPage/index.tsx:49
-#: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:107
 msgid "Edit Document"
 msgstr ""
 
@@ -15440,7 +15445,7 @@ msgid "No new updates."
 msgstr ""
 
 #.frontend
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:67
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:85
 #: ../turboui/src/TemplateProjectPage/DocsAndFiles.tsx:36
 msgid "No one"
 msgstr ""
@@ -16048,7 +16053,7 @@ msgid "Only the S256 PKCE challenge method is supported."
 msgstr ""
 
 #.frontend
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:58
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:75
 msgid "Only the people I select"
 msgstr ""
 
@@ -21300,21 +21305,21 @@ msgid "The %{name} tool is not implemented yet."
 msgstr ""
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:122
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:120
 msgid "The 1 person contributing to %{name}"
 msgid_plural "All %{count} people contributing to %{name}"
 msgstr[0] ""
 msgstr[1] ""
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:126
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:124
 msgid "The 1 person who are members of the %{name} space"
 msgid_plural "All %{count} people who are members of the %{name} space"
 msgstr[0] ""
 msgstr[1] ""
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:133
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:131
 msgid "The 1 person who have access to %{name}"
 msgid_plural "All %{count} people who have access to %{name}"
 msgstr[0] ""
@@ -24414,8 +24419,7 @@ msgid "What's your title?"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:41
-#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:97
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:33
 msgid "When I post this, notify:"
 msgstr ""
 
@@ -24457,6 +24461,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/ProfileEditPage/index.tsx:76
 msgid "Who is your manager?"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/Subscriptions/SubscribersSelector.tsx:33
+msgid "Who should be notified about this edit?"
 msgstr ""
 
 #.frontend

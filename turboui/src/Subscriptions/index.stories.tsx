@@ -174,6 +174,34 @@ export const SubscribersSelectorNone: SubscribersSelectorStory = {
   },
 };
 
+function EditNotificationSelector({ subscribers }: Pick<SubscribersSelector.Props, "subscribers">) {
+  const [subscriptionType, setSubscriptionType] = useState<SubscribersSelector.SubscriptionOption>(
+    SubscribersSelector.SubscriptionOption.ALL,
+  );
+  const [selectedSubscribers, setSelectedSubscribers] = useState<SubscribersSelector.Subscriber[]>([]);
+
+  return (
+    <SubscribersSelector
+      mode="edit"
+      subscribers={subscribers}
+      selectedSubscribers={selectedSubscribers}
+      onSelectedSubscribersChange={setSelectedSubscribers}
+      subscriptionType={subscriptionType}
+      onSubscriptionTypeChange={setSubscriptionType}
+      alwaysNotify={[]}
+      allSubscribersLabel="All subscribers"
+    />
+  );
+}
+
+export const SubscribersSelectorEdit: SubscribersSelectorStory = {
+  render: () => <EditNotificationSelector subscribers={mockSubscribedPeople} />,
+};
+
+export const SubscribersSelectorEditWithoutSubscribers: SubscribersSelectorStory = {
+  render: () => <EditNotificationSelector subscribers={[]} />,
+};
+
 // CurrentSubscriptions Stories
 type CurrentSubscriptionsStory = StoryObj<typeof CurrentSubscriptions>;
 

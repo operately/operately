@@ -6,6 +6,12 @@ defmodule Operately.ResourceHubs.Notifications do
     find_subscribers(Document, document_id, opts) || []
   end
 
+  def get_document_edit_subscribers(document_id, opts \\ []) do
+    document_id
+    |> get_document_subscribers(opts)
+    |> Document.authorized_person_ids(id: document_id)
+  end
+
   def get_file_subscribers(file_ids, opts) do
     Enum.find_value(file_ids, [], &find_subscribers(File, &1, opts))
   end

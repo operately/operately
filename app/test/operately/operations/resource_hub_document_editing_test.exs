@@ -3,6 +3,8 @@ defmodule Operately.Operations.ResourceHubDocumentEditingTest do
   use Operately.Support.Notifications
 
   alias Operately.Access.Binding
+  alias Operately.Notifications
+  alias Operately.Notifications.Subscription
   alias Operately.Support.RichText
 
   setup ctx do
@@ -60,6 +62,29 @@ defmodule Operately.Operations.ResourceHubDocumentEditingTest do
     {:ok, _} = Operately.Operations.ResourceHubDocumentEditing.run(ctx.creator, document, @attrs)
 
     assert get_activity(document, @action)
+  end
+
+  test "a queued edit for all subscribers skips later subscribers and opt-outs", ctx do
+    document = create_document(ctx, false, [ctx.mike.id, ctx.bob.id])
+    attrs = Map.put(@attrs, :edit_notification_recipients, :all_subscribers)
+
+    assert {:ok, _} = Oban.Testing.with_testing_mode(:manual, fn ->
+      Operately.Operations.ResourceHubDocumentEditing.run(ctx.creator, document, attrs)
+    end)
+
+    bob_subscription = Repo.get_by!(Subscription, subscription_list_id: document.subscription_list_id, person_id: ctx.bob.id)
+    assert {:ok, _} = Notifications.update_subscription(bob_subscription, %{canceled: true})
+
+    assert {:ok, _} = Notifications.create_subscription(%{
+      subscription_list_id: document.subscription_list_id,
+      person_id: ctx.jane.id,
+      type: :joined,
+    })
+
+    activity = get_activity(document, @action)
+    dispatch_activity_notifications(activity.id)
+
+    assert Enum.map(fetch_notifications(activity.id), & &1.person_id) == [ctx.mike.id]
   end
 
   test "Editing document doesn't send notifications to anyone when there are no mentions", ctx do

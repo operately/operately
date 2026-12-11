@@ -86,7 +86,9 @@ defmodule Operately.Support.CliE2E.Documents.UpdateSteps do
         "--name",
         "CLI updated document",
         "--content",
-        "Updated document content"
+        "Updated document content",
+        "--edit-notification-recipient-ids",
+        "[]"
       ])
 
     Map.put(ctx, :cli_result, result)

@@ -2499,6 +2499,7 @@ export interface ResourceHubDocument {
   reactions?: Reaction[] | null;
   commentsCount?: number | null;
   potentialSubscribers?: Subscriber[] | null;
+  editSubscribers?: Subscriber[] | null;
   subscriptionList?: SubscriptionList | null;
   notifications?: Notification[] | null;
   pathToDocument?: ResourceHubFolder[] | null;
