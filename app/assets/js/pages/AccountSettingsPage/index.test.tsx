@@ -38,6 +38,7 @@ const wrapper = ({ children }: React.PropsWithChildren) => (
 beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
+  window.localStorage.clear();
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
   jest.mocked(useMe).mockReturnValue(person as ReturnType<typeof useMe>);
@@ -64,7 +65,17 @@ it("loads the saved preferences", async () => {
     language: "de",
     timezone: "Europe/Berlin",
     timeFormat: "hour_24",
+    openDesktopLinks: false,
   });
+});
+
+it("changes the previously saved desktop link preference for this browser", async () => {
+  window.localStorage.setItem("prefer-operately-desktop-links", "true");
+  await mountPage();
+  expect(props().preferences.openDesktopLinks).toBe(true);
+
+  await act(() => props().onSave({ ...props().preferences, openDesktopLinks: false }));
+  expect(window.localStorage.getItem("prefer-operately-desktop-links")).toBe("false");
 });
 
 it.each([null, ""])("preserves an unset timezone (%p) when saving other preferences", async (timezone) => {

@@ -64,6 +64,25 @@ it("saves theme, timezone, and clock format together", async () => {
   );
 });
 
+it("saves the desktop link switch with the other preferences", async () => {
+  const { onSave } = renderPage({
+    preferences: {
+      theme: "system",
+      language: "en",
+      timezone: "Europe/Berlin",
+      timeFormat: "automatic",
+      openDesktopLinks: false,
+    },
+  });
+
+  const desktopLinks = screen.getByRole("switch");
+  expect(desktopLinks).not.toBeChecked();
+  fireEvent.click(desktopLinks);
+  expect(desktopLinks).toBeChecked();
+  fireEvent.click(screen.getByTestId("submit"));
+  await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ openDesktopLinks: true })));
+});
+
 it("retains the draft after a failed save and allows retrying", async () => {
   const onSave = jest.fn().mockRejectedValueOnce(new Error("Failed")).mockResolvedValue(undefined);
   const log = jest.spyOn(console, "error").mockImplementation(() => {});

@@ -5,6 +5,7 @@ import type { AccountTheme, Language, TimeFormat } from "../ApiTypes";
 import * as Forms from "../Forms";
 import { Dropdown } from "../FormElements/Dropdown";
 import { Page } from "../Page";
+import { SwitchToggle } from "../SwitchToggle";
 import { translationText } from "../i18n";
 import { IconSun, IconMoon, IconDeviceLaptop } from "../icons";
 
@@ -14,6 +15,7 @@ export namespace AccountSettingsPage {
     language: Language;
     timezone: string;
     timeFormat: TimeFormat;
+    openDesktopLinks?: boolean;
   };
 
   export interface Props {
@@ -83,6 +85,7 @@ export function AccountSettingsPage(props: AccountSettingsPage.Props) {
                   { id: "hour_24", name: t("24-hour clock") },
                 ]}
               />
+              {props.preferences.openDesktopLinks !== undefined && <DesktopLinkPreference />}
             </Forms.FieldGroup>
           </fieldset>
           <Forms.FormError message={t("Could not save all preferences. Please try again.")} />
@@ -90,6 +93,23 @@ export function AccountSettingsPage(props: AccountSettingsPage.Props) {
         </Forms.Form>
       </div>
     </Page>
+  );
+}
+
+function DesktopLinkPreference() {
+  const { t } = useTranslation();
+  const [value, setValue] = Forms.useFieldValue<boolean>("openDesktopLinks");
+
+  return (
+    <div className="space-y-2">
+      <SwitchToggle
+        label={t("Always open links in desktop app")}
+        value={value ?? false}
+        setValue={setValue}
+        testId="open-desktop-links"
+      />
+      <p className="text-sm text-content-dimmed">{t("This setting applies to this browser.")}</p>
+    </div>
   );
 }
 

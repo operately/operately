@@ -8,22 +8,25 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:70
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:102
 msgid "Return to the Operately desktop app."
 msgstr "Kehren Sie zur Operately-Desktop-App zurück."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:59
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:62
 msgid "Sign in to the desktop app as %{email}?"
 msgstr "Als %{email} in der Desktop-App anmelden?"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:43
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:46
 msgid "Sign in with your browser"
 msgstr "Im Browser anmelden"
 
+#.elixir
 #.frontend
+#: ../turboui/src/AccountSettingsPage/index.tsx:106
 #: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:66
 msgid "Always open links in desktop app"
 msgstr "Immer in der Desktop-App öffnen"
 
@@ -39,12 +42,12 @@ msgid "Open in desktop app"
 msgstr "In der Desktop-App öffnen"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:50
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:53
 msgid "Open"
 msgstr "Öffnen"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:53
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:56
 msgid "Sign in with the account that received this notification."
 msgstr "Melde dich mit dem Konto an, das diese Benachrichtigung erhalten hat."
 
@@ -5136,7 +5139,7 @@ msgid "10 minutes"
 msgstr "10 Minuten"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:82
+#: ../turboui/src/AccountSettingsPage/index.tsx:84
 msgid "12-hour clock"
 msgstr "12-Stunden-Format"
 
@@ -5168,7 +5171,7 @@ msgid "2. What's new since the last check-in?"
 msgstr "2. Was gibt es seit dem letzten Check-in Neues?"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:83
+#: ../turboui/src/AccountSettingsPage/index.tsx:85
 msgid "24-hour clock"
 msgstr "24-Stunden-Format"
 
@@ -5678,7 +5681,7 @@ msgstr "Konto nicht gefunden"
 #.elixir
 #.frontend
 #: ../turboui/src/CompanyNavigation/User.tsx:54
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:36
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:39
 msgid "Accounts on this device"
 msgstr "Konten auf diesem Gerät"
 
@@ -6586,12 +6589,12 @@ msgid "Already have an account? <actionLink>Sign in</actionLink>"
 msgstr "Du hast bereits ein Konto? <actionLink>Anmelden</actionLink>"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:62
+#: ../turboui/src/AccountSettingsPage/index.tsx:64
 msgid "Always Dark"
 msgstr "Immer dunkel"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:61
+#: ../turboui/src/AccountSettingsPage/index.tsx:63
 msgid "Always Light"
 msgstr "Immer hell"
 
@@ -7044,7 +7047,7 @@ msgstr "Authentifizierung abgeschlossen. Kehre zur CLI zurück, um die Einrichtu
 
 #.elixir
 #: lib/operately_web/controllers/account_oauth_controller.ex:76
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:72
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:104
 msgid "Authentication failed"
 msgstr "Authentifizierung fehlgeschlagen"
 
@@ -7109,7 +7112,7 @@ msgid "Authors cannot acknowledge their own retrospectives"
 msgstr "Eigene Rückblicke können nicht als gelesen bestätigt werden"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:81
+#: ../turboui/src/AccountSettingsPage/index.tsx:83
 msgid "Automatic"
 msgstr "Automatisch"
 
@@ -7122,7 +7125,7 @@ msgstr "Die Profilbilddatei ist zu groß"
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:95
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:90
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:45
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:48
 msgid "Back"
 msgstr "Zurück"
 
@@ -8518,7 +8521,7 @@ msgid "Collecting Rows"
 msgstr "Zeilen werden gesammelt"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:59
+#: ../turboui/src/AccountSettingsPage/index.tsx:61
 msgid "Color Mode"
 msgstr "Farbmodus"
 
@@ -9368,8 +9371,8 @@ msgid "Could not rename Resource Hub. Try again."
 msgstr "Der Ressourcen-Hub konnte nicht umbenannt werden. Versuche es erneut."
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:42
-#: ../turboui/src/AccountSettingsPage/index.tsx:88
+#: ../turboui/src/AccountSettingsPage/index.tsx:44
+#: ../turboui/src/AccountSettingsPage/index.tsx:91
 msgid "Could not save all preferences. Please try again."
 msgstr "Nicht alle Einstellungen konnten gespeichert werden. Bitte versuche es erneut."
 
@@ -9614,7 +9617,7 @@ msgid "Create a template"
 msgstr "Vorlage erstellen"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:44
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:47
 msgid "Create an account"
 msgstr "Konto erstellen"
 
@@ -13108,15 +13111,15 @@ msgstr "Mit diesem Link stimmt etwas nicht. Prüfe ihn oder bitte die Person, vo
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:48
 #: ../turboui/src/AccountPage/index.tsx:85
 #: ../turboui/src/AccountSecurityPage/index.tsx:21
-#: ../turboui/src/AccountSettingsPage/index.tsx:45
+#: ../turboui/src/AccountSettingsPage/index.tsx:47
 #: ../turboui/src/CompanyAdminPage/index.tsx:53
+#: ../turboui/src/CompanyNavigation/index.tsx:116
+#: ../turboui/src/CompanyNavigation/index.tsx:233
 #: ../turboui/src/HomePage/index.tsx:20
 #: ../turboui/src/ProfileEditPage/index.tsx:84
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:23
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:53
 #: assets/js/pages/ProjectTemplatesPage/index.tsx:74
-#: ../turboui/src/CompanyNavigation/index.tsx:116
-#: ../turboui/src/CompanyNavigation/index.tsx:233
 msgid "Home"
 msgstr "Startseite"
 
@@ -13969,7 +13972,7 @@ msgid "Label (optional)"
 msgstr "Bezeichnung (optional)"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:70
+#: ../turboui/src/AccountSettingsPage/index.tsx:72
 msgid "Language"
 msgstr "Sprache"
 
@@ -15068,9 +15071,9 @@ msgstr "Beispiel für eine Änderung (POST)"
 
 #.frontend
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:49
-#: ../turboui/src/AccountPage/index.tsx:90
 #: ../turboui/src/AccountPage/index.tsx:110
-#: ../turboui/src/AccountSettingsPage/index.tsx:46
+#: ../turboui/src/AccountPage/index.tsx:90
+#: ../turboui/src/AccountSettingsPage/index.tsx:48
 msgid "My Account"
 msgstr "Mein Konto"
 
@@ -17438,7 +17441,7 @@ msgstr "Veröffentlicht: %{title}"
 #~ msgstr "Einstellungen"
 
 #.frontend
-#: assets/js/pages/AccountSettingsPage/index.tsx:52
+#: assets/js/pages/AccountSettingsPage/index.tsx:65
 msgid "Preferences saved"
 msgstr "Einstellungen gespeichert"
 
@@ -19442,7 +19445,7 @@ msgid "Saas Admin Panel"
 msgstr "Instanzverwaltung"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:65
+#: ../turboui/src/AccountSettingsPage/index.tsx:67
 msgid "Same as System"
 msgstr "Wie System"
 
@@ -19472,7 +19475,7 @@ msgstr "Speichern"
 
 #.frontend
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:155
-#: ../turboui/src/AccountSettingsPage/index.tsx:89
+#: ../turboui/src/AccountSettingsPage/index.tsx:92
 #: ../turboui/src/CommentSection/CommentItem.tsx:401
 #: ../turboui/src/DiscussionEditPage/index.tsx:42
 #: ../turboui/src/DiscussionEditPage/index.tsx:67
@@ -20294,10 +20297,10 @@ msgstr "Fälligkeit festlegen"
 
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:55
-#: ../turboui/src/AccountSettingsPage/index.tsx:50
 #: ../turboui/src/AccountSettingsPage/index.tsx:52
-#: ../turboui/src/TaskBoard/components/TasksMenu.tsx:45
+#: ../turboui/src/AccountSettingsPage/index.tsx:54
 #: ../turboui/src/CompanyNavigation/User.tsx:95
+#: ../turboui/src/TaskBoard/components/TasksMenu.tsx:45
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -20482,7 +20485,7 @@ msgstr "Registrieren und %{companyName} beitreten"
 #.frontend
 #: assets/js/pages/LoginPage/index.tsx:174
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:312
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:60
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:70
 msgid "Sign in"
 msgstr "Anmelden"
 
@@ -20502,7 +20505,7 @@ msgid "Sign in with Google"
 msgstr "Mit Google anmelden"
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:68
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:100
 msgid "Sign out in this browser and use another account"
 msgstr "In diesem Browser abmelden und ein anderes Konto verwenden"
 
@@ -22540,7 +22543,7 @@ msgid "This account cannot be demoted because it is the last site admin. Promote
 msgstr "Diesem Konto können die Instanz-Adminrechte nicht entzogen werden, weil es das letzte Konto mit diesen Rechten ist. Erteile sie zuerst einem anderen Konto."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:33
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:36
 msgid "This account is no longer signed in on this device."
 msgstr "Dieses Konto ist auf diesem Gerät nicht mehr angemeldet."
 
@@ -23057,6 +23060,11 @@ msgstr "Dadurch werden der aktuelle Titel und Inhalt durch die ausgewählte Vers
 msgid "This request is no longer active. Review your current email or request a new code."
 msgstr "Diese Anfrage ist nicht mehr aktiv. Prüfe deine aktuelle E-Mail-Adresse oder fordere einen neuen Code an."
 
+#.frontend
+#: ../turboui/src/AccountSettingsPage/index.tsx:111
+msgid "This setting applies to this browser."
+msgstr "Diese Einstellung gilt für diesen Browser."
+
 #.elixir
 #: lib/operately_web/api/wrappers/docs_and_files/hub_scope.ex:92
 msgid "This space has no available default resource hub. Retry with resource_hub_id from the available hubs."
@@ -23195,7 +23203,7 @@ msgid "Time"
 msgstr "Uhrzeit"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:79
+#: ../turboui/src/AccountSettingsPage/index.tsx:81
 msgid "Time format"
 msgstr "Zeitformat"
 
@@ -23248,7 +23256,7 @@ msgid "Timeline data not available"
 msgstr "Zeitleistendaten nicht verfügbar"
 
 #.frontend
-#: ../turboui/src/AccountSettingsPage/index.tsx:73
+#: ../turboui/src/AccountSettingsPage/index.tsx:75
 msgid "Timezone"
 msgstr "Zeitzone"
 
@@ -23464,15 +23472,15 @@ msgstr "Nur vertrauenswürdige E-Mail-Domains"
 
 #.elixir
 #.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:169
 #: ../turboui/src/InfiniteScroll/index.tsx:117
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:80
+#: ../turboui/src/WorkMapV2/PinManager.tsx:223
 #: assets/js/pages/CompanyWorkMapPage/page.tsx:46
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
 #: assets/js/pages/SpaceWorkMapPage/page.tsx:49
 #: assets/js/pages/WorkMapV2Page/useCreation.ts:69
-#: ../turboui/src/WorkMapV2/PinManager.tsx:223
-#: ../turboui/src/CompanyKpisPage/index.tsx:169
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:73
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:105
 msgid "Try again"
 msgstr "Erneut versuchen"
 
@@ -25264,6 +25272,11 @@ msgstr "Du bist verantwortlich für: %{contributor_responsibility}"
 msgid "You are viewing this account as support staff."
 msgstr "Du siehst dieses Konto als Supportmitarbeiter."
 
+#.elixir
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:68
+msgid "You can change this later in Settings."
+msgstr "Sie können dies später in den Einstellungen ändern."
+
 #.frontend
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:184
 msgid "You can edit the due date, status, and target values for up to 3 days after submitting your check-in. After that, they’re locked in to keep the history clear and decisions accountable. Need to make a changes? Leave a comment or create a new check-in."
@@ -25637,7 +25650,7 @@ msgid "Your confirmation code is below. Enter it in Operately to confirm your em
 msgstr "Dein Bestätigungscode steht unten. Gib ihn in Operately ein, um deine E-Mail-Adresse zu bestätigen oder die Anmeldung abzuschließen."
 
 #.elixir
-#: lib/operately_web/controllers/desktop_session_html/session.html.heex:34
+#: lib/operately_web/controllers/desktop_session_html/session.html.heex:37
 msgid "Your current account will stay signed in on this device."
 msgstr "Ihr aktuelles Konto bleibt auf diesem Gerät angemeldet."
 
@@ -25693,7 +25706,7 @@ msgid "Your password has been updated successfully."
 msgstr "Dein Passwort wurde erfolgreich aktualisiert."
 
 #.frontend
-#: assets/js/pages/AccountSettingsPage/index.tsx:52
+#: assets/js/pages/AccountSettingsPage/index.tsx:65
 msgid "Your preferences have been updated."
 msgstr "Deine Einstellungen wurden aktualisiert."
 
