@@ -5,7 +5,7 @@ import * as People from "@/models/people";
 
 export async function loader() {
   const companyInput = {};
-  const peopleInput = {};
+  const peopleInput = { includeManager: true };
   await Promise.all([Api.companies.getQuery(companyInput), Api.people.listQuery(peopleInput)]);
 
   return { companyInput, peopleInput };

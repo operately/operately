@@ -8,9 +8,10 @@ import { useSaveProfileContactDetails } from "./profileContactDetailsLifecycle";
 interface Props {
   personId: string;
   canEdit: boolean;
+  compact?: boolean;
 }
 
-export function ProfileContactDetailsSection({ personId, canEdit }: Props) {
+export function ProfileContactDetailsSection({ personId, canEdit, compact }: Props) {
   const mutation = useSaveProfileContactDetails(personId);
   const details = useQuery({
     ...Api.people.getContactDetailsQueryOptions({ id: personId }),
@@ -32,6 +33,7 @@ export function ProfileContactDetailsSection({ personId, canEdit }: Props) {
       loading={details.isPending}
       failed={details.isError}
       busy={mutation.isPending}
+      compact={compact}
       onSave={
         canEdit && !details.isError && revision != null
           ? (methods, options) =>

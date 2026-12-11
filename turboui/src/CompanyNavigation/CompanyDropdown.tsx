@@ -1,15 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  IconBinaryTree2,
-  IconBuildingEstate,
-  IconCircleKey,
-  IconPlus,
-  IconShieldLock,
-  IconSwitch,
-  IconUserCircle,
-} from "../icons";
+import { IconBuildingEstate, IconCircleKey, IconPlus, IconShieldLock, IconSwitch, IconUserCircle } from "../icons";
 import { CompanyNavigationLinks } from "./types";
 import { DropdownLinkItem, DropdownMenu, DropdownSeparator } from "./DropdownMenu";
 import { truncateCompanyName } from "./truncateCompanyName";
@@ -46,15 +38,7 @@ export function CompanyDropdown({
         testId="company-dropdown-people"
         hidden={!canViewCompanyDirectory}
       />
-      <DropdownLinkItem
-        path={links.orgChart}
-        icon={IconBinaryTree2}
-        title={t("Org Chart")}
-        testId="company-dropdown-org-chart"
-        hidden={!canViewCompanyDirectory}
-      />
-
-      <DropdownSeparator />
+      {canViewCompanyDirectory && <DropdownSeparator />}
 
       <DropdownLinkItem
         path={links.companyAdmin}

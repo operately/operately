@@ -145,10 +145,6 @@ defmodule Operately.Support.Features.OutsideCollaboratorAccessSteps do
     ctx |> UI.refute_has(testid: "company-dropdown-people")
   end
 
-  step :assert_org_chart_link_not_visible_in_company_dropdown, ctx do
-    ctx |> UI.refute_has(testid: "company-dropdown-org-chart")
-  end
-
   step :visit_home_page, ctx do
     ctx |> UI.visit(Paths.home_path(ctx.company))
   end
@@ -170,7 +166,7 @@ defmodule Operately.Support.Features.OutsideCollaboratorAccessSteps do
   step :assert_people_page_loads_with_no_people, ctx do
     ctx
     |> UI.assert_page(Paths.people_path(ctx.company))
-    |> UI.assert_text("Members of")
+    |> UI.assert_has(testid: "people-page")
     |> UI.refute_text(ctx.collaborator.full_name)
   end
 
