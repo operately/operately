@@ -284,6 +284,7 @@ function StoryPage({
           { id: "launch", name: "Integration launch", spaceId: product.id, milestoneCount: 4, taskCount: 12 },
         ],
         templateLibraryPath: "/project-templates",
+        saveKpi: async (kpi) => console.log("Saved KPI", kpi),
         save: async ({ name, type, space, parentId }) => {
           const created = item(name, 0, null, "", { type, space, status: "pending", owner: null });
           function insert(rows: WorkMapV2Item[]): WorkMapV2Item[] {
@@ -445,6 +446,16 @@ export const AddWorkMenu: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Add work" }));
     await userEvent.hover(await body.findByRole("menuitem", { name: "Project from template…" }));
+  },
+};
+
+export const AddKpi: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Add work" }));
+    await userEvent.click(await body.findByRole("menuitem", { name: "KPI" }));
+    const doc = canvasElement.ownerDocument;
+    await waitFor(() => expect(doc.querySelector('[data-test-id="add-kpi-modal"]')).toBeInTheDocument());
   },
 };
 

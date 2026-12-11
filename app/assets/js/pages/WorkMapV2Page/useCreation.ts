@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Company, Space, WorkMapItem } from "@/api";
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { useCreateKpi } from "@/models/kpis";
 import { useActiveProjectTemplates } from "@/models/projectTemplates";
 import { parseSpaceForTurboUI, useEditableSpaces, useGetSpacePrivacy, useSpaceSearch } from "@/models/spaces";
 import { invalidateWorkMapSettingsQueries, useWorkMapItems } from "@/models/workMap";
@@ -30,6 +31,7 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
 
   const [, addItem] = useWorkMapItems(workMap, { projectChampionId: onboarding ? me?.id : undefined });
   const getSpacePrivacy = useGetSpacePrivacy();
+  const createKpi = useCreateKpi();
 
   if (!options) return undefined;
 
@@ -46,6 +48,10 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
     templates: options.templates,
     onCreateProjectTemplate: (id) => navigate(paths.newProjectTemplatePath(id)),
     templateLibraryPath: space ? paths.spaceProjectTemplatesPath(space.id) : paths.projectTemplatesPath(),
+    saveKpi: async ({ space: kpiSpace, name, unit, cadence }) => {
+      const { kpi } = await createKpi.mutateAsync({ spaceId: kpiSpace.id, name, unit, cadence });
+      navigate(paths.spaceKpiPath(kpiSpace.id, kpi.id));
+    },
     onFirstItemCreated: onboarding
       ? (type, id) => navigate(type === "project" ? paths.projectPath(id) : paths.goalPath(id))
       : undefined,

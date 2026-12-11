@@ -5824,6 +5824,12 @@ msgid "Add Goal"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:59
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:128
+msgid "Add KPI"
+msgstr ""
+
+#.frontend
 #: assets/js/pages/SpaceAccessManagementPage/page.tsx:66
 msgid "Add Members"
 msgstr ""
@@ -11805,6 +11811,11 @@ msgstr ""
 #: assets/js/models/tasks/useProjectTasksForTurboUi.tsx:202
 #: assets/js/models/tasks/useSpaceTasksForTurboUi.tsx:110
 msgid "Failed to create task"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:51
+msgid "Failed to create the KPI."
 msgstr ""
 
 #.frontend

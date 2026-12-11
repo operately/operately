@@ -14,6 +14,16 @@ defmodule Operately.Features.WorkMap.ActionsTest do
     |> WorkMapSteps.assert_kpi_pinned()
   end
 
+  feature "adding a KPI in a chosen space opens the new KPI", ctx do
+    ctx
+    |> WorkMapSteps.setup_company_work_map()
+    |> Factory.enable_feature("work_map_v2")
+    |> WorkMapSteps.add_company_kpi()
+    |> WorkMapSteps.visit_company_work_map()
+    |> WorkMapSteps.add_kpi_from_add_work("Space 1")
+    |> WorkMapSteps.assert_kpi_created_and_opened(:space1)
+  end
+
   feature "organizing stages a parent change until saved", ctx do
     ctx
     |> WorkMapSteps.setup_company_work_map()
