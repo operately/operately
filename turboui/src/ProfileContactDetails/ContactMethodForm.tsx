@@ -20,6 +20,12 @@ const defaultMethod: ProfileContactMethodInput = {
   visibility: "company",
 };
 
+const profileLinkExamples = {
+  slack: "https://app.slack.com/team/U12345678",
+  linkedin: "https://www.linkedin.com/in/alex",
+  x: "https://x.com/alex",
+};
+
 export function ContactMethodForm({ initial, busy, onClose, onSave }: Props) {
   const { t } = useTranslation();
   const contactNames = useContactMethodNames();
@@ -92,9 +98,11 @@ function useContactValueField(type: ProfileContactMethodType) {
     case "email":
       return { label: t("Email address"), placeholder: "alex@example.com", inputMode: "email" } as const;
     case "slack":
+    case "linkedin":
+    case "x":
       return {
         label: t("Profile link"),
-        placeholder: "https://app.slack.com/team/U12345678",
+        placeholder: profileLinkExamples[type],
         inputMode: "url",
       } as const;
     case "whatsapp":

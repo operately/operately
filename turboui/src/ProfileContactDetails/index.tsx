@@ -8,10 +8,12 @@ import {
   IconArrowUpRight,
   IconBrandDiscordFilled,
   IconBrandGithub,
+  IconBrandLinkedin,
   IconBrandSlack,
   IconBrandTeams,
   IconBrandTelegram,
   IconBrandWhatsapp,
+  IconBrandX,
   IconLink,
   IconMail,
   IconMessageCircle,
@@ -35,6 +37,8 @@ const methodIcons: Record<ProfileContactMethodType, React.ComponentType<{ size?:
   discord: IconBrandDiscordFilled,
   microsoft_teams: IconBrandTeams,
   github: IconBrandGithub,
+  linkedin: IconBrandLinkedin,
+  x: IconBrandX,
   other: IconLink,
 };
 
