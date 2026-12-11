@@ -102,6 +102,14 @@ defmodule OperatelyWeb.Mcp.Helpers do
     end
   end
 
+  def decode_edit_notification_inputs(arguments) do
+    case decode_optional_notification_inputs(arguments) do
+      {:ok, %{send_notifications_to_everyone: false, subscriber_ids: ids}} -> {:ok, %{edit_notification_recipient_ids: ids}}
+      {:ok, _} -> {:ok, %{}}
+      error -> error
+    end
+  end
+
   defp notification_options_present?(arguments) do
     Map.has_key?(arguments, "notify_person_ids") or Map.has_key?(arguments, "notify_everyone")
   end

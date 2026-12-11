@@ -16,6 +16,7 @@ interface UseFormOptions {
   space: Spaces.Space;
   discussion?: Discussions.Discussion;
   potentialSubscribers?: Subscriber[];
+  editNotificationRecipientIds?: string[];
 }
 
 type FormValues = {
@@ -24,13 +25,7 @@ type FormValues = {
 };
 
 type FormAction =
-  | "post-message"
-  | "post-draft"
-  | "save-changes"
-  | "publish-draft"
-  | "publish-now"
-  | "save-as-draft"
-  | "schedule";
+  "post-message" | "post-draft" | "save-changes" | "publish-draft" | "publish-now" | "save-as-draft" | "schedule";
 
 export interface FormState extends FormsFormState<FormValues> {
   mode: "create" | "edit";
@@ -55,7 +50,13 @@ export interface FormState extends FormsFormState<FormValues> {
   scheduleSubmitting: boolean;
 }
 
-export function useForm({ space, mode, discussion, potentialSubscribers = [] }: UseFormOptions): FormState {
+export function useForm({
+  space,
+  mode,
+  discussion,
+  potentialSubscribers = [],
+  editNotificationRecipientIds,
+}: UseFormOptions): FormState {
   const paths = usePaths();
   const navigate = useNavigate();
   const { mutateAsync: post } = Discussions.usePostDiscussion();
@@ -107,6 +108,7 @@ export function useForm({ space, mode, discussion, potentialSubscribers = [] }: 
             id: discussionId,
             title: form.values.title,
             body: JSON.stringify(form.values.body),
+            editNotificationRecipientIds,
             ...(canSchedule && scheduleFlow.isScheduledLocally
               ? { state: "scheduled" as const, scheduledAt: scheduleFlow.scheduledAtIso }
               : {}),

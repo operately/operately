@@ -4,6 +4,8 @@ import { DiscussionEditPage } from ".";
 import type { DiscussionState } from "../ApiTypes";
 import { defaultFormattedTimePreferences } from "../FormattedTime/types";
 import { useScheduleFlowState } from "../SchedulePosting";
+import { SubscribersSelector } from "../Subscriptions";
+import { asSubscriber, genPeople } from "../utils/storybook/genPeople";
 import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
 
 const body = JSON.stringify({
@@ -11,9 +13,14 @@ const body = JSON.stringify({
   content: [{ type: "paragraph", content: [{ type: "text", text: "Can we confirm the launch date?" }] }],
 });
 
+const subscribers = genPeople(3).map((person) => asSubscriber(person, { isSubscribed: true }));
+
 function EditDiscussionStory({ state }: { state: DiscussionState }) {
   const initialScheduledAt = state === "scheduled" ? new Date(Date.now() + 86400000) : undefined;
   const scheduleFlow = useScheduleFlowState({ initialScheduledAt });
+  const [subscriptionType, setSubscriptionType] = React.useState(SubscribersSelector.SubscriptionOption.ALL);
+  const [selectedSubscribers, setSelectedSubscribers] = React.useState<SubscribersSelector.Subscriber[]>([]);
+
   return (
     <DiscussionEditPage
       pageTitle="Edit Discussion"
@@ -22,6 +29,16 @@ function EditDiscussionStory({ state }: { state: DiscussionState }) {
       formattedTimePreferences={defaultFormattedTimePreferences}
       richTextHandlers={createMockRichEditorHandlers()}
       scheduleFlow={scheduleFlow}
+      subscriptions={{
+        mode: "edit",
+        subscribers,
+        selectedSubscribers,
+        onSelectedSubscribersChange: setSelectedSubscribers,
+        subscriptionType,
+        onSubscriptionTypeChange: setSubscriptionType,
+        alwaysNotify: [],
+        allSubscribersLabel: "All subscribers",
+      }}
       cancelPath="/discussions/launch-date"
       onSubmit={async (values) => console.log("Submit discussion", values)}
     />

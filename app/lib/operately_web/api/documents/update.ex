@@ -50,7 +50,7 @@ defmodule OperatelyWeb.Api.Documents.Update do
   end
 
   defp parse_attrs(inputs, body_params, opts) do
-    subscriber_ids = optional_list(inputs, body_params, :subscriber_ids)
+    subscriber_ids = Inputs.optional_list(inputs, body_params, :subscriber_ids)
 
     subscription_attrs =
       if is_nil(inputs[:send_notifications_to_everyone]) and is_nil(subscriber_ids) do
@@ -62,7 +62,8 @@ defmodule OperatelyWeb.Api.Documents.Update do
         }
       end
 
-    recipient_ids = optional_list(inputs, body_params, :edit_notification_recipient_ids)
+    # For edit notifications, null and omission mean all eligible subscribers. [] means no one.
+    recipient_ids = Inputs.optional_list(inputs, body_params, :edit_notification_recipient_ids)
 
     attrs =
       inputs
@@ -71,15 +72,6 @@ defmodule OperatelyWeb.Api.Documents.Update do
       |> Map.put(:draft_subscriptions_only, Keyword.get(opts, :draft_subscriptions_only, false))
 
     {:ok, attrs}
-  end
-
-  defp optional_list(inputs, body_params, key) do
-    # TurboConnect decodes explicit null as [], so check the raw request to treat null as omitted.
-    # For edit notifications, null and omission mean all eligible subscribers. [] means no one.
-    case Map.get(body_params, Atom.to_string(key), :omitted) do
-      nil -> nil
-      _ -> inputs[key]
-    end
   end
 
   defp find_document(me, inputs) do

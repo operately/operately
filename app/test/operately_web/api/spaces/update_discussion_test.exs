@@ -1,5 +1,6 @@
 defmodule OperatelyWeb.Api.Spaces.UpdateDiscussionTest do
   use OperatelyWeb.TurboCase
+  use Operately.Support.Notifications
 
   import Operately.PeopleFixtures
   import Operately.GroupsFixtures
@@ -15,6 +16,24 @@ defmodule OperatelyWeb.Api.Spaces.UpdateDiscussionTest do
     test "it requires authentication", ctx do
       assert {401, _} = mutation(ctx.conn, [:spaces, :update_discussion], %{})
     end
+  end
+
+  test "null uses the subscribed audience and an empty list sends no edit notifications", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_space_member(:subscriber, :space)
+      |> Factory.log_in_person(:creator)
+
+    attrs = %{title: "Original", content: RichText.rich_text("Initial body"), subscriber_ids: [ctx.subscriber.id], send_to_everyone: false}
+    assert {:ok, message} = Operately.Operations.DiscussionPosting.run(ctx.creator, ctx.space, attrs)
+
+    assert {200, _} = request(ctx.conn, message, title: "Silent edit", edit_notification_recipient_ids: [])
+    assert notifications_count(action: "discussion_editing") == 0
+
+    assert {200, _} = request(ctx.conn, message, title: "Notify subscribers", edit_notification_recipient_ids: nil)
+    assert notifications_count(action: "discussion_editing") == 1
   end
 
   describe "company permissions" do

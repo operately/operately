@@ -1,5 +1,3 @@
 defmodule Operately.Activities.Notifications.GoalDiscussionEditing do
-  def dispatch(_activity) do
-    {:ok, []}
-  end
+  defdelegate dispatch(activity), to: Operately.Activities.Notifications.DiscussionEditing
 end

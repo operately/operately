@@ -142,6 +142,9 @@ export interface ActivityContentDiscussionEditing {
   companyId?: string | null;
   spaceId?: string | null;
   discussionId?: string | null;
+  title?: string | null;
+  space?: Space | null;
+  project?: Project | null;
 }
 
 export interface ActivityContentDiscussionPosting {
@@ -254,6 +257,9 @@ export interface ActivityContentGoalDiscussionEditing {
   spaceId?: string | null;
   goalId?: string | null;
   discussionId?: string | null;
+  title?: string | null;
+  space?: Space | null;
+  goal?: Goal | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {

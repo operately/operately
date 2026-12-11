@@ -238,6 +238,9 @@ export interface ActivityContentDiscussionEditing {
   companyId?: string | null;
   spaceId?: string | null;
   discussionId?: string | null;
+  title?: string | null;
+  space?: Space | null;
+  project?: Project | null;
 }
 
 export interface ActivityContentDiscussionPosting {
@@ -350,6 +353,9 @@ export interface ActivityContentGoalDiscussionEditing {
   spaceId?: string | null;
   goalId?: string | null;
   discussionId?: string | null;
+  title?: string | null;
+  space?: Space | null;
+  goal?: Goal | null;
 }
 
 export interface ActivityContentGoalDueDateUpdating {
@@ -5748,6 +5754,7 @@ export interface GoalsUpdateDiscussionInput {
   message?: Json;
   state?: DiscussionState | null;
   scheduledAt?: string | null;
+  editNotificationRecipientIds?: Id[] | null;
 }
 
 export interface GoalsUpdateDiscussionResult {}
@@ -6810,6 +6817,7 @@ export interface ProjectsUpdateDiscussionInput {
   state?: DiscussionState | null;
   scheduledAt?: string | null;
   subscriberIds?: Id[];
+  editNotificationRecipientIds?: Id[] | null;
 }
 
 export interface ProjectsUpdateDiscussionResult {
@@ -7183,6 +7191,7 @@ export interface SpacesUpdateDiscussionInput {
   body?: Json | null;
   state?: DiscussionState | null;
   scheduledAt?: string | null;
+  editNotificationRecipientIds?: Id[] | null;
 }
 
 export interface SpacesUpdateDiscussionResult {

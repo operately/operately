@@ -148,6 +148,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
       field? :state, :discussion_state, null: true
       field? :scheduled_at, :datetime, null: true
       field? :subscriber_ids, list_of(:id), default: []
+      field? :edit_notification_recipient_ids, list_of(:id), null: true
     end
 
     outputs do
@@ -155,7 +156,15 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     end
 
     def call(conn, inputs) do
-      attrs = %{title: inputs[:title], body: inputs[:message], state: inputs[:state], scheduled_at: inputs[:scheduled_at]}
+      recipients = Inputs.optional_list(inputs, conn.body_params, :edit_notification_recipient_ids)
+
+      attrs = %{
+        title: inputs[:title],
+        body: inputs[:message],
+        state: inputs[:state],
+        scheduled_at: inputs[:scheduled_at],
+        edit_notification_recipients: recipients || :all_subscribers
+      }
 
       with {:ok, message} <- Discussions.find_discussion_for_edit(conn, inputs.id) do
         DiscussionEditing.run(me(conn), message, attrs)

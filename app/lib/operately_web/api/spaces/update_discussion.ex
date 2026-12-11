@@ -17,6 +17,7 @@ defmodule OperatelyWeb.Api.Spaces.UpdateDiscussion do
     field? :body, :json, null: true
     field? :state, :discussion_state, null: true
     field? :scheduled_at, :datetime, null: true
+    field? :edit_notification_recipient_ids, list_of(:id), null: true
   end
 
   outputs do
@@ -24,11 +25,14 @@ defmodule OperatelyWeb.Api.Spaces.UpdateDiscussion do
   end
 
   def call(conn, inputs) do
+    recipients = Inputs.optional_list(inputs, conn.body_params, :edit_notification_recipient_ids)
+    attrs = Map.put(inputs, :edit_notification_recipients, recipients || :all_subscribers)
+
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
     |> run(:message, fn ctx -> Message.get(ctx.me, id: inputs.id, opts: [getter_profile: :space_discussion]) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.message.request_info.access_level, :can_edit, company_read_only: company_read_only(conn)) end)
-    |> run(:operation, fn ctx -> DiscussionEditing.run(ctx.me, ctx.message, inputs) end)
+    |> run(:operation, fn ctx -> DiscussionEditing.run(ctx.me, ctx.message, attrs) end)
     |> run(:serialized, fn ctx -> {:ok, %{discussion: Serializer.serialize(ctx.operation, level: :essential)}} end)
     |> respond()
   end
