@@ -12901,6 +12901,11 @@ msgid "Filter (%{activeCount})"
 msgstr "Filtro (%{activeCount})"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/Organize.tsx:155
+msgid "Filters are paused while you organize."
+msgstr "Os filtros ficam pausados enquanto você organiza."
+
+#.frontend
 #: ../turboui/src/CompanyImportPage/index.tsx:425
 msgid "Finalizing Import"
 msgstr "Finalizando importação"

@@ -13,6 +13,7 @@ import { Timeline } from "./Timeline";
 import { KpiStrip, type WorkMapKpiStrip } from "./KpiStrip";
 import { Table } from "./Table";
 import { Organize, type Organization } from "./Organize";
+import { showsFilteredWork } from "./organization";
 import { useAddWork, type WorkMapCreation } from "./AddWork";
 import { Toolbar } from "./Toolbar";
 import type { ItemEditing } from "./ItemFields";
@@ -68,6 +69,16 @@ export function WorkMapV2Page({
     () => filterWorkMap(items, view, orderedItemIds ?? [], locale, timezone, space?.id),
     [items, view, orderedItemIds, locale, timezone, space?.id],
   );
+  const organizeRows = organizing
+    ? filterWorkMap(
+        items,
+        { ...view, sort: "map_order", filters: [] },
+        orderedItemIds ?? [],
+        locale,
+        timezone,
+        space?.id,
+      ).rows
+    : [];
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const visible = React.useMemo(() => visibleRows(rows, collapsed), [rows, collapsed]);
   const header = React.useRef<HTMLElement>(null);
@@ -136,16 +147,8 @@ export function WorkMapV2Page({
 
       {organizing && organization ? (
         <Organize
-          initialRows={
-            filterWorkMap(
-              items,
-              { ...view, sort: "map_order", filters: [] },
-              orderedItemIds ?? [],
-              locale,
-              timezone,
-              space?.id,
-            ).rows
-          }
+          initialRows={organizeRows}
+          filtersPaused={showsFilteredWork(rows, organizeRows)}
           columns={view.columns}
           width={width}
           formattedTimePreferences={formattedTimePreferences}
