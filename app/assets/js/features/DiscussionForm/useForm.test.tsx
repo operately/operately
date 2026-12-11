@@ -4,7 +4,6 @@ import { type Discussion, type Space } from "@/api";
 import { useForm } from "./useForm";
 
 const mockPost = jest.fn();
-const mockEdit = jest.fn();
 const mockNavigate = jest.fn();
 let mockSubmit: (action?: string) => Promise<void>;
 let mockScheduledAt: string | null = null;
@@ -18,7 +17,6 @@ jest.mock("@/routes/paths", () => ({
 }));
 jest.mock("@/models/discussions", () => ({
   usePostDiscussion: () => ({ mutateAsync: mockPost }),
-  useEditDiscussion: () => ({ mutateAsync: mockEdit }),
 }));
 jest.mock("@/models/subscriptions", () => ({
   useSubscriptionsAdapter: () => ({ notifyEveryone: false, currentSubscribersList: ["person1"] }),
@@ -44,7 +42,6 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockScheduledAt = null;
   mockPost.mockResolvedValue({ discussion });
-  mockEdit.mockResolvedValue({ discussion });
 });
 
 it.each([
@@ -54,7 +51,7 @@ it.each([
   ["post-draft", scheduledAt, true, undefined],
 ] as const)("preserves create action %s with schedule %s", async (action, schedule, postAsDraft, expectedSchedule) => {
   mockScheduledAt = schedule;
-  renderHook(() => useForm({ space, mode: "create" }), { initialProps: undefined });
+  renderHook(() => useForm({ space }), { initialProps: undefined });
   await act(() => mockSubmit(action));
   expect(mockPost).toHaveBeenCalledWith({
     spaceId: "space1",
@@ -68,33 +65,11 @@ it.each([
   expect(mockNavigate).toHaveBeenCalledWith("/discussions/discussion1");
 });
 
-it.each([
-  ["save-changes", "published", null, {}],
-  ["save-changes", "draft", null, {}],
-  ["save-changes", "scheduled", scheduledAt, { state: "scheduled", scheduledAt }],
-  ["save-changes", "scheduled", null, {}],
-  ["publish-draft", "draft", null, { state: "published" }],
-  ["publish-draft", "draft", scheduledAt, { state: "scheduled", scheduledAt }],
-  ["publish-now", "scheduled", scheduledAt, { state: "published", scheduledAt: null }],
-  ["save-as-draft", "scheduled", scheduledAt, { state: "draft", scheduledAt: null }],
-] as const)("preserves edit action %s for %s (%#)", async (action, state, schedule, changes) => {
-  mockScheduledAt = schedule;
-  renderHook(() => useForm({ space, mode: "edit", discussion: { ...discussion, state } }), { initialProps: undefined });
-  await act(() => mockSubmit(action));
-  expect(mockEdit).toHaveBeenCalledWith({
-    id: "discussion1",
-    title: "Title",
-    body: '{"type":"doc","content":[]}',
-    ...changes,
-  });
-  expect(mockNavigate).toHaveBeenCalledWith("/discussions/discussion1");
-});
-
-it("keeps the form open when saving fails", async () => {
-  mockEdit.mockRejectedValueOnce(new Error("Failed"));
-  renderHook(() => useForm({ space, mode: "edit", discussion }), { initialProps: undefined });
+it("keeps the form open when posting fails", async () => {
+  mockPost.mockRejectedValueOnce(new Error("Failed"));
+  renderHook(() => useForm({ space }), { initialProps: undefined });
   await act(async () => {
-    await expect(mockSubmit("save-changes")).rejects.toThrow("Failed");
+    await expect(mockSubmit("post-message")).rejects.toThrow("Failed");
   });
   expect(mockNavigate).not.toHaveBeenCalled();
 });

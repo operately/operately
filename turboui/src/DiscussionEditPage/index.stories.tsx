@@ -15,7 +15,7 @@ const body = JSON.stringify({
 
 const subscribers = genPeople(3).map((person) => asSubscriber(person, { isSubscribed: true }));
 
-function EditDiscussionStory({ state }: { state: DiscussionState }) {
+function EditDiscussionStory({ state, canPublish }: { state: DiscussionState; canPublish?: boolean }) {
   const initialScheduledAt = state === "scheduled" ? new Date(Date.now() + 86400000) : undefined;
   const scheduleFlow = useScheduleFlowState({ initialScheduledAt });
   const [subscriptionType, setSubscriptionType] = React.useState(SubscribersSelector.SubscriptionOption.ALL);
@@ -26,6 +26,12 @@ function EditDiscussionStory({ state }: { state: DiscussionState }) {
       pageTitle="Edit Discussion"
       navigation={[{ to: "/projects/launch", label: "Launch" }]}
       discussion={{ title: "Launch date", body, state }}
+      canPublish={canPublish}
+      discardDraft={
+        state !== "published" && canPublish !== false
+          ? { onDiscard: async () => {}, onSuccess: () => console.log("Discard draft") }
+          : undefined
+      }
       formattedTimePreferences={defaultFormattedTimePreferences}
       richTextHandlers={createMockRichEditorHandlers()}
       scheduleFlow={scheduleFlow}
@@ -56,5 +62,6 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Draft: Story = { args: { state: "draft" } };
+export const DraftCollaborator: Story = { args: { state: "draft", canPublish: false } };
 export const Scheduled: Story = { args: { state: "scheduled" } };
 export const Published: Story = { args: { state: "published" } };

@@ -7477,7 +7477,7 @@ msgid "Body"
 msgstr "Inhalt"
 
 #.frontend
-#: ../turboui/src/DiscussionForm/index.tsx:31
+#: ../turboui/src/DiscussionForm/index.tsx:35
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:39
 msgid "Body is required"
 msgstr "Inhalt ist erforderlich"
@@ -7619,7 +7619,6 @@ msgid "Can't be the same as the champion"
 msgstr "Darf nicht dieselbe Person wie der Champion sein"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:81
 #: ../turboui/src/AccountApiTokensPage/index.tsx:474
 #: ../turboui/src/AccountApiTokensPage/index.tsx:520
 #: ../turboui/src/AccountChangeEmailPage/FormElements.tsx:48
@@ -10102,7 +10101,7 @@ msgstr "Standard"
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:81
 #: ../turboui/src/TemplateProjectPage/TemplateResourceMenu.tsx:65
 #: assets/js/features/Feed/index.tsx:120
-#: assets/js/pages/DiscussionPage/page.tsx:217
+#: assets/js/pages/DiscussionPage/page.tsx:219
 #: assets/js/pages/ProjectCheckInPage/page.tsx:230
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:69
 #: assets/js/pages/ProjectTemplateFilePage/index.tsx:79
@@ -10525,8 +10524,7 @@ msgstr "Wenn du die Freigabe deaktivierst, funktioniert dieser Link nicht mehr. 
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
 #: ../turboui/src/DiscussionPage/index.tsx:55
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:205
-#: assets/js/pages/DiscussionEditPage/index.tsx:153
-#: assets/js/pages/DiscussionPage/page.tsx:210
+#: assets/js/pages/DiscussionPage/page.tsx:214
 #: assets/js/pages/GoalCheckInPage/Options.tsx:43
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
 #: assets/js/pages/ProjectCheckInPage/page.tsx:184
@@ -10602,7 +10600,7 @@ msgstr "Diskussion nicht aktualisiert"
 #: assets/js/features/goals/useGoalDiscussionNavigation.ts:18
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:38
 #: assets/js/pages/DiscussionDraftsPage/index.tsx:60
-#: assets/js/pages/DiscussionEditPage/index.tsx:174
+#: assets/js/pages/DiscussionEditPage/index.tsx:47
 #: assets/js/pages/DiscussionPage/page.tsx:163
 #: assets/js/pages/GoalActivityPage/index.tsx:82
 #: assets/js/pages/ProjectDiscussionNewPage/page.tsx:37
@@ -11009,13 +11007,14 @@ msgstr "Frühere Version"
 #: ../turboui/src/SchedulePosting/ScheduleNotice.tsx:33
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:523
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:328
-#: assets/js/pages/DiscussionPage/page.tsx:201
+#: assets/js/pages/DiscussionEditPage/index.tsx:44
+#: assets/js/pages/DiscussionPage/page.tsx:204
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:123
 #: assets/js/pages/GoalCheckInPage/Options.tsx:34
-#: assets/js/pages/GoalDiscussionEditPage/index.tsx:36
+#: assets/js/pages/GoalDiscussionEditPage/index.tsx:42
 #: assets/js/pages/ProjectAddPage/page.tsx:250
 #: assets/js/pages/ProjectCheckInPage/page.tsx:175
-#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:36
+#: assets/js/pages/ProjectDiscussionEditPage/page.tsx:41
 #: assets/js/pages/ProjectTemplateDiscussionEditPage/index.tsx:25
 #: assets/js/pages/ProjectTemplateDocumentPage/index.tsx:61
 #: assets/js/pages/ProjectTemplateFilePage/index.tsx:71
@@ -11045,10 +11044,10 @@ msgstr "Bearbeiten"
 msgid "Edit Access"
 msgstr "Bearbeitungszugriff"
 
-#.frontend
-#: assets/js/pages/DiscussionEditPage/index.tsx:38
-msgid "Edit Discussion"
-msgstr "Diskussion bearbeiten"
+#~ #.frontend
+#~ #: assets/js/pages/DiscussionEditPage/index.tsx:38
+#~ msgid "Edit Discussion"
+#~ msgstr "Diskussion bearbeiten"
 
 #.frontend
 #: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:109
@@ -11591,7 +11590,7 @@ msgid "Enter zero or a positive number of days."
 msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 
 #.frontend
-#: ../turboui/src/DiscussionForm/index.tsx:41
+#: ../turboui/src/DiscussionForm/index.tsx:45
 #: ../turboui/src/ProfilePage/index.tsx:87
 #: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:53
 #: ../turboui/src/WorkMap/components/TableRow/StatusCell.tsx:62
@@ -12585,7 +12584,7 @@ msgid "Files not uploaded"
 msgstr "Dateien nicht hochgeladen"
 
 #.frontend
-#: ../turboui/src/DiscussionForm/index.tsx:77
+#: ../turboui/src/DiscussionForm/index.tsx:81
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:164
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:66
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:78
@@ -16738,12 +16737,12 @@ msgid "Options"
 msgstr "Optionen"
 
 #.frontend
-#: assets/js/pages/DiscussionEditPage/index.tsx:112
+#: ../turboui/src/DiscussionEditPage/index.tsx:112
 msgid "Or, <cancel>Cancel</cancel>"
 msgstr "Oder <cancel>abbrechen</cancel>"
 
 #.frontend
-#: assets/js/pages/DiscussionEditPage/index.tsx:104
+#: ../turboui/src/DiscussionEditPage/index.tsx:96
 msgid "Or, <cancel>Cancel</cancel> or <discard>Discard draft</discard>"
 msgstr "Oder <cancel>abbrechen</cancel> oder <discard>Entwurf verwerfen</discard>"
 
@@ -17337,7 +17336,7 @@ msgid "Plans"
 msgstr "Tarife"
 
 #.frontend
-#: ../turboui/src/DiscussionForm/index.tsx:63
+#: ../turboui/src/DiscussionForm/index.tsx:67
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:38
 #: assets/js/features/DiscussionForm/Form.tsx:21
 msgid "Please add a title"
@@ -18050,18 +18049,16 @@ msgid "Publish"
 msgstr "Veröffentlichen"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:48
+#: ../turboui/src/DiscussionEditPage/index.tsx:62
 #: ../turboui/src/DocumentEditPage/index.tsx:92
-#: assets/js/pages/DiscussionEditPage/index.tsx:68
 msgid "Publish Now"
 msgstr "Jetzt veröffentlichen"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:59
+#: ../turboui/src/DiscussionEditPage/index.tsx:73
 #: ../turboui/src/OngoingDraftActions/index.tsx:95
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:473
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:163
-#: assets/js/pages/DiscussionEditPage/index.tsx:88
 msgid "Publish now"
 msgstr "Jetzt veröffentlichen"
 
@@ -19535,7 +19532,6 @@ msgid "Same as System"
 msgstr "Wie System"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:43
 #: ../turboui/src/AccountApiTokensPage/index.tsx:478
 #: ../turboui/src/Checklist/index.tsx:410
 #: ../turboui/src/FileEditPage/index.tsx:52
@@ -19559,21 +19555,18 @@ msgid "Save"
 msgstr "Speichern"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:49
-#: ../turboui/src/DiscussionEditPage/index.tsx:74
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:155
 #: ../turboui/src/AccountSettingsPage/index.tsx:92
 #: ../turboui/src/CommentSection/CommentItem.tsx:401
+#: ../turboui/src/DiscussionEditPage/index.tsx:53
+#: ../turboui/src/DiscussionEditPage/index.tsx:63
+#: ../turboui/src/DiscussionEditPage/index.tsx:88
 #: ../turboui/src/DocumentEditPage/index.tsx:85
 #: ../turboui/src/ProfileEditPage/index.tsx:173
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:446
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:456
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:133
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:146
-#: assets/js/pages/DiscussionEditPage/index.tsx:68
-#: assets/js/pages/DiscussionEditPage/index.tsx:76
-#: assets/js/pages/DiscussionEditPage/index.tsx:81
-#: assets/js/pages/DiscussionEditPage/index.tsx:97
 msgid "Save Changes"
 msgstr "Änderungen speichern"
 
@@ -19588,15 +19581,14 @@ msgid "Save annotation"
 msgstr "Anmerkung speichern"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:64
-#: ../turboui/src/DiscussionEditPage/index.tsx:74
+#: ../turboui/src/DiscussionEditPage/index.tsx:78
+#: ../turboui/src/DiscussionEditPage/index.tsx:88
 #: ../turboui/src/NewDiscussionPage/index.tsx:43
 #: ../turboui/src/NewDocumentPage/index.tsx:138
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:428
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:474
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:120
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:164
-#: assets/js/pages/DiscussionEditPage/index.tsx:89
 #: assets/js/pages/DiscussionNewPage/index.tsx:64
 msgid "Save as draft"
 msgstr "Als Entwurf speichern"
@@ -19688,9 +19680,8 @@ msgid "Schedule Check-in"
 msgstr "Check-in planen"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:50
+#: ../turboui/src/DiscussionEditPage/index.tsx:64
 #: ../turboui/src/NewDiscussionPage/index.tsx:35
-#: assets/js/pages/DiscussionEditPage/index.tsx:75
 #: assets/js/pages/DiscussionNewPage/index.tsx:61
 msgid "Schedule Discussion"
 msgstr "Diskussion planen"
@@ -20756,7 +20747,7 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
-#: ../turboui/src/DiscussionForm/index.tsx:41
+#: ../turboui/src/DiscussionForm/index.tsx:45
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:55
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:83
 #: ../turboui/src/SpaceKpisPage/DeleteEntryDialog.tsx:35
@@ -23392,7 +23383,7 @@ msgid "Title is required"
 msgstr "Titel ist erforderlich"
 
 #.frontend
-#: ../turboui/src/DiscussionForm/index.tsx:60
+#: ../turboui/src/DiscussionForm/index.tsx:64
 #: ../turboui/src/DocumentEditPage/index.tsx:49
 #: ../turboui/src/FileEditPage/index.tsx:43
 #: ../turboui/src/NewDocumentPage/index.tsx:82
@@ -25260,7 +25251,7 @@ msgid "Write down the next steps..."
 msgstr "Schreibe die nächsten Schritte auf …"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:35
+#: ../turboui/src/DiscussionEditPage/index.tsx:44
 #: ../turboui/src/DocumentEditPage/index.tsx:54
 #: ../turboui/src/FileEditPage/index.tsx:47
 #: ../turboui/src/NewDocumentPage/index.tsx:87

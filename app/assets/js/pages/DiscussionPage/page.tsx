@@ -176,6 +176,8 @@ function Options() {
   const [showDiscardModal, toggleDiscardModal] = useBoolState(false);
 
   const isUnpublished = discussion.state === "draft" || discussion.state === "scheduled";
+  const isAuthor = Boolean(discussion.author && me && compareIds(me.id, discussion.author.id));
+  const canDiscard = isUnpublished && (isAuthor || discussion.permissions.hasFullAccess);
 
   const handleDelete = async () => {
     await deleteDiscussion({ id: discussion.id });
@@ -191,20 +193,22 @@ function Options() {
     }
   };
 
-  if (!discussion.author || !me || !compareIds(me.id, discussion.author.id)) return null;
+  if (!isAuthor && !canDiscard) return null;
 
   return (
     <>
       <PageOptions.Root testId="options-button">
-        <PageOptions.Link
-          icon={IconEdit}
-          title={t("Edit")}
-          to={paths.discussionEditPath(discussion.id)}
-          testId="edit-discussion"
-          keepOutsideOnBigScreen
-        />
+        {isAuthor && (
+          <PageOptions.Link
+            icon={IconEdit}
+            title={t("Edit")}
+            to={paths.discussionEditPath(discussion.id)}
+            testId="edit-discussion"
+            keepOutsideOnBigScreen
+          />
+        )}
 
-        {isUnpublished ? (
+        {canDiscard ? (
           <PageOptions.Action
             icon={IconTrash}
             title={t("Discard draft")}
@@ -212,16 +216,11 @@ function Options() {
             testId="discard-draft"
           />
         ) : (
-          <PageOptions.Action
-            icon={IconTrash}
-            title={t("Delete")}
-            onClick={handleDelete}
-            testId="delete-discussion"
-          />
+          <PageOptions.Action icon={IconTrash} title={t("Delete")} onClick={handleDelete} testId="delete-discussion" />
         )}
       </PageOptions.Root>
 
-      {isUnpublished && (
+      {canDiscard && (
         <DiscardDiscussionDraftModal
           isOpen={showDiscardModal}
           onClose={toggleDiscardModal}

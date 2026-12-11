@@ -161,12 +161,14 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.assert_has(testid: "discussion-page")
   end
 
-  step :edit_discussion, ctx do
+  step :edit_discussion_without_notifying_subscribers, ctx do
     ctx
     |> UI.click(testid: "edit-discussion")
     |> UI.fill(testid: "discussion-title", with: "This is an edited discussion")
     |> UI.fill_rich_text("This is the edited body of the discussion.")
-    |> UI.click(testid: "save-changes")
+    |> UI.assert_has(css: ~s([data-test-id="subscribe-all"]:checked))
+    |> UI.click(testid: "subscribe-no-one")
+    |> UI.click(testid: "post-discussion")
     |> UI.assert_has(testid: "discussion-page")
   end
 
@@ -178,6 +180,21 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     ctx
     |> UI.assert_text("This is an edited discussion")
     |> UI.assert_text("This is the edited body of the discussion")
+  end
+
+  step :assert_discussion_edit_has_no_recipients, ctx do
+    import Ecto.Query
+
+    message = last_message(ctx)
+
+    activity =
+      from(a in Operately.Activities.Activity,
+        where: a.action == "discussion_editing" and a.content["discussion_id"] == ^message.id
+      )
+      |> Repo.one!()
+
+    assert activity.content["edit_notification_recipient_ids"] == []
+    ctx
   end
 
   step :post_a_draft_discussion, ctx do
@@ -224,10 +241,22 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.assert_has(testid: "discussion-page")
   end
 
+  step :select_draft_schedule, ctx do
+    date = Date.utc_today() |> Date.end_of_month() |> Date.add(1)
+
+    ctx
+    |> UI.click(testid: "publish-now-options")
+    |> UI.click(testid: "schedule-for-later")
+    |> UI.DateField.select_day_in_inline_calendar(date)
+    |> UI.click(testid: "confirm-schedule")
+    |> UI.refute_has(testid: "confirm-schedule")
+  end
+
   step :assert_draft_edit_is_saved, ctx, message_name \\ :draft_discussion do
     assert {:ok, discussion} = Message.get(:system, id: ctx[message_name].id)
 
     assert discussion.state == :draft
+    assert is_nil(discussion.scheduled_at)
     assert discussion.title =~ ~r/edited/
 
     ctx
@@ -275,13 +304,10 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     ctx |> UI.visit(Paths.space_discussions_path(ctx.company, ctx.marketing_space))
   end
 
-  step :given_a_draft_discussion_exists, ctx do
+  step :given_a_draft_discussion_exists, ctx, opts \\ [] do
     ctx
     |> Factory.add_messages_board(:messages_board, :marketing_space)
-    |> Factory.add_message(:draft_discussion, :messages_board,
-      state: :draft,
-      creator: ctx.author
-    )
+    |> Factory.add_draft_message(:draft_discussion, :messages_board, [creator: ctx.author] ++ opts)
   end
 
   step :click_on_continue_editing_last_draft, ctx do
@@ -435,18 +461,65 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     UI.assert_text(ctx, Paths.message_path(ctx.company, last_message(ctx)))
   end
 
-  step :discard_draft_from_edit_page, ctx do
+  step :open_draft_editor_as_reader, ctx do
     ctx
-    |> UI.click(testid: "continue-editing")
+    |> UI.login_as(ctx.reader)
+    |> UI.visit(Paths.message_path(ctx.company, ctx.draft_discussion) <> "/edit")
     |> UI.assert_has(testid: "discussion-edit-page")
-    |> UI.click(testid: "discard-draft")
-    |> UI.click(testid: "submit")
-    |> UI.assert_has(testid: "discussions-page")
+  end
+
+  step :assert_publish_and_discard_are_hidden, ctx do
+    ctx
+    |> UI.refute_has(testid: "publish-now")
+    |> UI.refute_has(testid: "publish-now-options")
+    |> UI.refute_has(testid: "discard-draft")
+  end
+
+  step :rename_and_save_draft, ctx do
+    ctx
+    |> UI.fill(testid: "discussion-title", with: "This is a draft discussion (edited)")
+    |> UI.click(testid: "save-changes")
+    |> UI.assert_has(testid: "discussion-page")
+  end
+
+  step :schedule_open_draft_as_author, ctx do
+    {:ok, discussion} =
+      Operately.Operations.DiscussionEditing.run(ctx.author, ctx.draft_discussion, %{
+        state: :scheduled,
+        scheduled_at: Operately.Time.days_from_now(1)
+      })
+
+    Map.put(ctx, :scheduled_discussion, discussion)
+  end
+
+  step :assert_draft_edit_preserved_schedule, ctx do
+    discussion = Repo.reload!(ctx.scheduled_discussion)
+    assert discussion.state == :scheduled
+    assert discussion.scheduled_at == ctx.scheduled_discussion.scheduled_at
+    assert discussion.title =~ ~r/edited/
+    ctx
   end
 
   step :discard_draft_from_options_menu, ctx do
     ctx
     |> UI.click(testid: "options-button")
+    |> UI.click(testid: "discard-draft")
+    |> UI.click(testid: "submit")
+    |> UI.assert_has(testid: "discussions-page")
+  end
+
+  step :open_draft_editor_as_space_admin, ctx do
+    ctx
+    |> UI.login_as(ctx.creator)
+    |> UI.visit(Paths.message_path(ctx.company, ctx.draft_discussion) <> "/edit")
+    |> UI.assert_has(testid: "discussion-edit-page")
+  end
+
+  step :discard_draft_from_editor, ctx do
+    ctx
+    |> UI.click(testid: "discard-draft")
+    |> UI.click(testid: "cancel")
+    |> UI.refute_has(testid: "cancel")
     |> UI.click(testid: "discard-draft")
     |> UI.click(testid: "submit")
     |> UI.assert_has(testid: "discussions-page")

@@ -1,33 +1,42 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { GhostButton } from "../Button";
+import { DiscardDiscussionDraftModal, type DiscardDiscussionDraftModalProps } from "../DiscardDiscussionDraftModal";
 import { DiscussionFields, useDiscussionForm, type DiscussionFormProps } from "../DiscussionForm";
 import * as Forms from "../Forms";
-import { DimmedLink } from "../Link";
+import { ActionLink, Link } from "../Link";
 import { Page } from "../Page";
 import { PageFooter } from "../Page/PageFooter";
 import { emptyContent } from "../RichContent/contentOps";
 import { ScheduleFlowControls } from "../SchedulePosting";
 import { SubscribersSelector } from "../Subscriptions";
+import { Trans } from "../Translate";
 import type { Discussion } from "../ApiTypes";
 
 export namespace DiscussionEditPage {
   export interface Props extends DiscussionFormProps {
     discussion: Pick<Discussion, "title" | "body" | "state">;
     subscriptions?: SubscribersSelector.Props;
+    canPublish?: boolean;
+    discardDraft?: Pick<DiscardDiscussionDraftModalProps, "onDiscard" | "onSuccess">;
   }
 }
 
 export function DiscussionEditPage(props: DiscussionEditPage.Props) {
   const { t } = useTranslation();
   const { discussion, scheduleFlow } = props;
+  const [discardOpen, setDiscardOpen] = React.useState(false);
   const form = useDiscussionForm(
     { title: discussion.title, message: discussion.body ? JSON.parse(discussion.body) : emptyContent() },
     props,
+    discussion.state,
   );
   const isPublished = discussion.state === "published";
   const isScheduled = discussion.state === "scheduled";
+  const showScheduleControls = !isPublished && props.canPublish !== false;
+  const discardDraft = isPublished ? undefined : props.discardDraft;
   const busy = form.state !== "idle";
+  const cancelLink = <Link to={props.cancelPath} testId="cancel-edit" className="font-medium" />;
 
   return (
     <Page title={props.pageTitle} navigation={props.navigation} testId="discussion-edit-page">
@@ -35,12 +44,17 @@ export function DiscussionEditPage(props: DiscussionEditPage.Props) {
         <DiscussionFields richTextHandlers={props.richTextHandlers} placeholder={t("Write here...")} />
         <PageFooter className="px-6 py-6 sm:px-12 sm:py-10">
           {isPublished && props.subscriptions && (
-            <div className="mb-6">
+            <div className="mb-8">
               <SubscribersSelector {...props.subscriptions} />
             </div>
           )}
-          {isPublished ? (
-            <Forms.Submit saveText={t("Save")} buttonSize="base" testId="post-discussion" containerClassName="mt-0" />
+          {!showScheduleControls ? (
+            <Forms.Submit
+              saveText={t("Save Changes")}
+              buttonSize="base"
+              testId={isPublished ? "post-discussion" : "save-changes"}
+              containerClassName="mt-0"
+            />
           ) : (
             <ScheduleFlowControls
               scheduleFlow={scheduleFlow}
@@ -77,11 +91,40 @@ export function DiscussionEditPage(props: DiscussionEditPage.Props) {
               }
             />
           )}
-          <DimmedLink to={props.cancelPath} className="inline-block mt-4">
-            {t("Cancel")}
-          </DimmedLink>
+          <div className="mt-4">
+            {discardDraft ? (
+              <Trans
+                i18nKey="Or, <cancel>Cancel</cancel> or <discard>Discard draft</discard>"
+                components={{
+                  cancel: cancelLink,
+                  discard: (
+                    <ActionLink
+                      onClick={() => setDiscardOpen(true)}
+                      className="font-medium !text-inherit"
+                      underline="hover"
+                      testId="discard-draft"
+                      disabled={busy}
+                    />
+                  ),
+                }}
+              />
+            ) : (
+              <Trans i18nKey="Or, <cancel>Cancel</cancel>" components={{ cancel: cancelLink }} />
+            )}
+          </div>
         </PageFooter>
       </Forms.Form>
+      {discardDraft && discardOpen && (
+        <DiscardDiscussionDraftModal
+          isOpen
+          onClose={() => setDiscardOpen(false)}
+          onDiscard={discardDraft.onDiscard}
+          onSuccess={() => {
+            setDiscardOpen(false);
+            discardDraft.onSuccess();
+          }}
+        />
+      )}
     </Page>
   );
 }
