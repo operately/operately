@@ -19,6 +19,7 @@ interface EditorProps {
   hideBorder?: boolean;
   hideToolbar?: boolean;
   compactToolbar?: boolean;
+  variant?: "form-field";
   padding?: string;
 }
 
@@ -64,7 +65,9 @@ function EditorContent(props: EditorProps): JSX.Element {
   const className = classNames(
     "min-w-0",
     {
-      "border border-surface-outline rounded-lg": !props.hideBorder,
+      "border rounded-lg": !props.hideBorder,
+      "border-stroke-base": !props.hideBorder && props.variant === "form-field",
+      "border-surface-outline": !props.hideBorder && props.variant !== "form-field",
     },
     props.className,
   );
@@ -72,7 +75,11 @@ function EditorContent(props: EditorProps): JSX.Element {
 
   return (
     <div className={className}>
-      {props.hideToolbar ? <LinkEditForm editor={editor} /> : <Toolbar compact={props.compactToolbar} />}
+      {props.hideToolbar ? (
+        <LinkEditForm editor={editor} />
+      ) : (
+        <Toolbar compact={props.compactToolbar} hideTopBorder={props.variant === "form-field" && !props.hideBorder} />
+      )}
 
       <div onClick={handleFocus} className="ProseMirror cursor-text text-content-accent relative">
         <TipTapEditorContent className={contentClassName} />

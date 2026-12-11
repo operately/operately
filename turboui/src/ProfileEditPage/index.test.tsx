@@ -1,5 +1,5 @@
 import React from "react";
-import { configure, render, screen } from "@testing-library/react";
+import { configure, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import "@testing-library/jest-dom";
 import "../i18n";
@@ -50,5 +50,24 @@ test.each([true, false])("keeps personal preferences out of profile editing (sel
   expect(screen.getByTestId("manager")).toBeInTheDocument();
   for (const field of ["language", "timezone", "time-format"]) {
     expect(screen.queryByTestId(field)).not.toBeInTheDocument();
+  }
+});
+
+test.each([true, false])("keeps contact management separate from the main form (self: %s)", (isCurrentUser) => {
+  const onSubmit = jest.fn().mockResolvedValue(undefined);
+  renderPage({ isCurrentUser, onSubmit, contactDetails: <div data-test-id="contact-details" /> });
+  const saveButton = screen.getByTestId("submit");
+
+  expect(saveButton).toHaveAttribute("form", screen.getByTestId("name").closest("form")?.id);
+  fireEvent.click(saveButton);
+  expect(onSubmit).toHaveBeenCalledTimes(1);
+
+  const contactDetails = screen.queryByTestId("contact-details");
+  if (isCurrentUser) {
+    expect(contactDetails).toBeInTheDocument();
+    expect(contactDetails?.closest("form")).toBeNull();
+    expect(contactDetails?.compareDocumentPosition(saveButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  } else {
+    expect(contactDetails).toBeNull();
   }
 });
