@@ -27,7 +27,7 @@ function Page() {
   const setTheme = useSetTheme();
   const { mutateAsync: updateProfile } = People.useUpdateProfile();
   const { mutateAsync: updateTheme } = People.useUpdateTheme();
-  const openDesktopLinks = useDesktopLinkPreference();
+  const openDesktopLinks = useDesktopLinkPreference() === true;
 
   if (!me) return null;
 
