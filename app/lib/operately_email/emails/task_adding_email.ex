@@ -32,7 +32,6 @@ defmodule OperatelyEmail.Emails.TaskAddingEmail do
     |> assign(:body, body)
     |> assign(:cta, gettext("View Task"))
     |> assign(:cta_url, cta_url)
-    |> assign(:text_link, gettext("Link: %{url}", url: cta_url))
     |> render("task_adding")
   end
 

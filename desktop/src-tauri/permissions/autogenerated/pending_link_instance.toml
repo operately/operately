@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-pending-link-instance"
+description = "Enables the pending_link_instance command without any pre-configured scope."
+commands.allow = ["pending_link_instance"]
+
+[[permission]]
+identifier = "deny-pending-link-instance"
+description = "Denies the pending_link_instance command without any pre-configured scope."
+commands.deny = ["pending_link_instance"]

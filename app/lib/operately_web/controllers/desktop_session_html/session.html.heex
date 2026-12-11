@@ -26,7 +26,7 @@
     </style>
   </head>
   <body>
-    <main class={@step == :approve && "approval"}>
+    <main class={@step == :approve && "approval"} data-desktop-launcher={@step in [:start, :accounts, :add, :unavailable, :open_link]}>
       <img src="/favicon.svg" width="40" height="40" alt="" />
       <h1>Operately</h1>
       <section :if={@step in [:start, :accounts, :add, :unavailable]}>
@@ -40,15 +40,22 @@
             <button class="account"><%= account.fullName %><small><%= account.email %></small></button>
           </form>
         </div>
-        <a data-action="login" href={"/desktop/browser?challenge=" <> @challenge}><%= gettext("Sign in with your browser") %></a>
-        <a :if={@signup? && @step != :add} class="secondary" href={"/desktop/browser?challenge=" <> @challenge <> "&intent=signup"}><%= gettext("Create an account") %></a>
-        <a :if={@conn.assigns.current_account} class="secondary" href="/"><%= gettext("Back") %></a>
+        <a data-action="login" href={@login_path}><%= gettext("Sign in with your browser") %></a>
+        <a :if={@signup? && @step != :add} class="secondary" href={@login_path <> "&intent=signup"}><%= gettext("Create an account") %></a>
+        <a :if={@conn.assigns.current_account} class="secondary" href="/desktop"><%= gettext("Back") %></a>
         <script :if={@step == :add}>window.location.assign(document.querySelector('[data-action="login"]').href);</script>
       </section>
-      <form :if={@step == :approve} action="/desktop/authorize" method="post">
+      <form :if={@step == :open_link} id="open-desktop-link" action="/desktop/open" method="post">
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <button type="submit"><%= gettext("Open") %></button>
+      </form>
+      <script :if={@step == :open_link}>document.querySelector("#open-desktop-link").requestSubmit();</script>
+      <p :if={@step == :approve && !@can_approve}><%= gettext("Sign in with the account that received this notification.") %></p>
+      <form :if={@step == :approve && @can_approve} action="/desktop/authorize" method="post">
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="port" value={@port} />
         <input type="hidden" name="challenge" value={@challenge} />
+        <input :if={@recipient} type="hidden" name="recipient" value={@recipient} />
         <p><%= gettext("Sign in to the desktop app as %{email}?", email: @conn.assigns.current_account.email) %></p>
         <button type="submit"><%= gettext("Sign in") %></button>
       </form>
@@ -56,13 +63,14 @@
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="port" value={@port} />
         <input type="hidden" name="challenge" value={@challenge} />
+        <input :if={@recipient} type="hidden" name="recipient" value={@recipient} />
         <input type="hidden" name="intent" value={@intent} />
         <button type="submit" class="secondary"><%= gettext("Sign out in this browser and use another account") %></button>
       </form>
       <p :if={@step == :done}><%= gettext("Return to the Operately desktop app.") %></p>
       <section :if={@step == :error}>
         <p><%= gettext("Authentication failed") %></p>
-        <a href={if @conn.assigns.current_account, do: "/desktop/add", else: "/desktop"}><%= gettext("Try again") %></a>
+        <a href={@retry_path}><%= gettext("Try again") %></a>
       </section>
     </main>
   </body>

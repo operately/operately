@@ -82,6 +82,7 @@ jest.mock("@/pages/NotFoundPage", () => ({
 }));
 jest.mock("turboui", () => ({
   i18nOptions: jest.requireActual("../../../../turboui/src/i18nOptions").i18nOptions,
+  BrowserDesktopLinkMenu: () => null,
   ErrorPage: () => {
     const { useTranslation } = jest.requireActual("react-i18next");
     const { t } = useTranslation();

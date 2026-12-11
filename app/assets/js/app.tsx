@@ -35,6 +35,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "@/api/queryClient";
 import { recordDynamicImportError } from "@/api/staleClient";
 import { registerApplicationTeardown } from "@/applicationTeardown";
+import { openDesktopOnEntry } from "@/features/desktopLinks";
 
 Api.default.setBasePath("/api/v2");
 AdminApi.default.setBasePath("/admin/api/v1");
@@ -68,6 +69,7 @@ window.addEventListener("vite:preloadError", recordDynamicImportError);
 const createRouter = window.appConfig.sentry.enabled
   ? Sentry.wrapCreateBrowserRouterV7(createBrowserRouter)
   : createBrowserRouter;
+openDesktopOnEntry();
 const routes = createAppRoutes(createRouter);
 startAnalytics(routes);
 
