@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
 import { internalReturnPath } from "@/routes/paths";
+import { navigateTo } from "@/utils/navigateTo";
 import {
   canConfigureDesktopLinks,
   getDesktopLinkPreference,
@@ -52,7 +53,7 @@ export function shouldOpenOnEntry(referrer: string, origin: string, navigationTy
 
 function tryOpening(url: string) {
   try {
-    window.location.assign(url);
+    navigateTo(url);
   } catch {
     // The browser keeps the current page available if external protocol navigation is blocked.
   }
