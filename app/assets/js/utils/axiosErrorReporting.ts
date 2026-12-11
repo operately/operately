@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/react";
-import axios, { AxiosInstance, AxiosResponse } from "axios";
+import axios, { AxiosError, AxiosInstance, AxiosResponse } from "axios";
 
 const instrumentedClients = new WeakSet<AxiosInstance>();
 
@@ -53,17 +53,32 @@ function isExpectedRequestError(error: unknown): boolean {
     return false;
   }
 
-  const status = error.response?.status;
-  if (status === undefined) {
-    return false;
+  if (!error.response) {
+    return isHiddenSignInThemeAbort(error);
   }
 
+  const { status, data } = error.response;
+
   // The server reports the original exception with its database stack.
-  if (status === 503 && error.response?.data?.code === "database_connection_queue_timeout") {
+  if (status === 503 && data?.code === "database_connection_queue_timeout") {
     return true;
   }
 
   return IGNORED_AXIOS_STATUSES.has(status);
+}
+
+function isHiddenSignInThemeAbort(error: AxiosError): boolean {
+  return (
+    error.code === AxiosError.ECONNABORTED &&
+    error.message === "Request aborted" &&
+    error.config?.method === "get" &&
+    error.config.url === "/api/v2/get_theme" &&
+    error.config.timeout === 0 &&
+    typeof window !== "undefined" &&
+    window.navigator.onLine &&
+    window.document.visibilityState === "hidden" &&
+    window.location.pathname === "/log_in"
+  );
 }
 
 function captureAxiosError(error: unknown) {
