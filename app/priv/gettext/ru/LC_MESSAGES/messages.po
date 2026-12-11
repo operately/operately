@@ -28335,3 +28335,182 @@ msgstr "Не начато"
 #~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
 #~ msgid "deleted the document \"%{document_name}\""
 #~ msgstr "— удалён документ «%{document_name}»"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:62
+msgid "Choose which contact methods members must share with the company in their profile."
+msgstr "Выберите способы связи, которые участники компании должны указать в профиле и сделать доступными для коллег."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:58
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:67
+msgid "Contact requirements"
+msgstr "Требования к контактным данным"
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:15
+msgid "Could not load contact requirements."
+msgstr "Не удалось загрузить требования к контактным данным."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:45
+msgid "Could not save contact requirements. Try again."
+msgstr "Не удалось сохранить требования к контактным данным. Попробуйте ещё раз."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:27
+msgid "Edit requirements"
+msgstr "Изменить требования"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:25
+msgid "No contact methods required."
+msgstr "Обязательных способов связи нет."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:68
+msgid "Required contact methods"
+msgstr "Обязательные способы связи"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:126
+msgid "Add these contact methods to your profile and share them with your company."
+msgstr "Добавьте эти способы связи в свой профиль и откройте к ним доступ для участников компании."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:113
+msgid "Update contact details"
+msgstr "Обновить контактные данные"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:143
+msgid "Work email"
+msgstr "Рабочая почта"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:95
+msgid "Your profile is missing contact details required by company policy"
+msgstr "В вашем профиле не хватает контактных данных, обязательных по правилам компании"
+
+#.frontend
+#: ../turboui/src/CompanyAdminPage/index.tsx:136
+msgid "Set up company policies"
+msgstr "Настроить правила компании"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:17
+msgid "Company policies"
+msgstr "Правила компании"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:141
+msgid "Missing required contact details"
+msgstr "Не хватает обязательных контактных данных"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:146
+msgid "Meets contact requirements"
+msgstr "Требования к контактным данным выполнены"
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:45
+msgid "Could not load contact policy status."
+msgstr "Не удалось загрузить статус выполнения требований к контактным данным."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:134
+msgid "Profile picture"
+msgstr "Фото профиля"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a manager"
+msgstr "Требовать указания руководителя"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a profile picture"
+msgstr "Требовать фото профиля"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:41
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:118
+msgid "Exempt members"
+msgstr "Участники с исключением"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:113
+msgid "Select the members who can leave their manager unset."
+msgstr "Выберите участников, которым можно не указывать руководителя."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:51
+msgid "Missing required profile information"
+msgstr "Не хватает обязательной информации в профиле"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:52
+msgid "Meets profile requirements"
+msgstr "Требования к профилю выполнены"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:84
+msgid "Could not save profile requirements. Try again."
+msgstr "Не удалось сохранить требования к профилю. Попробуйте ещё раз."
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyProfilePolicy.tsx:28
+msgid "Could not load profile requirements."
+msgstr "Не удалось загрузить требования к профилю."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:107
+msgid "Your profile is missing information required by company policy"
+msgstr "В вашем профиле не хватает информации, обязательной по правилам компании"
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:122
+msgid "Company policy requires a profile picture."
+msgstr "По правилам компании нужно добавить фото профиля."
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:166
+msgid "Company policy requires you to select a manager."
+msgstr "По правилам компании нужно выбрать руководителя."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Reporting lines"
+msgstr "Подчинённость"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:68
+msgid "Profile picture requirement"
+msgstr "Требование к фото профиля"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:65
+msgid "Enabled"
+msgstr "Включено"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:63
+msgid "Disabled"
+msgstr "Выключено"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Members needing an update"
+msgstr "Участники, которым нужно обновить профиль"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:62
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:66
+msgid "Could not load policy status."
+msgstr "Не удалось загрузить статус правила."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:45
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:145
+msgid "Edit exemptions"
+msgstr "Изменить исключения"

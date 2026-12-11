@@ -381,6 +381,15 @@ defmodule OperatelyWeb.Api do
 
   defmacro internal_endpoints do
     quote do
+      namespace :companies do
+        query :get_contact_policy, OperatelyWeb.Api.Companies.GetContactPolicy, catalog: :omit
+        query :list_contact_policy_statuses, OperatelyWeb.Api.Companies.ListContactPolicyStatuses, catalog: :omit
+        query :get_my_profile_policy, OperatelyWeb.Api.Companies.GetMyProfilePolicy, catalog: :omit
+        query :get_profile_policy_settings, OperatelyWeb.Api.Companies.GetProfilePolicySettings, catalog: :omit
+        mutation :update_contact_policy, OperatelyWeb.Api.Companies.UpdateContactPolicy, catalog: :omit
+        mutation :update_profile_policy, OperatelyWeb.Api.Companies.UpdateProfilePolicy, catalog: :omit
+      end
+
       namespace :tasks do
         mutation :update_board_kanban, OperatelyWeb.Api.Tasks.UpdateBoardKanban
         mutation :reorder_boards, OperatelyWeb.Api.Tasks.ReorderBoards

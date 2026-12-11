@@ -16,6 +16,8 @@ export function useSaveProfileContactDetails(personId: string) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const { queryKey } = Api.people.getContactDetailsQueryOptions({ id: personId });
+  const policyKey = Api.companies.getContactPolicyQueryKey({});
+  const policyStatusesKey = Api.companies.listContactPolicyStatusesQueryKey({});
   const saving = useRef(false);
   const { mutationFn: updateContactDetails } = Api.people.updateContactDetailsMutationOptions();
   assertPresent(updateContactDetails);
@@ -33,6 +35,8 @@ export function useSaveProfileContactDetails(personId: string) {
     onSuccess: async (result) => {
       await client.cancelQueries({ queryKey });
       client.setQueryData(queryKey, result);
+      void client.invalidateQueries({ queryKey: policyKey });
+      void client.invalidateQueries({ queryKey: policyStatusesKey });
     },
     onError: (error, _variables, snapshot) => {
       if (snapshot) {

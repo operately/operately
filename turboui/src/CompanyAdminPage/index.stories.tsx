@@ -35,6 +35,7 @@ const baseProps: CompanyAdminPage.Props = {
   restoreSuspendedPeoplePath: "#",
   billingPath: "#",
   renameCompanyPath: "#",
+  companyPoliciesPath: "#",
   manageAdminsPath: "#",
   trustedDomainsPath: "#",
   exportPath: "#",

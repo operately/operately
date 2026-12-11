@@ -12,6 +12,7 @@ import { IconCamera, IconChevronRight } from "../icons";
 import { translationText } from "../i18n";
 import { Editor, useEditor } from "../RichEditor";
 import { RichEditorHandlers } from "../RichEditor/useEditor";
+import type { ProfilePolicyRequirement } from "../ApiTypes";
 
 export namespace ProfileEditPage {
   export interface Person {
@@ -48,6 +49,7 @@ export namespace ProfileEditPage {
     avatarUploadProgress?: number | null;
     avatarError?: string | null;
     canChangeAvatar?: boolean;
+    missingProfileRequirements?: ProfilePolicyRequirement[];
 
     // Manager search
     managerSearch: PersonField.SearchData;
@@ -116,6 +118,9 @@ export function ProfileEditPage(props: ProfileEditPage.Props) {
 
         <form id={formId} onSubmit={handleSubmit}>
           <AvatarSection {...props} />
+          {props.missingProfileRequirements?.includes("profile_picture") && (
+            <p className="mb-5 text-sm text-content-dimmed">{t("Company policy requires a profile picture.")}</p>
+          )}
 
           <div className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -157,6 +162,9 @@ export function ProfileEditPage(props: ProfileEditPage.Props) {
                 variant="form-field"
                 emptyStateMessage={translationText(t("Select manager"))}
               />
+              {props.missingProfileRequirements?.includes("manager") && (
+                <p className="mt-2 text-sm text-content-dimmed">{t("Company policy requires you to select a manager.")}</p>
+              )}
             </div>
           </div>
         </form>

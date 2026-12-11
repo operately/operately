@@ -7,12 +7,13 @@ import { useMe } from "@/contexts/CurrentCompanyContext";
 import { useTranslation } from "react-i18next";
 import { PageModule } from "@/routes/types";
 import { compareIds, usePaths } from "@/routes/paths";
-import { ProfileContactDetailsSection } from "@/models/people/ProfileContactDetailsSection";
 import { emptyContent, parseContent, ProfileEditPage } from "turboui";
 import * as Blobs from "@/models/blobs";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
 import type { PeopleUpdateInput } from "@/api";
+import { useMyProfilePolicy } from "@/models/companies/profilePolicy";
 
+import { EditableContactDetails } from "./EditableContactDetails";
 import { loader, useLoadedData } from "./loader";
 export type { FromLocation } from "./loader";
 
@@ -26,6 +27,7 @@ function Page() {
   const { mutateAsync: updateProfile } = People.useUpdateProfile();
 
   const isCurrentUser = compareIds(me?.id, person.id);
+  const policy = useMyProfilePolicy(isCurrentUser && (me?.permissions?.canEditProfile ?? false));
 
   // Form state
   const [fullName, setFullName] = React.useState(person.fullName || "");
@@ -128,13 +130,14 @@ function Page() {
       avatarUploadProgress={avatar.avatarUploadProgress}
       avatarError={avatar.avatarError}
       canChangeAvatar={true}
+      missingProfileRequirements={policy.data?.missingRequirements ?? []}
       managerSearch={managerSearch}
       richTextHandlers={richTextHandlers}
       localDraftKeyBase={`profile:${person.id}`}
       isCurrentUser={isCurrentUser}
       contactDetails={
         isCurrentUser && (
-          <ProfileContactDetailsSection
+          <EditableContactDetails
             key={person.id}
             personId={person.id}
             canEdit={me?.permissions?.canEditProfile ?? false}

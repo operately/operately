@@ -28035,3 +28035,182 @@ msgstr "Sin iniciar"
 #~ #: lib/operately_email/emails/resource_hub_document_deleted_email.ex:37
 #~ msgid "deleted the document \"%{document_name}\""
 #~ msgstr "borró el documento «%{document_name}»"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:62
+msgid "Choose which contact methods members must share with the company in their profile."
+msgstr "Elige qué métodos de contacto deben compartir los miembros con la empresa en su perfil."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:58
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:67
+msgid "Contact requirements"
+msgstr "Requisitos de contacto"
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:15
+msgid "Could not load contact requirements."
+msgstr "No se pudieron cargar los requisitos de contacto."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:45
+msgid "Could not save contact requirements. Try again."
+msgstr "No se pudieron guardar los requisitos de contacto. Inténtalo de nuevo."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:27
+msgid "Edit requirements"
+msgstr "Editar requisitos"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:25
+msgid "No contact methods required."
+msgstr "No se requiere ningún método de contacto."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:68
+msgid "Required contact methods"
+msgstr "Métodos de contacto obligatorios"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:126
+msgid "Add these contact methods to your profile and share them with your company."
+msgstr "Añade estos métodos de contacto a tu perfil y compártelos con tu empresa."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:113
+msgid "Update contact details"
+msgstr "Actualizar datos de contacto"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:143
+msgid "Work email"
+msgstr "Correo electrónico de trabajo"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:95
+msgid "Your profile is missing contact details required by company policy"
+msgstr "En tu perfil faltan datos de contacto exigidos por la política de tu empresa"
+
+#.frontend
+#: ../turboui/src/CompanyAdminPage/index.tsx:136
+msgid "Set up company policies"
+msgstr "Configurar las políticas de la empresa"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:17
+msgid "Company policies"
+msgstr "Políticas de la empresa"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:141
+msgid "Missing required contact details"
+msgstr "Faltan datos de contacto obligatorios"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:146
+msgid "Meets contact requirements"
+msgstr "Cumplen los requisitos de contacto"
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:45
+msgid "Could not load contact policy status."
+msgstr "No se pudo cargar el estado de los requisitos de contacto."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:134
+msgid "Profile picture"
+msgstr "Foto de perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a manager"
+msgstr "Requerir un responsable directo"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:64
+msgid "Require a profile picture"
+msgstr "Requerir una foto de perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:41
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:118
+msgid "Exempt members"
+msgstr "Miembros exentos"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:113
+msgid "Select the members who can leave their manager unset."
+msgstr "Selecciona los miembros que pueden dejar el responsable directo sin asignar."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:51
+msgid "Missing required profile information"
+msgstr "Falta información obligatoria del perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:52
+msgid "Meets profile requirements"
+msgstr "Cumplen los requisitos del perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:84
+msgid "Could not save profile requirements. Try again."
+msgstr "No se pudieron guardar los requisitos del perfil. Inténtalo de nuevo."
+
+#.frontend
+#: assets/js/pages/CompanyPoliciesPage/CompanyProfilePolicy.tsx:28
+msgid "Could not load profile requirements."
+msgstr "No se pudieron cargar los requisitos del perfil."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/index.tsx:107
+msgid "Your profile is missing information required by company policy"
+msgstr "En tu perfil falta información exigida por la política de tu empresa"
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:122
+msgid "Company policy requires a profile picture."
+msgstr "La política de tu empresa exige una foto de perfil."
+
+#.frontend
+#: ../turboui/src/ProfileEditPage/index.tsx:166
+msgid "Company policy requires you to select a manager."
+msgstr "La política de tu empresa exige que selecciones un responsable directo."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Reporting lines"
+msgstr "Líneas de reporte"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:68
+msgid "Profile picture requirement"
+msgstr "Requisito de foto de perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:65
+msgid "Enabled"
+msgstr "Activada"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:63
+msgid "Disabled"
+msgstr "Desactivada"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:69
+msgid "Members needing an update"
+msgstr "Miembros que deben actualizar su perfil"
+
+#.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:62
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:66
+msgid "Could not load policy status."
+msgstr "No se pudo cargar el estado de la política."
+
+#.frontend
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:45
+#: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:145
+msgid "Edit exemptions"
+msgstr "Editar exenciones"
