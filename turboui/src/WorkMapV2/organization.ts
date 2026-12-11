@@ -1,5 +1,5 @@
 import type { WorkMapParentChange } from "../ApiTypes";
-import type { WorkMapRow } from "./filterWorkMap";
+import { visibleRows, type WorkMapRow } from "./filterWorkMap";
 
 export interface OrganizationDraft {
   rows: WorkMapRow[];
@@ -16,6 +16,12 @@ export function openRows(rows: WorkMapRow[]): WorkMapRow[] {
     if (row.contextOnly && children.length === 0) return [];
     return [{ ...row, children }];
   });
+}
+
+// Organize ignores filters, so it can show work that the filtered map hid.
+export function showsFilteredWork(filtered: WorkMapRow[], all: WorkMapRow[]) {
+  const shown = new Set(visibleRows(filtered, new Set()).map((row) => row.item.id));
+  return visibleRows(openRows(all), new Set()).some((row) => !shown.has(row.item.id));
 }
 
 function locate(

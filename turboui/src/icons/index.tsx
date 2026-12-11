@@ -80,6 +80,7 @@ import IconFileFilled from "@tabler/icons-react/dist/esm/icons/IconFileFilled.mj
 import IconFileText from "@tabler/icons-react/dist/esm/icons/IconFileText.mjs";
 import IconFileZip from "@tabler/icons-react/dist/esm/icons/IconFileZip.mjs";
 import IconFilter from "@tabler/icons-react/dist/esm/icons/IconFilter.mjs";
+import IconFilterOff from "@tabler/icons-react/dist/esm/icons/IconFilterOff.mjs";
 import IconFlag from "@tabler/icons-react/dist/esm/icons/IconFlag.mjs";
 import IconFlag3Filled from "@tabler/icons-react/dist/esm/icons/IconFlag3Filled.mjs";
 import IconFlagFilled from "@tabler/icons-react/dist/esm/icons/IconFlagFilled.mjs";
@@ -262,6 +263,7 @@ export {
   IconFileText,
   IconFileZip,
   IconFilter,
+  IconFilterOff,
   IconFlag,
   IconFlag3Filled,
   IconFlagFilled,
