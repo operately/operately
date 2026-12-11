@@ -6,12 +6,17 @@ defmodule Operately.Activities.Content.GoalDiscussionEditing do
     belongs_to :space, Operately.Groups.Group
     belongs_to :goal, Operately.Goals.Goal
     belongs_to :discussion, Operately.Messages.Message
+    field :title, :string
+    field :body, :map
+
+    # Recipient IDs for this edit only
+    field :edit_notification_recipient_ids, {:array, :string}
   end
 
   def changeset(attrs) do
     %__MODULE__{}
     |> cast(attrs, __schema__(:fields))
-    |> validate_required(__schema__(:fields))
+    |> validate_required([:company_id, :space_id, :goal_id, :discussion_id])
   end
 
   def build(params) do

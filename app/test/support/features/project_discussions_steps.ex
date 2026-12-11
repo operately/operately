@@ -1,5 +1,6 @@
 defmodule Operately.Support.Features.ProjectDiscussionSteps do
   use Operately.FeatureCase
+  use Operately.Support.Notifications
   alias Operately.Support.RichText
   alias Operately.Access.Binding
 
@@ -249,6 +250,17 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
 
   step :save_discussion_edit, ctx do
     ctx |> UI.click(testid: "post-discussion")
+  end
+
+  step :select_no_edit_recipients, ctx do
+    ctx
+    |> UI.assert_has(css: ~s([data-test-id="subscribe-all"]:checked))
+    |> UI.click(testid: "subscribe-no-one")
+  end
+
+  step :refute_discussion_edit_notification, ctx do
+    assert notifications_count(action: "discussion_editing") == 0
+    ctx
   end
 
   step :assert_discussion_updated, ctx, content do

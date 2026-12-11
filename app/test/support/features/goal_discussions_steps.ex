@@ -266,6 +266,14 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     })
   end
 
+  step :open_edit_notification, ctx do
+    ctx
+    |> UI.login_as(ctx.reviewer)
+    |> NotificationsSteps.visit_notifications_page()
+    |> NotificationsSteps.click_on_notification("notification-item-goal_discussion_editing")
+    |> UI.assert_page(Paths.goal_discussion_path(ctx.company, last_discussion()))
+  end
+
   step :open_discussion_and_assert_notification_read, ctx do
     activity = last_activity()
     ctx

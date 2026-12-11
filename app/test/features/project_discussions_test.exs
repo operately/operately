@@ -111,14 +111,16 @@ defmodule Operately.Features.ProjectDiscussionTest do
     |> Steps.assert_published_once()
   end
 
-  feature "editing a discussion", ctx do
+  feature "editing a discussion without notifying subscribers", ctx do
     ctx
     |> Steps.given_a_discussion_exists()
     |> Steps.visit_discussion_page()
     |> Steps.click_edit_discussion()
     |> Steps.fill_in_discussion_content("Updated content")
+    |> Steps.select_no_edit_recipients()
     |> Steps.save_discussion_edit()
     |> Steps.assert_discussion_updated("Updated content")
+    |> Steps.refute_discussion_edit_notification()
   end
 
   describe "project discussions pages preload access" do

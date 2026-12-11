@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
 import * as Discussions from "@/models/discussions";
+import { useDiscussionEditNotifications } from "@/models/discussions/useDiscussionEditNotifications";
 
 import { Form, FormState, useForm } from "@/features/DiscussionForm";
 import { useBoolState } from "@/hooks/useBoolState";
@@ -17,6 +18,7 @@ import {
   Link,
   PrimaryButton,
   ScheduleFlowControls,
+  SubscribersSelector,
 } from "turboui";
 import { useNavigate } from "react-router";
 
@@ -25,13 +27,19 @@ import { compareIds, usePaths } from "@/routes/paths";
 export default { name: "DiscussionEditPage", loader, Page } as PageModule;
 
 function Page() {
-  const { t } = useTranslation();
   const { discussion } = useLoadedData();
+  return <EditPage key={discussion.id} discussion={discussion} />;
+}
+
+function EditPage({ discussion }: ReturnType<typeof useLoadedData>) {
+  const { t } = useTranslation();
+  const { subscriptions, editNotificationRecipientIds } = useDiscussionEditNotifications(discussion);
 
   const form = useForm({
     discussion: discussion,
     space: discussion.space,
     mode: "edit",
+    editNotificationRecipientIds,
   });
 
   return (
@@ -41,7 +49,7 @@ function Page() {
 
         <Paper.Body>
           <Form form={form}>
-            <Submit form={form} />
+            <Submit form={form} subscriptions={subscriptions} />
           </Form>
         </Paper.Body>
       </Paper.Root>
@@ -49,7 +57,7 @@ function Page() {
   );
 }
 
-function Submit({ form }: { form: FormState }) {
+function Submit({ form, subscriptions }: { form: FormState; subscriptions?: SubscribersSelector.Props }) {
   const { t } = useTranslation();
   const me = useMe();
   const { discussion } = useLoadedData();
@@ -61,6 +69,7 @@ function Submit({ form }: { form: FormState }) {
   return (
     <Paper.DimmedSection>
       <div className="flex flex-col gap-8">
+        {subscriptions && <SubscribersSelector {...subscriptions} />}
         <div>
           {form.canSchedule && isAuthor ? (
             <ScheduleFlowControls

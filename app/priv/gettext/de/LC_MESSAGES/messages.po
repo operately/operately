@@ -1892,6 +1892,14 @@ msgstr "%{author} hat das Ziel „%{goal_name}“ bearbeitet"
 msgid "%{author} edited the <goal>%{goalName}</goal> goal"
 msgstr "%{author} hat das Ziel <goal>%{goalName}</goal> bearbeitet"
 
+#.elixir
+#.frontend
+#: assets/js/features/activities/DiscussionEditing/index.tsx:59
+#: lib/operately_email/templates/discussion_editing.html.eex:1
+#: lib/operately_email/templates/discussion_editing.text.eex:1
+msgid "%{author} edited the discussion \"%{title}\""
+msgstr "%{author} hat die Diskussion „%{title}“ bearbeitet"
+
 #.frontend
 #: assets/js/features/activities/GoalEditing/index.tsx:78
 msgid "%{author} edited the goal"
@@ -3729,6 +3737,16 @@ msgstr "(%{location}) %{author} hat ein Dokument kopiert: %{document_name}"
 #: lib/operately_email/emails/resource_hub_link_edited_email.ex:19
 msgid "(%{location}) %{author} edited a link: %{link_name}"
 msgstr "(%{location}) %{author} hat einen Link bearbeitet: %{link_name}"
+
+#.elixir
+#: lib/operately_email/emails/discussion_editing_email.ex:76
+msgid "(%{location}) %{author} edited the discussion \"%{title}\""
+msgstr "(%{location}) %{author} hat die Diskussion „%{title}“ bearbeitet"
+
+#.elixir
+#: lib/operately_email/emails/discussion_editing_email.ex:74
+msgid "(%{location}) %{author} mentioned you in the discussion \"%{title}\""
+msgstr "(%{location}) %{author} hat dich in der Diskussion „%{title}“ erwähnt"
 
 #.elixir
 #: lib/operately_email/emails/resource_hub_document_edited_email.ex:53
@@ -6608,6 +6626,7 @@ msgid "All spaces"
 msgstr "Alle Arbeitsbereiche"
 
 #.frontend
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:69
 #: assets/js/pages/ResourceHubEditDocumentPage/page.tsx:126
 msgid "All subscribers"
 msgstr "Alle benachrichtigten Personen"
@@ -7600,6 +7619,7 @@ msgid "Can't be the same as the champion"
 msgstr "Darf nicht dieselbe Person wie der Champion sein"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:81
 #: ../turboui/src/AccountApiTokensPage/index.tsx:474
 #: ../turboui/src/AccountApiTokensPage/index.tsx:520
 #: ../turboui/src/AccountChangeEmailPage/FormElements.tsx:48
@@ -7618,7 +7638,6 @@ msgstr "Darf nicht dieselbe Person wie der Champion sein"
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:114
 #: ../turboui/src/DateField/components/ActionButtons.tsx:23
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
-#: ../turboui/src/DiscussionEditPage/index.tsx:74
 #: ../turboui/src/DocumentEditPage/index.tsx:98
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:143
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:155
@@ -11204,6 +11223,12 @@ msgid "Edited a link: %{linkName}"
 msgstr "Link bearbeitet: %{linkName}"
 
 #.frontend
+#: assets/js/features/activities/DiscussionEditing/index.tsx:40
+#: assets/js/features/activities/DiscussionEditing/index.tsx:74
+msgid "Edited the discussion"
+msgstr "Diskussion bearbeitet"
+
+#.frontend
 #: assets/js/features/activities/ResourceHubDocumentEdited/index.tsx:78
 msgid "Edited the document"
 msgstr "Dokument bearbeitet"
@@ -11212,6 +11237,11 @@ msgstr "Dokument bearbeitet"
 #: assets/js/features/activities/GoalTimeframeEditing/index.tsx:134
 msgid "Edited the goal's timeframe"
 msgstr "Zeitraum des Ziels bearbeitet"
+
+#.frontend
+#: assets/js/features/activities/DiscussionEditing/index.tsx:74
+msgid "Edited: %{title}"
+msgstr "Bearbeitet: %{title}"
 
 #.frontend
 #: assets/js/pages/GoalCheckInPage/useGoalCheckInPageTitle.tsx:11
@@ -14241,6 +14271,7 @@ msgid "Link not updated"
 msgstr "Link nicht aktualisiert"
 
 #.elixir
+#: lib/operately_email/templates/discussion_editing.text.eex:3
 #: lib/operately_email/templates/comment_added.text.eex:3
 #: lib/operately_email/templates/company_admin_added.text.eex:3
 #: lib/operately_email/templates/company_admin_removed.text.eex:3
@@ -18014,14 +18045,14 @@ msgid "Publish"
 msgstr "Veröffentlichen"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:41
+#: ../turboui/src/DiscussionEditPage/index.tsx:48
 #: ../turboui/src/DocumentEditPage/index.tsx:92
 #: assets/js/pages/DiscussionEditPage/index.tsx:68
 msgid "Publish Now"
 msgstr "Jetzt veröffentlichen"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:52
+#: ../turboui/src/DiscussionEditPage/index.tsx:59
 #: ../turboui/src/OngoingDraftActions/index.tsx:95
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:473
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:163
@@ -19499,9 +19530,9 @@ msgid "Same as System"
 msgstr "Wie System"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:43
 #: ../turboui/src/AccountApiTokensPage/index.tsx:478
 #: ../turboui/src/Checklist/index.tsx:410
-#: ../turboui/src/DiscussionEditPage/index.tsx:36
 #: ../turboui/src/FileEditPage/index.tsx:52
 #: ../turboui/src/Forms/Submit.tsx:23
 #: ../turboui/src/LinkEditPage/index.tsx:71
@@ -19523,11 +19554,11 @@ msgid "Save"
 msgstr "Speichern"
 
 #.frontend
+#: ../turboui/src/DiscussionEditPage/index.tsx:49
+#: ../turboui/src/DiscussionEditPage/index.tsx:74
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:155
 #: ../turboui/src/AccountSettingsPage/index.tsx:92
 #: ../turboui/src/CommentSection/CommentItem.tsx:401
-#: ../turboui/src/DiscussionEditPage/index.tsx:42
-#: ../turboui/src/DiscussionEditPage/index.tsx:67
 #: ../turboui/src/DocumentEditPage/index.tsx:85
 #: ../turboui/src/ProfileEditPage/index.tsx:173
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:446
@@ -19552,8 +19583,8 @@ msgid "Save annotation"
 msgstr "Anmerkung speichern"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:57
-#: ../turboui/src/DiscussionEditPage/index.tsx:67
+#: ../turboui/src/DiscussionEditPage/index.tsx:64
+#: ../turboui/src/DiscussionEditPage/index.tsx:74
 #: ../turboui/src/NewDiscussionPage/index.tsx:43
 #: ../turboui/src/NewDocumentPage/index.tsx:138
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:428
@@ -19652,7 +19683,7 @@ msgid "Schedule Check-in"
 msgstr "Check-in planen"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:43
+#: ../turboui/src/DiscussionEditPage/index.tsx:50
 #: ../turboui/src/NewDiscussionPage/index.tsx:35
 #: assets/js/pages/DiscussionEditPage/index.tsx:75
 #: assets/js/pages/DiscussionNewPage/index.tsx:61
@@ -21843,21 +21874,21 @@ msgid "The %{name} tool is not implemented yet."
 msgstr "Das Werkzeug „%{name}“ ist noch nicht implementiert."
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:120
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:124
 msgid "The 1 person contributing to %{name}"
 msgid_plural "All %{count} people contributing to %{name}"
 msgstr[0] "Die 1 Person, die zu %{name} beiträgt"
 msgstr[1] "Alle %{count} Personen, die zu %{name} beitragen"
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:124
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:128
 msgid "The 1 person who are members of the %{name} space"
 msgid_plural "All %{count} people who are members of the %{name} space"
 msgstr[0] "Das 1 Mitglied des Arbeitsbereichs „%{name}“"
 msgstr[1] "Alle %{count} Mitglieder des Arbeitsbereichs „%{name}“"
 
 #.frontend
-#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:131
+#: assets/js/models/subscriptions/useSubscriptionsAdapter.tsx:135
 msgid "The 1 person who have access to %{name}"
 msgid_plural "All %{count} people who have access to %{name}"
 msgstr[0] "Die 1 Person mit Zugriff auf %{name}"
@@ -24487,6 +24518,7 @@ msgid "View Company Admin Tools"
 msgstr "Werkzeuge der Unternehmensverwaltung ansehen"
 
 #.elixir
+#: lib/operately_email/templates/discussion_editing.html.eex:13
 #: lib/operately_email/templates/discussion_posting.html.eex:13
 #: lib/operately_email/templates/goal_discussion_creation.html.eex:12
 #: lib/operately_email/templates/project_discussion_submitted.html.eex:12
@@ -25223,7 +25255,7 @@ msgid "Write down the next steps..."
 msgstr "Schreibe die nächsten Schritte auf …"
 
 #.frontend
-#: ../turboui/src/DiscussionEditPage/index.tsx:33
+#: ../turboui/src/DiscussionEditPage/index.tsx:35
 #: ../turboui/src/DocumentEditPage/index.tsx:54
 #: ../turboui/src/FileEditPage/index.tsx:47
 #: ../turboui/src/NewDocumentPage/index.tsx:87
@@ -25825,6 +25857,7 @@ msgid "a contributor"
 msgstr "eine mitwirkende Person"
 
 #.frontend
+#: assets/js/features/activities/DiscussionEditing/index.tsx:56
 #: assets/js/features/activities/CommentAdded/index.tsx:152
 #: assets/js/features/activities/CommentAdded/index.tsx:220
 msgid "a discussion"
@@ -26382,7 +26415,7 @@ msgid "e.g. your@email.com"
 msgstr "z. B. your@email.com"
 
 #.elixir
-#: lib/operately_email/emails/discussion_editing_email.ex:22
+#: lib/operately_email/emails/discussion_editing_email.ex:34
 msgid "edited the discussion \"%{title}\""
 msgstr "hat die Diskussion „%{title}“ bearbeitet"
 

@@ -5,6 +5,7 @@ defmodule Operately.Messages.Owner do
   alias Operately.Goals.Goal
   alias Operately.Groups.Group
   alias Operately.Messages.{Message, MessagesBoard}
+  alias Operately.Messages.Notifications
   alias Operately.Notifications.Subscriber
   alias Operately.Projects.Project
   alias Operately.Repo
@@ -26,18 +27,42 @@ defmodule Operately.Messages.Owner do
   defp load(%Message{goal_id: id} = message) when not is_nil(id), do: Repo.preload(message, :goal).goal
   defp load(%Message{} = message), do: Repo.preload(message, :space).space
 
-  def record_activity(multi, _, %{state: state}, _) when state != :published, do: multi
+  def record_activity(multi, previous, message, actor_id, edit_recipients \\ nil)
 
-  def record_activity(multi, %{state: :published, title: title, body: body}, %{title: title, body: body}, _), do: multi
+  def record_activity(multi, _, %{state: state}, _, _) when state != :published, do: multi
 
-  def record_activity(multi, previous, message, actor_id) do
-    owner = load(message)
-    event = if previous && previous.state == :published, do: edited(owner, message), else: posted(owner, message)
+  def record_activity(multi, %{state: :published, title: title, body: body}, %{title: title, body: body}, _, _), do: multi
 
-    case event do
-      nil -> multi
-      {action, content} -> Activities.insert_sync(multi, actor_id, action, fn _ -> content end)
+  def record_activity(multi, %{state: :published}, message, actor_id, edit_recipients) do
+    case edited(load(message), message, edit_recipients) do
+      nil ->
+        multi
+
+      {action, content} ->
+        recipients = edit_recipient_ids(message.id, actor_id, edit_recipients)
+        content = Map.merge(content, %{title: message.title, body: message.body, edit_notification_recipient_ids: recipients})
+        Activities.insert_sync(multi, actor_id, action, fn _ -> content end)
     end
+  end
+
+  def record_activity(multi, _previous, message, actor_id, _edit_recipients) do
+    {action, content} = posted(load(message), message)
+    Activities.insert_sync(multi, actor_id, action, fn _ -> content end)
+  end
+
+  defp edit_recipient_ids(_message_id, _actor_id, nil), do: nil
+  defp edit_recipient_ids(_message_id, _actor_id, []), do: []
+
+  defp edit_recipient_ids(message_id, actor_id, :all_subscribers) do
+    Notifications.edit_subscriber_ids(message_id, ignore: [actor_id])
+  end
+
+  defp edit_recipient_ids(message_id, actor_id, ids) do
+    selected_ids = MapSet.new(ids)
+
+    message_id
+    |> Notifications.edit_subscriber_ids(ignore: [actor_id])
+    |> Enum.filter(&MapSet.member?(selected_ids, &1))
   end
 
   defp posted(%Group{} = space, message) do
@@ -52,14 +77,17 @@ defmodule Operately.Messages.Owner do
     {:goal_discussion_creation, %{company_id: goal.company_id, space_id: goal.group_id, goal_id: goal.id, discussion_id: message.id}}
   end
 
-  defp edited(%Group{} = space, message) do
+  defp edited(%Group{} = space, message, _edit_recipients) do
     {:discussion_editing, %{company_id: space.company_id, space_id: space.id, discussion_id: message.id}}
   end
 
-  # Published project discussion edits have never generated a feed entry.
-  defp edited(%Project{}, _message), do: nil
+  defp edited(%Project{}, _message, nil), do: nil
 
-  defp edited(%Goal{} = goal, message) do
+  defp edited(%Project{} = project, message, _edit_recipients) do
+    {:discussion_editing, %{company_id: project.company_id, space_id: project.group_id, project_id: project.id, discussion_id: message.id}}
+  end
+
+  defp edited(%Goal{} = goal, message, _edit_recipients) do
     {:goal_discussion_editing, %{company_id: goal.company_id, space_id: goal.group_id, goal_id: goal.id, discussion_id: message.id}}
   end
 

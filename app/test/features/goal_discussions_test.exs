@@ -55,6 +55,7 @@ defmodule Operately.Features.GoalDiscussionsTest do
     |> Steps.edit_discussion(edits)
     |> Steps.assert_discusssion_edited(edits)
     |> Steps.revisit_edited_discussion(edits)
+    |> Steps.open_edit_notification()
   end
 
   @tag login_as: :champion
