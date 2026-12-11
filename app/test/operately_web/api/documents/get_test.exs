@@ -207,6 +207,29 @@ defmodule OperatelyWeb.Api.Documents.GetTest do
       assert length(res.document.potential_subscribers) == 1
     end
 
+    test "include_edit_subscribers includes implicit subscribers and excludes people who opted out", ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:subscribed, :space)
+        |> Factory.add_space_member(:canceled, :space)
+
+      list = Repo.get!(Operately.Notifications.SubscriptionList, ctx.doc.subscription_list_id)
+      assert {:ok, _} = Operately.Notifications.update_subscription_list(list, %{send_to_everyone: true})
+
+      assert {:ok, _} =
+               Operately.Notifications.create_subscription(%{
+                 subscription_list_id: list.id,
+                 person_id: ctx.canceled.id,
+                 type: :invited,
+                 canceled: true
+               })
+
+      assert {200, %{document: document}} =
+               query(ctx.conn, [:documents, :get], %{id: Paths.document_id(ctx.doc), include_edit_subscribers: true})
+
+      assert MapSet.new(document.edit_subscribers, & &1.person.id) == MapSet.new([Paths.person_id(ctx.creator), Paths.person_id(ctx.subscribed)])
+    end
+
     test "include_project returns the project-backed hub parent", ctx do
       assert {200, res} =
                query(ctx.conn, [:documents, :get], %{

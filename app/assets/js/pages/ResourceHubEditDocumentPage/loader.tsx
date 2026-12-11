@@ -13,7 +13,7 @@ export async function loader({ params }) {
     includePathToDocument: true,
     includeAuthor: true,
     includeSubscriptionsList: true,
-    includePotentialSubscribers: true,
+    includeEditSubscribers: true,
   };
 
   await Api.documents.getQuery(documentInput);

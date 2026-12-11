@@ -53,9 +53,10 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.UpdateDocument do
             "notify_person_ids" =>
               JsonSchema.array(
                 JsonSchema.string("A person identifier."),
-                description: "People to notify about this update. Omit both notification inputs to retain current subscriptions. Place inline mentions in content."
+                description: "Document subscribers to notify about this edit. Use get_document with include_edit_subscribers to find subscribers. Pass [] to notify no one. For draft documents, sets subscribers for publication."
               ),
-            "notify_everyone" => JsonSchema.boolean("When true, notify everyone eligible for this document. Omit both notification inputs to retain the current setting.")
+            "notify_everyone" =>
+              JsonSchema.boolean("Notify all current subscribers about this edit. This is the default when both notification inputs are omitted. For draft documents, sets the audience for publication.")
           },
           required: ["document_id", "name", "content"]
         ),
@@ -82,7 +83,12 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.UpdateDocument do
           },
           notification_inputs
         )
+        |> Map.put(:edit_notification_recipient_ids, edit_notification_recipient_ids(notification_inputs)),
+        draft_subscriptions_only: true
       )
     end
   end
+
+  defp edit_notification_recipient_ids(%{send_notifications_to_everyone: true}), do: nil
+  defp edit_notification_recipient_ids(notification_inputs), do: notification_inputs[:subscriber_ids]
 end
