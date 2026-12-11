@@ -69,13 +69,21 @@ it("loads the saved preferences", async () => {
   });
 });
 
-it("changes the previously saved desktop link preference for this browser", async () => {
-  window.localStorage.setItem("prefer-operately-desktop-links", "true");
+it("follows another tab's preference change and saves an explicit browser choice", async () => {
+  const key = "prefer-operately-desktop-links";
   await mountPage();
+  const initialProps = props();
+  expect(initialProps.preferences.openDesktopLinks).toBe(false);
+
+  await act(() => {
+    window.localStorage.setItem(key, "true");
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue: "true" }));
+  });
   expect(props().preferences.openDesktopLinks).toBe(true);
 
-  await act(() => props().onSave({ ...props().preferences, openDesktopLinks: false }));
-  expect(window.localStorage.getItem("prefer-operately-desktop-links")).toBe("false");
+  await act(() => initialProps.onSave({ ...initialProps.preferences, openDesktopLinks: false }));
+  expect(window.localStorage.getItem(key)).toBe("false");
+  expect(props().preferences.openDesktopLinks).toBe(false);
 });
 
 it.each([null, ""])("preserves an unset timezone (%p) when saving other preferences", async (timezone) => {

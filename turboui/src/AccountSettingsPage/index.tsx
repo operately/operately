@@ -38,9 +38,14 @@ const languages: Dropdown.Item[] = [
 
 export function AccountSettingsPage(props: AccountSettingsPage.Props) {
   const { t } = useTranslation();
+  const { openDesktopLinks, ...fields } = props.preferences;
+  const [desktopLinkDraft, setDesktopLinkDraft] = React.useState<boolean>();
   const form = Forms.useForm({
-    fields: props.preferences,
-    submit: () => props.onSave(form.values),
+    fields,
+    submit: async () => {
+      await props.onSave({ ...form.values, openDesktopLinks: desktopLinkDraft });
+      setDesktopLinkDraft((current) => (current === desktopLinkDraft ? undefined : current));
+    },
     onError: () => form.actions.addErrors({ save: t("Could not save all preferences. Please try again.") }),
   });
   const navigation = [
@@ -85,7 +90,9 @@ export function AccountSettingsPage(props: AccountSettingsPage.Props) {
                   { id: "hour_24", name: t("24-hour clock") },
                 ]}
               />
-              {props.preferences.openDesktopLinks !== undefined && <DesktopLinkPreference />}
+              {openDesktopLinks !== undefined && (
+                <DesktopLinkPreference value={desktopLinkDraft ?? openDesktopLinks} onChange={setDesktopLinkDraft} />
+              )}
             </Forms.FieldGroup>
           </fieldset>
           <Forms.FormError message={t("Could not save all preferences. Please try again.")} />
@@ -96,16 +103,15 @@ export function AccountSettingsPage(props: AccountSettingsPage.Props) {
   );
 }
 
-function DesktopLinkPreference() {
+function DesktopLinkPreference({ value, onChange }: { value: boolean; onChange: (value: boolean) => void }) {
   const { t } = useTranslation();
-  const [value, setValue] = Forms.useFieldValue<boolean>("openDesktopLinks");
 
   return (
     <div className="space-y-2">
       <SwitchToggle
         label={t("Always open links in desktop app")}
-        value={value ?? false}
-        setValue={setValue}
+        value={value}
+        setValue={onChange}
         testId="open-desktop-links"
       />
       <p className="text-sm text-content-dimmed">{t("This setting applies to this browser.")}</p>

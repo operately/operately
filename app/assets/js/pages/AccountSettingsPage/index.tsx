@@ -6,8 +6,8 @@ import { useMe } from "@/contexts/CurrentCompanyContext";
 import { useSetTheme } from "@/contexts/ThemeContext";
 import {
   canConfigureDesktopLinks,
-  prefersDesktop,
   saveDesktopLinkPreference,
+  useDesktopLinkPreference,
 } from "@/features/desktopLinks/preference";
 import { applyLanguage } from "@/i18n";
 import { isSupportedLanguage } from "@/i18n/languages";
@@ -27,9 +27,7 @@ function Page() {
   const setTheme = useSetTheme();
   const { mutateAsync: updateProfile } = People.useUpdateProfile();
   const { mutateAsync: updateTheme } = People.useUpdateTheme();
-  const [openDesktopLinks, setOpenDesktopLinks] = React.useState(() =>
-    canConfigureDesktopLinks() ? prefersDesktop() : undefined,
-  );
+  const openDesktopLinks = useDesktopLinkPreference();
 
   if (!me) return null;
 
@@ -38,7 +36,7 @@ function Page() {
     language: isSupportedLanguage(me.language) ? me.language : "en",
     timezone: me.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone,
     timeFormat: me.timeFormat ?? "automatic",
-    openDesktopLinks,
+    openDesktopLinks: canConfigureDesktopLinks() ? openDesktopLinks : undefined,
   };
 
   const timezones = getTimezones();
@@ -57,9 +55,8 @@ function Page() {
       ...(values.timezone !== preferences.timezone ? { timezone: values.timezone } : {}),
       timeFormat: values.timeFormat,
     });
-    if (values.openDesktopLinks !== undefined && values.openDesktopLinks !== openDesktopLinks) {
+    if (values.openDesktopLinks !== undefined) {
       saveDesktopLinkPreference(values.openDesktopLinks);
-      setOpenDesktopLinks(values.openDesktopLinks);
     }
     await applyLanguage(values.language);
     showSuccessToast(t("Preferences saved"), t("Your preferences have been updated."));

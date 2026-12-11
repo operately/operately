@@ -12,7 +12,13 @@ function renderPage(overrides: Partial<AccountSettingsPage.Props> = {}) {
   const props: AccountSettingsPage.Props = {
     homePath: "/",
     accountPath: "/account",
-    preferences: { theme: "system", language: "en", timezone: "Europe/Berlin", timeFormat: "automatic" },
+    preferences: {
+      theme: "system",
+      language: "en",
+      timezone: "Europe/Berlin",
+      timeFormat: "automatic",
+      openDesktopLinks: false,
+    },
     timezones: [
       { value: "Europe/Berlin", label: "Europe/Berlin" },
       { value: "America/Sao_Paulo", label: "America/Sao_Paulo" },
@@ -20,12 +26,17 @@ function renderPage(overrides: Partial<AccountSettingsPage.Props> = {}) {
     onSave: jest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
-  render(
+  const tree = (preferences: AccountSettingsPage.Preferences) => (
     <MemoryRouter>
-      <AccountSettingsPage {...props} />
-    </MemoryRouter>,
+      <AccountSettingsPage {...props} preferences={preferences} />
+    </MemoryRouter>
   );
-  return props;
+  const { rerender } = render(tree(props.preferences));
+  return {
+    ...props,
+    setSavedDesktopPreference: (openDesktopLinks: boolean) =>
+      rerender(tree({ ...props.preferences, openDesktopLinks })),
+  };
 }
 
 it.each([
@@ -64,23 +75,21 @@ it("saves theme, timezone, and clock format together", async () => {
   );
 });
 
-it("saves the desktop link switch with the other preferences", async () => {
-  const { onSave } = renderPage({
-    preferences: {
-      theme: "system",
-      language: "en",
-      timezone: "Europe/Berlin",
-      timeFormat: "automatic",
-      openDesktopLinks: false,
-    },
-  });
+it("shows the latest saved desktop link preference until the user makes an unsaved choice", async () => {
+  const { onSave, setSavedDesktopPreference } = renderPage();
 
   const desktopLinks = screen.getByRole("switch");
   expect(desktopLinks).not.toBeChecked();
-  fireEvent.click(desktopLinks);
+  setSavedDesktopPreference(true);
   expect(desktopLinks).toBeChecked();
+
+  fireEvent.click(desktopLinks);
+  setSavedDesktopPreference(false);
+  setSavedDesktopPreference(true);
+  expect(desktopLinks).not.toBeChecked();
+
   fireEvent.click(screen.getByTestId("submit"));
-  await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ openDesktopLinks: true })));
+  await waitFor(() => expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ openDesktopLinks: false })));
 });
 
 it("retains the draft after a failed save and allows retrying", async () => {
