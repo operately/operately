@@ -18,6 +18,7 @@ jest.mock("./ProductReleaseAnnouncementBanner", () => ({ ProductReleaseAnnouncem
 jest.mock("./SiteMessageBanner", () => ({ SiteMessageBanner: () => null }));
 jest.mock("./SupportSessionBanner", () => ({ SupportSessionBanner: () => null }));
 jest.mock("@/features/desktopLinks", () => ({ useBrowserDesktopLinks: () => undefined }));
+jest.mock("@/features/desktopLinks/BrowserDesktopLinkPrompt", () => ({ BrowserDesktopLinkPrompt: () => null }));
 jest.mock("@/features/DevBar", () => ({ DevBar: () => null }));
 jest.mock("@/hooks/useScrollToTopOnNavigationChange", () => ({ useScrollToTopOnNavigationChange: jest.fn() }));
 jest.mock("@/models/billing", () => ({ useBillingUpdatedSignal: jest.fn() }));

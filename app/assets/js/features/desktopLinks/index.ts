@@ -1,15 +1,16 @@
+import { useState } from "react";
 import { useLocation } from "react-router";
 import { internalReturnPath } from "@/routes/paths";
 import {
   canConfigureDesktopLinks,
-  prefersDesktop,
+  getDesktopLinkPreference,
   saveDesktopLinkPreference,
   useDesktopLinkPreference,
 } from "./preference";
 
 const recipientParam = "desktop_recipient";
 const nonPagePaths =
-  /^\/(?:accounts|analytics|api|blobs|desktop|dev|log_in|log_out|media|oauth|sign_up|webhooks)(?:\/|$)/;
+  /^\/(?:accounts|analytics|api|blobs|cli-login|desktop|dev|forgot-password|join|log_in|log_out|media|oauth|reset-password|setup|sign_up|webhooks)(?:\/|$)/;
 
 export function desktopDestination(path: string) {
   const target = path.startsWith("/log_in?")
@@ -58,31 +59,60 @@ function tryOpening(url: string) {
 }
 
 export function openDesktopOnEntry() {
-  if (!canConfigureDesktopLinks() || !prefersDesktop()) return;
+  if (!canConfigureDesktopLinks() || getDesktopLinkPreference() !== true || !isExternalEntry()) return;
 
   const { origin, pathname, search, hash } = window.location;
-  const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-  if (!shouldOpenOnEntry(document.referrer, origin, navigation?.type)) return;
-
   const url = desktopLinkUrl(origin, pathname + search + hash);
   if (url) tryOpening(url);
 }
 
-export function useBrowserDesktopLinks() {
+function isExternalEntry(): boolean {
+  const navigation = performance.getEntriesByType?.("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return shouldOpenOnEntry(document.referrer, window.location.origin, navigation?.type);
+}
+
+function useDesktopLinkUrl() {
   const { pathname, search, hash } = useLocation();
-  const alwaysOpen = useDesktopLinkPreference();
-  const url = canConfigureDesktopLinks() ? desktopLinkUrl(window.location.origin, pathname + search + hash) : null;
+  return canConfigureDesktopLinks() ? desktopLinkUrl(window.location.origin, pathname + search + hash) : null;
+}
+
+function rememberChoice(openInDesktop: boolean) {
+  try {
+    saveDesktopLinkPreference(openInDesktop);
+  } catch {
+    // The current page and explicit open action remain available without browser storage.
+  }
+}
+
+export function useBrowserDesktopLinks() {
+  const alwaysOpen = useDesktopLinkPreference() === true;
+  const url = useDesktopLinkUrl();
 
   if (!url) return undefined;
   return {
     alwaysOpen,
     onOpen: () => tryOpening(url),
-    onTogglePreference: () => {
-      try {
-        saveDesktopLinkPreference(!alwaysOpen);
-      } catch {
-        // The explicit open action also works when the browser disables local storage.
-      }
+    onTogglePreference: () => rememberChoice(!alwaysOpen),
+  };
+}
+
+export function useDesktopLinkPrompt() {
+  const preference = useDesktopLinkPreference();
+  const url = useDesktopLinkUrl();
+  const [dismissed, setDismissed] = useState(false);
+
+  if (dismissed || preference !== null || !url || !isExternalEntry()) return undefined;
+  if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return undefined;
+
+  return {
+    onOpenDesktop: () => {
+      rememberChoice(true);
+      setDismissed(true);
+      tryOpening(url);
+    },
+    onKeepBrowser: () => {
+      rememberChoice(false);
+      setDismissed(true);
     },
   };
 }

@@ -24,19 +24,21 @@ msgstr "Se connecter dans le navigateur"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountSettingsPage/index.tsx:106
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:18
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:71
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:66
 msgid "Always open links in desktop app"
 msgstr "Toujours ouvrir les liens dans l’application de bureau"
 
 #.frontend
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:26
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:18
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:74
 msgid "Keep links in browser"
 msgstr "Ouvrir les liens dans le navigateur"
 
 #.frontend
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:19
-#: ../turboui/src/BrowserDesktopLinks/index.tsx:36
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:17
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:45
 msgid "Open in desktop app"
 msgstr "Ouvrir dans l’application de bureau"
 
@@ -11844,7 +11846,7 @@ msgid "Existing Tokens"
 msgstr "Jetons existants"
 
 #.frontend
-#: ee/assets/js/layouts/SaasAdminLayout.tsx:43
+#: ee/assets/js/layouts/SaasAdminLayout.tsx:45
 msgid "Exit Admin Panel"
 msgstr "Quitter l’administration de l’instance"
 
@@ -16510,6 +16512,11 @@ msgid "Open Link"
 msgstr "Ouvrir le lien"
 
 #.frontend
+#: ../turboui/src/BrowserDesktopLinks/index.tsx:59
+msgid "Open Operately links in the desktop app?"
+msgstr "Ouvrir les liens Operately dans l’application de bureau ?"
+
+#.frontend
 #: assets/js/layouts/CompanyLayout/KeyboardShortcutsModal.tsx:95
 msgid "Open assignee picker for the selected task"
 msgstr "Ouvrir le sélecteur de personnes assignées pour la tâche sélectionnée"
@@ -16585,7 +16592,7 @@ msgstr "Ouvrez ~/.cursor/mcp.json et ajoutez Operately à mcpServers. Conservez 
 #.frontend
 #: ../turboui/src/InviteLinkJoinPage/index.tsx:50
 #: assets/js/pages/LoginPage/index.tsx:75
-#: ee/assets/js/layouts/SaasAdminLayout.tsx:36
+#: ee/assets/js/layouts/SaasAdminLayout.tsx:38
 msgid "Operately"
 msgstr "Operately"
 
@@ -19438,8 +19445,8 @@ msgstr "Sa"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:74
-#: ee/assets/js/layouts/SaasAdminLayout.tsx:37
 #: ../turboui/src/CompanyNavigation/index.tsx:156
+#: ee/assets/js/layouts/SaasAdminLayout.tsx:39
 msgid "Saas Admin Panel"
 msgstr "Administration de l’instance"
 
