@@ -24,13 +24,19 @@ interface OrgChart {
 
 export function useOrgChart(people: Person[]): OrgChart {
   const nodes = React.useMemo(() => peopleToNodes(people), [people]);
-  const root = nodes.filter((node) => !node.person.manager?.id);
+  const root = nodes.filter((node) => !nodes.some(({ person }) => compareIds(node.person.manager?.id, person.id)));
 
-  const [expanded, setExpanded] = React.useState<string[]>([]);
+  const [expanded, setExpanded] = React.useState<string[]>(() => {
+    const mainBranch = root.reduce<OrgChartNode | undefined>(
+      (largest, node) => (node.totalReports > (largest?.totalReports ?? 0) ? node : largest),
+      undefined,
+    );
+    return mainBranch ? [mainBranch.person.id] : [];
+  });
 
   const expand = (personId: string) => {
     const managerId = nodes.find((n) => compareIds(n.person.id, personId))?.person.manager?.id;
-    const indexOfManager = expanded.indexOf(managerId!);
+    const indexOfManager = expanded.findIndex((id) => compareIds(id, managerId));
 
     setExpanded((ids) => [...ids.slice(0, indexOfManager + 1), personId]);
   };

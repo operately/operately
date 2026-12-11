@@ -13,6 +13,7 @@ interface CopyToClipboardProps {
   padding?: number;
   className?: string;
   iconProps?: TablerIconProps;
+  icon?: React.ComponentType<TablerIconProps>;
   testId?: string;
   ariaLabel?: string;
   label?: string;
@@ -25,6 +26,7 @@ export function CopyToClipboard({
   padding = 1,
   className,
   iconProps,
+  icon: Icon = IconCopy,
   testId,
   ariaLabel,
   label,
@@ -52,7 +54,7 @@ export function CopyToClipboard({
         testId={testId}
         ariaLabel={ariaLabel}
         className={className}
-        icon={showIcon ? (copied ? IconCheck : IconCopy) : undefined}
+        icon={showIcon ? (copied ? IconCheck : Icon) : undefined}
         iconSize={size}
       >
         {copied ? t("Copied") : label}
@@ -80,7 +82,7 @@ export function CopyToClipboard({
       }}
       data-test-id={testId}
     >
-      {copied ? <IconCheck size={size} color="green" {...iconProps} /> : <IconCopy size={size} {...iconProps} />}
+      {copied ? <IconCheck size={size} color="green" {...iconProps} /> : <Icon size={size} {...iconProps} />}
 
       <span
         className={classNames(

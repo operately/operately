@@ -314,6 +314,7 @@ export { Trans } from "./Translate";
 export * from "./demos";
 
 export { PeoplePage } from "./PeoplePage";
+export { PersonPreviewContext } from "./PeoplePage/PersonPreviewContext";
 export { PeopleOrgChartPage } from "./PeopleOrgChartPage";
 
 export { BillingDangerBanner, type BillingDangerBannerViewModel } from "./BillingDangerBanner";

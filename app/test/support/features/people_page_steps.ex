@@ -2,12 +2,7 @@ defmodule Operately.Support.Features.PeoplePageSteps do
   use Operately.FeatureCase
 
   step :visit_person_page, ctx, person do
-    id = Paths.person_id(person)
-
-    ctx
-    |> UI.click(testid: "company-dropdown")
-    |> UI.click(testid: "company-dropdown-people")
-    |> UI.click(testid: "person-#{id}")
+    UI.visit(ctx, Paths.profile_path(ctx.company, person))
   end
 
   step :click_on_person_card, ctx, person do
@@ -44,7 +39,8 @@ defmodule Operately.Support.Features.PeoplePageSteps do
   step :visit_org_chart_page, ctx do
     ctx
     |> UI.click(testid: "company-dropdown")
-    |> UI.click(testid: "company-dropdown-org-chart")
+    |> UI.click(testid: "company-dropdown-people")
+    |> UI.click(testid: "tab-org-chart")
   end
 
   step :assert_person_visible_in_list, ctx, person do

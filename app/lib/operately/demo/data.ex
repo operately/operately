@@ -38,6 +38,9 @@ defmodule Operately.Demo.Data do
   Add outside collaborators under `outside_collaborators` and reference them
   in spaces or projects like any other person key.
 
+  Add `contact_methods` to a person to populate their company-visible contact details.
+  Use fictional phone numbers and example domains.
+
   # Avatars
 
   The avatars are sourced from Unsplash. To add an avatar, go to unsplash.com,
@@ -47,12 +50,19 @@ defmodule Operately.Demo.Data do
   """
   def data do
     %{
+      owner_description: "I set company priorities and work with team leads on quarterly planning. I review the operating playbook, expansion plans, and financial milestones so teams can make decisions that support the same goals.",
       people: [
         %{
           key: :bob_williams,
           name: "Bob Williams",
           title: "Chief Operating Officer (COO)",
-          description: "Ops lead. Keeps teams aligned. Early riser, bike commuter.",
+          description: "I lead company operations. I run quarterly planning with team leads and document core processes in the company playbook so we can grow without rebuilding how we work each quarter.",
+          contact_methods: [
+            %{type: :phone, label: "Work phone", value: "+1 415 555 0101"},
+            %{type: :phone, label: "Backup phone", value: "+1 415 555 0102"},
+            %{type: :slack, value: "https://slack.example/team/UDEMOCOO"},
+            %{type: :whatsapp, value: "+1 415 555 0101"}
+          ],
           avatar: "photo-1500648767791-00dcc994a43e",
           reports_to: :owner
         },
@@ -60,7 +70,11 @@ defmodule Operately.Demo.Data do
           key: :martin_smith,
           name: "Martin Smith",
           title: "Chief Financial Officer (CFO)",
-          description: "Finance + data. Builder of calm models. Espresso and spreadsheets.",
+          description: "I lead finance, including cash planning, quarterly close, and investor reporting. I maintain our runway model and prepare the financial projections for Series A.",
+          contact_methods: [
+            %{type: :phone, label: "Work phone", value: "+1 415 555 0105"},
+            %{type: :email, label: "Work email", value: "martin.smith@acme.example"}
+          ],
           avatar: "photo-1472099645785-5658abf4ff4e",
           reports_to: :owner
         },
@@ -68,7 +82,13 @@ defmodule Operately.Demo.Data do
           key: :david_brown,
           name: "David Brown",
           title: "Chief Technology Officer (CTO)",
-          description: "CTO. Systems tinkerer. APIs, bikes, clean docs.",
+          description: "I set engineering priorities and own technical architecture, reliability, and release readiness. I work with Product and Design to agree on what we can ship and keep customer-facing changes safe to roll out.",
+          contact_methods: [
+            %{type: :phone, label: "Work phone", value: "+1 415 555 0103"},
+            %{type: :phone, label: "Backup phone", value: "+1 415 555 0104"},
+            %{type: :slack, value: "https://slack.example/team/UDEMOCTO"},
+            %{type: :signal, value: "+1 415 555 0103"}
+          ],
           avatar: "photo-1491528323818-fdd1faba62cc",
           reports_to: :owner
         },
@@ -76,7 +96,11 @@ defmodule Operately.Demo.Data do
           key: :emily_davis,
           name: "Emily Davis",
           title: "Chief Marketing Officer (CMO)",
-          description: "Marketing storyteller. Brand builder. Vintage posters and playlists.",
+          description: "I lead marketing and own our user growth goals. I set campaign priorities and work with Sales and Product to turn research into clearer positioning and more effective launches.",
+          contact_methods: [
+            %{type: :phone, label: "Work phone", value: "+1 415 555 0106"},
+            %{type: :slack, value: "https://slack.example/team/UDEMOCMO"}
+          ],
           avatar: "photo-1438761681033-6461ffad8d80",
           reports_to: :owner
         },
@@ -84,7 +108,11 @@ defmodule Operately.Demo.Data do
           key: :frank_miller,
           name: "Frank Miller",
           title: "VP of Product",
-          description: "Product lead. Ships small bets. Camera in hand.",
+          description: "I lead product planning and decide which customer problems go on the roadmap. I work with Design and Engineering to improve activation and retention and to set clear launch criteria for new features.",
+          contact_methods: [
+            %{type: :email, label: "Work email", value: "frank.miller@acme.example"},
+            %{type: :slack, value: "https://slack.example/team/UDEMOPRODUCT"}
+          ],
           avatar: "photo-1633332755192-727a05c4013d",
           reports_to: :david_brown
         },
@@ -92,7 +120,7 @@ defmodule Operately.Demo.Data do
           key: :grace_wilson,
           name: "Grace Wilson",
           title: "VP of Compliance",
-          description: "Compliance + risk. Keeps it simple. Hiker, list-maker.",
+          description: "I lead compliance and help teams translate policy requirements into practical controls. I review process changes, coordinate audit evidence, and work with Operations to keep our documentation current.",
           avatar: "photo-1494790108377-be9c29b29330",
           invited: true,
           reports_to: :bob_williams
@@ -101,7 +129,7 @@ defmodule Operately.Demo.Data do
           key: :jack_thomas,
           name: "Jack Thomas",
           title: "VP of Customer Success",
-          description: "Customer success. Voice of the user. Dad jokes included.",
+          description: "I lead Customer Success and work with customers from onboarding through renewal. I share recurring issues with Product and help define how we hire and train the support team.",
           avatar: "photo-1579038773867-044c48829161",
           reports_to: :bob_williams
         },
@@ -109,7 +137,7 @@ defmodule Operately.Demo.Data do
           key: :karen_martinez,
           name: "Karen Martinez",
           title: "VP of Human Resources",
-          description: "People ops. Hiring and culture. Mentor, gardener.",
+          description: "I lead hiring and onboarding. I coordinate the UX designer and customer support searches and work with managers to make sure each new hire has a clear first week and a plan for their first 90 days.",
           avatar: "photo-1534528741775-53994a69daeb",
           reports_to: :bob_williams
         },
@@ -117,7 +145,7 @@ defmodule Operately.Demo.Data do
           key: :liam_harris,
           name: "Liam Harris",
           title: "VP of Design",
-          description: "Design lead. UX + systems. Sketchbook always open.",
+          description: "I lead product design and maintain the design system. I work with Product and Engineering on collaboration workflows, review prototypes, and help set the bar for design quality before releases.",
           avatar: "photo-1489980557514-251d61e3eeb6",
           reports_to: :david_brown
         },
@@ -125,7 +153,7 @@ defmodule Operately.Demo.Data do
           key: :noah_lewis,
           name: "Noah Lewis",
           title: "Director of Sales",
-          description: "Sales director. Playbooks and coaching. Runner, podcast fan.",
+          description: "I lead the sales team and track how qualified leads turn into customers. I work with Marketing on ad targeting and use pipeline feedback to improve qualification and sales follow-up.",
           avatar: "photo-1568602471122-7832951cc4c5",
           reports_to: :emily_davis
         },
@@ -133,7 +161,7 @@ defmodule Operately.Demo.Data do
           key: :olivia_hall,
           name: "Olivia Hall",
           title: "Product Manager",
-          description: "PM. Research and experiments. Notion hoarder.",
+          description: "I lead the customer referral program. I turn customer research into product experiments and work with Design and Engineering on the in-app referral flow, rewards, and how we’ll measure adoption.",
           avatar: "photo-1531123897727-8f129e1688ce",
           reports_to: :frank_miller
         },
@@ -141,7 +169,7 @@ defmodule Operately.Demo.Data do
           key: :paul_young,
           name: "Paul Young",
           title: "Director of Business Development",
-          description: "Biz dev. Partnerships + strategy. Traveler, soccer fan.",
+          description: "I evaluate new markets and partnerships. I coordinate customer interviews and market research, then use the findings to assess opportunities such as expansion into Germany and the enterprise sales workflow.",
           avatar: "photo-1600180758890-6b94519a8ba6",
           reports_to: :emily_davis
         },
@@ -149,6 +177,7 @@ defmodule Operately.Demo.Data do
           key: :quinn_walker,
           name: "Quinn Walker",
           title: "Director of Operations",
+          description: "I turn recurring internal work into repeatable processes. I build templates for common workflows, document handoffs between teams, and help teams adopt the company playbook.",
           avatar: "photo-1584999734482-0361aecad844",
           reports_to: :bob_williams
         },
@@ -156,7 +185,7 @@ defmodule Operately.Demo.Data do
           key: :rachel_king,
           name: "Rachel King",
           title: "Director of Marketing",
-          description: "Marketing director. Lifecycle and launches. Writes, walks, caffeine.",
+          description: "I run acquisition campaigns and own the onboarding localization work for new markets. I coordinate copy, landing pages, and conversion tracking so we can see which changes bring in and activate more users.",
           avatar: "photo-1502031882019-24c0bccfffc6",
           reports_to: :emily_davis
         },
@@ -164,6 +193,7 @@ defmodule Operately.Demo.Data do
           key: :walter_baker,
           name: "Walter Baker",
           title: "Lead Software Engineer",
+          description: "I lead engineering delivery for new collaboration features. I build and review changes across the stack, support beta customers, and use their feedback to prioritize fixes before a wider release.",
           avatar: "photo-1521341957697-b93449760f30",
           invited: true,
           reports_to: :david_brown
@@ -174,6 +204,7 @@ defmodule Operately.Demo.Data do
           key: :diego_ramirez,
           name: "Diego Ramirez",
           title: "Freelance Product Designer",
+          description: "I work with the product team on research, wireframes, and prototypes for collaboration features. I test the proposed flows with users and document design decisions for engineering.",
           avatar: "photo-1506794778202-cad84cf45f1d"
         },
       ],

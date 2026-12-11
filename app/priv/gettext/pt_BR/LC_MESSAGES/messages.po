@@ -7,10 +7,47 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: assets/js/pages/PeoplePage/page.tsx:41
+msgid "%{company} People"
+msgstr "Pessoas de %{company}"
+
+#.frontend
+#: ../turboui/src/PeopleOrgChartPage/index.tsx:100
+msgid "%{count} person is not shown because they have no reporting connections in the company."
+msgid_plural "%{count} people are not shown because they have no reporting connections in the company."
+msgstr[0] "%{count} pessoa não é exibida porque não tem vínculos hierárquicos na empresa."
+msgstr[1] "%{count} pessoas não são exibidas porque não têm vínculos hierárquicos na empresa."
+
+#.frontend
+#: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:42
+msgid "Could not load work."
+msgstr "Não foi possível carregar o trabalho."
+
+#.frontend
+#: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:72
+msgid "Direct reports"
+msgstr "Subordinados diretos"
+
+#.frontend
+#: ../turboui/src/PeoplePage/index.tsx:83
+msgid "Directory"
+msgstr "Pessoas"
+
 #.elixir
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:102
 msgid "Return to the Operately desktop app."
 msgstr "Volte para o aplicativo Operately para computador."
+
+#.frontend
+#: ../turboui/src/PeoplePage/PeopleSearch.tsx:20
+msgid "Search by name or title"
+msgstr "Buscar por nome ou cargo"
+
+#.frontend
+#: ../turboui/src/PeoplePage/PeopleSearch.tsx:19
+msgid "Search people"
+msgstr "Buscar pessoas"
 
 #.elixir
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:62
@@ -15038,10 +15075,10 @@ msgstr "Valor do limite de membros"
 msgid "Members"
 msgstr "Membros"
 
-#.frontend
-#: ../turboui/src/PeoplePage/index.tsx:21
-msgid "Members of %{company}"
-msgstr "Membros de %{company}"
+#~ #.frontend
+#~ #: ../turboui/src/PeoplePage/index.tsx:39
+#~ msgid "Members of %{company}"
+#~ msgstr "Membros de %{company}"
 
 #.elixir
 #: lib/operately/resource_hubs/public_document.ex:44
