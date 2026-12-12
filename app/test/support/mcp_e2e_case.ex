@@ -72,20 +72,18 @@ defmodule Operately.McpE2ECase do
     :ok
   end
 
-  # Stub Req.get for the CIMD client URL so Fetcher runs without a real HTTPS metadata server
-  # (SafeUrl blocks localhost/non-443 endpoints in tests).
+  # Use Req's Plug adapter to stream a response without an HTTPS metadata server.
   def with_cimd_fetch(document, fun) when is_map(document) and is_function(fun, 0) do
     client_id = @cimd_client_id
+    body = Jason.encode!(document)
 
-    with_mock Req, [],
-      get: fn ^client_id, _opts ->
-        {:ok,
-         %{
-           status: 200,
-           body: Jason.encode!(document),
-           headers: %{"cache-control" => "max-age=60"}
-         }}
-      end do
+    plug = fn conn ->
+      conn
+      |> put_resp_header("cache-control", "max-age=60")
+      |> send_resp(200, body)
+    end
+
+    with_mock Req, [:passthrough], get: fn ^client_id, opts -> :meck.passthrough([client_id, Keyword.put(opts, :plug, plug)]) end do
       fun.()
     end
   end
