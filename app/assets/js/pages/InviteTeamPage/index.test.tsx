@@ -1,11 +1,12 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React from "react";
 import axios from "axios";
-import Api from "@/api";
+import Api, { type InviteLink } from "@/api";
 import { queryClient } from "@/api/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import * as Pages from "@/components/Pages";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
+import { companyInviteLinkQueryOptions } from "@/models/invitations";
 import { InvitePeoplePage, showErrorToast } from "turboui";
 import PageModule from "./index";
 
@@ -22,7 +23,26 @@ jest.mock("@/routes/paths", () => ({
 }));
 jest.mock("turboui", () => ({ InvitePeoplePage: jest.fn(() => null), showErrorToast: jest.fn() }));
 
-const inviteLink = { token: "original", isActive: true, allowedDomains: [] };
+const inviteLink: InviteLink = {
+  __typename: "invite_link",
+  id: "original-link",
+  token: "original",
+  isActive: true,
+  allowedDomains: [],
+};
+const otherLink: InviteLink = {
+  ...inviteLink,
+  id: "other-link",
+  token: "other",
+  allowedDomains: ["other.example"],
+};
+const invalidDomainError = {
+  isAxiosError: true,
+  response: {
+    status: 400,
+    data: { message: "Invalid domain", details: { code: "invalid_invite_link_domains" } },
+  },
+};
 const { Page } = PageModule;
 const wrapper = ({ children }: React.PropsWithChildren) => (
   <QueryClientProvider client={queryClient}>
@@ -41,6 +61,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company" });
+  jest.mocked(axios.isAxiosError).mockImplementation(jest.requireActual("axios").isAxiosError);
   jest.mocked(axios.post).mockResolvedValue({ data: { inviteLink } });
   jest.mocked(Pages.useLoadedData).mockReturnValue(await PageModule.loader({ params: {}, request: {} }));
 });
@@ -61,17 +82,54 @@ it("shows the reset token even if the subsequent refresh fails", async () => {
 
 it("keeps domain restriction editing enabled until domains are saved", async () => {
   renderHook(() => null, { initialProps: undefined, wrapper });
+  jest.mocked(axios.post).mockResolvedValueOnce({ data: inviteLink });
   await act(async () => {
     await props().domainRestriction?.onToggle?.(true);
   });
   expect(props().domainRestriction?.enabled).toBe(true);
   const updated = { ...inviteLink, allowedDomains: ["example.com"] };
-  jest.mocked(axios.post).mockResolvedValue({ data: { inviteLink: updated } });
+  jest
+    .mocked(axios.post)
+    .mockResolvedValueOnce({ data: updated })
+    .mockResolvedValue({ data: { inviteLink: updated } });
   await act(async () => {
     await props().domainRestriction?.onChange?.("example.com");
   });
-  await waitFor(() => expect(props().domainRestriction?.value).toBe("example.com"));
+  await waitFor(() => expect(props().domainRestriction).toMatchObject({ enabled: true, value: "example.com" }));
 });
+
+it.each(["before", "after"] as const)(
+  "keeps the new company's domains when navigation happens %s a rejection",
+  async (when) => {
+    queryClient.setQueryData(companyInviteLinkQueryOptions({}).queryKey, {
+      inviteLink: { ...inviteLink, allowedDomains: ["original.example"] },
+    });
+    const { rerender } = renderHook(() => null, { initialProps: undefined, wrapper });
+    const response = Promise.withResolvers<never>();
+    jest.mocked(axios.post).mockReturnValueOnce(response.promise);
+    let save: Promise<void> | void;
+    await act(async () => {
+      save = props().domainRestriction?.onChange?.("person@example.com");
+    });
+
+    const rejectSave = () =>
+      act(async () => {
+        response.reject(invalidDomainError);
+        await save;
+      });
+    if (when === "after") {
+      await rejectSave();
+      expect(props().domainRestriction?.error).toBe(invalidDomainError.response.data.message);
+    }
+
+    Api.default.setHeaders({ "x-company-id": "other-company" });
+    queryClient.setQueryData(companyInviteLinkQueryOptions({}).queryKey, { inviteLink: otherLink });
+    rerender(undefined);
+    if (when === "before") await rejectSave();
+
+    expect(props().domainRestriction).toMatchObject({ enabled: true, value: "other.example", error: undefined });
+  },
+);
 
 it("rolls back failed link and domain toggles", async () => {
   renderHook(() => null, { initialProps: undefined, wrapper });

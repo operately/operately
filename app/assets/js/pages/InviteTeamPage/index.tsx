@@ -1,3 +1,4 @@
+import type { InviteLink } from "@/api";
 import * as Invitations from "@/models/invitations";
 import { isInvalidInviteLinkDomainsError } from "@/models/invitations/inviteLinkDomainError";
 import React from "react";
@@ -18,9 +19,14 @@ interface DomainState {
 }
 
 function Page() {
+  const { link } = useLoadedData();
+
+  return <InviteTeam key={link.id ?? link.token} link={link} />;
+}
+
+function InviteTeam({ link }: { link: InviteLink }) {
   const { t } = useTranslation();
   const paths = usePaths();
-  const { link } = useLoadedData();
   const data = useCompanyLoaderData();
   const company = data?.company;
   const navigationItems = React.useMemo(
@@ -57,12 +63,17 @@ function Page() {
     pendingDomainSave.current = draft;
     setDomainDraft(draft);
 
+    const submittedDomains = draft.enabled
+      ? draft.value
+          .split(",")
+          .map((domain) => domain.trim())
+          .filter(Boolean)
+      : [];
+
     try {
-      const { inviteLink } = await updateLink({
-        allowedDomains: draft.enabled ? draft.value.split(",").map((domain) => domain.trim()) : [],
-      });
+      await updateLink({ allowedDomains: submittedDomains });
       if (pendingDomainSave.current !== draft) return;
-      const openedEmptyField = draft.enabled && !allowedDomains && !inviteLink?.allowedDomains?.length;
+      const openedEmptyField = draft.enabled && !allowedDomains && submittedDomains.length === 0;
       setDomainDraft(openedEmptyField ? { enabled: true, value: "", error: null } : null);
     } catch (error) {
       const message = isInvalidInviteLinkDomainsError(error) ? error.response?.data?.message : undefined;
