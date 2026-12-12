@@ -58,6 +58,14 @@ defmodule Operately.Features.ProfileTest do
     |> Steps.assert_recent_activity_visible()
   end
 
+  feature "open contact details from the company policy button when GitHub is missing", ctx do
+    ctx
+    |> Steps.require_github_contact_method()
+    |> Steps.visit_profile_page()
+    |> Steps.click_update_contact_details_button()
+    |> Steps.assert_github_contact_policy_warning()
+  end
+
   feature "add a GitHub username from the profile editor and view it on the profile", ctx do
     ctx
     |> Steps.visit_profile_edit_page()

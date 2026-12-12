@@ -6,7 +6,6 @@ import { SecondaryButton } from "../Button";
 import { WarningCallout } from "../Callouts";
 import * as Forms from "../Forms";
 import { IconUser } from "../icons";
-import { Link } from "../Link";
 import { Modal } from "../Modal";
 import { useContactMethodNames } from "../ProfileContactDetails/useContactMethodNames";
 import { PolicyMemberGroups } from "./PolicyMemberGroups";
@@ -85,13 +84,13 @@ function ContactPolicyForm({ requiredTypes, onSave, onClose }: SettingsProps & {
 
 export function ContactPolicyReminder({
   missingTypes,
-  editPath,
+  onUpdateContactDetails,
   onEditProfile,
   missingProfileRequirements = [],
 }: {
   missingProfileRequirements?: ProfilePolicyRequirement[];
   missingTypes: ProfileContactMethodType[];
-  editPath?: string;
+  onUpdateContactDetails?: () => void;
   onEditProfile?: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -109,7 +108,8 @@ export function ContactPolicyReminder({
       ? t("Your profile is missing information required by company policy")
       : t("Your profile is missing contact details required by company policy");
 
-  if (onEditProfile || editPath) {
+  const onAction = onEditProfile ?? onUpdateContactDetails;
+  if (onAction) {
     return (
       <div
         role="status"
@@ -124,17 +124,13 @@ export function ContactPolicyReminder({
               <span>{details}</span>
             </p>
           </div>
-          {onEditProfile ? (
-            <SecondaryButton size="xs" onClick={onEditProfile} testId="edit-required-profile-details">
-              {t("Edit Profile")}
-            </SecondaryButton>
-          ) : (
-            editPath && (
-              <Link to={editPath} className="font-medium" testId="add-required-contact-details">
-                {t("Update contact details")}
-              </Link>
-            )
-          )}
+          <SecondaryButton
+            size="xs"
+            onClick={onAction}
+            testId={onEditProfile ? "edit-required-profile-details" : "add-required-contact-details"}
+          >
+            {onEditProfile ? t("Edit Profile") : t("Update contact details")}
+          </SecondaryButton>
         </div>
       </div>
     );
@@ -144,12 +140,7 @@ export function ContactPolicyReminder({
     <WarningCallout
       testId="contact-policy-profile-reminder"
       message={title}
-      description={
-        <>
-          <p>{t("Add these contact methods to your profile and share them with your company.")}</p>
-          <p className="mt-1 font-medium">{details}</p>
-        </>
-      }
+      description={<p className="font-medium">{details}</p>}
     />
   );
 }

@@ -28070,12 +28070,12 @@ msgstr "Noch nicht begonnen"
 #~ msgstr "hat das Dokument „%{document_name}“ gelöscht"
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:62
+#: ../turboui/src/ContactPolicy/index.tsx:63
 msgid "Choose which contact methods members must share with the company in their profile."
 msgstr "Wähle, welche Kontaktmöglichkeiten Mitglieder in ihrem Profil mit dem Unternehmen teilen müssen."
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:58
+#: ../turboui/src/ContactPolicy/index.tsx:57
 #: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:67
 msgid "Contact requirements"
 msgstr "Vorgaben für Kontaktdaten"
@@ -28086,42 +28086,42 @@ msgid "Could not load contact requirements."
 msgstr "Die Vorgaben für Kontaktdaten konnten nicht geladen werden."
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:45
+#: ../turboui/src/ContactPolicy/index.tsx:46
 msgid "Could not save contact requirements. Try again."
 msgstr "Die Vorgaben für Kontaktdaten konnten nicht gespeichert werden. Versuche es erneut."
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:27
+#: ../turboui/src/ContactPolicy/index.tsx:28
 msgid "Edit requirements"
 msgstr "Vorgaben bearbeiten"
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:25
+#: ../turboui/src/ContactPolicy/index.tsx:26
 msgid "No contact methods required."
 msgstr "Es sind keine Kontaktmöglichkeiten vorgeschrieben."
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:68
+#: ../turboui/src/ContactPolicy/index.tsx:69
 msgid "Required contact methods"
 msgstr "Erforderliche Kontaktmöglichkeiten"
 
-#.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:126
-msgid "Add these contact methods to your profile and share them with your company."
-msgstr "Füge diese Kontaktmöglichkeiten zu deinem Profil hinzu und teile sie mit deinem Unternehmen."
+#~ #.frontend
+#~ #: ../turboui/src/ContactPolicy/index.tsx:126
+#~ msgid "Add these contact methods to your profile and share them with your company."
+#~ msgstr "Füge diese Kontaktmöglichkeiten zu deinem Profil hinzu und teile sie mit deinem Unternehmen."
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:113
+#: ../turboui/src/ContactPolicy/index.tsx:132
 msgid "Update contact details"
 msgstr "Kontaktdaten aktualisieren"
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:143
+#: ../turboui/src/ContactPolicy/index.tsx:171
 msgid "Work email"
 msgstr "Geschäftliche E-Mail-Adresse"
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:95
+#: ../turboui/src/ContactPolicy/index.tsx:109
 msgid "Your profile is missing contact details required by company policy"
 msgstr "In deinem Profil fehlen Kontaktdaten, die dein Unternehmen vorschreibt"
 
@@ -28136,12 +28136,12 @@ msgid "Company policies"
 msgstr "Unternehmensrichtlinien"
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:141
+#: ../turboui/src/ContactPolicy/index.tsx:155
 msgid "Missing required contact details"
 msgstr "Erforderliche Kontaktdaten fehlen"
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:146
+#: ../turboui/src/ContactPolicy/index.tsx:156
 msgid "Meets contact requirements"
 msgstr "Vorgaben für Kontaktdaten erfüllt"
 
@@ -28197,7 +28197,7 @@ msgid "Could not load profile requirements."
 msgstr "Die Profilanforderungen konnten nicht geladen werden."
 
 #.frontend
-#: ../turboui/src/ContactPolicy/index.tsx:107
+#: ../turboui/src/ContactPolicy/index.tsx:108
 msgid "Your profile is missing information required by company policy"
 msgstr "In deinem Profil fehlen Angaben, die laut Richtlinie deines Unternehmens erforderlich sind"
 

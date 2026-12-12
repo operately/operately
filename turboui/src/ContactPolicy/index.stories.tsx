@@ -1,5 +1,6 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { fn } from "storybook/test";
 
 import type { ProfileContactMethodType, ProfilePolicyRequirement } from "../ApiTypes";
 import { ContactPolicyMemberList, ContactPolicyReminder, ContactPolicySettings } from ".";
@@ -18,11 +19,11 @@ function SettingsPreview() {
 export const Settings: Story = { render: () => <SettingsPreview /> };
 
 export const CompanyReminder: Story = {
-  render: () => <ContactPolicyReminder missingTypes={["phone", "email"]} editPath="/profile/edit#contact-details" />,
+  render: () => <ContactPolicyReminder missingTypes={["github"]} onUpdateContactDetails={fn()} />,
 };
 
 export const ProfileReminder: Story = {
-  render: () => <ContactPolicyReminder missingTypes={["email", "slack"]} />,
+  render: () => <ContactPolicyReminder missingTypes={["github"]} />,
 };
 
 export const MemberStatus: Story = {
