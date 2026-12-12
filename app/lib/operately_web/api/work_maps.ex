@@ -46,6 +46,7 @@ defmodule OperatelyWeb.Api.WorkMaps do
   defmodule SaveLayoutAndHierarchy do
     @moduledoc """
     Saves a company or space Work Map's default view, sibling order, KPI pins, and parent changes.
+    Company and space maps share one sibling order; a space map reorders only its own items.
     Parent changes affect every map and are saved atomically with the rest.
 
     Send only the fields being changed. The last successful save wins for each supplied
