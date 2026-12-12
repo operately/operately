@@ -153,7 +153,6 @@ export function WorkMapV2Page({
           width={width}
           formattedTimePreferences={formattedTimePreferences}
           organization={organization}
-          space={Boolean(space)}
           onClose={() => setOrganizing(false)}
         />
       ) : (

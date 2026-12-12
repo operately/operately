@@ -45,24 +45,36 @@ defmodule OperatelyWeb.Api.WorkMaps.SaveLayoutAndHierarchyTest do
     assert {403, _} = save(ctx, Map.merge(attrs, space))
   end
 
-  test "reordering visible work preserves hidden siblings and the independent space order", ctx do
+  test "company and space maps share one order, and saves keep hidden and other-space items in place", ctx do
     ctx =
       ctx
+      |> Factory.add_space(:other_space)
       |> Factory.add_goal(:goal, :space)
       |> Factory.add_project(:a, :space, goal: :goal)
       |> Factory.add_project(:b, :space, goal: :goal)
+      |> Factory.add_project(:other, :other_space, goal: :goal)
       |> Factory.add_project(:secret, :space, goal: :goal, space_access_level: Binding.no_access(), company_access_level: Binding.no_access())
 
-    [a, b, secret] = Enum.map([ctx.a, ctx.b, ctx.secret], &Paths.project_id/1)
+    [a, b, other, secret] = Enum.map([ctx.a, ctx.b, ctx.other, ctx.secret], &Paths.project_id/1)
     space = %{space_id: Paths.space_id(ctx.space)}
-    assert {200, _} = save(ctx, %{ordered_item_ids: [b, a]})
-    assert {200, _} = save(ctx, Map.merge(space, %{ordered_item_ids: [a, secret, b]}))
+    assert {200, _} = save(ctx, %{ordered_item_ids: [b, secret, other, a]})
 
     editor = Factory.log_in_person(ctx, :editor)
-    assert {200, %{ordered_item_ids: [^a, ^b]}} = read(editor, space)
+    assert {200, %{ordered_item_ids: [^b, ^a]}} = read(editor, space)
     assert {400, _} = save(editor, Map.merge(space, %{ordered_item_ids: [secret]}))
+    assert {400, _} = save(editor, Map.merge(space, %{ordered_item_ids: [other]}))
+    assert {200, _} = save(editor, Map.merge(space, %{ordered_item_ids: [a, b]}))
+    assert {200, %{ordered_item_ids: [^a, ^secret, ^other, ^b]}} = read(ctx)
+  end
+
+  test "a space map can save the first order before the company map has one", ctx do
+    ctx = ctx |> Factory.add_project(:a, :space) |> Factory.add_project(:b, :space)
+    [a, b] = Enum.map([ctx.a, ctx.b], &Paths.project_id/1)
+    space = %{space_id: Paths.space_id(ctx.space)}
+    editor = Factory.log_in_person(ctx, :editor)
+
     assert {200, _} = save(editor, Map.merge(space, %{ordered_item_ids: [b, a]}))
-    assert {200, %{ordered_item_ids: [^b, ^secret, ^a]}} = read(ctx, space)
+    assert {200, %{ordered_item_ids: [^b, ^a]}} = read(editor, space)
     assert {200, %{ordered_item_ids: [^b, ^a]}} = read(ctx)
   end
 

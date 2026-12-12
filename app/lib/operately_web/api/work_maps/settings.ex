@@ -10,7 +10,7 @@ defmodule OperatelyWeb.Api.WorkMaps.Settings do
   alias Operately.WorkMaps.Settings, as: MapSettings
   alias OperatelyWeb.Api.WorkMaps.DefaultView
 
-  @layout_fields [:default_view, :ordered_item_ids, :pinned_kpi_ids]
+  @map_fields [:default_view, :pinned_kpi_ids]
   @max_pinned_kpis 3
 
   def read(scope, include_pins \\ true) do
@@ -18,7 +18,7 @@ defmodule OperatelyWeb.Api.WorkMaps.Settings do
 
     %{
       default_view: DefaultView.for_read(settings.default_view, scope),
-      ordered_items: ordered_visible_items(scope, settings.ordered_item_ids),
+      ordered_items: ordered_visible_items(scope, saved_order(scope, settings)),
       pinned_kpis: if(include_pins, do: MapKpis.pinned(scope, settings.pinned_kpi_ids), else: [])
     }
   end
@@ -38,10 +38,13 @@ defmodule OperatelyWeb.Api.WorkMaps.Settings do
 
   def save(scope, attrs, apply_moves) do
     Repo.transaction(fn ->
-      settings = lock_settings(scope)
-      changes = layout_changes(scope, settings, attrs)
+      if Map.take(attrs, [:ordered_item_ids | @map_fields]) == %{} and attrs[:parent_changes] in [nil, []], do: Repo.rollback(:bad_request)
 
-      if changes == %{} and attrs[:parent_changes] in [nil, []], do: Repo.rollback(:bad_request)
+      # Saves lock the shared company order before a space's settings, never after, so they cannot deadlock.
+      if ids = attrs[:ordered_item_ids], do: save_order(scope, ids)
+
+      settings = lock_settings(owner_key(scope))
+      changes = map_changes(scope, settings, attrs)
 
       case apply_moves.() do
         :ok -> settings |> change(changes) |> Repo.update!()
@@ -50,22 +53,31 @@ defmodule OperatelyWeb.Api.WorkMaps.Settings do
     end)
   end
 
-  defp owner_key(%{space_id: nil, person: person}), do: [company_id: person.company_id]
+  defp owner_key(%{space_id: nil} = scope), do: company_key(scope)
   defp owner_key(%{space_id: id}), do: [space_id: id]
 
-  defp lock_settings(scope) do
-    key = owner_key(scope)
+  defp company_key(scope), do: [company_id: scope.person.company_id]
+
+  # Company and space maps share the company order. A space map shows and reorders only its own items.
+  defp saved_order(%{space_id: nil}, settings), do: settings.ordered_item_ids
+  defp saved_order(scope, _settings), do: Repo.one(from s in MapSettings, where: ^company_key(scope), select: s.ordered_item_ids) || []
+
+  defp save_order(scope, ids) do
+    settings = lock_settings(company_key(scope))
+    settings |> change(ordered_item_ids: reorder_items(scope, settings.ordered_item_ids, ids)) |> Repo.update!()
+  end
+
+  defp lock_settings(key) do
     # Two editors can both be the first to save this map.
     Repo.insert!(struct!(MapSettings, key), on_conflict: :nothing)
     Repo.one!(from s in MapSettings, where: ^key, lock: "FOR UPDATE")
   end
 
-  defp layout_changes(scope, settings, attrs) do
+  defp map_changes(scope, settings, attrs) do
     attrs
-    |> Map.take(@layout_fields)
+    |> Map.take(@map_fields)
     |> Map.new(fn
       {:default_view, view} -> {:default_view, DefaultView.for_save(view, scope)}
-      {:ordered_item_ids, ids} -> {:ordered_item_ids, reorder_items(scope, settings.ordered_item_ids, ids)}
       {:pinned_kpi_ids, ids} -> {:pinned_kpi_ids, reorder_pins(scope, settings.pinned_kpi_ids, ids)}
     end)
   end

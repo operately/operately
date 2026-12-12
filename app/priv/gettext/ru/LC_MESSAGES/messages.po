@@ -12138,6 +12138,11 @@ msgid "Everyone in the space will be able to view this project."
 msgstr "Все участники пространства смогут просматривать этот проект."
 
 #.frontend
+#: ../turboui/src/WorkMapV2/Organize.tsx:185
+msgid "Everyone sees this order on the company and space Work Maps."
+msgstr "Этот порядок видят все на картах целей и проектов компании и пространств."
+
+#.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:18
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:140
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:129
@@ -20671,15 +20676,15 @@ msgstr "Передайте эту ссылку участнику %{name}, чт�
 msgid "Share this link to this draft with anyone who has access to this space:"
 msgstr "Поделитесь ссылкой на этот черновик с теми, у кого есть доступ к пространству:"
 
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared company order"
-msgstr "Общий порядок компании"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/Organize.tsx:149
+#~ msgid "Shared company order"
+#~ msgstr "Общий порядок компании"
 
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared space order"
-msgstr "Общий порядок пространства"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/Organize.tsx:149
+#~ msgid "Shared space order"
+#~ msgstr "Общий порядок пространства"
 
 #.frontend
 #: ../turboui/src/PublicDocumentPage/index.tsx:70

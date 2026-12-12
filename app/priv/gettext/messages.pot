@@ -11622,6 +11622,11 @@ msgid "Everyone in the space will be able to view this project."
 msgstr ""
 
 #.frontend
+#: ../turboui/src/WorkMapV2/Organize.tsx:185
+msgid "Everyone sees this order on the company and space Work Maps."
+msgstr ""
+
+#.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:18
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:140
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:129
@@ -19947,16 +19952,6 @@ msgstr ""
 #.frontend
 #: ../turboui/src/OngoingDraftActions/index.tsx:123
 msgid "Share this link to this draft with anyone who has access to this space:"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared company order"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared space order"
 msgstr ""
 
 #.frontend
