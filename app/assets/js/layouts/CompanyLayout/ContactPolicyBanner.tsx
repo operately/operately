@@ -26,7 +26,7 @@ export function ContactPolicyBanner() {
       missingTypes={data?.missingTypes ?? []}
       missingProfileRequirements={missingProfileRequirements}
       onEditProfile={missingProfileRequirements.length ? () => void navigate(editPath) : undefined}
-      editPath={missingProfileRequirements.length ? undefined : `${editPath}#${contactDetailsAnchor}`}
+      onUpdateContactDetails={() => void navigate(`${editPath}#${contactDetailsAnchor}`)}
     />
   );
 }
