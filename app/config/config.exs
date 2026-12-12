@@ -19,6 +19,7 @@ config :operately,
   mcp_rate_limits: %{
     oauth_authorize: %{limit: 30, period_seconds: 60, keys: [:ip]},
     oauth_token: %{limit: 60, period_seconds: 60, keys: [:ip, :client_id]},
+    oauth_register: %{limit: 30, period_seconds: 60, keys: [:ip]},
     cimd_fetch_url: %{limit: 10, period_seconds: 60, keys: [:client_id]},
     tools_call: %{limit: 240, period_seconds: 60, keys: [:grant_id]}
   }
