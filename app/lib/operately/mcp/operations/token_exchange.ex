@@ -81,7 +81,8 @@ defmodule Operately.Mcp.Operations.TokenExchange do
         Repo.one!(
           from(c in AuthorizationCode,
             where: c.id == ^code.id,
-            preload: [grant: [:account, :company]]
+            preload: [grant: [:account, :company]],
+            lock: "FOR UPDATE"
           )
         )
 
