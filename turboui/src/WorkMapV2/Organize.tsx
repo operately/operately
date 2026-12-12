@@ -20,7 +20,6 @@ export function Organize({
   formattedTimePreferences,
   organization,
   onClose,
-  space,
   filtersPaused,
 }: Pick<React.ComponentProps<typeof Table>, "formattedTimePreferences"> & {
   initialRows: WorkMapRow[];
@@ -28,7 +27,6 @@ export function Organize({
   width: number;
   organization: Organization;
   onClose: () => void;
-  space: boolean;
   filtersPaused: boolean;
 }) {
   const { t } = useTranslation();
@@ -184,7 +182,7 @@ export function Organize({
       />
 
       <footer className="px-7 py-4 text-xs text-content-dimmed">
-        {space ? t("Shared space order") : t("Shared company order")}
+        {t("Everyone sees this order on the company and space Work Maps.")}
       </footer>
     </>
   );
