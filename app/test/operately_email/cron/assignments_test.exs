@@ -38,6 +38,52 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
       end
     end
 
+    test "refreshes 101 recipients in two batches and delivers each digest in selection order" do
+      ctx = Factory.setup(%{})
+
+      members =
+        for index <- 1..100 do
+          Factory.add_company_member(ctx, :member, name: "Member #{index}").member
+        end
+
+      recipient_emails = Map.new([ctx.creator | members], &{&1.id, &1.email})
+      assignment = review_assignment()
+
+      with_mocks [
+        {Loader, [], load: fn _, _ -> [assignment] end},
+        {Repo, [:passthrough],
+         all: fn query ->
+           people = :meck.passthrough([query])
+
+           cond do
+             recipient_selection?(query) ->
+               selected = Enum.sort_by(people, & &1.id, :desc)
+               send(self(), {:selected_recipients, Enum.map(selected, & &1.id)})
+               selected
+
+             match?(%Ecto.Query{from: %{source: {"people", Person}}, joins: [%{qual: :left}]}, query) ->
+               # Return refreshed rows in a different order from the selection.
+               Enum.sort_by(people, & &1.id)
+
+             true ->
+               people
+           end
+         end}
+      ] do
+        assert recipient_reads() == %{selection: 1, joined_refresh: 2}
+      end
+
+      assert_received {:selected_recipients, selected_ids}
+      assert Enum.sort(selected_ids) == Enum.sort(Map.keys(recipient_emails))
+
+      for id <- selected_ids do
+        assert_received {:email, %Swoosh.Email{to: [{_, delivered_email}]}}
+        assert delivered_email == Map.fetch!(recipient_emails, id)
+      end
+
+      assert_no_email_sent()
+    end
+
     test "skips a recipient suspended after selection and sends the localized digest to the current address" do
       ctx = Factory.setup(%{}) |> Factory.add_company_member(:recipient, language: "pt-BR")
       current_email = "current@example.com"
@@ -49,7 +95,7 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
          all: fn query ->
            people = :meck.passthrough([query])
 
-           if match?(%Ecto.Query{from: %{source: {"people", Person}}, joins: [%{qual: :inner}]}, query) do
+           if recipient_selection?(query) do
              send(self(), {:selected_recipients, Enum.map(people, & &1.id)})
              ctx.creator |> change(suspended: true) |> Repo.update!()
              ctx.recipient |> change(email: current_email, language: "en") |> Repo.update!()
@@ -141,6 +187,10 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
 
       assert MapSet.new(Enum.map(people, & &1.id)) == MapSet.new([ctx.creator.id, ctx.enabled_member.id])
     end
+  end
+
+  defp recipient_selection?(query) do
+    match?(%Ecto.Query{from: %{source: {"people", Person}}, joins: [%{qual: :inner}]}, query)
   end
 
   defp recipient_reads do
