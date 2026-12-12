@@ -43,6 +43,35 @@ defmodule Operately.Features.InviteLinksTest do
       |> Steps.set_allowed_domains("operately.com, example.org")
       |> Steps.assert_allowed_domains(["operately.com", "example.org"])
     end
+
+    feature "correcting a full email address in the trusted domains field", ctx do
+      address = "invite-manager@example.com"
+
+      ctx
+      |> Steps.given_restricted_invite_link(["existing.example"])
+      |> Steps.open_invite_team_page()
+      |> Steps.set_allowed_domains_on_blur(address)
+      |> Steps.assert_domain_error()
+      |> Steps.assert_domain_input(address)
+      |> Steps.assert_allowed_domains(["existing.example"])
+      |> Steps.set_allowed_domains("example.com")
+      |> Steps.assert_domain_error_cleared()
+      |> Steps.assert_domain_input("example.com")
+      |> Steps.assert_allowed_domains(["example.com"])
+    end
+
+    feature "switching to anyone with the link discards a rejected domain edit", ctx do
+      ctx
+      |> Steps.given_restricted_invite_link(["existing.example"])
+      |> Steps.open_invite_team_page()
+      |> Steps.set_allowed_domains("invite-manager@example.com")
+      |> Steps.assert_domain_error()
+      |> Steps.disable_domain_restrictions()
+      |> Steps.assert_allowed_domains([])
+      |> Steps.enable_domain_restrictions()
+      |> Steps.assert_domain_input("")
+      |> Steps.assert_domain_error_cleared()
+    end
   end
 
   describe "logged in user" do

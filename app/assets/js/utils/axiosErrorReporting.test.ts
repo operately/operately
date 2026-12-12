@@ -105,6 +105,18 @@ describe("installSentryAxiosInterceptor", () => {
   });
 
   it.each([
+    [400, "invalid_invite_link_domains", false],
+    [400, "unknown_validation_error", true],
+    [500, "invalid_invite_link_domains", true],
+  ])("reports status %s with validation code %s only when unexpected", async (status, code, report) => {
+    const client = installSentryAxiosInterceptor(axios.create());
+    const error = { isAxiosError: true, response: { status, data: { details: { code } } } };
+
+    await expect(getRejectedHandler(client)(error)).rejects.toBe(error);
+    expect(Sentry.captureException).toHaveBeenCalledTimes(report ? 1 : 0);
+  });
+
+  it.each([
     [503, "database_connection_queue_timeout", false],
     [503, "unknown_failure", true],
     [500, "database_connection_queue_timeout", true],

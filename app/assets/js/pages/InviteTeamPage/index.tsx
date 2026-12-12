@@ -1,4 +1,5 @@
 import * as Invitations from "@/models/invitations";
+import { isInvalidInviteLinkDomainsError } from "@/models/invitations/inviteLinkDomainError";
 import React from "react";
 import { useTranslation } from "react-i18next";
 
@@ -37,44 +38,50 @@ function Page() {
   const [pageError, setPageError] = React.useState<string | null>(null);
 
   const allowedDomains = link.allowedDomains?.join(", ") ?? "";
-  const [domainState, setDomainState] = React.useState<DomainState>(() => ({
+  const [domainDraft, setDomainDraft] = React.useState<DomainState | null>(null);
+  const pendingDomainSave = React.useRef<DomainState | null>(null);
+  const domainState = domainDraft ?? {
     enabled: allowedDomains.length > 0,
     value: allowedDomains,
     error: null,
-  }));
+  };
 
   React.useEffect(() => {
     setLinkEnabled(link.isActive ?? false);
   }, [link.isActive]);
 
-  React.useEffect(() => {
-    setDomainState({ enabled: allowedDomains.length > 0, value: allowedDomains, error: null });
-  }, [allowedDomains]);
-
-  const handleDomainToggle = async (enabled: boolean) => {
-    const previousState = domainState;
-    setDomainState((prev) => ({ ...prev, enabled }));
+  const saveDomainRestrictions = async (draft: DomainState) => {
+    const pending = pendingDomainSave.current;
+    if (pending?.enabled === draft.enabled && pending.value === draft.value) return;
+    const previousDraft = pending ? null : domainDraft;
+    pendingDomainSave.current = draft;
+    setDomainDraft(draft);
 
     try {
-      await updateLink({
-        allowedDomains: enabled ? domainState.value.split(",").map((e) => e.trim()) : [],
+      const { inviteLink } = await updateLink({
+        allowedDomains: draft.enabled ? draft.value.split(",").map((domain) => domain.trim()) : [],
       });
+      if (pendingDomainSave.current !== draft) return;
+      const openedEmptyField = draft.enabled && !allowedDomains && !inviteLink?.allowedDomains?.length;
+      setDomainDraft(openedEmptyField ? { enabled: true, value: "", error: null } : null);
     } catch (error) {
-      showErrorToast(t("Network Error"), t("Failed to update trusted domains"));
-      setDomainState(previousState);
+      const message = isInvalidInviteLinkDomainsError(error) ? error.response?.data?.message : undefined;
+      if (!message) showErrorToast(t("Network Error"), t("Failed to update trusted domains"));
+      if (pendingDomainSave.current === draft) {
+        setDomainDraft(message ? { ...draft, error: message } : previousDraft);
+      }
+    } finally {
+      if (pendingDomainSave.current === draft) pendingDomainSave.current = null;
     }
   };
 
-  const handleDomainChange = async (value: string) => {
-    const oldValue = domainState.value;
-    try {
-      await updateLink({
-        allowedDomains: value.split(",").map((e) => e.trim()),
-      });
-    } catch (error) {
-      showErrorToast(t("Network Error"), t("Failed to update trusted domains"));
-      setDomainState((prev) => ({ ...prev, value: oldValue }));
-    }
+  const handleDomainToggle = (enabled: boolean) => {
+    return saveDomainRestrictions({ enabled, value: enabled ? allowedDomains : "", error: null });
+  };
+
+  const handleDomainChange = (value: string) => {
+    if (!domainState.enabled || value === domainState.value) return;
+    return saveDomainRestrictions({ ...domainState, value });
   };
 
   const handleToggleLink = async () => {
