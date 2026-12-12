@@ -1,23 +1,46 @@
-import Api from "@/api";
-import { useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import Api, { ApiClient } from "@/api";
+import { assertPresent } from "@/utils/assertions";
+import { hashKey, useMutation, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { companyInviteLinkQueryKeyPrefix, companyInviteLinkQueryOptions } from "./invitationQueries";
 
-function invalidateCompanyInviteLinkQueries(client: QueryClient) {
-  return Promise.all([
-    client.invalidateQueries({ queryKey: companyInviteLinkQueryKeyPrefix() }),
-    client.invalidateQueries({ queryKey: Api.invitations.getInviteLinkAvailabilityQueryKeyPrefix() }),
-    client.invalidateQueries({ queryKey: Api.invitations.getInviteLinkByTokenQueryKeyPrefix() }),
-  ]);
+function companyInviteLinkQueryPrefixes() {
+  return [
+    companyInviteLinkQueryKeyPrefix(),
+    Api.invitations.getInviteLinkAvailabilityQueryKeyPrefix(),
+    Api.invitations.getInviteLinkByTokenQueryKeyPrefix(),
+  ];
+}
+
+function invalidateCompanyInviteLinkQueries(client: QueryClient, queryKeys = companyInviteLinkQueryPrefixes()) {
+  return Promise.all(queryKeys.map((queryKey) => client.invalidateQueries({ queryKey })));
 }
 
 export function useUpdateCompanyInviteLink() {
   const client = useQueryClient();
+  const { queryKey } = companyInviteLinkQueryOptions({});
+  const queryPrefixes = companyInviteLinkQueryPrefixes();
+  const scopeId = hashKey(queryKey);
+  const options = Api.invitations.updateCompanyInviteLinkMutationOptions();
+  const save = options.mutationFn;
+  assertPresent(save, "Missing company invite link update mutation");
 
   return useMutation({
-    ...Api.invitations.updateCompanyInviteLinkMutationOptions(),
+    ...options,
+    // Domain saves replace the full list. Apply overlapping edits and clears in order.
+    scope: { id: scopeId },
+    mutationFn: (input, context) => {
+      if (hashKey(companyInviteLinkQueryOptions({}).queryKey) === scopeId) return save(input, context);
+
+      // Navigation can change the default headers while an update is queued.
+      const [, basePath, headers] = queryKey;
+      const scopedApi = new ApiClient();
+      scopedApi.setBasePath(basePath);
+      scopedApi.setHeaders(headers);
+      return scopedApi.apiNamespaceInvitations.updateCompanyInviteLink(input);
+    },
     onSuccess: ({ inviteLink }) => {
-      if (inviteLink) client.setQueryData(companyInviteLinkQueryOptions({}).queryKey, () => ({ inviteLink }));
-      return invalidateCompanyInviteLinkQueries(client);
+      if (inviteLink) client.setQueryData(queryKey, { inviteLink });
+      return invalidateCompanyInviteLinkQueries(client, queryPrefixes);
     },
   });
 }
