@@ -8964,8 +8964,8 @@ msgstr "Управление компанией"
 #: assets/js/pages/CompanyBillingPlanSelectionPage/page.tsx:167
 #: assets/js/pages/CompanyPermissionsPage/index.tsx:18
 #: assets/js/pages/CompanyRenamePage/index.tsx:38
-#: assets/js/pages/InviteTeamPage/index.tsx:27
 #: assets/js/pages/MemberTypeSelectionPage/index.tsx:17
+#: assets/js/pages/InviteTeamPage/index.tsx:28
 msgid "Company Administration"
 msgstr "Управление компанией"
 
@@ -11742,6 +11742,11 @@ msgstr "Введите значение"
 msgid "Enter an email address with no more than 255 characters."
 msgstr "Введите адрес электронной почты длиной не более 255 символов."
 
+#.elixir
+#: lib/operately_web/api/invitations.ex:259
+msgid "Enter domain names only, such as example.com."
+msgstr "Вводите только доменные имена, например example.com."
+
 #.frontend
 #: ../turboui/src/Forms/VerificationCodeInput.tsx:28
 msgid "Enter exactly six characters using uppercase letters (A–Z) or digits (0–9)."
@@ -12415,7 +12420,7 @@ msgid "Failed to delete the goal. Please try again."
 msgstr "Не удалось удалить цель. Попробуйте снова."
 
 #.frontend
-#: assets/js/pages/InviteTeamPage/index.tsx:88
+#: assets/js/pages/InviteTeamPage/index.tsx:95
 msgid "Failed to disable invite link."
 msgstr "Не удалось отключить ссылку приглашения."
 
@@ -12472,12 +12477,12 @@ msgid "Failed to reorder targets"
 msgstr "Не удалось изменить порядок показателей"
 
 #.frontend
-#: assets/js/pages/InviteTeamPage/index.tsx:99
+#: assets/js/pages/InviteTeamPage/index.tsx:106
 msgid "Failed to reset invite link."
 msgstr "Не удалось сбросить ссылку приглашения."
 
 #.frontend
-#: assets/js/pages/InviteTeamPage/index.tsx:100
+#: assets/js/pages/InviteTeamPage/index.tsx:107
 msgid "Failed to reset invite link. Please try again."
 msgstr "Не удалось сбросить ссылку-приглашение. Попробуйте снова."
 
@@ -12739,8 +12744,7 @@ msgstr "Не удалось обновить представление зада
 #~ msgstr "Не удалось обновить тему"
 
 #.frontend
-#: assets/js/pages/InviteTeamPage/index.tsx:63
-#: assets/js/pages/InviteTeamPage/index.tsx:75
+#: assets/js/pages/InviteTeamPage/index.tsx:69
 msgid "Failed to update trusted domains"
 msgstr "Не удалось обновить доверенные домены"
 
@@ -14838,8 +14842,8 @@ msgstr "Сделайте проект видимым в активных спи�
 #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:148
 #: ../turboui/src/ProfileEditPage/index.tsx:82
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:41
-#: assets/js/pages/InviteTeamPage/index.tsx:28
 #: assets/js/pages/MemberTypeSelectionPage/index.tsx:18
+#: assets/js/pages/InviteTeamPage/index.tsx:29
 msgid "Manage Team Members"
 msgstr "Управление участниками команды"
 
@@ -15523,10 +15527,6 @@ msgid "Need help? <guides>Setup guides</guides>"
 msgstr "Нужна помощь? <guides>Руководства по настройке</guides>"
 
 #.frontend
-#: assets/js/pages/InviteTeamPage/index.tsx:63
-#: assets/js/pages/InviteTeamPage/index.tsx:75
-#: assets/js/pages/InviteTeamPage/index.tsx:88
-#: assets/js/pages/InviteTeamPage/index.tsx:99
 #: assets/js/pages/ProjectPage/index.tsx:101
 #: assets/js/pages/ProjectPage/index.tsx:111
 #: assets/js/pages/ProjectPage/index.tsx:127
@@ -15544,6 +15544,9 @@ msgstr "Нужна помощь? <guides>Руководства по настр�
 #: assets/js/pages/GoalPage/index.tsx:123
 #: assets/js/pages/GoalPage/index.tsx:129
 #: assets/js/pages/GoalPage/index.tsx:135
+#: assets/js/pages/InviteTeamPage/index.tsx:69
+#: assets/js/pages/InviteTeamPage/index.tsx:95
+#: assets/js/pages/InviteTeamPage/index.tsx:106
 msgid "Network Error"
 msgstr "Ошибка сети"
 
