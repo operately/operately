@@ -18,7 +18,8 @@ defmodule OperatelyWeb.Api.WorkMaps.Settings do
 
     %{
       default_view: DefaultView.for_read(settings.default_view, scope),
-      ordered_items: ordered_visible_items(scope, saved_order(scope, settings)),
+      # A space map also ranks the parent goals from other spaces that it shows as context.
+      ordered_items: ordered_visible_items(%{scope | space_id: nil}, saved_order(scope, settings)),
       pinned_kpis: if(include_pins, do: MapKpis.pinned(scope, settings.pinned_kpi_ids), else: [])
     }
   end

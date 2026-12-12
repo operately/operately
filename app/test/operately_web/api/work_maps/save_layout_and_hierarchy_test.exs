@@ -60,11 +60,27 @@ defmodule OperatelyWeb.Api.WorkMaps.SaveLayoutAndHierarchyTest do
     assert {200, _} = save(ctx, %{ordered_item_ids: [b, secret, other, a]})
 
     editor = Factory.log_in_person(ctx, :editor)
-    assert {200, %{ordered_item_ids: [^b, ^a]}} = read(editor, space)
+    assert {200, %{ordered_item_ids: [^b, ^other, ^a]}} = read(editor, space)
     assert {400, _} = save(editor, Map.merge(space, %{ordered_item_ids: [secret]}))
     assert {400, _} = save(editor, Map.merge(space, %{ordered_item_ids: [other]}))
     assert {200, _} = save(editor, Map.merge(space, %{ordered_item_ids: [a, b]}))
     assert {200, %{ordered_item_ids: [^a, ^secret, ^other, ^b]}} = read(ctx)
+  end
+
+  test "a space map ranks parent goals from other spaces in the shared order", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space(:other_space, company_permissions: Binding.view_access())
+      |> Factory.add_goal(:first, :other_space)
+      |> Factory.add_goal(:second, :other_space)
+      |> Factory.add_project(:a, :space, goal: :first)
+      |> Factory.add_project(:b, :space, goal: :second)
+
+    [first, second] = Enum.map([ctx.first, ctx.second], &Paths.goal_id/1)
+    assert {200, _} = save(ctx, %{ordered_item_ids: [second, first]})
+
+    editor = Factory.log_in_person(ctx, :editor)
+    assert {200, %{ordered_item_ids: [^second, ^first]}} = read(editor, %{space_id: Paths.space_id(ctx.space)})
   end
 
   test "a space map can save the first order before the company map has one", ctx do
