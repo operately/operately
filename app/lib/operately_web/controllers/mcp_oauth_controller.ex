@@ -8,6 +8,7 @@ defmodule OperatelyWeb.McpOAuthController do
 
   plug OperatelyWeb.Mcp.Plugs.RateLimitOAuth, :oauth_authorize when action in [:authorize, :submit_authorization]
   plug OperatelyWeb.Mcp.Plugs.RateLimitOAuth, :oauth_token when action in [:token]
+  plug OperatelyWeb.Mcp.Plugs.RateLimitOAuth, :oauth_register when action in [:register]
 
   def authorize(conn, params) do
     with {:ok, account} <- require_account(conn),
