@@ -11911,6 +11911,11 @@ msgid "Everyone in the space will be able to view this project."
 msgstr "Tous les membres de l’espace pourront consulter ce projet."
 
 #.frontend
+#: ../turboui/src/WorkMapV2/Organize.tsx:185
+msgid "Everyone sees this order on the company and space Work Maps."
+msgstr "Tout le monde voit cet ordre sur les cartes des objectifs et projets de l’entreprise et des espaces."
+
+#.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:18
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:140
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:129
@@ -20438,15 +20443,15 @@ msgstr "Partagez cette URL avec %{name} pour l’inviter dans l’entreprise :"
 msgid "Share this link to this draft with anyone who has access to this space:"
 msgstr "Partagez ce lien vers le brouillon avec toute personne ayant accès à cet espace :"
 
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared company order"
-msgstr "Ordre partagé de l’entreprise"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/Organize.tsx:149
+#~ msgid "Shared company order"
+#~ msgstr "Ordre partagé de l’entreprise"
 
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared space order"
-msgstr "Ordre partagé de l’espace"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/Organize.tsx:149
+#~ msgid "Shared space order"
+#~ msgstr "Ordre partagé de l’espace"
 
 #.frontend
 #: ../turboui/src/PublicDocumentPage/index.tsx:70

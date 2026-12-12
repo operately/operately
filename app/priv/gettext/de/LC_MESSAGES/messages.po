@@ -11912,6 +11912,11 @@ msgid "Everyone in the space will be able to view this project."
 msgstr "Alle im Arbeitsbereich werden dieses Projekt ansehen können."
 
 #.frontend
+#: ../turboui/src/WorkMapV2/Organize.tsx:185
+msgid "Everyone sees this order on the company and space Work Maps."
+msgstr "Alle sehen diese Reihenfolge in der Arbeitsübersicht des Unternehmens und der Arbeitsbereiche."
+
+#.frontend
 #: ../turboui/src/CuratedTemplates/DetailPage/PreviewDataFields.tsx:18
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:140
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:129
@@ -20439,15 +20444,15 @@ msgstr "Teile diese URL mit %{name}, um diese Person in das Unternehmen einzulad
 msgid "Share this link to this draft with anyone who has access to this space:"
 msgstr "Teile diesen Link zum Entwurf mit Personen, die Zugriff auf diesen Arbeitsbereich haben:"
 
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared company order"
-msgstr "Gemeinsame Reihenfolge des Unternehmens"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/Organize.tsx:149
+#~ msgid "Shared company order"
+#~ msgstr "Gemeinsame Reihenfolge des Unternehmens"
 
-#.frontend
-#: ../turboui/src/WorkMapV2/Organize.tsx:149
-msgid "Shared space order"
-msgstr "Gemeinsame Reihenfolge des Arbeitsbereichs"
+#~ #.frontend
+#~ #: ../turboui/src/WorkMapV2/Organize.tsx:149
+#~ msgid "Shared space order"
+#~ msgstr "Gemeinsame Reihenfolge des Arbeitsbereichs"
 
 #.frontend
 #: ../turboui/src/PublicDocumentPage/index.tsx:70

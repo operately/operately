@@ -8,7 +8,7 @@ Replace the five tabs with one screen people can adjust. Use the same design for
 - Keep a visible **Table / Timeline** switch.
 - Show applied filters so people can tell what is hidden.
 - Let organizers reorder work and save a default view for others.
-- Each map has its own order. Changing the company map’s order does not change a Space map’s order.
+- The company map and Space maps share one order. Reordering a Space map changes only that Space’s items, and the company map shows the same order.
 
 ## What to design
 
@@ -18,7 +18,7 @@ Replace the five tabs with one screen people can adjust. Use the same design for
 | Filters | Goals/projects, status, Space, champion, name, dates |
 | Display options | Sorting; explore whether a flat list is useful alongside the hierarchy |
 | Shared default | Save the current view for everyone; return to the saved default |
-| Reordering | Move items up/down; make clear that the order changes for everyone viewing this map |
+| Reordering | Move items up/down; make clear that the order changes for everyone on the company and Space maps |
 | Templates | Choose a template when creating a project; find the template library from the map |
 
 Control placement and labels are starting ideas, not settled decisions.
