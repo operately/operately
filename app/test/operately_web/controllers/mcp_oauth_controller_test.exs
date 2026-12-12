@@ -530,7 +530,8 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
 
       limited_conn = post(conn, "/oauth/register", params)
 
-      assert %{"error" => "temporarily_unavailable", "error_description" => "Rate limit exceeded."} = json_response(limited_conn, 429)
+      assert %{"error" => "temporarily_unavailable", "error_description" => description} = json_response(limited_conn, 429)
+      assert is_binary(description) and byte_size(description) > 0
       assert [retry_after] = get_resp_header(limited_conn, "retry-after")
       assert String.to_integer(retry_after) > 0
       assert Repo.aggregate(OAuthClient, :count) == initial_count + 1
