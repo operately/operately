@@ -176,6 +176,31 @@ defmodule Operately.Support.Features.ProfileSteps do
     |> UI.assert_has(css: "[data-test-id='profile-feed'] a[href='#{Paths.project_path(ctx.company, ctx.project1)}']")
   end
 
+  step :require_github_contact_method, ctx do
+    assert {:ok, _} = Operately.Companies.ContactPolicy.update(ctx.company, [:github])
+    ctx
+  end
+
+  step :click_update_contact_details_button, ctx do
+    button = Wallaby.Query.css("button[data-test-id='add-required-contact-details']", text: "Update contact details")
+    UI.click(ctx, button)
+  end
+
+  step :assert_github_contact_policy_warning, ctx do
+    warning = "contact-policy-profile-reminder"
+
+    ctx =
+      ctx
+      |> UI.assert_text("GitHub", testid: warning)
+      |> UI.refute_text("Add these contact methods to your profile and share them with your company.", testid: warning)
+      |> UI.refute_has(testid: "contact-policy-reminder")
+
+    location = ctx.session |> Wallaby.Browser.current_url() |> URI.parse()
+    assert location.path == Paths.profile_path(ctx.company, ctx.person) <> "/profile/edit"
+    assert location.fragment == "contact-details"
+    ctx
+  end
+
   step :add_contact_method, ctx, type: type, value: value do
     ctx
     |> UI.click(testid: "add-contact-method")
