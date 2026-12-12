@@ -51,25 +51,55 @@ defmodule Operately.Mcp.ClientMetadata.Fetcher do
   end
 
   defp http_get(url) do
+    max_bytes = max_response_bytes()
+
     case Req.get(url,
            redirect: false,
+           headers: [{"accept-encoding", "identity"}],
+           compressed: false,
            decode_body: false,
-           receive_timeout: fetch_timeout_ms()
+           receive_timeout: fetch_timeout_ms(),
+           into: &receive_chunk(&1, &2, max_bytes)
          ) do
-      {:ok, %{status: 200, body: body, headers: headers}} when is_binary(body) ->
-        if byte_size(body) > max_response_bytes() do
-          {:error, :invalid_response}
-        else
-          {:ok, body, headers}
-        end
-
-      {:ok, %{status: _status}} ->
-        {:error, :invalid_response}
-
-      {:error, _reason} ->
-        {:error, :fetch_failed}
+      {:ok, response} -> complete_response(response)
+      {:error, _reason} -> {:error, :fetch_failed}
     end
   end
+
+  defp receive_chunk({:data, chunk}, {request, response}, max_bytes) do
+    {bytes_received, chunks} = response_buffer(response)
+    total_bytes = bytes_received + byte_size(chunk)
+
+    if total_bytes <= max_bytes and valid_response?(response) do
+      {:cont, {request, %{response | body: {total_bytes, [chunk | chunks]}}}}
+    else
+      # Req can return a successful HTTP result when the callback halts.
+      {:halt, {request, %{response | body: :rejected}}}
+    end
+  end
+
+  defp complete_response(response) do
+    if response.body != :rejected and valid_response?(response) do
+      {_, chunks} = response_buffer(response)
+      body = chunks |> Enum.reverse() |> IO.iodata_to_binary()
+      {:ok, body, response.headers}
+    else
+      {:error, :invalid_response}
+    end
+  end
+
+  defp response_buffer(%{body: ""}), do: {0, []}
+  defp response_buffer(%{body: {_, _} = buffer}), do: buffer
+
+  defp valid_response?(%{status: 200} = response) do
+    case Req.Response.get_header(response, "content-encoding") do
+      [] -> true
+      [encoding] -> String.downcase(encoding, :ascii) == "identity"
+      _ -> false
+    end
+  end
+
+  defp valid_response?(_response), do: false
 
   defp decode_json(body) do
     case Jason.decode(body) do
