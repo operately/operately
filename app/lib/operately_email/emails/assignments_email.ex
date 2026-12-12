@@ -3,6 +3,7 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
   import OperatelyEmail.Mailers.NotificationMailer
 
   alias Operately.Assignments.{Loader, Assignment}
+  alias Operately.Companies.Company
   alias Operately.People.Person
   alias Operately.Tasks.Reminder
   alias Operately.Repo
@@ -23,15 +24,16 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
     person = Repo.reload(person)
 
     if Person.active?(person) do
-      send_assignments(person, opts)
+      person
+      |> Repo.preload(:company)
+      |> send_to_refreshed_person(opts)
     else
       :skip
     end
   end
 
-  defp send_assignments(person, opts) do
-    company = Repo.preload(person, [:company]).company
-
+  @doc "Sends a digest after the caller has checked membership and preloaded the company."
+  def send_to_refreshed_person(%Person{company: company} = person, opts) when is_struct(company, Company) or is_nil(company) do
     case load_assignments_payload(person, company, opts) do
       {:ok, %{template: template, assigns: assigns}} ->
         email =
