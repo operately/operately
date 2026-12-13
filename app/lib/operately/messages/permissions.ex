@@ -22,6 +22,6 @@ defmodule Operately.Messages.Permissions do
 
   def can_publish?(person, message) do
     message.state in [:draft, :scheduled] and message.author_id == person.id and
-      (not is_nil(message.messages_board_id) or message.request_info.access_level >= Binding.edit_access())
+      message.request_info.access_level >= Binding.edit_access()
   end
 end
