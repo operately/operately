@@ -6,9 +6,9 @@ defmodule OperatelyWeb.Api.Projects.ListCheckIns do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
-  import Operately.Access.Filters, only: [filter_by_view_access: 3]
+  import Operately.Access.Filters, only: [filter_by_view_access: 2, filter_by_view_access: 3]
 
-  alias Operately.Projects.CheckIn
+  alias Operately.Projects.{CheckIn, Project}
   alias Operately.Drafts
 
   inputs do
@@ -35,7 +35,7 @@ defmodule OperatelyWeb.Api.Projects.ListCheckIns do
         where: p.project_id == ^id and p.state == :published,
         preload: [:acknowledged_by]
       )
-      |> include_requested(requested)
+      |> include_requested(requested, person)
       |> filter_by_view_access(person.id, join_parent: :project)
       |> Repo.all()
 
@@ -44,7 +44,7 @@ defmodule OperatelyWeb.Api.Projects.ListCheckIns do
         where: p.project_id == ^id and p.state in [:draft, :scheduled] and p.author_id == ^person.id,
         preload: [:acknowledged_by]
       )
-      |> include_requested(requested)
+      |> include_requested(requested, person)
       |> Repo.all()
 
     (published ++ drafts)
@@ -52,13 +52,21 @@ defmodule OperatelyWeb.Api.Projects.ListCheckIns do
     |> CheckIn.preload_comment_count()
   end
 
-  def include_requested(query, requested) do
+  defp include_requested(query, requested, person) do
     Enum.reduce(requested, query, fn include, q ->
       case include do
-        :include_author -> from p in q, preload: [:author]
-        :include_project -> from p in q, preload: [:project]
-        :include_reactions -> from p in q, preload: [reactions: :person]
-        _ -> raise ArgumentError, "Unknown include filter: #{inspect(include)}"
+        :include_author ->
+          from p in q, preload: [:author]
+
+        :include_project ->
+          projects = filter_by_view_access(Project, person.id)
+          from p in q, preload: [project: ^projects]
+
+        :include_reactions ->
+          from p in q, preload: [reactions: :person]
+
+        _ ->
+          raise ArgumentError, "Unknown include filter: #{inspect(include)}"
       end
     end)
   end
