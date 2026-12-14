@@ -1,30 +1,62 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React from "react";
-import { MemoryRouter, useNavigate } from "react-router";
-import { act, renderHook } from "@/__tests__/renderHook";
+import { createMemoryRouter, RouterProvider, type RouteObject, useLocation } from "react-router";
+import { act, renderHook, waitFor } from "@/__tests__/renderHook";
 import { navigateTo } from "@/utils/navigateTo";
 import { openDesktopOnEntry, useBrowserDesktopLinks, useDesktopLinkPrompt } from "./index";
+import { DesktopLinkLandingPage, trackDesktopLinkLandingPage } from "./landingPage";
 
 jest.mock("@/utils/navigateTo");
 
 const preferenceKey = "prefer-operately-desktop-links";
 const destination = "/example/tasks/task?tab=activity#comment";
 const originalConfig = window.appConfig;
+const TestContent = React.createContext<React.ReactNode>(null);
 
-function renderPrompt(path = destination) {
-  const wrapper = ({ children }: React.PropsWithChildren) => (
-    <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
-  );
-  return renderHook(
-    () => ({ prompt: useDesktopLinkPrompt(), desktopLinks: useBrowserDesktopLinks(), navigate: useNavigate() }),
-    { initialProps: undefined, wrapper },
-  );
+function TestPage() {
+  return React.useContext(TestContent);
+}
+
+function renderPrompt(path = destination, extraRoutes: RouteObject[] = []) {
+  const router = createMemoryRouter([...extraRoutes, { path: "*", Component: TestPage }], { initialEntries: [path] });
+  const getLandingKey = trackDesktopLinkLandingPage(router);
+  const wrapper = ({ children }: React.PropsWithChildren) => {
+    React.useEffect(() => () => router.dispose(), []);
+    return (
+      <DesktopLinkLandingPage.Provider value={getLandingKey}>
+        <TestContent.Provider value={children}>
+          <RouterProvider router={router} />
+        </TestContent.Provider>
+      </DesktopLinkLandingPage.Provider>
+    );
+  };
+  return {
+    ...renderHook(
+      () => ({ prompt: useDesktopLinkPrompt(), desktopLinks: useBrowserDesktopLinks(), location: useLocation() }),
+      { initialProps: undefined, wrapper },
+    ),
+    router,
+  };
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
   window.localStorage.clear();
   window.appConfig = { ...originalConfig, desktopLinksEnabled: true };
+  // jsdom lacks Request. These router tests only navigate with GET.
+  Object.defineProperty(globalThis, "Request", {
+    configurable: true,
+    value: class {
+      readonly method = "GET";
+      constructor(
+        public url: string,
+        public options: { signal: AbortSignal },
+      ) {}
+      get signal() {
+        return this.options.signal;
+      }
+    },
+  });
   Object.defineProperty(performance, "getEntriesByType", {
     configurable: true,
     value: jest.fn(() => [{ type: "navigate" }]),
@@ -34,6 +66,7 @@ beforeEach(() => {
 
 afterEach(() => {
   window.appConfig = originalConfig;
+  Reflect.deleteProperty(globalThis, "Request");
   jest.restoreAllMocks();
 });
 
@@ -86,10 +119,27 @@ it("skips the prompt for navigation from another Operately page", () => {
   expect(renderPrompt().result.current.prompt).toBeUndefined();
 });
 
-it("drops the prompt when navigating away from the external landing page", () => {
-  const { result } = renderPrompt();
+it("drops the prompt when navigating away from the external landing page", async () => {
+  const { result, router } = renderPrompt();
   expect(result.current.prompt).toBeDefined();
 
-  act(() => result.current.navigate("/example/work-map"));
+  await act(() => router.navigate("/example/work-map"));
+  expect(result.current.prompt).toBeUndefined();
+});
+
+it("offers the prompt after the initial lobby redirect and hides it after internal navigation", async () => {
+  const { result, router } = renderPrompt("/", [
+    {
+      path: "/",
+      loader: () => ({ status: 302, statusText: "Found", headers: new Headers({ Location: "/example" }), body: null }),
+      Component: TestPage,
+      HydrateFallback: () => null,
+    },
+  ]);
+
+  await waitFor(() => expect(result.current.location.pathname).toBe("/example"));
+  expect(result.current.prompt).toBeDefined();
+
+  await act(() => router.navigate("/example/work-map"));
   expect(result.current.prompt).toBeUndefined();
 });

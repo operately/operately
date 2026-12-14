@@ -36,6 +36,7 @@ import { queryClient } from "@/api/queryClient";
 import { recordDynamicImportError } from "@/api/staleClient";
 import { registerApplicationTeardown, teardownApplication } from "@/applicationTeardown";
 import { openDesktopOnEntry } from "@/features/desktopLinks";
+import { DesktopLinkLandingPage, trackDesktopLinkLandingPage } from "@/features/desktopLinks/landingPage";
 
 // Development can reload the entry module while its previous root is still mounted.
 if (window.appConfig.environment === "dev") teardownApplication();
@@ -74,6 +75,7 @@ const createRouter = window.appConfig.sentry.enabled
   : createBrowserRouter;
 openDesktopOnEntry();
 const routes = createAppRoutes(createRouter);
+const getDesktopLinkLandingKey = window.appConfig.desktopLinksEnabled ? trackDesktopLinkLandingPage(routes) : undefined;
 startAnalytics(routes);
 
 const rootElement: HTMLElement | null = document.getElementById("root");
@@ -94,7 +96,9 @@ const App: JSX.Element = (
       {window.appConfig.switchedAccountEmail && <DesktopSwitchConfirmation />}
       <ThemeProvider>
         <PagePreloading router={routes}>
-          <RouterProvider router={routes} onError={reportError} />
+          <DesktopLinkLandingPage.Provider value={getDesktopLinkLandingKey}>
+            <RouterProvider router={routes} onError={reportError} />
+          </DesktopLinkLandingPage.Provider>
         </PagePreloading>
       </ThemeProvider>
     </QueryClientProvider>
