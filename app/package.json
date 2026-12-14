@@ -10,7 +10,7 @@
     "i18next": "^26.3.4",
     "nprogress": "^0.2.0",
     "phoenix": "^1.8.16",
-    "prosemirror-markdown": "^1.13.8",
+    "prosemirror-markdown": "^1.14.1",
     "prosemirror-model": "^1.24.1",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
