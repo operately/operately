@@ -283,6 +283,10 @@ defmodule Operately.Support.Features.CompanyAdminSteps do
     |> UI.click(testid: "submit")
   end
 
+  step :refute_add_admin_action, ctx do
+    UI.refute_has(ctx, testid: "add-admins")
+  end
+
   step :add_company_admin, ctx do
     ctx
     |> UI.click(testid: "add-admins")

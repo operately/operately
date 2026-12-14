@@ -1,6 +1,7 @@
 defmodule Operately.Features.CompanyAdmin.RolesAndLimitsTest do
   use Operately.FeatureCase
   alias Operately.Support.Features.CompanyAdminSteps, as: Steps
+  alias Operately.Support.Features.CompanyBillingRecoverySteps, as: RecoverySteps
 
   setup ctx, do: Steps.setup(ctx, as: ctx[:role])
 
@@ -82,6 +83,14 @@ defmodule Operately.Features.CompanyAdmin.RolesAndLimitsTest do
     |> Steps.visit_company_admin_page()
     |> Steps.assert_logged_in_user_has_admin_access_level()
     |> Steps.assert_cannot_promote_to_admin()
+  end
+
+  @tag role: :owner
+  feature "owners cannot add admins when the company is read-only", ctx do
+    ctx
+    |> RecoverySteps.put_company_in_payment_recovery(:read_only)
+    |> Steps.open_manage_admins_page()
+    |> Steps.refute_add_admin_action()
   end
 
   @tag role: :owner

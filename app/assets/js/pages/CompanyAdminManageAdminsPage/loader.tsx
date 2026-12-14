@@ -3,7 +3,7 @@ import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 
 export async function loader() {
-  const companyInput = { includeAdmins: true, includeOwners: true };
+  const companyInput = { includeAdmins: true, includeOwners: true, includePermissions: true };
   await Api.companies.getQuery(companyInput);
 
   return { companyInput };

@@ -41,7 +41,7 @@ export function Page() {
               "Company administrators can add/remove people from the company, manage their profiles, update company settings, and more.",
             ),
           )}
-          actions={<AddAdminsModal form={form} />}
+          actions={form.company.permissions?.canManageAdmins && <AddAdminsModal form={form} />}
         >
           <PeopleList type="admins" people={admins} />
         </PageSection>
