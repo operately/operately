@@ -6,14 +6,56 @@ defmodule Operately.Features.ProjectTasks.TaskCreationTest do
 
   @tag login_as: :contributor
 
-  feature "create task from milestone page", ctx do
+  feature "tasks created on the milestone page keep their order in both lists", ctx do
+    titles = ["Review design", "Draft copy", "Publish site"]
+
     ctx
     |> Steps.assert_contributor_has_edit_access()
     |> Steps.visit_milestone_page()
-    |> Steps.add_task_from_milestone_page("Task 1")
-    |> Steps.assert_task_added("Task 1")
-    |> Steps.open_task_slide_in("Task 1")
-    |> Steps.assert_task_slide_in_open("Task 1")
+    |> Steps.add_task_from_milestone_page("Review design")
+    |> Steps.assert_task_added("Review design")
+    |> Steps.enter_task_on_milestone_page("Draft copy")
+    |> Steps.assert_task_added("Draft copy")
+    |> Steps.enter_task_on_milestone_page("Publish site")
+    |> Steps.assert_task_added("Publish site")
+    |> Steps.assert_task_row_order(titles)
+    |> Steps.open_task_slide_in("Publish site")
+    |> Steps.assert_task_slide_in_open("Publish site")
+    |> Steps.visit_project_page()
+    |> Steps.go_to_tasks_tab()
+    |> Steps.assert_task_row_order(titles)
+    |> Steps.visit_project_tasks_tab()
+    |> Steps.assert_task_row_order(titles)
+    |> Steps.visit_milestone_page()
+    |> Steps.assert_task_row_order(titles)
+  end
+
+  @tag login_as: :contributor
+  feature "a partial saved milestone order takes precedence in both lists", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_task(:manual_first, :milestone)
+      |> Factory.add_project_task(:manual_second, :milestone)
+      |> Factory.add_project_task(:unlisted1, :milestone)
+      |> Factory.add_project_task(:unlisted2, :milestone)
+      |> Factory.add_project_task(:oldest, :milestone)
+
+    for task <- [ctx.unlisted1, ctx.unlisted2] do
+      task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00]) |> Repo.update!()
+    end
+
+    ctx.oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00]) |> Repo.update!()
+    ordered = [ctx.manual_first, ctx.manual_second]
+    {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: Enum.map(ordered, &Paths.task_id/1)})
+    tied = Enum.sort_by([ctx.unlisted1, ctx.unlisted2], & &1.id)
+    titles = Enum.map(ordered ++ [ctx.oldest | tied], & &1.name)
+
+    ctx
+    |> Steps.visit_milestone_page()
+    |> Steps.assert_task_row_order(titles)
+    |> Steps.visit_project_page()
+    |> Steps.go_to_tasks_tab()
+    |> Steps.assert_task_row_order(titles)
   end
 
   @tag login_as: :contributor

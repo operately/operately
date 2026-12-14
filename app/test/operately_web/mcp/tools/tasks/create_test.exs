@@ -16,7 +16,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.CreateTest do
       |> Factory.add_project(:project, :space)
       |> Factory.add_project_milestone(:milestone, :project)
 
-    assert {:ok, %{task: project_task}} =
+    assert {:ok, %{task: project_task, updated_milestone: nil}} =
              Create.call(ToolConnHelper.conn(ctx), %{
                "project_id" => Paths.project_id(ctx.project),
                "milestone_id" => Paths.milestone_id(ctx.milestone),

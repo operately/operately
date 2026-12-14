@@ -123,6 +123,8 @@ defmodule Operately.Tasks.Task do
     %Profile{access_contexts: [:project_access_context, :space_access_context]}
   end
 
+  def creation_order, do: [asc: :inserted_at, asc: :id]
+
   @impl Operately.WorkMaps.WorkMapItem
   def status(task = %__MODULE__{}) do
     task.task_status

@@ -7,7 +7,6 @@ defmodule Operately.Operations.MilestoneOrderingStateUpdating do
   alias Operately.Projects.Milestone
   alias Operately.Repo
   alias Operately.Tasks.OrderingState
-  alias Operately.Tasks.Task
   alias OperatelyWeb.Paths
 
   def run(author, project, task, milestone_id, index) do
@@ -79,10 +78,10 @@ defmodule Operately.Operations.MilestoneOrderingStateUpdating do
 
     Enum.reduce_while(milestone_ids, {:ok, []}, fn milestone_id, {:ok, acc} ->
       milestone = Map.fetch!(milestones, milestone_id)
-      ordering = visible_ordering(milestone)
+      ordering = OrderingState.active_task_ids(milestone)
 
       next_ordering =
-        if milestone_id == destination_id and task_visible?(updated_task) do
+        if milestone_id == destination_id and OrderingState.active_task?(updated_task) do
           case OrderingState.move_id(ordering, task_id, index) do
             {:ok, moved} -> moved
             {:error, error} -> error
@@ -115,23 +114,6 @@ defmodule Operately.Operations.MilestoneOrderingStateUpdating do
     |> Repo.all()
     |> Map.new(&{&1.id, &1})
   end
-
-  defp visible_ordering(milestone) do
-    visible_ids =
-      from(t in Task, where: t.milestone_id == ^milestone.id, order_by: [asc: t.inserted_at, asc: t.id])
-      |> Repo.all()
-      |> Enum.filter(&task_visible?/1)
-      |> Enum.map(&Paths.task_id/1)
-
-    ordering = OrderingState.load(milestone.tasks_ordering_state)
-    kept = ordering |> Enum.filter(&(&1 in visible_ids)) |> Enum.uniq()
-    kept ++ (visible_ids -- kept)
-  end
-
-  defp task_visible?(%Task{task_status: %{closed: true}}), do: false
-  defp task_visible?(%Task{closed_at: closed_at}) when not is_nil(closed_at), do: false
-  defp task_visible?(%Task{status: status}) when status in ["done", "canceled"], do: false
-  defp task_visible?(_task), do: true
 
   defp maybe_save_task_milestone_activity(multi, author, project) do
     Multi.merge(multi, fn changes ->

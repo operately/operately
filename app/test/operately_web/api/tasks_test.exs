@@ -739,6 +739,39 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       assert task.creator_id == ctx.creator.id
     end
 
+    test "it appends to the effective milestone order and returns the persisted order", ctx do
+      ctx =
+        ctx
+        |> Factory.log_in_person(:creator)
+        |> Factory.add_project_task(:other_ordered_task, :milestone)
+        |> Factory.add_project_task(:unordered_task1, :milestone)
+        |> Factory.add_project_task(:unordered_task2, :milestone)
+
+      for task <- [ctx.unordered_task1, ctx.unordered_task2] do
+        task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00]) |> Repo.update!()
+      end
+
+      old_task_id = Paths.task_id(%{ctx.task | name: "Former name"})
+      saved_order = [Paths.task_id(ctx.other_ordered_task), old_task_id]
+      {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: saved_order})
+
+      assert {200, res} =
+               mutation(ctx.conn, [:tasks, :create], %{
+                 id: Paths.project_id(ctx.project),
+                 type: "project",
+                 milestone_id: Paths.milestone_id(ctx.milestone),
+                 name: "Appended task",
+                 due_date: nil
+               })
+
+      unordered_tasks = Enum.sort_by([ctx.unordered_task1, ctx.unordered_task2], & &1.id)
+      expected = Enum.map([ctx.other_ordered_task, ctx.task | unordered_tasks], &Paths.task_id/1) ++ [res.task.id]
+
+      assert Repo.reload!(ctx.milestone).tasks_ordering_state == expected
+      assert res.updated_milestone.id == Paths.milestone_id(ctx.milestone)
+      assert res.updated_milestone.tasks_ordering_state == expected
+    end
+
     test "it creates task when milestone_id is omitted", ctx do
       ctx = Factory.log_in_person(ctx, :creator)
 
@@ -751,6 +784,7 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       })
 
       assert res.task.name == "Task with omitted milestone_id"
+      assert res[:updated_milestone] == nil
 
       {:ok, id} = OperatelyWeb.Api.Helpers.decode_id(res.task.id)
       task = Operately.Tasks.Task.get!(:system, id: id)
@@ -821,6 +855,8 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       assert task.closed_at
       assert res.task.closed_at
       assert task.task_status == closed_status
+      assert res[:updated_milestone] == nil
+      assert Repo.reload!(ctx.milestone).tasks_ordering_state == ctx.milestone.tasks_ordering_state
     end
 
     test "it rejects invalid status", ctx do
