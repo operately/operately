@@ -6,9 +6,8 @@ defmodule OperatelyWeb.Api.Companies.CreateAdmins do
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
-  import Operately.Access.Filters, only: [filter_by_edit_access: 2]
-
-  alias Operately.Companies.Company
+  alias Operately.Companies.{Company, Permissions}
+  alias Operately.Operations.CompanyAdminAdding
   alias Operately.People
 
   inputs do
@@ -16,32 +15,16 @@ defmodule OperatelyWeb.Api.Companies.CreateAdmins do
   end
 
   def call(conn, inputs) do
-    me = me(conn)
-    company = company(conn)
-
-    if has_permissions?(me, company) do
-      with :ok <- People.validate_active_company_members(company.id, inputs.people_ids) do
-        {:ok, _} = Operately.Operations.CompanyAdminAdding.run(me, inputs.people_ids)
-        {:ok, %{}}
-      else
-        {:error, :invalid_company_member} -> {:error, :bad_request}
-      end
+    with {:ok, person} <- find_me(conn),
+         {:ok, company} <- Company.get(person, id: person.company_id),
+         {:ok, :allowed} <- Permissions.check(company.request_info.access_level, :can_manage_admins, company_read_only: company_read_only(conn)),
+         :ok <- People.validate_active_company_members(company.id, inputs.people_ids),
+         {:ok, _} <- CompanyAdminAdding.run(person, inputs.people_ids) do
+      {:ok, %{}}
     else
-      {:error, :forbidden}
+      {:error, :invalid_company_member} -> {:error, :bad_request}
+      {:error, reason} -> {:error, reason}
+      {:error, _, _, _} -> {:error, :internal_server_error}
     end
-  end
-
-  defp has_permissions?(person, company) do
-    dev_env?() || company_admin?(person, company)
-  end
-
-  defp dev_env?() do
-    Application.get_env(:operately, :app_env) == :dev
-  end
-
-  defp company_admin?(person, company) do
-    from(c in Company, where: c.id == ^company.id)
-    |> filter_by_edit_access(person.id)
-    |> Repo.exists?()
   end
 end
