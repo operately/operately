@@ -20,6 +20,7 @@ import {
 
 import { translationText } from "@/i18n";
 import { logIn } from "@/routes/auth";
+import { navigateTo } from "@/utils/navigateTo";
 import { PageModule } from "@/routes/types";
 import { match } from "ts-pattern";
 import { Forms, SignupCodeResend, SecondaryButton, Trans } from "turboui";
@@ -45,8 +46,7 @@ type SignupForm = ReturnType<typeof Forms.useForm<SignupFields>>;
 // user's email address. The page then transitions to the "code-verification" state.
 //
 // On the "code-verification" state, the user is asked to enter the verification code
-// they received in their email. When the user submits the form, the account is created
-// and the user is logged in.
+// they received in their email. A successful signup signs them in if password login is enabled.
 //
 
 function Page() {
@@ -199,7 +199,11 @@ function Page() {
             console.warn("createAccount invite join warning", result.error);
           }
 
-          await logIn(normalizeSignupEmail(form.values.email), form.values.password, { redirectTo });
+          if (window.appConfig.allowLoginWithEmail) {
+            await logIn(normalizeSignupEmail(form.values.email), form.values.password, { redirectTo });
+          } else {
+            navigateTo(`/log_in?redirect_to=${encodeURIComponent(redirectTo)}`);
+          }
         }
         return true;
       } catch (error) {

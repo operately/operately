@@ -8,10 +8,12 @@ import { MemoryRouter } from "react-router";
 import Api from "@/api";
 import { waitFor } from "@/__tests__/renderHook";
 import { logIn } from "@/routes/auth";
+import { navigateTo } from "@/utils/navigateTo";
 import PageModule from "./index";
 
 jest.mock("@/layouts/header", () => ({ useDocumentTitle: jest.fn() }));
 jest.mock("@/routes/auth", () => ({ logIn: jest.fn() }));
+jest.mock("@/utils/navigateTo", () => ({ navigateTo: jest.fn() }));
 
 const details = {
   email: "alex@example.com",
@@ -25,6 +27,7 @@ let root: Root;
 let client: QueryClient;
 
 beforeEach(async () => {
+  window.appConfig = { ...window.appConfig, allowLoginWithEmail: true };
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   window.history.replaceState({}, "", "/signup?invite_token=invitation&redirect_to=%2Fwelcome");
   jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "setTimeout", "clearTimeout"] });
@@ -83,6 +86,20 @@ async function submit() {
 function submissionError(message: string) {
   return { response: { data: { message } } };
 }
+
+test("after signup, disabled password login sends the user to sign in with the configured provider", async () => {
+  window.appConfig.allowLoginWithEmail = false;
+  jest.spyOn(Api.default, "createEmailActivationCode").mockResolvedValue({});
+  jest.spyOn(Api.default, "createAccount").mockResolvedValue({});
+
+  await fillDetails();
+  await submit();
+  await edit("code", "ABC123");
+  await submit();
+
+  expect(logIn).not.toHaveBeenCalled();
+  expect(navigateTo).toHaveBeenCalledWith("/log_in?redirect_to=%2Fwelcome");
+});
 
 test("server email rejection appears at the email field and correction keeps signup details", async () => {
   const serverMessage = "Gib eine E-Mail-Adresse mit höchstens 255 Zeichen ein.";

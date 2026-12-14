@@ -1,4 +1,5 @@
-import Api from "@/api";
+import Api, { ApiClient, type AddFirstCompanyInput } from "@/api";
+import csrfToken from "@/utils/csrf_token";
 import { QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
 
 async function invalidateCompanyQueries(client: QueryClient, refetchType: "active" | "none" = "active") {
@@ -46,6 +47,18 @@ export function invalidateCompanyListQueries(client: QueryClient, refetchType: "
   return client.invalidateQueries({
     predicate: ({ queryKey }) => queryKey[0] === prefix[0] && queryKey[1] === prefix[1] && queryKey[3] === prefix[3],
     refetchType,
+  });
+}
+
+export function useAddFirstCompany() {
+  return useMutation({
+    ...Api.addFirstCompanyMutationOptions(),
+    mutationFn: (input: AddFirstCompanyInput) => {
+      const client = new ApiClient();
+      client.setBasePath(Api.default.getBasePath());
+      client.setHeaders({ "x-csrf-token": csrfToken() });
+      return client.addFirstCompany(input);
+    },
   });
 }
 

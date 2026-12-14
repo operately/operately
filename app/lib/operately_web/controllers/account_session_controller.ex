@@ -4,16 +4,11 @@ defmodule OperatelyWeb.AccountSessionController do
   alias OperatelyWeb.AccountAuth
 
   def create(conn, params) do
-    email = params["email"]
-    password = params["password"]
-
-    account_params = %{:email => email, :password => password, "remember_me" => "true"}
-    account = Operately.People.get_account_by_email_and_password(email, password)
-
-    if account do
-      AccountAuth.log_in_account(conn, account, account_params)
+    with true <- Application.get_env(:operately, :allow_login_with_email),
+         %Operately.People.Account{} = account <- Operately.People.get_account_by_email_and_password(params["email"], params["password"]) do
+      AccountAuth.log_in_account(conn, account, %{"remember_me" => "true"})
     else
-      conn |> send_resp(401, "")
+      _ -> send_resp(conn, 401, "")
     end
   end
 
