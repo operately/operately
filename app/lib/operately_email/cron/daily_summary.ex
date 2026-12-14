@@ -15,6 +15,9 @@ defmodule OperatelyEmail.Cron.DailySummary do
   @default_timezone "Etc/UTC"
   @default_daily_summary_delivery_time Operately.People.Preferences.Notifications.default_daily_summary_delivery_time()
 
+  # Stay below PostgreSQL's bind parameter limit even when every job field is set.
+  @job_batch_size 1_000
+
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"person_id" => person_id}}) do
     deliver_daily_summary(person_id)
@@ -26,11 +29,8 @@ defmodule OperatelyEmail.Cron.DailySummary do
 
   def send_daily_summaries(now_utc \\ current_utc_time()) do
     people_with_daily_summary_schedule(now_utc)
-    |> Enum.each(fn %{person_id: person_id, schedule_in_seconds: schedule_in_seconds} ->
-      catch_and_log_errors(fn ->
-        enqueue_daily_summary(person_id, schedule_in_seconds)
-      end)
-    end)
+    |> Stream.chunk_every(@job_batch_size)
+    |> Enum.each(&enqueue_daily_summary_batch/1)
 
     :ok
   end
@@ -159,22 +159,69 @@ defmodule OperatelyEmail.Cron.DailySummary do
     DateTime.utc_now() |> DateTime.truncate(:second)
   end
 
-  defp enqueue_daily_summary(person_id, schedule_in_seconds) do
-    schedule_in_seconds =
-      schedule_in_seconds
-      |> Kernel.max(0)
-      |> trunc()
+  defp enqueue_daily_summary_batch(schedules) do
+    schedules
+    |> Enum.flat_map(&build_daily_summary_job/1)
+    |> insert_daily_summary_batch()
+  end
 
-    %{person_id: person_id}
-    |> __MODULE__.new(schedule_in: schedule_in_seconds)
-    |> Oban.insert()
-    |> case do
+  defp build_daily_summary_job(%{person_id: person_id, schedule_in_seconds: schedule_in_seconds}) do
+    schedule_in_seconds = trunc(max(schedule_in_seconds, 0))
+
+    case __MODULE__.new(%{person_id: person_id}, schedule_in: schedule_in_seconds) do
+      %Ecto.Changeset{valid?: true} = changeset ->
+        [{person_id, changeset}]
+
+      %Ecto.Changeset{errors: errors} ->
+        log_enqueue_failure(person_id, errors)
+        []
+    end
+  rescue
+    error ->
+      log_enqueue_failure(person_id, error)
+      []
+  end
+
+  defp insert_daily_summary_batch([]), do: :ok
+
+  defp insert_daily_summary_batch(jobs) do
+    changesets = Enum.map(jobs, fn {_person_id, changeset} -> changeset end)
+    job_count = length(jobs)
+    inserted_count = length(Oban.insert_all(changesets))
+
+    if inserted_count < job_count do
+      Logger.error("Enqueued only #{inserted_count} of #{job_count} daily summaries in batch")
+    end
+  rescue
+    error ->
+      Logger.error("Failed to enqueue batch of #{length(jobs)} daily summaries: #{Exception.message(error)}")
+
+      if job_constraint_violation?(error) do
+        Enum.each(jobs, &insert_daily_summary_job/1)
+      end
+  end
+
+  # A constraint violation on oban_jobs rolls back the entire insert statement.
+  defp job_constraint_violation?(%Postgrex.Error{postgres: %{table: "oban_jobs", code: code}}) do
+    code in [:check_violation, :not_null_violation, :foreign_key_violation, :unique_violation, :exclusion_violation]
+  end
+
+  defp job_constraint_violation?(_error), do: false
+
+  defp insert_daily_summary_job({person_id, changeset}) do
+    case Oban.insert(changeset) do
       {:ok, _job} ->
         :ok
 
       {:error, reason} ->
-        Logger.error("Failed to enqueue daily summary for person #{person_id}: #{inspect(reason)}")
+        log_enqueue_failure(person_id, reason)
     end
+  rescue
+    error -> log_enqueue_failure(person_id, error)
+  end
+
+  defp log_enqueue_failure(person_id, reason) do
+    Logger.error("Failed to enqueue daily summary for person #{person_id}: #{inspect(reason)}")
   end
 
   defp find_eligible_person(person_id) do
@@ -194,12 +241,4 @@ defmodule OperatelyEmail.Cron.DailySummary do
   end
 
   defp eligible_person?(_), do: false
-
-  defp catch_and_log_errors(cb) do
-    try do
-      cb.()
-    rescue
-      e -> Logger.error("Error in OperatelyEmail.Cron.DailySummary: #{inspect(e)}")
-    end
-  end
 end
