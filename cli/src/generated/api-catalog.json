@@ -423,9 +423,9 @@
         "goal",
         "milestone",
         "document",
+        "kpi",
         "project_check_in",
         "project_retrospective",
-        "kpi",
         "project_discussion",
         "goal_discussion",
         "goal_check_in",
@@ -471,7 +471,8 @@
         "space",
         "champion",
         "reviewer",
-        "next_step"
+        "next_step",
+        "last_check_in_date"
       ],
       "work_map_filter_field": [
         "work_type",
@@ -4364,6 +4365,17 @@
               "kind": "named"
             },
             "optional": false,
+            "nullable": true,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "last_check_in_at",
+            "type": {
+              "name": "datetime",
+              "kind": "named"
+            },
+            "optional": true,
             "nullable": true,
             "has_default": false
           },

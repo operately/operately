@@ -3,7 +3,7 @@ import type { Page } from "playwright";
 
 declare const page: Page;
 
-test("the editable reviewer fits its cell when all Work Map columns are shown", async () => {
+test("the editable reviewer fits its cell alongside the default Work Map columns", async () => {
   await page.setViewportSize({ width: 1220, height: 800 });
   await page.goto(
     new URL("iframe.html?id=pages-work-map-v2--inline-editing&viewMode=story", process.env.TARGET_URL).href,
@@ -32,6 +32,37 @@ test("the editable reviewer fits its cell when all Work Map columns are shown", 
   );
   await reviewer.click();
   await page.getByRole("dialog").getByRole("textbox").waitFor();
+});
+
+test("the last check-in date column is optional and displays dates in the viewer's time zone", async () => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(
+    new URL("iframe.html?id=pages-work-map-v2--check-in-dates&viewMode=story", process.env.TARGET_URL).href,
+  );
+
+  const table = page.getByRole("table");
+  const headers = table.getByRole("columnheader");
+  const dateHeader = table.getByRole("columnheader", { name: "Last check-in date", exact: true });
+  await headers.first().waitFor();
+  assert.equal(await dateHeader.count(), 0);
+
+  await page.getByRole("button", { name: "Display", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
+  const dateChoice = page.getByRole("menuitemcheckbox", { name: "Last check-in date", exact: true });
+  assert.equal(await dateChoice.getAttribute("aria-checked"), "false");
+  await dateChoice.click();
+  await dateHeader.waitFor();
+  assert.equal(await dateHeader.getByRole("button").count(), 0);
+  assert.equal(await headers.nth(-2).innerText(), "Next step");
+  assert.equal(await headers.last().innerText(), "Last check-in date");
+
+  const date = table.locator('time[datetime="2026-11-10T18:00:00Z"]');
+  assert.match(await date.innerText(), /Nov 11\b/);
+  const withoutCheckIn = table.getByRole("row", { name: /Improve first-run onboarding/ });
+  assert.equal(await withoutCheckIn.getByRole("cell").last().innerText(), "—");
+
+  await dateChoice.click();
+  await dateHeader.waitFor({ state: "detached" });
 });
 
 test("table headers and the Display menu select the same Work Map sort", async () => {

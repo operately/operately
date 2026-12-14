@@ -3079,7 +3079,7 @@ defmodule OperatelyWeb.Api.Types do
 
   enum(:work_map_view, values: [:table, :timeline])
   enum(:work_map_sort, values: [:map_order, :name, :due_date, :status, :progress])
-  enum(:work_map_column, values: [:name, :status, :progress, :due_date, :space, :champion, :reviewer, :next_step])
+  enum(:work_map_column, values: [:name, :status, :progress, :due_date, :space, :champion, :reviewer, :next_step, :last_check_in_date])
   enum(:work_map_filter_field, values: [:work_type, :lifecycle, :name, :goal_status, :project_status, :space, :champion, :due_date, :created_date, :completed_date])
   enum(:work_map_filter_operator, values: [:is, :is_not, :is_any_of, :contains, :does_not_contain, :before, :after])
   enum(:work_map_timeline_scale, values: [:weeks, :months, :quarters])
@@ -3186,6 +3186,7 @@ defmodule OperatelyWeb.Api.Types do
     field :is_new, :boolean, null: false
     field? :inserted_at, :datetime, null: false
     field :completed_on, :date, null: true
+    field? :last_check_in_at, :datetime, null: true
     field :timeframe, :timeframe, null: true
     field :assigned_at, :datetime, null: true
     field :milestones, list_of(:work_map_milestone), null: false

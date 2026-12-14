@@ -998,7 +998,7 @@ defmodule Operately.WorkMaps.GetWorkMapQueryTest do
       assert open_project.status == :caution
       assert open_project.progress == 0
       assert open_project.task_completion == nil
-      assert %Ecto.Association.NotLoaded{} = open_project.resource.last_check_in
+      assert open_project.last_check_in_at == ctx.open_check_in.published_at
       assert closed_project.resource.milestones == []
       assert closed_project.progress == nil
       assert closed_project.task_completion == nil

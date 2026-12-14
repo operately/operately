@@ -3050,6 +3050,7 @@ export interface WorkMapItem {
   isNew: boolean;
   insertedAt?: string;
   completedOn: string | null;
+  lastCheckInAt?: string | null;
   timeframe: Timeframe | null;
   assignedAt: string | null;
   milestones: WorkMapMilestone[];
@@ -3509,7 +3510,7 @@ export type TaskType = "space" | "project";
 export type TimeFormat = "automatic" | "hour_12" | "hour_24";
 
 export type WorkMapColumn =
-  "name" | "status" | "progress" | "due_date" | "space" | "champion" | "reviewer" | "next_step";
+  "name" | "status" | "progress" | "due_date" | "space" | "champion" | "reviewer" | "next_step" | "last_check_in_date";
 
 export type WorkMapFilterField =
   | "work_type"
