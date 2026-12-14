@@ -82,20 +82,34 @@ it("shows the reset token even if the subsequent refresh fails", async () => {
 
 it("keeps domain restriction editing enabled until domains are saved", async () => {
   renderHook(() => null, { initialProps: undefined, wrapper });
-  jest.mocked(axios.post).mockResolvedValueOnce({ data: inviteLink });
   await act(async () => {
     await props().domainRestriction?.onToggle?.(true);
   });
   expect(props().domainRestriction?.enabled).toBe(true);
   const updated = { ...inviteLink, allowedDomains: ["example.com"] };
-  jest
-    .mocked(axios.post)
-    .mockResolvedValueOnce({ data: updated })
-    .mockResolvedValue({ data: { inviteLink: updated } });
+  jest.mocked(axios.post).mockResolvedValue({ data: { inviteLink: updated } });
   await act(async () => {
     await props().domainRestriction?.onChange?.("example.com");
   });
   await waitFor(() => expect(props().domainRestriction).toMatchObject({ enabled: true, value: "example.com" }));
+});
+
+it("keeps domain restrictions off when clearing them succeeds but the refresh fails", async () => {
+  queryClient.setQueryData(companyInviteLinkQueryOptions({}).queryKey, {
+    inviteLink: { ...inviteLink, allowedDomains: ["example.com"] },
+  });
+  renderHook(() => null, { initialProps: undefined, wrapper });
+  expect(props().domainRestriction?.enabled).toBe(true);
+
+  jest
+    .mocked(axios.post)
+    .mockResolvedValueOnce({ data: { inviteLink } })
+    .mockRejectedValueOnce(new Error("Refresh failed"));
+  await act(async () => {
+    await props().domainRestriction?.onToggle?.(false);
+  });
+
+  await waitFor(() => expect(props().domainRestriction).toMatchObject({ enabled: false, value: "" }));
 });
 
 it.each(["before", "after"] as const)(

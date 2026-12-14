@@ -251,7 +251,7 @@ defmodule OperatelyWeb.Api.Invitations do
     defp commit(multi), do: Repo.transaction(multi)
 
     defp respond({:ok, %{updated_invite_link: link}}) do
-      {:ok, Serializer.serialize(link, level: :essential)}
+      {:ok, %{invite_link: Serializer.serialize(link, level: :essential)}}
     end
 
     defp respond({:error, :updated_invite_link, %Ecto.Changeset{errors: errors}, _changes}) do

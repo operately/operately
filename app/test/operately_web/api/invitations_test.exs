@@ -242,7 +242,7 @@ defmodule OperatelyWeb.Api.InvitationsTest do
       invite_link = Operately.Repo.reload(invite_link)
       assert invite_link.allowed_domains == ["example.com", "test.com"]
 
-      assert {200, _res} = update_invite_link(ctx, %{allowed_domains: []})
+      assert {200, %{invite_link: %{allowed_domains: []}}} = update_invite_link(ctx, %{allowed_domains: []})
       invite_link = Operately.Repo.reload(invite_link)
       assert invite_link.allowed_domains == []
     end
