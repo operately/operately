@@ -6205,7 +6205,7 @@ msgid "Add comment"
 msgstr "Adicionar comentário"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:51
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:68
 #: ../turboui/src/ProfileContactDetails/index.tsx:132
 msgid "Add contact method"
 msgstr "Adicionar forma de contato"
@@ -9271,7 +9271,7 @@ msgid "Contact an admin or owner to review billing and change the plan before tr
 msgstr "Entre em contato com um administrador ou proprietário para revisar o faturamento e alterar o plano antes de tentar novamente."
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:110
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:131
 #: ../turboui/src/ProfileContactDetails/index.tsx:103
 msgid "Contact details"
 msgstr "Dados de contato"
@@ -9287,7 +9287,7 @@ msgid "Contact details changed. Refresh and try again."
 msgstr "Os dados de contato mudaram. Atualize a página e tente novamente."
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:59
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:76
 msgid "Contact type"
 msgstr "Tipo de contato"
 
@@ -11318,7 +11318,7 @@ msgid "Edit annotation"
 msgstr "Editar anotação"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:51
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:68
 msgid "Edit contact method"
 msgstr "Editar forma de contato"
 
@@ -11539,12 +11539,12 @@ msgid "Email Settings"
 msgstr "Configurações de e-mail"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:93
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:110
 msgid "Email address"
 msgstr "Endereço de e-mail"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:108
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:127
 msgid "Email address or link"
 msgstr "Endereço de e-mail ou link"
 
@@ -11746,6 +11746,11 @@ msgstr "Digite apenas nomes de domínio, como example.com."
 #: ../turboui/src/Forms/VerificationCodeInput.tsx:28
 msgid "Enter exactly six characters using uppercase letters (A–Z) or digits (0–9)."
 msgstr "Digite exatamente seis caracteres usando letras maiúsculas (A–Z) ou dígitos (0–9)."
+
+#.frontend
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:38
+msgid "Enter just your GitHub username, like alex-dev."
+msgstr "Informe apenas seu nome de usuário do GitHub, como alex-dev."
 
 #.frontend
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:86
@@ -13181,7 +13186,7 @@ msgid "Get started in a minute. No credit card required."
 msgstr "Comece em um minuto. Não é necessário cartão de crédito."
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:110
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:129
 msgid "GitHub username"
 msgstr "Nome de usuário do GitHub"
 
@@ -14373,7 +14378,7 @@ msgid "LINKS"
 msgstr "LINKS"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:75
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:92
 msgid "Label (optional)"
 msgstr "Rótulo (opcional)"
 
@@ -17673,12 +17678,12 @@ msgid "Phone"
 msgstr "Telefone"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:91
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:108
 msgid "Phone number"
 msgstr "Número de telefone"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:102
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:121
 msgid "Phone number or link"
 msgstr "Número de telefone ou link"
 
@@ -18214,7 +18219,7 @@ msgid "Profile"
 msgstr "Perfil"
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:96
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:115
 msgid "Profile link"
 msgstr "Link do perfil"
 
@@ -24923,8 +24928,8 @@ msgid "Use your work email — keep work and life separate."
 msgstr "Use seu e-mail profissional — separe trabalho e vida pessoal."
 
 #.frontend
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:104
-#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:106
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:123
+#: ../turboui/src/ProfileContactDetails/ContactMethodForm.tsx:125
 msgid "Username or link"
 msgstr "Nome de usuário ou link"
 
