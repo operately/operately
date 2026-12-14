@@ -21,6 +21,7 @@ defmodule OperatelyWeb.Api.Spaces.PublishDiscussion do
     with(
       {:ok, me} <- find_me(conn),
       {:ok, discussion} <- Message.get(me, id: inputs.id, opts: [getter_profile: :space_discussion]),
+      :ok <- require_writable_company(conn),
       {:ok, discussion} <- DiscussionPublishing.run(me, discussion)
     ) do
       {:ok, %{discussion: Serializer.serialize(discussion, level: :essential)}}
@@ -29,5 +30,9 @@ defmodule OperatelyWeb.Api.Spaces.PublishDiscussion do
       {:error, :forbidden} -> {:error, :forbidden}
       _ -> {:error, :internal_server_error}
     end
+  end
+
+  defp require_writable_company(conn) do
+    if company_read_only(conn), do: {:error, :forbidden}, else: :ok
   end
 end
