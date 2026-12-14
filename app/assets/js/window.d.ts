@@ -14,6 +14,7 @@ declare global {
   interface AppConfig {
     configured: boolean;
     desktop: boolean;
+    desktopLinksEnabled: boolean;
     desktopAccounts?: CompanyNavigation.Person[];
     switchedAccountEmail?: string | null;
     environment: string;

@@ -128,13 +128,16 @@ defmodule OperatelyWeb.DesktopSessionController do
           auth_redirect(conn, params, port, challenge)
 
         conn.method == "GET" ->
+          can_approve = is_nil(expected_id) || account.id == expected_id
+
           render(conn, :session,
             step: :approve,
             port: port,
             challenge: challenge,
             intent: params["intent"],
             recipient: params["recipient"],
-            can_approve: is_nil(expected_id) || account.id == expected_id
+            can_approve: can_approve,
+            desktop_links_enabled: can_approve && DesktopLinks.enabled_for?(account)
           )
 
         is_nil(expected_id) || account.id == expected_id ->

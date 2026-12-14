@@ -3,12 +3,13 @@ import React from "react";
 import { MemoryRouter, useNavigate } from "react-router";
 import { act, renderHook } from "@/__tests__/renderHook";
 import { navigateTo } from "@/utils/navigateTo";
-import { useBrowserDesktopLinks, useDesktopLinkPrompt } from "./index";
+import { openDesktopOnEntry, useBrowserDesktopLinks, useDesktopLinkPrompt } from "./index";
 
 jest.mock("@/utils/navigateTo");
 
 const preferenceKey = "prefer-operately-desktop-links";
 const destination = "/example/tasks/task?tab=activity#comment";
+const originalConfig = window.appConfig;
 
 function renderPrompt(path = destination) {
   const wrapper = ({ children }: React.PropsWithChildren) => (
@@ -20,18 +21,10 @@ function renderPrompt(path = destination) {
   );
 }
 
-function useExplicitDesktopAction() {
-  const { result, unmount } = renderPrompt();
-  act(() => result.current.desktopLinks?.onOpen());
-  expect(navigateTo).toHaveBeenCalledTimes(1);
-  expect(result.current.prompt).toBeUndefined();
-  unmount();
-  jest.mocked(navigateTo).mockClear();
-}
-
 beforeEach(() => {
   jest.clearAllMocks();
   window.localStorage.clear();
+  window.appConfig = { ...originalConfig, desktopLinksEnabled: true };
   Object.defineProperty(performance, "getEntriesByType", {
     configurable: true,
     value: jest.fn(() => [{ type: "navigate" }]),
@@ -39,15 +32,24 @@ beforeEach(() => {
   jest.spyOn(document, "referrer", "get").mockReturnValue("https://mail.google.com/");
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  window.appConfig = originalConfig;
+  jest.restoreAllMocks();
+});
 
-it("keeps external links in the browser when the user has never chosen to open in the desktop app", () => {
-  expect(renderPrompt().result.current.prompt).toBeUndefined();
+it("keeps browser links and controls off when the pilot is disabled, including a saved opt-in", () => {
+  window.appConfig.desktopLinksEnabled = false;
+  const { result, unmount } = renderPrompt();
+  expect(result.current.prompt).toBeUndefined();
+  expect(result.current.desktopLinks).toBeUndefined();
+  unmount();
+
+  window.localStorage.setItem(preferenceKey, "true");
+  openDesktopOnEntry();
   expect(navigateTo).not.toHaveBeenCalled();
 });
 
-it("offers the preference on the next external entry after using the desktop action", () => {
-  useExplicitDesktopAction();
+it("offers the preference on the first external entry and remembers the browser choice", () => {
   const { result, unmount } = renderPrompt();
   expect(result.current.prompt).toBeDefined();
 
@@ -61,7 +63,6 @@ it("offers the preference on the next external entry after using the desktop act
 });
 
 it("opens the exact notification in the desktop app and saves the choice", () => {
-  useExplicitDesktopAction();
   const recipient = "test-recipient-token";
   const notification = destination.replace("#comment", "&desktop_recipient=" + recipient + "#comment");
   const { result } = renderPrompt(notification);
@@ -75,23 +76,17 @@ it("opens the exact notification in the desktop app and saves the choice", () =>
   expect(result.current.prompt).toBeUndefined();
 });
 
-it.each(["true", "false"])("preserves a stored choice of %s after an explicit open", (stored) => {
+it.each(["true", "false"])("skips the prompt when the stored choice is %s", (stored) => {
   window.localStorage.setItem(preferenceKey, stored);
-
-  useExplicitDesktopAction();
-
-  expect(window.localStorage.getItem(preferenceKey)).toBe(stored);
   expect(renderPrompt().result.current.prompt).toBeUndefined();
 });
 
 it("skips the prompt for navigation from another Operately page", () => {
-  useExplicitDesktopAction();
   jest.spyOn(document, "referrer", "get").mockReturnValue(window.location.origin);
   expect(renderPrompt().result.current.prompt).toBeUndefined();
 });
 
 it("drops the prompt when navigating away from the external landing page", () => {
-  useExplicitDesktopAction();
   const { result } = renderPrompt();
   expect(result.current.prompt).toBeDefined();
 

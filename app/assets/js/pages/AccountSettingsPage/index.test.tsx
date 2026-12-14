@@ -26,6 +26,7 @@ jest.mock("@/routes/paths", () => ({ usePaths: () => ({ homePath: () => "/home",
 jest.mock("turboui", () => ({ AccountSettingsPage: jest.fn(() => null), showSuccessToast: jest.fn() }));
 
 const person = { id: "person1", language: "de", timezone: "Europe/Berlin", timeFormat: "hour_24" };
+const originalConfig = window.appConfig;
 const preferences = { theme: "dark", language: "pt-BR", timezone: "America/Sao_Paulo", timeFormat: "hour_12" } as const;
 const Page = pageModule.Page;
 const wrapper = ({ children }: React.PropsWithChildren) => (
@@ -39,13 +40,17 @@ beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
   window.localStorage.clear();
+  window.appConfig = { ...originalConfig, desktopLinksEnabled: true };
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
   jest.mocked(useMe).mockReturnValue(person as ReturnType<typeof useMe>);
   jest.mocked(axios.get).mockResolvedValue({ data: { theme: "system" } });
   jest.mocked(axios.post).mockResolvedValue({ data: { person } });
 });
-afterEach(() => queryClient.clear());
+afterEach(() => {
+  window.appConfig = originalConfig;
+  queryClient.clear();
+});
 
 async function mountPage() {
   const inputs = await pageModule.loader({ params: {}, request: { url: "http://localhost/account/settings" } });
@@ -84,6 +89,12 @@ it("follows another tab's preference change and saves an explicit browser choice
   await act(() => initialProps.onSave({ ...initialProps.preferences, openDesktopLinks: false }));
   expect(window.localStorage.getItem(key)).toBe("false");
   expect(props().preferences.openDesktopLinks).toBe(false);
+});
+
+it("hides the desktop link setting outside the pilot", async () => {
+  window.appConfig.desktopLinksEnabled = false;
+  await mountPage();
+  expect(props().preferences.openDesktopLinks).toBeUndefined();
 });
 
 it.each([null, ""])("preserves an unset timezone (%p) when saving other preferences", async (timezone) => {

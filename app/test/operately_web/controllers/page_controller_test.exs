@@ -3,6 +3,21 @@ defmodule OperatelyWeb.PageControllerTest do
 
   import Operately.PeopleFixtures
   import Operately.CompaniesFixtures
+  alias Operately.Support.Factory
+
+  test "desktop links are enabled only for current accounts in the pilot", %{conn: conn} do
+    pilot = Factory.setup(%{})
+    outsider = Factory.setup(%{})
+    signed_in = log_in_account(conn, pilot.account)
+
+    refute get(signed_in, "/").assigns.app_config.desktopLinksEnabled
+
+    Factory.enable_feature(pilot, "desktop_links")
+
+    assert get(signed_in, "/").assigns.app_config.desktopLinksEnabled
+    refute get(log_in_account(conn, outsider.account), "/").assigns.app_config.desktopLinksEnabled
+    refute get(conn, "/").assigns.app_config.desktopLinksEnabled
+  end
 
   test "GET / renders configured false when there are no companies and no accounts", %{conn: conn} do
     conn = get(conn, "/")
