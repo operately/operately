@@ -7,6 +7,8 @@ defmodule OperatelyWeb.Api.Projects.ListCheckInsTest do
 
   alias Operately.Repo
   alias Operately.Access.Binding
+  alias Operately.Operations.ProjectContributorRemoved
+  alias Operately.Support.RichText
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -101,6 +103,28 @@ defmodule OperatelyWeb.Api.Projects.ListCheckInsTest do
 
       assert {200, res} = query(ctx.conn, [:projects, :list_check_ins], %{project_id: project_id})
       assert Enum.map(res.project_check_ins, & &1.id) == [Paths.project_check_in_id(draft)]
+    end
+
+    test "drafts include project details only while their author has project view access", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project(:project, :space, visibility: "invite-only", company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+        |> Factory.add_project_contributor(:contributor, :project, contributor: ctx.person)
+
+      description = RichText.rich_text("Private project description")
+      {:ok, project} = Operately.Projects.update_project(ctx.project, %{description: description})
+      draft = check_in_fixture(%{author_id: ctx.person.id, project_id: project.id, state: :draft})
+      draft_id = Paths.project_check_in_id(draft)
+      inputs = %{project_id: Paths.project_id(project), include_project: true}
+
+      assert {200, %{project_check_ins: [%{id: ^draft_id, state: "draft", project: included_project}]}} = query(ctx.conn, [:projects, :list_check_ins], inputs)
+      assert included_project.id == inputs.project_id
+      assert included_project.name == project.name
+      assert Jason.decode!(included_project.description) == description
+
+      assert {:ok, _} = ProjectContributorRemoved.run(ctx.creator, ctx.contributor)
+
+      assert {200, %{project_check_ins: [%{id: ^draft_id, state: "draft", project: nil}]}} = query(ctx.conn, [:projects, :list_check_ins], inputs)
     end
 
     test "authors see their own drafts alongside published check-ins when they have view access", ctx do
