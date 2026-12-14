@@ -14124,6 +14124,11 @@ msgid "Last Used"
 msgstr "Usado por última vez"
 
 #.frontend
+#: ../turboui/src/WorkMapV2/Table.tsx:30
+msgid "Last check-in date"
+msgstr "Fecha del último check-in"
+
+#.frontend
 #: ../turboui/src/utils/time.tsx:214
 #: assets/js/utils/time.tsx:142
 msgid "Last day"

@@ -27,6 +27,7 @@ export function columnLabels(t: (key: string) => string, showCompletionDate: boo
     champion: t("Champion"),
     reviewer: t("Reviewer"),
     next_step: t("Next step"),
+    last_check_in_date: t("Last check-in date"),
   };
 }
 
@@ -271,17 +272,7 @@ function Detail({
       );
     case "due_date": {
       if (showCompletionDate) {
-        return (
-          <td className="px-3 text-[13px]">
-            {item.completedOn ? (
-              <time dateTime={item.completedOn}>
-                <FormattedTime {...preferences} time={new Date(item.completedOn)} format="short-date" />
-              </time>
-            ) : (
-              "—"
-            )}
-          </td>
-        );
+        return <TimestampDateCell timestamp={item.completedOn} preferences={preferences} />;
       }
       const dueDate = item.timeframe?.contextualEndDate;
       const calendarDate = parseDate(dueDate?.date);
@@ -343,9 +334,31 @@ function Detail({
           {item.nextStep || "—"}
         </td>
       );
+    case "last_check_in_date":
+      return <TimestampDateCell timestamp={item.lastCheckInAt} preferences={preferences} />;
     default:
       return null;
   }
+}
+
+function TimestampDateCell({
+  timestamp,
+  preferences,
+}: {
+  timestamp?: string | null;
+  preferences: FormattedTimePreferences;
+}) {
+  return (
+    <td className="px-3 text-[13px]">
+      {timestamp ? (
+        <time dateTime={timestamp}>
+          <FormattedTime {...preferences} time={new Date(timestamp)} format="short-date" />
+        </time>
+      ) : (
+        "—"
+      )}
+    </td>
+  );
 }
 
 function closedStatus(item: WorkMapV2Item) {

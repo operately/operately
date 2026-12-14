@@ -18,6 +18,7 @@ export interface WorkMapV2Item extends Pick<
   | "ownerPath"
   | "nextStep"
   | "insertedAt"
+  | "lastCheckInAt"
 > {
   space: Pick<Space, "id" | "name"> | null;
   owner: MapPerson | null;
@@ -33,6 +34,7 @@ export type WorkMapViewState = Required<WorkMapDefaultView>;
 export const mapColumns: WorkMapColumn[] = [
   "name",
   "status",
+  "last_check_in_date",
   "progress",
   "due_date",
   "space",
@@ -45,7 +47,7 @@ export function builtInWorkMapView(space: boolean): WorkMapViewState {
     view: "table",
     sort: "map_order",
     reverseSort: false,
-    columns: mapColumns.filter((c) => c !== (space ? "space" : "reviewer")),
+    columns: mapColumns.filter((c) => c !== "last_check_in_date" && c !== (space ? "space" : "reviewer")),
     showKpis: true,
     timelineScale: "months",
     filters: [{ field: "lifecycle", operator: "is_any_of", values: ["active"] }],

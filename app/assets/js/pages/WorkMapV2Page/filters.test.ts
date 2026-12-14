@@ -32,13 +32,16 @@ it("round-trips personal adjustments and restores the shared default without rem
     view: "table",
     sort: "due_date",
     reverseSort: true,
-    columns: ["name", "reviewer", "due_date"],
+    columns: ["name", "reviewer", "due_date", "last_check_in_date"],
     timelineScale: "weeks",
     filters: [],
     showKpis: false,
   };
   const params = writeView(new URLSearchParams("source=home&tab=paused"), personal, defaults);
-  expect(readView(params, defaults, readFilters(params))).toEqual(personal);
+  const reloaded = new URLSearchParams(params.toString());
+  expect(readView(reloaded, defaults, readFilters(reloaded))).toEqual(personal);
+  expect(builtInWorkMapView(false).columns).not.toContain("last_check_in_date");
+  expect(defaults.columns).not.toContain("last_check_in_date");
   const reset = clearViewParams(params);
   expect(reset.toString()).toEqual("source=home");
   expect(readView(reset, defaults, readFilters(reset))).toEqual(defaults);
