@@ -86,6 +86,42 @@ defmodule Operately.Operations.AccountDeletingTest do
       assert company_name == ctx.company.name
     end
 
+    test "uses a fixed number of queries to find blocking companies", ctx do
+      ctx =
+        ctx
+        |> Factory.setup()
+        |> Factory.add_company_owner(:suspended_owner)
+        |> Factory.suspend_company_member(:suspended_owner)
+
+      account = preload_people_in_company_order(ctx.account, [ctx.company])
+      company_name = ctx.company.name
+
+      assert {{:error, {:last_owner, [^company_name]}}, single_company_reads} =
+               count_reads(fn -> AccountDeleting.run(account) end)
+
+      ctx =
+        ctx
+        |> Factory.add_company(:other_company, ctx.account, name: "Another Company")
+        |> Factory.add_company(:same_name_company, ctx.account, name: company_name)
+
+      account = preload_people_in_company_order(ctx.account, [ctx.company, ctx.other_company, ctx.same_name_company])
+      other_company_name = ctx.other_company.name
+
+      assert {{:error, {:last_owner, [^other_company_name, ^company_name]}}, multiple_company_reads} =
+               count_reads(fn -> AccountDeleting.run(account) end)
+
+      assert single_company_reads == multiple_company_reads
+      assert multiple_company_reads <= 2
+    end
+
+    test "skips ownership lookups when the account has no candidate companies", ctx do
+      ctx = Factory.add_account(ctx, :account)
+      account = Repo.preload(ctx.account, :people)
+
+      assert {{:ok, deleted_account}, 0} = count_reads(fn -> AccountDeleting.run(account) end)
+      assert deleted_account.deleted_at
+    end
+
     test "blocks deletion when the account is the last site admin", ctx do
       ctx =
         ctx
@@ -95,6 +131,43 @@ defmodule Operately.Operations.AccountDeletingTest do
       {:ok, _} = Account.promote_to_admin(ctx.account)
 
       assert {:error, :last_site_admin} = AccountDeleting.run(Repo.get!(Account, ctx.account.id))
+    end
+  end
+
+  defp preload_people_in_company_order(account, companies) do
+    account = Repo.preload(account, :people)
+    people_by_company = Map.new(account.people, &{&1.company_id, &1})
+
+    %{account | people: Enum.map(companies, &Map.fetch!(people_by_company, &1.id))}
+  end
+
+  defp count_reads(action) do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :telemetry.attach(
+      handler_id,
+      [:operately, :repo, :query],
+      fn
+        _, _, %{query: "SELECT " <> _}, _ when self() == caller -> send(caller, {:repo_read, handler_id})
+        _, _, _, _ -> :ok
+      end,
+      nil
+    )
+
+    try do
+      result = action.()
+      {result, collect_reads(handler_id)}
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  defp collect_reads(handler_id, count \\ 0) do
+    receive do
+      {:repo_read, ^handler_id} -> collect_reads(handler_id, count + 1)
+    after
+      0 -> count
     end
   end
 end

@@ -2,11 +2,13 @@ defmodule Operately.Operations.AccountDeleting do
   import Ecto.Query
 
   alias Ecto.Multi
-  alias Operately.Companies
+  alias Operately.Access.Binding
+  alias Operately.Companies.Company
   alias Operately.People.Account
   alias Operately.People.AccountToken
   alias Operately.People.ApiToken
   alias Operately.People.CliAuthSession
+  alias Operately.People.Person
   alias Operately.Operations.AccountSiteAdminUpdating
   alias Operately.Repo
   alias Operately.Search.IndexUpdates
@@ -32,18 +34,23 @@ defmodule Operately.Operations.AccountDeleting do
   end
 
   defp ensure_not_last_owner(%Account{} = account) do
+    ensure_not_last_owner(account.id, owned_company_ids(account))
+  end
+
+  defp ensure_not_last_owner(_account_id, []), do: :ok
+
+  defp ensure_not_last_owner(account_id, company_ids) do
+    companies = load_companies_with_contexts(company_ids)
+    context_ids = Enum.map(companies, fn {_name, context_id} -> context_id end)
+    owner_account_ids_by_context = load_owner_account_ids(context_ids)
+
     blocking_companies =
-      account
-      |> owned_company_ids()
-      |> Enum.reduce([], fn company_id, acc ->
-        company = Companies.get_company!(company_id)
-        owners = Companies.list_owners(company)
+      companies
+      |> Enum.reduce([], fn {name, context_id}, acc ->
+        owner_account_ids = Map.get(owner_account_ids_by_context, context_id, [])
 
-        has_account_owner = Enum.any?(owners, &(&1.account_id == account.id))
-        has_other_owner = Enum.any?(owners, &(&1.account_id != account.id))
-
-        if has_account_owner and not has_other_owner do
-          [company.name | acc]
+        if owner_account_ids != [] and Enum.all?(owner_account_ids, &(&1 == account_id)) do
+          [name | acc]
         else
           acc
         end
@@ -56,6 +63,40 @@ defmodule Operately.Operations.AccountDeleting do
     else
       {:error, {:last_owner, blocking_companies}}
     end
+  end
+
+  defp load_companies_with_contexts(company_ids) do
+    query =
+      from(company in Company,
+        join: context in assoc(company, :access_context),
+        select: {company.id, {company.name, context.id}}
+      )
+
+    companies_by_id =
+      query
+      |> where([company], company.id in ^company_ids)
+      |> Repo.all()
+      |> Map.new()
+
+    Enum.map(company_ids, fn company_id ->
+      case Map.fetch(companies_by_id, company_id) do
+        {:ok, company} -> company
+        :error -> raise Ecto.NoResultsError, queryable: where(query, [company], company.id == ^company_id)
+      end
+    end)
+  end
+
+  defp load_owner_account_ids(context_ids) do
+    from(person in Person,
+      join: membership in assoc(person, :access_group_memberships),
+      join: group in assoc(membership, :group),
+      join: binding in assoc(group, :bindings),
+      where: binding.context_id in ^context_ids and binding.access_level == ^Binding.full_access() and is_nil(person.suspended_at),
+      distinct: true,
+      select: {binding.context_id, person.account_id}
+    )
+    |> Repo.all()
+    |> Enum.group_by(fn {context_id, _account_id} -> context_id end, fn {_context_id, account_id} -> account_id end)
   end
 
   defp active_person?(person) do
