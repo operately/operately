@@ -58,7 +58,10 @@ defmodule OperatelyEmail.Cron.Assignments do
 
   defp send_assignment(recipient, person, mode) do
     EffectiveLanguage.with_locale(recipient, fn ->
-      AssignmentsEmail.send_to_refreshed_person(person, mode: mode)
+      case AssignmentsEmail.send_to_refreshed_person(person, mode: mode) do
+        {:error, reason} -> Logger.error("Error sending assignments for person #{person.id}: #{inspect(reason)}")
+        _ -> :ok
+      end
     end)
   rescue
     e -> Logger.error("Error in OperatelyEmail.Cron.Assignments: #{inspect(e)}")

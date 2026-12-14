@@ -9,6 +9,7 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
   alias Operately.Repo
   alias OperatelyWeb.Paths
 
+  require Ecto.Query
   require Logger
 
   @due_soon_window_in_days 1
@@ -32,7 +33,7 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
     end
   end
 
-  @doc "Sends a digest after the caller has checked membership and preloaded the company."
+  @doc "Builds a digest with the preloaded company and rechecks membership before delivery."
   def send_to_refreshed_person(%Person{company: company} = person, opts) when is_struct(company, Company) or is_nil(company) do
     case load_assignments_payload(person, company, opts) do
       {:ok, %{template: template, assigns: assigns}} ->
@@ -40,7 +41,6 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
           company
           |> new()
           |> from("Operately")
-          |> to(person)
           |> subject(gettext("%{company_name}: Your work for today", company_name: company.name))
           |> assign(:company, company)
 
@@ -49,11 +49,23 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
             assign(acc, key, value)
           end)
 
-        render(email, template)
+        case active_recipient(person.id, company.id) do
+          nil -> :skip
+          recipient -> email |> to(recipient) |> render(template)
+        end
 
       :no_assignments ->
         Logger.info("No assignments for #{person.full_name}")
     end
+  end
+
+  defp active_recipient(person_id, company_id) do
+    Ecto.Query.from(p in Person,
+      where: p.id == ^person_id and p.company_id == ^company_id and not is_nil(p.email),
+      select: map(p, [:email, :account_id])
+    )
+    |> Person.scope_active()
+    |> Repo.one()
   end
 
   defp load_assignments_payload(_person, nil, _opts), do: :no_assignments

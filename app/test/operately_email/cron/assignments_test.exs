@@ -9,6 +9,7 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
   alias Operately.People.Person
   alias Operately.Support.Factory
   alias OperatelyEmail.Cron.Assignments
+  alias OperatelyEmail.Mailers.BaseMailer
 
   describe "send_mode/1" do
     test "uses baseline assignment digests on workdays" do
@@ -21,7 +22,7 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
   end
 
   describe "send_assignments/1" do
-    test "selects and refreshes recipients with two reads for one or several recipients" do
+    test "uses only two recipient reads when no digests are due" do
       ctx = Factory.setup(%{})
 
       with_mock Loader, load: fn _, _ -> [] end do
@@ -70,7 +71,7 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
            end
          end}
       ] do
-        assert recipient_reads() == %{selection: 1, joined_refresh: 2}
+        assert recipient_reads() == %{selection: 1, joined_refresh: 2, people: 101}
       end
 
       assert_received {:selected_recipients, selected_ids}
@@ -118,6 +119,38 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
       )
 
       refute_email_sent()
+    end
+
+    test "rechecks membership and address after loading assignments" do
+      ctx = Factory.setup(%{}) |> Factory.add_company_member(:recipient)
+      current_email = "updated@example.com"
+
+      with_mock Loader,
+        load: fn person, _ ->
+          changes = if person.id == ctx.recipient.id, do: [suspended: true], else: [email: current_email]
+          person |> change(changes) |> Repo.update!()
+          [review_assignment()]
+        end do
+        assert :ok = Assignments.send_assignments()
+      end
+
+      assert Repo.reload(ctx.recipient).suspended
+      assert_email_sent(to: current_email)
+      refute_email_sent()
+    end
+
+    test "logs each delivery error returned by the mailer and continues" do
+      ctx = Factory.setup(%{}) |> Factory.add_company_member(:second)
+
+      with_mocks [
+        {Loader, [], load: fn _, _ -> [review_assignment()] end},
+        {BaseMailer, [], deliver_now: fn _ -> {:error, :smtp_unavailable} end}
+      ] do
+        log = capture_log(fn -> assert :ok = Assignments.send_assignments() end)
+        assert log =~ ctx.creator.id
+        assert log =~ ctx.second.id
+        assert log =~ "smtp_unavailable"
+      end
     end
 
     test "logs a recipient's error and sends the next recipient's digest" do
