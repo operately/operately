@@ -4,6 +4,7 @@ import { internalReturnPath } from "@/routes/paths";
 import { navigateTo } from "@/utils/navigateTo";
 import {
   canConfigureDesktopLinks,
+  type DesktopLinkPreference,
   getDesktopLinkPreference,
   saveDesktopLinkPreference,
   useDesktopLinkPreference,
@@ -77,9 +78,9 @@ function useDesktopLinkUrl() {
   return canConfigureDesktopLinks() ? desktopLinkUrl(window.location.origin, pathname + search + hash) : null;
 }
 
-function rememberChoice(openInDesktop: boolean) {
+function rememberPreference(preference: DesktopLinkPreference) {
   try {
-    saveDesktopLinkPreference(openInDesktop);
+    saveDesktopLinkPreference(preference);
   } catch {
     // The current page and explicit open action remain available without browser storage.
   }
@@ -92,27 +93,34 @@ export function useBrowserDesktopLinks() {
   if (!url) return undefined;
   return {
     alwaysOpen,
-    onOpen: () => tryOpening(url),
-    onTogglePreference: () => rememberChoice(!alwaysOpen),
+    onOpen: () => {
+      if (getDesktopLinkPreference() === null) rememberPreference("pending");
+      tryOpening(url);
+    },
+    onTogglePreference: () => rememberPreference(!alwaysOpen),
   };
 }
 
 export function useDesktopLinkPrompt() {
   const preference = useDesktopLinkPreference();
   const url = useDesktopLinkUrl();
+  const { key } = useLocation();
+  // An explicit open can make the prompt eligible on the next visit.
+  const [wasPendingOnEntry] = useState(() => preference === "pending");
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed || preference !== null || !url || !isExternalEntry()) return undefined;
+  if (!wasPendingOnEntry || dismissed || preference !== "pending" || !url) return undefined;
+  if (key !== "default" || !isExternalEntry()) return undefined;
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return undefined;
 
   return {
     onOpenDesktop: () => {
-      rememberChoice(true);
+      rememberPreference(true);
       setDismissed(true);
       tryOpening(url);
     },
     onKeepBrowser: () => {
-      rememberChoice(false);
+      rememberPreference(false);
       setDismissed(true);
     },
   };
