@@ -60,7 +60,7 @@
         <input type="hidden" name="challenge" value={@challenge} />
         <input :if={@recipient} type="hidden" name="recipient" value={@recipient} />
         <p><%= gettext("Sign in to the desktop app as %{email}?", email: @conn.assigns.current_account.email) %></p>
-        <div id="desktop-link-preference" class="link-preference" hidden>
+        <div :if={@desktop_links_enabled} id="desktop-link-preference" class="link-preference" hidden>
           <label>
             <input id="open-desktop-links" type="checkbox" aria-describedby="desktop-link-preference-help" />
             <%= gettext("Always open links in desktop app") %>
@@ -69,7 +69,7 @@
         </div>
         <button type="submit"><%= gettext("Sign in") %></button>
       </form>
-      <script :if={@step == :approve && @can_approve}>
+      <script :if={@step == :approve && @desktop_links_enabled}>
         (() => {
           const key = "prefer-operately-desktop-links";
           const hasChoice = () => ["true", "false"].includes(window.localStorage.getItem(key));

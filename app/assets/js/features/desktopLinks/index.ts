@@ -100,9 +100,12 @@ export function useBrowserDesktopLinks() {
 export function useDesktopLinkPrompt() {
   const preference = useDesktopLinkPreference();
   const url = useDesktopLinkUrl();
+  const { key } = useLocation();
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed || preference !== null || !url || !isExternalEntry()) return undefined;
+  if (dismissed || preference !== null || !url) return undefined;
+  // React Router keeps the document's initial location under the default key.
+  if (key !== "default" || !isExternalEntry()) return undefined;
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return undefined;
 
   return {

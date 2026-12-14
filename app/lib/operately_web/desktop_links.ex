@@ -1,9 +1,19 @@
 defmodule OperatelyWeb.DesktopLinks do
+  alias Operately.Companies
   alias OperatelyWeb.Endpoint
 
+  @feature "desktop_links"
   @recipient_param "desktop_recipient"
   @salt "desktop notification recipient"
   @reserved ~w(accounts analytics api blobs cli-login desktop dev forgot-password join log_in log_out media oauth reset-password setup sign_up webhooks)
+
+  def enabled_for?(nil), do: false
+
+  def enabled_for?(account) do
+    account
+    |> Companies.list_companies()
+    |> Enum.any?(&Companies.has_experimental_feature?(&1, @feature))
+  end
 
   def destination(path) when is_binary(path) and byte_size(path) <= 4096 do
     with true <- String.valid?(path),
