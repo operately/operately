@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ProfileContactMethodInput, ProfileContactMethodType } from "../ApiTypes";
 import { FieldGroup, Form, SelectBox, Submit, TextInput, useForm } from "../Forms";
 import { Modal } from "../Modal";
+import { isGitHubUsername } from "./contactMethodLink";
 import { useContactMethodNames } from "./useContactMethodNames";
 
 interface Props {
@@ -32,6 +33,11 @@ export function ContactMethodForm({ initial, busy, onClose, onSave }: Props) {
   const form = useForm({
     fields: { ...(initial ?? defaultMethod) },
     cancel: onClose,
+    validate: (addError) => {
+      if (form.values.type === "github" && !isGitHubUsername(form.values.value.trim().replace(/^@/, ""))) {
+        addError("value", t("Enter just your GitHub username, like alex-dev."));
+      }
+    },
     submit: async () => {
       await onSave({
         ...form.values,
@@ -43,6 +49,11 @@ export function ContactMethodForm({ initial, busy, onClose, onSave }: Props) {
 
   const typeOptions = Object.entries(contactNames).map(([value, label]) => ({ value, label }));
   const { label, placeholder, inputMode } = useContactValueField(form.values.type);
+
+  const { removeErrors } = form.actions;
+  React.useEffect(() => {
+    removeErrors(["value"]);
+  }, [form.values.type, removeErrors]);
 
   const close = () => {
     if (!busy) onClose();

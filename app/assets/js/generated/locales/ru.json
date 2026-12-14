@@ -1588,6 +1588,7 @@
   "Enter an email address with no more than 255 characters.": "Введите адрес электронной почты длиной не более 255 символов.",
   "Enter domain names only, such as example.com.": "Вводите только доменные имена, например example.com.",
   "Enter exactly six characters using uppercase letters (A–Z) or digits (0–9).": "Введите ровно шесть символов, используя заглавные латинские буквы (A–Z) или цифры (0–9).",
+  "Enter just your GitHub username, like alex-dev.": "Введите только имя пользователя GitHub, например alex-dev.",
   "Enter milestone name": "Введите название вехи",
   "Enter milestone title": "Введите название вехи",
   "Enter password": "Введите пароль",

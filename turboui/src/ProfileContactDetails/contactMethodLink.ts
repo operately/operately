@@ -5,6 +5,10 @@ const profileHosts = {
   x: /^(?:www\.)?(?:x|twitter)\.com$/i,
 };
 
+export function isGitHubUsername(value: string) {
+  return value.length <= 39 && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value);
+}
+
 export function contactMethodLink({ type, value }: Pick<ProfileContactMethod, "type" | "value">): string | null {
   const phone = /^\+?[\d(). -]+$/.test(value) ? value.replace(/[^\d+]/g, "") : "";
   const hasPhone = /\d/.test(phone);
@@ -27,9 +31,7 @@ export function contactMethodLink({ type, value }: Pick<ProfileContactMethod, "t
     case "microsoft_teams":
       return email ? `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(value)}` : webLink(value);
     case "github":
-      return value.length <= 39 && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/.test(value)
-        ? `https://github.com/${value}`
-        : null;
+      return isGitHubUsername(value) ? `https://github.com/${value}` : null;
     case "linkedin":
     case "x":
       return profileLink(type, value.trim());

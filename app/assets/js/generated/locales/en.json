@@ -1444,6 +1444,7 @@
   "Enter an email address with no more than 255 characters.": "Enter an email address with no more than 255 characters.",
   "Enter domain names only, such as example.com.": "Enter domain names only, such as example.com.",
   "Enter exactly six characters using uppercase letters (A–Z) or digits (0–9).": "Enter exactly six characters using uppercase letters (A–Z) or digits (0–9).",
+  "Enter just your GitHub username, like alex-dev.": "Enter just your GitHub username, like alex-dev.",
   "Enter milestone name": "Enter milestone name",
   "Enter milestone title": "Enter milestone title",
   "Enter password": "Enter password",
