@@ -7,7 +7,7 @@ defmodule OperatelyWeb.Mcp.Plugs.RateLimitOAuth do
 
   alias Operately.Mcp.{Observability, RateLimit}
 
-  def init(action) when action in [:oauth_authorize, :oauth_token], do: action
+  def init(action) when action in [:oauth_authorize, :oauth_token, :oauth_register], do: action
 
   def call(conn, action) do
     case RateLimit.check(action, rate_limit_keys(conn, action)) do
@@ -29,7 +29,7 @@ defmodule OperatelyWeb.Mcp.Plugs.RateLimitOAuth do
     end
   end
 
-  defp rate_limit_keys(conn, :oauth_authorize) do
+  defp rate_limit_keys(conn, action) when action in [:oauth_authorize, :oauth_register] do
     [ip: RateLimit.format_ip(conn.remote_ip)]
   end
 
@@ -50,7 +50,7 @@ defmodule OperatelyWeb.Mcp.Plugs.RateLimitOAuth do
     )
   end
 
-  defp render_rate_limited(conn, :oauth_token, _retry_after) do
+  defp render_rate_limited(conn, action, _retry_after) when action in [:oauth_token, :oauth_register] do
     conn
     |> put_status(429)
     |> json(%{

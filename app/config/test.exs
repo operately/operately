@@ -62,6 +62,7 @@ config :operately, :sandbox, Ecto.Adapters.SQL.Sandbox
 config :operately, :mcp_rate_limits, %{
   oauth_authorize: %{limit: 10_000, period_seconds: 60, keys: [:ip]},
   oauth_token: %{limit: 10_000, period_seconds: 60, keys: [:ip, :client_id]},
+  oauth_register: %{limit: 10_000, period_seconds: 60, keys: [:ip]},
   cimd_fetch_url: %{limit: 10_000, period_seconds: 60, keys: [:client_id]},
   tools_call: %{limit: 10_000, period_seconds: 60, keys: [:grant_id]}
 }

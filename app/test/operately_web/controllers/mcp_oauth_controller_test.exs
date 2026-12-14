@@ -7,7 +7,7 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
   import Ecto.Query
 
   alias Operately.Mcp
-  alias Operately.Mcp.{AccessToken, Grant, RefreshToken, Session, Token}
+  alias Operately.Mcp.{AccessToken, Grant, OAuthClient, RefreshToken, Session, Token}
   alias Operately.Repo
   alias OperatelyWeb.Mcp.ToolConnHelper
 
@@ -512,6 +512,34 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
 
     assert conn.status == 400
     assert %{"error" => "invalid_redirect_uri"} = Jason.decode!(conn.resp_body)
+  end
+
+  test "rate limits public client registration by connection IP before persisting a client" do
+    ToolConnHelper.with_rate_limits(%{oauth_register: %{limit: 1, period_seconds: 60, keys: [:ip]}}, fn ->
+      params = %{
+        "client_name" => "Example MCP Client",
+        "redirect_uris" => ["https://client.example.com/callback"],
+        "token_endpoint_auth_method" => "none"
+      }
+
+      conn = %{build_conn() | remote_ip: {192, 0, 2, 1}}
+      initial_count = Repo.aggregate(OAuthClient, :count)
+
+      assert post(conn, "/oauth/register", params).status == 201
+      assert Repo.aggregate(OAuthClient, :count) == initial_count + 1
+
+      limited_conn = post(conn, "/oauth/register", params)
+
+      assert %{"error" => "temporarily_unavailable", "error_description" => description} = json_response(limited_conn, 429)
+      assert is_binary(description) and byte_size(description) > 0
+      assert [retry_after] = get_resp_header(limited_conn, "retry-after")
+      assert String.to_integer(retry_after) > 0
+      assert Repo.aggregate(OAuthClient, :count) == initial_count + 1
+
+      other_conn = %{conn | remote_ip: {192, 0, 2, 2}}
+      assert post(other_conn, "/oauth/register", params).status == 201
+      assert Repo.aggregate(OAuthClient, :count) == initial_count + 2
+    end)
   end
 
   test "returns 429 when authorize requests exceed the rate limit", %{conn: conn, client: client} do
