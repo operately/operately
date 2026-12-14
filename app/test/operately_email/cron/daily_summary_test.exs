@@ -2,6 +2,7 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
   use Operately.DataCase
   use Oban.Testing, repo: Operately.Repo
 
+  import ExUnit.CaptureLog
   import Swoosh.TestAssertions
   import Mock
 
@@ -9,6 +10,7 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
   import Operately.NotificationsFixtures
 
   alias Operately.Notifications.Notification
+  alias Operately.People.{Account, Person}
   alias OperatelyEmail.Cron.DailySummary
 
   setup ctx do
@@ -140,28 +142,99 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
       now = ~U[2026-04-08 18:00:00Z]
 
       Oban.Testing.with_testing_mode(:manual, fn ->
-        assert :ok = DailySummary.send_daily_summaries(now)
-
-        assert_enqueued worker: DailySummary, args: %{person_id: ctx.creator.id}
-        assert_enqueued worker: DailySummary, args: %{person_id: ctx.new_york_due.id}
-        assert_enqueued worker: DailySummary, args: %{person_id: ctx.new_york_not_due.id}
-        refute_enqueued worker: DailySummary, args: %{person_id: ctx.disabled_member.id}
+        before_enqueue = DateTime.utc_now()
+        assert [:schedule_select, {:job_insert, 3}] = schedule_and_capture_queries(now)
+        after_enqueue = DateTime.utc_now()
 
         jobs = all_enqueued(worker: DailySummary)
-        creator_job = Enum.find(jobs, &(&1.args["person_id"] == ctx.creator.id))
-        ny_due_job = Enum.find(jobs, &(&1.args["person_id"] == ctx.new_york_due.id))
-        ny_not_due_job = Enum.find(jobs, &(&1.args["person_id"] == ctx.new_york_not_due.id))
 
-        assert creator_job
-        assert ny_due_job
-        assert ny_not_due_job
+        assert Enum.all?(jobs, &(&1.queue == "mailer"))
+        expected_args = for person <- [ctx.creator, ctx.new_york_due, ctx.new_york_not_due], do: %{"person_id" => person.id}
+        assert Enum.sort(Enum.map(jobs, & &1.args)) == Enum.sort(expected_args)
+        refute_enqueued(worker: DailySummary, args: %{person_id: ctx.disabled_member.id})
 
+        jobs_by_person = Map.new(jobs, &{&1.args["person_id"], &1})
+        creator_job = Map.fetch!(jobs_by_person, ctx.creator.id)
+        ny_due_job = Map.fetch!(jobs_by_person, ctx.new_york_due.id)
+        ny_not_due_job = Map.fetch!(jobs_by_person, ctx.new_york_not_due.id)
+
+        assert seconds_diff(creator_job.scheduled_at, before_enqueue) >= -2
+        assert seconds_diff(creator_job.scheduled_at, after_enqueue) <= 2
         due_gap = seconds_diff(creator_job.scheduled_at, ny_due_job.scheduled_at) |> abs()
         delayed_gap = seconds_diff(ny_not_due_job.scheduled_at, ny_due_job.scheduled_at)
 
         assert due_gap <= 2
         assert delayed_gap in 3598..3602
       end)
+    end
+
+    test "selects recipients without inserting jobs when nobody is eligible", ctx do
+      {:ok, _} = Operately.People.update_person(ctx.creator, %{preferences: %{notifications: %{send_daily_summary: false}}})
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert [:schedule_select] = schedule_and_capture_queries(~U[2026-04-08 18:00:00Z])
+        refute_enqueued(worker: DailySummary)
+      end)
+    end
+
+    test "inserts at most 1,000 jobs in each batch", ctx do
+      recipient_ids = [ctx.creator.id | insert_summary_recipients(ctx.company, 1_000)]
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert [:schedule_select, {:job_insert, 1_000}, {:job_insert, 1}] = schedule_and_capture_queries(~U[2026-04-08 18:00:00Z])
+        assert scheduled_recipient_ids() == Enum.sort(recipient_ids)
+      end)
+    end
+
+    test "schedules valid recipients individually after PostgreSQL rejects a job in the batch", ctx do
+      opts = [preferences: %{notifications: %{send_daily_summary: true}}]
+
+      ctx =
+        ctx
+        |> Factory.add_company_member(:rejected_member, opts)
+        |> Factory.add_company_member(:other_member, opts)
+
+      Repo.query!("""
+      ALTER TABLE oban_jobs ADD CONSTRAINT reject_daily_summary_recipient
+      CHECK (worker <> 'OperatelyEmail.Cron.DailySummary' OR args->>'person_id' <> '#{ctx.rejected_member.id}')
+      """)
+
+      log =
+        capture_log(fn ->
+          Oban.Testing.with_testing_mode(:manual, fn ->
+            assert [:schedule_select, {:job_insert, :error} | retries] = schedule_and_capture_queries(~U[2026-04-08 18:00:00Z])
+            assert Enum.frequencies(retries) == %{{:job_insert, 1} => 2, {:job_insert, :error} => 1}
+            assert scheduled_recipient_ids() == Enum.sort([ctx.creator.id, ctx.other_member.id])
+          end)
+        end)
+
+      assert log =~ "reject_daily_summary_recipient"
+      assert log =~ ctx.rejected_member.id
+    end
+
+    test "continues with later batches when the outcome of an insert is unknown", ctx do
+      recipient_ids = [ctx.creator.id | insert_summary_recipients(ctx.company, 1_000)]
+
+      log =
+        capture_log(fn ->
+          with_mock Oban, [:passthrough],
+            insert_all: fn changesets ->
+              jobs = :meck.passthrough([changesets])
+
+              if length(changesets) == 1_000 do
+                raise DBConnection.ConnectionError, message: "connection lost after insert"
+              end
+
+              jobs
+            end do
+            Oban.Testing.with_testing_mode(:manual, fn ->
+              assert [:schedule_select, {:job_insert, 1_000}, {:job_insert, 1}] = schedule_and_capture_queries(~U[2026-04-08 18:00:00Z])
+              assert scheduled_recipient_ids() == Enum.sort(recipient_ids)
+            end)
+          end
+        end)
+
+      assert log =~ "connection lost after insert"
     end
   end
 
@@ -270,6 +343,71 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
     assert Operately.People.get_person!(ctx.spanish.id).language == "es"
     assert Operately.People.get_person!(ctx.russian.id).language == "ru"
     assert Operately.People.get_person!(ctx.portuguese.id).language == "pt-BR"
+  end
+
+  defp insert_summary_recipients(company, count) do
+    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+    accounts =
+      for index <- 1..count do
+        %{email: "daily-summary-#{index}@example.com", full_name: "Daily Summary Recipient #{index}", inserted_at: now, updated_at: now}
+      end
+
+    {^count, accounts} = Repo.insert_all(Account, accounts, returning: [:id, :email, :full_name])
+
+    people =
+      Enum.map(accounts, fn account ->
+        %{account_id: account.id, company_id: company.id, email: account.email, full_name: account.full_name, inserted_at: now, updated_at: now}
+      end)
+
+    {^count, people} = Repo.insert_all(Person, people, returning: [:id])
+    Enum.map(people, & &1.id)
+  end
+
+  defp scheduled_recipient_ids do
+    all_enqueued(worker: DailySummary)
+    |> Enum.map(& &1.args["person_id"])
+    |> Enum.sort()
+  end
+
+  defp schedule_and_capture_queries(now) do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :ok = :telemetry.attach(handler_id, [:operately, :repo, :query], &__MODULE__.capture_scheduler_query/4, {caller, handler_id})
+
+    try do
+      assert :ok = DailySummary.send_daily_summaries(now)
+      collect_scheduler_queries(handler_id)
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  def capture_scheduler_query(_event, _measurements, metadata, {caller, handler_id}) when self() == caller do
+    case metadata do
+      %{source: "oban_jobs", query: "INSERT" <> _, result: {:ok, %{num_rows: row_count}}} ->
+        send(caller, {handler_id, {:job_insert, row_count}})
+
+      %{source: "oban_jobs", query: "INSERT" <> _, result: {:error, _}} ->
+        send(caller, {handler_id, {:job_insert, :error}})
+
+      %{query: "SELECT" <> _ = query} ->
+        if String.contains?(query, ~s(FROM "people")), do: send(caller, {handler_id, :schedule_select})
+
+      _ ->
+        :ok
+    end
+  end
+
+  def capture_scheduler_query(_event, _measurements, _metadata, _config), do: :ok
+
+  defp collect_scheduler_queries(handler_id) do
+    receive do
+      {^handler_id, query} -> [query | collect_scheduler_queries(handler_id)]
+    after
+      0 -> []
+    end
   end
 
   defp assert_daily_language(person, subject, headline) do
