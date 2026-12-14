@@ -1,6 +1,37 @@
 import tableFixtures from "../../../test/fixtures/rich_text/tables.json";
 import { exportToMarkdown } from "./markdown";
 
+it.each([
+  {
+    node: { type: "mention", attrs: { label: "Alice" } },
+    before: "Thanks ",
+    after: "!",
+    expected: "Update\n\nThanks @Alice!",
+  },
+  {
+    node: { type: "hardBreak" },
+    before: "First line",
+    after: "Second line",
+    expected: "Update\n\nFirst line  \nSecond line",
+  },
+  {
+    node: { type: "blob", attrs: { filetype: "application/pdf", alt: "Notes", src: "/notes.pdf" } },
+    before: "See ",
+    after: ".",
+    expected: "Update\n\nSee [Notes](/notes.pdf).",
+  },
+])("preserves paragraph breaks when a $node.type follows text", ({ node, before, after, expected }) => {
+  const result = exportToMarkdown({
+    type: "doc",
+    content: [
+      { type: "paragraph", content: [{ type: "text", text: "Update" }] },
+      { type: "paragraph", content: [{ type: "text", text: before }, node, { type: "text", text: after }] },
+    ],
+  });
+
+  expect(result).toBe(expected);
+});
+
 it("exports task states, nesting, links, mentions and attachments", () => {
   const result = exportToMarkdown({
     type: "doc",
