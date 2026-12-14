@@ -24,11 +24,18 @@ defmodule OperatelyWeb.AccountAuth do
   OAuth callers can supply the analytics context saved before the redirect.
   """
   def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil) do
-    account = record_login(conn, account, analytics_context)
-    token = People.generate_account_session_token(account)
     path = params["redirect_to"] || get_session(conn, :redirect_to) || get_session(conn, :account_return_to) || after_login_path(account)
 
-    activate_session(conn, token, params, path)
+    conn
+    |> start_account_session(account, params, analytics_context)
+    |> redirect(to: path)
+  end
+
+  @doc "Starts a session for an authenticated account without redirecting the browser."
+  def start_account_session(conn, account, params, analytics_context \\ nil) do
+    account = record_login(conn, account, analytics_context)
+    token = People.generate_account_session_token(account)
+    activate_session(conn, token, params)
   end
 
   defp record_login(conn, account, analytics_context) do
@@ -37,12 +44,11 @@ defmodule OperatelyWeb.AccountAuth do
     account
   end
 
-  defp activate_session(conn, token, params, path) do
+  defp activate_session(conn, token, params) do
     conn
     |> renew_session()
     |> put_token_in_session(token)
     |> maybe_write_remember_me_cookie(token, params)
-    |> redirect(to: path)
   end
 
   @doc """
@@ -99,13 +105,15 @@ defmodule OperatelyWeb.AccountAuth do
 
     conn
     |> put_desktop_cookies(secret)
-    |> activate_session(token, %{"remember_me" => "true"}, destination || after_login_path(account))
+    |> activate_session(token, %{"remember_me" => "true"})
+    |> redirect(to: destination || after_login_path(account))
   end
 
   def switch_desktop_account(conn, account, token, destination \\ nil) do
     conn
     |> put_flash(:desktop_account, account.email)
-    |> activate_session(token, %{"remember_me" => "true"}, destination || after_login_path(account))
+    |> activate_session(token, %{"remember_me" => "true"})
+    |> redirect(to: destination || after_login_path(account))
   end
 
   defp put_desktop_cookies(conn, nil), do: conn

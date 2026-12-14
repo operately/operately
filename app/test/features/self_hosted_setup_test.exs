@@ -2,6 +2,8 @@ defmodule Operately.Features.SelfHostedSetupTest do
   use Operately.FeatureCase
   alias Operately.Support.Features.SelfHostedSetupSteps, as: Steps
 
+  set_app_config(:allow_login_with_email, false)
+
   @company_info %{
     company_name: "Acme Co.",
     full_name: "John Doe",

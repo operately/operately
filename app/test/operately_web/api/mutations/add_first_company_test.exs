@@ -11,6 +11,23 @@ defmodule OperatelyWeb.Api.Mutations.AddFirstCompanyTest do
   }
 
   describe "add_first_company functionality" do
+    setup %{conn: conn} do
+      token = Plug.CSRFProtection.get_csrf_token()
+
+      conn =
+        conn
+        |> Plug.Test.init_test_session(%{"_csrf_token" => Plug.CSRFProtection.dump_state()})
+        |> put_req_header("x-csrf-token", token)
+
+      %{conn: conn}
+    end
+
+    test "rejects setup without a valid browser token before creating the account", %{conn: conn} do
+      conn = delete_req_header(conn, "x-csrf-token")
+      assert {403, _} = mutation(conn, :add_first_company, @add_first_company_input)
+      refute Operately.Setup.configured?()
+    end
+
     test "creates company and owner account", ctx do
       assert {200, res} = mutation(ctx.conn, :add_first_company, @add_first_company_input)
       assert res.company.id
