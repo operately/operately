@@ -36,6 +36,7 @@ defmodule OperatelyWeb.PageController do
       showDevBar: Application.get_env(:operately, :app_env) == :dev,
       configured: Operately.Setup.configured?(),
       desktop: conn.cookies["_operately_desktop"] == "1",
+      desktopLinksEnabled: OperatelyWeb.DesktopLinks.enabled_for?(conn.assigns.current_account),
       allowLoginWithGoogle: Application.get_env(:operately, :allow_login_with_google),
       allowSignupWithGoogle: Application.get_env(:operately, :allow_signup_with_google),
       allowLoginWithEmail: Application.get_env(:operately, :allow_login_with_email),
