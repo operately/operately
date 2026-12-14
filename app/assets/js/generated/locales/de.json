@@ -1444,6 +1444,7 @@
   "Enter an email address with no more than 255 characters.": "Gib eine E-Mail-Adresse mit höchstens 255 Zeichen ein.",
   "Enter domain names only, such as example.com.": "Gib nur Domainnamen wie example.com ein.",
   "Enter exactly six characters using uppercase letters (A–Z) or digits (0–9).": "Gib genau sechs Zeichen ein und verwende dabei Großbuchstaben (A–Z) oder Ziffern (0–9).",
+  "Enter just your GitHub username, like alex-dev.": "Gib nur deinen GitHub-Benutzernamen ein, zum Beispiel alex-dev.",
   "Enter milestone name": "Meilensteinnamen eingeben",
   "Enter milestone title": "Meilensteintitel eingeben",
   "Enter password": "Passwort eingeben",
