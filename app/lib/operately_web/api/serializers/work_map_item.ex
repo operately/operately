@@ -28,6 +28,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.WorkMaps.WorkMapItem do
       is_new: item.is_new,
       inserted_at: Serializer.serialize(item.resource.inserted_at),
       completed_on: OperatelyWeb.Api.Serializer.serialize(item.completed_on),
+      last_check_in_at: Serializer.serialize(item.last_check_in_at),
       timeframe: OperatelyWeb.Api.Serializer.serialize(item.timeframe),
       assigned_at: OperatelyWeb.Api.Serializer.serialize(item.assigned_at),
       milestones: serialize_milestones(item),

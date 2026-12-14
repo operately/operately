@@ -35,6 +35,7 @@ defmodule Operately.WorkMaps.WorkMapItem do
           is_new: boolean(),
           children: list(t()),
           completed_on: DateTime.t() | nil,
+          last_check_in_at: DateTime.t() | nil,
           timeframe: map() | nil,
           assigned_at: NaiveDateTime.t() | nil,
           type: atom(),
@@ -63,6 +64,7 @@ defmodule Operately.WorkMaps.WorkMapItem do
     :is_new,
     :children,
     :completed_on,
+    :last_check_in_at,
     :timeframe,
     :assigned_at,
     :type,
@@ -90,6 +92,7 @@ defmodule Operately.WorkMaps.WorkMapItem do
       is_new: false,
       children: children,
       completed_on: goal.closed_at,
+      last_check_in_at: published_at(goal.last_update),
       timeframe: goal.timeframe,
       type: :goal,
       company: goal.company,
@@ -156,6 +159,7 @@ defmodule Operately.WorkMaps.WorkMapItem do
       is_new: false,
       children: children,
       completed_on: project.closed_at,
+      last_check_in_at: published_at(project.last_check_in),
       timeframe: project.timeframe,
       type: :project,
       company: project.company,
@@ -191,6 +195,9 @@ defmodule Operately.WorkMaps.WorkMapItem do
 
   defp next_step(%{closed_at: nil} = item, module), do: module.next_step(item)
   defp next_step(_item, _module), do: ""
+
+  defp published_at(%{state: :published, published_at: published_at}), do: published_at
+  defp published_at(_), do: nil
 
   defp find_privacy(item) do
     build_access_levels_from_context(item.access_context, item.company_id, item.group_id)

@@ -21,6 +21,7 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     champion: 112,
     reviewer: 112,
     next_step: 152,
+    last_check_in_date: 144,
   };
   const visibleColumns = columnsThatFit(columns, minimums, width);
   const defaultOrder = mapColumns.filter((column) => columns.includes(column));

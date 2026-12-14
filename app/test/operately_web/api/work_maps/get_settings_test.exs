@@ -2,6 +2,25 @@ defmodule OperatelyWeb.Api.WorkMaps.GetSettingsTest do
   use OperatelyWeb.TurboCase
   alias Operately.Access.Binding
 
+  test "editors can save the last check-in date column for company and space maps", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.log_in_person(:creator)
+
+    company_columns = ["name", "status", "last_check_in_date"]
+    space_columns = ["name", "last_check_in_date"]
+    space_scope = %{space_id: Paths.space_id(ctx.space)}
+
+    for {scope, columns} <- [{%{}, company_columns}, {space_scope, space_columns}] do
+      assert {200, _} = mutation(ctx.conn, [:work_maps, :save_layout_and_hierarchy], Map.put(scope, :default_view, %{columns: columns}))
+    end
+
+    assert {200, %{default_view: %{columns: ^company_columns}}} = query(ctx.conn, [:work_maps, :get_settings], %{})
+    assert {200, %{default_view: %{columns: ^space_columns}}} = query(ctx.conn, [:work_maps, :get_settings], space_scope)
+  end
+
   test "a space editor can reparent editable items and change reviewers only with full item access", ctx do
     ctx =
       ctx

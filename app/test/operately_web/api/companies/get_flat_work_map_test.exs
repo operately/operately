@@ -299,6 +299,7 @@ defmodule OperatelyWeb.Api.Companies.GetFlatWorkMapTest do
 
       task_items = Enum.filter(res.work_map, fn item -> item.type == "task" end)
       assert length(task_items) == 2
+      assert Enum.all?(task_items, &is_nil(&1.last_check_in_at))
 
       open_task = Enum.find(task_items, fn item -> item.id == Paths.task_id(ctx.open_task) end)
       assert open_task

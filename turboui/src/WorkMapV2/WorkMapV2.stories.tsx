@@ -70,13 +70,14 @@ const items = [
       type: "goal",
       space: growth,
       owner: filip,
+      lastCheckInAt: "2026-11-10T18:00:00Z",
       children: [
         item(
           "Design partner program",
           65,
           "2026-11-27",
           "Interview pilot teams",
-          { space: growth, owner: filip },
+          { space: growth, owner: filip, lastCheckInAt: "2026-11-09T18:00:00Z" },
           "2026-10-10",
         ),
         item(
@@ -338,6 +339,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const ActiveWork: Story = {};
+
+export const CheckInDates: Story = {
+  args: {
+    formattedTimePreferences: { ...defaultFormattedTimePreferences, timezone: "Asia/Tokyo" },
+  },
+};
 
 export const Mobile: Story = {
   globals: { viewport: { value: "mobile1", isRotated: false } },

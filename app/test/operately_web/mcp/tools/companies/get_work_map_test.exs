@@ -14,12 +14,14 @@ defmodule OperatelyWeb.Mcp.Tools.Companies.GetWorkMapTest do
       |> Factory.add_space(:company_goals)
       |> Factory.add_goal(:goal, :company_goals)
       |> Factory.add_project(:project, :product, goal: :goal)
+      |> Factory.add_project_check_in(:check_in, :project, :creator)
       |> Factory.close_project(:project)
 
     args = %{"space_id" => Paths.space_id(ctx.product), "include_cross_space_parents" => true}
-    assert {:ok, %{work_map: [%{id: goal, children: [%{id: project}]}]}} = Tool.call(ToolConnHelper.conn(ctx), args)
+    assert {:ok, %{work_map: [%{id: goal, children: [%{id: project, last_check_in_at: published_at}]}]}} = Tool.call(ToolConnHelper.conn(ctx), args)
     assert goal == Paths.goal_id(ctx.goal)
     assert project == Paths.project_id(ctx.project)
+    assert published_at == DateTime.to_iso8601(ctx.check_in.published_at)
   end
 
   test "returns accessible work and respects resource filters" do

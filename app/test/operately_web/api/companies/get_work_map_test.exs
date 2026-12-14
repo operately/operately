@@ -5,6 +5,47 @@ defmodule OperatelyWeb.Api.Companies.GetWorkMapTest do
 
   alias OperatelyWeb.Paths
   alias Operately.Access.Binding
+  alias Operately.Operations.{GoalCheckIn, ProjectCheckIn}
+  alias Operately.Support.RichText
+
+  test "returns the last published check-in date for goals and projects", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_goal_update(:goal_update, :goal, :creator)
+      |> Factory.add_project(:project, :space, goal: :goal)
+      |> Factory.add_project_check_in(:check_in, :project, :creator)
+      |> Factory.add_project(:without_check_in, :space)
+      |> Factory.log_in_person(:creator)
+
+    created_at = ~N[2026-10-01 10:00:00]
+    goal_published_at = ~U[2026-10-02 15:00:00Z]
+    project_published_at = ~U[2026-10-03 16:00:00Z]
+
+    ctx.goal_update |> Ecto.Changeset.change(inserted_at: created_at, published_at: goal_published_at) |> Repo.update!()
+    ctx.check_in |> Ecto.Changeset.change(inserted_at: created_at, published_at: project_published_at) |> Repo.update!()
+
+    check_in_attrs = %{status: :caution, content: RichText.rich_text("Work in progress"), send_to_everyone: false, subscriber_ids: []}
+    draft_attrs = Map.merge(check_in_attrs, %{post_as_draft: true, checklist: [], target_values: [], subscription_parent_type: :goal_update})
+
+    scheduled_attrs =
+      Map.merge(check_in_attrs, %{scheduled_at: Operately.Time.days_from_now(1), subscription_parent_type: :project_check_in})
+
+    assert {:ok, %{state: :draft}} = GoalCheckIn.run(ctx.creator, ctx.goal, draft_attrs)
+    assert {:ok, %{state: :scheduled}} = ProjectCheckIn.run(ctx.creator, ctx.project, scheduled_attrs)
+
+    for scope <- [%{}, %{space_id: Paths.space_id(ctx.space)}] do
+      assert {200, %{work_map: items}} = query(ctx.conn, [:companies, :get_work_map], scope)
+
+      goal = Enum.find(items, &(&1.id == Paths.goal_id(ctx.goal)))
+      assert goal.last_check_in_at == DateTime.to_iso8601(goal_published_at)
+      assert [%{last_check_in_at: published_at}] = goal.children
+      assert published_at == DateTime.to_iso8601(project_published_at)
+      assert %{last_check_in_at: nil} = Enum.find(items, &(&1.id == Paths.project_id(ctx.without_check_in)))
+    end
+  end
 
   test "serializes project task completion separately from milestones", ctx do
     ctx =
