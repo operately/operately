@@ -4,7 +4,12 @@ const preferenceKey = "prefer-operately-desktop-links";
 const preferenceChanged = "desktop-link-preference-changed";
 
 export function canConfigureDesktopLinks(): boolean {
-  return !window.operatelyDesktop && !window.appConfig?.desktop && window.top === window;
+  return (
+    window.appConfig?.desktopLinksEnabled === true &&
+    !window.operatelyDesktop &&
+    !window.appConfig.desktop &&
+    window.top === window
+  );
 }
 
 export function getDesktopLinkPreference(): boolean | null | undefined {

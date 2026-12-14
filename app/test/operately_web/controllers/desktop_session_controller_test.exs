@@ -1,9 +1,11 @@
 defmodule OperatelyWeb.DesktopSessionControllerTest do
   use OperatelyWeb.ConnCase, async: true
 
+  alias Operately.Support.Factory
+
   setup :register_and_log_in_account
 
-  test "only the initiating webview can redeem browser approval, once, for a persistent session", %{conn: browser, account: account} do
+  test "only the initiating webview can redeem browser approval, once, for a persistent session", %{conn: browser, account: account} = ctx do
     desktop = get(build_conn(), "/desktop")
     [link] = desktop |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
     challenge = URI.decode_query(URI.parse(link).query)["challenge"]
@@ -14,6 +16,10 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     assert URI.parse(return_to).path == "/desktop/authorize"
     approval_page = html_response(get(browser, return_to), 200)
     assert approval_page =~ account.email
+    assert Floki.find(Floki.parse_document!(approval_page), "form[action='/desktop/authorize'] #open-desktop-links[type=checkbox]") == []
+
+    Factory.enable_feature(ctx, "desktop_links")
+    approval_page = html_response(get(browser, return_to), 200)
     assert Floki.find(Floki.parse_document!(approval_page), "form[action='/desktop/authorize'] #open-desktop-links[type=checkbox]") != []
 
     callback = browser |> post("/desktop/authorize", params) |> redirected_to() |> URI.parse()

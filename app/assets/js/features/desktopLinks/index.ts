@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useLocation } from "react-router";
 import { internalReturnPath } from "@/routes/paths";
 import { navigateTo } from "@/utils/navigateTo";
+import { DesktopLinkLandingPage } from "./landingPage";
 import {
   canConfigureDesktopLinks,
   getDesktopLinkPreference,
@@ -100,9 +101,12 @@ export function useBrowserDesktopLinks() {
 export function useDesktopLinkPrompt() {
   const preference = useDesktopLinkPreference();
   const url = useDesktopLinkUrl();
+  const { key } = useLocation();
+  const getLandingKey = useContext(DesktopLinkLandingPage);
   const [dismissed, setDismissed] = useState(false);
 
-  if (dismissed || preference !== null || !url || !isExternalEntry()) return undefined;
+  if (dismissed || preference !== null || !url) return undefined;
+  if (key !== getLandingKey?.() || !isExternalEntry()) return undefined;
   if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return undefined;
 
   return {
