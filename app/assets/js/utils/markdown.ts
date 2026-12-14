@@ -131,7 +131,7 @@ const serializer = new MarkdownSerializer(
 
     hardBreak: ((state: MarkdownSerializerState) => {
       // GFM requires two spaces followed by newline for hard breaks
-      state.write("  \n");
+      state.text("  \n", false);
     }) as NodeSerializerFn,
 
     listItem: ((state: MarkdownSerializerState, node: Node) => {
@@ -156,15 +156,15 @@ const serializer = new MarkdownSerializer(
 
       // If it's a non-image file, use link syntax instead
       if (node.attrs.filetype && !node.attrs.filetype.startsWith("image/")) {
-        state.write(`[${alt || node.attrs.title || i18n.t("File")}](${src}${title ? ` "${title}"` : ""})`);
+        state.text(`[${alt || node.attrs.title || i18n.t("File")}](${src}${title ? ` "${title}"` : ""})`, false);
       } else {
-        state.write(`![${alt}](${src}${title ? ` "${title}"` : ""})`);
+        state.text(`![${alt}](${src}${title ? ` "${title}"` : ""})`, false);
       }
     }) as NodeSerializerFn,
 
     mention: ((state: MarkdownSerializerState, node: Node) => {
       // user mentions
-      state.write(`@${node.attrs.label || ""}`);
+      state.text(`@${node.attrs.label || ""}`, false);
     }) as NodeSerializerFn,
   },
   {
