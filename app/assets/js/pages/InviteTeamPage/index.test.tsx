@@ -56,14 +56,18 @@ function props() {
   if (!latest) throw new Error("Invite page has not rendered");
   return latest[0];
 }
+async function loadCompanyInviteLink(companyId: string, inviteLink: InviteLink) {
+  Api.default.setHeaders({ "x-company-id": companyId });
+  jest.mocked(axios.post).mockResolvedValue({ data: { inviteLink } });
+  jest.mocked(Pages.useLoadedData).mockReturnValue(await PageModule.loader({ params: {}, request: {} }));
+}
+
 beforeEach(async () => {
   queryClient.clear();
   jest.clearAllMocks();
   Api.default.setBasePath("/api/v2");
-  Api.default.setHeaders({ "x-company-id": "company" });
   jest.mocked(axios.isAxiosError).mockImplementation(jest.requireActual("axios").isAxiosError);
-  jest.mocked(axios.post).mockResolvedValue({ data: { inviteLink } });
-  jest.mocked(Pages.useLoadedData).mockReturnValue(await PageModule.loader({ params: {}, request: {} }));
+  await loadCompanyInviteLink("company", inviteLink);
 });
 afterEach(() => queryClient.clear());
 
@@ -136,8 +140,7 @@ it.each(["before", "after"] as const)(
       expect(props().domainRestriction?.error).toBe(invalidDomainError.response.data.message);
     }
 
-    Api.default.setHeaders({ "x-company-id": "other-company" });
-    queryClient.setQueryData(companyInviteLinkQueryOptions({}).queryKey, { inviteLink: otherLink });
+    await loadCompanyInviteLink("other-company", otherLink);
     rerender(undefined);
     if (when === "before") await rejectSave();
 
