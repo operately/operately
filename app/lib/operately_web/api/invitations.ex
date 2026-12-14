@@ -194,6 +194,7 @@ defmodule OperatelyWeb.Api.Invitations do
   defmodule UpdateCompanyInviteLink do
     require Logger
 
+    use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
     use OperatelyWeb.Api.Helpers
 
@@ -249,15 +250,24 @@ defmodule OperatelyWeb.Api.Invitations do
 
     defp commit(multi), do: Repo.transaction(multi)
 
-    def respond(result) do
-      case result do
-        {:ok, %{updated_invite_link: link}} ->
-          {:ok, Serializer.serialize(link, level: :essential)}
+    defp respond({:ok, %{updated_invite_link: link}}) do
+      {:ok, %{invite_link: Serializer.serialize(link, level: :essential)}}
+    end
 
-        _ ->
-          Logger.error("Failed to update invite link: #{inspect(result)}")
-          {:error, :internal_server_error}
+    defp respond({:error, :updated_invite_link, %Ecto.Changeset{errors: errors}, _changes}) do
+      if Keyword.has_key?(errors, :allowed_domains) do
+        {:error, :bad_request, gettext("Enter domain names only, such as example.com."), %{code: "invalid_invite_link_domains"}}
+      else
+        report_update_failure(:updated_invite_link)
       end
+    end
+
+    defp respond({:error, step, _reason, _changes}), do: report_update_failure(step)
+    defp respond(_result), do: report_update_failure(:unknown)
+
+    defp report_update_failure(step) do
+      Logger.error("Failed to update invite link at transaction step #{step}")
+      {:error, :internal_server_error}
     end
   end
 

@@ -1,6 +1,9 @@
 defmodule OperatelyWeb.Api.InvitationsTest do
   use OperatelyWeb.TurboCase
 
+  import ExUnit.CaptureLog
+  import Mock
+
   alias Operately.Billing
   alias Operately.InviteLinks
   alias Operately.Repo
@@ -239,9 +242,62 @@ defmodule OperatelyWeb.Api.InvitationsTest do
       invite_link = Operately.Repo.reload(invite_link)
       assert invite_link.allowed_domains == ["example.com", "test.com"]
 
-      assert {200, _res} = update_invite_link(ctx, %{allowed_domains: []})
+      assert {200, %{invite_link: %{allowed_domains: []}}} = update_invite_link(ctx, %{allowed_domains: []})
       invite_link = Operately.Repo.reload(invite_link)
       assert invite_link.allowed_domains == []
+    end
+
+    test "rejects a full email address without changing the saved restrictions or logging an error", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+      invite_link = create_invite_link(ctx, %{allowed_domains: ["existing.example"]})
+      address = "invite-manager@example.com"
+
+      for {language, message} <- [
+            {"en", "Enter domain names only, such as example.com."},
+            {"es", "Introduce solo nombres de dominio, como example.com."}
+          ] do
+        {:ok, _} = Operately.People.update_person(ctx.creator, %{language: language})
+
+        {{status, response}, log} =
+          with_log([level: :error], fn ->
+            update_invite_link(ctx, %{allowed_domains: ["new.example", address], is_active: false})
+          end)
+
+        assert status == 400
+        assert response.details.code == "invalid_invite_link_domains"
+        assert response.message == message
+        refute Jason.encode!(response) =~ address
+        assert log == ""
+      end
+
+      stored = Repo.reload!(invite_link)
+      assert stored.allowed_domains == ["existing.example"]
+      assert stored.is_active
+    end
+
+    test "reports an unexpected update failure without logging the changeset or invite token", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+      invite_link = create_invite_link(ctx)
+      domain = "private.example"
+
+      with_mock InviteLinks, [:passthrough],
+        update_invite_link: fn link, inputs ->
+          changeset = InviteLinks.InviteLink.changeset(link, inputs)
+          {:error, Ecto.Changeset.add_error(changeset, :token, "update failed")}
+        end do
+        {{status, _response}, log} =
+          with_log([level: :error], fn ->
+            update_invite_link(ctx, %{allowed_domains: [domain]})
+          end)
+
+        assert status == 500
+        assert log =~ "Failed to update invite link"
+        assert log =~ "updated_invite_link"
+        refute log =~ domain
+        refute log =~ invite_link.token
+        refute log =~ ctx.creator.email
+        refute log =~ "Ecto.Changeset"
+      end
     end
 
     def update_invite_link(ctx, params) do

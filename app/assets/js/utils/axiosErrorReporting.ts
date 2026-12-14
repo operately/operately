@@ -1,5 +1,6 @@
 import * as Sentry from "@sentry/react";
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from "axios";
+import { isInvalidInviteLinkDomainsError } from "@/models/invitations/inviteLinkDomainError";
 
 const instrumentedClients = new WeakSet<AxiosInstance>();
 
@@ -45,7 +46,7 @@ function shouldCaptureAxiosError(error: unknown): boolean {
 }
 
 function isExpectedRequestError(error: unknown): boolean {
-  if (axios.isCancel(error)) {
+  if (axios.isCancel(error) || isInvalidInviteLinkDomainsError(error)) {
     return true;
   }
 
