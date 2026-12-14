@@ -78,7 +78,7 @@ defmodule Operately.MixProject do
       {:opentelemetry_phoenix, "~> 2.0"},
       {:opentelemetry_ecto, "~> 1.2"},
       {:opentelemetry_oban, "~> 1.2"},
-      {:swoosh, "~> 1.30.0"},
+      {:swoosh, "~> 1.31.1"},
       {:gen_smtp, "~> 1.1"},
       {:gettext, "~> 1.0"},
       {:earmark_parser, "~> 1.4"},
