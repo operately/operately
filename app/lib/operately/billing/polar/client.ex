@@ -5,6 +5,8 @@ defmodule Operately.Billing.Polar.Client do
 
   alias OperatelyWeb.Endpoint
 
+  @api_version "2026-10"
+
   def create_product(attrs) do
     post("/v1/products", create_product_payload(attrs))
   end
@@ -107,7 +109,7 @@ defmodule Operately.Billing.Polar.Client do
           url: config.base_url <> path,
           headers: [
             {"authorization", "Bearer #{config.access_token}"},
-            {"polar-version", "2026-04"},
+            {"polar-version", @api_version},
             {"accept", "application/json"},
             {"content-type", "application/json"}
           ]

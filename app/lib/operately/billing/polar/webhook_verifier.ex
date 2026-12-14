@@ -79,16 +79,33 @@ defmodule Operately.Billing.Polar.WebhookVerifier do
   end
 
   defp verify_signature(secret, webhook_id, webhook_timestamp, raw_body, signatures) do
-    expected_signature =
-      :crypto.mac(:hmac, :sha256, secret, webhook_id <> "." <> webhook_timestamp <> "." <> raw_body)
+    signed_content = webhook_id <> "." <> webhook_timestamp <> "." <> raw_body
 
     matched =
-      Enum.any?(signatures, fn signature ->
-        byte_size(signature) == byte_size(expected_signature) && :crypto.hash_equals(expected_signature, signature)
+      secret
+      |> signing_keys()
+      |> Enum.any?(fn key ->
+        expected_signature = :crypto.mac(:hmac, :sha256, key, signed_content)
+
+        Enum.any?(signatures, fn signature ->
+          byte_size(signature) == byte_size(expected_signature) && :crypto.hash_equals(expected_signature, signature)
+        end)
       end)
 
     if matched, do: true, else: {:error, :signature_mismatch}
   end
+
+  # Polar signs with one of two keys, depending on when the endpoint secret was generated:
+  # - before 2026-09-08 (or user-provided): the UTF-8 bytes of the whole secret
+  # - on or after 2026-09-08: Standard Webhooks, the base64-decoded part after "whsec_"
+  defp signing_keys("whsec_" <> encoded_key = secret) do
+    case Base.decode64(encoded_key) do
+      {:ok, key} -> [secret, key]
+      :error -> [secret]
+    end
+  end
+
+  defp signing_keys(secret), do: [secret]
 
   defp decode_base64(value) when is_binary(value) do
     case Base.decode64(value) do

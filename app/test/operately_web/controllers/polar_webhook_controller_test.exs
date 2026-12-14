@@ -97,6 +97,32 @@ defmodule OperatelyWeb.PolarWebhookControllerTest do
       end)
     end
 
+    test "accepts a request signed with a Standard Webhooks secret", %{conn: conn} do
+      signing_key = "standard_webhooks_signing_key"
+      standard_secret = "whsec_" <> Base.encode64(signing_key)
+      payload = ~s({"type":"customer.state_changed","data":{"id":"evt_123"}})
+
+      previous_secret = Application.get_env(:operately, :polar_webhook_secret)
+      Application.put_env(:operately, :polar_webhook_secret, standard_secret)
+
+      on_exit(fn ->
+        if previous_secret do
+          Application.put_env(:operately, :polar_webhook_secret, previous_secret)
+        else
+          Application.delete_env(:operately, :polar_webhook_secret)
+        end
+      end)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        conn =
+          conn
+          |> signed_webhook_request(payload, webhook_id: "msg_standard_secret", secret: signing_key)
+          |> post("/webhooks/polar", payload)
+
+        assert response(conn, 202) == ""
+      end)
+    end
+
     test "verifies the exact raw request body", %{conn: conn} do
       payload = """
       {
