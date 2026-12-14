@@ -71,6 +71,40 @@ describe.each([
   });
 });
 
+it("applies a queued domain clear after the save and keeps both updates in the original company", async () => {
+  const companyKey = companyInviteLinkQueryOptions({}).queryKey;
+  const link = { token: "test-invite", isActive: true };
+  const firstResponse = Promise.withResolvers<{ data: { inviteLink: typeof link & { allowedDomains: string[] } } }>();
+  jest
+    .mocked(axios.post)
+    .mockReturnValueOnce(firstResponse.promise)
+    .mockResolvedValueOnce({ data: { inviteLink: { ...link, allowedDomains: [] } } });
+
+  const { result } = renderHook(useUpdateCompanyInviteLink, { initialProps: undefined, wrapper });
+  const updates: Promise<unknown>[] = [];
+  await act(async () => {
+    updates.push(result.current.mutateAsync({ allowedDomains: ["example.com"] }));
+    updates.push(result.current.mutateAsync({ allowedDomains: [] }));
+  });
+  expect(axios.post).toHaveBeenCalledTimes(1);
+
+  Api.default.setHeaders({ "x-company-id": "another-company" });
+  const otherCompanyKey = companyInviteLinkQueryOptions({}).queryKey;
+  await act(async () => {
+    firstResponse.resolve({ data: { inviteLink: { ...link, allowedDomains: ["example.com"] } } });
+    await Promise.all(updates);
+  });
+
+  expect(axios.post).toHaveBeenNthCalledWith(
+    2,
+    "/api/v2/invitations/update_company_invite_link",
+    { allowed_domains: [] },
+    { headers: { "x-company-id": "company" } },
+  );
+  expect(queryClient.getQueryData(companyKey)).toEqual({ inviteLink: { ...link, allowedDomains: [] } });
+  expect(queryClient.getQueryData(otherCompanyKey)).toBeUndefined();
+});
+
 it("joins with a personal invitation through a TanStack mutation", async () => {
   const { result } = renderHook(useJoinCompany, { initialProps: undefined, wrapper });
   jest.mocked(axios.post).mockResolvedValue({ data: { result: "success" } });
