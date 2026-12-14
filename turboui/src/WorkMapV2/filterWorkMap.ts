@@ -34,13 +34,13 @@ export type WorkMapViewState = Required<WorkMapDefaultView>;
 export const mapColumns: WorkMapColumn[] = [
   "name",
   "status",
+  "last_check_in_date",
   "progress",
   "due_date",
   "space",
   "champion",
   "reviewer",
   "next_step",
-  "last_check_in_date",
 ];
 export function builtInWorkMapView(space: boolean): WorkMapViewState {
   return {

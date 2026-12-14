@@ -50,16 +50,18 @@ test("the last check-in date column is optional and displays dates in the viewer
   await page.getByRole("menuitem", { name: /Columns/ }).press("ArrowRight");
   const dateChoice = page.getByRole("menuitemcheckbox", { name: "Last check-in date", exact: true });
   assert.equal(await dateChoice.getAttribute("aria-checked"), "false");
+  const choices = await page.getByRole("menuitemcheckbox").allInnerTexts();
+  assert.equal(choices[choices.indexOf("Status") + 1], "Last check-in date");
   await dateChoice.click();
   await dateHeader.waitFor();
   assert.equal(await dateHeader.getByRole("button").count(), 0);
-  assert.equal(await headers.nth(-2).innerText(), "Next step");
-  assert.equal(await headers.last().innerText(), "Last check-in date");
+  assert.equal(await headers.nth(1).innerText(), "Status");
+  assert.equal(await headers.nth(2).innerText(), "Last check-in date");
 
   const date = table.locator('time[datetime="2026-11-10T18:00:00Z"]');
   assert.match(await date.innerText(), /Nov 11\b/);
   const withoutCheckIn = table.getByRole("row", { name: /Improve first-run onboarding/ });
-  assert.equal(await withoutCheckIn.getByRole("cell").last().innerText(), "—");
+  assert.equal(await withoutCheckIn.getByRole("cell").nth(1).innerText(), "—");
 
   await dateChoice.click();
   await dateHeader.waitFor({ state: "detached" });
