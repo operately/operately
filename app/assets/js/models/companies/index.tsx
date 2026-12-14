@@ -8,14 +8,13 @@ export function useCompanies() {
   return useQuery(api.default.companies.listQueryOptions({}));
 }
 
-export { useAddFirstCompany } from "@/api";
-
 // Individual invitations
 export function createInvitationUrl(token: string) {
   return `${window.location.protocol}//${window.location.host}/join?token=${token}`;
 }
 
 export {
+  useAddFirstCompany,
   useCreateCompany,
   useEditCompany,
   useAddCompanyTrustedEmailDomain,

@@ -6,7 +6,7 @@ import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
 
 import * as Companies from "@/models/companies";
-import { logIn } from "@/routes/auth";
+import { navigateTo } from "@/utils/navigateTo";
 import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { validatePassword } from "@/features/auth/validatePassword";
 import { validateEmail } from "@/features/auth/validateEmail";
@@ -41,7 +41,7 @@ export function Page() {
 
 function Form() {
   const { t } = useTranslation();
-  const [add] = Companies.useAddFirstCompany();
+  const addFirstCompany = Companies.useAddFirstCompany();
   const [submitError, setSubmitError] = React.useState<string | null>(null);
 
   const form = Forms.useForm({
@@ -74,16 +74,8 @@ function Form() {
     },
     submit: async () => {
       setSubmitError(null);
-      const res = await add({
-        companyName: form.values.companyName,
-        fullName: form.values.fullName,
-        email: form.values.email,
-        title: form.values.title,
-        password: form.values.password,
-        passwordConfirmation: form.values.passwordConfirmation,
-      });
-
-      await logIn(form.values.email, form.values.password, { redirectTo: Paths.companyWorkMapPath(res.company.id) });
+      const { company } = await addFirstCompany.mutateAsync(form.values);
+      navigateTo(company ? Paths.companyWorkMapPath(company.id) : "/");
     },
     onError: (error) => {
       const data = error.response?.data as { error?: string; message?: string } | undefined;
