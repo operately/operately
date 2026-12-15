@@ -92,10 +92,10 @@ defmodule OperatelyWeb.Api.Projects.MilestonesTest do
       [lower_id, higher_id, oldest] = Enum.sort_by([ctx.task1, ctx.task2, ctx.task3], & &1.id)
 
       for task <- [lower_id, higher_id] do
-        task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00]) |> Repo.update!()
+        task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00.000000]) |> Repo.update!()
       end
 
-      oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00]) |> Repo.update!()
+      oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00.000000]) |> Repo.update!()
       {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: [Paths.task_id(higher_id)]})
 
       assert {200, %{tasks: tasks}} = query(ctx.conn, [:projects, :list_milestone_tasks], %{milestone_id: Paths.milestone_id(ctx.milestone)})

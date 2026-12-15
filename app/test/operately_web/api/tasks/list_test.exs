@@ -22,7 +22,7 @@ defmodule OperatelyWeb.Api.Tasks.ListTest do
     end
   end
 
-  test "lists project tasks by creation time, with task ID breaking ties", ctx do
+  test "lists project tasks by creation time to the microsecond, with task ID breaking ties", ctx do
     ctx =
       ctx
       |> Factory.add_project_task(:second, :milestone)
@@ -31,10 +31,10 @@ defmodule OperatelyWeb.Api.Tasks.ListTest do
     [lower_id, higher_id, oldest] = Enum.sort_by([ctx.task, ctx.second, ctx.third], & &1.id)
 
     for task <- [lower_id, higher_id] do
-      task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00]) |> Repo.update!()
+      task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00.000002]) |> Repo.update!()
     end
 
-    oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00]) |> Repo.update!()
+    oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00.000001]) |> Repo.update!()
     {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: [Paths.task_id(higher_id)]})
 
     assert {200, %{tasks: tasks}} = query(ctx.conn, [:tasks, :list], %{project_id: ctx.project.id})

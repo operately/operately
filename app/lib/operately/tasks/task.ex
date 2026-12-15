@@ -74,7 +74,7 @@ defmodule Operately.Tasks.Task do
     field :available_statuses, {:array, :map}, virtual: true
     field :assigned_at, :naive_datetime, virtual: true
 
-    timestamps()
+    timestamps(type: :naive_datetime_usec)
     requester_access_level()
     request_info()
   end
