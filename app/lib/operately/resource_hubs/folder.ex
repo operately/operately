@@ -53,11 +53,15 @@ defmodule Operately.ResourceHubs.Folder do
   #
 
   def set_children_count(nodes) when is_list(nodes) do
-    folder_ids =
-      nodes
-      |> Enum.filter(&(&1.type == :folder))
-      |> Enum.map(& &1.folder.id)
+    folder_ids = for node <- nodes, node.type == :folder, do: node.folder.id
 
+    case folder_ids do
+      [] -> nodes
+      _ -> set_children_count(nodes, folder_ids)
+    end
+  end
+
+  defp set_children_count(nodes, folder_ids) do
     counts =
       from(n in Operately.ResourceHubs.Node,
         left_join: document in assoc(n, :document),
