@@ -261,6 +261,30 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
       assert res.markdown =~ "## Check-ins"
     end
 
+    test "Markdown includes only readable projects even when projects are omitted from the JSON response", ctx do
+      ctx =
+        ctx
+        |> Map.put(:creator, ctx.company_creator)
+        |> Factory.add_space(:space)
+        |> Factory.add_goal(:goal, :space)
+        |> Factory.add_project(:visible, :space, goal: :goal)
+        |> Factory.add_project(:private, :space, goal: :goal, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+
+      assert {:error, :not_found} = Operately.Projects.Project.get(ctx.person, id: ctx.private.id)
+      inputs = %{id: Paths.goal_id(ctx.goal), include_markdown: true, include_kpi_targets: false}
+      assert {200, %{goal: %{projects: nil}, markdown: markdown}} = query(ctx.conn, [:goals, :get], inputs)
+      assert markdown =~ ctx.visible.name
+      assert markdown =~ ctx.visible.id
+      refute markdown =~ ctx.private.name
+      refute markdown =~ ctx.private.id
+
+      assert {200, %{goal: %{projects: [project]}, markdown: with_projects}} = query(ctx.conn, [:goals, :get], Map.put(inputs, :include_projects, true))
+      assert project.id == Paths.project_id(ctx.visible)
+      assert with_projects =~ ctx.visible.id
+      refute with_projects =~ ctx.private.name
+      refute with_projects =~ ctx.private.id
+    end
+
     test "include_last_check_in", ctx do
       goal = goal_fixture(ctx.person, company_id: ctx.company.id, space_id: ctx.company.company_space_id)
 

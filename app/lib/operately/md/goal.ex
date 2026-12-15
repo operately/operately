@@ -5,7 +5,7 @@ defmodule Operately.MD.Goal do
 
   def render(goal, viewer \\ nil) do
     targets = if viewer, do: Goals.targets_with_current_values(viewer), else: from(t in Goals.Target, where: is_nil(t.baseline_period))
-    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], parent_goal: [], projects: [], champion: [], reviewer: [])
+    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], parent_goal: [], champion: [], reviewer: [])
     updates = published_updates(goal.updates)
     updates = if viewer, do: Operately.Goals.CheckInTargets.load_visibility(updates, viewer), else: updates
 
@@ -144,6 +144,8 @@ defmodule Operately.MD.Goal do
     |> then(fn msg -> msg <> "\n" end)
   end
 
+  # Only render projects loaded with the requester's permissions by the caller.
+  defp render_projects(%Ecto.Association.NotLoaded{}), do: ""
   defp render_projects([]), do: ""
 
   defp render_projects(projects) when is_list(projects) do
