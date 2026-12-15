@@ -33,6 +33,7 @@ defmodule OperatelyWeb.Api.CompanyTransfers.CreateImportArtifactBlobsTest do
 
       blob = Operately.Blobs.get_blob!(blob.id)
       assert blob.purpose == :company_transfer_import_artifact
+      assert blob.attachment_state == :legacy
       assert blob.account_id == ctx.account.id
       assert blob.company_id == nil
       assert blob.author_id == nil

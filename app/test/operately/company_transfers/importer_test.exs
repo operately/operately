@@ -524,6 +524,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     imported_preview_blob = imported_file_node.file.preview_blob
 
     assert imported_embedded_blob.id != ctx.embedded_blob.id
+    assert imported_embedded_blob.attachment_state == :legacy
     assert imported_file_blob.id != ctx.file_blob.id
     assert imported_preview_blob.id != ctx.preview_blob.id
 

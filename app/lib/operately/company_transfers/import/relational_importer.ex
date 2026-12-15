@@ -147,7 +147,7 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
   defp apply_translations(row, table, plan) do
     row
     |> translate_primary_key(table, plan)
-    |> handle_blob_storage_type(table)
+    |> reset_blob_metadata(table)
     |> handle_company_short_id(table)
     |> reset_public_sharing(table)
     |> translate_check_in_targets(table, plan)
@@ -189,11 +189,13 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
     end
   end
 
-  defp handle_blob_storage_type(row, "blobs") do
-    Map.put(row, "storage_type", Application.get_env(:operately, :storage_type))
+  defp reset_blob_metadata(row, "blobs") do
+    row
+    |> Map.put("storage_type", Application.get_env(:operately, :storage_type))
+    |> Map.put("attachment_state", "legacy")
   end
 
-  defp handle_blob_storage_type(row, _table), do: row
+  defp reset_blob_metadata(row, _table), do: row
 
   defp reset_public_sharing(row, "resource_documents"), do: Map.put(row, "public_token", nil)
   defp reset_public_sharing(row, _table), do: row
