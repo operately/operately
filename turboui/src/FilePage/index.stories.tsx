@@ -3,7 +3,7 @@ import React from "react";
 
 import { FilePage } from "./index";
 import type { FilePage as FilePageTypes } from "./types";
-import type { CommentSectionProps } from "../CommentSection";
+import { exampleConversation, useStoryComments } from "../utils/storybook/useStoryComments";
 import { defaultFormattedTimePreferences } from "../FormattedTime";
 import { IconDownload, IconEdit, IconTrash } from "../icons";
 import { CurrentSubscriptions, SubscribersSelector } from "../Subscriptions";
@@ -70,37 +70,12 @@ const reactionsProps = {
   onRemoveReaction: async (id: string) => console.log("remove", id),
 };
 
-const commentsProps: CommentSectionProps = {
-  items: [
-    {
-      type: "comment",
-      value: {
-        id: "comment-1",
-        content: JSON.stringify(asRichText("Looks great — thanks!")),
-        author: {
-          id: commentAuthor.id,
-          fullName: commentAuthor.fullName,
-          avatarUrl: commentAuthor.avatarUrl ?? null,
-          profileLink: "#",
-        },
-        insertedAt: "2026-05-14T10:00:00Z",
-        reactions: [],
-      },
-    },
-  ],
-  currentUser: {
-    id: author.id,
-    fullName: author.fullName,
-    avatarUrl: author.avatarUrl ?? null,
-    profileLink: "#",
-  },
-  canComment: true,
-  onAddComment: async () => true,
-  onEditComment: async () => true,
-  onDeleteComment: async () => undefined,
-  richTextHandlers,
-  formattedTimePreferences: defaultFormattedTimePreferences,
-};
+const conversation = exampleConversation(
+  author,
+  commentAuthor,
+  "Do we have a crop for mobile?",
+  "Yes, I uploaded the portrait version to the same folder.",
+);
 
 const imageBlob = {
   url: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200",
@@ -157,7 +132,7 @@ export const Default: Story = {
         },
       ]}
       reactions={reactionsProps}
-      comments={commentsProps}
+      comments={useStoryComments(author, conversation)}
       subscriptions={subscriptionsProps}
       deleteModal={{
         isOpen: false,

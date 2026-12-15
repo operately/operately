@@ -412,7 +412,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
 
   step :add_template_comment, ctx, text do
     ctx
-    |> UI.click_text("Write a comment here...")
+    |> UI.click(testid: "add-comment")
     |> UI.fill_rich_text(text)
     |> UI.click(testid: "post-comment")
     |> UI.assert_text(text)
@@ -677,11 +677,11 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
   end
 
   step :assert_comment_composer_visible, ctx do
-    UI.assert_text(ctx, "Write a comment here...")
+    UI.assert_has(ctx, testid: "add-comment")
   end
 
   step :refute_comment_composer_visible, ctx do
-    UI.refute_text(ctx, "Write a comment here...")
+    UI.refute_has(ctx, testid: "add-comment")
   end
 
   step :assert_copied_comment_visible, ctx do

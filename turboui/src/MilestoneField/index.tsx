@@ -38,6 +38,7 @@ export interface MilestoneFieldProps extends TestableElement {
 
   isOpen?: boolean;
   readonly?: boolean;
+  wrapName?: boolean;
   variant?: "inline" | "form-field";
   emptyStateMessage?: string;
   emptyStateReadOnlyMessage?: string;
@@ -59,6 +60,7 @@ export interface State {
   setMilestone: (milestone: Milestone | null) => void;
 
   readonly: boolean;
+  wrapName: boolean;
   variant: "inline" | "form-field";
   emptyStateMessage: string;
   emptyStateReadOnlyMessage: string;
@@ -133,6 +135,7 @@ export function useState(props: MilestoneFieldProps): State {
     dialogMode,
     setDialogMode,
     readonly,
+    wrapName: props.wrapName ?? false,
     variant: props.variant ?? "inline",
     emptyStateMessage,
     emptyStateReadOnlyMessage,
@@ -175,8 +178,15 @@ function Trigger({ state }: { state: State }) {
       >
         <div className="flex items-start gap-1.5 min-w-0" data-test-id={state.testId}>
           <IconFlag size={18} className="text-blue-500 shrink-0 mt-0.5" />
-          <div className="truncate min-w-0">
-            <div className="text-sm font-medium truncate">{state.milestone.name || state.milestone.title}</div>
+          <div className="min-w-0">
+            <div
+              className={classNames(
+                "text-sm font-medium",
+                state.wrapName ? "whitespace-normal [overflow-wrap:anywhere]" : "truncate",
+              )}
+            >
+              {state.milestone.name || state.milestone.title}
+            </div>
             {state.milestone.dueDate?.date && state.formattedTimePreferences && (
               <div className="text-xs text-content-dimmed">
                 <Trans

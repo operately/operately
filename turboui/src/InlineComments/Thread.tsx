@@ -4,7 +4,7 @@ import type { InlineThread } from "../ApiTypes";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { ActionLink } from "../Link";
 import { Avatar } from "../Avatar";
-import { FormattedTime } from "../FormattedTime";
+import { CommentByline, commentRowClass } from "../CommentSection/CommentRow";
 import { parseContent, richContentToString } from "../RichContent/contentOps";
 import { CommentInput, CommentItem, type Comment, type CommentFormState } from "../CommentSection";
 import { CommentMenu } from "../CommentSection/CommentItem";
@@ -221,21 +221,21 @@ function PreviewMessages({
         const author = message?.author ?? thread.author;
         const timestamp = message?.insertedAt ?? thread.insertedAt;
         return (
-          <span
-            key={message?.id ?? thread.id}
-            className="block not-first:border-t border-stroke-base not-first:mt-3 not-first:pt-3"
-          >
-            <span className={`flex items-center gap-3 mb-2 ${reserveActionSpace && index === 0 ? "pr-16" : ""}`}>
-              {author && <Avatar person={author} size="small" />}
-              <span className="min-w-0">
-                <span className="block font-semibold text-content-accent">{author?.fullName}</span>
-                <time className="block text-xs text-content-dimmed" dateTime={timestamp}>
-                  <FormattedTime {...props.formattedTimePreferences} time={timestamp} format="relative" />
-                </time>
+          <span key={message?.id ?? thread.id} data-comment-row className={commentRowClass}>
+            {author && (
+              <span className="shrink-0">
+                <Avatar person={author} size="normal" />
               </span>
-            </span>
-            <span className="block text-content-dimmed whitespace-pre-wrap break-words">
-              {message ? richContentToString(parseContent(message.content)) : thread.anchor.quote}
+            )}
+            <span className="min-w-0 flex-1">
+              <span className={`block mb-0.5 ${reserveActionSpace && index === 0 ? "pr-16" : ""}`}>
+                <CommentByline timestamp={timestamp} formattedTimePreferences={props.formattedTimePreferences}>
+                  {author?.fullName}
+                </CommentByline>
+              </span>
+              <span className="block text-content-dimmed whitespace-pre-wrap break-words">
+                {message ? richContentToString(parseContent(message.content)) : thread.anchor.quote}
+              </span>
             </span>
           </span>
         );

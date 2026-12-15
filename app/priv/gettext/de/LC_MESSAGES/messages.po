@@ -3030,7 +3030,7 @@ msgid "%{count} member limit"
 msgstr "Mitgliederlimit: %{count}"
 
 #.frontend
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:53
+#: ../turboui/src/FormattedTime/RelativeTime.tsx:59
 msgid "%{count} min. ago"
 msgstr "vor %{count} Min."
 
@@ -3223,10 +3223,15 @@ msgstr "%{field} %{operator} %{values}"
 msgid "%{first} or %{second}"
 msgstr "%{first} oder %{second}"
 
+#~ #.frontend
+#~ #: ../turboui/src/CommentSection/FeedRows.tsx:98
+#~ msgid "%{fullName} acknowledged this %{label}<icon/>"
+#~ msgstr "%{fullName} hat dies als gelesen bestätigt: %{label}<icon/>"
+
 #.frontend
-#: ../turboui/src/CommentSection/FeedRows.tsx:98
-msgid "%{fullName} acknowledged this %{label}<icon/>"
-msgstr "%{fullName} hat dies als gelesen bestätigt: %{label}<icon/>"
+#: ../turboui/src/CommentSection/FeedRows.tsx:26
+msgid "<author/> acknowledged this %{label}"
+msgstr "<author/> hat dies als gelesen bestätigt: %{label}"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:160
@@ -4718,7 +4723,7 @@ msgstr[0] "1 Unternehmen"
 msgstr[1] "%{count} Unternehmen"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:451
+#: ../turboui/src/MilestoneField/index.tsx:461
 #: ../turboui/src/TaskBoard/components/CompletedMilestonesSection.tsx:20
 msgid "1 completed milestone"
 msgid_plural "%{count} completed milestones"
@@ -5277,138 +5282,153 @@ msgstr "Vor sechs Monaten"
 msgid "60 minutes"
 msgstr "60 Minuten"
 
-#.frontend
-#: ../turboui/src/Timeline/ActivityComponents.tsx:14
-msgid "<author/> <icon/><text>completed the milestone</text>"
-msgstr "<author/> <icon/><text>hat den Meilenstein abgeschlossen</text>"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:14
+#~ msgid "<author/> <icon/><text>completed the milestone</text>"
+#~ msgstr "<author/> <icon/><text>hat den Meilenstein abgeschlossen</text>"
 
 #.frontend
-#: ../turboui/src/Timeline/ActivityComponents.tsx:49
-msgid "<author/> <icon/><text>re-opened the milestone</text>"
-msgstr "<author/> <icon/><text>hat den Meilenstein wieder geöffnet</text>"
+#: ../turboui/src/Timeline/ActivityComponents.tsx:14
+msgid "<author/> completed the milestone"
+msgstr "<author/> hat den Meilenstein abgeschlossen"
+
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:49
+#~ msgid "<author/> <icon/><text>re-opened the milestone</text>"
+#~ msgstr "<author/> <icon/><text>hat den Meilenstein wieder geöffnet</text>"
+
+#.frontend
+#: ../turboui/src/Timeline/ActivityComponents.tsx:29
+msgid "<author/> re-opened the milestone"
+msgstr "<author/> hat den Meilenstein wieder geöffnet"
 
 #~ #.frontend
 #~ #: ../turboui/src/Timeline/ActivityComponents.tsx:179
 #~ msgid "<author/> <text>acknowledged this Check-In</text><icon/>"
 #~ msgstr "<author/> <text>hat diesen Check-in als gelesen bestätigt</text><icon/>"
 
-#.frontend
-#: ../turboui/src/Timeline/ActivityComponents.tsx:179
-msgid "<author/> <text>acknowledged this check-in</text><icon/>"
-msgstr "<author/> <text>hat diesen Check-in als gelesen bestätigt</text><icon/>"
+#~ #.frontend
+#~ #: ../turboui/src/Timeline/ActivityComponents.tsx:179
+#~ msgid "<author/> <text>acknowledged this check-in</text><icon/>"
+#~ msgstr "<author/> <text>hat diesen Check-in als gelesen bestätigt</text><icon/>"
 
 #.frontend
-#: ../turboui/src/Timeline/ActivityComponents.tsx:125
+#: ../turboui/src/Timeline/TaskActivities.tsx:152
+msgid "<author/> assigned themselves and set the status to %{status}"
+msgstr "<author/> hat sich die Aufgabe zugewiesen und den Status auf „%{status}“ gesetzt"
+
+#.frontend
+#: ../turboui/src/Timeline/ActivityComponents.tsx:56
 msgid "<author/> <text>added a description</text>"
 msgstr "<author/> <text>hat eine Beschreibung hinzugefügt</text>"
 
 #.frontend
-#: ../turboui/src/Timeline/ActivityComponents.tsx:93
+#: ../turboui/src/Timeline/ActivityComponents.tsx:54
 msgid "<author/> <text>created the milestone</text>"
 msgstr "<author/> <text>hat den Meilenstein erstellt</text>"
 
 #.frontend
-#: ../turboui/src/Timeline/ActivityComponents.tsx:157
+#: ../turboui/src/Timeline/ActivityComponents.tsx:58
 msgid "<author/> <text>updated the milestone</text>"
 msgstr "<author/> <text>hat den Meilenstein aktualisiert</text>"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:156
+#: ../turboui/src/Timeline/TaskActivities.tsx:144
 msgid "<author/> archived this task"
 msgstr "<author/> hat diese Aufgabe archiviert"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:113
+#: ../turboui/src/Timeline/TaskActivities.tsx:101
 msgid "<author/> assigned %{taskName} to <assignee>%{name}</assignee>"
 msgstr "<author/> hat „%{taskName}“ <assignee>%{name}</assignee> zugewiesen"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:184
+#: ../turboui/src/Timeline/TaskActivities.tsx:181
 msgid "<author/> attached %{taskName} to milestone <text>%{name}</text>"
 msgstr "<author/> hat „%{taskName}“ dem Meilenstein <text>%{name}</text> zugeordnet"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:164
+#: ../turboui/src/Timeline/TaskActivities.tsx:161
 msgid "<author/> changed status of %{taskName} from <text>%{formatStatus}</text> to <text2>%{formatStatus2}</text2>"
 msgstr "<author/> hat den Status von „%{taskName}“ von <text>%{formatStatus}</text> auf <text2>%{formatStatus2}</text2> geändert"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:231
+#: ../turboui/src/Timeline/TaskActivities.tsx:228
 msgid "<author/> changed the due date of %{taskName} from <text><date/></text> to <text2><date2/></text2>"
 msgstr "<author/> hat das Fälligkeitsdatum von „%{taskName}“ von <text><date/></text> auf <text2><date2/></text2> geändert"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:299
+#: ../turboui/src/Timeline/TaskActivities.tsx:296
 msgid "<author/> changed the title of a task from <from>\"%{fromTitle}\"</from> to <to>\"%{toTitle}\"</to>"
 msgstr "<author/> hat den Titel einer Aufgabe von <from>„%{fromTitle}“</from> in <to>„%{toTitle}“</to> geändert"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:287
+#: ../turboui/src/Timeline/TaskActivities.tsx:284
 msgid "<author/> changed the title of this task from <from>\"%{fromTitle}\"</from> to <to>\"%{toTitle}\"</to>"
 msgstr "<author/> hat den Titel dieser Aufgabe von <from>„%{fromTitle}“</from> in <to>„%{toTitle}“</to> geändert"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:317
+#: ../turboui/src/Timeline/TaskActivities.tsx:314
 msgid "<author/> created %{taskName}"
 msgstr "<author/> hat „%{taskName}“ erstellt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:279
+#: ../turboui/src/Timeline/TaskActivities.tsx:276
 msgid "<author/> deleted a comment on %{taskName}"
 msgstr "<author/> hat einen Kommentar zu „%{taskName}“ gelöscht"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:194
+#: ../turboui/src/Timeline/TaskActivities.tsx:191
 msgid "<author/> detached %{taskName} from milestone <text>%{name}</text>"
 msgstr "<author/> hat „%{taskName}“ vom Meilenstein <text>%{name}</text> getrennt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:324
+#: ../turboui/src/Timeline/TaskActivities.tsx:321
 msgid "<author/> performed an action"
 msgstr "<author/> hat eine Aktion ausgeführt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:221
+#: ../turboui/src/Timeline/TaskActivities.tsx:218
 msgid "<author/> removed due date from %{taskName}"
 msgstr "<author/> hat das Fälligkeitsdatum von „%{taskName}“ entfernt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:265
+#: ../turboui/src/Timeline/TaskActivities.tsx:262
 msgid "<author/> removed the description "
 msgstr "<author/> hat die Beschreibung entfernt "
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:267
+#: ../turboui/src/Timeline/TaskActivities.tsx:264
 msgid "<author/> removed the description from %{taskName}"
 msgstr "<author/> hat die Beschreibung von „%{taskName}“ entfernt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:158
+#: ../turboui/src/Timeline/TaskActivities.tsx:146
 msgid "<author/> restored this task to the board"
 msgstr "<author/> hat diese Aufgabe auf dem Board wiederhergestellt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:207
+#: ../turboui/src/Timeline/TaskActivities.tsx:204
 msgid "<author/> set the due date for %{taskName} to <text><date/></text>"
 msgstr "<author/> hat das Fälligkeitsdatum für „%{taskName}“ auf <text><date/></text> festgelegt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:134
+#: ../turboui/src/Timeline/TaskActivities.tsx:122
 msgid "<author/> unassigned <assignee>%{name}</assignee> from %{taskName}"
 msgstr "<author/> hat die Zuweisung von <assignee>%{name}</assignee> zu „%{taskName}“ aufgehoben"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:247
+#: ../turboui/src/Timeline/TaskActivities.tsx:244
 msgid "<author/> updated due date"
 msgstr "<author/> hat das Fälligkeitsdatum aktualisiert"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:256
+#: ../turboui/src/Timeline/TaskActivities.tsx:253
 msgid "<author/> updated the description "
 msgstr "<author/> hat die Beschreibung aktualisiert "
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:258
+#: ../turboui/src/Timeline/TaskActivities.tsx:255
 msgid "<author/> updated the description of %{taskName}"
 msgstr "<author/> hat die Beschreibung von „%{taskName}“ aktualisiert"
 
@@ -5815,7 +5835,7 @@ msgstr "Arbeitsbereichsübergreifend"
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:238
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:363
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:116
-#: ../turboui/src/TaskPage/Sidebar.tsx:477
+#: ../turboui/src/TaskPage/Sidebar.tsx:478
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:118
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:258
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:289
@@ -6110,6 +6130,7 @@ msgstr "Admins hinzufügen"
 
 #.frontend
 #: ../turboui/src/RichEditor/components/AttachmentButton.tsx:57
+#: ../turboui/src/CommentSection/CommentInput.tsx:166
 msgid "Add an Image or File"
 msgstr "Bild oder Datei hinzufügen"
 
@@ -6804,7 +6825,7 @@ msgstr "Filter anwenden"
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:174
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:273
 #: ../turboui/src/TaskPage/PageOptions.tsx:21
-#: ../turboui/src/TaskPage/Sidebar.tsx:449
+#: ../turboui/src/TaskPage/Sidebar.tsx:450
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:109
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:353
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:388
@@ -6829,8 +6850,8 @@ msgid "Archive Product"
 msgstr "Produkt archivieren"
 
 #.frontend
-#: ../turboui/src/TaskPage/Sidebar.tsx:499
-#: ../turboui/src/TaskPage/Sidebar.tsx:501
+#: ../turboui/src/TaskPage/Sidebar.tsx:500
+#: ../turboui/src/TaskPage/Sidebar.tsx:502
 #: assets/js/features/activities/TaskArchiveUpdating/index.tsx:74
 msgid "Archive task"
 msgstr "Aufgabe archivieren"
@@ -7655,7 +7676,7 @@ msgstr "Darf nicht dieselbe Person wie der Champion sein"
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:151
 #: ../turboui/src/Checklist/index.tsx:349
 #: ../turboui/src/Checklist/index.tsx:407
-#: ../turboui/src/CommentSection/CommentInput.tsx:270
+#: ../turboui/src/CommentSection/CommentInput.tsx:314
 #: ../turboui/src/CommentSection/CommentItem.tsx:404
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/ConvertToGuestModal.tsx:37
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/RemovePersonModal.tsx:46
@@ -8317,7 +8338,7 @@ msgid "Choose another space"
 msgstr "Anderen Arbeitsbereich auswählen"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:274
+#: ../turboui/src/MilestoneField/index.tsx:284
 msgid "Choose different milestone"
 msgstr "Anderen Meilenstein auswählen"
 
@@ -8411,7 +8432,7 @@ msgid "Clear goal"
 msgstr "Zielauswahl aufheben"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:298
+#: ../turboui/src/MilestoneField/index.tsx:308
 msgid "Clear milestone"
 msgstr "Meilensteinauswahl aufheben"
 
@@ -8675,9 +8696,9 @@ msgid "Comment not deleted"
 msgstr "Kommentar nicht gelöscht"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:75
-#: ../turboui/src/CommentSection/CommentInput.tsx:92
-#: ../turboui/src/CommentSection/CommentInput.tsx:98
+#: ../turboui/src/CommentSection/CommentInput.tsx:82
+#: ../turboui/src/CommentSection/CommentInput.tsx:99
+#: ../turboui/src/CommentSection/CommentInput.tsx:105
 #: assets/js/pages/ResourceHubDocumentPage/useInlineComments.ts:99
 #: assets/js/pages/ResourceHubDocumentPage/useInlineComments.ts:108
 msgid "Comment not posted"
@@ -8719,7 +8740,7 @@ msgid "Comments & Activity"
 msgstr "Kommentare & Aktivitäten"
 
 #.frontend
-#: ../turboui/src/Timeline/Timeline.tsx:125
+#: ../turboui/src/Timeline/Timeline.tsx:144
 msgid "Comments and task updates will appear here"
 msgstr "Kommentare und Aufgabenupdates erscheinen hier"
 
@@ -8996,10 +9017,10 @@ msgstr "Abgeschlossen am"
 msgid "Completed or approved"
 msgstr "Abgeschlossen oder genehmigt"
 
-#.frontend
-#: ../turboui/src/CommentSection/FeedRows.tsx:54
-msgid "Completed the Milestone"
-msgstr "Meilenstein abgeschlossen"
+#~ #.frontend
+#~ #: ../turboui/src/CommentSection/FeedRows.tsx:54
+#~ msgid "Completed the Milestone"
+#~ msgstr "Meilenstein abgeschlossen"
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:277
@@ -9341,7 +9362,7 @@ msgstr "Kopieren"
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:221
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:296
 #: ../turboui/src/TaskPage/PageOptions.tsx:9
-#: ../turboui/src/TaskPage/Sidebar.tsx:434
+#: ../turboui/src/TaskPage/Sidebar.tsx:435
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:319
 msgid "Copy URL"
 msgstr "URL kopieren"
@@ -9366,7 +9387,7 @@ msgstr "Konfiguration kopieren"
 #: ../turboui/src/InvitePeoplePage/InviteLinkSection.tsx:56
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:215
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:289
-#: ../turboui/src/TaskPage/Sidebar.tsx:428
+#: ../turboui/src/TaskPage/Sidebar.tsx:429
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:18
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:312
 msgid "Copy failed"
@@ -9825,7 +9846,7 @@ msgstr "Inhalte im Arbeitsbereich erstellen, aktualisieren, löschen und archivi
 #: ../turboui/src/AccountApiTokensPage/index.tsx:252
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:114
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:196
-#: ../turboui/src/TaskPage/Sidebar.tsx:389
+#: ../turboui/src/TaskPage/Sidebar.tsx:390
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:257
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:126
 #: lib/operately/md/goal.ex:31
@@ -10125,7 +10146,7 @@ msgstr "Standard"
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:286
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:339
 #: ../turboui/src/TaskPage/PageOptions.tsx:28
-#: ../turboui/src/TaskPage/Sidebar.tsx:465
+#: ../turboui/src/TaskPage/Sidebar.tsx:466
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:81
 #: ../turboui/src/TemplateProjectPage/TemplateResourceMenu.tsx:65
 #: assets/js/features/Feed/index.tsx:120
@@ -10892,8 +10913,8 @@ msgid "Due %{date}"
 msgstr "Fällig am %{date}"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:182
-#: ../turboui/src/MilestoneField/index.tsx:404
+#: ../turboui/src/MilestoneField/index.tsx:192
+#: ../turboui/src/MilestoneField/index.tsx:414
 msgid "Due <date/>"
 msgstr "Fällig am <date/>"
 
@@ -10917,9 +10938,9 @@ msgstr "Fällig am <date/>"
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:93
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:102
 #: ../turboui/src/TaskCreationModal/index.tsx:132
+#: ../turboui/src/TaskPage/Sidebar.tsx:74
 #: ../turboui/src/TaskPage/Sidebar.tsx:257
 #: ../turboui/src/TaskPage/Sidebar.tsx:332
-#: ../turboui/src/TaskPage/Sidebar.tsx:74
 #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:213
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:38
 #: ../turboui/src/WorkMapV2/Table.tsx:22
@@ -12678,7 +12699,7 @@ msgid "Find a person…"
 msgstr "Person suchen…"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:428
+#: ../turboui/src/MilestoneField/index.tsx:438
 msgid "Find or create milestone..."
 msgstr "Meilenstein suchen oder erstellen …"
 
@@ -13191,7 +13212,7 @@ msgid "Hide completed"
 msgstr "Abgeschlossene ausblenden"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:301
+#: ../turboui/src/CommentSection/CommentInput.tsx:345
 msgid "Hide list"
 msgstr "Liste ausblenden"
 
@@ -15139,7 +15160,7 @@ msgstr "Ziel in einen anderen Arbeitsbereich verschieben"
 
 #.frontend
 #: ../turboui/src/TaskPage/MoveModal.tsx:104
-#: ../turboui/src/TaskPage/Sidebar.tsx:440
+#: ../turboui/src/TaskPage/Sidebar.tsx:441
 msgid "Move task"
 msgstr "Aufgabe verschieben"
 
@@ -15670,7 +15691,7 @@ msgid "No active templates."
 msgstr "Keine aktiven Vorlagen."
 
 #.frontend
-#: ../turboui/src/Timeline/Timeline.tsx:124
+#: ../turboui/src/Timeline/Timeline.tsx:143
 msgid "No activity yet"
 msgstr "Noch keine Aktivitäten"
 
@@ -15934,10 +15955,10 @@ msgid "No members listed."
 msgstr "Keine Mitglieder aufgelistet."
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:96
+#: ../turboui/src/MilestoneField/index.tsx:98
+#: ../turboui/src/TaskPage/Sidebar.tsx:378
 #: ../turboui/src/TaskBoard/components/index.tsx:373
 #: ../turboui/src/TaskCreationModal/index.tsx:347
-#: ../turboui/src/TaskPage/Sidebar.tsx:377
 #: ../turboui/src/TemplateProjectPage/TaskBoard.tsx:352
 msgid "No milestone"
 msgstr "Ohne Meilenstein"
@@ -15953,7 +15974,7 @@ msgid "No milestones defined."
 msgstr "Keine Meilensteine definiert."
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:459
+#: ../turboui/src/MilestoneField/index.tsx:469
 #: ../turboui/src/TaskBoard/components/TaskFilter.tsx:572
 msgid "No milestones found"
 msgstr "Keine Meilensteine gefunden"
@@ -16911,7 +16932,7 @@ msgstr "Seit %{duration} überfällig"
 
 #.frontend
 #: ../turboui/src/GoalPage/Sidebar.tsx:340
-#: ../turboui/src/TaskPage/Sidebar.tsx:519
+#: ../turboui/src/TaskPage/Sidebar.tsx:520
 msgid "Overdue by %{duration}."
 msgstr "Seit %{duration} überfällig."
 
@@ -17455,7 +17476,7 @@ msgid "Please try again"
 msgstr "Versuche es erneut"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:92
+#: ../turboui/src/CommentSection/CommentInput.tsx:99
 #: ../turboui/src/CommentSection/CommentItem.tsx:226
 #: ../turboui/src/InlineComments/Thread.tsx:59
 #: ../turboui/src/Reactions/index.tsx:59
@@ -17497,7 +17518,7 @@ msgid "Please wait…"
 msgstr "Bitte warten …"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:266
+#: ../turboui/src/CommentSection/CommentInput.tsx:310
 msgid "Post"
 msgstr "Veröffentlichen"
 
@@ -18219,10 +18240,10 @@ msgstr "REVIEWER"
 msgid "Rate limit exceeded."
 msgstr "Anfragelimit überschritten."
 
-#.frontend
-#: ../turboui/src/CommentSection/FeedRows.tsx:72
-msgid "Re-Opened the Milestone"
-msgstr "Meilenstein wieder geöffnet"
+#~ #.frontend
+#~ #: ../turboui/src/CommentSection/FeedRows.tsx:72
+#~ msgid "Re-Opened the Milestone"
+#~ msgstr "Meilenstein wieder geöffnet"
 
 #.frontend
 #: assets/js/pages/ResetPasswordPage/index.tsx:83
@@ -18621,8 +18642,8 @@ msgstr "Zugehörige Projekte"
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:66
 #: ../turboui/src/MilestonePage/index.tsx:313
 #: ../turboui/src/TaskCreationModal/index.tsx:322
-#: ../turboui/src/TaskPage/Sidebar.tsx:320
 #: ../turboui/src/TaskPage/Sidebar.tsx:61
+#: ../turboui/src/TaskPage/Sidebar.tsx:320
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:63
 msgid "Relative due date"
 msgstr "Relatives Fälligkeitsdatum"
@@ -19154,7 +19175,7 @@ msgid "Restore this version?"
 msgstr "Diese Version wiederherstellen?"
 
 #.frontend
-#: ../turboui/src/TaskPage/Sidebar.tsx:457
+#: ../turboui/src/TaskPage/Sidebar.tsx:458
 #: assets/js/features/activities/TaskArchiveUpdating/index.tsx:74
 msgid "Restore to board"
 msgstr "Auf dem Board wiederherstellen"
@@ -20126,9 +20147,9 @@ msgid "Select manager"
 msgstr "Führungskraft auswählen"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:95
+#: ../turboui/src/MilestoneField/index.tsx:97
+#: ../turboui/src/TaskPage/Sidebar.tsx:377
 #: ../turboui/src/TaskCreationModal/index.tsx:200
-#: ../turboui/src/TaskPage/Sidebar.tsx:376
 msgid "Select milestone"
 msgstr "Meilenstein auswählen"
 
@@ -20353,8 +20374,8 @@ msgstr "Als Standardansicht für %{name} festlegen"
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:296
 #: ../turboui/src/TaskBoard/components/TaskItem.tsx:301
 #: ../turboui/src/TaskCreationModal/index.tsx:137
-#: ../turboui/src/TaskPage/Sidebar.tsx:338
 #: ../turboui/src/TaskPage/Sidebar.tsx:80
+#: ../turboui/src/TaskPage/Sidebar.tsx:338
 msgid "Set due date"
 msgstr "Fälligkeitsdatum festlegen"
 
@@ -20392,8 +20413,8 @@ msgstr "Projektdauer festlegen"
 #: ../turboui/src/RelativeDayField/index.tsx:24
 #: ../turboui/src/RelativeDayField/index.tsx:35
 #: ../turboui/src/TaskCreationModal/index.tsx:325
-#: ../turboui/src/TaskPage/Sidebar.tsx:325
 #: ../turboui/src/TaskPage/Sidebar.tsx:66
+#: ../turboui/src/TaskPage/Sidebar.tsx:325
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:68
 msgid "Set relative date"
 msgstr "Relatives Datum festlegen"
@@ -21395,7 +21416,7 @@ msgstr "Abonnement beendet"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:48
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:213
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:287
-#: ../turboui/src/TaskPage/Sidebar.tsx:426
+#: ../turboui/src/TaskPage/Sidebar.tsx:427
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:310
 msgid "Success"
 msgstr "Erfolg"
@@ -21587,7 +21608,7 @@ msgid "Task Statuses"
 msgstr "Aufgabenstatusoptionen"
 
 #.frontend
-#: ../turboui/src/TaskPage/Sidebar.tsx:426
+#: ../turboui/src/TaskPage/Sidebar.tsx:427
 msgid "Task URL copied to clipboard"
 msgstr "Aufgaben-URL in die Zwischenablage kopiert"
 
@@ -22768,19 +22789,19 @@ msgstr "Dieser Code ist abgelaufen. Fordere einen neuen Code an, um fortzufahren
 #~ msgstr "Dieser Kommentarverlauf ist nicht mehr verfügbar."
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:344
+#: ../turboui/src/CommentSection/CommentInput.tsx:388
 msgid "This comment will notify %{first} and %{second}"
 msgstr "Dieser Kommentar benachrichtigt %{first} und %{second}"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:356
+#: ../turboui/src/CommentSection/CommentInput.tsx:400
 msgid "This comment will notify %{first}, %{second}, and 1 other."
 msgid_plural "This comment will notify %{first}, %{second}, and %{count} others."
 msgstr[0] "Dieser Kommentar benachrichtigt %{first}, %{second} und 1 weitere Person."
 msgstr[1] "Dieser Kommentar benachrichtigt %{first}, %{second} und %{count} weitere Personen."
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:335
+#: ../turboui/src/CommentSection/CommentInput.tsx:379
 msgid "This comment will notify %{name}"
 msgstr "Dieser Kommentar benachrichtigt %{name}"
 
@@ -23253,7 +23274,7 @@ msgid "This task board is archived. Restore it before making changes."
 msgstr "Dieses Aufgabenboard ist archiviert. Stelle es wieder her, bevor du Änderungen vornimmst."
 
 #.frontend
-#: ../turboui/src/TaskPage/Sidebar.tsx:500
+#: ../turboui/src/TaskPage/Sidebar.tsx:501
 msgid "This task will move to the archive. You can restore it to the board at any time."
 msgstr "Diese Aufgabe wird ins Archiv verschoben. Du kannst sie jederzeit wieder auf das Board holen."
 
@@ -23393,17 +23414,17 @@ msgid "Timezone"
 msgstr "Zeitzone"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:327
+#: ../turboui/src/CommentSection/CommentInput.tsx:371
 msgid "Tip: @-mention someone to notify them about this milestone."
 msgstr "Tipp: Erwähne jemanden mit @, um diese Person über diesen Meilenstein zu benachrichtigen."
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:326
+#: ../turboui/src/CommentSection/CommentInput.tsx:370
 msgid "Tip: @-mention someone to notify them about this task."
 msgstr "Tipp: Erwähne jemanden mit @, um diese Person über diese Aufgabe zu benachrichtigen."
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:309
+#: ../turboui/src/CommentSection/CommentInput.tsx:353
 msgid "Tip: Subscribe if you want notifications too."
 msgstr "Tipp: Abonniere die Benachrichtigungen, wenn du sie auch erhalten möchtest."
 
@@ -23702,7 +23723,7 @@ msgstr "Diese Versionen konnten nicht verglichen werden"
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:215
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:289
-#: ../turboui/src/TaskPage/Sidebar.tsx:428
+#: ../turboui/src/TaskPage/Sidebar.tsx:429
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:312
 msgid "Unable to copy URL to clipboard"
 msgstr "URL konnte nicht in die Zwischenablage kopiert werden"
@@ -24265,7 +24286,7 @@ msgid "Uploading files will be blocked once the storage limit is reached."
 msgstr "Das Hochladen von Dateien wird gesperrt, sobald das Speicherlimit erreicht ist."
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:266
+#: ../turboui/src/CommentSection/CommentInput.tsx:310
 #: ../turboui/src/Forms/Submit.tsx:26
 msgid "Uploading..."
 msgstr "Wird hochgeladen …"
@@ -24693,7 +24714,7 @@ msgid "View access"
 msgstr "Lesezugriff"
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:301
+#: ../turboui/src/CommentSection/CommentInput.tsx:345
 msgid "View all"
 msgstr "Alle ansehen"
 
@@ -24737,12 +24758,12 @@ msgid "View data"
 msgstr "Daten ansehen"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:266
+#: ../turboui/src/MilestoneField/index.tsx:276
 msgid "View in project"
 msgstr "Im Projekt ansehen"
 
 #.frontend
-#: ../turboui/src/MilestoneField/index.tsx:257
+#: ../turboui/src/MilestoneField/index.tsx:267
 msgid "View milestone"
 msgstr "Meilenstein ansehen"
 
@@ -25279,11 +25300,17 @@ msgstr "Art der Arbeit"
 msgid "Workflow not updated"
 msgstr "Arbeitsablauf nicht aktualisiert"
 
+#~ #.frontend
+#~ #: ../turboui/src/CommentSection/CommentInput.tsx:148
+#~ #: ../turboui/src/CommentSection/CommentInput.tsx:178
+#~ msgid "Write a comment here..."
+#~ msgstr "Schreibe hier einen Kommentar …"
+
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:148
-#: ../turboui/src/CommentSection/CommentInput.tsx:178
-msgid "Write a comment here..."
-msgstr "Schreibe hier einen Kommentar …"
+#: ../turboui/src/CommentSection/CommentInput.tsx:162
+#: ../turboui/src/CommentSection/CommentInput.tsx:205
+msgid "Write a comment…"
+msgstr "Schreibe einen Kommentar …"
 
 #.frontend
 #: assets/js/features/SpaceTools/Discussions/ZeroState.tsx:27
@@ -25801,8 +25828,8 @@ msgid "Your current email stays active until you confirm this code."
 msgstr "Deine aktuelle E-Mail-Adresse bleibt aktiv, bis du diesen Code bestätigst."
 
 #.frontend
-#: ../turboui/src/CommentSection/CommentInput.tsx:75
-#: ../turboui/src/CommentSection/CommentInput.tsx:98
+#: ../turboui/src/CommentSection/CommentInput.tsx:82
+#: ../turboui/src/CommentSection/CommentInput.tsx:105
 #: ../turboui/src/CommentSection/CommentItem.tsx:374
 #: assets/js/pages/ResourceHubDocumentPage/useInlineComments.ts:99
 #: assets/js/pages/ResourceHubDocumentPage/useInlineComments.ts:108
@@ -26118,7 +26145,7 @@ msgstr "hat den Titel dieses Dokuments von „%{previousTitle}“ in „%{title}
 
 #.frontend
 #: ../turboui/src/CommentSection/CommentSection.tsx:25
-#: ../turboui/src/CommentSection/FeedRows.tsx:81
+#: ../turboui/src/CommentSection/FeedRows.tsx:28
 #: assets/js/features/activities/feedItemLinks.tsx:55
 #: assets/js/features/activities/feedItemLinks.tsx:60
 #: assets/js/features/activities/feedItemLinks.tsx:65
@@ -26512,13 +26539,7 @@ msgid "include_contributors_access_levels requires include_contributors"
 msgstr "include_contributors_access_levels erfordert include_contributors"
 
 #.frontend
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:48
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:54
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:56
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:58
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:60
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:62
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:64
+#: ../turboui/src/FormattedTime/RelativeTime.tsx:47
 msgid "intlRelativeDateTime"
 msgstr "intlRelativeDateTime"
 
@@ -26553,7 +26574,7 @@ msgid "joined the space \"%{space_name}\""
 msgstr "ist dem Arbeitsbereich „%{space_name}“ beigetreten"
 
 #.frontend
-#: ../turboui/src/FormattedTime/RelativeTime.tsx:46
+#: ../turboui/src/FormattedTime/RelativeTime.tsx:53
 msgid "just now"
 msgstr "gerade eben"
 
@@ -26849,7 +26870,7 @@ msgid "this project"
 msgstr "dieses Projekt"
 
 #.frontend
-#: ../turboui/src/Timeline/TaskActivities.tsx:350
+#: ../turboui/src/Timeline/TaskActivities.tsx:329
 msgid "this task"
 msgstr "diese Aufgabe"
 

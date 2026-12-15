@@ -9,11 +9,13 @@ interface RelativeTimeProps {
   time: Date;
   locale: string;
   timezone?: string;
+  compact?: boolean;
 }
 
 export default function RelativeTime({
   time,
   locale,
+  compact,
   timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 }: RelativeTimeProps): JSX.Element {
   const { t } = useTranslation();
@@ -40,28 +42,31 @@ export default function RelativeTime({
     minute: "numeric",
   }).format(time);
 
+  function formatAgo(count: number, range: Intl.RelativeTimeFormatUnit) {
+    if (compact) return new Intl.RelativeTimeFormat(locale, { style: "narrow" }).format(-count, range);
+    return t("intlRelativeDateTime", { val: -count, range });
+  }
+
   let label = "";
 
   if (seconds < 10) {
     label = t("just now");
   } else if (seconds < 60) {
-    label = t("intlRelativeDateTime", { val: -seconds, range: "second" });
+    label = formatAgo(seconds, "second");
   } else if (minutes < 60) {
-    const useAbbreviatedMinutes = !isLargeScreen && locale.toLowerCase().startsWith("en");
+    const useAbbreviatedMinutes = !compact && !isLargeScreen && locale.toLowerCase().startsWith("en");
 
-    label = useAbbreviatedMinutes
-      ? t("{{count}} min. ago", { count: minutes })
-      : t("intlRelativeDateTime", { val: -minutes, range: "minute" });
+    label = useAbbreviatedMinutes ? t("{{count}} min. ago", { count: minutes }) : formatAgo(minutes, "minute");
   } else if (hours < 24) {
-    label = t("intlRelativeDateTime", { val: -hours, range: "hour" });
+    label = formatAgo(hours, "hour");
   } else if (days < 7) {
-    label = t("intlRelativeDateTime", { val: -days, range: "day" });
+    label = formatAgo(days, "day");
   } else if (days < 30) {
-    label = t("intlRelativeDateTime", { val: -weeks, range: "week" });
+    label = formatAgo(weeks, "week");
   } else if (months < 12) {
-    label = t("intlRelativeDateTime", { val: -months, range: "month" });
+    label = formatAgo(months, "month");
   } else {
-    label = t("intlRelativeDateTime", { val: -years, range: "year" });
+    label = formatAgo(years, "year");
   }
 
   return (

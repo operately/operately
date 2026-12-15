@@ -3,6 +3,8 @@ import { expect, userEvent, within } from "storybook/test";
 import React, { useState } from "react";
 import { MilestonePage } from "./index";
 import * as Types from "../TaskBoard/types";
+import { useStoryTimeline } from "../utils/storybook/useStoryComments";
+import { assertPresent } from "../utils/assertions";
 import { mockPeople, createMockTimelineItems, mockDescription } from "./mockData";
 import { usePersonFieldSearch } from "../utils/storybook/usePersonFieldSearch";
 import { DateField } from "../DateField";
@@ -19,6 +21,9 @@ import {
   templateStoryContext,
 } from "./templateMockData";
 import { useMockTemplateMilestoneTaskActions } from "../utils/storybook/templateTasks";
+
+const currentUser = mockPeople[0];
+assertPresent(currentUser);
 
 /**
  * MilestonePage displays a standalone page for a single milestone and its tasks.
@@ -210,6 +215,8 @@ export const Default: Story = {
       return true;
     };
 
+    const timeline = useStoryTimeline(currentUser, createMockTimelineItems());
+
     if (isDeleted) return <div className="p-6 text-content-subtle">Milestone deleted.</div>;
 
     return (
@@ -251,14 +258,8 @@ export const Default: Story = {
         assigneePersonSearch={assigneePersonSearch}
         filters={filters}
         onFiltersChange={setFilters}
-        timelineItems={createMockTimelineItems()}
-        currentUser={mockPeople[0]!}
+        {...timeline}
         permissions={generatePermissions(true)}
-        onAddComment={(comment) => console.log("Add comment:", comment)}
-        onEditComment={(commentId, content) => console.log("Edit comment:", { commentId, content })}
-        onDeleteComment={(commentId) => console.log("Delete comment:", commentId)}
-        onAddReaction={(commentId, emoji) => console.log("Add reaction:", commentId, emoji)}
-        onRemoveReaction={(commentId, reactionId) => console.log("Remove reaction:", commentId, reactionId)}
         createdBy={mockPeople[0] || null}
         createdAt={new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)} // 7 days ago
         subscriptions={subscriptions}
@@ -325,6 +326,8 @@ export const EmptyMilestone: Story = {
       },
     ];
 
+    const timeline = useStoryTimeline(currentUser, emptyMilestoneTimeline);
+
     if (isDeleted) return <div className="p-6 text-content-subtle">Milestone deleted.</div>;
 
     return (
@@ -369,14 +372,8 @@ export const EmptyMilestone: Story = {
         assigneePersonSearch={assigneePersonSearch}
         filters={filters}
         onFiltersChange={setFilters}
-        timelineItems={emptyMilestoneTimeline}
-        currentUser={mockPeople[0]!}
+        {...timeline}
         permissions={generatePermissions(true)}
-        onAddComment={(comment) => console.log("Add comment:", comment)}
-        onEditComment={(commentId, content) => console.log("Edit comment:", { commentId, content })}
-        onDeleteComment={(commentId) => console.log("Delete comment:", commentId)}
-        onAddReaction={(commentId, emoji) => console.log("Add reaction:", commentId, emoji)}
-        onRemoveReaction={(commentId, reactionId) => console.log("Remove reaction:", commentId, reactionId)}
         createdBy={mockPeople[1] || null}
         createdAt={new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)} // 3 days ago
         subscriptions={subscriptions}
@@ -563,6 +560,8 @@ export const CompletedMilestone: Story = {
       return true;
     };
 
+    const timeline = useStoryTimeline(currentUser, completedMilestoneTimeline);
+
     if (isDeleted) return <div className="p-6 text-content-subtle">Milestone deleted.</div>;
 
     return (
@@ -604,14 +603,8 @@ export const CompletedMilestone: Story = {
         assigneePersonSearch={assigneePersonSearch}
         filters={filters}
         onFiltersChange={setFilters}
-        timelineItems={completedMilestoneTimeline}
-        currentUser={mockPeople[0]!}
+        {...timeline}
         permissions={generatePermissions(true)}
-        onAddComment={(comment) => console.log("Add comment:", comment)}
-        onEditComment={(commentId, content) => console.log("Edit comment:", { commentId, content })}
-        onDeleteComment={(commentId) => console.log("Delete comment:", commentId)}
-        onAddReaction={(commentId, emoji) => console.log("Add reaction:", commentId, emoji)}
-        onRemoveReaction={(commentId, reactionId) => console.log("Remove reaction:", commentId, reactionId)}
         createdBy={mockPeople[0] || null}
         createdAt={new Date(Date.now() - 21 * 24 * 60 * 60 * 1000)} // 21 days ago
         subscriptions={subscriptions}

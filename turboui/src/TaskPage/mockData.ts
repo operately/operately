@@ -2,7 +2,7 @@ import { TaskPage } from "./index";
 import { TaskActivity } from "../Timeline";
 import type { Status } from "../TaskBoard/types";
 import type { TimelineItem as TimelineItemType } from "../Timeline/types";
-import { Person as TimelinePerson } from "../CommentSection/types";
+import type { Comment, Person as TimelinePerson } from "../CommentSection/types";
 import { createContextualDate } from "../DateField/mockData";
 import { asRichText, asRichTextWithList } from "../utils/storybook/richContent";
 
@@ -159,7 +159,12 @@ export const mockMentionedPersonLookup = async (id: string) => {
 };
 
 // Helper functions for creating timeline data
-export function createComment(author: TimelinePerson, content: any, timeAgo: number): TimelineItemType {
+export function createComment(
+  author: TimelinePerson,
+  content: any,
+  timeAgo: number,
+  reactions: Comment["reactions"] = [],
+): TimelineItemType {
   const richContent =
     typeof content === "string"
       ? (() => {
@@ -178,7 +183,7 @@ export function createComment(author: TimelinePerson, content: any, timeAgo: num
       content: JSON.stringify(richContent),
       author,
       insertedAt: new Date(Date.now() - timeAgo).toISOString(),
-      reactions: [],
+      reactions,
     },
   };
 }
