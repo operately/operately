@@ -264,6 +264,7 @@ defmodule OperatelyWeb.Api.Projects.Milestones do
     import Ecto.Query, only: [from: 2]
     require Logger
     alias Operately.Projects.OrderingState
+    alias Operately.Tasks.Task
     alias OperatelyWeb.Paths
     alias Operately.Operations.Notifications.Subscription, as: SubscriptionOps
 
@@ -455,12 +456,12 @@ defmodule OperatelyWeb.Api.Projects.Milestones do
     def get_milestone_tasks(multi) do
       Ecto.Multi.run(multi, :tasks, fn _repo, %{milestone: milestone} ->
         tasks =
-          from(t in Operately.Tasks.Task,
-            where: t.milestone_id == ^milestone.id,
+          from(task in Ecto.assoc(milestone, :tasks),
+            order_by: ^Task.creation_order(),
             preload: [:assigned_people, :milestone, subscription_list: [subscriptions: :person]]
           )
           |> Operately.Repo.all()
-          |> Operately.Tasks.Task.load_comments_count()
+          |> Task.load_comments_count()
 
         {:ok, tasks}
       end)

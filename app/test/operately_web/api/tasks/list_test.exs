@@ -22,6 +22,26 @@ defmodule OperatelyWeb.Api.Tasks.ListTest do
     end
   end
 
+  test "lists project tasks by creation time to the microsecond, with task ID breaking ties", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_task(:second, :milestone)
+      |> Factory.add_project_task(:third, :milestone)
+
+    [lower_id, higher_id, oldest] = Enum.sort_by([ctx.task, ctx.second, ctx.third], & &1.id)
+
+    for task <- [lower_id, higher_id] do
+      task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00.000002]) |> Repo.update!()
+    end
+
+    oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00.000001]) |> Repo.update!()
+    {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: [Paths.task_id(higher_id)]})
+
+    assert {200, %{tasks: tasks}} = query(ctx.conn, [:tasks, :list], %{project_id: ctx.project.id})
+    assert Enum.map(tasks, & &1.id) == Enum.map([oldest, lower_id, higher_id], &Paths.task_id/1)
+    assert Enum.all?(tasks, &(&1.milestone.tasks_ordering_state == [Paths.task_id(higher_id)]))
+  end
+
   test "space listing includes every direct board but excludes project tasks", ctx do
     default = Repo.get!(TaskBoard, ctx.space.default_task_board_id)
     other = Repo.insert!(%TaskBoard{space_id: ctx.space.id, name: "Other", task_statuses: default.task_statuses})
