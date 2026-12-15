@@ -47,6 +47,6 @@ export interface Permissions {
   canRemoveMembers?: boolean;
   canCreateSpace?: boolean;
   canManageAdmins?: boolean;
-  canManageOwners?: boolean;
+  isOwner: boolean;
   canEditMembersAccessLevels?: boolean;
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
+import { PERMISSION_LEVELS } from "../../AccessLevelBadge";
 import { Menu, MenuActionItem, MenuLinkItem, SubMenu } from "../../Menu";
 import { IconId, IconLink, IconLock, IconPencil, IconRefresh, IconRotateDot, IconSwitch, IconUserX } from "../../icons";
 import { createTestId } from "../../TestableElement";
@@ -37,6 +38,8 @@ export function PersonOptions({
   const testId = createTestId("person-options", person.id);
   const size = person.hasOpenInvitation ? "medium" : "small";
   const isInvited = person.hasOpenInvitation;
+  const canManageAccess = person.accessLevel !== PERMISSION_LEVELS.FULL_ACCESS || permissions?.isOwner;
+  const canRemove = canManageAccess && person.canRemove;
 
   return (
     <Menu testId={testId} size={size}>
@@ -50,7 +53,7 @@ export function PersonOptions({
         </MenuLinkItem>
       )}
 
-      {!isInvited && permissions?.canEditMembersAccessLevels && showAccessLevelOptions && (
+      {!isInvited && canManageAccess && permissions?.canEditMembersAccessLevels && showAccessLevelOptions && (
         <SubMenu icon={IconLock} label={t("Change access level")} hidden={false}>
           <MenuActionItem
             testId={createTestId("edit-access", person.id)}
@@ -73,7 +76,7 @@ export function PersonOptions({
         </SubMenu>
       )}
 
-      {showConvertToGuest && permissions?.canInviteMembers && person.canRemove && (
+      {showConvertToGuest && permissions?.canInviteMembers && canRemove && (
         <MenuActionItem
           icon={IconSwitch}
           onClick={() => onOpenConvert(person)}
@@ -113,7 +116,7 @@ export function PersonOptions({
         </MenuActionItem>
       )}
 
-      {permissions?.canRemoveMembers && person.canRemove && (
+      {permissions?.canRemoveMembers && canRemove && (
         <MenuActionItem
           icon={IconUserX}
           onClick={() => onOpenRemove(person)}

@@ -1,5 +1,6 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 
 import { CompanyAdminManagePeoplePage } from ".";
 import { genPeople } from "../utils/storybook/genPeople";
@@ -32,7 +33,10 @@ const ACCESS_LEVEL_MAP: Record<AccessOptions, number> = {
   edit_access: 70,
 };
 
-function buildPerson(index: number, overrides: Partial<CompanyAdminManagePeoplePage.Person>): CompanyAdminManagePeoplePage.Person {
+function buildPerson(
+  index: number,
+  overrides: Partial<CompanyAdminManagePeoplePage.Person>,
+): CompanyAdminManagePeoplePage.Person {
   const basePerson = examplePeople[index % examplePeople.length]!;
   return {
     id: basePerson.id,
@@ -120,7 +124,7 @@ const baseProps = {
     canRemoveMembers: true,
     canCreateSpace: true,
     canManageAdmins: true,
-    canManageOwners: true,
+    isOwner: true,
     canEditMembersAccessLevels: true,
   },
 };
@@ -128,6 +132,25 @@ const baseProps = {
 export const Default: Story = {
   args: baseProps,
   render: (args) => <StoryWrapper args={args} />,
+};
+
+export const AdminViewingOwner: Story = {
+  args: {
+    ...baseProps,
+    currentMembers: [buildPerson(2, { id: "owner", accessLevel: 100 })],
+    permissions: { ...baseProps.permissions, canManageAdmins: false, isOwner: false },
+  },
+  play: async ({ canvasElement }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>('[data-test-id="person-options-owner"]');
+    if (!trigger) throw new Error("Missing owner menu");
+    await userEvent.click(trigger);
+
+    const menu = await within(canvasElement.ownerDocument.body).findByRole("menu");
+    await expect(menu.querySelector('[data-test-id="view-profile"]')).toBeInTheDocument();
+    await expect(menu.querySelector('[role="menuitem"][aria-haspopup="menu"]')).not.toBeInTheDocument();
+    await expect(menu.querySelector('[data-test-id="convert-to-guest-owner"]')).not.toBeInTheDocument();
+    await expect(menu.querySelector('[data-test-id="remove-person-owner"]')).not.toBeInTheDocument();
+  },
 };
 
 export const WithOutsideCollaborators: Story = {
