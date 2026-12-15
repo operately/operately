@@ -17,6 +17,7 @@ const meta = {
       description: "The format to display the time in",
       options: [
         "relative",
+        "relative-compact",
         "short-date",
         "short-date-with-weekday",
         "time-only",

@@ -318,7 +318,7 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
     ctx
     |> UI.find(UI.query(testid: "timeline-section"), fn el ->
       el
-      |> UI.click_text("Write a comment here...")
+      |> UI.click(testid: "add-comment")
       |> UI.fill_rich_text(comment)
       |> UI.click_button("Post")
     end)
@@ -330,7 +330,7 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
     ctx
     |> UI.find(UI.query(testid: "timeline-section"), fn el ->
       el
-      |> UI.click_text("Write a comment here...")
+      |> UI.click(testid: "add-comment")
       |> UI.mention_person_in_rich_text(person)
       |> UI.click_button("Post")
     end)

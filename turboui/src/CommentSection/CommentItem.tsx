@@ -1,45 +1,28 @@
 import i18n from "../i18n";
 import { useTranslation } from "react-i18next";
 import React, { useCallback, useState } from "react";
-import { Link } from "react-router";
+import { BlackLink } from "../Link";
 import { Avatar } from "../Avatar";
 import { Menu, MenuActionItem } from "../Menu";
-import { FormattedTime } from "../FormattedTime";
+import { CommentByline, commentRowClass } from "./CommentRow";
 import RichContent from "../RichContent";
 import { parseContent } from "../RichContent/contentOps";
 import { IconEdit, IconTrash, IconLink, IconDotsVertical } from "../icons";
 import { CommentAppearance, CommentItemProps } from "./types";
 import { compareIds } from "../utils/ids";
-import { Editor, useEditor, MentionedPersonLookupFn } from "../RichEditor";
+import { Editor, useEditor } from "../RichEditor";
 import { PrimaryButton, SecondaryButton } from "../Button";
 import { RichEditorHandlers } from "../RichEditor/useEditor";
 import { createTestId } from "../TestableElement";
-import { Reactions } from "../Reactions";
+import { AddReaction, Reactions } from "../Reactions";
 import { useScrollIntoViewOnLoad } from "../utils/useScrollIntoViewOnLoad";
 import { showErrorToast, showSuccessToast } from "../Toasts";
-import type { TaskListInteraction } from "../RichEditor/taskLists";
 import { useCommentVisibility } from "./useCommentVisibility";
 
 function shortName(name: string | undefined): string {
   if (!name) return "";
   const firstPart = name.split(" ")[0];
   return firstPart || "";
-}
-
-function BlackLink({
-  to,
-  underline,
-  children,
-}: {
-  to: string;
-  underline: "hover" | "none";
-  children: React.ReactNode;
-}) {
-  return (
-    <Link to={to} className={`text-content-accent ${underline === "hover" ? "hover:underline" : ""}`}>
-      {children}
-    </Link>
-  );
 }
 
 export function CommentItem({
@@ -67,8 +50,6 @@ export function CommentItem({
 
   useScrollIntoViewOnLoad(comment.id);
 
-  const canAddReaction = Boolean(canComment && onAddReaction);
-
   const handleSaveEdit = async (content: any) => {
     if (editDisabled || (isInline && form.submitting)) return false;
     if (form && form.editComment) {
@@ -80,47 +61,9 @@ export function CommentItem({
     return undefined;
   };
 
-  const handleAddReaction = useCallback(
-    (emoji: string) => {
-      if (onAddReaction) {
-        return onAddReaction(comment.id, emoji);
-      }
-    },
-    [onAddReaction, comment.id],
-  );
-
-  const handleRemoveReaction = useCallback(
-    (reactionId: string) => {
-      if (onRemoveReaction) {
-        return onRemoveReaction(comment.id, reactionId);
-      }
-    },
-    [onRemoveReaction, comment.id],
-  );
-
   const testId = "comment-" + comment.id;
   const isFlat = appearance !== "card";
   const displayName = isFlat ? comment.author.fullName : shortName(comment.author.fullName);
-  const containerClassName = isFlat
-    ? "flex items-start justify-between gap-3 py-3 not-first:border-t border-stroke-base text-content-accent relative"
-    : "flex items-start gap-3 py-4 not-first:border-t border-stroke-base text-content-accent relative bg-surface-dimmed rounded-lg px-4 my-2";
-
-  const author = (
-    <div className="font-bold -mt-0.5">
-      {!isFlat && comment.author.profileLink ? (
-        <BlackLink to={comment.author.profileLink} underline="hover">
-          {displayName}
-        </BlackLink>
-      ) : (
-        displayName
-      )}
-    </div>
-  );
-  const timestamp = (
-    <span className={isInline ? "text-content-dimmed text-xs" : "text-content-dimmed text-sm"}>
-      <FormattedTime {...formattedTimePreferences} time={comment.insertedAt} format="relative" />
-    </span>
-  );
   const menu = !showEditForm && (
     <CommentMenu
       comment={comment}
@@ -134,7 +77,8 @@ export function CommentItem({
 
   return (
     <div
-      className={isInline ? `group/comment ${containerClassName}` : containerClassName}
+      data-comment-row
+      className={`group/comment text-content-accent ${commentRowClass}`}
       data-test-id={testId}
       id={comment.id}
       ref={visibilityRef}
@@ -144,17 +88,20 @@ export function CommentItem({
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className={isInline ? "flex items-start justify-between gap-2" : "flex items-center justify-between"}>
-          {isInline ? (
-            <div className="min-w-0">
-              {author}
-              {timestamp}
-            </div>
-          ) : (
-            author
-          )}
-          <div className={isInline ? "flex items-center gap-2 shrink-0" : "flex items-center gap-2"}>
-            {!isInline && timestamp}
+        <div className="flex items-start justify-between gap-2 mb-0.5">
+          <CommentByline timestamp={comment.insertedAt} formattedTimePreferences={formattedTimePreferences}>
+            {!isFlat && comment.author.profileLink ? (
+              <BlackLink to={comment.author.profileLink} underline="hover">
+                {displayName}
+              </BlackLink>
+            ) : (
+              displayName
+            )}
+          </CommentByline>
+          <div className="flex items-center gap-1 shrink-0">
+            {!showEditForm && canComment && onAddReaction && (
+              <AddReaction subtle size={20} onAddReaction={(emoji) => onAddReaction(comment.id, emoji)} />
+            )}
             {isInline ? (
               <div className="flex items-center opacity-0 pointer-events-none group-hover/comment:opacity-100 group-hover/comment:pointer-events-auto group-focus-within/comment:opacity-100 group-focus-within/comment:pointer-events-auto [&:has([data-state=open])]:opacity-100 [&:has([data-state=open])]:pointer-events-auto [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto">
                 {menu}
@@ -175,23 +122,31 @@ export function CommentItem({
             localDraftKey={form.editCommentDraftKey?.(comment.id)}
           />
         ) : (
-          <CommentViewMode
-            content={parsedContent}
-            taskList={
-              onTaskItemChange
-                ? {
-                    canEdit: canComment && !editDisabled && (canManageComments || isOwnComment),
-                    onChange: (change) => onTaskItemChange(comment.id, change),
-                  }
-                : { canEdit: false }
-            }
-            mentionedPersonLookup={richTextHandlers.mentionedPersonLookup}
-            reactions={comment.reactions}
-            currentUserId={currentUserId}
-            canAddReaction={canAddReaction}
-            onAddReaction={handleAddReaction}
-            onRemoveReaction={handleRemoveReaction}
-          />
+          <>
+            <RichContent
+              content={parsedContent}
+              taskList={
+                onTaskItemChange
+                  ? {
+                      canEdit: canComment && !editDisabled && (canManageComments || isOwnComment),
+                      onChange: (change) => onTaskItemChange(comment.id, change),
+                    }
+                  : { canEdit: false }
+              }
+              mentionedPersonLookup={richTextHandlers.mentionedPersonLookup}
+            />
+            {comment.reactions.length > 0 && (
+              <div className="mt-1.5">
+                <Reactions
+                  grouped
+                  locale={formattedTimePreferences.locale}
+                  reactions={comment.reactions}
+                  currentPersonId={currentUserId}
+                  onRemoveReaction={onRemoveReaction ? (id) => onRemoveReaction(comment.id, id) : undefined}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
@@ -247,7 +202,8 @@ export function CommentMenu({
   return (
     <Menu
       size="small"
-      ariaLabel={appearance === "inline" ? t("Options") : undefined}
+      ariaLabel={t("Options")}
+      triggerClassName="!p-1"
       triggerIcon={appearance === "inline" ? IconDotsVertical : undefined}
       testId={isFlat ? "comment-options" : createTestId("comment-menu", comment.id)}
     >
@@ -284,48 +240,6 @@ export function CommentMenu({
         </>
       )}
     </Menu>
-  );
-}
-
-interface CommentViewModeProps {
-  content: any;
-  taskList: TaskListInteraction;
-  mentionedPersonLookup: MentionedPersonLookupFn;
-  reactions: Reactions.Reaction[];
-  currentUserId?: string;
-  canAddReaction: boolean;
-  onAddReaction?: (emoji: string) => void | Promise<void>;
-  onRemoveReaction?: (reactionId: string) => void | Promise<void>;
-}
-
-function CommentViewMode({
-  content,
-  taskList,
-  mentionedPersonLookup,
-  reactions,
-  currentUserId,
-  canAddReaction,
-  onAddReaction,
-  onRemoveReaction,
-}: CommentViewModeProps) {
-  const shouldShowReactions = reactions.length > 0 || canAddReaction;
-
-  return (
-    <div>
-      <div className="mb-2">
-        <RichContent content={content} mentionedPersonLookup={mentionedPersonLookup} taskList={taskList} />
-      </div>
-      {shouldShowReactions && (
-        <Reactions
-          reactions={reactions}
-          size={20}
-          canAddReaction={canAddReaction}
-          currentPersonId={currentUserId}
-          onAddReaction={onAddReaction}
-          onRemoveReaction={onRemoveReaction}
-        />
-      )}
-    </div>
   );
 }
 

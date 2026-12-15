@@ -3,7 +3,7 @@ import React from "react";
 
 import { LinkPage } from "./index";
 import type { LinkPage as LinkPageTypes } from "./types";
-import type { CommentSectionProps } from "../CommentSection";
+import { exampleConversation, useStoryComments } from "../utils/storybook/useStoryComments";
 import { defaultFormattedTimePreferences } from "../FormattedTime";
 import { IconEdit } from "../icons";
 import { CurrentSubscriptions, SubscribersSelector } from "../Subscriptions";
@@ -70,37 +70,12 @@ const reactionsProps = {
   onRemoveReaction: async (id: string) => console.log("remove", id),
 };
 
-const commentsProps: CommentSectionProps = {
-  items: [
-    {
-      type: "comment",
-      value: {
-        id: "comment-1",
-        content: JSON.stringify(asRichText("Useful reference — thanks!")),
-        author: {
-          id: commentAuthor.id,
-          fullName: commentAuthor.fullName,
-          avatarUrl: commentAuthor.avatarUrl ?? null,
-          profileLink: "#",
-        },
-        insertedAt: "2026-05-14T10:00:00Z",
-        reactions: [],
-      },
-    },
-  ],
-  currentUser: {
-    id: author.id,
-    fullName: author.fullName,
-    avatarUrl: author.avatarUrl ?? null,
-    profileLink: "#",
-  },
-  canComment: true,
-  onAddComment: async () => true,
-  onEditComment: async () => true,
-  onDeleteComment: async () => undefined,
-  richTextHandlers,
-  formattedTimePreferences: defaultFormattedTimePreferences,
-};
+const conversation = exampleConversation(
+  author,
+  commentAuthor,
+  "Which section should we use for the launch page?",
+  "The examples under Typography show the heading sizes.",
+);
 
 const baseProps = {
   pageTitle: "Design Spec",
@@ -133,7 +108,7 @@ export const Default: Story = {
         },
       ]}
       reactions={reactionsProps}
-      comments={commentsProps}
+      comments={useStoryComments(author, conversation)}
       subscriptions={subscriptionsProps}
       deleteModal={{
         isOpen: false,

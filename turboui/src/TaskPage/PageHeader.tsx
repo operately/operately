@@ -27,7 +27,7 @@ export function PageHeader(props: TaskPage.ContentState) {
   return (
     <div className="mt-4">
       {props.parent && (
-        <div className={showCheckbox ? "ms-11 md:ms-[3.25rem]" : undefined}>
+        <div className={showCheckbox ? "ms-10" : undefined}>
           {props.parent.path ? (
             <DimmedLink
               to={props.parent.path}

@@ -51,6 +51,7 @@ export interface TaskStatusChangeActivity {
   type: "task_status_updating";
   author: Person;
   insertedAt: string;
+  selfAssigned?: boolean;
   fromStatus: Status | null;
   toStatus: Status | null;
   taskName: string;
