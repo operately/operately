@@ -87,6 +87,22 @@ defmodule OperatelyWeb.Api.Projects.MilestonesTest do
       assert task1.milestone.id == Paths.milestone_id(ctx.milestone)
     end
 
+    test "it lists tasks by creation time, with task ID breaking ties", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+      [lower_id, higher_id, oldest] = Enum.sort_by([ctx.task1, ctx.task2, ctx.task3], & &1.id)
+
+      for task <- [lower_id, higher_id] do
+        task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00.000000]) |> Repo.update!()
+      end
+
+      oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00.000000]) |> Repo.update!()
+      {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: [Paths.task_id(higher_id)]})
+
+      assert {200, %{tasks: tasks}} = query(ctx.conn, [:projects, :list_milestone_tasks], %{milestone_id: Paths.milestone_id(ctx.milestone)})
+      assert Enum.map(tasks, & &1.id) == Enum.map([oldest, lower_id, higher_id], &Paths.task_id/1)
+      assert Enum.all?(tasks, &(&1.milestone.tasks_ordering_state == [Paths.task_id(higher_id)]))
+    end
+
     test "it returns tasks for space members with view access", ctx do
       ctx =
         ctx

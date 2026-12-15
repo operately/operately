@@ -372,7 +372,7 @@ defmodule Operately.MD.Project do
 
   defp group_tasks_by_milestone(tasks) when is_list(tasks) do
     tasks
-    |> Enum.sort_by(&(&1.inserted_at || ~N[0001-01-01 00:00:00]))
+    |> Operately.Tasks.Task.sort_by_creation()
     |> Enum.group_by(& &1.milestone_id)
   end
 

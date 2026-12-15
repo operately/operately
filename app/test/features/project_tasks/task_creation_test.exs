@@ -6,14 +6,26 @@ defmodule Operately.Features.ProjectTasks.TaskCreationTest do
 
   @tag login_as: :contributor
 
-  feature "create task from milestone page", ctx do
+  feature "tasks created on the milestone page keep their order in both lists", ctx do
+    titles = ["Review design", "Draft copy", "Publish site"]
+
     ctx
     |> Steps.assert_contributor_has_edit_access()
     |> Steps.visit_milestone_page()
-    |> Steps.add_task_from_milestone_page("Task 1")
-    |> Steps.assert_task_added("Task 1")
-    |> Steps.open_task_slide_in("Task 1")
-    |> Steps.assert_task_slide_in_open("Task 1")
+    |> Steps.add_task_from_milestone_page("Review design")
+    |> Steps.assert_task_added("Review design")
+    |> Steps.enter_task_on_milestone_page("Draft copy")
+    |> Steps.assert_task_added("Draft copy")
+    |> Steps.enter_task_on_milestone_page("Publish site")
+    |> Steps.assert_task_added("Publish site")
+    |> Steps.assert_task_row_order(titles)
+    |> Steps.open_task_slide_in("Publish site")
+    |> Steps.assert_task_slide_in_open("Publish site")
+    |> Steps.visit_project_page()
+    |> Steps.go_to_tasks_tab()
+    |> Steps.assert_task_row_order(titles)
+    |> Steps.visit_milestone_page()
+    |> Steps.assert_task_row_order(titles)
   end
 
   @tag login_as: :contributor
