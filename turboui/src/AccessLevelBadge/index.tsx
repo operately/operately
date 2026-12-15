@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import classNames from "../utils/classnames";
 
-const PERMISSION_LEVELS = {
+export const PERMISSION_LEVELS = {
   FULL_ACCESS: 100,
   ADMIN_ACCESS: 90,
   EDIT_ACCESS: 70,

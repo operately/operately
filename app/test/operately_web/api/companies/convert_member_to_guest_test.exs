@@ -30,6 +30,14 @@ defmodule OperatelyWeb.Api.Companies.ConvertMemberToGuestTest do
       assert {200, _} = request(ctx, ctx.member)
     end
 
+    test "admins cannot convert an owner to an outside collaborator", ctx do
+      ctx = Factory.log_in_person(ctx, :admin)
+
+      assert {403, _} = request(ctx, ctx.owner)
+      assert Repo.reload(ctx.owner).type == ctx.owner.type
+      assert Operately.Companies.Company.is_owner?(ctx.company, ctx.owner)
+    end
+
     test "company owners can convert team members to outside collaborators", ctx do
       ctx = Factory.log_in_person(ctx, :owner)
 
