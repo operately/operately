@@ -17,6 +17,12 @@ defmodule Operately.CompanyTransfers.Export.FileDiscovery do
     "project_template_resource_files" => ["blob_id", "preview_blob_id"]
   }
 
+  def direct_blob_fields(table), do: Map.get(@direct_blob_fields, table, [])
+
+  def rich_text_blob_ids(value) do
+    if RichContent.tiptap_document?(value), do: RichContent.find_blob_ids(value), else: []
+  end
+
   def discover(%{"tables" => tables}) when is_list(tables), do: discover(tables)
 
   def discover(tables) when is_list(tables) do
@@ -90,19 +96,10 @@ defmodule Operately.CompanyTransfers.Export.FileDiscovery do
 
       Enum.flat_map(rows, fn row ->
         Enum.flat_map(map_fields, fn field ->
-          case Map.get(row, field) do
-            value when is_map(value) ->
-              if RichContent.tiptap_document?(value) do
-                value
-                |> RichContent.Blob.find_ids()
-                |> Enum.map(fn blob_id -> %{table: table, row_id: row["id"], column: field, blob_id: blob_id} end)
-              else
-                []
-              end
-
-            _ ->
-              []
-          end
+          row
+          |> Map.get(field)
+          |> rich_text_blob_ids()
+          |> Enum.map(fn blob_id -> %{table: table, row_id: row["id"], column: field, blob_id: blob_id} end)
         end)
       end)
     end)

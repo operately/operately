@@ -36,6 +36,7 @@ defmodule OperatelyWeb.Api.Mutations.CreateBlobTest do
 
       blob = Operately.Blobs.get_blob!(blob.id)
       assert blob.storage_type != nil
+      assert blob.attachment_state == :fresh
       assert blob.purpose == :company_file
       assert blob.account_id == nil
     end

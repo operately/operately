@@ -23,6 +23,28 @@ defmodule Operately.Release do
     {:ok, _, _} = Ecto.Migrator.with_repo(repo(), &Ecto.Migrator.run(&1, :up, all: true))
   end
 
+  @doc """
+  Print aggregate blob usage from one read-only database snapshot.
+
+      bin/operately eval 'Operately.Release.blob_inventory()'
+  """
+  def blob_inventory do
+    load_app()
+
+    {:ok, {:ok, counts}, _} =
+      Ecto.Migrator.with_repo(repo(), fn repo ->
+        repo.transaction(
+          fn ->
+            repo.query!("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+            Operately.Blobs.Inventory.count_references()
+          end,
+          timeout: :infinity
+        )
+      end)
+
+    IO.puts(Jason.encode!(counts))
+  end
+
   def seed_preview do
     load_app()
     {:ok, _} = Application.ensure_all_started(@app)

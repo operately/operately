@@ -13,6 +13,7 @@ defmodule Operately.Blobs.Blob do
 
     field :purpose, Ecto.Enum, values: @purposes, default: :company_file
     field :status, Ecto.Enum, values: [:pending, :uploaded, :deleted]
+    field :attachment_state, Ecto.Enum, values: [:legacy, :fresh, :claimed], default: :legacy
     field :storage_type, Ecto.Enum, values: [:s3, :local]
 
     field :filename, :string
