@@ -809,8 +809,9 @@ defmodule OperatelyWeb.Api.Tasks do
 
     def update_task_description(multi, description) do
       multi
-      |> Ecto.Multi.update(:updated_task, fn %{task: task} ->
+      |> Ecto.Multi.update(:updated_task, fn %{me: me, task: task} ->
         Operately.Tasks.Task.changeset(task, %{description: description})
+        |> Operately.Blobs.Attachments.track(me)
       end)
       |> Ecto.Multi.merge(fn changes ->
         Ecto.Multi.new()
@@ -1010,6 +1011,7 @@ defmodule OperatelyWeb.Api.Tasks do
             status: status.value,
             closed_at: closed_at_for_status(status)
           })
+          |> Operately.Blobs.Attachments.track(changes.me)
           |> Repo.insert()
         end
       end)
@@ -1206,6 +1208,9 @@ defmodule OperatelyWeb.Api.Tasks do
 
         {:error, _failed_operation, {:not_found, message}, _changes} ->
           {:error, :not_found, message}
+
+        {:error, step, %Ecto.Changeset{}, _changes} when step in [:updated_task, :new_task] ->
+          {:error, :bad_request}
 
         {:error, _failed_operation, :not_found, _changes} ->
           {:error, :not_found}

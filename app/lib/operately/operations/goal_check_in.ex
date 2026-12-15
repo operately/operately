@@ -43,6 +43,7 @@ defmodule Operately.Operations.GoalCheckIn do
           end
 
         Update.changeset(changeset_attrs)
+        |> Operately.Blobs.Attachments.track(author)
       end)
       |> SubscriptionList.update(:update)
       |> maybe_update_goal(goal, attrs)

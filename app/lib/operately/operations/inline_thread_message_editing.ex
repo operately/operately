@@ -11,7 +11,7 @@ defmodule Operately.Operations.InlineThreadMessageEditing do
     |> SharedSteps.require_open_thread()
     |> SharedSteps.lock_message(message)
     |> SharedSteps.validate_content(content)
-    |> Multi.update(:updated_message, fn %{message: locked} -> Comment.changeset(locked, %{content: content}) end)
+    |> Multi.update(:updated_message, fn %{message: locked} -> Comment.changeset(locked, %{content: content}) |> Operately.Blobs.Attachments.track(author) end)
     |> SharedSteps.preload_thread(:thread)
     |> Repo.transaction()
     |> SharedSteps.result(:loaded_thread)

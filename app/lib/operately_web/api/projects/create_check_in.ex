@@ -44,6 +44,7 @@ defmodule OperatelyWeb.Api.Projects.CreateCheckIn do
       {:error, :check_permissions, _} -> {:error, :forbidden}
       {:error, :operation, %{error: :scheduled_at_must_be_in_the_future}} ->
         {:error, :bad_request, gettext("Scheduled time must be in the future")}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

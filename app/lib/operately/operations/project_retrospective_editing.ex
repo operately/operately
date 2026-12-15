@@ -14,10 +14,14 @@ defmodule Operately.Operations.ProjectRetrospectiveEditing do
   end
 
   defp execute(author, retrospective, attrs) do
+    changeset =
+      Retrospective.changeset(retrospective, %{
+        content: attrs.content,
+      })
+      |> Operately.Blobs.Attachments.track(author)
+
     Multi.new()
-    |> Multi.update(:retrospective, Retrospective.changeset(retrospective, %{
-      content: attrs.content,
-    }))
+    |> Multi.update(:retrospective, changeset)
     |> Multi.update(:project, Project.changeset(retrospective.project, %{
       success_status: attrs.success_status,
     }))

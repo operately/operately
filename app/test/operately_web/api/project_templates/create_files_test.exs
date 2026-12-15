@@ -27,9 +27,9 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateFilesTest do
   end
 
   test "creates files in their parent folder and returns them in input order", ctx do
-    uploaded = %{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded}
-    second_blob = Operately.BlobsFixtures.blob_fixture(uploaded)
-    preview = Operately.BlobsFixtures.blob_fixture(uploaded)
+    ctx = ctx |> Factory.add_blob(:second_blob) |> Factory.add_blob(:preview)
+    {:ok, second_blob} = Operately.Blobs.finalize_upload(ctx.second_blob)
+    {:ok, preview} = Operately.Blobs.finalize_upload(ctx.preview)
 
     assert {200, %{files: [first, second]}} =
              request(ctx, %{
@@ -66,6 +66,14 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateFilesTest do
     assert Repo.aggregate(from(n in ResourceNode, where: n.project_template_id == ^ctx.template.id and n.type == :file), :count) == 1
   end
 
+  test "cannot reuse an upload or claim another member's upload", ctx do
+    ctx = ctx |> Factory.add_company_member(:other) |> Factory.add_blob(:other_blob, :other)
+    {:ok, _} = Operately.Blobs.finalize_upload(ctx.other_blob)
+    assert {400, _} = request(%{ctx | blob: ctx.other_blob})
+    assert {200, _} = request(ctx)
+    assert {400, _} = request(ctx)
+  end
+
   test "rejects foreign uploads, previews, and parent folders", ctx do
     other_company = Operately.CompaniesFixtures.company_fixture(%{company_name: "Other company"})
     other_person = Operately.PeopleFixtures.person_fixture(%{company_id: other_company.id})
@@ -97,6 +105,8 @@ defmodule OperatelyWeb.Api.ProjectTemplates.CreateFilesTest do
     test "returns #{@test.expected} for #{@test.permissions}", ctx do
       ctx = ctx |> Factory.add_space_member(:requester, :space, permissions: @test.permissions) |> Factory.log_in_person(:requester)
 
+      ctx = Factory.add_blob(ctx, :blob, :requester)
+      {:ok, _} = Operately.Blobs.finalize_upload(ctx.blob)
       assert {code, _} = request(ctx)
       assert code == @test.expected
     end

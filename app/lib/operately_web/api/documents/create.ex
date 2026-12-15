@@ -63,5 +63,11 @@ defmodule OperatelyWeb.Api.Documents.Create do
   end
 
   defp load_copied_document(_, nil), do: {:ok, nil}
-  defp load_copied_document(me, id), do: Document.get(me, id: id)
+
+  defp load_copied_document(me, id) do
+    with {:ok, document} <- Document.get(me, id: id),
+         {:ok, :allowed} <- check_draft_access(document, me) do
+      {:ok, document}
+    end
+  end
 end

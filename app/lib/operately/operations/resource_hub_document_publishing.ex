@@ -28,7 +28,7 @@ defmodule Operately.Operations.ResourceHubDocumentPublishing do
 
   defp publish_multi(author, original_document, locked, attrs) do
     Multi.new()
-    |> update_document(locked, attrs)
+    |> update_document(author, locked, attrs)
     |> insert_created_version(author)
     |> Multi.run(:subscription_list, fn _, changes ->
       load_and_maybe_update_subscriptions(changes.document.id, attrs)
@@ -41,7 +41,7 @@ defmodule Operately.Operations.ResourceHubDocumentPublishing do
     |> insert_activity(author, original_document)
   end
 
-  defp update_document(multi, document, attrs) do
+  defp update_document(multi, author, document, attrs) do
     next_version = (Repo.aggregate(Ecto.assoc(document, :versions), :max, :version_number) || 0) + 1
 
     updates =
@@ -49,7 +49,7 @@ defmodule Operately.Operations.ResourceHubDocumentPublishing do
       |> maybe_put(:name, attrs[:name])
       |> maybe_put(:content, attrs[:content])
 
-    Multi.update(multi, :document, Document.changeset(document, updates))
+    Multi.update(multi, :document, Document.changeset(document, updates) |> Operately.Blobs.Attachments.track(author))
   end
 
   defp insert_created_version(multi, author) do
@@ -62,6 +62,7 @@ defmodule Operately.Operations.ResourceHubDocumentPublishing do
         editor_id: author.id,
         origin: :created
       })
+      |> Operately.Blobs.Attachments.snapshot(changes.document)
     end)
   end
 

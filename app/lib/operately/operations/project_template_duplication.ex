@@ -22,7 +22,10 @@ defmodule Operately.Operations.ProjectTemplateDuplication do
   def run(%__MODULE__{} = params) do
     Multi.new()
     |> Multi.run(:copy_plan, fn repo, _changes -> build_plan(repo, params) end)
-    |> Multi.insert(:template, fn %{copy_plan: plan} -> ProjectTemplate.changeset(plan.target, plan.template_attrs) end)
+    |> Multi.insert(:template, fn %{copy_plan: plan} ->
+      ProjectTemplate.changeset(plan.target, plan.template_attrs)
+      |> Operately.Blobs.Attachments.copy(%ProjectTemplate{id: params.template_id})
+    end)
     |> Multi.run(:template_children, fn repo, %{copy_plan: plan, template: template} -> Inserter.insert(repo, plan, template) end)
     |> Repo.transaction()
     |> extract_result()
@@ -224,6 +227,7 @@ defmodule Operately.Operations.ProjectTemplateDuplication do
             tasks_ordering_state: planned.tasks_ordering_state,
             tasks_kanban_state: planned.tasks_kanban_state
           })
+          |> Operately.Blobs.Attachments.copy(planned.source)
         end,
         repo,
         :milestone
@@ -245,6 +249,7 @@ defmodule Operately.Operations.ProjectTemplateDuplication do
             reminders: Enum.map(planned.source.reminders, &reminder_attrs/1),
             task_status: planned.task_status
           })
+          |> Operately.Blobs.Attachments.copy(planned.source)
         end,
         repo,
         :task
@@ -294,6 +299,7 @@ defmodule Operately.Operations.ProjectTemplateDuplication do
             body: planned.source.body,
             position: planned.source.position
           })
+          |> Operately.Blobs.Attachments.copy(planned.source)
         end,
         repo,
         :discussion

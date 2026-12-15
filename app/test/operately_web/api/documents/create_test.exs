@@ -25,6 +25,23 @@ defmodule OperatelyWeb.Api.Documents.CreateTest do
       |> Factory.log_in_person(:actor)
     end
 
+    test "web and external requests cannot claim another member's file or copy a private draft", ctx do
+      ctx =
+        ctx
+        |> Factory.add_blob(:other)
+        |> Factory.add_document(:draft, :hub, state: :draft)
+        |> Factory.add_api_token(:token, :actor, read_only: false)
+
+      {:ok, blob} = Operately.Blobs.finalize_upload(ctx.other)
+      node = %{"type" => "blob", "attrs" => %{"id" => Paths.blob_id(blob), "src" => Operately.Blobs.Blob.url(blob)}}
+      inputs = %{resource_hub_id: ctx.hub.id, name: "Document", content: Jason.encode!(%{"type" => "doc", "content" => [node]})}
+
+      assert {404, _} = mutation(ctx.conn, [:documents, :create], inputs)
+      assert {404, _} = external_mutation(ctx.conn, ctx.token, "documents/create", inputs)
+      assert {404, _} = mutation(ctx.conn, [:documents, :create], Map.merge(inputs, %{content: "{}", copied_document_id: ctx.draft.id}))
+      assert Repo.reload!(blob).attachment_state == :fresh
+    end
+
     for destination <- [:foreign, :inaccessible, :accessible_other_hub, :missing] do
       @destination destination
 

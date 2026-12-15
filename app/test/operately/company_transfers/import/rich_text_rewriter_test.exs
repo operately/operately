@@ -227,7 +227,7 @@ defmodule Operately.CompanyTransfers.Import.RichTextRewriterTest do
              RichTextRewriter.rewrite_row_mentions(row, "resource_documents", translation_plan(%{}), map_fields_for("resource_documents"))
   end
 
-  test "strips blob nodes whose ids have no translation" do
+  test "strips malformed and untranslated blob nodes while keeping valid attachments" do
     missing_blob_id = Ecto.UUID.generate()
     translated_blob_id = Ecto.UUID.generate()
     destination_blob_id = Ecto.UUID.generate()
@@ -237,6 +237,8 @@ defmodule Operately.CompanyTransfers.Import.RichTextRewriterTest do
         "type" => "doc",
         "content" => [
           %{"type" => "paragraph", "content" => [%{"type" => "text", "text" => "before"}]},
+          %{"type" => "blob", "attrs" => %{"id" => ""}},
+          %{"type" => "blob"},
           %{
             "type" => "blob",
             "attrs" => %{

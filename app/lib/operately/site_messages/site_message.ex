@@ -27,5 +27,8 @@ defmodule Operately.SiteMessages.SiteMessage do
     |> cast(attrs, @fields)
     |> validate_required([:title, :description, :all_companies, :active])
     |> validate_length(:title, min: 1, max: 200)
+    |> validate_change(:description, fn field, content ->
+      if Operately.RichContent.find_blob_ids(content) == [], do: [], else: [{field, "is invalid"}]
+    end)
   end
 end

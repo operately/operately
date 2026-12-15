@@ -136,6 +136,7 @@ defmodule Operately.Operations.AccountDeleting do
       suspended_at: DateTime.utc_now() |> DateTime.truncate(:second),
       avatar_blob_id: nil
     )
+    |> Operately.Blobs.Attachments.track(nil)
   end
 
   defp account_changeset(account) do

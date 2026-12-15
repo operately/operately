@@ -25,7 +25,7 @@ Enforce these rules in shared backend operations across web, API, MCP and CLI. U
 | PR | Scope and acceptance |
 | --- | --- |
 | 1. Attachment schema **(resolved)** [#6154](https://github.com/operately/operately/pull/6154) | Add `blob_attachments` and track fresh uploads separately from legacy files. |
-| 2. Attachment writes | Cover all rich-text writers, copies, restores and imports. Test concurrent claims, edits by another author, removal and rollback. |
+| 2. Attachment writes **(resolved)** | Cover all rich-text writers, copies, restores and imports. Test concurrent claims, edits by another author, removal and rollback. |
 | 3. Backfill | Discover references in resumable batches without moving files. Log counts for single, shared, missing and unreferenced blobs during the migration. Verify only authorized uploads and copies. Report unresolved references for review. Test reruns and concurrent edits. |
 | 4. Private downloads | Enforce parent access on `/blobs/:id`. Test both storage providers, shared files, revoked access, deleted parents and cross-company denial. |
 | 5. Public attachments | Enforce document-specific checks. Test valid sharing, removed attachments, unverified legacy references, history and link revocation. |

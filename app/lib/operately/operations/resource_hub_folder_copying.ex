@@ -44,7 +44,7 @@ defmodule Operately.Operations.ResourceHubFolderCopying do
     |> Repo.transaction()
     |> OperatelyWeb.Api.Subscriptions.ProjectUpdated.broadcast_result(dest_resource_hub.project_id)
     |> case do
-      {:error, :scope, :not_found, _} -> {:error, :not_found}
+      {:error, _step, :not_found, _} -> {:error, :not_found}
       result -> Repo.extract_result(result, :new_folder)
     end
   end

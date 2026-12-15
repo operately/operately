@@ -59,6 +59,7 @@ defmodule OperatelyWeb.Api.Documents.RestoreVersion do
       {:error, :operation, %{error: :not_found}} ->
         {:error, :not_found}
 
+      {:error, :operation, %{error: %Ecto.Changeset{}}} -> {:error, :bad_request}
       {:error, :operation, _} ->
         {:error, :internal_server_error}
 

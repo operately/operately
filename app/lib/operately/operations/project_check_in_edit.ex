@@ -21,7 +21,7 @@ defmodule Operately.Operations.ProjectCheckInEdit do
 
       Multi.new()
       |> set_if_full_edit_allowed(project, check_in)
-      |> update_check_in(check_in, attrs)
+      |> update_check_in(author, check_in, attrs)
       |> maybe_update_project(project, check_in, next_check_in)
       |> Multi.run(:subscription_list, fn _, changes ->
         load_and_maybe_update_subscriptions(changes.check_in.id, attrs)
@@ -52,7 +52,7 @@ defmodule Operately.Operations.ProjectCheckInEdit do
     Multi.put(multi, :full_edit_allowed, unpublished?(check_in.state) or (is_latest and is_in_edit_deadline))
   end
 
-  defp update_check_in(multi, check_in, attrs) do
+  defp update_check_in(multi, author, check_in, attrs) do
     Multi.update(multi, :check_in, fn changes ->
       if changes.full_edit_allowed do
         CheckIn.changeset(check_in, %{
@@ -67,6 +67,7 @@ defmodule Operately.Operations.ProjectCheckInEdit do
           state: state(check_in, attrs)
         })
       end
+      |> Operately.Blobs.Attachments.track(author)
     end)
   end
 

@@ -30,7 +30,7 @@ defmodule Operately.ProjectTemplates.Comments.ReverseCopy do
             position: position
           }
 
-          case repo.insert(Comment.changeset(attrs)) do
+          case repo.insert(Comment.changeset(attrs) |> Operately.Blobs.Attachments.copy(comment)) do
             {:ok, _copied} -> {:cont, {:ok, Map.put(positions, {parent_type, parent_id}, position + 1)}}
             {:error, changeset} -> {:halt, {:error, {:invalid_source_child, :comment, changeset}}}
           end
