@@ -480,7 +480,6 @@ defmodule OperatelyWeb.Api.Tasks do
       |> Steps.validate_assignees(Steps.assignee_ids(inputs))
       |> Steps.create_task(inputs)
       |> Steps.sync_created_task()
-      |> Steps.append_created_task_to_milestone()
       |> Steps.save_activity(:task_adding, fn changes ->
         %{
           company_id: changes.project.company_id,
@@ -606,7 +605,6 @@ defmodule OperatelyWeb.Api.Tasks do
     alias Operately.Operations.Notifications
     alias Operately.Notifications.Subscription
     alias Operately.Operations.Notifications.Subscription, as: SubscriptionOps
-    alias Operately.Tasks.OrderingState
 
     def start_transaction(conn) do
       Ecto.Multi.new()
@@ -980,17 +978,6 @@ defmodule OperatelyWeb.Api.Tasks do
           else
             {:ok, nil}
           end
-        end
-      end)
-    end
-
-    def append_created_task_to_milestone(multi) do
-      Ecto.Multi.run(multi, :updated_milestone, fn _repo, %{validate_milestone: milestone, task: task} ->
-        if milestone && OrderingState.active_task?(task) do
-          ordering = milestone |> OrderingState.active_task_ids() |> OrderingState.add_task(task)
-          Operately.Projects.update_milestone(milestone, %{tasks_ordering_state: ordering})
-        else
-          {:ok, nil}
         end
       end)
     end

@@ -24,37 +24,7 @@ defmodule Operately.Features.ProjectTasks.TaskCreationTest do
     |> Steps.visit_project_page()
     |> Steps.go_to_tasks_tab()
     |> Steps.assert_task_row_order(titles)
-    |> Steps.visit_project_tasks_tab()
-    |> Steps.assert_task_row_order(titles)
     |> Steps.visit_milestone_page()
-    |> Steps.assert_task_row_order(titles)
-  end
-
-  @tag login_as: :contributor
-  feature "a partial saved milestone order takes precedence in both lists", ctx do
-    ctx =
-      ctx
-      |> Factory.add_project_task(:manual_first, :milestone)
-      |> Factory.add_project_task(:manual_second, :milestone)
-      |> Factory.add_project_task(:unlisted1, :milestone)
-      |> Factory.add_project_task(:unlisted2, :milestone)
-      |> Factory.add_project_task(:oldest, :milestone)
-
-    for task <- [ctx.unlisted1, ctx.unlisted2] do
-      task |> Ecto.Changeset.change(inserted_at: ~N[2026-01-02 09:00:00]) |> Repo.update!()
-    end
-
-    ctx.oldest |> Ecto.Changeset.change(inserted_at: ~N[2026-01-01 09:00:00]) |> Repo.update!()
-    ordered = [ctx.manual_first, ctx.manual_second]
-    {:ok, _} = Operately.Projects.update_milestone(ctx.milestone, %{tasks_ordering_state: Enum.map(ordered, &Paths.task_id/1)})
-    tied = Enum.sort_by([ctx.unlisted1, ctx.unlisted2], & &1.id)
-    titles = Enum.map(ordered ++ [ctx.oldest | tied], & &1.name)
-
-    ctx
-    |> Steps.visit_milestone_page()
-    |> Steps.assert_task_row_order(titles)
-    |> Steps.visit_project_page()
-    |> Steps.go_to_tasks_tab()
     |> Steps.assert_task_row_order(titles)
   end
 

@@ -51,7 +51,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.Create do
          {:ok, assignee_id} <- Helpers.decode_optional_id(arguments["assignee_id"]),
          {:ok, description} <- Helpers.markdown_to_rich_text_nullable(conn, arguments["description"]),
          {:ok, due_date} <- Helpers.parse_day_date(arguments["due_date"]) do
-      inputs = %{
+      TaskCreate.call(conn, %{
         type: type,
         id: parent_id,
         milestone_id: milestone_id,
@@ -60,13 +60,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.Create do
         assignee_id: assignee_id,
         description: description,
         due_date: due_date
-      }
-
-      case TaskCreate.call(conn, inputs) do
-        # Keep the milestone ordering update in the API response used by the web app.
-        {:ok, result} -> {:ok, Map.replace(result, :updated_milestone, nil)}
-        error -> error
-      end
+      })
     end
   end
 

@@ -196,10 +196,6 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     |> UI.click(testid: "tab-tasks")
   end
 
-  step :visit_project_tasks_tab, ctx do
-    UI.visit(ctx, Paths.project_path(ctx.company, ctx.project, tab: "tasks"))
-  end
-
   step :go_to_task_page, ctx do
     ctx
     |> UI.visit(Paths.project_task_path(ctx.company, ctx.task))
