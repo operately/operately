@@ -548,7 +548,7 @@ defmodule Operately.Support.Features.SpaceKanbanSteps do
     comment = Keyword.fetch!(opts, :comment)
 
     ctx
-    |> UI.click_text("Write a comment here...")
+    |> UI.click(testid: "add-comment")
     |> UI.fill_rich_text(comment)
     |> UI.click_button("Post")
     |> UI.refute_has(testid: "new-comment-form")

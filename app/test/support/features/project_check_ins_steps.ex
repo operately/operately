@@ -478,7 +478,7 @@ defmodule Operately.Support.Features.ProjectCheckInsSteps do
       end
       |> resolve_acknowledger(ctx)
 
-    ctx |> UI.assert_text("#{person.full_name} acknowledged this check-in")
+    FeedSteps.assert_timeline_acknowledgement(ctx, author: person)
   end
 
   step :assert_acknowledgement_email_sent_to_champion, ctx, %{status: _status, description: _description} do

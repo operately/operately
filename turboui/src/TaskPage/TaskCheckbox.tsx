@@ -32,7 +32,7 @@ export function TaskCheckbox({ status, canEdit, onComplete }: TaskCheckboxProps)
       onClick={handleClick}
       className={classNames(
         "relative flex-shrink-0 rounded-md flex items-center justify-center transition-colors border-2",
-        "w-8 h-8 md:w-10 md:h-10",
+        "size-7 md:mt-1 after:absolute after:-inset-1.5",
         isDone
           ? "border-emerald-500 dark:border-emerald-400 bg-emerald-500 dark:bg-emerald-400 text-white shadow-sm cursor-default"
           : canToggleToDone
@@ -41,7 +41,7 @@ export function TaskCheckbox({ status, canEdit, onComplete }: TaskCheckboxProps)
       )}
       data-test-id="task-quick-complete"
     >
-      {isDone && <IconCheck size={32} stroke={3} className="text-stone-50" />}
+      {isDone && <IconCheck size={22} stroke={3} className="text-stone-50" />}
     </button>
   );
 }

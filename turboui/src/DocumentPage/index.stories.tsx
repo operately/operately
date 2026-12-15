@@ -4,7 +4,7 @@ import React from "react";
 import { DocumentPage } from "./index";
 import { CurrentSubscriptions } from "../Subscriptions";
 import { SubscribersSelector } from "../Subscriptions";
-import type { CommentSectionProps } from "../CommentSection";
+import { exampleConversation, useStoryComments } from "../utils/storybook/useStoryComments";
 import { defaultFormattedTimePreferences } from "../FormattedTime";
 import { createMockRichTextHandlers } from "../utils/storybook/richEditor";
 import { asRichText } from "../utils/storybook/richContent";
@@ -101,37 +101,12 @@ const reactionsProps = {
   onRemoveReaction: async (id: string) => console.log("remove", id),
 };
 
-const commentsProps: CommentSectionProps = {
-  items: [
-    {
-      type: "comment",
-      value: {
-        id: "comment-1",
-        content: JSON.stringify(asRichText("This looks great — thanks for writing it up.")),
-        author: {
-          id: commentAuthor.id,
-          fullName: commentAuthor.fullName,
-          avatarUrl: commentAuthor.avatarUrl ?? null,
-          profileLink: "#",
-        },
-        insertedAt: "2026-05-14T10:00:00Z",
-        reactions: [],
-      },
-    },
-  ],
-  currentUser: {
-    id: author.id,
-    fullName: author.fullName,
-    avatarUrl: author.avatarUrl ?? null,
-    profileLink: "#",
-  },
-  canComment: true,
-  onAddComment: async () => true,
-  onEditComment: async () => true,
-  onDeleteComment: async () => undefined,
-  richTextHandlers,
-  formattedTimePreferences: defaultFormattedTimePreferences,
-};
+const conversation = exampleConversation(
+  author,
+  commentAuthor,
+  "Should we share this guide with the interview panel?",
+  "Yes, I added it to the calendar invite.",
+);
 
 const basePublished = {
   pageTitle: "Interview Guide",
@@ -155,7 +130,7 @@ export const Default: Story = {
       {...basePublished}
       hideDraftActions
       reactions={reactionsProps}
-      comments={commentsProps}
+      comments={useStoryComments(author, conversation)}
       subscriptions={subscriptionsProps}
       copyModal={{
         isOpen: false,
@@ -207,7 +182,7 @@ export const Draft: Story = {
         formattedTimePreferences: defaultFormattedTimePreferences,
       }}
       reactions={reactionsProps}
-      comments={commentsProps}
+      comments={useStoryComments(author, conversation)}
       subscriptions={subscriptionsProps}
       copyModal={{
         isOpen: false,

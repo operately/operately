@@ -18,7 +18,7 @@ import { ActionConfirmation } from "../SlideIn";
 
 export function Sidebar(props: TaskPage.ContentState) {
   return (
-    <div className="sm:col-span-4 space-y-6 hidden sm:block sm:pl-8" data-test-id="task-sidebar">
+    <div className="sm:col-span-4 min-w-0 space-y-[18px] hidden sm:block sm:pl-8" data-test-id="task-sidebar">
       <DueDate {...props} />
       <Reminders {...props} />
       <Assignees {...props} />
@@ -368,6 +368,7 @@ function Milestone(props: TaskPage.ContentState) {
   return (
     <SidebarSection title={t("Milestone")} testId="task-milestone">
       <MilestoneField
+        wrapName
         milestone={props.milestone}
         setMilestone={props.onMilestoneChange}
         readonly={!props.canEdit}

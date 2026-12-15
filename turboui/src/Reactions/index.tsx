@@ -4,6 +4,8 @@ import * as Popover from "../Embedding/Popover";
 import * as React from "react";
 
 import classNames from "../utils/classnames";
+import { formatNumber } from "../utils/formatting";
+import { Tooltip } from "../Tooltip";
 import { Avatar } from "../Avatar";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { IconMoodPlus, IconTrash, IconX } from "../icons";
@@ -27,6 +29,8 @@ export namespace Reactions {
   export interface Props {
     reactions: Reaction[];
     size?: number;
+    grouped?: boolean;
+    locale?: string;
     canAddReaction?: boolean;
     currentPersonId?: string | null;
     onAddReaction?: (emoji: string) => void | Promise<void>;
@@ -37,6 +41,8 @@ export namespace Reactions {
 export function Reactions({
   reactions,
   size = 24,
+  grouped = false,
+  locale,
   canAddReaction = true,
   currentPersonId,
   onAddReaction,
@@ -89,23 +95,34 @@ export function Reactions({
 
   return (
     <div ref={root} className="flex items-start gap-2 flex-wrap">
-      {reactions.map((reaction) => {
-        const isMyReaction = Boolean(currentPersonId && compareIds(reaction.person.id, currentPersonId));
-        const canDeleteReaction = isMyReaction && Boolean(onRemoveReaction);
-
-        return (
-          <ReactionItemComponent
-            key={reaction.id}
-            reaction={reaction}
-            size={size}
-            isInDeleteMode={deleteMode === reaction.id}
-            isMyReaction={isMyReaction}
-            canDelete={canDeleteReaction}
-            onReactionClick={handleReactionClick}
-            onDeleteClick={handleDeleteClick}
-          />
-        );
-      })}
+      {grouped
+        ? groupByEmoji(reactions).map(([emoji, group]) => {
+            const own = group.find((r) => currentPersonId && compareIds(r.person.id, currentPersonId));
+            return (
+              <ReactionCount
+                key={emoji}
+                reactions={group}
+                locale={locale}
+                own={onRemoveReaction ? own : undefined}
+                isInDeleteMode={deleteMode === own?.id}
+                onReactionClick={handleReactionClick}
+                onDeleteClick={handleDeleteClick}
+              />
+            );
+          })
+        : reactions.map((reaction) => (
+            <ReactionItemComponent
+              key={reaction.id}
+              reaction={reaction}
+              size={size}
+              isInDeleteMode={deleteMode === reaction.id}
+              canDelete={Boolean(
+                onRemoveReaction && currentPersonId && compareIds(reaction.person.id, currentPersonId),
+              )}
+              onReactionClick={handleReactionClick}
+              onDeleteClick={handleDeleteClick}
+            />
+          ))}
 
       {showAddReaction && onAddReaction ? <AddReaction size={size} onAddReaction={onAddReaction} /> : null}
     </div>
@@ -116,7 +133,6 @@ interface ReactionItemProps {
   reaction: Reactions.Reaction;
   size: number;
   isInDeleteMode: boolean;
-  isMyReaction: boolean;
   canDelete: boolean;
   onReactionClick: (reactionId: string) => void;
   onDeleteClick: (reactionId: string) => void;
@@ -177,12 +193,81 @@ function ReactionItemComponent({
   );
 }
 
+function groupByEmoji(reactions: Reactions.Reaction[]) {
+  const groups = new Map<string, Reactions.Reaction[]>();
+  for (const reaction of reactions) {
+    const group = groups.get(reaction.emoji);
+    if (group) group.push(reaction);
+    else groups.set(reaction.emoji, [reaction]);
+  }
+  return Array.from(groups);
+}
+
+interface ReactionCountProps extends Pick<ReactionItemProps, "isInDeleteMode" | "onReactionClick" | "onDeleteClick"> {
+  reactions: Reactions.Reaction[];
+  own?: Reactions.Reaction;
+  locale?: string;
+}
+
+function ReactionCount({ reactions, own, locale, isInDeleteMode, onReactionClick, onDeleteClick }: ReactionCountProps) {
+  const { t } = useTranslation();
+  const first = reactions[0];
+  if (!first) return null;
+
+  const testId = `reaction-${first.emoji}-${own?.id ?? first.id}`;
+  const names = reactions.map(({ person }) => person.fullName).join(", ");
+  const content = (
+    <>
+      {first.emoji} <span>{formatNumber(reactions.length, locale)}</span>
+    </>
+  );
+  const labelClass = "inline-flex items-center gap-1 px-2 h-6 rounded-full";
+  return (
+    <Tooltip size="sm" disabled={isInDeleteMode} content={names} className="max-w-xs">
+      <span
+        data-reaction-item
+        className="inline-flex items-center h-6 rounded-full bg-surface-dimmed border border-stroke-base text-xs text-content-base"
+      >
+        {own ? (
+          <UnstyledButton
+            testId={testId}
+            className={`${labelClass} cursor-pointer hover:bg-surface-accent`}
+            onClick={() => onReactionClick(own.id)}
+            aria-expanded={isInDeleteMode}
+          >
+            {content}
+            <span className="sr-only">
+              {names} {t("Click to remove your reaction")}
+            </span>
+          </UnstyledButton>
+        ) : (
+          <span data-test-id={testId} className={labelClass}>
+            {content}
+            <span className="sr-only">{names}</span>
+          </span>
+        )}
+        {own && isInDeleteMode && (
+          <UnstyledButton
+            testId="remove-reaction"
+            ariaLabel={t("Remove reaction")}
+            className="cursor-pointer text-red-500 pe-2"
+            onClick={() => onDeleteClick(own.id)}
+          >
+            <IconTrash size={14} aria-hidden />
+          </UnstyledButton>
+        )}
+      </span>
+    </Tooltip>
+  );
+}
+
 interface AddReactionProps {
+  subtle?: boolean;
   size: number;
   onAddReaction: (emoji: string) => void | Promise<void>;
 }
 
-function AddReaction({ size, onAddReaction }: AddReactionProps) {
+export function AddReaction({ size, onAddReaction, subtle }: AddReactionProps) {
   const { t } = useTranslation();
   const dropdownClassName = classNames(
     "rounded-lg border border-surface-outline z-[100] shadow-xl overflow-hidden bg-surface-base",
@@ -213,7 +298,12 @@ function AddReaction({ size, onAddReaction }: AddReactionProps) {
       <Popover.Trigger
         aria-label={t("Add Reaction")}
         data-test-id="add-reaction"
-        className="text-content-accent cursor-pointer bg-surface-dimmed rounded-full p-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-1"
+        className={classNames(
+          "cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-1",
+          subtle
+            ? "p-[5px] text-content-dimmed hover:text-content-accent hover:bg-surface-dimmed"
+            : "text-content-accent bg-surface-dimmed p-1",
+        )}
       >
         <IconMoodPlus size={size - 2} aria-hidden />
       </Popover.Trigger>

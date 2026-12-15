@@ -1,3 +1,7 @@
+import React from "react";
+import { assertPresent } from "../utils/assertions";
+import { genPeople } from "../utils/storybook/genPeople";
+import { exampleConversation, useStoryComments } from "../utils/storybook/useStoryComments";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { fn } from "storybook/test";
 import { DiscussionPage } from ".";
@@ -29,7 +33,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Published: Story = {};
+const [currentUser, author] = genPeople(2);
+assertPresent(currentUser);
+assertPresent(author);
+const conversation = exampleConversation(
+  currentUser,
+  author,
+  "Is support available on Tuesday?",
+  "Yes, the team confirmed coverage this morning.",
+);
+
+export const Published: Story = {
+  render: (args) => <DiscussionPage {...args} comments={useStoryComments(currentUser, conversation)} />,
+};
 
 const draft = {
   state: "draft" as const,

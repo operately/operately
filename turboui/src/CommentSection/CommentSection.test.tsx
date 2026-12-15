@@ -71,7 +71,11 @@ describe("CommentSection", () => {
     expect(queryByTestId("comment-comment-1")).toBeInTheDocument();
     expect(screen.getByText("Jane Doe")).toBeInTheDocument();
     expect(screen.getByText(/acknowledged this check-in/)).toBeInTheDocument();
+    const acknowledger = queryByTestId("timeline-acknowledgment")?.querySelector("a");
+    expect(acknowledger).toHaveAttribute("href", currentUser.profileLink);
+    expect(acknowledger).toHaveTextContent("Current U.");
     expect(queryByTestId("add-comment")).toBeInTheDocument();
+    expect(queryByTestId("attach-comment-file")).not.toBeInTheDocument();
   });
 
   it("preserves a custom acknowledgement label", () => {

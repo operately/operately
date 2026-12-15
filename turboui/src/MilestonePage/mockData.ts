@@ -104,6 +104,16 @@ export const createMockTimelineItems = (): any[] => [
     },
   },
   {
+    type: "comment" as const,
+    value: {
+      id: "comment-2",
+      author: mockPeople[1],
+      insertedAt: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString(),
+      content: JSON.stringify(asRichTextWithList(["Can we test signing in on mobile before the next review?"])),
+      reactions: [],
+    },
+  },
+  {
     type: "milestone-activity" as const,
     value: {
       id: "activity-5",

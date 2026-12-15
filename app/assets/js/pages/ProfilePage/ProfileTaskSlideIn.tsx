@@ -1,7 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { showErrorToast, TaskBoard, type TaskPage, TaskSlideIn } from "turboui";
+import { showErrorToast, TaskBoard, type TaskPage, TaskSlideInFrame, TaskSlideInContent } from "turboui";
 
 import Api, { type Person, type Task } from "@/api";
 import { useMe } from "@/contexts/CurrentCompanyContext";
@@ -19,7 +19,15 @@ interface SlideInProps {
   parent?: TaskPage.Parent;
 }
 
-export function ProfileTaskSlideIn({ taskId, close, parent }: SlideInProps) {
+export function ProfileTaskSlideIn(props: SlideInProps) {
+  return (
+    <TaskSlideInFrame isOpen onClose={props.close}>
+      <ProfileTaskContent {...props} />
+    </TaskSlideInFrame>
+  );
+}
+
+function ProfileTaskContent({ taskId, close, parent }: SlideInProps) {
   const { t } = useTranslation();
   const query = useQuery(
     Api.tasks.getQueryOptions({
@@ -43,14 +51,7 @@ export function ProfileTaskSlideIn({ taskId, close, parent }: SlideInProps) {
   if (task?.type === "space" && task.spaceId && task.boardId) {
     return <SpaceTask {...props} task={task} spaceId={task.spaceId} boardId={task.boardId} />;
   }
-  return (
-    <TaskSlideIn
-      isOpen
-      onClose={close}
-      taskPageProps={null}
-      fallback={query.isPending ? t("Loading...") : t("Error")}
-    />
-  );
+  return query.isPending ? t("Loading...") : t("Error");
 }
 
 interface TaskProps {
@@ -95,15 +96,8 @@ function SpaceTask(props: TaskProps & { spaceId: string; boardId: string }) {
     space: { id: props.spaceId },
     boardId: props.boardId,
   });
-  if (!board.data)
-    return (
-      <TaskSlideIn
-        isOpen
-        onClose={props.close}
-        taskPageProps={null}
-        fallback={board.isPending ? t("Loading...") : t("Error")}
-      />
-    );
+  if (!board.data) return board.isPending ? t("Loading...") : t("Error");
+
   return (
     <TaskDetails
       {...props}
@@ -194,5 +188,6 @@ function TaskDetails({
       }
     },
   });
-  return <TaskSlideIn isOpen onClose={close} taskPageProps={details && { ...details, parent }} />;
+  if (!details) return t("Error");
+  return <TaskSlideInContent isOpen taskPageProps={{ ...details, parent }} />;
 }

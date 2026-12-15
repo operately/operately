@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import React, { useMemo } from "react";
+import { compareIds } from "../utils/ids";
 import { TimelineItem } from "./TimelineItem";
 import { CommentInput } from "../CommentSection/CommentInput";
 import * as Types from "./types";
@@ -30,42 +31,7 @@ export function Timeline({
   commentDraftKey,
   formattedTimePreferences,
 }: Timeline.Props) {
-  if (isLoading) {
-    return <TimelineSkeleton />;
-  }
-
-  const filteredItems = useMemo(() => {
-    if (!filters) return items;
-
-    return items.filter((item) => {
-      // Filter by type
-      if (!filters.showComments && item.type === "comment") return false;
-      if (
-        !filters.showActivities &&
-        (item.type === "task-activity" || item.type === "milestone-activity" || item.type === "acknowledgment")
-      )
-        return false;
-
-      // Filter by author
-      if (filters.authorFilter && filters.authorFilter.length > 0) {
-        const authorId = getItemAuthorId(item);
-        if (authorId && !filters.authorFilter.includes(authorId)) return false;
-      }
-
-      // Filter by date range
-      if (filters.dateRange) {
-        const itemDate = getItemDate(item);
-        if (itemDate) {
-          const itemTime = new Date(itemDate).getTime();
-          const startTime = new Date(filters.dateRange.start).getTime();
-          const endTime = new Date(filters.dateRange.end).getTime();
-          if (itemTime < startTime || itemTime > endTime) return false;
-        }
-      }
-
-      return true;
-    });
-  }, [items, filters]);
+  const filteredItems = useMemo(() => visibleTimelineItems(items, filters), [items, filters]);
 
   const mockForm = useMemo(
     () => ({
@@ -81,6 +47,8 @@ export function Timeline({
     }),
     [onAddComment, onEditComment, onAddReaction, onRemoveReaction, commentDraftKey],
   );
+
+  if (isLoading) return <TimelineSkeleton />;
 
   return (
     <div className="flex flex-col">
@@ -117,6 +85,57 @@ export function Timeline({
   );
 }
 
+function matchesFilters(item: Types.TimelineItem, filters?: Types.TimelineFilters) {
+  if (!filters) return true;
+  if (item.type === "comment" ? !filters.showComments : !filters.showActivities) return false;
+
+  if (filters.authorFilter?.length) {
+    const author = item.type === "acknowledgment" ? item.value : item.value.author;
+    if (!filters.authorFilter.includes(author.id)) return false;
+  }
+
+  if (filters.dateRange) {
+    const time = Date.parse(item.type === "acknowledgment" ? item.insertedAt : item.value.insertedAt);
+    if (time < Date.parse(filters.dateRange.start) || time > Date.parse(filters.dateRange.end)) return false;
+  }
+
+  return true;
+}
+
+// Only a task timeline guarantees that adjacent changes belong to the same task.
+function visibleTimelineItems(items: Types.TimelineItem[], filters?: Types.TimelineFilters): Types.TimelineItem[] {
+  const grouped: Types.TimelineItem[] = [];
+  for (const [index, item] of items.entries()) {
+    if (!matchesFilters(item, filters)) continue;
+    const previous = items[index - 1];
+    if (
+      previous === grouped.at(-1) &&
+      previous?.type === "task-activity" &&
+      item.type === "task-activity" &&
+      isSelfAssignmentAndStatus(previous.value, item.value)
+    ) {
+      grouped.pop();
+      grouped.push({ type: "task-activity", value: { ...item.value, selfAssigned: true } });
+    } else {
+      grouped.push(item);
+    }
+  }
+  return grouped;
+}
+
+function isSelfAssignmentAndStatus(
+  first: Types.TaskActivity,
+  next: Types.TaskActivity,
+): next is Types.TaskStatusChangeActivity {
+  if (first.page !== "task" || next.page !== "task") return false;
+  if (first.type !== "task_assignee_updating" || first.action !== "assigned") return false;
+  if (next.type !== "task_status_updating" || !next.toStatus) return false;
+  if (!compareIds(first.author.id, first.assignee.id) || !compareIds(first.author.id, next.author.id)) return false;
+
+  const elapsed = Date.parse(next.insertedAt) - Date.parse(first.insertedAt);
+  return elapsed >= 0 && elapsed <= 60_000;
+}
+
 function EmptyTimeline() {
   const { t } = useTranslation();
   return (
@@ -127,35 +146,6 @@ function EmptyTimeline() {
   );
 }
 
-function getItemAuthorId(item: any): string | null {
-  switch (item.type) {
-    case "comment":
-      return item.value.author?.id || null;
-    case "task-activity":
-    case "milestone-activity":
-      return item.value.author?.id || null;
-    case "acknowledgment":
-      return item.value.id || null;
-    default:
-      return null;
-  }
-}
-
-function getItemDate(item: any): string | null {
-  switch (item.type) {
-    case "comment":
-      return item.value.insertedAt || null;
-    case "task-activity":
-    case "milestone-activity":
-      return item.value.insertedAt || null;
-    case "acknowledgment":
-      return item.insertedAt || null;
-    default:
-      return null;
-  }
-}
-
-function getItemKey(item: any, index: number): string {
-  const id = item.value?.id || item.value?.id || index;
-  return `${item.type}-${id}`;
+function getItemKey(item: Types.TimelineItem, index: number) {
+  return `${item.type}-${item.value.id || index}`;
 }

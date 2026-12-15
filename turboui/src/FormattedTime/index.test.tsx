@@ -39,6 +39,20 @@ describe("FormattedTime", () => {
     jest.clearAllMocks();
   });
 
+  it.each(["en-GB", "fr-FR"])("uses the selected locale for narrow timeline timestamps (%s)", (locale) => {
+    render(
+      <FormattedTime
+        {...defaultFormattedTimePreferences}
+        locale={locale}
+        time={new Date(NOW - 16 * 3600000)}
+        format="relative-compact"
+      />,
+    );
+    expect(
+      screen.getByText(new Intl.RelativeTimeFormat(locale, { style: "narrow" }).format(-16, "hour")),
+    ).toBeInTheDocument();
+  });
+
   it("renders relative time labels without external i18n setup", () => {
     render(
       <FormattedTime {...defaultFormattedTimePreferences} time={new Date(NOW - 5 * 60 * 1000)} format="relative" />,

@@ -8,6 +8,9 @@ import { shortName } from "../Avatar/AvatarWithName";
 import { PrimaryButton, SecondaryButton } from "../Button";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { CommentInputProps, CommentNotificationInfo, Person } from "./types";
+import { IconPaperclip } from "../icons";
+import { useAddFile } from "../ResourceHub/useAddFile";
+import { AddBlobsEditorCommand } from "../RichEditor/Blob/AddBlobsEditorCommand";
 import { Editor, useEditor } from "../RichEditor";
 import { showErrorToast } from "../Toasts";
 import { useDraftActivatedInput } from "./useDraftActivatedInput";
@@ -17,13 +20,15 @@ interface CommentInputActiveProps extends CommentInputProps {
   onBlur: () => void;
   onPost: (content: JSONContent) => Promise<boolean | void>;
   restoredContent?: JSONContent;
+  initialFiles?: File[];
   scrollOnOpen: boolean;
 }
 
 interface CommentInputInactiveProps {
   currentUser: Person;
   compact?: boolean;
-  onClick: () => void;
+  canAttach: boolean;
+  onStart: (files?: File[]) => void;
 }
 
 export function CommentInput({
@@ -42,6 +47,7 @@ export function CommentInput({
   const { active, activate, deactivate } = useDraftActivatedInput(form.commentDraftKey);
   const composerVersion = React.useRef(0);
   const [restoredContent, setRestoredContent] = useState<JSONContent>();
+  const [initialFiles, setInitialFiles] = useState<File[]>();
   const [scrollOnOpen, setScrollOnOpen] = useState(false);
   const mounted = React.useRef(true);
 
@@ -63,6 +69,7 @@ export function CommentInput({
 
   const closeInput = () => {
     setRestoredContent(undefined);
+    setInitialFiles(undefined);
     setScrollOnOpen(false);
     deactivate();
   };
@@ -108,6 +115,7 @@ export function CommentInput({
         onBlur={closeInput}
         onPost={postComment}
         restoredContent={restoredContent}
+        initialFiles={initialFiles}
         scrollOnOpen={scrollOnOpen}
         richTextHandlers={richTextHandlers}
         notificationInfo={notificationInfo}
@@ -124,7 +132,9 @@ export function CommentInput({
     <CommentInputInactive
       currentUser={currentUser}
       compact={compact}
-      onClick={() => {
+      canAttach={!!richTextHandlers.uploadFile && !hideToolbar}
+      onStart={(files) => {
+        setInitialFiles(files);
         setScrollOnOpen(true);
         startComment();
       }}
@@ -132,21 +142,37 @@ export function CommentInput({
   );
 }
 
-function CommentInputInactive({ currentUser, compact, onClick }: CommentInputInactiveProps) {
+function CommentInputInactive({ currentUser, compact, canAttach, onStart }: CommentInputInactiveProps) {
   const { t } = useTranslation();
-  const layout = compact
-    ? "px-3 py-2 mt-2 rounded-lg border border-surface-outline text-content-dimmed"
-    : "py-4 sm:py-6 not-first:border-t border-stroke-base";
+  const { files, selectFiles } = useAddFile();
+
+  React.useEffect(() => {
+    if (files?.length) onStart(files);
+  }, [files, onStart]);
 
   return (
-    <UnstyledButton
-      className={`w-full text-left cursor-pointer flex items-center gap-3 ${layout}`}
-      testId="add-comment"
-      onClick={onClick}
-    >
+    <div className={`flex items-center gap-3 ${compact ? "mt-2" : "py-4 sm:py-6"}`}>
       <Avatar person={currentUser} size={compact ? "small" : "normal"} />
-      {t("Write a comment here...")}
-    </UnstyledButton>
+      <div className="flex min-w-0 flex-1 items-stretch rounded-lg border border-surface-outline bg-surface-base text-sm text-content-dimmed hover:border-content-subtle focus-within:border-content-dimmed">
+        <UnstyledButton
+          className={`min-w-0 flex-1 cursor-text rounded-lg px-3.5 text-left ${compact ? "min-h-9" : "min-h-[46px]"}`}
+          testId="add-comment"
+          onClick={() => onStart()}
+        >
+          {t("Write a comment…")}
+        </UnstyledButton>
+        {canAttach && (
+          <UnstyledButton
+            ariaLabel={t("Add an Image or File")}
+            className="flex w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:text-content-accent"
+            testId="attach-comment-file"
+            onClick={selectFiles}
+          >
+            <IconPaperclip size={17} aria-hidden />
+          </UnstyledButton>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -158,6 +184,7 @@ function CommentInputActive({
   onBlur,
   onPost,
   restoredContent,
+  initialFiles,
   scrollOnOpen,
   richTextHandlers,
   notificationInfo,
@@ -167,7 +194,7 @@ function CommentInputActive({
 }: CommentInputActiveProps) {
   const { t } = useTranslation();
   const composerRef = React.useRef<HTMLDivElement>(null);
-  const [uploading] = useState(false);
+  const filesOnMount = React.useRef(initialFiles);
   const restoreOnMount = React.useRef(restoredContent);
   const posting = React.useRef(false);
   const [pending, setPending] = useState(false);
@@ -175,12 +202,29 @@ function CommentInputActive({
   const editor = useEditor({
     content: "",
     editable: true,
-    placeholder: t("Write a comment here..."),
+    placeholder: t("Write a comment…"),
     handlers: richTextHandlers,
     autoFocus: true,
     className: `${compact ? "min-h-[100px]" : "min-h-[200px]"} px-4 py-3`,
     localDraft: { key: form.commentDraftKey },
   });
+
+  const { uploading } = editor;
+
+  React.useEffect(() => {
+    const files = filesOnMount.current;
+    const { uploadFile } = richTextHandlers;
+    if (!files || !editor.editor || !uploadFile) return;
+    filesOnMount.current = undefined;
+
+    AddBlobsEditorCommand({
+      files,
+      pos: editor.editor.state.selection.from,
+      view: editor.editor.view,
+      uploadFile,
+      continueInParagraph: true,
+    });
+  }, [editor.editor, richTextHandlers.uploadFile]);
 
   React.useLayoutEffect(() => {
     if (scrollOnOpen && editor.editor) {
@@ -244,7 +288,7 @@ function CommentInputActive({
   return (
     <div
       ref={composerRef}
-      className="py-6 not-first:border-t border-stroke-base flex items-start gap-3"
+      className="py-6 flex items-start gap-3"
       data-test-id="new-comment-form"
       data-has-comment-draft={!editor.empty || undefined}
       aria-busy={pending}
@@ -260,7 +304,7 @@ function CommentInputActive({
                 size="xs"
                 onClick={handlePost}
                 loading={form.submitting || uploading || pending}
-                disabled={editor.empty || submitDisabled || pending}
+                disabled={editor.empty || uploading || submitDisabled || pending}
                 testId="post-comment"
               >
                 {uploading ? t("Uploading...") : t("Post")}

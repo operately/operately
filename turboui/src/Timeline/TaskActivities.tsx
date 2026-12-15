@@ -1,10 +1,10 @@
+import { ActivityRow, ActivityAuthor } from "./ActivityRow";
 import { Trans } from "../Translate";
 import i18n from "../i18n";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { shortName } from "../Avatar/AvatarWithName";
 import { BlackLink } from "../Link";
-import FormattedTime from "../FormattedTime";
 import {
   IconUserPlus,
   IconFlag,
@@ -27,30 +27,18 @@ import { capitalizeFirstLetter } from "../utils/strings";
 
 export function TaskActivityItem({ activity, formattedTimePreferences }: TaskActivityProps) {
   return (
-    <div className="flex gap-3 py-1.5 px-4 text-content-subtle text-sm relative">
-      <div className="shrink-0 mt-0.5">
-        <ActivityIcon activity={activity} />
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-baseline gap-1.5">
-          <div className="min-w-0">
-            <ActivityText activity={activity} />
-          </div>
-        </div>
-      </div>
-
-      <div className="shrink-0 mt-0.5">
-        <span className="text-content-subtle text-xs">
-          <FormattedTime {...formattedTimePreferences} time={activity.insertedAt} format="relative" />
-        </span>
-      </div>
-    </div>
+    <ActivityRow
+      icon={<ActivityIcon activity={activity} />}
+      insertedAt={activity.insertedAt}
+      formattedTimePreferences={formattedTimePreferences}
+    >
+      <ActivityText activity={activity} />
+    </ActivityRow>
   );
 }
 
 function ActivityIcon({ activity }: { activity: TaskActivity }) {
-  const iconProps = { size: 12, className: "text-content-subtle" };
+  const iconProps = { size: 14, className: "text-content-subtle" };
 
   switch (activity.type) {
     case "task_assignee_updating":
@@ -84,26 +72,26 @@ function ActivityIcon({ activity }: { activity: TaskActivity }) {
 
 function getStatusIcon(status: TaskStatus | null) {
   if (!status) {
-    return <IconCircle size={12} className="text-gray-500" />;
+    return <IconCircle size={14} className="text-gray-500" />;
   }
   switch (status.color) {
     case "gray":
-      return <IconCircle size={12} className="text-gray-500" />;
+      return <IconCircle size={14} className="text-gray-500" />;
     case "blue":
-      return <IconClockPlay size={12} className="text-blue-500" />;
+      return <IconClockPlay size={14} className="text-blue-500" />;
     case "green":
-      return <IconCircleCheck size={12} className="text-green-500" />;
+      return <IconCircleCheck size={14} className="text-green-500" />;
     case "red":
-      return <IconCircleXCustom size={12} className="text-red-500" />;
+      return <IconCircleXCustom size={14} className="text-red-500" />;
     default:
-      return <IconCircle size={12} className="text-gray-500" />;
+      return <IconCircle size={14} className="text-gray-500" />;
   }
 }
 
 function ActivityText({ activity }: { activity: TaskActivity }) {
   useTranslation();
   const taskName = formatTaskName(activity);
-  const author = <ActivityAuthor activity={activity} />;
+  const author = <ActivityAuthor person={activity.author} />;
 
   switch (activity.type) {
     case "task_assignee_updating":
@@ -159,6 +147,15 @@ function ActivityText({ activity }: { activity: TaskActivity }) {
       );
 
     case "task_status_updating":
+      if (activity.selfAssigned) {
+        return (
+          <Trans
+            i18nKey="<author/> assigned themselves and set the status to {{status}}"
+            values={{ status: formatStatus(activity.toStatus) }}
+            components={{ author }}
+          />
+        );
+      }
       return (
         <span className="text-content-dimmed">
           <Trans
@@ -325,24 +322,6 @@ function ActivityText({ activity }: { activity: TaskActivity }) {
         </span>
       );
   }
-}
-
-function ActivityAuthor({ activity }: { activity: TaskActivity }) {
-  return (
-    <span className="font-medium text-content-dimmed">
-      {activity.author.profileLink ? (
-        <BlackLink
-          to={activity.author.profileLink}
-          underline="hover"
-          className="text-content-dimmed hover:text-content-accent"
-        >
-          {shortName(activity.author.fullName)}
-        </BlackLink>
-      ) : (
-        shortName(activity.author.fullName)
-      )}
-    </span>
-  );
 }
 
 function formatTaskName(activity: TaskActivity): string {
