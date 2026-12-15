@@ -3,7 +3,7 @@ defmodule Operately.ResourceHubs.ResourceHub do
   use Operately.Repo.Getter
 
   alias Operately.Repo.Getter.Profile
-  alias Operately.ResourceHubs.Parent
+  alias Operately.ResourceHubs.{Folder, Parent}
 
   schema "resource_hubs" do
     belongs_to :space, Operately.Groups.Group
@@ -97,11 +97,19 @@ defmodule Operately.ResourceHubs.ResourceHub do
   end
 
   def set_children_count(resource_hubs) when is_list(resource_hubs) do
-    Enum.map(resource_hubs, &set_children_count/1)
+    nodes_by_id =
+      resource_hubs
+      |> Enum.flat_map(& &1.nodes)
+      |> Folder.set_children_count()
+      |> Map.new(&{&1.id, &1})
+
+    Enum.map(resource_hubs, fn hub ->
+      %{hub | nodes: Enum.map(hub.nodes, &Map.fetch!(nodes_by_id, &1.id))}
+    end)
   end
 
   def set_children_count(resource_hub = %__MODULE__{}) do
-    nodes = Operately.ResourceHubs.Folder.set_children_count(resource_hub.nodes)
+    nodes = Folder.set_children_count(resource_hub.nodes)
     Map.put(resource_hub, :nodes, nodes)
   end
 
