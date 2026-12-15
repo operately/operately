@@ -116,4 +116,5 @@ defmodule Operately.Support.Factory do
 
   # blobs
   defdelegate add_blob(ctx, testid, author_name \\ :creator), to: Factory.Blobs
+  defdelegate attach_blob(ctx, blob_name, resource_type, resource_name), to: Factory.Blobs
 end

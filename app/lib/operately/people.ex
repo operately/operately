@@ -174,7 +174,7 @@ defmodule Operately.People do
     end
   end
 
-  def update_person(%Person{} = person, attrs) do
+  def update_person(%Person{} = person, attrs, editor \\ nil) do
     changeset = Person.changeset(person, attrs)
 
     try do
@@ -187,6 +187,7 @@ defmodule Operately.People do
         else
           changeset
         end
+        |> Operately.Blobs.Attachments.track(editor)
       end)
       |> IndexUpdates.enqueue(:search_person, "person", fn changes -> changes.person.id end)
       |> Repo.transaction()

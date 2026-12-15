@@ -87,6 +87,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
 
   defp extract_result({:ok, %{project: project}}), do: {:ok, project}
   defp extract_result({:error, :project, %Ecto.Changeset{errors: [name: error]}, _changes}), do: {:error, {:invalid_name, error}}
+  defp extract_result({:error, :project, %Ecto.Changeset{} = changeset, _}), do: {:error, {:invalid_template, changeset}}
   defp extract_result({:error, :copy_plan, reason, _changes}), do: {:error, reason}
   defp extract_result({:error, :materialized_children, reason, _changes}), do: {:error, reason}
   defp extract_result({:error, step, reason, _changes}), do: {:error, {:project_creation, step, reason}}
@@ -288,6 +289,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
           milestones_ordering_state: plan.milestone_ordering,
           subscription_list_id: changes.subscription_list.id
         })
+        |> Operately.Blobs.Attachments.copy(%Operately.ProjectTemplates.ProjectTemplate{id: plan.source_template_id})
       end)
       |> SubscriptionListOps.update(:project)
     end
@@ -586,7 +588,8 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
                  tasks_ordering_state: planned.tasks_ordering_state,
                  tasks_kanban_state: planned.tasks_kanban_state,
                  subscription_list_id: subscription_list.id
-               }),
+               })
+               |> Operately.Blobs.Attachments.copy(planned.source),
              {:ok, milestone} <- insert_child(repo, changeset, :milestone),
              :ok <- subscribe_milestone_people(repo, subscription_list.id, project) do
           {:cont, {:ok, inserted ++ [milestone]}}
@@ -624,7 +627,8 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
                  closed_at: nil,
                  reopened_at: nil,
                  subscription_list_id: subscription_list.id
-               }),
+               })
+               |> Operately.Blobs.Attachments.copy(planned.source),
              {:ok, task} <- insert_child(repo, changeset, :task),
              :ok <- subscribe_task_creator(subscription_list.id, project.creator_id) do
           {:cont, {:ok, inserted ++ [task]}}
@@ -658,7 +662,8 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
                  body: planned.source.body,
                  state: :published,
                  subscription_list_id: subscription_list.id
-               }),
+               })
+               |> Operately.Blobs.Attachments.copy(planned.source),
              {:ok, inserted_discussion} <- insert_child(repo, changeset, :discussion) do
           {:cont, {:ok, Map.put(discussion_ids, planned.source.id, inserted_discussion.id)}}
         else

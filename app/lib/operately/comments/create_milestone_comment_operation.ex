@@ -21,7 +21,7 @@ defmodule Operately.Comments.CreateMilestoneCommentOperation do
 
   def run(author, milestone, action, open_tasks_resolution, comment_attrs) do
     Multi.new()
-    |> Multi.insert(:comment, Comment.changeset(comment_attrs))
+    |> Multi.insert(:comment, Comment.changeset(comment_attrs) |> Operately.Blobs.Attachments.track(author))
     |> maybe_track_mentions(milestone, action, comment_attrs)
     |> ensure_subscription_step(author, milestone, action)
     |> insert_milestone_comment(milestone, action)
@@ -44,6 +44,7 @@ defmodule Operately.Comments.CreateMilestoneCommentOperation do
 
   defp extract_result({:ok, changes}), do: {:ok, changes.result}
   defp extract_result({:error, _operation, {:bad_request, message}, _changes}), do: {:error, {:bad_request, message}}
+  defp extract_result({:error, :comment, %Ecto.Changeset{} = changeset, _}), do: {:error, changeset}
   defp extract_result(error), do: error
 
   defp maybe_enqueue_milestone(multi, action, milestone_id) when action in ["complete", "reopen"] do

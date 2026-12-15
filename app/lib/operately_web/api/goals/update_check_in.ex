@@ -52,6 +52,7 @@ defmodule OperatelyWeb.Api.Goals.UpdateCheckIn do
       {:error, :operation, %{error: :scheduled_at_must_be_in_the_future}} ->
         {:error, :bad_request, gettext("Scheduled time must be in the future")}
       {:error, :operation, %{error: :stale_state}} -> {:error, :bad_request}
+      {:error, :operation, %{error: %Ecto.Changeset{}}} -> {:error, :bad_request}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

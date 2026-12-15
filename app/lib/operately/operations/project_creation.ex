@@ -87,6 +87,7 @@ defmodule Operately.Operations.ProjectCreation do
         :health => :on_track,
         :subscription_list_id => changes.subscription_list.id
       })
+      |> Operately.Blobs.Attachments.track(%{id: params.creator_id, company_id: params.company_id})
     end)
     |> SubscriptionListOps.update(:project)
   end

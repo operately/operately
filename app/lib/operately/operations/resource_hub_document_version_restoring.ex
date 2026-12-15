@@ -47,12 +47,16 @@ defmodule Operately.Operations.ResourceHubDocumentVersionRestoring do
   defp restore_multi(author, original_document, locked, source) do
     next_version = locked.current_version + 1
 
+    changeset =
+      Document.changeset(locked, %{
+        name: source.title,
+        content: source.content,
+        current_version: next_version
+      })
+      |> Operately.Blobs.Attachments.copy(source)
+
     Multi.new()
-    |> Multi.update(:document, Document.changeset(locked, %{
-      name: source.title,
-      content: source.content,
-      current_version: next_version
-    }))
+    |> Multi.update(:document, changeset)
     |> Operately.Operations.InlineThreads.ReconcileAnchors.add(locked)
     |> Multi.insert(:restored_version, fn changes ->
       DocumentVersion.changeset(%{
@@ -64,6 +68,7 @@ defmodule Operately.Operations.ResourceHubDocumentVersionRestoring do
         origin: :restored,
         restored_from_version_number: source.version_number
       })
+      |> Operately.Blobs.Attachments.snapshot(changes.document)
     end)
     |> Multi.run(:subscription_list, fn _, changes ->
       SubscriptionList.get(:system,

@@ -35,6 +35,7 @@ defmodule OperatelyWeb.Api.Projects.UpdateDescription do
       {:error, :project_id, _} -> {:error, :bad_request}
       {:error, :project, _} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

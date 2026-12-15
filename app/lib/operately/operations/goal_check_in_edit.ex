@@ -20,7 +20,7 @@ defmodule Operately.Operations.GoalCheckInEdit do
     with :ok <- Operately.Scheduling.validate_scheduled_at(attrs[:scheduled_at]) do
       Multi.new()
       |> set_if_full_edit_allowed(goal, check_in, attrs)
-      |> update_check_in(check_in, attrs)
+      |> update_check_in(author, check_in, attrs)
       |> maybe_update_targets(goal.targets, attrs.new_target_values)
       |> maybe_update_checks(goal.checks, attrs.checklist || [])
       |> update_subscriptions(attrs.content)
@@ -57,7 +57,7 @@ defmodule Operately.Operations.GoalCheckInEdit do
     Multi.put(multi, :full_edit_allowed, unpublished?(check_in.state) or (is_latest and is_in_edit_deadline))
   end
 
-  defp update_check_in(multi, check_in, attrs) do
+  defp update_check_in(multi, author, check_in, attrs) do
     Multi.update(multi, :check_in, fn changes ->
       changeset =
         if changes.full_edit_allowed do
@@ -81,6 +81,7 @@ defmodule Operately.Operations.GoalCheckInEdit do
 
       # A scheduled worker or another editor may already have published the draft.
       put_in(changeset.filters[:state], check_in.state)
+      |> Operately.Blobs.Attachments.track(author)
     end, stale_error_field: :state)
   end
 

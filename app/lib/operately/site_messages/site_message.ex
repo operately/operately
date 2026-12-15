@@ -27,5 +27,12 @@ defmodule Operately.SiteMessages.SiteMessage do
     |> cast(attrs, @fields)
     |> validate_required([:title, :description, :all_companies, :active])
     |> validate_length(:title, min: 1, max: 200)
+    |> validate_change(:description, fn field, content ->
+      if contains_blob?(content), do: [{field, "is invalid"}], else: []
+    end)
   end
+
+  defp contains_blob?(%{"type" => "blob"}), do: true
+  defp contains_blob?(%{"content" => nodes}) when is_list(nodes), do: Enum.any?(nodes, &contains_blob?/1)
+  defp contains_blob?(_), do: false
 end

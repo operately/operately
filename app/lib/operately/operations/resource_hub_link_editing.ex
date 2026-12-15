@@ -8,7 +8,7 @@ defmodule Operately.Operations.ResourceHubLinkEditing do
 
   def run(author, link, attrs) do
     Multi.new()
-    |> Multi.update(:link, Link.changeset(link, attrs), stale_error_field: :id, force: true)
+    |> Multi.update(:link, Link.changeset(link, attrs) |> Operately.Blobs.Attachments.track(author), stale_error_field: :id, force: true)
     |> ResourceHubIndex.enqueue_resource(:search_link, :link, fn changes -> changes.link.id end)
     |> Multi.run(:link_with_node, fn _, changes ->
       link = Map.put(changes.link, :node, link.node)

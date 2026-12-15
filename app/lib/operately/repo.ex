@@ -97,6 +97,7 @@ defmodule Operately.Repo do
     case multi_result do
       {:ok, %{^field => result}} -> {:ok, result}
       {:ok, _} -> {:error, :cannot_extract_result, field}
+      {:error, _, %Ecto.Changeset{errors: [{_, {_, [validation: :attachment]}}]}, _} -> {:error, :not_found}
       {:error, reason} -> {:error, reason}
       error -> error
     end

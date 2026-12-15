@@ -28,6 +28,7 @@ defmodule Operately.Operations.ProjectCheckIn do
           scheduled_at: attrs[:scheduled_at],
           subscription_list_id: changes.subscription_list.id
         })
+        |> Operately.Blobs.Attachments.track(author)
       end)
       |> SubscriptionList.update(:check_in)
       |> maybe_update_project(project, next_check_in, attrs)

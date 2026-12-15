@@ -11,6 +11,30 @@ defmodule Operately.Operations.ResourceHubDocumentVersionCaptureTest do
     |> Factory.add_resource_hub(:hub, :space, :creator)
   end
 
+  test "only the verified source can supply a copy, and a version keeps its file after removal", ctx do
+    ctx = Factory.add_blob(ctx, :blob)
+    {:ok, blob} = Operately.Blobs.finalize_upload(ctx.blob)
+    content = %{"type" => "doc", "content" => [%{"type" => "blob", "attrs" => %{"id" => blob.id}}]}
+    assert {:ok, document} = create_document(ctx, content: content)
+    [original] = DocumentVersion.list_for_document(document.id)
+    assert linked?(original, blob)
+    assert {:ok, copy} = create_document(ctx, content: content, copied_document: document)
+    assert linked?(copy, blob)
+
+    document = Repo.preload(document, [:resource_hub, :node])
+    assert {:ok, edited} = Operately.Operations.ResourceHubDocumentEditing.run(ctx.creator, document, %{name: document.name, content: RichText.rich_text("Removed")})
+    refute linked?(edited, blob)
+    assert linked?(original, blob)
+    assert {:error, :not_found} = create_document(ctx, content: content, copied_document: edited)
+
+    edited = Repo.preload(edited, [:resource_hub, :node])
+    assert {:ok, result} = Operately.Operations.ResourceHubDocumentVersionRestoring.run(ctx.creator, edited, %{version_number: 1, expected_current_version: 2})
+    assert linked?(result.document, blob)
+    assert linked?(result.restored_version, blob)
+  end
+
+  defp linked?(resource, blob), do: Repo.get_by(Operately.Blobs.Attachment, resource_id: resource.id, blob_id: blob.id)
+
   test "published creation captures version 1", ctx do
     {:ok, document} = create_document(ctx, post_as_draft: false)
 
@@ -214,7 +238,8 @@ defmodule Operately.Operations.ResourceHubDocumentVersionCaptureTest do
   defp create_document(ctx, opts \\ []) do
     Operately.Operations.ResourceHubDocumentCreating.run(ctx.creator, ctx.hub, %{
       name: Keyword.get(opts, :name, "Document"),
-      content: RichText.rich_text("Content"),
+      content: Keyword.get(opts, :content, RichText.rich_text("Content")),
+      copied_document: opts[:copied_document],
       post_as_draft: Keyword.get(opts, :post_as_draft, false),
       send_to_everyone: false,
       subscription_parent_type: :resource_hub_document,

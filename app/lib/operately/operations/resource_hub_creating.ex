@@ -16,6 +16,7 @@ defmodule Operately.Operations.ResourceHubCreating do
         name: attrs.name,
         description: attrs.description,
       } |> Map.merge(Parent.resource_hub_fields(current)))
+      |> Operately.Blobs.Attachments.track(author)
       |> Ecto.Changeset.put_change(:position, position)
     end)
     |> Activities.insert_sync(author.id, :resource_hub_created, fn changes ->

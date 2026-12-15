@@ -50,6 +50,7 @@ defmodule Operately.Operations.GoalCreation do
         creator_id: creator.id,
         next_update_scheduled_at: Operately.Time.first_of_next_month(Date.utc_today())
       })
+      |> Operately.Blobs.Attachments.track(creator)
     )
   end
 

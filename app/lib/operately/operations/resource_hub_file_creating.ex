@@ -40,9 +40,7 @@ defmodule Operately.Operations.ResourceHubFileCreating do
   end
 
   defp validate_blobs(multi, author, files) do
-    blob_ids = Enum.flat_map(files, fn file -> [file.blob_id, file[:preview_blob_id]] end) |> Enum.reject(&is_nil/1)
-
-    Multi.run(multi, :blobs, fn _, _ -> Blobs.lock_for_attachment(author, blob_ids) end)
+    Multi.run(multi, :blobs, fn _, _ -> Blobs.claim_files(author, files, [:pending, :uploaded]) end)
   end
 
   defp extract_result({:error, :blobs, :not_found, _}), do: {:error, :not_found}
@@ -97,6 +95,7 @@ defmodule Operately.Operations.ResourceHubFileCreating do
         description: file.description,
         subscription_list_id: changes[subscriptions_list_name(index)].id,
       })
+      |> Operately.Blobs.Attachments.track(author)
     end)
   end
 

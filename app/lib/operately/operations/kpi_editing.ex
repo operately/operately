@@ -7,7 +7,7 @@ defmodule Operately.Operations.KpiEditing do
 
   def run(author, %Kpi{} = kpi, attrs) do
     Multi.new()
-    |> Multi.update(:kpi, Kpi.changeset(kpi, attrs))
+    |> Multi.update(:kpi, Kpi.changeset(kpi, attrs) |> Operately.Blobs.Attachments.track(author))
     |> subscribe_champion()
     |> insert_activity(author, kpi)
     |> Repo.transaction()

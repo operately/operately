@@ -821,8 +821,9 @@ defmodule OperatelyWeb.Api.Goals do
 
     def update_goal_description(multi, new_description) do
       multi
-      |> Ecto.Multi.update(:updated_goal, fn %{goal: goal} ->
+      |> Ecto.Multi.update(:updated_goal, fn %{me: me, goal: goal} ->
         Operately.Goals.Goal.changeset(goal, %{description: new_description})
+        |> Operately.Blobs.Attachments.track(me)
       end)
       |> Operately.Search.IndexUpdates.enqueue(:search_goal, "goal", fn changes -> changes.updated_goal.id end)
       |> Operately.Search.CoreWorkIndexUpdates.enqueue_goal(fn changes -> changes.updated_goal.id end)
@@ -1073,6 +1074,9 @@ defmodule OperatelyWeb.Api.Goals do
       case reason do
         {:error, _failed_operation, {:not_found, message}, _changes} ->
           {:error, :not_found, message}
+
+        {:error, :updated_goal, %Ecto.Changeset{}, _changes} ->
+          {:error, :bad_request}
 
         {:error, _failed_operation, :not_found, _changes} ->
           {:error, :not_found}

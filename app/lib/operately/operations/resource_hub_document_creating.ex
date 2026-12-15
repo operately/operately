@@ -28,6 +28,7 @@ defmodule Operately.Operations.ResourceHubDocumentCreating do
         state: state(attrs),
         subscription_list_id: changes.subscription_list.id,
       })
+      |> Operately.Blobs.Attachments.track(author, attrs[:copied_document])
     end)
     |> maybe_insert_created_version(author, attrs)
     |> SubscriptionList.update(:document)
@@ -73,6 +74,7 @@ defmodule Operately.Operations.ResourceHubDocumentCreating do
           editor_id: author.id,
           origin: :created
         })
+        |> Operately.Blobs.Attachments.snapshot(changes.document)
       end)
     end
   end
