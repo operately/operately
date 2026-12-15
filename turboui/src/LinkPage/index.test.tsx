@@ -29,6 +29,7 @@ jest.mock("../icons", () => {
     IconTrash: HiddenIcon,
     IconEdit: HiddenIcon,
     IconLink: HiddenIcon,
+    IconPaperclip: HiddenIcon,
   };
 });
 

@@ -54,7 +54,7 @@ defmodule Operately.Support.Features.GoalRetrospectiveAcknowledgementSteps do
   step :assert_retrospective_acknowledged, ctx do
     ctx
     |> UI.assert_text("Acknowledged by")
-    |> UI.assert_text("#{ctx.reviewer.full_name} acknowledged this Retrospective")
+    |> FeedSteps.assert_timeline_acknowledgement(author: ctx.reviewer)
   end
 
   step :assert_acknowledgement_email_sent, ctx do

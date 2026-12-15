@@ -19,6 +19,7 @@ export { defaultFormattedTimePreferences } from "./types";
 
 export type Format =
   | "relative"
+  | "relative-compact"
   | "short-date"
   | "short-date-with-weekday"
   | "time-only"
@@ -31,6 +32,7 @@ export type Format =
 //
 // Formats:
 //
+// relative-compact: "just now", "5m ago"
 // relative: "just now", "5 minutes ago"
 // relative-time-or-date: "just now", "5 minutes ago", "1 hour ago", "Yesterday", "Wed, Sep 18"
 // relative-weekday-or-date: "Today", "Yesterday", "Mon", "Apr 5"
@@ -50,7 +52,7 @@ export function FormattedTime(props: FormattedTimeProps): JSX.Element {
   const { locale, timezone, timeFormat, time, format } = props;
 
   const parsedTime = match(format)
-    .with("relative", () => Time.parse(time))
+    .with("relative", "relative-compact", () => Time.parse(time))
     .with("time-only", () => Time.parse(time))
     .with("relative-time-or-date", () => Time.parse(time))
     .otherwise(() => Time.parseDate(time));
@@ -59,7 +61,10 @@ export function FormattedTime(props: FormattedTimeProps): JSX.Element {
 
   switch (format) {
     case "relative":
-      return <RelativeTime time={parsedTime} locale={locale} timezone={timezone} />;
+    case "relative-compact":
+      return (
+        <RelativeTime time={parsedTime} locale={locale} timezone={timezone} compact={format === "relative-compact"} />
+      );
     case "relative-time-or-date":
       return <RelativeTimeOrDate time={parsedTime} locale={locale} timezone={timezone} />;
   }

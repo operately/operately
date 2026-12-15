@@ -2,12 +2,17 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React from "react";
 import { TaskPage } from ".";
 import { InProjectContextStory } from "./InProjectContextStory";
+import { PrimaryButton } from "../Button";
 import { DateField } from "../DateField";
 import {
   mockTaskPeople,
   mockMilestones,
   asRichText,
   asRichTextWithList,
+  createTaskActivity,
+  createComment,
+  bob,
+  charlie,
   createActiveTaskTimeline,
   createMinimalTaskTimeline,
   createCompletedTaskTimeline,
@@ -23,13 +28,14 @@ import { StatusSelector } from "../StatusSelector";
 import { generatePermissions } from "../utils/storybook/permissions";
 import { defaultFormattedTimePreferences } from "../utils/storybook/formattedTime";
 import { sampleTemplateMilestones, templateStatuses } from "../MilestonePage/templateMockData";
+import { useStoryTimeline } from "../utils/storybook/useStoryComments";
 import { TaskSlideIn } from "../TaskBoard/KanbanView/TaskSlideIn";
 
 const DEFAULT_STATUS_OPTIONS: StatusSelector.StatusOption[] = [
   { id: "pending", value: "pending", label: "Not started", color: "gray", icon: "circleDashed", index: 0 },
   { id: "in_progress", value: "in_progress", label: "In progress", color: "blue", icon: "circleDot", index: 1 },
   { id: "blocked", value: "blocked", label: "Blocked", color: "red", icon: "circleX", index: 2 },
-  { id: "done", value: "done", label: "Done", color: "green", icon: "circleCheck", index: 3 },
+  { id: "done", value: "done", label: "Done", color: "green", icon: "circleCheck", index: 3, closed: true },
 ];
 
 const PENDING_STATUS = DEFAULT_STATUS_OPTIONS[0]!;
@@ -50,7 +56,8 @@ type Story = Omit<StoryObj<typeof meta>, "args"> & {
   args?: Partial<TaskPage.Props>;
 };
 
-function Component(props: Partial<TaskPage.Props>) {
+function Component({ slideIn, ...props }: Partial<TaskPage.Props> & { slideIn?: boolean }) {
+  const [open, setOpen] = React.useState(true);
   const [name, setName] = React.useState(props.name || "");
   const [description, setDescription] = React.useState(props.description || null);
 
@@ -194,26 +201,7 @@ function Component(props: Partial<TaskPage.Props>) {
     permissions: generatePermissions(true),
     canEdit: true,
 
-    // Timeline data
-    timelineItems: props.timelineItems || [],
-    currentUser: currentUser,
-    canComment: true,
-    onAddComment: (content: any) => {
-      console.log("Add comment:", content);
-    },
-    onEditComment: (id: string, content: any) => {
-      console.log("Edit comment:", id, content);
-    },
-    onDeleteComment: (id: string) => {
-      console.log("Delete comment:", id);
-    },
-    onAddReaction: (commentId: string, emoji: string) => {
-      console.log("Add reaction:", commentId, emoji);
-    },
-    onRemoveReaction: (commentId: string, reactionId: string) => {
-      console.log("Remove reaction:", commentId, reactionId);
-    },
-
+    ...useStoryTimeline(currentUser, props.timelineItems ?? []),
     formattedTimePreferences: defaultFormattedTimePreferences,
     statusOptions: props.statusOptions ?? DEFAULT_STATUS_OPTIONS,
   };
@@ -229,8 +217,97 @@ function Component(props: Partial<TaskPage.Props>) {
     );
   }
 
+  if (slideIn) {
+    return (
+      <>
+        <PrimaryButton onClick={() => setOpen(true)}>Open task</PrimaryButton>
+        <TaskSlideIn
+          isOpen={open}
+          onClose={() => setOpen(false)}
+          taskPageProps={{
+            ...defaults,
+            variant: "project-task",
+            createdBy: null,
+            projectSearch: async () => [{ id: "website", name: "Website", link: "#" }],
+            spaceSearch: async () => [{ id: "marketing", name: "Marketing", link: "#" }],
+            onMoveTask: async () => true,
+          }}
+        />
+      </>
+    );
+  }
+
   return <TaskPage {...defaults} variant={props.variant ?? "project-task"} />;
 }
+
+const pricingTask = { page: "task", taskName: "Implement refined pricing" };
+
+export const RefinedSlideIn: Story = {
+  render: (args) => <Component {...args} slideIn />,
+  args: {
+    name: pricingTask.taskName,
+    status: IN_PROGRESS_STATUS,
+    assignees: [{ ...currentUser, title: "CPO" }],
+    reminders: [],
+    milestone: {
+      id: "pricing",
+      name: "Refine current homepage and pricing",
+      dueDate: createContextualDate(new Date(Date.now() + 2 * 86400000), "day"),
+    },
+    timelineItems: [
+      createTaskActivity("task_adding", currentUser, 16 * 3600000, pricingTask),
+      createTaskActivity("task_assignee_updating", currentUser, 36000, {
+        ...pricingTask,
+        assignee: currentUser,
+        action: "assigned",
+      }),
+      createTaskActivity("task_status_updating", currentUser, 35000, {
+        ...pricingTask,
+        fromStatus: PENDING_STATUS,
+        toStatus: IN_PROGRESS_STATUS,
+      }),
+    ],
+  },
+};
+
+const day = 24 * 60 * 60 * 1000;
+const payoutTask = "Security review of payout flow";
+const payoutDueDate = createContextualDate(new Date(Date.now() + 7 * day), "day");
+
+export const CommentThread: Story = {
+  render: (args) => <Component {...args} slideIn />,
+  args: {
+    name: payoutTask,
+    description: asRichText("Review payout workflows and document threat mitigations."),
+    status: PENDING_STATUS,
+    assignees: [charlie],
+    dueDate: payoutDueDate,
+    reminders: [],
+    milestone: {
+      id: "ledger",
+      name: "Reward ledger and controls implemented",
+      dueDate: createContextualDate(new Date(Date.now() - 8 * day), "day"),
+    },
+    timelineItems: [
+      createComment(charlie, "We need to ensure rate limiting on payout requests.", 21 * day + 60000),
+      createComment(bob, "Added to the security checklist.", 21 * day, [
+        { id: "heart", emoji: "❤️", person: currentUser },
+      ]),
+      createComment(
+        charlie,
+        "Can you also test what happens when two requests arrive at the same time? We should see only one payout.",
+        2 * day,
+      ),
+      createComment(currentUser, "I'll include that in the next review.", day),
+      createTaskActivity("task_due_date_updating", currentUser, 0, {
+        page: "task",
+        taskName: payoutTask,
+        fromDueDate: createContextualDate(new Date(Date.now() - 9 * day), "day"),
+        toDueDate: payoutDueDate,
+      }),
+    ],
+  },
+};
 
 /**
  * Default TaskPage with complete data

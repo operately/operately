@@ -413,3 +413,40 @@ it("keeps an inline edit open after failure and allows retry", async () => {
   await waitFor(() => expect(document.querySelector('[data-test-id="edit-comment-form"]')).toBeNull());
   expect(editComment).toHaveBeenCalledTimes(2);
 });
+
+it("groups matching reactions and only removes the current user's reaction", async () => {
+  const user = userEvent.setup();
+  const onRemoveReaction = jest.fn();
+  const reactions = [
+    { id: "theirs", emoji: "👍", person: comment.author },
+    { id: "mine", emoji: "👍", person: { ...comment.author, id: "me", fullName: "Sam" } },
+    { id: "other", emoji: "❤️", person: comment.author },
+  ];
+  render(
+    <MemoryRouter>
+      <CommentItem
+        comment={{ ...comment, reactions }}
+        form={form}
+        commentParentType="discussion"
+        canComment
+        currentUserId="me"
+        onRemoveReaction={onRemoveReaction}
+        richTextHandlers={{
+          mentionedPersonLookup: async () => null,
+          resolveResourceLinks: null,
+          taskList: { canEdit: false },
+          onCommentTaskItemChange: null,
+        }}
+        formattedTimePreferences={defaultFormattedTimePreferences}
+      />
+    </MemoryRouter>,
+  );
+
+  expect(document.querySelectorAll("[data-reaction-item]")).toHaveLength(2);
+  expect(getByTestId("reaction-👍-mine")).toHaveTextContent("2");
+  await user.click(getByTestId("reaction-❤️-other"));
+  expect(document.querySelector('[data-test-id="remove-reaction"]')).toBeNull();
+  await user.click(getByTestId("reaction-👍-mine"));
+  await user.click(getByTestId("remove-reaction"));
+  expect(onRemoveReaction).toHaveBeenCalledWith(comment.id, "mine");
+});

@@ -1,11 +1,9 @@
 import React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
 
 import { Page } from "../Page";
 import { asRichText } from "../utils/storybook/richContent";
-import { createMockRichTextHandlers } from "../utils/storybook/richEditor";
-import { defaultFormattedTimePreferences } from "../utils/storybook/formattedTime";
+import { useStoryComments } from "../utils/storybook/useStoryComments";
 import { CommentSection } from "./CommentSection";
 import type { CommentSectionItem, CommentSectionProps, Person } from "./types";
 
@@ -85,48 +83,8 @@ const milestoneReopenedItem: CommentSectionItem = {
 };
 
 function InteractiveCommentSection({ items: initialItems, ...props }: Partial<CommentSectionProps>) {
-  const [items, setItems] = React.useState<CommentSectionItem[]>(initialItems ?? [commentItem]);
-
-  return (
-    <CommentSection
-      currentUser={mockUser}
-      canComment
-      onAddComment={async (content) => {
-        setItems((prev) => [
-          ...prev,
-          {
-            type: "comment",
-            value: {
-              id: `comment-${Date.now()}`,
-              content: JSON.stringify(content),
-              author: mockUser,
-              insertedAt: new Date().toISOString(),
-              reactions: [],
-            },
-          },
-        ]);
-        return true;
-      }}
-      onEditComment={async (id, content) => {
-        setItems((prev) =>
-          prev.map((item) => {
-            if (item.type !== "comment" || item.value.id !== id) return item;
-            return { ...item, value: { ...item.value, content: JSON.stringify(content) } };
-          }),
-        );
-        return true;
-      }}
-      onDeleteComment={async (id) => {
-        setItems((prev) => prev.filter((item) => !(item.type === "comment" && item.value.id === id)));
-      }}
-      onAddReaction={fn()}
-      onRemoveReaction={fn()}
-      richTextHandlers={createMockRichTextHandlers()}
-      formattedTimePreferences={defaultFormattedTimePreferences}
-      {...props}
-      items={items}
-    />
-  );
+  const comments = useStoryComments(mockUser, initialItems ?? [commentItem]);
+  return <CommentSection {...comments} {...props} />;
 }
 
 export const Empty: Story = {
@@ -135,6 +93,40 @@ export const Empty: Story = {
 
 export const WithComments: Story = {
   render: () => <InteractiveCommentSection items={[commentItem]} />,
+};
+
+export const Conversation: Story = {
+  render: () => (
+    <InteractiveCommentSection
+      items={[
+        commentItem,
+        {
+          type: "comment",
+          value: {
+            id: "reply",
+            author: mockUser,
+            insertedAt: new Date(Date.now() - 1200000).toISOString(),
+            content: JSON.stringify(asRichText("I added the mobile layouts to the brief.")),
+            reactions: [
+              { id: "heart-1", emoji: "❤️", person: mockAuthor },
+              { id: "heart-2", emoji: "❤️", person: mockUser },
+            ],
+          },
+        },
+        acknowledgmentItem,
+        {
+          type: "comment",
+          value: {
+            id: "follow-up",
+            author: mockAuthor,
+            insertedAt: new Date(Date.now() - 300000).toISOString(),
+            content: JSON.stringify(asRichText("Thanks! I'll share these with the team.")),
+            reactions: [],
+          },
+        },
+      ]}
+    />
+  ),
 };
 
 export const WithAckAndMilestoneRows: Story = {

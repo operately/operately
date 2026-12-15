@@ -572,6 +572,19 @@ defmodule Operately.Support.Features.ProfileSteps do
   end
 
   step :click_task, ctx, task_name: task_name do
+    # A new drawer for each loading state replays the entrance animation.
+    Wallaby.Browser.execute_script(ctx.session, """
+    window.taskDrawerMounts = 0;
+    window.taskDrawerObserver = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.matches?.('[data-test-id="task-slide-in"]')) window.taskDrawerMounts++;
+        }
+      }
+    });
+    window.taskDrawerObserver.observe(document.body, {childList: true, subtree: true});
+    """)
+
     UI.click_link(ctx, task_name)
   end
 
@@ -598,6 +611,12 @@ defmodule Operately.Support.Features.ProfileSteps do
       ctx
       |> UI.assert_text(task_name)
       |> UI.assert_has(parent_link)
+    end)
+
+    UI.execute("assert_single_task_drawer", ctx, fn session ->
+      Wallaby.Browser.execute_script(session, "window.taskDrawerObserver.disconnect(); return window.taskDrawerMounts", fn mounts ->
+        assert mounts == 1
+      end)
     end)
   end
 

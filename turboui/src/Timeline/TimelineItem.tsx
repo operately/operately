@@ -1,13 +1,7 @@
 import React from "react";
 import { CommentItem } from "../CommentSection/CommentItem";
-import {
-  MilestoneCompletedActivity,
-  MilestoneReopenedActivity,
-  MilestoneCreatedActivity,
-  MilestoneDescriptionActivity,
-  MilestoneUpdateActivity,
-  AcknowledgmentActivity,
-} from "./ActivityComponents";
+import { MilestoneCompletedActivity, MilestoneReopenedActivity, MilestoneActivityItem } from "./ActivityComponents";
+import { AcknowledgmentFeedRow } from "../CommentSection/FeedRows";
 import { TaskActivityItem } from "./TaskActivities";
 import { TimelineItemProps } from "./types";
 
@@ -56,18 +50,13 @@ export function TimelineItem({
         return <MilestoneCompletedActivity activity={item.value} formattedTimePreferences={formattedTimePreferences} />;
       } else if (item.value.type === "milestone-reopened") {
         return <MilestoneReopenedActivity activity={item.value} formattedTimePreferences={formattedTimePreferences} />;
-      } else if (item.value.type === "project_milestone_creation") {
-        return <MilestoneCreatedActivity activity={item.value} formattedTimePreferences={formattedTimePreferences} />;
-      } else if (item.value.type === "milestone_description_updating") {
-        return <MilestoneDescriptionActivity activity={item.value} formattedTimePreferences={formattedTimePreferences} />;
-      } else if (item.value.type === "milestone_update") {
-        return <MilestoneUpdateActivity activity={item.value} formattedTimePreferences={formattedTimePreferences} />;
       }
-      return null;
+      if (item.value.type === "acknowledgment") return null;
+      return <MilestoneActivityItem activity={item.value} formattedTimePreferences={formattedTimePreferences} />;
 
     case "acknowledgment":
       return (
-        <AcknowledgmentActivity
+        <AcknowledgmentFeedRow
           person={item.value}
           ackAt={item.insertedAt}
           formattedTimePreferences={formattedTimePreferences}

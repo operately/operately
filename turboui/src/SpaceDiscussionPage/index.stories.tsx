@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
 import { fn } from "storybook/test";
 
-import type { Comment } from "../CommentSection";
+import { exampleConversation, useStoryComments } from "../utils/storybook/useStoryComments";
 import { defaultFormattedTimePreferences } from "../FormattedTime";
 import { IconEdit, IconTrash } from "../icons";
 import type { Reactions } from "../Reactions";
@@ -13,6 +13,10 @@ import { SpaceDiscussionPage } from ".";
 
 const person = genPerson();
 const subscriptionCandidates = [person, ...genPeople(3).filter((candidate) => candidate.id !== person.id)];
+const reviewer = subscriptionCandidates.find((candidate) => candidate.id !== person.id);
+const conversation = reviewer
+  ? exampleConversation(person, reviewer, "Who will check the links?", "I can do that before Friday.")
+  : [];
 const richTextHandlers = createMockRichTextHandlers();
 const discussion: SpaceDiscussionPage.Props["discussion"] = {
   title: "Launch checklist",
@@ -37,7 +41,7 @@ function InteractiveDiscussion({ discussion: initialDiscussion, ...props }: Spac
   const [publishedAt, setPublishedAt] = useState<string | null>(null);
   const [isRemoved, setIsRemoved] = useState(false);
   const [reactions, setReactions] = useState<Reactions.Reaction[]>([{ id: "reaction-1", person, emoji: "👍" }]);
-  const [comments, setComments] = useState<Comment[]>([]);
+  const comments = useStoryComments(person, initialDiscussion.state === "published" ? conversation : []);
   const [subscriberIds, setSubscriberIds] = useState([person.id]);
 
   const discussion: SpaceDiscussionPage.Props["discussion"] = publishedAt
@@ -73,31 +77,7 @@ function InteractiveDiscussion({ discussion: initialDiscussion, ...props }: Spac
         },
         onRemoveReaction: (id) => setReactions((items) => items.filter((reaction) => reaction.id !== id)),
       }}
-      comments={{
-        items: comments.map((comment) => ({ type: "comment", value: comment })),
-        currentUser: person,
-        canComment: true,
-        onAddComment: (content) => {
-          const comment: Comment = {
-            id: crypto.randomUUID(),
-            content: JSON.stringify(content),
-            author: person,
-            insertedAt: new Date().toISOString(),
-            reactions: [],
-          };
-          setComments((items) => [...items, comment]);
-          return true;
-        },
-        onEditComment: (id, content) => {
-          setComments((items) =>
-            items.map((comment) => (comment.id === id ? { ...comment, content: JSON.stringify(content) } : comment)),
-          );
-          return true;
-        },
-        onDeleteComment: (id) => setComments((items) => items.filter((comment) => comment.id !== id)),
-        richTextHandlers,
-        formattedTimePreferences: props.formattedTimePreferences,
-      }}
+      comments={{ ...comments, formattedTimePreferences: props.formattedTimePreferences }}
       subscriptions={{
         subscribers,
         subscribedPeople: subscribers.filter((subscriber) => subscriber.isSubscribed),

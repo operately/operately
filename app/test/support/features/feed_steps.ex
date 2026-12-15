@@ -1,6 +1,12 @@
 defmodule Operately.Support.Features.FeedSteps do
   alias Operately.Support.Features.UI
   alias Operately.People.Person
+  alias OperatelyWeb.Paths
+
+  def assert_timeline_acknowledgement(ctx, author: author) do
+    profile = Paths.profile_path(ctx.company, author)
+    UI.assert_has(ctx, css: "[data-test-id='timeline-acknowledgment'] a[href='#{profile}']")
+  end
 
   #
   # Goals
