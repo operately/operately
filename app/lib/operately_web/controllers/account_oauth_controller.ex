@@ -55,11 +55,14 @@ defmodule OperatelyWeb.AccountOauthController do
     if cli_auth_session_id do
       CliLoginController.request_approval(conn, cli_auth_session_id, account_attrs, invite_token)
     else
-      case People.find_or_create_account_with_source(account_attrs) do
+      case People.find_or_create_google_account(account_attrs) do
         {:ok, account, _source} ->
           {redirect_params, conn} = maybe_handle_invite(conn, account, invite_token, redirect_params)
           params = Map.put(redirect_params, "remember_me", "true")
           AccountAuth.log_in_account(conn, account, params, account_attrs.analytics_context)
+
+        {:error, :forbidden} ->
+          authentication_failed(conn)
 
         error ->
           Logger.error("Failed to fetch or create account: #{inspect(error)}")
@@ -70,6 +73,10 @@ defmodule OperatelyWeb.AccountOauthController do
 
   def callback(conn, _params) do
     # An older tab can fail while a newer request is pending. The next sign-in clears abandoned CLI state.
+    authentication_failed(conn)
+  end
+
+  defp authentication_failed(conn) do
     conn
     |> put_flash(:error, gettext("Authentication failed"))
     |> redirect(to: "/")

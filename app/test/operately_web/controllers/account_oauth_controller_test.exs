@@ -9,6 +9,12 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
   alias OperatelyWeb.Paths
 
   setup do
+    for key <- [:allow_login_with_google, :allow_signup_with_google] do
+      previous = Application.fetch_env!(:operately, key)
+      Application.put_env(:operately, key, true)
+      on_exit(fn -> Application.put_env(:operately, key, previous) end)
+    end
+
     conn = build_conn()
     company = company_fixture(%{name: "Test Company"})
 
@@ -36,6 +42,28 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
   end
 
   describe "callback/2" do
+    test "disabled Google login rejects existing accounts even when signup is enabled", ctx do
+      Application.put_env(:operately, :allow_login_with_google, false)
+      account = account_fixture()
+
+      conn = get(ctx.conn, "/accounts/auth/test_google", %{account_id: account.id})
+
+      refute get_session(conn, :account_token)
+      assert redirected_to(conn) == "/"
+    end
+
+    test "disabled Google signup prevents account creation through a company invite", ctx do
+      Application.put_env(:operately, :allow_signup_with_google, false)
+      author = person_fixture_with_account(%{company_id: ctx.company.id})
+      {:ok, invite} = Operately.InviteLinks.create_invite_link(%{company_id: ctx.company.id, author_id: author.id})
+      email = unique_account_email()
+
+      conn = get(ctx.conn, "/accounts/auth/test_google", %{email: email, invite_token: invite.token})
+
+      refute Operately.People.get_account_by_email(email)
+      refute get_session(conn, :account_token)
+    end
+
     test "CLI Google login without an invite token revokes personal provisioning invitations", ctx do
       invites = personal_invites_across_companies_fixture()
       account = invites.account
@@ -104,7 +132,9 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       end)
     end
 
-    test "creating a new account while attempting log in", ctx do
+    test "Google signup can create an account when login is disabled", ctx do
+      Application.put_env(:operately, :allow_login_with_google, false)
+
       conn = Plug.Conn.assign(ctx.conn, :ueberauth_auth, %{
         info: %{
           email: "john@example.localhost",
@@ -173,7 +203,9 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       assert saved_person.avatar_url == "http://example.com/new-image.png"
     end
 
-    test "when invite_token is provided, joins company and redirects to home", ctx do
+    test "an existing account can accept an invite when Google signup is disabled", ctx do
+      Application.put_env(:operately, :allow_signup_with_google, false)
+
       author = person_fixture_with_account(%{company_id: ctx.company.id})
 
       person =

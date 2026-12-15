@@ -144,6 +144,7 @@ defmodule Operately.People.CliAuthSession do
       # Retry without it after the failed join transaction has rolled back.
       {:error, :invite_rejected} -> approve_google_auth(session, identity, nil)
       {:error, :invite_missing} -> fail_google_auth(session, "invite_rejected")
+      {:error, :forbidden} -> fail_google_auth(session, "forbidden")
       {:error, :identity_changed} -> fail_google_auth(session, "identity_changed")
       result -> result
     end
@@ -162,10 +163,13 @@ defmodule Operately.People.CliAuthSession do
   end
 
   defp resolve_identity(%{account_id: expected_id} = attrs) do
-    case People.find_or_create_account_with_source(attrs) do
+    case People.find_or_create_google_account(attrs) do
       {:ok, account, source} when account.id == expected_id or (is_nil(expected_id) and source == :created) ->
         Operately.Analytics.on_login(account, attrs.analytics_context)
         {:ok, account}
+
+      {:error, :forbidden} ->
+        {:error, :forbidden}
 
       _ ->
         {:error, :identity_changed}
