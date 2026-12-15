@@ -13,15 +13,18 @@ defmodule Operately.Support.CliE2E.Helpers do
   def enable_auth_methods do
     previous_allow_login_with_email = Application.get_env(:operately, :allow_login_with_email)
     previous_allow_login_with_google = Application.get_env(:operately, :allow_login_with_google)
+    previous_allow_signup_with_google = Application.get_env(:operately, :allow_signup_with_google)
     previous_allow_signup_with_email = Application.get_env(:operately, :allow_signup_with_email)
 
     Application.put_env(:operately, :allow_login_with_email, true)
     Application.put_env(:operately, :allow_login_with_google, true)
+    Application.put_env(:operately, :allow_signup_with_google, true)
     Application.put_env(:operately, :allow_signup_with_email, true)
 
     %{
       allow_login_with_email: previous_allow_login_with_email,
       allow_login_with_google: previous_allow_login_with_google,
+      allow_signup_with_google: previous_allow_signup_with_google,
       allow_signup_with_email: previous_allow_signup_with_email
     }
   end
@@ -29,6 +32,7 @@ defmodule Operately.Support.CliE2E.Helpers do
   def restore_auth_methods(previous) do
     Application.put_env(:operately, :allow_login_with_email, previous.allow_login_with_email)
     Application.put_env(:operately, :allow_login_with_google, previous.allow_login_with_google)
+    Application.put_env(:operately, :allow_signup_with_google, previous.allow_signup_with_google)
     Application.put_env(:operately, :allow_signup_with_email, previous.allow_signup_with_email)
   end
 

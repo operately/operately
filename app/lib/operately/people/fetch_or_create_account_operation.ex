@@ -1,52 +1,18 @@
 defmodule Operately.People.FetchOrCreateAccountOperation do
   alias Operately.People.Account
 
-  def call(attrs = %{email: _email, name: _name, image: _image}) do
-    strategies = [
-      &find_existing_account/1,
-      &create_new_account/1
-    ]
+  def call(attrs), do: call(attrs, Operately.People.get_account_by_email(attrs.email))
 
-    first_succesfull(strategies, attrs, on_not_found: {:error, "Not found"})
-  end
-
-  #
-  # Strategies
-  #
-
-  defp find_existing_account(%{email: email, image: image}) do
-    case Account.get(:system, email: email) do
-      {:ok, account} ->
-        case update_avatar(account, image) do
-          {:ok, account} -> {:ok, account, :existing}
-          {:error, reason} -> {:error, reason}
-        end
-
-      {:error, _reason} -> {:error, :not_found}
+  def call(attrs, %Account{} = account) do
+    with {:ok, account} <- update_avatar(account, attrs.image) do
+      {:ok, account, :existing}
     end
   end
 
-  defp create_new_account(attrs) do
-    case Account.create(attrs[:name], attrs[:email], random_password(), attrs[:analytics_context] || %{}) do
-      {:ok, account} -> {:ok, account, :created}
-      {:error, reason} -> {:error, reason}
+  def call(attrs, nil) do
+    with {:ok, account} <- Account.create(attrs.name, attrs.email, random_password(), attrs[:analytics_context] || %{}) do
+      {:ok, account, :created}
     end
-  end
-
-  #
-  # Utility functions
-  #
-
-  defp first_succesfull([strategy | rest], params, on_not_found: on_not_found) do
-    case strategy.(params) do
-      {:ok, result, source} -> {:ok, result, source}
-      {:error, :not_found} -> first_succesfull(rest, params, on_not_found: on_not_found)
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp first_succesfull([], _params, on_not_found: on_not_found) do
-    on_not_found
   end
 
   @rand_pass_length 32

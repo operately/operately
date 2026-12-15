@@ -7,12 +7,11 @@ defmodule OperatelyWeb.CliLoginControllerTest do
   import Operately.CompaniesFixtures
 
   setup %{conn: conn} do
-    previous_allow_login_with_google = Application.get_env(:operately, :allow_login_with_google)
-    Application.put_env(:operately, :allow_login_with_google, true)
-
-    on_exit(fn ->
-      Application.put_env(:operately, :allow_login_with_google, previous_allow_login_with_google)
-    end)
+    for key <- [:allow_login_with_google, :allow_signup_with_google] do
+      previous = Application.fetch_env!(:operately, key)
+      Application.put_env(:operately, key, true)
+      on_exit(fn -> Application.put_env(:operately, key, previous) end)
+    end
 
     conn =
       conn
@@ -139,6 +138,28 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     assert Repo.reload!(session).status == :authenticated
     assert Repo.reload!(session).account_id == account.id
     refute get_session(conn, :account_token)
+  end
+
+  test "a login request cannot create a new account when Google signup is disabled", ctx do
+    Application.put_env(:operately, :allow_signup_with_google, false)
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    identity = %{email: "new@example.com", full_name: "New Person"}
+
+    conn = google_callback(ctx.conn, session, identity)
+
+    assert redirected_to(conn) == "/cli-login/#{session.id}/success"
+    assert Repo.reload!(session).status == :failed
+    refute Operately.People.get_account_by_email(identity.email)
+  end
+
+  test "disabling Google login while approval is pending prevents CLI access", ctx do
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    conn = google_callback(ctx.conn, session, ctx.creator.account)
+
+    Application.put_env(:operately, :allow_login_with_google, false)
+    approve(conn)
+
+    assert Repo.reload!(session).status == :failed
   end
 
   test "denying Google signup leaves the address available for another attempt", ctx do
