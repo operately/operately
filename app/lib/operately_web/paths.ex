@@ -48,6 +48,10 @@ defmodule OperatelyWeb.Paths do
     create_path(["cli-login", session_id])
   end
 
+  def cli_login_approval_path(session_id) when is_binary(session_id) do
+    create_path(["cli-login", session_id, "approve"])
+  end
+
   def cli_login_success_path(session_id) when is_binary(session_id) do
     create_path(["cli-login", session_id, "success"])
   end

@@ -6,6 +6,26 @@ msgstr "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.elixir
+#: lib/operately_web/controllers/cli_login_controller.ex:76
+msgid "Authorize Operately CLI?"
+msgstr "Autoriser Operately CLI ?"
+
+#.elixir
+#: lib/operately/people/cli_auth_session.ex:211
+msgid "CLI access denied. You can close this window."
+msgstr "Accès à la CLI refusé. Vous pouvez fermer cette fenêtre."
+
+#.elixir
+#: lib/operately_web/controllers/cli_login_html/page.html.heex:87
+msgid "Join company"
+msgstr "Rejoindre l’entreprise"
+
+#.elixir
+#: lib/operately_web/controllers/cli_login_controller.ex:77
+msgid "The CLI can act on your behalf in any of your companies. Only authorize access if you started this request in your terminal."
+msgstr "La CLI peut agir en votre nom dans chacune de vos entreprises. N’autorisez l’accès que si vous avez lancé cette demande depuis votre terminal."
+
 #.frontend
 #: assets/js/pages/PeoplePage/page.tsx:41
 msgid "%{company} People"
@@ -5696,10 +5716,12 @@ msgstr "Niveau d’accès"
 msgid "Access mode for new token"
 msgstr "Mode d’accès du nouveau jeton"
 
+#.elixir
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:311
 #: ../turboui/src/CompanyNavigation/User.tsx:42
-#: ../turboui/src/CompanyNavigation/index.tsx:140
+#: ../turboui/src/CompanyNavigation/index.tsx:146
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:311
+#: lib/operately_web/controllers/cli_login_html/page.html.heex:84
 msgid "Account"
 msgstr "Compte"
 
@@ -6672,7 +6694,7 @@ msgid "Always notified"
 msgstr "Personnes toujours notifiées"
 
 #.elixir
-#: lib/operately/people/cli_auth_session.ex:176
+#: lib/operately/people/cli_auth_session.ex:203
 msgid "An account already exists for this Google account. Use `operately auth login` or `operately auth join` instead."
 msgstr "Un compte existe déjà pour ce compte Google. Utilisez plutôt `operately auth login` ou `operately auth join`."
 
@@ -7089,27 +7111,27 @@ msgid "Audience"
 msgstr "Destinataires"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:61
+#: lib/operately_web/controllers/cli_login_controller.ex:147
 msgid "Authentication Complete"
 msgstr "Authentification terminée"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:57
+#: lib/operately_web/controllers/cli_login_controller.ex:143
 msgid "Authentication Expired"
 msgstr "Authentification expirée"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:60
+#: lib/operately_web/controllers/cli_login_controller.ex:146
 msgid "Authentication Failed"
 msgstr "Échec de l’authentification"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:58
+#: lib/operately_web/controllers/cli_login_controller.ex:144
 msgid "Authentication In Progress"
 msgstr "Authentification en cours"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:71
+#: lib/operately_web/controllers/cli_login_controller.ex:157
 msgid "Authentication complete. Return to the CLI to finish the setup."
 msgstr "Authentification terminée. Revenez à l’interface en ligne de commande pour terminer la configuration."
 
@@ -7120,12 +7142,12 @@ msgid "Authentication failed"
 msgstr "Échec de l’authentification"
 
 #.elixir
-#: lib/operately/people/cli_auth_session.ex:185
+#: lib/operately/people/cli_auth_session.ex:214
 msgid "Authentication failed. Please try again from the CLI."
 msgstr "Échec de l’authentification. Réessayez depuis l’interface en ligne de commande."
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:68
+#: lib/operately_web/controllers/cli_login_controller.ex:154
 msgid "Authentication is still in progress. Please complete the authentication in your browser."
 msgstr "L’authentification est toujours en cours. Terminez-la dans votre navigateur."
 
@@ -7153,6 +7175,7 @@ msgid "Authorization Header"
 msgstr "En-tête d’autorisation"
 
 #.elixir
+#: lib/operately_web/controllers/cli_login_html/page.html.heex:93
 #: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:192
 msgid "Authorize"
 msgstr "Autoriser l’accès"
@@ -10404,6 +10427,7 @@ msgid "Delivery time"
 msgstr "Heure d’envoi"
 
 #.elixir
+#: lib/operately_web/controllers/cli_login_html/page.html.heex:92
 #: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:191
 msgid "Deny"
 msgstr "Refuser"
@@ -15578,8 +15602,8 @@ msgid "No Access"
 msgstr "Aucun accès"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:59
-#: lib/operately_web/controllers/mcp_oauth_controller.ex:19
+#: lib/operately_web/controllers/cli_login_controller.ex:145
+#: lib/operately_web/controllers/mcp_oauth_controller.ex:20
 msgid "No Companies Found"
 msgstr "Aucune entreprise trouvée"
 
@@ -16231,7 +16255,7 @@ msgid "None (Company-wide project)"
 msgstr "Aucun (projet de toute l’entreprise)"
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:147
+#: lib/operately_web/controllers/cli_login_controller.ex:163
 #: lib/operately_web/controllers/error_html.ex:10
 msgid "Not Found"
 msgstr "Introuvable"
@@ -22649,7 +22673,7 @@ msgid "This account is no longer signed in on this device."
 msgstr "La session de ce compte a expiré sur cet appareil."
 
 #.elixir
-#: lib/operately/people/cli_auth_session.ex:175
+#: lib/operately/people/cli_auth_session.ex:202
 msgid "This account is not a member of any companies. Use `operately auth create-company` to create one or `operately auth join` to join an existing company."
 msgstr "Ce compte n’est membre d’aucune entreprise. Utilisez `operately auth create-company` pour en créer une ou `operately auth join` pour rejoindre une entreprise existante."
 
@@ -22675,12 +22699,12 @@ msgid "This action is only available for draft templates."
 msgstr "Cette action est réservée aux modèles en brouillon."
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:67
+#: lib/operately_web/controllers/cli_login_controller.ex:153
 msgid "This authentication session has expired. Please return to the CLI and try again."
 msgstr "Cette session d’authentification a expiré. Revenez à l’interface en ligne de commande et réessayez."
 
 #.elixir
-#: lib/operately/people/cli_auth_session.ex:177
+#: lib/operately/people/cli_auth_session.ex:204
 msgid "This authentication session has expired. Please start again from the CLI."
 msgstr "Cette session d’authentification a expiré. Recommencez depuis l’interface en ligne de commande."
 
@@ -22972,13 +22996,14 @@ msgstr "Cette invitation n’est plus valide. Demandez un nouveau lien à l’ad
 #.elixir
 #: lib/operately/operations/account_signing_up.ex:116
 #: lib/operately/operations/account_signing_up.ex:117
-#: lib/operately_web/api/cli_auth.ex:718
-#: lib/operately_web/api/cli_auth.ex:724
-#: lib/operately_web/api/cli_auth.ex:875
-#: lib/operately_web/api/cli_auth.ex:878
-#: lib/operately_web/api/cli_auth.ex:879
-#: lib/operately_web/api/cli_auth.ex:886
+#: lib/operately/people/cli_auth_session.ex:210
+#: lib/operately_web/api/cli_auth.ex:727
+#: lib/operately_web/api/cli_auth.ex:733
+#: lib/operately_web/api/cli_auth.ex:884
+#: lib/operately_web/api/cli_auth.ex:887
 #: lib/operately_web/api/cli_auth.ex:888
+#: lib/operately_web/api/cli_auth.ex:895
+#: lib/operately_web/api/cli_auth.ex:897
 #: lib/operately_web/api/invitations.ex:174
 #: lib/operately_web/api/invitations.ex:180
 msgid "This invite link is no longer valid"
@@ -25723,7 +25748,7 @@ msgid "Your account is not associated with any active companies."
 msgstr "Votre compte n’est associé à aucune entreprise active."
 
 #.elixir
-#: lib/operately_web/controllers/cli_login_controller.ex:69
+#: lib/operately_web/controllers/cli_login_controller.ex:155
 msgid "Your account is not associated with any companies. Please contact your administrator."
 msgstr "Votre compte n’est associé à aucune entreprise. Contactez votre administrateur."
 

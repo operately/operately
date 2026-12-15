@@ -28,7 +28,7 @@ defmodule OperatelyWeb.CliLoginControllerTest do
   test "authenticated success pages use the saved language after preference changes", ctx do
     {:ok, _} = Operately.People.update_person(ctx.creator, %{language: "pt-BR"})
     {:ok, session, _} = CliAuthSession.create_pending_google_session()
-    {:ok, _} = CliAuthSession.complete_google_auth(session, ctx.creator.account)
+    ctx.conn |> google_callback(session, ctx.creator.account) |> approve()
     conn = log_in_account(ctx.conn, ctx.creator.account)
     response = get(conn, "/cli-login/#{session.id}/success")
     assert html_response(response, 200) =~ "Autenticação concluída"
@@ -44,12 +44,22 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     conn = get(ctx.conn, "/cli-login/#{session.id}")
 
     assert redirected_to(conn) == "/accounts/auth/google?redirect_to=%2Fcli-login%2F#{session.id}%2Fsuccess"
-    assert get_session(conn, :oauth_cli_auth_session_id) == session.id
+    assert get_session(conn, :cli_login_request_id) == session.id
+  end
+
+  test "opening a second launch link leaves the in-progress Google callback bound to its original CLI", ctx do
+    {:ok, first, _} = CliAuthSession.create_pending_google_session()
+    {:ok, second, _} = CliAuthSession.create_pending_google_session()
+    launch = get(ctx.conn, "/cli-login/#{first.id}")
+    started = get(recycle(launch), redirected_to(launch))
+    second_launch = get(recycle(started), "/cli-login/#{second.id}")
+    assert get_session(second_launch, :oauth_cli_auth_session_id) == first.id
+    assert get_session(second_launch, :cli_login_request_id) == second.id
   end
 
   test "success page does not leak the bootstrap token", ctx do
     {:ok, session, raw_token} = CliAuthSession.create_pending_google_session()
-    assert {:ok, _session} = CliAuthSession.complete_google_auth(session, ctx.creator.account)
+    ctx.conn |> google_callback(session, ctx.creator.account) |> approve()
 
     conn = get(ctx.conn, "/cli-login/#{session.id}/success")
 
@@ -57,60 +67,92 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     refute conn.resp_body =~ raw_token
   end
 
-  test "google callback completes the cli auth session and redirects to the success page", ctx do
-    {:ok, session, _raw_token} = CliAuthSession.create_pending_google_session()
+  test "Google sign-in requires a browser decision for this specific CLI session", ctx do
+    {:ok, session, raw_token} = CliAuthSession.create_pending_google_session()
+    {:ok, other, _} = CliAuthSession.create_pending_google_session()
+    conn = google_callback(ctx.conn, session, ctx.creator.account)
 
-    conn =
-      ctx.conn
-      |> init_test_session(%{
-        oauth_cli_auth_session_id: session.id,
-        oauth_redirect_to: "/cli-login/#{session.id}/success"
-      })
-      |> fetch_flash()
-      |> Plug.Conn.assign(:ueberauth_auth, %{
-        info: %{
-          email: ctx.creator.account.email,
-          image: "http://example.com/avatar.png",
-          name: ctx.creator.full_name
-        }
-      })
-      |> get("/accounts/auth/google/callback", %{"provider" => "google"})
+    assert Repo.reload!(session).status == :pending
+    assert is_nil(Repo.reload!(session).account_id)
+    refute get_session(conn, :account_token)
+    assert redirected_to(conn) == "/cli-login/#{session.id}/approve"
+    page = get(recycle(conn), redirected_to(conn))
+    assert html_response(page, 200) =~ ctx.creator.account.email
+    refute page.resp_body =~ raw_token
 
-    updated_session = Repo.get!(CliAuthSession, session.id)
+    params = %{decision: "approve", nonce: nonce(page)}
+    assert post(ctx.conn, "/cli-login/#{session.id}/approve", params).status == 403
+    assert post(recycle(page), "/cli-login/#{other.id}/approve", params).status == 403
+    assert Repo.reload!(other).status == :pending
+    assert post(recycle(page), "/cli-login/#{session.id}/approve", %{params | nonce: "stale"}).status == 403
+    assert Repo.reload!(session).status == :pending
 
-    assert redirected_to(conn) == "/cli-login/#{session.id}/success"
-    assert updated_session.status == :authenticated
-    assert updated_session.account_id == ctx.creator.account_id
+    response = post(recycle(page), "/cli-login/#{session.id}/approve", params)
+    assert redirected_to(response) == "/cli-login/#{session.id}/success"
+    assert Repo.reload!(session).status == :authenticated
+    assert Repo.reload!(session).account_id == ctx.creator.account_id
+    refute get_session(response, :account_token)
+  end
+
+  test "denied and expired requests cannot be approved from an earlier page", ctx do
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    conn = google_callback(ctx.conn, session, ctx.creator.account)
+    path = "/cli-login/#{session.id}/approve"
+    conn = get(recycle(conn), path)
+    assert post(recycle(conn), path, %{decision: "deny", nonce: nonce(conn)}).status == 302
+    assert Repo.reload!(session).status == :failed
+    post(recycle(conn), path, %{decision: "approve", nonce: nonce(conn)})
+    assert Repo.reload!(session).status == :failed
+
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    conn = google_callback(ctx.conn, session, ctx.creator.account)
+    conn = get(recycle(conn), redirected_to(conn))
+    session |> Ecto.Changeset.change(expires_at: ~U[2020-01-01 00:00:00Z]) |> Repo.update!()
+    post(recycle(conn), "/cli-login/#{session.id}/approve", %{decision: "approve", nonce: nonce(conn)})
+    assert Repo.reload!(session).status == :pending
+  end
+
+  defp nonce(page) do
+    [value] = page.resp_body |> Floki.parse_document!() |> Floki.attribute("input[name=nonce]", "value")
+    value
+  end
+
+  defp approve(conn) do
+    path = redirected_to(conn)
+    page = get(recycle(conn), path)
+    post(recycle(page), path, %{decision: "approve", nonce: nonce(page)})
+  end
+
+  defp google_callback(conn, session, account, invite_token \\ nil) do
+    conn
+    |> init_test_session(%{oauth_cli_auth_session_id: session.id, oauth_invite_token: invite_token})
+    |> assign(:ueberauth_auth, %{info: %{email: account.email, image: "http://example.com/avatar.png", name: account.full_name}})
+    |> get("/accounts/auth/google/callback", %{"provider" => "google"})
+  end
+
+  test "an account without memberships can approve the CLI to set up a company", ctx do
+    account = Operately.PeopleFixtures.account_fixture()
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+
+    conn = ctx.conn |> google_callback(session, account) |> approve()
+
+    assert Repo.reload!(session).status == :authenticated
+    assert Repo.reload!(session).account_id == account.id
     refute get_session(conn, :account_token)
   end
 
-  test "google callback authenticates a no-company account without creating a browser session", ctx do
-    lonely_account = Operately.PeopleFixtures.account_fixture()
-    {:ok, session, _raw_token} = CliAuthSession.create_pending_google_session()
+  test "denying Google signup leaves the address available for another attempt", ctx do
+    identity = %{email: "retry@example.com", full_name: "Alex"}
+    {:ok, first, _} = CliAuthSession.create_pending_google_session(:signup)
+    conn = google_callback(ctx.conn, first, identity)
+    path = redirected_to(conn)
+    page = get(recycle(conn), path)
+    post(recycle(page), path, %{decision: "deny", nonce: nonce(page)})
+    assert is_nil(Operately.People.get_account_by_email(identity.email))
 
-    conn =
-      ctx.conn
-      |> init_test_session(%{
-        oauth_cli_auth_session_id: session.id,
-        oauth_redirect_to: "/cli-login/#{session.id}/success"
-      })
-      |> fetch_flash()
-      |> Plug.Conn.assign(:ueberauth_auth, %{
-        info: %{
-          email: lonely_account.email,
-          image: "http://example.com/avatar.png",
-          name: lonely_account.full_name
-        }
-      })
-      |> get("/accounts/auth/google/callback", %{"provider" => "google"})
-
-    updated_session = Repo.get!(CliAuthSession, session.id)
-
-    assert redirected_to(conn) == "/cli-login/#{session.id}/success"
-    assert updated_session.status == :authenticated
-    assert updated_session.account_id == lonely_account.id
-    assert is_nil(updated_session.failure_reason)
-    refute get_session(conn, :account_token)
+    {:ok, retry, _} = CliAuthSession.create_pending_google_session(:signup)
+    ctx.conn |> google_callback(retry, identity) |> approve()
+    assert Repo.reload!(retry).account_id == Operately.People.get_account_by_email(identity.email).id
   end
 
   test "google signup callback authenticates a newly created account without creating a browser session", ctx do
@@ -133,6 +175,7 @@ defmodule OperatelyWeb.CliLoginControllerTest do
       })
       |> get("/accounts/auth/google/callback", %{"provider" => "google"})
 
+    conn = approve(conn)
     updated_session = Repo.get!(CliAuthSession, session.id)
     created_account = Operately.People.get_account_by_email(email)
 
@@ -148,7 +191,23 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     conn = get(ctx.conn, "/cli-login/#{session.id}?invite_token=my-invite-token")
 
     assert redirected_to(conn) == "/accounts/auth/google?redirect_to=%2Fcli-login%2F#{session.id}%2Fsuccess&invite_token=my-invite-token"
-    assert get_session(conn, :oauth_cli_auth_session_id) == session.id
+    assert get_session(conn, :cli_login_request_id) == session.id
+  end
+
+  test "a rotated invitation ends the pending request instead of leaving the CLI waiting", ctx do
+    {:ok, invite} = Operately.InviteLinks.create_invite_link(%{company_id: ctx.company.id, author_id: ctx.creator.id})
+    account = Operately.PeopleFixtures.account_fixture()
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    conn = google_callback(ctx.conn, session, account, invite.token)
+    path = redirected_to(conn)
+    page = get(recycle(conn), path)
+    assert html_response(page, 200) =~ ctx.company.name
+    {:ok, _} = Operately.InviteLinks.reset_invite_link_token(invite)
+
+    response = post(recycle(page), path, %{decision: "approve", nonce: nonce(page)})
+    assert redirected_to(response) == "/cli-login/#{session.id}/success"
+    assert Repo.reload!(session).status == :failed
+    assert is_nil(Operately.People.get_person(account, ctx.company))
   end
 
   test "google callback handles invite before completing cli auth session", ctx do
@@ -180,6 +239,8 @@ defmodule OperatelyWeb.CliLoginControllerTest do
         "invite_token" => invite_link.token
       })
 
+    assert is_nil(Operately.People.get_person(lonely_account, ctx.company))
+    conn = approve(conn)
     updated_session = Repo.get!(CliAuthSession, session.id)
 
     assert redirected_to(conn) == "/cli-login/#{session.id}/success"
@@ -220,6 +281,7 @@ defmodule OperatelyWeb.CliLoginControllerTest do
       end)
 
     {conn, original_token} = conn
+    conn = approve(conn)
     updated_session = Repo.get!(CliAuthSession, session.id)
 
     assert redirected_to(conn) == "/cli-login/#{session.id}/success"
@@ -277,12 +339,12 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     {:ok, session, _raw_token} = CliAuthSession.create_pending_google_session()
 
     conn =
-      get(ctx.conn, "/accounts/auth/test_google", %{
+      get(put_session(ctx.conn, :cli_login_request_id, session.id), "/accounts/auth/test_google", %{
         "account_id" => ctx.creator.account.id,
-        "cli_auth_session_id" => session.id,
         "redirect_to" => "/cli-login/#{session.id}/success"
       })
 
+    conn = approve(conn)
     updated_session = Repo.get!(CliAuthSession, session.id)
 
     assert redirected_to(conn) == "/cli-login/#{session.id}/success"
@@ -296,13 +358,13 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     {:ok, session, _raw_token} = CliAuthSession.create_pending_google_session(:signup)
 
     conn =
-      get(ctx.conn, "/accounts/auth/test_google", %{
+      get(put_session(ctx.conn, :cli_login_request_id, session.id), "/accounts/auth/test_google", %{
         "email" => email,
         "name" => "Test Google Signup",
-        "cli_auth_session_id" => session.id,
         "redirect_to" => "/cli-login/#{session.id}/success"
       })
 
+    conn = approve(conn)
     updated_session = Repo.get!(CliAuthSession, session.id)
     created_account = Operately.People.get_account_by_email(email)
 
@@ -316,9 +378,8 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     {:ok, session, _raw_token} = CliAuthSession.create_pending_google_session(:signup)
 
     conn =
-      get(ctx.conn, "/accounts/auth/test_google", %{
+      get(put_session(ctx.conn, :cli_login_request_id, session.id), "/accounts/auth/test_google", %{
         "account_id" => ctx.creator.account.id,
-        "cli_auth_session_id" => session.id,
         "redirect_to" => "/cli-login/#{session.id}/success"
       })
 
