@@ -288,6 +288,11 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   step :add_task_from_milestone_page, ctx, title do
     ctx
     |> UI.click(testid: "tasks-section-add-task")
+    |> enter_task_on_milestone_page(title)
+  end
+
+  step :enter_task_on_milestone_page, ctx, title do
+    ctx
     |> UI.fill(testid: "inline-task-creator-milestonepage", with: title)
     |> UI.press_enter()
     |> UI.sleep(500)
@@ -604,6 +609,23 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     task = Task.get!(:system, name: title)
 
     Map.put(ctx, :task, task)
+  end
+
+  step :assert_task_row_order, ctx, titles do
+    expected_ids =
+      Enum.map(titles, fn title ->
+        Task.get!(:system, name: title, milestone_id: ctx.milestone.id)
+        |> Paths.task_id()
+      end)
+
+    for id <- expected_ids do
+      UI.assert_has(ctx, css: ~s([data-task-row-id="#{id}"]))
+    end
+
+    rows = Wallaby.Browser.all(ctx.session, Wallaby.Query.css("[data-task-row-id]"))
+    assert Enum.map(rows, &Wallaby.Element.attr(&1, "data-task-row-id")) == expected_ids
+
+    ctx
   end
 
   step :assert_task_name, ctx, name do

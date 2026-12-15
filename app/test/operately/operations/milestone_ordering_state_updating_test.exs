@@ -79,6 +79,19 @@ defmodule Operately.Operations.MilestoneOrderingStateUpdatingTest do
       assert Repo.reload!(ctx.milestone).tasks_ordering_state == [second_id, first_id]
     end
 
+    test "keeps the stored position of a task renamed after it was ordered", ctx do
+      ctx =
+        ctx
+        |> Factory.add_project_task(:first, :milestone)
+        |> Factory.add_project_task(:second, :milestone)
+        |> Factory.add_project_task(:third, :milestone)
+
+      set_list(ctx.milestone, [id(%{ctx.second | name: "Former name"}), id(ctx.first)])
+
+      assert {:ok, _} = run(ctx, ctx.third, ctx.milestone.id, 0)
+      assert Repo.reload!(ctx.milestone).tasks_ordering_state == ids(ctx, [:third, :second, :first])
+    end
+
     test "does not create an activity when only the list order changes", ctx do
       ctx =
         ctx

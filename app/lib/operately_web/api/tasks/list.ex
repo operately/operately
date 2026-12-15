@@ -18,17 +18,16 @@ defmodule OperatelyWeb.Api.Tasks.List do
 
   def call(conn, inputs) do
     with {:ok, %{owner: owner, board: board}} <- BoardScope.select(me(conn), inputs) do
-      filters =
+      preloads = [:assigned_people, subscription_list: [subscriptions: :person]]
+
+      {filters, options} =
         case owner do
-          %Operately.Projects.Project{} -> [project_id: owner.id]
-          %Operately.Groups.Group{} -> [space_id: owner.id]
+          %Operately.Projects.Project{} -> {[project_id: owner.id], [preload: [:milestone | preloads], order_by: Task.creation_order()]}
+          %Operately.Groups.Group{} -> {[space_id: owner.id], [preload: preloads]}
         end
 
       filters = if board, do: Keyword.put(filters, :board_id, board.id), else: filters
-      preloads = [:assigned_people, subscription_list: [subscriptions: :person]]
-      preloads = if match?(%Operately.Projects.Project{}, owner), do: [:milestone | preloads], else: preloads
-
-      tasks = Task.list(me(conn), filters ++ [opts: [preload: preloads]]) |> Task.load_comments_count()
+      tasks = Task.list(me(conn), filters ++ [opts: options]) |> Task.load_comments_count()
       {:ok, %{tasks: Serializer.serialize(tasks, level: :full)}}
     end
   end

@@ -46,6 +46,25 @@ defmodule Operately.MD.MilestoneTest do
     assert rendered =~ "Assigned to: Jordan Assignee"
   end
 
+  test "it lists tasks by creation time" do
+    account = account_fixture()
+    company = company_fixture(%{company_name: "MCP Company"}, account)
+    creator = person_fixture(%{company_id: company.id, full_name: "Taylor Creator"})
+    space = group_fixture(creator, %{company_id: company.id, name: "Roadmap Space"})
+    project = project_fixture(%{company_id: company.id, creator_id: creator.id, group_id: space.id, name: "Roadmap Project"})
+    milestone = milestone_fixture(%{project_id: project.id, creator_id: creator.id, title: "Roadmap Milestone"})
+
+    for {name, inserted_at} <- [{"Later task", ~N[2026-01-02 09:10:00.100000]}, {"Earlier task", ~N[2026-01-02 09:05:00.900000]}] do
+      task_fixture(%{creator_id: creator.id, milestone_id: milestone.id, project_id: project.id, name: name})
+      |> Ecto.Changeset.change(inserted_at: inserted_at)
+      |> Repo.update!()
+    end
+
+    rendered = milestone |> Repo.reload() |> Operately.MD.Milestone.render()
+
+    assert rendered =~ ~r/Earlier task.*Later task/s
+  end
+
   test "it renders no tasks when there are none" do
     account = account_fixture()
     company = company_fixture(%{company_name: "MCP Company"}, account)
