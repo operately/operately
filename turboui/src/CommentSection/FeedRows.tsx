@@ -19,6 +19,7 @@ export function AcknowledgmentFeedRow({
   const { t } = useTranslation();
   return (
     <ActivityRow
+      testId="timeline-acknowledgment"
       icon={<IconSquareCheckFilled size={16} className="text-accent-1" />}
       insertedAt={ackAt}
       formattedTimePreferences={formattedTimePreferences}
