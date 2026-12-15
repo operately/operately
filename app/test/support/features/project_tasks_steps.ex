@@ -1071,8 +1071,8 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     end)
   end
 
-  step :assert_task_comment_indicator_not_visible, ctx do
-    task_id = Paths.task_id(ctx.task_without_comments)
+  step :assert_task_comment_indicator_not_visible, ctx, task_key \\ :task_without_comments do
+    task_id = Paths.task_id(Map.fetch!(ctx, task_key))
 
     ctx
     |> UI.find(UI.query(testid: UI.testid(["task", task_id])), fn el ->
@@ -1080,14 +1080,13 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     end)
   end
 
-  step :assert_task_comment_count, ctx, expected_count do
-    task_id = Paths.task_id(ctx.task_with_comments)
+  step :assert_task_comment_count, ctx, count: expected_count, task: task_key do
+    task_id = Paths.task_id(Map.fetch!(ctx, task_key))
 
     ctx
     |> UI.find(UI.query(testid: UI.testid(["task", task_id])), fn el ->
       el
-      |> UI.assert_has(testid: "comments-indicator")
-      |> UI.assert_text(Integer.to_string(expected_count))
+      |> UI.assert_text(Integer.to_string(expected_count), testid: "comments-indicator")
     end)
   end
 

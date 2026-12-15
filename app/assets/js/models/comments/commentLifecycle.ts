@@ -1,4 +1,4 @@
-import Api from "@/api";
+import Api, { type CommentParentType } from "@/api";
 import { QueryClient, useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
 
 export async function invalidateCommentQueries(queryClient: QueryClient, refetchType: "active" | "none" = "active") {
@@ -11,7 +11,7 @@ export async function invalidateCommentQueries(queryClient: QueryClient, refetch
 }
 
 export function useCreateCommentMutation(invalidate: CommentQueryInvalidator = invalidateCommentQueries) {
-  return useCommentMutation(Api.comments.createMutationOptions(), invalidate);
+  return useCommentMutation(Api.comments.createMutationOptions(), invalidate, (input) => input.entityType);
 }
 
 export function useUpdateCommentMutation(invalidate: CommentQueryInvalidator = invalidateCommentQueries) {
@@ -19,7 +19,7 @@ export function useUpdateCommentMutation(invalidate: CommentQueryInvalidator = i
 }
 
 export function useDeleteCommentMutation(invalidate: CommentQueryInvalidator = invalidateCommentQueries) {
-  return useCommentMutation(Api.comments.deleteMutationOptions(), invalidate);
+  return useCommentMutation(Api.comments.deleteMutationOptions(), invalidate, (input) => input.parentType);
 }
 
 export function useCreateCommentReactionMutation(invalidate: CommentQueryInvalidator = invalidateCommentQueries) {
@@ -32,9 +32,19 @@ export function useDeleteCommentReactionMutation(invalidate: CommentQueryInvalid
 
 export type CommentQueryInvalidator = (client: QueryClient, refetchType: "active" | "none") => Promise<void>;
 
+async function invalidateTaskCommentCounts(queryClient: QueryClient, parentType: CommentParentType | undefined) {
+  if (parentType !== "project_task" && parentType !== "space_task") return;
+
+  const taskLists = [Api.tasks.listQueryKeyPrefix()];
+  if (parentType === "project_task") taskLists.push(Api.projects.listMilestoneTasksQueryKeyPrefix());
+
+  await Promise.all(taskLists.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+}
+
 function useCommentMutation<TData, TError, TVariables>(
   options: Pick<UseMutationOptions<TData, TError, TVariables>, "mutationFn" | "mutationKey" | "retry">,
   invalidate: CommentQueryInvalidator,
+  getCountChangeParentType?: (input: TVariables) => CommentParentType,
 ) {
   const queryClient = useQueryClient();
 
@@ -46,8 +56,13 @@ function useCommentMutation<TData, TError, TVariables>(
       if (!options.mutationFn) throw new Error("Comment mutation function is unavailable");
       return options.mutationFn(input, context);
     },
-    // Refresh once the optimistic batch settles, so refetches cannot erase pending changes.
-    onSuccess: (_result, request) => request.invalidate(queryClient, "none"),
+    onSuccess: async (_result, request) => {
+      await Promise.all([
+        // The timeline waits for the optimistic batch. Task lists can refresh as soon as a count changes.
+        request.invalidate(queryClient, "none"),
+        invalidateTaskCommentCounts(queryClient, getCountChangeParentType?.(request.input)),
+      ]);
+    },
   });
 
   return {
