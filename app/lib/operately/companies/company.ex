@@ -147,15 +147,16 @@ defmodule Operately.Companies.Company do
     Map.put(company, :owners, people)
   end
 
-  def is_owner?(company = %__MODULE__{}, person) do
-    query = from m in Operately.Access.GroupMembership,
+  def is_owner?(company = %__MODULE__{}, person), do: any_owner?(company, [person.id])
+
+  def any_owner?(company = %__MODULE__{}, person_ids) do
+    from(m in Access.GroupMembership,
       join: g in assoc(m, :group),
       join: b in assoc(g, :bindings),
       join: ctx in assoc(b, :context),
-      where: m.person_id == ^person.id and ctx.company_id == ^company.id and b.access_level == ^Operately.Access.Binding.full_access(),
-      select: count(m.id)
-
-    Operately.Repo.one(query) > 0
+      where: m.person_id in ^person_ids and ctx.company_id == ^company.id and b.access_level == ^Access.Binding.full_access()
+    )
+    |> Repo.exists?()
   end
 
   def load_permissions(company, company_read_only \\ false) do

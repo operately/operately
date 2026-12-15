@@ -132,6 +132,14 @@ defmodule OperatelyWeb.Api.Companies.UpdateMembersPermissionsTest do
       |> Factory.log_in_person(:admin)
     end
 
+    test "admins cannot lower an owner's access, even in a batch with ordinary members", ctx do
+      before = company_access_snapshot(ctx.company)
+      members = [%{id: ctx.member.id, access_level: "edit_access"}, %{id: ctx.creator.id, access_level: "view_access"}]
+
+      assert {403, _} = mutation(ctx.conn, [:companies, :update_members_permissions], %{members: members})
+      assert company_access_snapshot(ctx.company) == before
+    end
+
     test "admin cannot grant access higher than admin", ctx do
       assert {403, res} = mutation(ctx.conn, [:companies, :update_members_permissions], %{
         members: [%{
