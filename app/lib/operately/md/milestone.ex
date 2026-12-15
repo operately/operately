@@ -64,7 +64,7 @@ defmodule Operately.MD.Milestone do
     """
     ## #{gettext("Tasks")}
 
-    #{tasks |> Enum.sort_by(&(&1.inserted_at || ~N[0001-01-01 00:00:00])) |> Enum.map_join("\n", &render_task_line/1)}
+    #{tasks |> Operately.Tasks.Task.sort_by_creation() |> Enum.map_join("\n", &render_task_line/1)}
     """
   end
 
