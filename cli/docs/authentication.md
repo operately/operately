@@ -94,7 +94,7 @@ operately auth login --method email-password --email user@example.com --password
 ```
 
 Unavoidable manual steps:
-- Google login always requires browser confirmation.
+- For Google login, authorize the CLI in your browser only if you started the request. Choose the company and access mode in the terminal.
 - Email-code login always sends a verification code to the inbox that must be entered.
 
 **2. Quick token mode** — skip the bootstrap flow and log in directly with an existing token:
