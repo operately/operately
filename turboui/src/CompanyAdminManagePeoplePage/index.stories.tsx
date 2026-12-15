@@ -140,7 +140,7 @@ export const AdminViewingOwner: Story = {
     currentMembers: [buildPerson(2, { id: "owner", accessLevel: 100 })],
     permissions: { ...baseProps.permissions, canManageAdmins: false, isOwner: false },
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger = canvasElement.querySelector<HTMLElement>('[data-test-id="person-options-owner"]');
     if (!trigger) throw new Error("Missing owner menu");
     await userEvent.click(trigger);
