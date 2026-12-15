@@ -49,7 +49,8 @@ defmodule OperatelyWeb.Api.Goals.Get do
   defp serialize(ctx, inputs) do
     viewer = if inputs[:include_kpi_targets], do: ctx.me
     goal = CheckInTargets.load_last_check_in_visibility(ctx.goal, viewer)
-    json = Serializer.serialize(goal, level: :full)
+    response_goal = if inputs[:include_projects], do: goal, else: %{goal | projects: nil}
+    json = Serializer.serialize(response_goal, level: :full)
 
     if inputs.include_markdown do
       markdown = Operately.MD.Goal.render(goal, viewer)
@@ -108,6 +109,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
       include_potential_subscribers: [group: :members],
       include_space: [:group],
       include_space_members: [group: [:members, :company, :default_task_board]],
+      include_markdown: :projects,
       include_projects: [projects: [:champion, :reviewer]],
       always_include: :parent_goal
     )
