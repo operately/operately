@@ -464,7 +464,7 @@ end
     test "Google login succeeds when its optional invite belongs to another account", ctx do
       invite = Operately.InviteLinksFixtures.personal_invite_link_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
       {:ok, session, raw_token} = CliAuthSession.create_pending_google_session()
-      assert {:ok, _session} = CliAuthSession.complete_google_auth(session, ctx.account, :existing, invite.token)
+      assert {:ok, _session} = CliAuthSession.approve_google_auth(session, google_identity(ctx.account), invite.token)
       assert Repo.reload!(invite).is_active
 
       assert {200, res} = bootstrap_query(ctx.conn, raw_token, [:cli_auth, :status], %{})
@@ -473,10 +473,24 @@ end
       assert Enum.map(res.companies, & &1.id) == [Paths.company_id(ctx.company)]
     end
 
+    test "after approval the CLI can choose a company and access mode", ctx do
+      ctx = Factory.add_company(ctx, :second, ctx.account, name: "Second Company")
+      {:ok, session, token} = CliAuthSession.create_pending_google_session()
+      inputs = %{company_id: Paths.company_id(ctx.second), read_only: true}
+
+      assert {401, _} = bootstrap_mutation(ctx.conn, token, [:cli_auth, :create_token], inputs)
+      assert {:ok, _} = CliAuthSession.approve_google_auth(session, google_identity(ctx.account), nil)
+      assert {200, status} = bootstrap_query(ctx.conn, token, [:cli_auth, :status], %{})
+      assert Enum.sort(Enum.map(status.companies, & &1.id)) == Enum.sort([Paths.company_id(ctx.company), inputs.company_id])
+      assert {200, result} = bootstrap_mutation(ctx.conn, token, [:cli_auth, :create_token], inputs)
+      assert result.api_token.read_only
+      assert {401, _} = bootstrap_mutation(ctx.conn, token, [:cli_auth, :create_token], inputs)
+    end
+
     test "status returns no_companies after google auth completes for an account without memberships", ctx do
-      ctx = %{ctx | conn: ctx.conn} |> Map.take([:conn]) |> Factory.add_account(:lonely_account)
+      ctx = Factory.add_account(ctx, :lonely_account)
       {:ok, session, raw_token} = CliAuthSession.create_pending_google_session()
-      assert {:ok, _session} = CliAuthSession.complete_google_auth(session, ctx.lonely_account)
+      assert {:ok, _session} = CliAuthSession.approve_google_auth(session, google_identity(ctx.lonely_account), nil)
 
       assert {200, res} = bootstrap_query(ctx.conn, raw_token, [:cli_auth, :status], %{})
 
@@ -486,9 +500,8 @@ end
     end
 
     test "status returns authenticated with no companies after google signup completes for a new account", ctx do
-      ctx = %{ctx | conn: ctx.conn} |> Map.take([:conn]) |> Factory.add_account(:lonely_account)
       {:ok, session, raw_token} = CliAuthSession.create_pending_google_session(:signup)
-      assert {:ok, _session} = CliAuthSession.complete_google_auth(session, ctx.lonely_account, :created)
+      assert {:ok, _session} = CliAuthSession.approve_google_auth(session, google_identity(nil), nil)
 
       assert {200, res} = bootstrap_query(ctx.conn, raw_token, [:cli_auth, :status], %{})
 
@@ -498,7 +511,7 @@ end
 
     test "status returns failed when google signup resolves to an existing account", ctx do
       {:ok, session, raw_token} = CliAuthSession.create_pending_google_session(:signup)
-      assert {:ok, _session} = CliAuthSession.complete_google_auth(session, ctx.account, :existing)
+      assert {:ok, _session} = CliAuthSession.fail_google_auth(session, CliAuthSession.existing_account_reason())
 
       assert {200, res} = bootstrap_query(ctx.conn, raw_token, [:cli_auth, :status], %{})
 
@@ -559,11 +572,10 @@ end
       end)
     end
 
-    test "returns not_found when an authenticated no-company bootstrap session selects an unrelated company", ctx do
+    test "returns not_found when an authenticated signup selects an unrelated company", ctx do
       company_id = Paths.company_id(ctx.company)
-      ctx = %{ctx | conn: ctx.conn} |> Map.take([:conn]) |> Factory.add_account(:lonely_account)
-      {:ok, session, raw_token} = CliAuthSession.create_pending_google_session()
-      assert {:ok, _session} = CliAuthSession.complete_google_auth(session, ctx.lonely_account)
+      {:ok, session, raw_token} = CliAuthSession.create_pending_google_session(:signup)
+      assert {:ok, _session} = CliAuthSession.approve_google_auth(session, google_identity(nil), nil)
 
       assert {404, _res} =
                bootstrap_mutation(ctx.conn, raw_token, [:cli_auth, :create_token], %{
@@ -1154,6 +1166,9 @@ end
       assert res.message == "Invalid token"
     end
   end
+
+  defp google_identity(nil), do: %{account_id: nil, email: "new-cli-user@example.com", name: "New user", image: nil, analytics_context: %{}}
+  defp google_identity(account), do: %{account_id: account.id, email: account.email, name: account.full_name, image: nil, analytics_context: %{}}
 
   defp bootstrap_query(conn, token, query_name, inputs) do
     conn

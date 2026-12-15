@@ -129,47 +129,55 @@ defmodule Operately.People.CliAuthSession do
 
   def authenticate(_), do: {:error, :unauthorized}
 
-  def complete_google_auth(%CliAuthSession{} = session, %Account{} = account, account_origin \\ :existing, invite_token \\ nil)
-      when account_origin in [:created, :existing] do
-    result =
-      Repo.transact(fn ->
-        with {:ok, current} <- Repo.Locking.lock_for_update(Repo, session) do
-          complete_google_session(current, account, account_origin, invite_token)
-        end
-      end)
+  def pending_google?(%CliAuthSession{auth_method: :google, status: :pending} = session), do: not expired?(session)
+  def pending_google?(_), do: false
 
-    # An optional invitation can fail independently of Google authentication.
-    # Retry without it after the failed join transaction has rolled back.
-    case result do
-      {:error, :invite_rejected} -> complete_google_auth(session, account, account_origin)
+  def fail_google_auth(session, reason) do
+    with_pending_google(session, fn current ->
+      current |> changeset(%{status: :failed, failure_reason: reason}) |> Repo.update()
+    end)
+  end
+
+  def approve_google_auth(session, identity, invite_token) do
+    case approve(session, identity, invite_token) do
+      # An optional invitation can fail independently of Google authentication.
+      # Retry without it after the failed join transaction has rolled back.
+      {:error, :invite_rejected} -> approve_google_auth(session, identity, nil)
+      {:error, :invite_missing} -> fail_google_auth(session, "invite_rejected")
+      {:error, :identity_changed} -> fail_google_auth(session, "identity_changed")
       result -> result
     end
   end
 
-  defp complete_google_session(session, account, account_origin, invite_token) do
-    cond do
-      consumed?(session) ->
-        {:error, :consumed}
-
-      expired?(session) ->
-        {:error, :expired}
-
-      session.status != :pending ->
-        {:ok, session}
-
-      signup?(session) and account_origin != :created ->
-        session
-        |> changeset(%{account_id: account.id, status: :failed, failure_reason: @existing_account_reason})
+  defp approve(session, identity, invite_token) do
+    with_pending_google(session, fn current ->
+      with {:ok, account} <- resolve_identity(identity),
+           :ok <- join_google_invitation(account, invite_token),
+           {:ok, _account} <- People.mark_account_first_login(account) do
+        current
+        |> changeset(%{account_id: account.id, status: :authenticated})
         |> Repo.update()
+      end
+    end)
+  end
 
-      true ->
-        with :ok <- join_google_invitation(account, invite_token),
-             {:ok, _account} <- People.mark_account_first_login(account) do
-          session
-          |> changeset(%{account_id: account.id, status: :authenticated, failure_reason: nil})
-          |> Repo.update()
-        end
+  defp resolve_identity(%{account_id: expected_id} = attrs) do
+    case People.find_or_create_account_with_source(attrs) do
+      {:ok, account, source} when account.id == expected_id or (is_nil(expected_id) and source == :created) ->
+        Operately.Analytics.on_login(account, attrs.analytics_context)
+        {:ok, account}
+
+      _ ->
+        {:error, :identity_changed}
     end
+  end
+
+  defp with_pending_google(session, fun) do
+    Repo.transact(fn ->
+      with {:ok, current} <- Repo.Locking.lock_for_update(Repo, session) do
+        if pending_google?(current), do: fun.(current), else: {:error, :unavailable}
+      end
+    end)
   end
 
   defp join_google_invitation(_account, nil), do: :ok
@@ -178,6 +186,7 @@ defmodule Operately.People.CliAuthSession do
     with {:ok, account} <- Repo.Locking.lock_for_update(Repo, account) do
       case InviteLinks.join_company_via_invite_link(account, token) do
         {:ok, _person} -> :ok
+        {:error, :invite_token_not_found} -> {:error, :invite_missing}
         {:error, _reason} -> {:error, :invite_rejected}
       end
     end
@@ -198,6 +207,8 @@ defmodule Operately.People.CliAuthSession do
 
   def failure_message(%CliAuthSession{} = session) do
     case session.failure_reason do
+      "invite_rejected" -> gettext("This invite link is no longer valid")
+      "denied" -> gettext("CLI access denied. You can close this window.")
       @no_companies_reason -> no_companies_message()
       @existing_account_reason -> existing_account_message()
       _ -> gettext("Authentication failed. Please try again from the CLI.")

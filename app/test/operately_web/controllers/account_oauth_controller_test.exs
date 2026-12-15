@@ -15,6 +15,26 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
     {:ok, conn: conn, company: company}
   end
 
+  test "a failed callback leaves the pending CLI request intact until the next sign-in", ctx do
+    {:ok, session, _} = Operately.People.CliAuthSession.create_pending_google_session()
+
+    failed =
+      ctx.conn
+      |> init_test_session(%{
+        oauth_cli_auth_session_id: session.id,
+        oauth_redirect_to: Paths.cli_login_success_path(session.id),
+        oauth_invite_token: "cli-invite"
+      })
+      |> get("/accounts/auth/google/callback")
+
+    assert get_session(failed, :oauth_cli_auth_session_id) == session.id
+    conn = get(recycle(failed), "/accounts/auth/google")
+    refute get_session(conn, :oauth_cli_auth_session_id)
+    refute get_session(conn, :oauth_invite_token)
+    refute get_session(conn, :oauth_redirect_to)
+    assert Operately.Repo.reload!(session).status == :pending
+  end
+
   describe "callback/2" do
     test "CLI Google login without an invite token revokes personal provisioning invitations", ctx do
       invites = personal_invites_across_companies_fixture()
@@ -28,6 +48,11 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
         |> assign(:ueberauth_auth, %{info: %{email: account.email, name: account.full_name, image: "http://example.com/image.png"}})
         |> get("/accounts/auth/google/callback", %{"provider" => "google"})
 
+      assert redirected_to(conn) == Paths.cli_login_approval_path(session.id)
+      assert Operately.Repo.reload!(invites.invitation_a).is_active
+      page = get(recycle(conn), redirected_to(conn))
+      [nonce] = page.resp_body |> Floki.parse_document!() |> Floki.attribute("input[name=nonce]", "value")
+      conn = post(recycle(page), Paths.cli_login_approval_path(session.id), %{decision: "approve", nonce: nonce})
       assert redirected_to(conn) == Paths.cli_login_success_path(session.id)
       refute get_session(conn, :account_token)
       assert Operately.Repo.reload!(session).status == :authenticated

@@ -54,10 +54,29 @@ defmodule Operately.Support.CliE2E.Helpers do
     assert login_response.status == 302
     assert login_response.headers["location"] =~ "/accounts/auth/test_google"
 
-    auth_response = browser_get(ctx, login_response.headers["location"])
+    auth_response = browser_get(ctx, login_response.headers["location"], login_response)
 
     assert auth_response.status == 302
-    assert auth_response.headers["location"] == "/cli-login/#{session.id}/success"
+    response =
+      if expected_status == :authenticated do
+        path = "/cli-login/#{session.id}/approve"
+        assert auth_response.headers["location"] == path
+        assert Repo.reload!(session).status == :pending
+        page = browser_get(ctx, path, auth_response)
+        assert page.status == 200
+
+        fields =
+          page.body
+          |> Floki.parse_document!()
+          |> Floki.find("form input[type=hidden]")
+          |> Map.new(fn input -> {hd(Floki.attribute(input, "name")), hd(Floki.attribute(input, "value"))} end)
+
+        browser_post(ctx, path, page, Map.put(fields, "decision", "approve"))
+      else
+        auth_response
+      end
+
+    assert response.headers["location"] == "/cli-login/#{session.id}/success"
 
     session = Repo.get!(CliAuthSession, session.id)
     assert session.status == expected_status

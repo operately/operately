@@ -101,6 +101,8 @@ defmodule OperatelyWeb.Router do
     get("/desktop/done", DesktopSessionController, :done)
 
     get("/cli-login/:id", CliLoginController, :show)
+    get("/cli-login/:id/approve", CliLoginController, :approval)
+    post("/cli-login/:id/approve", CliLoginController, :decide)
     get("/cli-login/:id/success", CliLoginController, :success)
 
     get("/accounts/auth/:provider", AccountOauthController, :request)

@@ -60,7 +60,10 @@ defmodule Operately.CliE2ECase do
     %{exit_code: exit_code, output: output}
   end
 
-  def browser_get(ctx, path_or_url, opts \\ []) do
+  def browser_get(ctx, path, previous \\ nil), do: browser_request(ctx, path, previous, nil)
+  def browser_post(ctx, path, previous, params), do: browser_request(ctx, path, previous, params)
+
+  defp browser_request(ctx, path_or_url, previous, params) do
     :inets.start()
 
     url = absolute_url(ctx.cli_base_url, path_or_url)
@@ -70,7 +73,22 @@ defmodule Operately.CliE2ECase do
       {~c"user-agent", String.to_charlist(ctx.cli_user_agent)}
     ]
 
-    case :httpc.request(:get, {String.to_charlist(url), headers}, [autoredirect: Keyword.get(opts, :follow_redirects, false)], [body_format: :binary]) do
+    headers =
+      if previous do
+        cookie = previous.headers["set-cookie"] |> String.split(";", parts: 2) |> hd()
+        [{~c"cookie", String.to_charlist(cookie)} | headers]
+      else
+        headers
+      end
+
+    {method, request} =
+      if params do
+        {:post, {String.to_charlist(url), headers, ~c"application/x-www-form-urlencoded", URI.encode_query(params)}}
+      else
+        {:get, {String.to_charlist(url), headers}}
+      end
+
+    case :httpc.request(method, request, [autoredirect: false], [body_format: :binary]) do
       {:ok, {{_version, status, _reason}, headers, body}} ->
         %{
           status: status,
