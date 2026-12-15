@@ -73,7 +73,15 @@ defmodule Operately.Blobs do
   def create_blob(attrs \\ %{}) do
     %Blob{}
     |> Blob.changeset(attrs)
+    |> mark_new_upload()
     |> Repo.insert()
+  end
+
+  defp mark_new_upload(changeset) do
+    case Ecto.Changeset.apply_changes(changeset) do
+      %Blob{purpose: :company_file, status: :pending} -> Ecto.Changeset.put_change(changeset, :attachment_state, :fresh)
+      _ -> changeset
+    end
   end
 
   def update_blob(%Blob{} = blob, attrs) do

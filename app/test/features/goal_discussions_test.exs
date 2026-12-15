@@ -19,8 +19,7 @@ defmodule Operately.Features.GoalDiscussionsTest do
   @tag login_as: :champion
   feature "author schedules, reschedules and returns to draft", ctx do
     ctx
-    |> Steps.save_private_draft()
-    |> Steps.reopen_draft()
+    |> Steps.open_existing_draft()
     |> Steps.schedule_draft(7)
     |> Steps.reschedule_discussion(9)
     |> Steps.return_to_draft()
