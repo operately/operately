@@ -2,6 +2,7 @@ defmodule Operately.Companies.Permissions do
   def __api_typename__, do: "company_permissions"
 
   alias Operately.Access.Binding
+  alias Operately.Companies.Company
 
   defstruct [
     :can_view,
@@ -39,9 +40,23 @@ defmodule Operately.Companies.Permissions do
     if company_read_only, do: apply_company_read_only(permissions), else: permissions
   end
 
-  def check(access_level, permission, company_read_only: company_read_only) when is_number(access_level) do
-    permissions = calculate(access_level, company_read_only: company_read_only)
+  def check_member_action(company, permission, person_ids, opts) do
+    permissions = calculate(company.request_info.access_level, opts)
 
+    with {:ok, :allowed} <- check(permissions, permission) do
+      if permissions.can_manage_owners or not Company.any_owner?(company, person_ids) do
+        {:ok, :allowed}
+      else
+        {:error, :forbidden}
+      end
+    end
+  end
+
+  def check(access_level, permission, company_read_only: company_read_only) when is_number(access_level) do
+    access_level |> calculate(company_read_only: company_read_only) |> check(permission)
+  end
+
+  defp check(permissions, permission) do
     case Map.get(permissions, permission) do
       true -> {:ok, :allowed}
       false -> {:error, :forbidden}
