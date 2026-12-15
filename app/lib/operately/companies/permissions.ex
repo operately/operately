@@ -41,10 +41,11 @@ defmodule Operately.Companies.Permissions do
   end
 
   def check_member_action(company, permission, person_ids, opts) do
-    permissions = calculate(company.request_info.access_level, opts)
+    access_level = company.request_info.access_level
 
-    with {:ok, :allowed} <- check(permissions, permission) do
-      if permissions.can_manage_owners or not Company.any_owner?(company, person_ids) do
+    with {:ok, :allowed} <- check(access_level, permission, opts) do
+      # Billing can allow suspensions while disabling changes to owner roles.
+      if access_level >= Binding.full_access() or not Company.any_owner?(company, person_ids) do
         {:ok, :allowed}
       else
         {:error, :forbidden}
@@ -53,10 +54,8 @@ defmodule Operately.Companies.Permissions do
   end
 
   def check(access_level, permission, company_read_only: company_read_only) when is_number(access_level) do
-    access_level |> calculate(company_read_only: company_read_only) |> check(permission)
-  end
+    permissions = calculate(access_level, company_read_only: company_read_only)
 
-  defp check(permissions, permission) do
     case Map.get(permissions, permission) do
       true -> {:ok, :allowed}
       false -> {:error, :forbidden}

@@ -124,7 +124,7 @@ const baseProps = {
     canRemoveMembers: true,
     canCreateSpace: true,
     canManageAdmins: true,
-    canManageOwners: true,
+    isOwner: true,
     canEditMembersAccessLevels: true,
   },
 };
@@ -138,7 +138,7 @@ export const AdminViewingOwner: Story = {
   args: {
     ...baseProps,
     currentMembers: [buildPerson(2, { id: "owner", accessLevel: 100 })],
-    permissions: { ...baseProps.permissions, canManageAdmins: false, canManageOwners: false },
+    permissions: { ...baseProps.permissions, canManageAdmins: false, isOwner: false },
   },
   play: async ({ canvasElement }) => {
     const trigger = canvasElement.querySelector<HTMLElement>('[data-test-id="person-options-owner"]');

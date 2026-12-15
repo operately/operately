@@ -38,7 +38,7 @@ export function PersonOptions({
   const testId = createTestId("person-options", person.id);
   const size = person.hasOpenInvitation ? "medium" : "small";
   const isInvited = person.hasOpenInvitation;
-  const canManageAccess = person.accessLevel !== PERMISSION_LEVELS.FULL_ACCESS || permissions?.canManageOwners;
+  const canManageAccess = person.accessLevel !== PERMISSION_LEVELS.FULL_ACCESS || permissions?.isOwner;
   const canRemove = canManageAccess && person.canRemove;
 
   return (
