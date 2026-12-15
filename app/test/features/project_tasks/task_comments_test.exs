@@ -81,7 +81,22 @@ defmodule Operately.Features.ProjectTasks.TaskCommentsTest do
     |> Steps.visit_project_page()
     |> Steps.go_to_tasks_tab()
     |> Steps.assert_task_comment_indicator_not_visible()
-    |> Steps.assert_task_comment_count(2)
+    |> Steps.assert_task_comment_count(count: 2, task: :task_with_comments)
+  end
+
+  @tag login_as: :commenter
+  feature "posting a comment in the milestone task slide-in updates the task count", ctx do
+    ctx = Steps.given_task_exists(ctx)
+
+    ctx
+    |> Steps.visit_milestone_page()
+    |> Steps.assert_task_comment_indicator_not_visible(:task)
+    |> Steps.open_task_slide_in(ctx.task.name)
+    |> Steps.post_comment("This is a task comment")
+    |> Steps.assert_comment("This is a task comment")
+    |> UI.click(testid: "slide-in-close-button")
+    |> UI.refute_has(testid: "task-slide-in")
+    |> Steps.assert_task_comment_count(count: 1, task: :task)
   end
 
   @tag login_as: :commenter

@@ -176,6 +176,25 @@ describe("useOptimisticComments", () => {
     expect(hook.comments[0]?.content).toBe('"edited"');
   });
 
+  it("invalidates a milestone task list when a deletion finishes after leaving the task", async () => {
+    const taskList = Api.projects.listMilestoneTasksQueryKey({ milestoneId: "milestone-1" });
+    client.setQueryData(taskList, { tasks: [] });
+    const request = deferred<{ comment: Comment }>();
+    remove.mockReturnValue(request.promise);
+    await render();
+    const deletion = await start(() => hook.deleteComment("two"));
+    expect(client.getQueryState(taskList)?.isInvalidated).toBe(false);
+    await render({ taskId: null, initialComments: [] });
+
+    await act(async () => {
+      serverComments = [comment("one")];
+      request.resolve({ comment: comment("two") });
+      await deletion.result;
+    });
+
+    expect(client.getQueryState(taskList)?.isInvalidated).toBe(true);
+  });
+
   it("serializes edits and restores confirmed content when overlapping edits both fail", async () => {
     const first = deferred<{ comment: Comment }>();
     const second = deferred<{ comment: Comment }>();
