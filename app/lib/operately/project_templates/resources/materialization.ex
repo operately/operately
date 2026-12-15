@@ -66,6 +66,7 @@ defmodule Operately.ProjectTemplates.Resources.Materialization do
                state: :published,
                current_version: 1
              })
+             |> Operately.Blobs.Attachments.copy(document)
            ),
          {:ok, _} <- connect_subscription_list(repo, list, copied.id),
          {:ok, _} <-
@@ -78,6 +79,7 @@ defmodule Operately.ProjectTemplates.Resources.Materialization do
                content: copied.content,
                origin: :created
              })
+             |> Operately.Blobs.Attachments.snapshot(copied)
            ) do
       {:ok, copied}
     end
@@ -98,6 +100,7 @@ defmodule Operately.ProjectTemplates.Resources.Materialization do
                name: file.name,
                description: file.description
              })
+             |> Operately.Blobs.Attachments.copy(file)
            ),
          {:ok, _} <- connect_subscription_list(repo, list, copied.id) do
       {:ok, copied}
@@ -119,6 +122,7 @@ defmodule Operately.ProjectTemplates.Resources.Materialization do
                description: link.description,
                type: link.type
              })
+             |> Operately.Blobs.Attachments.copy(link)
            ),
          {:ok, _} <- connect_subscription_list(repo, list, copied.id) do
       {:ok, copied}

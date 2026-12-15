@@ -12,6 +12,7 @@ defmodule Operately.Operations.InlineThreadReplying do
     |> SharedSteps.validate_content(content)
     |> Multi.insert(:message, fn %{thread: locked} ->
       Comment.changeset(%{entity_id: locked.id, entity_type: :inline_thread, author_id: author.id, content: content})
+      |> Operately.Blobs.Attachments.track(author)
     end)
     |> Operately.Operations.InlineThreads.Events.comment(author)
     |> SharedSteps.preload_thread(:thread)

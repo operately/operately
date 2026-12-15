@@ -449,6 +449,13 @@ defmodule OperatelyWeb.Api.Comments.CreateTest do
       Map.merge(ctx, %{project: project, milestone: milestone})
     end
 
+    test "rejects an unavailable attachment without posting the milestone comment", ctx do
+      node = %{"type" => "blob", "attrs" => %{"id" => Ecto.UUID.generate()}}
+      inputs = %{entity_id: Paths.milestone_id(ctx.milestone), entity_type: "milestone", content: Jason.encode!(%{"type" => "doc", "content" => [node]})}
+      assert {400, _} = mutation(ctx.conn, [:comments, :create], inputs)
+      assert count_milestone_comments(ctx.milestone.id) == 0
+    end
+
     test "creates milestone comment with action 'none'", ctx do
       assert count_milestone_comments(ctx.milestone.id) == 0
 

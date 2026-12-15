@@ -55,7 +55,7 @@ defmodule OperatelyWeb.Api.People.Update do
     |> run(:person, fn ctx -> Operately.People.get_person_with_access_level(inputs.id, ctx.me.id) end)
     |> run(:check_permissions, fn ctx -> Operately.People.Permissions.check(ctx.person.requester_access_level, :can_edit_profile, company_read_only: company_read_only(conn)) end)
     |> run(:manager, fn ctx -> validate_optional_company_member(ctx.person.company_id, inputs[:manager_id]) end)
-    |> run(:updated_person, fn ctx -> update_profile(ctx.person, inputs, ctx.me.id) end)
+    |> run(:updated_person, fn ctx -> update_profile(ctx.person, inputs, ctx.me) end)
     |> respond()
   end
 
@@ -76,9 +76,9 @@ defmodule OperatelyWeb.Api.People.Update do
     end
   end
 
-  defp update_profile(person, inputs, requester_id) do
+  defp update_profile(person, inputs, editor) do
     inputs =
-      if person.id == requester_id do
+      if person.id == editor.id do
         Map.take(inputs, @updatable_fields_for_oneself)
         |> normalize_display_preferences()
         |> normalize_notification_preferences()
@@ -87,7 +87,7 @@ defmodule OperatelyWeb.Api.People.Update do
         Map.take(inputs, @updatable_fields_for_others)
       end
 
-    with {:ok, person} <- Operately.People.update_person(person, inputs) do
+    with {:ok, person} <- Operately.People.update_person(person, inputs, editor) do
       OperatelyWeb.ApiSocket.broadcast!("api:profile_updated:#{person.id}")
       {:ok, person}
     end

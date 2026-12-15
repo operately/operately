@@ -73,6 +73,17 @@ defmodule Operately.Operations.AccountDeletingTest do
       assert {:error, :unauthorized} = People.authenticate_api_token(raw_api_token)
     end
 
+    test "removes profile attachments during anonymization", ctx do
+      ctx = ctx |> Factory.setup() |> Factory.add_company_owner(:other_owner) |> Factory.add_blob(:photo)
+      {:ok, photo} = Operately.Blobs.finalize_upload(ctx.photo)
+      description = %{"type" => "doc", "content" => [%{"type" => "blob", "attrs" => %{"id" => photo.id}}]}
+
+      assert {:ok, _} = People.update_person(ctx.creator, %{description: description}, ctx.creator)
+      assert Repo.get_by(Operately.Blobs.Attachment, blob_id: photo.id)
+      assert {:ok, _} = AccountDeleting.run(Repo.reload!(ctx.account))
+      refute Repo.get_by(Operately.Blobs.Attachment, blob_id: photo.id)
+    end
+
     test "blocks deletion when the account is the last active owner of a company", ctx do
       ctx =
         ctx

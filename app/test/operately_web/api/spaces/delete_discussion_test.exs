@@ -43,7 +43,7 @@ defmodule OperatelyWeb.Api.Spaces.DeleteDiscussionTest do
       assert {:error, :not_found} = Operately.Operations.CommentAdding.run(ctx.creator, ctx.message, :message, ctx.reply.content)
       assert {:error, :not_found} = Operately.Operations.ReactionAdding.run(ctx.creator, ctx.message.id, :message, "👍")
       assert {:error, :not_found} = Operately.Operations.ReactionAdding.run(ctx.creator, ctx.reply.id, :comment, "👍")
-      assert {:error, :not_found} = Operately.Operations.CommentEditing.run(ctx.reply, ctx.reply.content)
+      assert {:error, :not_found} = Operately.Operations.CommentEditing.run(ctx.creator, ctx.reply, ctx.reply.content)
       assert {:ok, _} = Operately.Operations.CommentDeleting.run(ctx.creator, ctx.reply, :message)
     end
 

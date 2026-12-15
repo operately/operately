@@ -20,6 +20,31 @@ defmodule Operately.Operations.ResourceHubFolderCopyingTest do
     |> Factory.preload(:folder1, [:node, :resource_hub])
   end
 
+  test "each document must have its own verified attachment before the folder can be copied", ctx do
+    ctx = Factory.add_blob(ctx, :blob)
+    content = %{"type" => "doc", "content" => [%{"type" => "blob", "attrs" => %{"id" => ctx.blob.id}}]}
+
+    ctx =
+      ctx
+      |> Factory.add_document(:first, :hub, folder: :folder1, content: content)
+      |> Factory.add_document(:second, :hub, folder: :folder1, content: content)
+      |> Factory.attach_blob(:blob, "document", :first)
+
+    assert {:error, :not_found} = Operately.Operations.ResourceHubFolderCopying.run(ctx.creator, ctx.folder1, ctx.hub, %{})
+    assert ResourceHubs.count_children(ctx.hub) == 3
+
+    ctx = Factory.attach_blob(ctx, :blob, "document", :second)
+    assert {:ok, copy} = Operately.Operations.ResourceHubFolderCopying.run(ctx.creator, ctx.folder1, ctx.hub, %{})
+    docs = Repo.all(from d in ResourceHubs.Document, join: n in assoc(d, :node), where: n.parent_folder_id == ^copy.id)
+    assert length(docs) == 2
+
+    for doc <- docs do
+      [version] = DocumentVersion.list_for_document(doc.id)
+      assert Repo.get_by!(Operately.Blobs.Attachment, resource_id: doc.id, blob_id: ctx.blob.id)
+      assert Repo.get_by!(Operately.Blobs.Attachment, resource_id: version.id, blob_id: ctx.blob.id)
+    end
+  end
+
   describe "Copy content" do
     test "folder and its nested content are copied", ctx do
       ctx = create_nested_content(ctx)

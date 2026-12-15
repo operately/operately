@@ -173,6 +173,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
       |> Factory.add_file(:deleted_file, :hub)
       |> Factory.add_link(:link, :hub, folder: :nested_folder)
       |> Factory.add_link(:deleted_link, :hub)
+      |> Factory.attach_blob(:embedded_blob, "document", :published_document)
 
     blob_count = Repo.aggregate(Blob, :count)
 
@@ -212,6 +213,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
     assert link_node.parent_folder_id == nested_node.folder.id
     assert document_node.document.content == ctx.published_document.content
     assert Operately.RichContent.find_blob_ids(document_node.document.content) == [ctx.embedded_blob.id]
+    assert Repo.get_by!(Operately.Blobs.Attachment, blob_id: ctx.embedded_blob.id, resource_type: "project_template_document", resource_id: document_node.document.id)
     refute document_node.document.content == %{"type" => "doc", "content" => [%{"type" => "paragraph"}]}
     refute Enum.any?(nodes, fn node -> node.document && node.document.name in ["Draft guide", "Deleted guide"] end)
     refute Enum.any?(nodes, &(&1.file && &1.file.id != file_node.file.id))

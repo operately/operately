@@ -5,8 +5,8 @@ defmodule Operately.Operations.CommentEditing do
   alias Operately.Repo.Locking
   alias Operately.Repo
 
-  def run(comment, new_content) do
-    changeset = Comment.changeset(comment, %{content: new_content})
+  def run(author, comment, new_content) do
+    changeset = Comment.changeset(comment, %{content: new_content}) |> Operately.Blobs.Attachments.track(author)
 
     Multi.new()
     |> Locking.lock_comment_parent(comment)

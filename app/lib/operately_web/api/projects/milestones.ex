@@ -405,8 +405,9 @@ defmodule OperatelyWeb.Api.Projects.Milestones do
 
     def update_milestone_description(multi, new_description) do
       multi
-      |> Ecto.Multi.update(:updated_milestone, fn %{milestone: milestone} ->
+      |> Ecto.Multi.update(:updated_milestone, fn %{me: me, milestone: milestone} ->
         Operately.Projects.Milestone.changeset(milestone, %{description: new_description})
+        |> Operately.Blobs.Attachments.track(me)
       end)
       |> Ecto.Multi.merge(fn changes ->
         Ecto.Multi.new()
@@ -560,6 +561,9 @@ defmodule OperatelyWeb.Api.Projects.Milestones do
       case reason do
         {:error, _failed_operation, {:not_found, message}, _changes} ->
           {:error, :not_found, message}
+
+        {:error, :updated_milestone, %Ecto.Changeset{}, _changes} ->
+          {:error, :bad_request}
 
         {:error, _failed_operation, :not_found, _changes} ->
           {:error, :not_found}

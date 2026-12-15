@@ -27,6 +27,7 @@ defmodule Operately.Operations.ResourceHubLinkCreating do
         type: attrs.type,
         subscription_list_id: changes.subscription_list.id,
       })
+      |> Operately.Blobs.Attachments.track(author)
     end)
     |> SubscriptionList.update(:link)
     |> ResourceHubIndex.enqueue_resource(:search_link, :link, fn changes -> changes.link.id end)

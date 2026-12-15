@@ -44,6 +44,7 @@ defmodule OperatelyWeb.Api.Documents.Update do
       {:error, :operation, %{error: :version_conflict}} ->
         {:error, :bad_request, gettext("A newer version of this document exists"), %{reason: "version_conflict"}}
       {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
+      {:error, :operation, %{error: %Ecto.Changeset{}}} -> {:error, :bad_request}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

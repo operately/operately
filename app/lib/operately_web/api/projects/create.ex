@@ -53,6 +53,7 @@ defmodule OperatelyWeb.Api.Projects.Create do
       {:error, :parent_goal, _} -> {:error, :not_found}
       {:error, :operation, %{error: {:invalid_name, error}}} ->
         {:error, :bad_request, Operately.I18n.ValidationErrors.translate(error)}
+      {:error, :operation, %{error: {:project, %Ecto.Changeset{}}}} -> {:error, :bad_request}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

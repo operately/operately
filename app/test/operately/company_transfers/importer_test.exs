@@ -524,7 +524,8 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     imported_preview_blob = imported_file_node.file.preview_blob
 
     assert imported_embedded_blob.id != ctx.embedded_blob.id
-    assert imported_embedded_blob.attachment_state == :legacy
+    assert imported_embedded_blob.attachment_state == :claimed
+    assert Repo.get_by!(Operately.Blobs.Attachment, blob_id: imported_embedded_blob.id, resource_type: "project_template_document", resource_id: imported_document_node.document.id)
     assert imported_file_blob.id != ctx.file_blob.id
     assert imported_preview_blob.id != ctx.preview_blob.id
 
@@ -1226,6 +1227,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     imported_blob = Blobs.get_blob!(imported_blob_id)
 
     assert imported_blob.id != ctx.embedded_blob.id
+    assert Repo.get_by!(Operately.Blobs.Attachment, blob_id: imported_blob.id, resource_type: "document", resource_id: imported_document.id)
     assert imported_blob.storage_type == String.to_existing_atom(Application.get_env(:operately, :storage_type))
     assert completed_run.files_count == 1
     assert File.read!(storage_path(imported_blob)) == "embedded payload"
@@ -1369,6 +1371,8 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     imported_blob = Blobs.get_blob!(imported_blob_id)
 
     assert imported_blob.id != ctx.historical_blob.id
+    assert Repo.get_by!(Operately.Blobs.Attachment, blob_id: imported_blob.id, resource_type: "document_version", resource_id: Enum.at(imported_versions, 1).id)
+    refute Repo.get_by(Operately.Blobs.Attachment, blob_id: imported_blob.id, resource_type: "document")
     assert File.read!(storage_path(imported_blob)) == "historical-only payload"
 
     _ = File.rm(storage_path(imported_blob))

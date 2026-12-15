@@ -17,14 +17,14 @@ defmodule Operately.Projects.EditTimelineOperation do
 
     Multi.new()
     |> Multi.update(:project, changeset)
-    |> update_milestones(attrs)
+    |> update_milestones(author, attrs)
     |> insert_new_milestones(author, project, attrs)
     |> record_activity(author, project, attrs)
     |> Repo.transaction()
     |> Repo.extract_result(:project)
   end
 
-  defp update_milestones(multi, attrs) do
+  defp update_milestones(multi, author, attrs) do
     Enum.reduce(attrs.milestone_updates, multi, fn milestone_update, multi ->
       milestone = Operately.Projects.get_milestone!(milestone_update.milestone_id)
       started_date = Timeframe.start_date(milestone.timeframe) || milestone.inserted_at
@@ -38,7 +38,7 @@ defmodule Operately.Projects.EditTimelineOperation do
         }
       })
 
-      multi |> Multi.update("updated_milestone_#{milestone.id}", changeset)
+      Multi.update(multi, "updated_milestone_#{milestone.id}", Operately.Blobs.Attachments.track(changeset, author))
     end)
   end
 
@@ -65,6 +65,7 @@ defmodule Operately.Projects.EditTimelineOperation do
           },
           subscription_list_id: changes[subscription_key].id
         })
+        |> Operately.Blobs.Attachments.track(author)
       end)
       |> SubscriptionListOps.update(milestone_key,
         subscription_list_key: subscription_key,

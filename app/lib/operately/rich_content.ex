@@ -171,11 +171,27 @@ defmodule Operately.RichContent do
       end
     end
 
-    defp extract_ids_from_node(%{"content" => content}) do
+    defp extract_ids_from_node(%{"content" => content}) when is_list(content) do
       content |> Enum.flat_map(fn node -> extract_ids_from_node(node) end)
     end
 
     defp extract_ids_from_node(_), do: []
+
+    # The web editor displays src, while references are usually indexed by id.
+    # Both must identify the same upload, including for legacy src maps.
+    def valid_references?(%{"type" => "blob", "attrs" => attrs}) when is_map(attrs) do
+      id = extract_id_from_attrs(attrs)
+      is_binary(id) and valid_source?(attrs["src"], id)
+    end
+
+    def valid_references?(%{"type" => "blob"}), do: false
+    def valid_references?(%{"content" => content}) when is_list(content), do: Enum.all?(content, &valid_references?/1)
+    def valid_references?(_), do: true
+
+    defp valid_source?(nil, _id), do: true
+    defp valid_source?(%{"id" => id} = src, expected) when is_binary(id), do: normalize_id(id) == expected and valid_source?(src["url"], expected)
+    defp valid_source?(src, expected) when is_binary(src), do: extract_id_from_attrs(%{"src" => src}) == expected
+    defp valid_source?(_, _id), do: false
 
     defp extract_id_from_attrs(%{"id" => id}) when is_binary(id) do
       normalize_id(id)

@@ -56,7 +56,8 @@ defmodule Operately.ProjectTemplates.Resources.Duplication do
         author_id: source.author_id,
         name: source.name,
         content: source.content
-      }),
+      })
+      |> Operately.Blobs.Attachments.copy(source),
       :resource_document
     )
   end
@@ -72,7 +73,8 @@ defmodule Operately.ProjectTemplates.Resources.Duplication do
         preview_blob_id: source.preview_blob_id,
         name: source.name,
         description: source.description
-      }),
+      })
+      |> Operately.Blobs.Attachments.copy(source),
       :resource_file
     )
   end
@@ -88,7 +90,8 @@ defmodule Operately.ProjectTemplates.Resources.Duplication do
         url: source.url,
         description: source.description,
         type: source.type
-      }),
+      })
+      |> Operately.Blobs.Attachments.copy(source),
       :resource_link
     )
   end

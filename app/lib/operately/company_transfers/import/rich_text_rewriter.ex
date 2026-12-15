@@ -4,7 +4,7 @@ defmodule Operately.CompanyTransfers.Import.RichTextRewriter do
   finds blob and person references inside them, and replaces each source ID with the
   destination ID generated for the imported company.
 
-  Blob nodes whose source IDs are missing from the translation plan are stripped so a
+  Malformed blob nodes and those missing from the translation plan are stripped so a
   dangling attachment cannot abort the import. Missing mention translations still fail.
   """
 
@@ -99,13 +99,16 @@ defmodule Operately.CompanyTransfers.Import.RichTextRewriter do
             {:ok, :omit}
 
           translated_blob_id ->
-            {:ok, put_in(node, ["attrs"], rewrite_blob_attrs(attrs, translated_blob_id))}
+            rewritten = put_in(node, ["attrs"], rewrite_blob_attrs(attrs, translated_blob_id))
+            if RichContent.Blob.valid_references?(rewritten), do: {:ok, rewritten}, else: {:ok, :omit}
         end
 
       [] ->
-        {:ok, node}
+        {:ok, :omit}
     end
   end
+
+  defp rewrite_references(%{"type" => "blob"}, _table, _field, _plan), do: {:ok, :omit}
 
   defp rewrite_references(value, table, field, %TranslationPlan{} = plan) when is_map(value) do
     Enum.reduce_while(value, {:ok, %{}}, fn {key, nested_value}, {:ok, acc} ->

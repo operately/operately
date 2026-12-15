@@ -27,25 +27,31 @@ defmodule Operately.Blobs do
     |> Repo.one()
   end
 
+  def claim_files(person, files, statuses \\ [:uploaded]) do
+    ids = Enum.flat_map(files, fn file -> [file.blob_id, file[:preview_blob_id]] end)
+    claim_for_attachment(person, Enum.reject(ids, &is_nil/1), statuses)
+  end
+
   @doc """
-  Locks the caller's company-file uploads for attachment inside a transaction.
-  Uploaded blobs remain usable for retries; deleted blobs and import artifacts do not.
+  Reserves fresh company uploads inside the parent transaction. File and avatar
+  writers must finalize any pending uploads before committing.
   """
-  def lock_for_attachment(person, blob_ids) do
+  def claim_for_attachment(person, blob_ids, statuses \\ [:uploaded]) do
     blob_ids = blob_ids |> Enum.map(&Ecto.UUID.cast!/1) |> Enum.uniq()
 
     blobs =
       from(b in Blob,
         where: b.id in ^blob_ids,
         where: b.company_id == ^person.company_id and b.author_id == ^person.id,
-        where: b.purpose == :company_file and b.status in [:pending, :uploaded],
+        where: b.purpose == :company_file and b.attachment_state == :fresh and b.status in ^statuses,
         order_by: b.id,
         lock: "FOR UPDATE"
       )
       |> Repo.all()
 
     if length(blobs) == length(blob_ids) do
-      {:ok, Map.new(blobs, &{&1.id, &1})}
+      Repo.update_all(from(b in Blob, where: b.id in ^blob_ids), set: [attachment_state: :claimed])
+      {:ok, Map.new(blobs, &{&1.id, %{&1 | attachment_state: :claimed}})}
     else
       {:error, :not_found}
     end

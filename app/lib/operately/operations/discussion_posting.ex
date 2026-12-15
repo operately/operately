@@ -24,6 +24,7 @@ defmodule Operately.Operations.DiscussionPosting do
           subscription_list_id: changes.subscription_list.id
         })
         |> Message.changeset()
+        |> Operately.Blobs.Attachments.track(creator)
       end)
       |> SubscriptionList.update(:message)
       |> SharedSteps.update_schedule(attrs[:scheduled_at])
