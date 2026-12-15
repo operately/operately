@@ -2,6 +2,7 @@ defmodule Operately.Companies.Permissions do
   def __api_typename__, do: "company_permissions"
 
   alias Operately.Access.Binding
+  alias Operately.Companies.Company
 
   defstruct [
     :can_view,
@@ -37,6 +38,19 @@ defmodule Operately.Companies.Permissions do
     }
 
     if company_read_only, do: apply_company_read_only(permissions), else: permissions
+  end
+
+  def check_member_action(company, permission, person_ids, opts) do
+    access_level = company.request_info.access_level
+
+    with {:ok, :allowed} <- check(access_level, permission, opts) do
+      # Billing can allow suspensions while disabling changes to owner roles.
+      if access_level >= Binding.full_access() or not Company.any_owner?(company, person_ids) do
+        {:ok, :allowed}
+      else
+        {:error, :forbidden}
+      end
+    end
   end
 
   def check(access_level, permission, company_read_only: company_read_only) when is_number(access_level) do

@@ -6,8 +6,7 @@ defmodule OperatelyWeb.Api.Companies.DeleteMember do
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
-  alias Operately.Companies
-  alias Operately.Companies.Permissions
+  alias Operately.Companies.{Company, Permissions}
   alias Operately.Operations.CompanyMemberRemoving
   alias Operately.People.Person
 
@@ -22,8 +21,8 @@ defmodule OperatelyWeb.Api.Companies.DeleteMember do
   def call(conn, inputs) do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
-    |> run(:company, fn ctx -> Companies.get_company_with_access_level(ctx.me.id, id: ctx.me.company_id) end)
-    |> run(:check_permissions, fn ctx -> Permissions.check(ctx.company.requester_access_level, :can_remove_members, company_read_only: company_read_only(conn)) end)
+    |> run(:company, fn ctx -> Company.get(ctx.me, id: ctx.me.company_id) end)
+    |> run(:check_permissions, fn ctx -> Permissions.check_member_action(ctx.company, :can_remove_members, [inputs.person_id], company_read_only: company_read_only(conn)) end)
     |> run(:person, fn ctx -> find_person(ctx.company.id, inputs.person_id) end)
     |> run(:operation, fn ctx -> CompanyMemberRemoving.run(ctx.me, ctx.person) end)
     |> run(:serialized, fn ctx -> {:ok, %{person: Serializer.serialize(ctx.operation)}} end)

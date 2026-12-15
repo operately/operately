@@ -3,9 +3,35 @@ defmodule OperatelyWeb.Api.Companies.DeleteMemberTest do
 
   import Operately.PeopleFixtures
 
+  alias Operately.Billing
+
   describe "security" do
     test "it requires authentication", ctx do
       assert {401, _} = mutation(ctx.conn, [:companies, :delete_member], %{})
+    end
+  end
+
+  describe "owner protection" do
+    setup ctx do
+      ctx = Factory.setup(ctx)
+      {:ok, _} = Operately.People.mark_account_first_login(ctx.account)
+      ctx
+    end
+
+    test "admins cannot suspend an owner with a write-enabled API token", ctx do
+      ctx = ctx |> Factory.add_company_admin(:admin) |> Factory.add_api_token(:token, :admin, read_only: false)
+
+      assert {403, _} = external_mutation(ctx.conn, ctx.token, "companies/delete_member", %{person_id: ctx.creator.id})
+      refute Repo.reload(ctx.creator).suspended
+    end
+
+    test "owners can suspend another owner even when billing makes the company read-only", ctx do
+      ctx = ctx |> Factory.add_company_owner(:owner) |> Factory.log_in_person(:owner)
+      {:ok, account} = Billing.get_or_create_billing_account(ctx.company)
+      {:ok, _} = Billing.update_billing_account(account, %{access_state: :read_only, access_state_reason: :past_due, access_state_started_at: DateTime.utc_now(), access_state_ends_at: nil})
+
+      assert {200, _} = mutation(ctx.conn, [:companies, :delete_member], %{person_id: ctx.creator.id})
+      assert Repo.reload(ctx.creator).suspended
     end
   end
 

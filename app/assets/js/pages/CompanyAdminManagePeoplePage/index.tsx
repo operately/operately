@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { PermissionLevels } from "@/features/Permissions/PermissionLevels";
 import { tn } from "@/i18n";
 import { usePaths } from "@/routes/paths";
 import { CompanyAdminManagePeoplePage } from "turboui";
@@ -20,7 +21,10 @@ function Page() {
   const { t } = useTranslation();
   const { company, invitedPeople, currentMembers, guests } = useLoadedData();
   const paths = usePaths();
-  const me = useMe()!;
+  const myId = useMe()?.id;
+  const isOwner = currentMembers.some(
+    (person) => person.id === myId && person.accessLevel === PermissionLevels.FULL_ACCESS,
+  );
   const { mutateAsync: remove } = Companies.useRemoveCompanyMember();
   const { mutateAsync: createInvite } = Companies.useNewInvitationToken();
   const { mutateAsync: convertToGuest } = Companies.useConvertMemberToGuest();
@@ -45,11 +49,11 @@ function Page() {
         profilePath: paths.profilePath(person.id!),
         profileEditPath: paths.profileEditPath(person.id!, { from: "admin-manage-people" }),
         inviteLinkUrl: inviteToken ? Companies.createInvitationUrl(inviteToken) : null,
-        canRemove: me.id !== person.id,
+        canRemove: !!myId && myId !== person.id,
         accessLevel: person.accessLevel || undefined,
       };
     },
-    [me.id, paths, t],
+    [myId, paths, t],
   );
 
   const invited = React.useMemo(() => invitedPeople.map(buildPerson), [invitedPeople, buildPerson]);
@@ -105,7 +109,7 @@ function Page() {
       onRenewInvitation={handleCreateInvite}
       onChangeAccessLevel={handleChangeAccessLevel}
       testId="manage-people-page"
-      permissions={company.permissions || {}}
+      permissions={{ ...company.permissions, isOwner }}
     />
   );
 }
