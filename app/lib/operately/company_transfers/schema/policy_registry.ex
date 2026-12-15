@@ -9,6 +9,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
   1. **Excluded tables** - System tables not exported:
      - `schema_migrations`, `oban_*` - System/infrastructure
      - `company_export_runs`, `company_import_runs` - Transfer metadata
+     - `blob_attachments` - Local attachment relationships, rebuilt from validated resources
      - `curated_templates` - Global catalog, not company-owned
      - `accounts_tokens`, `api_tokens`, `cli_auth_sessions`, `email_activation_codes`, `invite_links` - Authentication/invitation tokens
      - `email_change_requests` - Account-level email verification requests
@@ -79,6 +80,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
     "billing_plan_definitions",
     "billing_products",
     "billing_webhook_events",
+    "blob_attachments",
     "cli_auth_sessions",
     "company_billing_accounts",
     "curated_templates",
