@@ -48,6 +48,9 @@ defmodule OperatelyWeb.CliLoginController do
       not CliAuthSession.pending_google?(session) ->
         redirect(conn, to: Paths.cli_login_success_path(id))
 
+      not People.google_auth_allowed?(account) ->
+        fail_request(conn, session, "forbidden")
+
       CliAuthSession.signup?(session) and not is_nil(account) ->
         fail_request(conn, session, CliAuthSession.existing_account_reason())
 

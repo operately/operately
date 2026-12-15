@@ -12,15 +12,18 @@ defmodule OperatelyWeb.Api.CliAuthTest do
   setup ctx do
     previous_allow_login_with_email = Application.get_env(:operately, :allow_login_with_email)
     previous_allow_login_with_google = Application.get_env(:operately, :allow_login_with_google)
+    previous_allow_signup_with_google = Application.get_env(:operately, :allow_signup_with_google)
     previous_allow_signup_with_email = Application.get_env(:operately, :allow_signup_with_email)
 
     Application.put_env(:operately, :allow_login_with_email, true)
     Application.put_env(:operately, :allow_login_with_google, true)
+    Application.put_env(:operately, :allow_signup_with_google, true)
     Application.put_env(:operately, :allow_signup_with_email, true)
 
     on_exit(fn ->
       Application.put_env(:operately, :allow_login_with_email, previous_allow_login_with_email)
       Application.put_env(:operately, :allow_login_with_google, previous_allow_login_with_google)
+      Application.put_env(:operately, :allow_signup_with_google, previous_allow_signup_with_google)
       Application.put_env(:operately, :allow_signup_with_email, previous_allow_signup_with_email)
     end)
 
@@ -420,6 +423,12 @@ defmodule OperatelyWeb.Api.CliAuthTest do
 end
 
   describe "google bootstrap flow" do
+    test "disabled Google signup rejects signup even when login is enabled", ctx do
+      Application.put_env(:operately, :allow_signup_with_google, false)
+
+      assert {403, _} = mutation(ctx.conn, [:cli_auth, :start_google_signup], %{})
+    end
+
     test "start_google creates a pending bootstrap session and status remains pending", ctx do
       assert {200, res} = mutation(ctx.conn, [:cli_auth, :start_google], %{})
 
@@ -440,7 +449,9 @@ end
       assert status_res.companies == []
     end
 
-    test "start_google_signup creates a pending signup session and status remains pending", ctx do
+    test "start_google_signup creates a pending signup session when login is disabled", ctx do
+      Application.put_env(:operately, :allow_login_with_google, false)
+
       assert {200, res} = mutation(ctx.conn, [:cli_auth, :start_google_signup], %{})
 
       assert res.status == "pending"

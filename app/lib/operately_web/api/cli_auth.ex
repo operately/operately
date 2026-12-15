@@ -243,7 +243,7 @@ defmodule OperatelyWeb.Api.CliAuth do
     end
 
     defp check_signup_allowed do
-      if Application.get_env(:operately, :allow_login_with_google) do
+      if Application.get_env(:operately, :allow_signup_with_google) do
         {:ok, :allowed}
       else
         {:error, :forbidden}

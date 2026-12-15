@@ -470,6 +470,19 @@ defmodule Operately.People do
     end
   end
 
+  def google_auth_allowed?(nil), do: Application.get_env(:operately, :allow_signup_with_google, false)
+  def google_auth_allowed?(%Account{}), do: Application.get_env(:operately, :allow_login_with_google, false)
+
+  def find_or_create_google_account(attrs) do
+    account = get_account_by_email(attrs.email)
+
+    if google_auth_allowed?(account) do
+      Operately.People.FetchOrCreateAccountOperation.call(attrs, account)
+    else
+      {:error, :forbidden}
+    end
+  end
+
   def find_or_create_account(attrs) do
     case find_or_create_account_with_source(attrs) do
       {:ok, account, _source} -> {:ok, account}
