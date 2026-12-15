@@ -8,6 +8,7 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
   import Operately.ProjectsFixtures
 
   alias Operately.Access.Binding
+  alias Operately.Support.Factory
   alias OperatelyWeb.Paths
 
   setup :register_and_log_in_account
@@ -127,6 +128,27 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     assert conn.resp_body =~ "## Related Projects"
     assert conn.resp_body =~ "Funnel Optimization"
     assert conn.resp_body =~ "## Check-ins"
+  end
+
+  test "goal downloads include private projects only for viewers with access", ctx do
+    ctx =
+      ctx
+      |> Map.put(:creator, ctx.company_creator)
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.add_project(:visible, :space, goal: :goal)
+      |> Factory.add_project(:private, :space, goal: :goal, company_access_level: Binding.no_access(), space_access_level: Binding.no_access())
+
+    path = Paths.export_goal_markdown_path(ctx.company, ctx.goal)
+    markdown = download_markdown(ctx.conn, path)
+    assert markdown =~ ctx.visible.name
+    refute markdown =~ ctx.private.name
+    refute markdown =~ ctx.private.id
+
+    owner = Operately.Repo.preload(ctx.company_creator, :account)
+    owner_markdown = download_markdown(log_in_account(build_conn(), owner.account, ctx.company), path)
+    assert owner_markdown =~ ctx.private.name
+    assert owner_markdown =~ ctx.private.id
   end
 
   test "goal downloads include live and saved readings only with the rollout and source access", ctx do
