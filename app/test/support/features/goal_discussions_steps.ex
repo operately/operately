@@ -137,6 +137,15 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     Map.put(ctx, :draft, Operately.Repo.get_by!(Operately.Messages.Message, goal_id: ctx.goal.id, state: :scheduled))
   end
 
+  step :open_existing_draft, ctx do
+    ctx =
+      ctx
+      |> Map.put(:creator, ctx.champion)
+      |> Factory.add_goal_discussion(:draft, :goal, post_as_draft: true)
+
+    UI.visit(ctx, Paths.goal_discussion_path(ctx.company, ctx.draft))
+  end
+
   step :schedule_draft, ctx, day do
     ctx
     |> UI.click(testid: "continue-editing")
