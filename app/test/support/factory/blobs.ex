@@ -7,4 +7,16 @@ defmodule Operately.Support.Factory.Blobs do
     if blob.storage_type == :local, do: Operately.BlobsFixtures.store_blob!(blob)
     Map.put(ctx, testid, blob)
   end
+
+  def attach_blob(ctx, blob_name, resource_type, resource_name) do
+    blob = Map.fetch!(ctx, blob_name)
+    resource = Map.fetch!(ctx, resource_name)
+    {:ok, uploaded} = Operately.Blobs.finalize_upload(blob)
+    claimed = uploaded |> Ecto.Changeset.change(attachment_state: :claimed) |> Operately.Repo.update!()
+
+    Operately.Blobs.Attachment.changeset(%{blob_id: claimed.id, resource_type: resource_type, resource_id: resource.id})
+    |> Operately.Repo.insert!()
+
+    Map.put(ctx, blob_name, claimed)
+  end
 end

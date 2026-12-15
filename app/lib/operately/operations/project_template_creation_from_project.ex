@@ -388,7 +388,11 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
     alias Operately.ProjectTemplates.{Comment, Discussion, Milestone, Person, ProjectTemplate, Task, TaskAssignment}
     alias Operately.ProjectTemplates.Resources
 
-    def template_changeset(plan), do: ProjectTemplate.changeset(plan.template_attrs)
+    def template_changeset(plan) do
+      attrs = plan.template_attrs
+      ProjectTemplate.changeset(attrs)
+      |> Operately.Blobs.Attachments.track(%{id: attrs.creator_id, company_id: attrs.company_id}, %Operately.Projects.Project{id: attrs.source_project_id})
+    end
 
     def insert_children(repo, plan, template) do
       with {:ok, milestones} <- insert_milestones(repo, plan.milestones, template),
@@ -414,6 +418,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
             tasks_ordering_state: planned.tasks_ordering_state,
             tasks_kanban_state: planned.tasks_kanban_state
           })
+          |> Operately.Blobs.Attachments.copy(planned.source)
         end,
         repo,
         :milestone
@@ -434,6 +439,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
             reminders: Enum.map(planned.reminders, &reminder_attrs/1),
             task_status: planned.task_status
           })
+          |> Operately.Blobs.Attachments.copy(planned.source)
         end,
         repo,
         :task
@@ -483,6 +489,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProject do
             body: planned.source.body,
             position: planned.position
           })
+          |> Operately.Blobs.Attachments.copy(planned.source)
         end,
         repo,
         :discussion

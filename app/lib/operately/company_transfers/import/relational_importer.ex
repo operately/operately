@@ -61,13 +61,14 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
     with :ok <- DefaultTaskBoards.validate(package),
          {:ok, account_resolution} <- AccountResolver.resolve(package),
          plan = TranslationPlan.build(package, account_resolution.mapping),
-         {:ok, deferred_updates} <- insert_tables(package, schema, plan),
+         {:ok, deferred_updates, attachments} <- insert_tables(package, schema, plan),
          :ok <- apply_deferred_updates(deferred_updates) do
       {:ok,
        %{
          company_id: TranslationPlan.imported_company_id(plan, package),
          account_resolution: account_resolution,
          blob_id_map: Map.get(plan.id_map, "blobs", %{}),
+         attachments: attachments,
          rows_count: package.manifest["rows_count"] || 0,
          tables_count: package.manifest["tables_count"] || 0,
          files_count: package.manifest["files_count"] || 0
@@ -76,18 +77,18 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
   end
 
   defp insert_tables(%Package{} = package, %SchemaSnapshot{} = schema, %TranslationPlan{} = plan) do
-    Enum.reduce_while(package.tables, {:ok, []}, fn table_entry, {:ok, deferred_updates} ->
+    Enum.reduce_while(package.tables, {:ok, [], []}, fn table_entry, {:ok, deferred_updates, attachments} ->
       table = table_entry["name"]
       rows = Map.get(table_entry, "rows", [])
 
       cond do
-        table == "accounts" or rows == [] ->
-          {:cont, {:ok, deferred_updates}}
+        table in ["accounts", "blob_attachments"] or rows == [] ->
+          {:cont, {:ok, deferred_updates, attachments}}
 
         true ->
           case insert_table(table_entry, schema, plan) do
-            {:ok, table_deferred_updates} ->
-              {:cont, {:ok, deferred_updates ++ table_deferred_updates}}
+            {:ok, table_deferred_updates, links} ->
+              {:cont, {:ok, deferred_updates ++ table_deferred_updates, links ++ attachments}}
 
             {:error, _reason} = error ->
               {:halt, error}
@@ -103,24 +104,35 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
     foreign_keys = Map.get(schema.foreign_keys, table, [])
     map_fields = AppSchemas.map_fields_for_table(table)
 
-    Enum.reduce_while(table_entry["rows"], {:ok, []}, fn row, {:ok, deferred_updates} ->
+    Enum.reduce_while(table_entry["rows"], {:ok, [], []}, fn row, {:ok, deferred_updates, attachments} ->
       case build_import_row(row, table, nullable_columns, foreign_keys, map_fields, plan) do
         {:ok, import_row, row_deferred_updates} ->
           case RowWriter.insert_row(table, import_row) do
             :ok ->
-              {:cont, {:ok, deferred_updates ++ row_deferred_updates}}
+              links = attachment_links(table, import_row)
+              {:cont, {:ok, deferred_updates ++ row_deferred_updates, links ++ attachments}}
 
             {:error, _reason} = error ->
               {:halt, error}
           end
 
         {:skip, _reason} ->
-          {:cont, {:ok, deferred_updates}}
+          {:cont, {:ok, deferred_updates, attachments}}
 
         {:error, _reason} = error ->
           {:halt, error}
       end
     end)
+  end
+
+  defp attachment_links(table, row) do
+    case Operately.Blobs.Attachments.parents()[table] do
+      nil -> []
+      {type, field} ->
+        content = row[Atom.to_string(field)]
+        ids = if Operately.RichContent.Blob.valid_references?(content), do: Operately.RichContent.find_blob_ids(content), else: []
+        Enum.map(ids, &%{resource_type: type, resource_id: row["id"], blob_id: &1})
+    end
   end
 
   # Prepares one row for insert by rewriting serialized content, translating IDs,

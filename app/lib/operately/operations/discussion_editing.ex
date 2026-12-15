@@ -12,7 +12,7 @@ defmodule Operately.Operations.DiscussionEditing do
     Multi.new()
     |> SharedSteps.lock_message(editor, message.id)
     |> Multi.run(:attributes, fn _, %{current: current} -> edit_attributes(editor, message, current, attrs) end)
-    |> Multi.update(:message, fn %{current: current, attributes: attrs} -> Message.changeset(current, attrs) end)
+    |> Multi.update(:message, fn %{current: current, attributes: attrs} -> Message.changeset(current, attrs) |> Operately.Blobs.Attachments.track(editor) end)
     |> update_mentions(attrs[:body])
     |> SharedSteps.update_schedule(attrs[:scheduled_at])
     |> SharedSteps.record_activity(editor.id, attrs[:edit_notification_recipients])

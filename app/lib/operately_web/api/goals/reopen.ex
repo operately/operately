@@ -37,6 +37,7 @@ defmodule OperatelyWeb.Api.Goals.Reopen do
       {:error, :attrs, _} -> {:error, :bad_request}
       {:error, :goal, _} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

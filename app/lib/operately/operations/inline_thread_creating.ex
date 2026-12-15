@@ -20,6 +20,7 @@ defmodule Operately.Operations.InlineThreadCreating do
     end)
     |> Multi.insert(:message, fn %{thread: thread} ->
       Comment.changeset(%{entity_id: thread.id, entity_type: :inline_thread, author_id: author.id, content: attrs.content})
+      |> Operately.Blobs.Attachments.track(author)
     end)
     |> Operately.Operations.InlineThreads.Events.comment(author)
     |> SharedSteps.preload_thread(:thread)

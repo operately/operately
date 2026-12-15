@@ -139,7 +139,14 @@ defmodule Operately.CompanyTransfers do
         package_size_bytes: package_size
       }
 
-      update_export_run(export_run, attrs)
+      Multi.new()
+      |> Multi.run(:package, fn _, _ -> Operately.Blobs.claim_for_attachment(person, [package_blob.id]) end)
+      |> Multi.update(:export, ExportRun.changeset(export_run, attrs))
+      |> Repo.transaction()
+      |> case do
+        {:ok, %{export: run}} -> {:ok, run}
+        {:error, _, reason, _} -> {:error, reason}
+      end
     end
   end
 

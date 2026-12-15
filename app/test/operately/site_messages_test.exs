@@ -8,6 +8,12 @@ defmodule Operately.SiteMessagesTest do
 
   import Operately.CompaniesFixtures
 
+  test "site-wide messages cannot attach company files" do
+    content = %{"type" => "doc", "content" => [%{"type" => "blob", "attrs" => %{"id" => Ecto.UUID.generate()}}]}
+    assert {:error, changeset} = SiteMessages.create(%{title: "News", description: content, all_companies: true})
+    assert changeset.errors[:description]
+  end
+
   describe "list_all/0" do
     test "uses a bounded number of SELECT queries as targeted messages grow" do
       company = company_fixture()

@@ -175,6 +175,7 @@ defmodule Operately.Operations.ProjectTemplateMaterializationTest do
       )
       |> Factory.add_project_template_resource_file(:file, :template, :file_blob, parent_folder: :nested_folder, position: 1, name: "Launch file")
       |> Factory.add_project_template_resource_link(:link, :template, parent_folder: :nested_folder, position: 2, name: "Launch link")
+      |> Factory.attach_blob(:embedded_blob, "project_template_document", :document)
 
     blob_count = Repo.aggregate(Blob, :count)
     assert {:ok, project} = materialize(ctx, ~D[2028-01-01])
@@ -202,9 +203,11 @@ defmodule Operately.Operations.ProjectTemplateMaterializationTest do
     assert document.state == :published
     assert document.current_version == 1
     assert Operately.RichContent.find_blob_ids(document.content) == [ctx.embedded_blob.id]
+    assert Repo.get_by!(Operately.Blobs.Attachment, blob_id: ctx.embedded_blob.id, resource_type: "document", resource_id: document.id)
     assert version.version_number == 1
     assert version.title == "Launch plan"
     assert version.content == ctx.document.content
+    assert Repo.get_by!(Operately.Blobs.Attachment, blob_id: ctx.embedded_blob.id, resource_type: "document_version", resource_id: version.id)
     assert Repo.get_by!(SubscriptionList, parent_id: document.id, parent_type: :resource_hub_document)
     assert file_node.file.blob_id == ctx.file_blob.id
     assert Repo.aggregate(Blob, :count) == blob_count

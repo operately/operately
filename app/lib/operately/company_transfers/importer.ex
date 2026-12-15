@@ -130,6 +130,7 @@ defmodule Operately.CompanyTransfers.Importer do
            {:ok, importer_person} <- ImporterOwnerFinalizer.finalize(result.company_id, import_run.requested_by_id),
            {:ok, _job} <- Oban.insert(CompanyIndexWorker.new(%{company_id: result.company_id})),
            {:ok, uploads} <- FileImporter.prepare(package, files_root, result.blob_id_map),
+           :ok <- Operately.Blobs.Attachments.import_links(result.attachments, uploads, result.company_id),
            {:ok, completed_run} <- complete_import(import_run, package, %{result | files_count: length(uploads)}),
            :ok <- FileImporter.upload(uploads) do
         {completed_run, result.account_resolution, importer_person.id}

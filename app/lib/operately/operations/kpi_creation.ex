@@ -16,13 +16,13 @@ defmodule Operately.Operations.KpiCreation do
   def build(creator, attrs) do
     Multi.new()
     |> SubscriptionListOps.insert(%{send_to_everyone: false, subscription_parent_type: :kpi})
-    |> insert_kpi(attrs)
+    |> insert_kpi(creator, attrs)
     |> SubscriptionListOps.update(:kpi)
     |> subscribe_people(creator)
     |> insert_activity(creator)
   end
 
-  defp insert_kpi(multi, attrs) do
+  defp insert_kpi(multi, creator, attrs) do
     Multi.insert(multi, :kpi, fn %{subscription_list: subscription_list} ->
       Kpi.changeset(%{
         space_id: attrs[:space_id],
@@ -33,6 +33,7 @@ defmodule Operately.Operations.KpiCreation do
         cadence: attrs[:cadence],
         description: attrs[:description]
       })
+      |> Operately.Blobs.Attachments.track(creator)
     end)
   end
 

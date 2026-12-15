@@ -24,7 +24,7 @@ defmodule OperatelyWeb.Api.Comments.Update do
     |> run(:me, fn -> find_me(conn) end)
     |> run(:comment, fn ctx -> Updates.get_comment_with_access_level(inputs.comment_id, ctx.me.id, inputs.parent_type) end)
     |> run(:check_permissions, fn ctx -> check_permissions(ctx.me, ctx.comment) end)
-    |> run(:operation, fn ctx -> CommentEditing.run(ctx.comment, inputs.content) end)
+    |> run(:operation, fn ctx -> CommentEditing.run(ctx.me, ctx.comment, inputs.content) end)
     |> run(:serialized, fn ctx -> {:ok, %{comment: Serializer.serialize(ctx.operation, level: :essential)}} end)
     |> respond()
   end

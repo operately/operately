@@ -26,12 +26,15 @@ defmodule Operately.Operations.GoalReopening do
         goal_id: goal.id,
       }
     end, include_notification: false)
-    |> Multi.insert(:thread, fn changes -> CommentThread.changeset(%{
-      parent_id: changes.activity.id,
-      parent_type: "activity",
-      message: attrs.content,
-      subscription_list_id: changes.subscription_list.id
-    }) end)
+    |> Multi.insert(:thread, fn changes ->
+      CommentThread.changeset(%{
+        parent_id: changes.activity.id,
+        parent_type: "activity",
+        message: attrs.content,
+        subscription_list_id: changes.subscription_list.id
+      })
+      |> Operately.Blobs.Attachments.track(author)
+    end)
     |> Multi.update(:activity_with_thread, fn changes ->
       Activities.Activity.changeset(changes.activity, %{
         comment_thread_id: changes.thread.id

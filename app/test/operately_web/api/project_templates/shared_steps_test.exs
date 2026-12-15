@@ -162,23 +162,21 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   end
 
   test "file association reads stay constant across batches", ctx do
-    uploaded = %{company_id: ctx.company.id, author_id: ctx.creator.id, status: :uploaded}
-
-    files =
-      for name <- ["First", "Second", "Third"] do
-        blob = Operately.BlobsFixtures.blob_fixture(uploaded)
-        preview = Operately.BlobsFixtures.blob_fixture(uploaded)
+    [single | files] =
+      for name <- ["Single", "First", "Second", "Third"] do
+        uploads = ctx |> Factory.add_blob(:upload) |> Factory.add_blob(:preview)
+        {:ok, blob} = Operately.Blobs.finalize_upload(uploads.upload)
+        {:ok, preview} = Operately.Blobs.finalize_upload(uploads.preview)
         %{name: name, blob_id: blob.id, preview_blob_id: preview.id}
       end
 
     sources = ["project_template_resource_nodes", "people", "blobs"]
-    {{:ok, [_]}, single_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, Enum.take(files, 1)) end)
+    {{:ok, [_]}, single_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, [single]) end)
     {{:ok, [_, _, _]}, batch_reads} = QueryCounter.count_selects(sources, fn -> create_files(ctx, files) end)
 
     assert %{"project_template_resource_nodes" => 1, "people" => 1} = batch_reads
 
-    # Each extra file validates its upload and preview. Association reads must stay constant.
-    assert Map.fetch!(batch_reads, "blobs") <= Map.fetch!(single_reads, "blobs") + 2 * (length(files) - 1)
+    assert batch_reads == single_reads
   end
 
   test "file batch keeps parent placement and persisted positions", ctx do
@@ -425,7 +423,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   defp create_task(template, attrs), do: run_step(template, &Steps.create_task(&1, attrs), :task)
 
   defp create_files(ctx, files, parent_folder_id \\ nil) do
-    run_step(ctx.template, &(&1 |> Ecto.Multi.put(:me, ctx.creator) |> Steps.create_files(parent_folder_id, files)), :files)
+    run_step(ctx.template, &Steps.create_files(&1, parent_folder_id, files), :files)
   end
 
   defp update_task(template, task, attrs) do
@@ -439,6 +437,7 @@ defmodule OperatelyWeb.Api.ProjectTemplates.SharedStepsTest do
   defp run_step(template, add_step, result_key) do
     result =
       Ecto.Multi.new()
+      |> Ecto.Multi.put(:me, %{id: template.creator_id, company_id: template.company_id})
       |> Ecto.Multi.put(:template, template)
       |> add_step.()
       |> Steps.commit()

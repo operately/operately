@@ -62,6 +62,7 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
       |> Enum.each(fn blob ->
         blob = Repo.reload(blob)
         assert blob.status == :uploaded
+        assert blob.attachment_state == :claimed
       end)
     end
 
@@ -76,6 +77,7 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
 
       assert {:error, :invalid_upload} = ResourceHubFileCreating.run(ctx.creator, ctx.hub, attrs)
       assert Repo.reload(ctx.blob1).status == :pending
+      assert Repo.reload(ctx.blob1).attachment_state == :fresh
       assert Repo.reload(ctx.blob2).status == :pending
       assert Repo.aggregate(Operately.ResourceHubs.File, :count) == 0
     end
@@ -194,7 +196,7 @@ defmodule Operately.Operations.ResourceHubFileCreatingTest do
         %{id: ctx.person.id, access_level: Binding.view_access()}
       ])
 
-      {:ok, file} = create_file(ctx, false, [], content)
+      {:ok, file} = create_file(%{ctx | blob1: ctx.blob2}, false, [], content)
 
       activity = get_activity(ctx.hub, file, @action)
       notifications = fetch_notifications(activity.id, action: @action)

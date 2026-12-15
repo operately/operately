@@ -18,6 +18,7 @@ defmodule Operately.Operations.ProjectClosed do
         content: attrs.content,
         subscription_list_id: changes.subscription_list.id,
       })
+      |> Operately.Blobs.Attachments.track(author)
     end)
     |> SubscriptionList.update(:retrospective)
     |> Multi.update(:project, Project.changeset(project,%{

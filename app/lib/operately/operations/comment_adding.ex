@@ -14,6 +14,7 @@ defmodule Operately.Operations.CommentAdding do
         entity_type: entity_type,
         content: content
       })
+      |> Operately.Blobs.Attachments.track(creator)
 
     action = find_action(entity)
 

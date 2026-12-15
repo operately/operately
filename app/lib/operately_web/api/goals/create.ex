@@ -54,6 +54,7 @@ defmodule OperatelyWeb.Api.Goals.Create do
       {:error, :champion_validation, _} -> {:error, :bad_request, gettext("The selected champion doesn't have access to the selected space")}
       {:error, :reviewer_validation, _} -> {:error, :bad_request, gettext("The selected reviewer doesn't have access to the selected space")}
       {:error, :parent_goal, _} -> {:error, :not_found}
+      {:error, :operation, %{error: :not_found}} -> {:error, :not_found}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

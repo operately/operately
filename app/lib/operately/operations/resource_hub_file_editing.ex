@@ -7,11 +7,15 @@ defmodule Operately.Operations.ResourceHubFileEditing do
   alias Operately.Search.ResourceHubIndex
 
   def run(author, file, attrs) do
+    changeset =
+      File.changeset(file, %{
+        name: attrs.name,
+        description: attrs.description
+      })
+      |> Operately.Blobs.Attachments.track(author)
+
     Multi.new()
-    |> Multi.update(:file, File.changeset(file, %{
-      name: attrs.name,
-      description: attrs.description
-    }), stale_error_field: :id, force: true)
+    |> Multi.update(:file, changeset, stale_error_field: :id, force: true)
     |> ResourceHubIndex.enqueue_resource(:search_file, :file, fn changes -> changes.file.id end)
     |> Multi.run(:file_with_node, fn _, changes ->
       file = Map.put(changes.file, :node, file.node)

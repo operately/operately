@@ -37,6 +37,7 @@ defmodule OperatelyWeb.Api.Projects.CreateMilestoneComment do
       {:error, :milestone, _} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :forbidden}
       {:error, :operation, %{error: {:bad_request, message}}} -> {:error, :bad_request, message}
+      {:error, :operation, %{error: %Ecto.Changeset{}}} -> {:error, :bad_request}
       {:error, :operation, _} -> {:error, :internal_server_error}
       _ -> {:error, :internal_server_error}
     end

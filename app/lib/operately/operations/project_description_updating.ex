@@ -8,7 +8,7 @@ defmodule Operately.Operations.ProjectDescriptionUpdating do
 
   def run(author, project, description) do
     Multi.new()
-    |> Multi.update(:project, Project.changeset(project, %{description: description}))
+    |> Multi.update(:project, Project.changeset(project, %{description: description}) |> Operately.Blobs.Attachments.track(author))
     |> Multi.run(:subscription_list, fn _repo, _changes ->
       Operately.Notifications.SubscriptionList.get(:system, id: project.subscription_list_id, opts: [preload: :subscriptions])
     end)

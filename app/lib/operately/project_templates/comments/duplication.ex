@@ -33,7 +33,7 @@ defmodule Operately.ProjectTemplates.Comments.Duplication do
       position: source.position
     }
 
-    case repo.insert(Comment.changeset(attrs)) do
+    case repo.insert(Comment.changeset(attrs) |> Operately.Blobs.Attachments.copy(source)) do
       {:ok, comment} -> {:ok, comment}
       {:error, changeset} -> {:error, {:invalid_child, :comment, changeset}}
     end
