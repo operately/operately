@@ -7,10 +7,12 @@ defmodule Operately.Notifications.DigestItemsTest do
   alias Operately.Notifications.DigestItems
   alias Operately.Support.Factory
   alias Operately.Support.QueryCounter
-  alias OperatelyEmail.Emails.GoalCheckInCommentedEmail
+  alias OperatelyEmail.Emails.{GoalCheckInCommentedEmail, ProjectCheckInCommentedEmail}
+  alias OperatelyWeb.Paths
 
   @check_in_sources ~w(projects project_check_ins people companies)
   @goal_check_in_comment_sources ~w(comments goals people companies)
+  @project_check_in_comment_sources ~w(comments projects project_check_ins people companies)
 
   setup ctx do
     ctx =
@@ -178,6 +180,102 @@ defmodule Operately.Notifications.DigestItemsTest do
     end
   end
 
+  test "project check-in comment digests read each resource once for small and large batches", ctx do
+    ctx =
+      ctx
+      |> Factory.add_company_member(:commenter)
+      |> Factory.add_project(:second_project, :space)
+      |> Factory.add_project_check_in(:first_check_in, :project, :creator)
+      |> Factory.add_project_check_in(:second_check_in, :second_project, :commenter)
+      |> Factory.add_comment(:deleted_comment, :first_check_in)
+
+    deleted = project_check_in_comment_notification(ctx.creator, ctx.deleted_comment, ctx.first_check_in)
+    {:ok, _} = Operately.Updates.delete_comment(ctx.deleted_comment)
+
+    notifications_and_links =
+      [{:first_check_in, ctx.creator}, {:second_check_in, ctx.commenter}]
+      |> Stream.cycle()
+      |> Enum.take(20)
+      |> Enum.with_index(1)
+      |> Enum.map(fn {{check_in_key, author}, index} ->
+        content = Operately.Support.RichText.rich_text("Comment #{index}")
+        %{comment: comment} = Factory.add_comment(ctx, :comment, check_in_key, creator: author, content: content)
+        check_in = Map.fetch!(ctx, check_in_key)
+
+        notification = project_check_in_comment_notification(ctx.creator, comment, check_in)
+        url = Paths.project_check_in_path(ctx.company, check_in, comment) |> Paths.to_url()
+        {notification, url}
+      end)
+
+    batches = [Enum.take(notifications_and_links, 2), notifications_and_links]
+    expected_reads = Map.new(@project_check_in_comment_sources, &{&1, 1})
+
+    for locale <- ["en", "pt_BR"] do
+      Gettext.with_locale(OperatelyWeb.Gettext, locale, fn ->
+        reads_by_batch =
+          for batch <- batches do
+            {expected_notifications, expected_links} = Enum.unzip(batch)
+            notifications = List.insert_at(expected_notifications, 1, deleted)
+            expected_items = Enum.map(expected_notifications, &ProjectCheckInCommentedEmail.buffered_item(ctx.creator, &1.activity))
+
+            {{items, included}, reads} =
+              QueryCounter.count_selects(@project_check_in_comment_sources, fn -> DigestItems.build(notifications, ctx.creator) end)
+
+            assert items == expected_items
+            assert Enum.map(items, & &1.item_url) == expected_links
+            assert included == expected_notifications
+            reads
+          end
+
+        assert reads_by_batch == [expected_reads, expected_reads]
+      end)
+    end
+  end
+
+  test "project check-in comment digests only query comments when all comments have been deleted", ctx do
+    ctx =
+      ctx
+      |> Factory.add_project_check_in(:check_in, :project, :creator)
+      |> Factory.add_comment(:first_comment, :check_in)
+      |> Factory.add_comment(:second_comment, :check_in)
+
+    notifications =
+      for comment <- [ctx.first_comment, ctx.second_comment] do
+        notification = project_check_in_comment_notification(ctx.creator, comment, ctx.check_in)
+        {:ok, _} = Operately.Updates.delete_comment(comment)
+        notification
+      end
+
+    assert {{[], []}, %{"comments" => 1}} =
+             QueryCounter.count_selects(@project_check_in_comment_sources, fn -> DigestItems.build(notifications, ctx.creator) end)
+  end
+
+  test "project check-in comment digests raise for missing projects and check-ins", ctx do
+    ctx = ctx |> Factory.add_project_check_in(:check_in, :project, :creator) |> Factory.add_comment(:comment, :check_in)
+
+    for overrides <- [
+          %{"project_id" => Ecto.UUID.generate()},
+          %{"check_in_id" => Ecto.UUID.generate()},
+          %{"project_id" => Ecto.UUID.generate(), "check_in_id" => nil}
+        ] do
+      notification = project_check_in_comment_notification(ctx.creator, ctx.comment, ctx.check_in, overrides)
+      assert_raise Ecto.NoResultsError, fn -> DigestItems.build([notification], ctx.creator) end
+    end
+  end
+
+  test "project check-in comment digests skip activities with absent IDs", ctx do
+    ctx = ctx |> Factory.add_project_check_in(:check_in, :project, :creator) |> Factory.add_comment(:comment, :check_in)
+    valid = project_check_in_comment_notification(ctx.creator, ctx.comment, ctx.check_in)
+
+    incomplete =
+      for key <- ["comment_id", "project_id", "check_in_id"] do
+        project_check_in_comment_notification(ctx.creator, ctx.comment, ctx.check_in, %{key => nil})
+      end
+
+    expected_item = ProjectCheckInCommentedEmail.buffered_item(ctx.creator, valid.activity)
+    assert {[expected_item], [valid]} == DigestItems.build(incomplete ++ [valid], ctx.creator)
+  end
+
   test "goal check-in comment digests read each resource once for small and large batches", ctx do
     ctx = Factory.add_company_member(ctx, :commenter)
 
@@ -242,6 +340,12 @@ defmodule Operately.Notifications.DigestItemsTest do
 
     assert {{[], []}, %{"comments" => 1}} =
              QueryCounter.count_selects(@goal_check_in_comment_sources, fn -> DigestItems.build([notification], ctx.creator) end)
+  end
+
+  defp project_check_in_comment_notification(recipient, comment, check_in, overrides \\ %{}) do
+    content = %{"project_id" => check_in.project_id, "check_in_id" => check_in.id, "comment_id" => comment.id}
+    activity = activity_fixture(action: "project_check_in_commented", author_id: comment.author_id, content: Map.merge(content, overrides))
+    notification_fixture(activity_id: activity.id, person_id: recipient.id) |> Repo.preload(:activity)
   end
 
   defp goal_check_in_comment_notification(recipient, comment, goal_id) do
