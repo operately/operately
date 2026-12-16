@@ -8,6 +8,7 @@ defmodule OperatelyWeb.Api.Projects.Get do
   use OperatelyWeb.Api.Helpers
 
   alias Operately.Projects.Project
+  alias Operately.ResourceHubs.ResourceHub
   alias OperatelyWeb.Api.Serializer
   alias Operately.Notifications.UnreadNotificationsLoader
 
@@ -43,14 +44,15 @@ defmodule OperatelyWeb.Api.Projects.Get do
     with :ok <- check_inputs(inputs),
          {:ok, person} <- find_me(conn),
          {:ok, project} <- load(person, inputs.id, inputs, company_read_only(conn)) do
-      serialize(project, inputs[:include_markdown])
+      serialize(project, inputs)
     end
   end
 
-  defp serialize(project, include_md) do
-    json = Serializer.serialize(project, level: :full)
+  defp serialize(project, inputs) do
+    response_project = if inputs[:include_goal], do: project, else: %{project | goal: nil}
+    json = Serializer.serialize(response_project, level: :full)
 
-    if include_md do
+    if inputs[:include_markdown] do
       markdown = Operately.MD.Project.render(project)
 
       {:ok, %{project: json, markdown: markdown}}
@@ -77,7 +79,7 @@ defmodule OperatelyWeb.Api.Projects.Get do
       include_champion: [:champion],
       include_reviewer: [:reviewer],
       include_last_check_in: [last_check_in: :author],
-      include_resource_hub: [resource_hub: [:space, :project]],
+      include_resource_hub: [resource_hub: :space],
       include_retrospective: [:retrospective],
       include_subscription_list: [subscription_list: [subscriptions: :person]]
     )
@@ -85,13 +87,23 @@ defmodule OperatelyWeb.Api.Projects.Get do
 
   def auth_preload(inputs) do
     Inputs.parse_includes(inputs,
-      include_goal: [:goal],
+      include_goal: :goal,
+      include_markdown: :goal,
       include_space: [:group]
     )
   end
 
+  defp attach_project_to_hub(%Project{resource_hub: %ResourceHub{} = hub} = project) do
+    # The outer project's optional includes don't apply to the hub's project reference.
+    reference = Ecto.reset_fields(project, [:group, :privacy])
+    %{project | resource_hub: %{hub | project: reference}}
+  end
+
+  defp attach_project_to_hub(project), do: project
+
   def after_load(inputs, person, company_read_only) do
     Inputs.parse_includes(inputs,
+      include_resource_hub: &attach_project_to_hub/1,
       include_milestones: &Project.load_milestones/1,
       include_permissions: &Project.set_permissions(&1, company_read_only),
       include_contributors_access_levels: &Project.load_contributor_access_levels/1,

@@ -147,11 +147,12 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
       assert res.project.space == Serializer.serialize(ctx.space, level: :essential)
     end
 
-    test "goal is not loaded when requester cannot access it", ctx do
+    test "project details retain the goal ID but hide restricted goal details and Markdown names", ctx do
       project = create_project(ctx, group_id: ctx.space.id, company_access_level: Binding.view_access())
       goal_champion = person_fixture_with_account(%{company_id: ctx.company.id})
 
       goal = goal_fixture(goal_champion, %{
+        name: "Restricted parent goal",
         space_id: ctx.space.id,
         champion_id: goal_champion.id,
         reviewer_id: goal_champion.id,
@@ -160,22 +161,20 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
       })
 
       {:ok, project} = Operately.Projects.update_project(project, %{goal_id: goal.id})
+      id = Paths.project_id(project)
 
-      assert {200, res} = query(ctx.conn, [:projects, :get], %{
-        id: Paths.project_id(project),
-        include_goal: true,
-      })
+      assert {200, res} = query(ctx.conn, [:projects, :get], %{id: id, include_markdown: true})
+      refute res.markdown =~ goal.name
 
+      inputs = %{id: id, include_goal: true}
+      assert {200, res} = query(ctx.conn, [:projects, :get], inputs)
       assert res.project.goal == nil
+      assert res.project.goal_id == Paths.goal_id(goal.id)
 
       account = Repo.preload(goal_champion, :account).account
       conn = log_in_account(ctx.conn, account)
 
-      assert {200, res} = query(conn, [:projects, :get], %{
-        id: Paths.project_id(project),
-        include_goal: true,
-      })
-
+      assert {200, res} = query(conn, [:projects, :get], inputs)
       assert res.project.goal == Serializer.serialize(goal, level: :essential)
     end
   end
@@ -226,13 +225,14 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
     test "include_resource_hub", ctx do
       project = create_project(ctx)
       hub = project |> Repo.preload(resource_hub: :project) |> Map.fetch!(:resource_hub)
+      inputs = %{id: Paths.project_id(project), include_resource_hub: true}
 
-      assert {200, res} =
-               query(ctx.conn, [:projects, :get], %{
-                 id: Paths.project_id(project),
-                 include_resource_hub: true
-               })
+      assert {200, res} = query(ctx.conn, [:projects, :get], inputs)
+      assert res.project.resource_hub == Serializer.serialize(hub)
 
+      assert {200, res} = query(ctx.conn, [:projects, :get], Map.merge(inputs, %{include_space: true, include_privacy: true}))
+      assert res.project.space
+      assert res.project.privacy
       assert res.project.resource_hub == Serializer.serialize(hub)
 
       assert {200, res} = query(ctx.conn, [:projects, :get], %{id: Paths.project_id(project)})
@@ -280,6 +280,8 @@ defmodule OperatelyWeb.Api.Projects.GetTest do
 
       assert {200, res} = query(ctx.conn, [:projects, :get], %{id: Paths.project_id(project), include_markdown: true})
 
+      assert res.project.goal == nil
+      assert res.project.goal_id == Paths.goal_id(goal.id)
       assert res.markdown =~ "Space: #{space.name}"
       assert res.markdown =~ "Parent Goal: #{goal.name}"
       assert res.markdown =~ "## Contributors"

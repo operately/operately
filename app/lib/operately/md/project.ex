@@ -7,7 +7,6 @@ defmodule Operately.MD.Project do
       Operately.Repo.preload(project, [
         :group,
         :creator,
-        :goal,
         :retrospective,
         :milestones,
         [check_ins: [:author]],
@@ -317,14 +316,9 @@ defmodule Operately.MD.Project do
     end
   end
 
-  defp render_parent_goal(%{goal_id: nil}), do: gettext("None (Company-wide project)")
-  defp render_parent_goal(project), do: render_loaded_association(project.goal, & &1.name)
-
   defp render_parent_goal_line(project) do
-    case render_parent_goal(project) do
-      nil -> nil
-      goal -> "#{gettext("Parent Goal")}: #{goal}"
-    end
+    name = render_loaded_association(project.goal, & &1.name)
+    "#{gettext("Parent Goal")}: #{name || gettext("None (Company-wide project)")}"
   end
 
   defp render_closed_at_line(%{closed_at: nil}), do: nil
