@@ -42,6 +42,7 @@ export const TASK_ACTIVITY_TYPES = [
 
 export const MILESTONE_ACTIVITY_TYPES = [
   "task_adding",
+  "task_status_updating",
   "project_milestone_creation",
   "milestone_description_updating",
   "milestone_title_updating",
@@ -298,17 +299,28 @@ function parseTaskStatusUpdatingActivity(
   activity: Activity,
   content: ActivityContentTaskStatusUpdating,
   pageContext: PageContext,
-): TaskStatusChangeActivity {
+): TaskStatusChangeActivity | null {
+  const fromStatus = Tasks.parseTaskStatusForTurboUi(content.oldStatus);
+  const toStatus = Tasks.parseTaskStatusForTurboUi(content.newStatus);
+
+  if (pageContext === "milestone" && (!isCompletedStatus(toStatus) || isCompletedStatus(fromStatus))) {
+    return null;
+  }
+
   return {
     id: activity.id,
     type: "task_status_updating",
     author,
     insertedAt: activity.insertedAt,
-    fromStatus: Tasks.parseTaskStatusForTurboUi(content.oldStatus),
-    toStatus: Tasks.parseTaskStatusForTurboUi(content.newStatus),
+    fromStatus,
+    toStatus,
     taskName: content.name || "",
     page: pageContext,
   };
+}
+
+function isCompletedStatus(status: TaskStatusChangeActivity["toStatus"]): boolean {
+  return status?.closed === true && status.color === "green";
 }
 
 function parseMilestoneActivity(author: TurboUiPerson, activity: Activity): MilestoneActivity | null {
