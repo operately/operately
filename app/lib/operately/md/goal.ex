@@ -5,7 +5,7 @@ defmodule Operately.MD.Goal do
 
   def render(goal, viewer \\ nil) do
     targets = if viewer, do: Goals.targets_with_current_values(viewer), else: from(t in Goals.Target, where: is_nil(t.baseline_period))
-    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], parent_goal: [], champion: [], reviewer: [])
+    goal = Operately.Repo.preload(goal, updates: [:author], targets: targets, checks: [], group: [], champion: [], reviewer: [])
     updates = published_updates(goal.updates)
     updates = if viewer, do: Operately.Goals.CheckInTargets.load_visibility(updates, viewer), else: updates
 
@@ -47,7 +47,7 @@ defmodule Operately.MD.Goal do
       end
     end)
     |> then(fn info ->
-      if goal.parent_goal do
+      if match?(%Goals.Goal{}, goal.parent_goal) do
         info <> "#{gettext("Parent Goal")}: #{goal.parent_goal.name}"
       else
         info <> "#{gettext("Parent Goal: None (Top Level Goal)")}"
