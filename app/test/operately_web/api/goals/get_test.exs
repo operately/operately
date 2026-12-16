@@ -612,6 +612,7 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
     test "parent goal is not returned when user has no access to it", ctx do
       parent_goal =
         goal_fixture(ctx.creator, %{
+          name: "Restricted parent goal",
           space_id: ctx.space.id,
           company_access_level: Binding.no_access(),
           space_access_level: Binding.no_access()
@@ -630,9 +631,10 @@ defmodule OperatelyWeb.Api.Goals.GetTest do
 
       # But the API should not return the parent goal since user has no access
       assert {404, _} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(parent_goal)})
-      assert {200, res} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(child_goal)})
+      assert {200, res} = query(ctx.conn, [:goals, :get], %{id: Paths.goal_id(child_goal), include_markdown: true})
       assert res.goal.parent_goal == nil
       assert res.goal.parent_goal_id == nil
+      refute res.markdown =~ parent_goal.name
     end
   end
 

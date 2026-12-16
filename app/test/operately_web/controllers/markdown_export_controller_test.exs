@@ -130,6 +130,26 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     assert conn.resp_body =~ "## Check-ins"
   end
 
+  test "project and goal downloads only show readable parent goals", ctx do
+    ctx =
+      ctx
+      |> Map.put(:creator, ctx.company_creator)
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:private, :space, name: "Restricted parent", company_access: Binding.no_access(), space_access: Binding.no_access())
+      |> Factory.add_goal(:child, :space, parent_goal: :private)
+      |> Factory.add_project(:project, :space, goal: :private)
+
+    owner = Operately.Repo.preload(ctx.company_creator, :account)
+    owner_conn = log_in_account(build_conn(), owner.account, ctx.company)
+
+    for path <- [Paths.export_project_markdown_path(ctx.company, ctx.project), Paths.export_goal_markdown_path(ctx.company, ctx.child)] do
+      markdown = download_markdown(ctx.conn, path)
+      refute markdown =~ ctx.private.name
+      refute markdown =~ "Parent Goal:"
+      assert download_markdown(owner_conn, path) =~ ctx.private.name
+    end
+  end
+
   test "goal downloads include private projects only for viewers with access", ctx do
     ctx =
       ctx

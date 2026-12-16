@@ -7,7 +7,6 @@ defmodule Operately.MD.Project do
       Operately.Repo.preload(project, [
         :group,
         :creator,
-        :goal,
         :retrospective,
         :milestones,
         [check_ins: [:author]],

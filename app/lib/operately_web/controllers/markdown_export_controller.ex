@@ -15,7 +15,7 @@ defmodule OperatelyWeb.MarkdownExportController do
 
     with {:ok, person} <- find_me(conn),
          {:ok, project_id} <- decode_id(id_without_comments(id)),
-         {:ok, project} <- ProjectSchema.get(person, id: project_id) do
+         {:ok, project} <- ProjectSchema.get(person, id: project_id, opts: [auth_preload: [:goal]]) do
       markdown = Project.render(project)
       filename = sanitize_filename(project.name || "project")
 
@@ -43,7 +43,7 @@ defmodule OperatelyWeb.MarkdownExportController do
 
     with {:ok, person} <- find_me(conn),
          {:ok, goal_id} <- decode_id(id_without_comments(id)),
-         {:ok, goal} <- GoalSchema.get(person, id: goal_id, opts: [auth_preload: [:projects]]) do
+         {:ok, goal} <- GoalSchema.get(person, id: goal_id, opts: [auth_preload: [:projects, :parent_goal]]) do
       viewer = if Companies.has_experimental_feature?(conn.assigns.current_company, "work_map_v2"), do: person
       markdown = Goal.render(goal, viewer)
       filename = sanitize_filename(goal.name || "goal")
