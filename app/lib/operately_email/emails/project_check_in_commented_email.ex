@@ -32,20 +32,24 @@ defmodule OperatelyEmail.Emails.ProjectCheckInCommentedEmail do
     |> render("project_check_in_commented")
   end
 
-  def buffered_item(_person, activity) do
+  def buffered_item(person, activity) do
     case Repo.get(Comment, activity.content["comment_id"]) do
-      nil -> :skip
-      comment -> build_buffered_item(activity, comment)
+      nil ->
+        :skip
+
+      comment ->
+        project = Projects.get_project!(activity.content["project_id"])
+        check_in = Projects.get_check_in!(activity.content["check_in_id"])
+        activity = Repo.preload(activity, author: :company)
+
+        buffered_item(person, activity, {project, check_in, comment})
     end
   end
 
-  defp build_buffered_item(activity, comment) do
-    project = Operately.Projects.get_project!(activity.content["project_id"])
-    check_in = Operately.Projects.get_check_in!(activity.content["check_in_id"])
-    content = comment.content
-    author = Operately.Repo.preload(activity, :author).author
-    company = Operately.Repo.preload(author, :company).company
-    %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(content)
+  def buffered_item(_person, activity, {project, check_in, comment}) do
+    author = activity.author
+    company = author.company
+    %{html: excerpt_html, text: excerpt_text} = OperatelyEmail.RichTextExcerpt.excerpt(comment.content)
 
     %{
       parent_id: project.id,

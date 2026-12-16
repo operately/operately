@@ -5,7 +5,7 @@ defmodule Operately.Notifications.DigestItems do
   alias Operately.Projects.{CheckIn, Project}
   alias Operately.Repo
   alias Operately.Updates.Comment
-  alias OperatelyEmail.Emails.{GoalCheckInCommentedEmail, ProjectCheckInSubmittedEmail}
+  alias OperatelyEmail.Emails.{GoalCheckInCommentedEmail, ProjectCheckInCommentedEmail, ProjectCheckInSubmittedEmail}
 
   require Logger
 
@@ -14,6 +14,7 @@ defmodule Operately.Notifications.DigestItems do
 
     resources = %{
       project_check_ins: load_project_check_in_resources(activities),
+      project_check_in_comments: load_project_check_in_comment_resources(activities),
       goal_check_in_comments: load_goal_check_in_comment_resources(activities)
     }
 
@@ -65,6 +66,25 @@ defmodule Operately.Notifications.DigestItems do
     %{comments: comments, goals: goals, activities: activities}
   end
 
+  defp load_project_check_in_comment_resources(activities) do
+    activities = Enum.filter(activities, &(&1.action == "project_check_in_commented"))
+    comments = load_resources_by_id(Comment, activity_resource_ids(activities, "comment_id"))
+
+    activities = Enum.filter(activities, &Map.has_key?(comments, &1.content["comment_id"]))
+    projects = load_resources_by_id(Project, activity_resource_ids(activities, "project_id"))
+    check_ins = load_resources_by_id(CheckIn, activity_resource_ids(activities, "check_in_id"))
+    activities = Repo.preload(activities, author: :company) |> Map.new(&{&1.id, &1})
+
+    %{comments: comments, projects: projects, check_ins: check_ins, activities: activities}
+  end
+
+  defp activity_resource_ids(activities, key) do
+    activities
+    |> Enum.map(& &1.content[key])
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+  end
+
   defp load_resources_by_id(_schema, []), do: %{}
 
   defp load_resources_by_id(schema, ids) do
@@ -80,6 +100,21 @@ defmodule Operately.Notifications.DigestItems do
     check_in = fetch_resource!(resources.check_ins, check_in_id, CheckIn)
 
     {:ok, ProjectCheckInSubmittedEmail.buffered_item(person, activity, {project, check_in})}
+  end
+
+  defp buffered_item(person, %{action: "project_check_in_commented"} = activity, %{project_check_in_comments: resources}) do
+    with {:ok, comment} <- Map.fetch(resources.comments, activity.content["comment_id"]),
+         project_id when not is_nil(project_id) <- activity.content["project_id"],
+         project = fetch_resource!(resources.projects, project_id, Project),
+         check_in_id when not is_nil(check_in_id) <- activity.content["check_in_id"] do
+      check_in = fetch_resource!(resources.check_ins, check_in_id, CheckIn)
+      activity = Map.fetch!(resources.activities, activity.id)
+
+      {:ok, ProjectCheckInCommentedEmail.buffered_item(person, activity, {project, check_in, comment})}
+    else
+      :error -> :skip
+      nil -> :skip
+    end
   end
 
   defp buffered_item(person, %{action: "goal_check_in_commented"} = activity, %{goal_check_in_comments: resources}) do
