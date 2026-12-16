@@ -303,6 +303,48 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
     |> UI.click_button("Cancel")
   end
 
+  step :given_milestone_task_with_creation_activity, ctx, name do
+    ctx = Factory.add_project_task(ctx, :task, :milestone, name: name)
+    project = Repo.preload(ctx.project, :access_context)
+
+    Repo.insert!(%Operately.Activities.Activity{
+      action: "task_adding",
+      author_id: ctx.task.creator_id,
+      access_context_id: project.access_context.id,
+      inserted_at: NaiveDateTime.utc_now(:second) |> NaiveDateTime.add(-60, :second),
+      content: %{
+        "company_id" => ctx.company.id,
+        "space_id" => ctx.group.id,
+        "project_id" => project.id,
+        "milestone_id" => ctx.milestone.id,
+        "task_id" => ctx.task.id,
+        "name" => ctx.task.name
+      }
+    })
+
+    ctx
+  end
+
+  step :complete_milestone_task, ctx do
+    ctx
+    |> UI.find(UI.query(testid: UI.testid(["task", Paths.task_id(ctx.task)])), fn row ->
+      UI.click(row, testid: "task-status")
+    end)
+    |> UI.click(testid: "status-option-done")
+  end
+
+  step :assert_task_completion_after_creation, ctx, status do
+    rows = Wallaby.Query.css(~s([data-test-id="timeline-section"] [data-test-id="timeline-activity"]), text: ctx.task.name, count: 2)
+
+    UI.assert_has(ctx, rows)
+    [creation, completion] = Wallaby.Browser.all(ctx.session, rows)
+
+    refute Wallaby.Element.text(creation) =~ status
+    assert Wallaby.Element.text(completion) =~ status
+
+    ctx
+  end
+
   step :add_multiple_tasks, ctx, names: names do
     ctx = UI.click(ctx, testid: "tasks-section-add-task")
 
