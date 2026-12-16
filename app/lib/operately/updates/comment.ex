@@ -67,6 +67,7 @@ defmodule Operately.Updates.Comment do
     comment
     |> cast(attrs, __schema__(:fields))
     |> validate_required([:content, :author_id])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   import Ecto.Query, only: [from: 2]

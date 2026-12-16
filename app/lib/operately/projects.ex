@@ -53,6 +53,7 @@ defmodule Operately.Projects do
   def update_check_in(%CheckIn{} = check_in, attrs) do
     check_in
     |> CheckIn.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 
@@ -63,7 +64,7 @@ defmodule Operately.Projects do
     board_attrs = Map.take(attrs, [:task_statuses, :tasks_kanban_state])
 
     if map_size(board_attrs) == 0 do
-      project |> Project.changeset(attrs) |> Repo.update()
+      project |> Project.changeset(attrs) |> Operately.Blobs.Attachments.track(nil) |> Repo.update()
     else
       update_project_and_board(project, Map.drop(attrs, Map.keys(board_attrs)), board_attrs)
     end
@@ -79,7 +80,7 @@ defmodule Operately.Projects do
       end
     end)
     |> Multi.update(:updated_board, fn %{board: board} -> TaskBoard.changeset(board, board_attrs) end)
-    |> Multi.update(:project, Project.changeset(project, attrs))
+    |> Multi.update(:project, Project.changeset(project, attrs) |> Operately.Blobs.Attachments.track(nil))
     |> Multi.run(:result, fn _, %{project: project, updated_board: board} -> {:ok, %{project | task_board: board}} end)
     |> Repo.transaction()
     |> Repo.extract_result(:result)
@@ -160,12 +161,14 @@ defmodule Operately.Projects do
 
   def create_milestone(attrs) do
     Milestone.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 
   def update_milestone(%Milestone{} = milestone, attrs) do
     milestone
     |> Milestone.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 
@@ -358,12 +361,14 @@ defmodule Operately.Projects do
   def create_retrospective(attrs) do
     %Retrospective{}
     |> Retrospective.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 
   def update_retrospective(%Retrospective{} = retrospective, attrs) do
     retrospective
     |> Retrospective.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 end

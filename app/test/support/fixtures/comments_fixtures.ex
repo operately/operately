@@ -11,6 +11,7 @@ defmodule Operately.CommentsFixtures do
         content: Operately.Support.RichText.rich_text("some comment")
       })
       |> Comment.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert()
 
     comment
@@ -30,6 +31,7 @@ defmodule Operately.CommentsFixtures do
         subscription_list_id: subscription_list.id
       })
       |> CommentThread.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert()
 
     {:ok, _} = Operately.Notifications.update_subscription_list(subscription_list, %{

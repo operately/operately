@@ -21,5 +21,6 @@ defmodule Operately.ProjectTemplates.ResourceDocument do
     document
     |> cast(attrs, [:node_id, :author_id, :name, :content])
     |> validate_required([:node_id, :name, :content])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 end

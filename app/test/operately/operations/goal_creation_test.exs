@@ -236,6 +236,7 @@ defmodule Operately.Operations.GoalCreationTest do
 
     goal
     |> Operately.Goals.Goal.changeset(%{description: RichText.rich_text("Mention removed before dispatch")})
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update!()
 
     dispatch_activity_notifications(activity.id)

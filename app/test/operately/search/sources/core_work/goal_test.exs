@@ -50,6 +50,7 @@ defmodule Operately.Search.Sources.CoreWork.GoalTest do
     goal =
       ctx.goal
       |> Goal.changeset(attrs)
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     %{ctx | goal: goal}

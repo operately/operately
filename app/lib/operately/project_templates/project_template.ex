@@ -64,6 +64,7 @@ defmodule Operately.ProjectTemplates.ProjectTemplate do
     |> validate_required([:company_id, :space_id, :creator_id, :name])
     |> validate_number(:duration_days, greater_than_or_equal_to: 0)
     |> check_constraint(:duration_days, name: :project_templates_duration_days_non_negative)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def set_permissions(template, company_read_only \\ false) do

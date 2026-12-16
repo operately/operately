@@ -39,6 +39,7 @@ defmodule Operately.Comments.CommentThread do
     |> cast(attrs, [:message, :parent_id, :parent_type, :title, :has_title, :subscription_list_id, :author_id, :acknowledged_by_id, :acknowledged_at])
     |> validate_required([:message, :parent_id, :parent_type, :subscription_list_id])
     |> validate_required_author_id()
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   defp validate_required_author_id(changeset) do

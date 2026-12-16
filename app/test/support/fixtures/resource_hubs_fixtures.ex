@@ -66,15 +66,19 @@ defmodule Operately.ResourceHubsFixtures do
 
     {:ok, subscription_list} = Operately.Notifications.create_subscription_list()
 
-    {:ok, document} = Operately.ResourceHubs.create_document(%{
-      node_id: node.id,
-      author_id: author_id,
-      name: attrs[:name] || "Document",
-      state: attrs[:state] || :published,
-      content: attrs[:content] || RichText.rich_text("Content"),
-      current_version: 1,
-      subscription_list_id: subscription_list.id,
-    })
+    # Seed the original content, including unverified attachments for legacy fixtures.
+    document =
+      Operately.ResourceHubs.Document.changeset(%{
+        node_id: node.id,
+        author_id: author_id,
+        name: attrs[:name] || "Document",
+        state: attrs[:state] || :published,
+        content: attrs[:content] || RichText.rich_text("Content"),
+        current_version: 1,
+        subscription_list_id: subscription_list.id
+      })
+      |> Ecto.Changeset.apply_action!(:insert)
+      |> Repo.insert!()
 
     {:ok, _} = Operately.Notifications.update_subscription_list(subscription_list, %{
       parent_type: :resource_hub_document,

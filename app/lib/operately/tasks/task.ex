@@ -108,6 +108,7 @@ defmodule Operately.Tasks.Task do
     |> validate_required([:name, :description, :creator_id, :subscription_list_id])
     |> validate_project_or_group()
     |> prepare_changes(&assign_and_validate_board/1)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def status_change_attrs(task, new_status) do

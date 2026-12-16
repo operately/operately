@@ -28,7 +28,7 @@ defmodule Operately.ProjectTemplates.ProjectTemplateTest do
 
     assert changeset.valid?
 
-    template = Repo.insert!(changeset)
+    template = changeset |> Operately.Blobs.Attachments.track(nil) |> Repo.insert!()
 
     assert template.duration_days == 0
     assert length(template.task_statuses) == 4

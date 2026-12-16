@@ -63,6 +63,7 @@ defmodule Operately.Projects.Milestone do
     ])
     |> cast_embed(:timeframe)
     |> validate_required([:title, :tasks_kanban_state, :project_id, :subscription_list_id])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def set_status(milestone, :pending) do

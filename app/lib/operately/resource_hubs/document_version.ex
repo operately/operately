@@ -52,6 +52,7 @@ defmodule Operately.ResourceHubs.DocumentVersion do
     |> unique_constraint([:document_id, :version_number])
     |> foreign_key_constraint(:document_id)
     |> foreign_key_constraint(:editor_id)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def valid_origins, do: @valid_origins

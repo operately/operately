@@ -85,6 +85,7 @@ defmodule Operately.Goals.Goal do
       :group_id,
       :creator_id
     ])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   @behaviour WorkMapItem

@@ -407,6 +407,7 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       task_id
       |> Operately.Tasks.get_task!()
       |> Operately.Tasks.Task.changeset(%{description: RichText.rich_text("Mention removed before dispatch")})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
       assert 0 == notifications_count(action: action)

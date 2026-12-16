@@ -85,6 +85,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectCheckInTest do
     check_in =
       ctx.check_in
       |> CheckIn.changeset(attrs)
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     %{ctx | check_in: check_in}

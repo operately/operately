@@ -34,6 +34,7 @@ defmodule Operately.CompanyTransfers.Export.PolymorphicCollectorTest do
         author_id: ctx.creator.id,
         message: tiptap_document()
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert()
 
     {:ok, comment_on_thread} =
@@ -43,6 +44,7 @@ defmodule Operately.CompanyTransfers.Export.PolymorphicCollectorTest do
         entity_type: :comment_thread,
         content: tiptap_document()
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert()
 
     {:ok, reaction_on_comment} =

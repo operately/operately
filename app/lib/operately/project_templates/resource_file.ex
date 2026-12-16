@@ -23,5 +23,6 @@ defmodule Operately.ProjectTemplates.ResourceFile do
     file
     |> cast(attrs, [:node_id, :author_id, :blob_id, :preview_blob_id, :name, :description])
     |> validate_required([:node_id, :blob_id, :name])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 end

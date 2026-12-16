@@ -145,6 +145,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.SearchTest do
     file =
       ctx.file
       |> File.changeset(%{name: name, description: description})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     Map.put(ctx, :file, file)
@@ -154,6 +155,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.SearchTest do
     link =
       ctx.link
       |> Link.changeset(%{name: name, description: description})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     Map.put(ctx, :link, link)
