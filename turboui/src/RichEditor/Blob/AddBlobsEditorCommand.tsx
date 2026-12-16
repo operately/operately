@@ -52,10 +52,10 @@ function insertWithFollowingParagraph(transaction: Transaction, pos: number, pla
 
 async function uploadAttachment(file: File, placeholderId: string, view: EditorView, uploadFile: UploadFileFn) {
   try {
-    const { id, url } = await uploadFile(file, (progress) => {
+    const { id, url, width, height } = await uploadFile(file, (progress) => {
       updateNodeAttrs(placeholderId, { progress }, view);
     });
-    updateNodeAttrs(placeholderId, { id, src: url, status: "uploaded" }, view);
+    updateNodeAttrs(placeholderId, { id, src: url, width, height, status: "uploaded" }, view);
   } catch {
     deleteNode(placeholderId, view);
   }

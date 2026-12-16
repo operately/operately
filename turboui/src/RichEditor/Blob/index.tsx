@@ -42,6 +42,8 @@ const BlobExtension = Node.create<BlobOptions>({
     status: { default: "uploading" },
     filetype: { default: null },
     filesize: { default: null },
+    width: { default: null },
+    height: { default: null },
     progress: { default: 0 },
   }),
 
@@ -65,7 +67,8 @@ const BlobExtension = Node.create<BlobOptions>({
     return [
       "div",
       { class: "blob-container" },
-      ["img", HTMLAttributes],
+      // TipTap briefly renders this fallback when it removes the React node views.
+      ["img", { loading: "lazy", ...HTMLAttributes }],
       ["div", { class: "footer" }, ["span", { class: "title" }, HTMLAttributes.alt ?? HTMLAttributes.title ?? ""]],
     ];
   },
