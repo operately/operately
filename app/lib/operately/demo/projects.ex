@@ -1,6 +1,8 @@
 defmodule Operately.Demo.Projects do
+  alias Ecto.Multi
   alias Operately.ContextualDates.{ContextualDate, Timeframe}
   alias Operately.Demo.{Resources, Tasks}
+  alias Operately.Operations.Notifications.SubscriptionList, as: SubscriptionListOps
   alias Operately.Projects.Milestone
 
   def create_projects(resources, data) do
@@ -27,6 +29,7 @@ defmodule Operately.Demo.Projects do
       visibility: "everyone",
       group_id: space.id,
       goal_id: goal && goal.id,
+      timeframe: build_project_timeframe(data),
       anonymous_access_level: 0,
       company_access_level: 70,
       space_access_level: 70
@@ -34,7 +37,6 @@ defmodule Operately.Demo.Projects do
 
     {:ok, project} = Operately.Operations.ProjectCreation.run(params)
     {:ok, project} = set_description(project, data[:description])
-    {:ok, project} = set_project_timeline(champion, project, data)
 
     {:ok, _} = create_project_milestones(resources, champion, project, data)
     {:ok, _} = create_project_check_ins(champion, project, data)
@@ -48,20 +50,18 @@ defmodule Operately.Demo.Projects do
     Operately.Projects.update_project(project, %{description: Operately.Demo.RichText.from_string(value || "")})
   end
 
-  def set_project_timeline(champion, project, data \\ %{}) do
+  defp build_project_timeframe(data) do
     today = Date.utc_today()
     start = data[:start_offset_days] && Date.add(today, data.start_offset_days)
     deadline = data[:due_in_days] && Date.add(today, data.due_in_days)
 
-    start = start || (today |> Date.add(:rand.uniform(20)) |> Date.add(-:rand.uniform(20)))
+    start = start || today |> Date.add(:rand.uniform(20)) |> Date.add(-:rand.uniform(20))
     deadline = deadline || Date.add(start, 10 + :rand.uniform(20))
 
-    Operately.Projects.EditTimelineOperation.run(champion, project, %{
-      project_start_date: ContextualDate.create_day_date(start),
-      project_due_date: ContextualDate.create_day_date(deadline),
-      milestone_updates: [],
-      new_milestones: []
-    })
+    %{
+      contextual_start_date: ContextualDate.create_day_date(start),
+      contextual_end_date: ContextualDate.create_day_date(deadline)
+    }
   end
 
   def create_project_check_ins(champion, project, data) do
@@ -143,30 +143,34 @@ defmodule Operately.Demo.Projects do
     {start_date, due_date} = project_timeframe(project)
     milestones_with_dates = Enum.zip(milestones, build_milestone_due_dates(start_date, due_date, milestones))
 
-    {:ok, _} =
-      Operately.Projects.EditTimelineOperation.run(champion, project, %{
-        project_start_date: ContextualDate.create_day_date(start_date),
-        project_due_date: ContextualDate.create_day_date(due_date),
-        milestone_updates: [],
-        new_milestones:
-          Enum.map(milestones_with_dates, fn {milestone, milestone_due_date} ->
-            %{
-              title: milestone.title,
-              due_date: ContextualDate.create_day_date(milestone_due_date),
-              description: Operately.Demo.RichText.from_string(""),
-              tasks_kanban_state: %{}
-            }
-          end)
-      })
-
-    milestones_with_dates
-    |> Enum.each(fn {milestone_data, milestone_due_date} ->
-      {:ok, milestone} = Milestone.get(:system, project_id: project.id, title: milestone_data.title)
+    Enum.each(milestones_with_dates, fn {milestone_data, milestone_due_date} ->
+      {:ok, milestone} = create_milestone(champion, project, milestone_data.title, milestone_due_date)
       {:ok, _} = Milestone.set_status(milestone, milestone_data.status)
       create_milestone_tasks(resources, champion, project, milestone, milestone_data, milestone_due_date)
     end)
 
     {:ok, project}
+  end
+
+  defp create_milestone(champion, project, title, due_date) do
+    Multi.new()
+    |> SubscriptionListOps.insert(%{subscription_parent_type: :project_milestone})
+    |> Multi.run(:milestone, fn _repo, %{subscription_list: subscription_list} ->
+      Operately.Projects.create_milestone(%{
+        project_id: project.id,
+        creator_id: champion.id,
+        title: title,
+        description: Operately.Demo.RichText.from_string(""),
+        timeframe: %{
+          contextual_start_date: ContextualDate.create_day_date(Date.utc_today()),
+          contextual_end_date: ContextualDate.create_day_date(due_date)
+        },
+        subscription_list_id: subscription_list.id
+      })
+    end)
+    |> SubscriptionListOps.update(:milestone)
+    |> Operately.Repo.transaction()
+    |> Operately.Repo.extract_result(:milestone)
   end
 
   defp create_milestone_tasks(resources, champion, project, milestone, milestone_data, milestone_due_date) do
