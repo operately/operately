@@ -39,6 +39,7 @@ defmodule Operately.Demo.ProjectTemplates do
       duration_days: data[:duration_days]
     }
     |> ProjectTemplate.changeset()
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert!()
   end
 
@@ -96,6 +97,7 @@ defmodule Operately.Demo.ProjectTemplates do
       due_offset_days: data[:due_offset_days]
     }
     |> Milestone.changeset()
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert!()
   end
 
@@ -118,6 +120,7 @@ defmodule Operately.Demo.ProjectTemplates do
       task_status: status_attrs(status)
     }
     |> Task.changeset()
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert!()
   end
 
@@ -150,6 +153,7 @@ defmodule Operately.Demo.ProjectTemplates do
         position: position
       }
       |> Discussion.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
     end)
   end
@@ -168,6 +172,7 @@ defmodule Operately.Demo.ProjectTemplates do
         content: Resources.rich_text!(resources, document.content)
       }
       |> ResourceDocument.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
     end)
   end
@@ -190,6 +195,7 @@ defmodule Operately.Demo.ProjectTemplates do
         type: link.type
       }
       |> ResourceLink.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
     end)
   end

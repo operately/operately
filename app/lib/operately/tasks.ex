@@ -11,7 +11,7 @@ defmodule Operately.Tasks do
   def update_task(task, attrs \\ %{}) do
     Multi.new()
     |> Multi.run(:locked_task, fn _, _ -> Operately.Tasks.BoardSync.lock_task(task) end)
-    |> Multi.update(:task, fn %{locked_task: task} -> Task.changeset(task, attrs) end)
+    |> Multi.update(:task, fn %{locked_task: task} -> Task.changeset(task, attrs) |> Operately.Blobs.Attachments.track(nil) end)
     |> Repo.transaction()
     |> case do
       {:ok, %{task: task}} -> {:ok, task}
@@ -55,7 +55,7 @@ defmodule Operately.Tasks do
     |> Multi.run(:board, fn _repo, _ -> creation_board(attrs) end)
     |> Multi.run(:task, fn _repo, %{board: board} ->
       with {:ok, attrs} <- creation_attrs(attrs, board) do
-        attrs |> Task.changeset() |> Repo.insert()
+        attrs |> Task.changeset() |> Operately.Blobs.Attachments.track(nil) |> Repo.insert()
       end
     end)
     |> Multi.run(:sync, fn _repo, %{task: task, board: board} -> Operately.Tasks.BoardSync.add_task(board, task) end)

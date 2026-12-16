@@ -50,6 +50,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
 
     ctx.project
     |> Project.changeset(%{description: RichText.rich_text("Quasar planning material")})
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update!()
 
     Oban.Testing.with_testing_mode(:manual, fn ->

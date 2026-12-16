@@ -42,6 +42,19 @@ defmodule Operately.Blobs.Attachments do
 
   def parents, do: @parents
 
+  @doc "Fails on save if an operation changed rich text without configuring attachment tracking."
+  def validate_tracking(changeset) do
+    {_, field} = parent(changeset.data)
+
+    prepare_on_change(changeset, field, :requires_tracking, fn cs ->
+      unless {field, :attachment_tracking} in validations(cs) do
+        raise "Missing attachment tracking for #{cs.data.__struct__.__schema__(:source)}.#{field}. Call Attachments.track/2, copy/2 or snapshot/2 before saving."
+      end
+
+      cs
+    end)
+  end
+
   @doc """
   On save, compares the old and new rich text. Adds a `blob_attachments` row
   for each new file and removes the row when the last reference to that file
@@ -53,25 +66,21 @@ defmodule Operately.Blobs.Attachments do
   def track(changeset, actor, source \\ nil) do
     {type, field} = parent(changeset.data)
 
-    if changed?(changeset, field) do
-      prepare_changes(changeset, fn cs ->
-        cs = ensure_id(cs)
-        content = get_field(cs, field)
+    prepare_on_change(changeset, field, :attachment_tracking, fn cs ->
+      cs = ensure_id(cs)
+      content = get_field(cs, field)
 
-        with true <- RichContent.Blob.valid_references?(content),
-             {:ok, previous} <- previous_ids(cs, field),
-             ids = RichContent.find_blob_ids(content),
-             added = ids -- previous,
-             :ok <- claim(actor, added -- verified_ids(source, added)) do
-          reconcile(type, get_field(cs, :id), added, previous -- ids)
-          cs
-        else
-          _ -> add_error(cs, field, "is invalid", validation: :attachment)
-        end
-      end)
-    else
-      changeset
-    end
+      with true <- RichContent.Blob.valid_references?(content),
+           {:ok, previous} <- previous_ids(cs, field),
+           ids = RichContent.find_blob_ids(content),
+           added = ids -- previous,
+           :ok <- claim(actor, added -- verified_ids(source, added)) do
+        reconcile(type, get_field(cs, :id), added, previous -- ids)
+        cs
+      else
+        _ -> add_error(cs, field, "is invalid", validation: :attachment)
+      end
+    end)
   end
 
   def copy(changeset, source), do: track(changeset, nil, source)
@@ -79,12 +88,20 @@ defmodule Operately.Blobs.Attachments do
   # A version records exactly the verified links from the saved document.
   # An edit must never silently verify a pre-migration reference.
   def snapshot(changeset, document) do
-    prepare_changes(changeset, fn cs ->
+    prepare_on_change(changeset, :content, :attachment_tracking, fn cs ->
       cs = ensure_id(cs)
       ids = RichContent.find_blob_ids(get_field(cs, :content))
       insert_links("document_version", get_field(cs, :id), verified_ids(document, ids))
       cs
     end)
+  end
+
+  # The guard runs before tracking, so record which callbacks are registered.
+  # Check the final changeset in case the operation added rich text later.
+  defp prepare_on_change(changeset, field, tag, callback) do
+    changeset
+    |> validate_change(field, tag, fn _, _ -> [] end)
+    |> prepare_changes(fn cs -> if changed?(cs, field), do: callback.(cs), else: cs end)
   end
 
   defp ensure_id(cs) do

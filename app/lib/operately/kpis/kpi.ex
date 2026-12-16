@@ -34,5 +34,6 @@ defmodule Operately.Kpis.Kpi do
     kpi
     |> cast(attrs, [:space_id, :champion_id, :subscription_list_id, :name, :unit, :cadence, :description])
     |> validate_required([:space_id, :name, :unit, :cadence, :subscription_list_id])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 end

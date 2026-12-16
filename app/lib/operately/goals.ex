@@ -67,6 +67,7 @@ defmodule Operately.Goals do
   def update_goal(%Goal{} = goal, attrs) do
     goal
     |> Goal.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 
@@ -281,12 +282,14 @@ defmodule Operately.Goals do
   def create_update(attrs \\ %{}) do
     %Update{}
     |> Update.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 
   def update_update(%Update{} = update, attrs) do
     update
     |> Update.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 end

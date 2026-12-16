@@ -144,7 +144,7 @@ defmodule Operately.People do
     previous_member_count = company && Billing.active_member_count(company)
 
     Multi.new()
-    |> Multi.insert(:person, Person.changeset(%Person{}, attrs))
+    |> Multi.insert(:person, Person.changeset(%Person{}, attrs) |> Operately.Blobs.Attachments.track(nil))
     |> Multi.run(:group, fn _, %{person: person} ->
       Access.create_group(%{person_id: person.id})
     end)

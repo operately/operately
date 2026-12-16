@@ -266,6 +266,7 @@ defmodule OperatelyWeb.Api.Companies.SearchTest do
       ctx
       |> Map.fetch!(project_name)
       |> Project.changeset(%{description: RichText.rich_text(description)})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     Map.put(ctx, project_name, project)
@@ -276,6 +277,7 @@ defmodule OperatelyWeb.Api.Companies.SearchTest do
       ctx
       |> Map.fetch!(goal_name)
       |> Operately.Goals.Goal.changeset(%{description: RichText.rich_text(description)})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     Map.put(ctx, goal_name, goal)

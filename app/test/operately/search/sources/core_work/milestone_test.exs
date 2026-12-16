@@ -57,7 +57,7 @@ defmodule Operately.Search.Sources.CoreWork.MilestoneTest do
   end
 
   defp update_milestone_record(milestone, attrs) do
-    milestone |> Milestone.changeset(attrs) |> Repo.update!()
+    milestone |> Milestone.changeset(attrs) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
   end
 
   defp update_project(project, attrs) do

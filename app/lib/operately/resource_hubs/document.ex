@@ -68,6 +68,7 @@ defmodule Operately.ResourceHubs.Document do
     })
     |> validate_required([:node_id, :author_id, :subscription_list_id, :name, :content])
     |> validate_number(:current_version, greater_than: 0)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def getter_profile(:default) do

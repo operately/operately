@@ -24,12 +24,14 @@ defmodule Operately.Messages do
   def create_message(attrs) do
     %Message{}
     |> Message.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 
   def update_message(%Message{} = message, attrs) do
     message
     |> Message.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 

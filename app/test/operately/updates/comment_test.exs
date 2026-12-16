@@ -76,6 +76,7 @@ defmodule Operately.Updates.CommentTest do
 
   defp insert_comment(author, entity_type \\ :project_check_in, entity_id \\ Ecto.UUID.generate()) do
     Comment.changeset(%{author_id: author.id, entity_type: entity_type, entity_id: entity_id, content: %{"message" => "Comment"}})
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert!()
   end
 

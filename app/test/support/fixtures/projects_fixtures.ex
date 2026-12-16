@@ -106,6 +106,7 @@ defmodule Operately.ProjectsFixtures do
         subscription_list_id: subscription_list.id,
       })
       |> Operately.Projects.CheckIn.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Operately.Repo.insert()
 
     {:ok, _} = Operately.Notifications.update_subscription_list(subscription_list, %{
