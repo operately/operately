@@ -28,6 +28,17 @@ defmodule Operately.Features.ProjectMilestones.DetailsTest do
     |> Steps.assert_milestone_navigation_without_space()
   end
 
+  feature "shows a task completion after its creation in the milestone timeline", ctx do
+    ctx
+    |> Steps.given_milestone_task_with_creation_activity("Review launch checklist")
+    |> Steps.log_in_as_champion()
+    |> Steps.visit_milestone_page()
+    |> Steps.complete_milestone_task()
+    |> Steps.assert_task_completion_after_creation("Done")
+    |> Steps.reload_milestone_page()
+    |> Steps.assert_task_completion_after_creation("Done")
+  end
+
   feature "edit milestone due date", ctx do
     next_friday = Operately.Support.Time.next_friday()
     formatted_date = Operately.Support.Time.format_month_day(next_friday)
