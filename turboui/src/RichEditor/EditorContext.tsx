@@ -2,6 +2,7 @@ import * as TipTap from "@tiptap/react";
 import * as React from "react";
 
 import { EditorState, Person } from "./useEditor";
+import { DeferMedia, shouldDeferMedia } from "./Blob/useBlobMedia";
 
 export const EditorContext = React.createContext<EditorState | null>(null);
 
@@ -63,5 +64,12 @@ function useEditorContext(): EditorState {
 export function TipTapEditorContent({ className = "" }: { className?: string }) {
   const editor = useTipTapEditor();
 
-  return <TipTap.EditorContent editor={editor} className={className} />;
+  const doc = editor?.state.doc;
+  const defer = React.useMemo(() => shouldDeferMedia(doc), [doc]);
+
+  return (
+    <DeferMedia.Provider value={defer}>
+      <TipTap.EditorContent editor={editor} className={className} />
+    </DeferMedia.Provider>
+  );
 }

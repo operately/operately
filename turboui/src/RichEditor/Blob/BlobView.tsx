@@ -9,6 +9,7 @@ import { IconFileFilled, IconFileZip, IconPdf, IconTrash } from "../../icons";
 import { ImagePreviewModal } from "../../ImagePreviewModal";
 import { DivLink } from "../../Link";
 import classNames from "../../utils/classnames";
+import { useBlobMedia } from "./useBlobMedia";
 
 //
 // This is view component for the blob node for the TipTap editor.
@@ -30,6 +31,8 @@ interface BlobNode {
     title?: string | null;
     filetype?: string | null;
     filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
     status?: string;
     progress?: number;
     id?: string | null;
@@ -64,17 +67,22 @@ export function BlobView({
   extension?: { options?: { thumbnail?: boolean } };
 }) {
   const thumbnail = Boolean(extension?.options?.thumbnail);
+  const src = blobSrcUrl(node.attrs.src);
 
   if (thumbnail) {
-    return <ThumbnailView node={node} />;
+    return <ThumbnailView key={src} node={node} />;
   }
 
   if (isImageFiletype(node.attrs.filetype)) {
-    return <ImageView node={node} deleteNode={deleteNode} updateAttributes={updateAttributes} view={editor.view} />;
+    return (
+      <ImageView key={src} node={node} deleteNode={deleteNode} updateAttributes={updateAttributes} view={editor.view} />
+    );
   }
 
   if (isVideoFiletype(node.attrs.filetype)) {
-    return <VideoView node={node} deleteNode={deleteNode} view={editor.view} updateAttributes={updateAttributes} />;
+    return (
+      <VideoView key={src} node={node} deleteNode={deleteNode} view={editor.view} updateAttributes={updateAttributes} />
+    );
   }
 
   return <FileView node={node} deleteNode={deleteNode} view={editor.view} />;
@@ -96,6 +104,7 @@ function ImageThumbnail({ node }: { node: BlobNode }) {
   const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const src = blobSrcUrl(node.attrs.src);
+  const media = useBlobMedia<HTMLImageElement>(src, node.attrs, true);
   const label = node.attrs.alt || node.attrs.title;
 
   return (
@@ -107,7 +116,7 @@ function ImageThumbnail({ node }: { node: BlobNode }) {
         ariaLabel={label ? t("Open {{name}} preview", { name: label }) : t("Open image preview")}
       >
         <img
-          src={src}
+          {...media}
           alt={node.attrs.alt || ""}
           title={node.attrs.title || undefined}
           className="max-h-20 max-w-32 rounded-md object-cover"
@@ -126,9 +135,10 @@ function ImageThumbnail({ node }: { node: BlobNode }) {
 }
 
 function VideoThumbnail({ node }: { node: BlobNode }) {
+  const media = useBlobMedia<HTMLVideoElement>(blobSrcUrl(node.attrs.src), node.attrs, true);
   return (
     <NodeViewWrapper className="blob-container blob-thumbnail relative">
-      <video src={blobSrcUrl(node.attrs.src)} controls className="max-h-20 max-w-32 rounded-md" />
+      <video {...media} controls className="max-h-20 max-w-32 rounded-md" />
     </NodeViewWrapper>
   );
 }
@@ -150,6 +160,7 @@ function FileThumbnail({ node }: { node: BlobNode }) {
 }
 
 function VideoView({ node, deleteNode, view, updateAttributes }) {
+  const media = useBlobMedia<HTMLVideoElement>(blobSrcUrl(node.attrs.src), node.attrs);
   const disableEnter = (e: React.KeyboardEvent<HTMLSpanElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -166,7 +177,7 @@ function VideoView({ node, deleteNode, view, updateAttributes }) {
 
   return (
     <NodeViewWrapper className="blob-container relative group flex-col justify-center">
-      <video src={node.attrs.src} controls data-drag-handle width="640" height="480" className="mb-2"></video>
+      <video {...media} controls data-drag-handle width="640" height="480" className="mb-2" />
 
       <NodeViewContent
         className="title outline-none flex items-center justify-center gap-1 font-medium w-full"
@@ -194,6 +205,7 @@ function VideoView({ node, deleteNode, view, updateAttributes }) {
 }
 
 function ImageView({ node, deleteNode, updateAttributes, view }) {
+  const media = useBlobMedia<HTMLImageElement>(blobSrcUrl(node.attrs.src), node.attrs);
   const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const caption = node.attrs.alt ?? node.attrs.title;
@@ -216,7 +228,7 @@ function ImageView({ node, deleteNode, updateAttributes, view }) {
 
   const image = (
     <img
-      src={node.attrs.src}
+      {...media}
       alt={node.attrs.alt}
       title={node.attrs.title}
       className={classnames({

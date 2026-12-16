@@ -10,7 +10,7 @@ import { extractLimitError } from "@/models/billing/limitError";
 import { findImageDimensions, findVideoDimensions } from "./utils";
 
 type ProgressCallback = (number: number) => any;
-type UploadResult = { id: string; url: string };
+type UploadResult = { id: string; url: string; width?: number; height?: number };
 
 export async function uploadFile(file: File, progressCallback: ProgressCallback): Promise<UploadResult> {
   return uploadWithCreator(file, progressCallback, createFileBlobs);
@@ -79,7 +79,7 @@ async function uploadWithCreator(
   const confirmation = await confirmBlobUpload({ blobId: blob.id });
   if (!confirmation.blob?.id) throw new Error("Failed to confirm blob upload");
 
-  return { id: blob.id, url: blob.url };
+  return { id: blob.id, url: blob.url, ...dimensions };
 }
 
 async function directUpload(file: File, url: string, progressCallback: ProgressCallback) {

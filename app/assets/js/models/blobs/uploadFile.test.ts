@@ -73,7 +73,8 @@ it("waits for transfer before confirmation and forwards direct-upload progress",
 
 it("preserves multipart transfers and image metadata", async () => {
   create.mockResolvedValue({ blobs: [{ ...blob, uploadStrategy: "multipart" }] });
-  await uploadFile(new File(["image"], "test.png", { type: "image/png" }), jest.fn());
+  const result = await uploadFile(new File(["image"], "test.png", { type: "image/png" }), jest.fn());
+  expect(result).toMatchObject({ width: 20, height: 10 });
   expect(create.mock.calls[0][0].files[0]).toMatchObject({ filename: "test.png", width: 20, height: 10 });
   expect(put.mock.calls[0][1]).toBeInstanceOf(FormData);
   expect(put.mock.calls[0][2].headers["Content-Type"]).toBe("multipart/form-data");

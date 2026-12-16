@@ -8,7 +8,7 @@ import type { Schema } from "@tiptap/pm/model";
 
 import { createRichEditorExtensions } from "../RichEditor/createRichEditorExtensions";
 import type { MentionedPersonLookupFn, EditorState } from "../RichEditor/useEditor";
-import { EditorContext } from "../RichEditor/EditorContext";
+import { Content } from "../RichEditor";
 import classNames from "../utils/classnames";
 
 import { buildDiffDecorations } from "./decorations";
@@ -312,11 +312,7 @@ function DiffPane(props: DiffPaneProps) {
       )}
 
       <div>
-        <EditorContext.Provider value={editorState}>
-          <div className="ProseMirror">
-            <TipTap.EditorContent editor={editor} />
-          </div>
-        </EditorContext.Provider>
+        <Content editor={editorState} />
       </div>
     </section>
   );

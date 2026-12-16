@@ -36,7 +36,10 @@ interface OnBlurData {
   html: string;
 }
 
-export type UploadFileFn = (file: File, onProgress: (progress: number) => void) => Promise<{ id: string; url: string }>;
+export type UploadFileFn = (
+  file: File,
+  onProgress: (progress: number) => void,
+) => Promise<{ id: string; url: string; width?: number; height?: number }>;
 export type MentionedPersonLookupFn = (id: string) => Promise<Person | null>;
 
 export interface RichEditorHandlers {

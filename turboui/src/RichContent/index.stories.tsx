@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 import React from "react";
 import { Page } from "../Page";
 import { MentionedPersonLookupFn } from "../RichEditor/useEditor";
@@ -63,6 +64,44 @@ export const ImageCaptions: Story = {
         ],
       })),
     },
+  },
+};
+
+export const LongDocumentWithImages: Story = {
+  args: {
+    mentionedPersonLookup: async () => null,
+    content: {
+      type: "doc",
+      content: Array.from({ length: 20 }, (_, i) => ({
+        type: "paragraph",
+        content: [
+          {
+            type: "blob",
+            attrs: {
+              src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="800" height="480"><rect width="800" height="480" fill="teal"/><circle cx="400" cy="240" r="140" fill="lightcyan"/></svg>',
+              alt: `Figure ${i + 1}`,
+              filetype: "image/svg+xml",
+              status: "uploaded",
+              ...(i % 2 === 0 ? { width: 800, height: 480 } : {}),
+            },
+          },
+        ],
+      })),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll(".blob-image img")).toHaveLength(20));
+    const images: NodeListOf<HTMLImageElement> = canvasElement.querySelectorAll(".blob-image img");
+    const target = images.item(14);
+    const legacy = images.item(15);
+    const heights = () => [target.offsetHeight, legacy.offsetHeight];
+    const before = heights();
+    await expect(target).not.toHaveAttribute("src");
+    target.scrollIntoView({ block: "start" });
+    await waitFor(() => expect(target.naturalWidth).toBe(800));
+    legacy.scrollIntoView({ block: "start" });
+    await waitFor(() => expect(legacy.naturalWidth).toBe(800));
+    await expect(heights()).toEqual(before);
   },
 };
 
