@@ -16,7 +16,7 @@ Enforce these rules in shared backend operations across web, API, MCP and CLI. U
 
 ## Download rules
 
-- **Private.** Before issuing a signed URL, require active membership and read access to at least one live parent. Apply the parent's own rules for comments, drafts and history. Use the effective person for verified support sessions. Preserve avatar visibility and transfer ownership rules.
+- **Private.** Before issuing a signed URL, require the signed-in account to have active membership and read access to at least one live parent. Apply the parent's own rules for comments, drafts and history. Support sessions grant no additional access. Preserve avatar visibility and transfer ownership rules.
 - **Public.** Sharing a document includes its verified attachments. Validate them when enabling sharing and on subsequent edits. On every request, require an active share link and a verified attachment in that document's current published body. Continue proxying bytes. Links, comments and historical versions grant no public access.
 - **Denial.** Return 404 without file bytes or a storage URL. Never fall back to company membership alone.
 
@@ -27,5 +27,6 @@ Enforce these rules in shared backend operations across web, API, MCP and CLI. U
 | 1. Attachment schema **(resolved)** [#6154](https://github.com/operately/operately/pull/6154) | Add `blob_attachments` and track fresh uploads separately from legacy files. |
 | 2. Attachment writes **(resolved)** | Cover all rich-text writers, copies, restores and imports. Test concurrent claims, edits by another author, removal and rollback. |
 | 3. Backfill **(resolved)** | Link existing rich-text references to completed legacy uploads in the same company. Commit each batch independently. Retries scan all resources and skip existing links. Test reruns and concurrent edits. |
-| 4. Private downloads | Enforce parent access on `/blobs/:id`. Test both storage providers, shared files, revoked access, deleted parents and cross-company denial. |
+| 4. Private downloads **(resolved)** | Enforce parent access on `/blobs/:id`. Test both storage providers, shared files, revoked access, deleted parents and cross-company denial. |
 | 5. Public attachments | Enforce document-specific checks. Test valid sharing, removed attachments, unverified legacy references, history and link revocation. |
+| 6. Lazy loading in rich text | Use `loading="lazy"` for images and `preload="none"` for videos. Verify that offscreen images load as they approach the viewport and videos load on playback. Keep other files on demand. |
