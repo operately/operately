@@ -55,7 +55,7 @@ defmodule Operately.Operations.InlineThreads.ReconcileAnchorsTest do
 
   test "version insert failure rolls back document and anchor updates", ctx do
     alias Operately.ResourceHubs.DocumentVersion
-    Repo.insert!(DocumentVersion.changeset(%{document_id: ctx.document.id, version_number: 2, title: "Conflict", content: ctx.document.content, origin: :edited}))
+    {:ok, _} = Operately.ResourceHubs.create_document_version(%{document_id: ctx.document.id, version_number: 2, title: "Conflict", content: ctx.document.content, origin: :edited})
     document = Repo.preload(ctx.document, [:resource_hub, :node])
     assert {:error, %Ecto.Changeset{}} = ResourceHubDocumentEditing.run(ctx.creator, document, %{name: document.name, content: RichText.rich_text("Say Hello world")})
     assert Repo.reload!(ctx.document).current_version == 1

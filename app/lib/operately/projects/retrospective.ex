@@ -36,6 +36,7 @@ defmodule Operately.Projects.Retrospective do
     retrospective
     |> cast(attrs, [:author_id, :project_id, :subscription_list_id, :content, :acknowledged_by_id, :acknowledged_at])
     |> validate_required([:author_id, :project_id, :subscription_list_id, :content])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   #

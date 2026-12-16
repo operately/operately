@@ -69,6 +69,7 @@ defmodule OperatelyWeb.Api.InlineThreads.UpdateMessageTest do
           author_id: ctx.creator.id,
           content: Operately.Support.RichText.rich_text("General comment")
         })
+        |> Operately.Blobs.Attachments.track(nil)
         |> Repo.insert!()
 
       assert {404, _} = mutation(ctx.conn, [:inline_threads, :update_message], %{inputs(ctx) | message_id: Paths.comment_id(comment)})

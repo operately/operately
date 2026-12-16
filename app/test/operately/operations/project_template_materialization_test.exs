@@ -214,6 +214,7 @@ defmodule Operately.Operations.ProjectTemplateMaterializationTest do
 
     ctx.document
     |> ResourceDocument.changeset(%{name: "Changed template", content: %{"type" => "doc", "content" => []}})
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update!()
 
     ctx.file
@@ -274,7 +275,7 @@ defmodule Operately.Operations.ProjectTemplateMaterializationTest do
     assert Enum.any?(comments, &(&1.entity_type == :message and &1.entity_id == discussion.id and &1.author_id == ctx.creator.id and &1.content == ctx.unavailable_author_comment.content))
     assert Repo.aggregate(from(a in Activity, where: a.content["project_id"] == ^project.id and a.action != "project_created"), :count) == 0
 
-    ctx.discussion_comment |> Comment.changeset(%{content: %{"type" => "doc", "content" => []}}) |> Repo.update!()
+    ctx.discussion_comment |> Comment.changeset(%{content: %{"type" => "doc", "content" => []}}) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
     copied_discussion_comment = Enum.find(comments, &(&1.entity_id == discussion.id and &1.author_id == ctx.creator.id and &1.content == %{"type" => "doc", "content" => [%{"type" => "paragraph"}]}))
     assert Repo.reload!(copied_discussion_comment).content == %{"type" => "doc", "content" => [%{"type" => "paragraph"}]}
   end

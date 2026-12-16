@@ -361,6 +361,7 @@ defmodule Operately.Search.ResourceHubQueryTest do
         name: "Quarterly report",
         description: RichText.rich_text("Financial planning notes")
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     link =
@@ -369,6 +370,7 @@ defmodule Operately.Search.ResourceHubQueryTest do
         name: "Research provider",
         description: RichText.rich_text("External vendor assessment")
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     %{ctx | resource_file: file, resource_link: link}

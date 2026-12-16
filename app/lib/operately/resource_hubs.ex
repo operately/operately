@@ -117,12 +117,14 @@ defmodule Operately.ResourceHubs do
   def create_document(attrs \\ %{}) do
     %Document{}
     |> Document.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 
   def create_document_version(attrs \\ %{}) do
     attrs
     |> DocumentVersion.changeset()
+    |> Operately.Blobs.Attachments.snapshot(%Document{id: attrs[:document_id] || attrs["document_id"]})
     |> Repo.insert()
   end
 
@@ -153,6 +155,7 @@ defmodule Operately.ResourceHubs do
   def create_file(attrs \\ %{}) do
     %File{}
     |> File.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 
@@ -183,6 +186,7 @@ defmodule Operately.ResourceHubs do
   def create_link(attrs \\ %{}) do
     %Link{}
     |> Link.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.insert()
   end
 

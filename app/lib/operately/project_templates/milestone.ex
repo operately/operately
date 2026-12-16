@@ -34,5 +34,6 @@ defmodule Operately.ProjectTemplates.Milestone do
     |> validate_required([:project_template_id, :title])
     |> validate_number(:due_offset_days, greater_than_or_equal_to: 0)
     |> check_constraint(:due_offset_days, name: :project_template_milestones_due_offset_days_non_negative)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 end

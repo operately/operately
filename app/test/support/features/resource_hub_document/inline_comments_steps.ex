@@ -115,6 +115,7 @@ defmodule Operately.Support.Features.ResourceHubDocument.InlineCommentsSteps do
         author_id: ctx.creator.id,
         content: Operately.Support.RichText.rich_text("Newer reply #{number}")
       })
+      |> Operately.Blobs.Attachments.track(ctx.creator)
       |> Ecto.Changeset.put_change(:inserted_at, NaiveDateTime.add(reply.inserted_at, number))
       |> Repo.insert!()
     end

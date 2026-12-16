@@ -143,6 +143,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.SearchTest do
         name: "Searchable file",
         description: RichText.rich_text("File description")
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     link =
@@ -151,6 +152,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.SearchTest do
         name: "Searchable link",
         description: RichText.rich_text("Link description")
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     %{ctx | folder: folder, resource_file: file, resource_link: link}

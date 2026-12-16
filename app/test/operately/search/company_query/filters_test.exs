@@ -99,6 +99,7 @@ defmodule Operately.Search.CompanyQuery.FiltersTest do
       ctx
       |> Map.fetch!(key)
       |> Project.changeset(%{description: RichText.rich_text(description)})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     Map.put(ctx, key, project)
@@ -109,6 +110,7 @@ defmodule Operately.Search.CompanyQuery.FiltersTest do
       ctx
       |> Map.fetch!(key)
       |> Goal.changeset(%{description: RichText.rich_text(description)})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     Map.put(ctx, key, goal)

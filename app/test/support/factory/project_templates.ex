@@ -22,7 +22,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
       |> Enum.reject(fn {_key, value} -> is_nil(value) end)
       |> Map.new()
 
-    template = attrs |> ProjectTemplate.changeset() |> Repo.insert!()
+    template = attrs |> ProjectTemplate.changeset() |> Operately.Blobs.Attachments.track(nil) |> Repo.insert!()
     Map.put(ctx, testid, template)
   end
 
@@ -39,7 +39,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
       |> Enum.reject(fn {_key, value} -> is_nil(value) end)
       |> Map.new()
 
-    milestone = attrs |> Milestone.changeset() |> Repo.insert!()
+    milestone = attrs |> Milestone.changeset() |> Operately.Blobs.Attachments.track(nil) |> Repo.insert!()
     Map.put(ctx, testid, milestone)
   end
 
@@ -60,7 +60,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
       |> maybe_put(:reminders, Keyword.get(opts, :reminders))
       |> maybe_put(:task_status, task_status)
 
-    task = attrs |> Task.changeset() |> Repo.insert!()
+    task = attrs |> Task.changeset() |> Operately.Blobs.Attachments.track(nil) |> Repo.insert!()
     Map.put(ctx, testid, task)
   end
 
@@ -76,6 +76,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
     node =
       ResourceNode.changeset(%{project_template_id: ctx[template_name].id, parent_folder_id: parent_folder_id(ctx, opts), type: :document, position: Keyword.get(opts, :position, 0)}) |> Repo.insert!()
 
+    # Legacy fixtures can contain unverified attachments.
     document =
       ResourceDocument.changeset(%{
         node_id: node.id,
@@ -83,6 +84,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
         name: Keyword.get(opts, :name, Utils.testid_to_name(testid)),
         content: Keyword.get(opts, :content, %{})
       })
+      |> Ecto.Changeset.apply_action!(:insert)
       |> Repo.insert!()
 
     Map.put(ctx, testid, %{document | node: node})
@@ -101,6 +103,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
         name: Keyword.get(opts, :name, Utils.testid_to_name(testid)),
         description: Keyword.get(opts, :description, %{})
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
 
     Map.put(ctx, testid, %{file | node: node})
@@ -119,6 +122,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
         description: Keyword.get(opts, :description, %{}),
         type: Keyword.get(opts, :type, :other)
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
 
     Map.put(ctx, testid, %{link | node: node})
@@ -166,6 +170,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
         position: Keyword.get(opts, :position, 0)
       }
       |> Discussion.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
 
     Map.put(ctx, testid, discussion)
@@ -184,6 +189,7 @@ defmodule Operately.Support.Factory.ProjectTemplates do
         position: Keyword.get(opts, :position, 0)
       }
       |> Comment.changeset()
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.insert!()
 
     Map.put(ctx, testid, comment)

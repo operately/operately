@@ -82,6 +82,7 @@ defmodule Operately.Goals.Update do
       :state,
       :subscription_list_id
     ])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def valid_statuses, do: @valid_statuses

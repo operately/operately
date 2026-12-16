@@ -25,6 +25,7 @@ defmodule Operately.Operations.ResourceHubDocumentPublishingTest do
         content: ctx.document.content,
         origin: :migration
       })
+      |> Operately.Blobs.Attachments.snapshot(ctx.document)
       |> Repo.insert!()
 
     content = RichText.rich_text("Final draft")

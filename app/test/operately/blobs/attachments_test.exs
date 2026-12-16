@@ -12,6 +12,16 @@ defmodule Operately.Blobs.AttachmentsTest do
     |> Factory.add_blob(:blob)
   end
 
+  test "saving rich text without tracking fails even when it contains no files", ctx do
+    changeset = Operately.Projects.Project.changeset(ctx.project, %{})
+
+    assert_raise RuntimeError, ~r/projects.description.*Attachments.track/, fn ->
+      changeset
+      |> Ecto.Changeset.put_change(:description, Operately.Support.RichText.rich_text("New description"))
+      |> Repo.update!()
+    end
+  end
+
   test "another editor can retain an attachment until the last occurrence is removed", ctx do
     ctx = Factory.add_company_member(ctx, :editor)
     {:ok, blob} = Operately.Blobs.finalize_upload(ctx.blob)

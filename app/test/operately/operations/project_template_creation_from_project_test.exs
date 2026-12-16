@@ -228,6 +228,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
 
     ctx.published_document
     |> Document.changeset(%{name: "Changed source", content: %{"type" => "doc", "content" => []}})
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update!()
 
     ctx.file
@@ -395,7 +396,7 @@ defmodule Operately.Operations.ProjectTemplateCreationFromProjectTest do
     assert Enum.map(discussion_comments, & &1.content) == [ctx.discussion_comment.content, ctx.later_discussion_comment.content]
     assert Enum.map(discussion_comments, & &1.position) == [0, 1]
 
-    ctx.discussion_comment |> RuntimeComment.changeset(%{content: RichText.rich_text("Changed")}) |> Repo.update!()
+    ctx.discussion_comment |> RuntimeComment.changeset(%{content: RichText.rich_text("Changed")}) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
     assert Repo.get!(Comment, hd(discussion_comments).id).content == ctx.discussion_comment.content
 
     assert {:ok, without_discussions} = create_template(ctx, name: "No discussion comments", include_comments: true, include_discussions: false)

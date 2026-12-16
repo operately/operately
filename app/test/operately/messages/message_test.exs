@@ -86,7 +86,7 @@ defmodule Operately.Messages.MessageTest do
         state: :published,
       })
 
-      {:ok, message} = Operately.Repo.insert(cs)
+      {:ok, message} = cs |> Operately.Blobs.Attachments.track(ctx.creator) |> Operately.Repo.insert()
 
       Map.put(ctx, :message, message)
     end
@@ -128,7 +128,7 @@ defmodule Operately.Messages.MessageTest do
         state: :draft,
       })
 
-      {:ok, message} = Operately.Repo.insert(cs)
+      {:ok, message} = cs |> Operately.Blobs.Attachments.track(ctx.creator) |> Operately.Repo.insert()
 
       Map.put(ctx, :message, message)
     end
@@ -155,7 +155,7 @@ defmodule Operately.Messages.MessageTest do
         state: :draft,
       })
 
-      assert {:ok, message} = Operately.Repo.insert(cs)
+      assert {:ok, message} = cs |> Operately.Blobs.Attachments.track(ctx.creator) |> Operately.Repo.insert()
       assert message.state == :draft
 
       cs = Operately.Messages.Message.changeset(message, %{state: :published})

@@ -39,6 +39,7 @@ defmodule Operately.Operations.KpiEntryDeletingTest do
         content: %{"message" => "Context for this value"}
       }
       |> Comment.changeset()
+      |> Operately.Blobs.Attachments.track(ctx.creator)
       |> Repo.insert()
 
     {:ok, reaction} =

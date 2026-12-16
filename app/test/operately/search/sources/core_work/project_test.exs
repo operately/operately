@@ -68,6 +68,7 @@ defmodule Operately.Search.Sources.CoreWork.ProjectTest do
     project =
       ctx.project
       |> Project.changeset(attrs)
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     %{ctx | project: project}
