@@ -31,6 +31,7 @@ defmodule Operately.ProjectTemplates.Discussion do
     discussion
     |> cast(attrs, [:project_template_id, :author_id, :title, :body, :position])
     |> validate_required([:project_template_id, :title, :body, :position])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def put_inactive_counts([]), do: []

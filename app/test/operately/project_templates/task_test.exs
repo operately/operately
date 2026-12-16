@@ -27,7 +27,7 @@ defmodule Operately.ProjectTemplates.TaskTest do
 
     assert changeset.valid?
 
-    task = Repo.insert!(changeset)
+    task = changeset |> Operately.Blobs.Attachments.track(nil) |> Repo.insert!()
 
     assert task.project_template_milestone_id == nil
     assert task.due_offset_days == 0

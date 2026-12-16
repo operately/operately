@@ -1,6 +1,7 @@
 defmodule Operately.SchemaAuditTest do
   use Operately.DataCase
 
+  alias Operately.Blobs.Attachments
   alias Operately.CompanyTransfers.Schema.Graph
 
   @ignored_tables [
@@ -14,6 +15,50 @@ defmodule Operately.SchemaAuditTest do
   @ignored_columns %{
     "search_entries" => [:search_vector]
   }
+
+  # We store rich text as :map, so Ecto can't tell it apart from other maps.
+  # We check every persisted map to catch new fields that could leave files
+  # untracked. If a field supports attachments, register it in Attachments
+  # and call Attachments.validate_tracking/1 in the schema's changeset.
+  # Add a field to this list only if it doesn't support attachments.
+  @maps_without_attachments [
+    {"activities", :content},
+    {"analytics_accounts", :attribution},
+    {"analytics_companies", :attribution},
+    {"billing_products", :provider_payload},
+    {"billing_webhook_events", :payload},
+    {"company_export_runs", :artifacts_metadata},
+    {"company_export_runs", :manifest_summary},
+    {"company_import_runs", :artifacts_metadata},
+    {"company_import_runs", :manifest_summary},
+    {"curated_templates", :definition},
+    {"curated_templates", :preview_data},
+    {"email_activation_codes", :analytics_context},
+    {"mcp_sessions", :client_capabilities},
+    {"messages_boards", :description},
+    {"project_milestones", :tasks_kanban_state},
+    {"project_template_milestones", :tasks_kanban_state},
+    {"project_templates", :tasks_kanban_state},
+    {"site_messages", :description},
+    {"task_boards", :tasks_kanban_state},
+    {"work_map_settings", :default_view}
+  ]
+
+  test "every persisted map field has an explicit attachment policy" do
+    for %{table: table, module: schema} <- app_schemas(),
+        field <- schema.__schema__(:fields),
+        schema.__schema__(:type, field) == :map do
+      case Attachments.parents()[table] do
+        {_, ^field} ->
+          changeset = schema.changeset(%{field => Operately.Support.RichText.rich_text("Test")})
+          assert {field, :requires_tracking} in Ecto.Changeset.validations(changeset), "Add Attachments.validate_tracking/1 to #{inspect(schema)}.changeset"
+
+        _ ->
+          assert {table, field} in @maps_without_attachments,
+                 "Register #{table}.#{field} in Attachments or add it to @maps_without_attachments if it cannot contain attachments"
+      end
+    end
+  end
 
   describe "validate_table_coverage/0" do
     test "all non-framework database tables have a current Ecto schema" do

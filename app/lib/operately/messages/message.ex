@@ -64,6 +64,7 @@ defmodule Operately.Messages.Message do
     |> check_constraint(:messages_board_id, name: :messages_exactly_one_owner)
     |> foreign_key_constraint(:project_id)
     |> foreign_key_constraint(:goal_id)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def getter_profile(:default), do: %Profile{access_contexts: [:access_context, :project_access_context, :goal_access_context]}

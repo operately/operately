@@ -71,11 +71,13 @@ defmodule Operately.Search.CompanyQueryTest do
     project =
       ctx.search_project
       |> Operately.Projects.Project.changeset(%{description: RichText.rich_text("Navigation evidence")})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     goal =
       ctx.search_goal
       |> Operately.Goals.Goal.changeset(%{description: RichText.rich_text("Market evidence")})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     sync(:project, project.id)
@@ -117,9 +119,9 @@ defmodule Operately.Search.CompanyQueryTest do
         description: RichText.rich_text("Biography marker must remain unindexed")
       )
 
-    milestone = ctx.milestone |> Operately.Projects.Milestone.changeset(%{description: RichText.rich_text("Activation evidence")}) |> Repo.update!()
-    project_task = ctx.project_task |> Operately.Tasks.Task.changeset(%{description: RichText.rich_text("Retention interviews")}) |> Repo.update!()
-    space_task = ctx.space_task |> Operately.Tasks.Task.changeset(%{description: RichText.rich_text("Cadence marker")}) |> Repo.update!()
+    milestone = ctx.milestone |> Operately.Projects.Milestone.changeset(%{description: RichText.rich_text("Activation evidence")}) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
+    project_task = ctx.project_task |> Operately.Tasks.Task.changeset(%{description: RichText.rich_text("Retention interviews")}) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
+    space_task = ctx.space_task |> Operately.Tasks.Task.changeset(%{description: RichText.rich_text("Cadence marker")}) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
 
     sync(:milestone, milestone.id)
     sync(:task, project_task.id)
@@ -838,6 +840,7 @@ defmodule Operately.Search.CompanyQueryTest do
         name: "Quarterly report",
         description: RichText.rich_text("Financial planning notes")
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     link =
@@ -846,6 +849,7 @@ defmodule Operately.Search.CompanyQueryTest do
         name: "Research provider",
         description: RichText.rich_text("External vendor assessment")
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     %{ctx | resource_file: file, link: link}

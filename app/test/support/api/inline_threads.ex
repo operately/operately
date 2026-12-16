@@ -41,6 +41,7 @@ defmodule Operately.Support.Api.InlineThreads do
       author_id: ctx.creator.id,
       content: RichText.rich_text("Reply #{number}")
     })
+    |> Operately.Blobs.Attachments.track(ctx.creator)
     |> Ecto.Changeset.put_change(:inserted_at, NaiveDateTime.add(base_time, number))
     |> Repo.insert!()
   end

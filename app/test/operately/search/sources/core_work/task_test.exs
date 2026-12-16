@@ -72,7 +72,7 @@ defmodule Operately.Search.Sources.CoreWork.TaskTest do
   end
 
   defp update_task_record(task, attrs) do
-    task |> Task.changeset(attrs) |> Repo.update!()
+    task |> Task.changeset(attrs) |> Operately.Blobs.Attachments.track(nil) |> Repo.update!()
   end
 
   defp entry_attrs(id) do

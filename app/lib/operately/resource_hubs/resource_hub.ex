@@ -39,6 +39,7 @@ defmodule Operately.ResourceHubs.ResourceHub do
     |> validate_required([:name])
     |> validate_parent()
     |> unique_constraint(:goal_id)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def getter_profile(:default) do

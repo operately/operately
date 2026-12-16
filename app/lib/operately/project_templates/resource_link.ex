@@ -25,6 +25,7 @@ defmodule Operately.ProjectTemplates.ResourceLink do
     link
     |> cast(attrs, [:node_id, :author_id, :name, :url, :description, :type])
     |> validate_required([:node_id, :name, :url, :type])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def valid_types, do: @valid_types

@@ -166,6 +166,7 @@ defmodule OperatelyWeb.Mcp.Tools.SearchFullTextTest do
       ctx
       |> Map.fetch!(project_name)
       |> Operately.Projects.Project.changeset(%{description: RichText.rich_text(description)})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Operately.Repo.update!()
 
     Map.put(ctx, project_name, project)
@@ -176,6 +177,7 @@ defmodule OperatelyWeb.Mcp.Tools.SearchFullTextTest do
       ctx
       |> Map.fetch!(goal_name)
       |> Operately.Goals.Goal.changeset(%{description: RichText.rich_text(description)})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Operately.Repo.update!()
 
     Map.put(ctx, goal_name, goal)

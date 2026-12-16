@@ -143,7 +143,7 @@ defmodule Operately.Updates do
 
   # old version. TODO: remove
   def create_comment(_update, attrs) do
-    changeset = Comment.changeset(attrs)
+    changeset = Comment.changeset(attrs) |> Operately.Blobs.Attachments.track(nil)
 
     Repo.insert(changeset)
   end
@@ -151,6 +151,7 @@ defmodule Operately.Updates do
   def update_comment(%Comment{} = comment, attrs) do
     comment
     |> Comment.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 

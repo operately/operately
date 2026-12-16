@@ -54,6 +54,7 @@ defmodule Operately.Projects.CheckIn do
       ]
     })
     |> validate_required([:author_id, :project_id, :description, :status, :state, :subscription_list_id])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   defp set_published_at(changeset) do

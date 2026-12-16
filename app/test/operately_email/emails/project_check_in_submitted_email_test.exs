@@ -18,8 +18,7 @@ defmodule OperatelyEmail.Emails.ProjectCheckInSubmittedEmailTest do
     |> Factory.add_space_member(:reviewer, :space)
     |> Factory.add_space_member(:editor, :space)
     |> Factory.add_project(:project, :space, champion: :champion, reviewer: :reviewer)
-    |> Factory.add_project_check_in(:check_in, :project, :champion)
-    |> update_check_in_description()
+    |> add_check_in(:check_in, :champion)
     |> then(&{:ok, &1})
   end
 
@@ -81,14 +80,14 @@ defmodule OperatelyEmail.Emails.ProjectCheckInSubmittedEmailTest do
   end
 
   test "reviewer gets a View check-in CTA when they authored the check-in", ctx do
-    ctx = add_reviewer_check_in(ctx)
+    ctx = add_check_in(ctx, :reviewer_check_in, :reviewer)
 
     send_check_in_email(ctx, ctx.reviewer, ctx.reviewer_check_in)
     assert_view_check_in_email()
   end
 
   test "champion gets an Acknowledge CTA when they did not author the check-in", ctx do
-    ctx = add_reviewer_check_in(ctx)
+    ctx = add_check_in(ctx, :reviewer_check_in, :reviewer)
 
     send_check_in_email(ctx, ctx.champion, ctx.reviewer_check_in)
     assert_acknowledge_email()
@@ -104,18 +103,10 @@ defmodule OperatelyEmail.Emails.ProjectCheckInSubmittedEmailTest do
     assert_view_check_in_email()
   end
 
-  defp add_reviewer_check_in(ctx) do
-    ctx
-    |> Factory.add_project_check_in(:reviewer_check_in, :project, :reviewer)
-    |> then(fn ctx ->
-      {:ok, check_in} =
-        Operately.Projects.CheckIn.changeset(ctx.reviewer_check_in, %{
-          description: RichText.rich_text("Progress update")
-        })
-        |> Operately.Repo.update()
-
-      Map.put(ctx, :reviewer_check_in, check_in)
-    end)
+  defp add_check_in(ctx, key, author) do
+    ctx = Factory.add_project_check_in(ctx, key, :project, author)
+    {:ok, check_in} = Operately.Projects.update_check_in(ctx[key], %{description: RichText.rich_text("Progress update")})
+    Map.put(ctx, key, check_in)
   end
 
   defp send_check_in_email(ctx, person), do: send_check_in_email(ctx, person, ctx.check_in)
@@ -151,16 +142,6 @@ defmodule OperatelyEmail.Emails.ProjectCheckInSubmittedEmailTest do
       refute email.text_body =~ "Acknowledge:"
       true
     end)
-  end
-
-  defp update_check_in_description(ctx) do
-    {:ok, check_in} =
-      Operately.Projects.CheckIn.changeset(ctx.check_in, %{
-        description: RichText.rich_text("Progress update")
-      })
-      |> Operately.Repo.update()
-
-    Map.put(ctx, :check_in, check_in)
   end
 
   defp flush_emails do

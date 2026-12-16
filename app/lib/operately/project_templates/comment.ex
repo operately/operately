@@ -32,6 +32,7 @@ defmodule Operately.ProjectTemplates.Comment do
     |> validate_required([:project_template_id, :parent_type, :parent_id, :content, :position])
     |> validate_number(:position, greater_than_or_equal_to: 0)
     |> check_constraint(:position, name: :project_template_comments_position_non_negative)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def parent_types, do: @parent_types

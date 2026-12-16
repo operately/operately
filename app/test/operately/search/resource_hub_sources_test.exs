@@ -181,6 +181,7 @@ defmodule Operately.Search.ResourceHubSourcesTest do
     file =
       ctx.resource_file
       |> ResourceFile.changeset(%{name: "Quarterly report.pdf", description: RichText.rich_text("File description")})
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     link =
@@ -191,6 +192,7 @@ defmodule Operately.Search.ResourceHubSourcesTest do
         url: "https://private.example.test/secret",
         type: :other
       })
+      |> Operately.Blobs.Attachments.track(nil)
       |> Repo.update!()
 
     ctx |> Map.put(:resource_file, file) |> Map.put(:resource_link, link)

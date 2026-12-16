@@ -25,7 +25,7 @@ defmodule Operately.ProjectTemplates.MilestoneTest do
 
     assert changeset.valid?
 
-    milestone = Repo.insert!(changeset)
+    milestone = changeset |> Operately.Blobs.Attachments.track(nil) |> Repo.insert!()
 
     assert milestone.due_offset_days == 0
     assert milestone.tasks_ordering_state == OrderingState.initialize()

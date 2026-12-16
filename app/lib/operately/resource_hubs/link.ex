@@ -49,6 +49,7 @@ defmodule Operately.ResourceHubs.Link do
     link
     |> cast(attrs, [:node_id, :author_id, :subscription_list_id, :name, :url, :description, :type])
     |> validate_required([:node_id, :author_id, :name, :url, :type])
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def getter_profile(:default) do

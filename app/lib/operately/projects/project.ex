@@ -116,6 +116,7 @@ defmodule Operately.Projects.Project do
       :subscription_list_id
     ])
     |> validate_length(:name, max: 255, count: :codepoints)
+    |> Operately.Blobs.Attachments.validate_tracking()
   end
 
   def valid_tasks_views, do: @valid_tasks_views

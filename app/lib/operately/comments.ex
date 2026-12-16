@@ -65,6 +65,7 @@ defmodule Operately.Comments do
   def update_comment_thread(thread = %CommentThread{}, attrs) do
     thread
     |> CommentThread.changeset(attrs)
+    |> Operately.Blobs.Attachments.track(nil)
     |> Repo.update()
   end
 
