@@ -1,5 +1,5 @@
 defmodule Operately.Support.QueryCounter do
-  def count_selects(sources, fun) do
+  def count_selects(sources \\ :all, fun) do
     handler_id = {__MODULE__, make_ref()}
     caller = self()
 
@@ -7,7 +7,7 @@ defmodule Operately.Support.QueryCounter do
       handler_id,
       [:operately, :repo, :query],
       fn _, _, metadata, _ ->
-        if self() == caller and metadata.source in sources and String.starts_with?(metadata.query, "SELECT") do
+        if self() == caller and (sources == :all or metadata.source in sources) and String.starts_with?(metadata.query, "SELECT") do
           send(caller, {:repo_select, handler_id, metadata.source})
         end
       end,

@@ -4,7 +4,9 @@ defmodule OperatelyWeb.BlobController do
 
   alias Operately.Blobs
   alias Operately.Blobs.Blob
-  alias Operately.Repo
+
+  # Private file requests return the same 404 for signed-out and unauthorized readers.
+  def get(%{assigns: %{current_account: nil}} = conn, _params), do: send_resp(conn, 404, "")
 
   def get(conn, params) do
     id = Map.get(params, "id")
@@ -19,7 +21,7 @@ defmodule OperatelyWeb.BlobController do
 
       true ->
         with {:ok, uuid} <- Ecto.UUID.cast(id),
-             %Blob{} = blob <- find_blob(conn, uuid) do
+             %Blob{} = blob <- Blobs.get_for_download(conn.assigns.current_account, uuid) do
           {:ok, url} = Blobs.get_signed_get_url(blob, disposition, Map.get(params, "filename"))
           redirect(conn, external: url)
         else
@@ -27,21 +29,4 @@ defmodule OperatelyWeb.BlobController do
         end
     end
   end
-
-  defp find_blob(conn, id) do
-    account = conn.assigns.current_account
-    Blobs.get_for_download(account, id) || support_session_blob(account, conn.cookies["support_session_token"], id)
-  end
-
-  defp support_session_blob(%{site_admin: true} = account, token, id) when is_binary(token) do
-    with %Blob{} = blob <- Repo.get_by(Blob, id: id, purpose: :company_file),
-         %{company: %Operately.Companies.Company{} = company} <- Repo.preload(blob, :company),
-         {:ok, _person} <- OperatelyEE.SupportSession.get_as_person(token, account, company) do
-      blob
-    else
-      _ -> nil
-    end
-  end
-
-  defp support_session_blob(_account, _token, _id), do: nil
 end

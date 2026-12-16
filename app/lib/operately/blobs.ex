@@ -3,7 +3,6 @@ defmodule Operately.Blobs do
   alias Operately.Repo
 
   alias Operately.Blobs.Blob
-  alias Operately.People.{Account, Person}
 
   def list_blobs do
     Repo.all(Blob)
@@ -11,21 +10,7 @@ defmodule Operately.Blobs do
 
   def get_blob!(id), do: Repo.get!(Blob, id)
 
-  def get_for_download(%Account{} = account, id) do
-    active_company_ids =
-      account
-      |> Ecto.assoc(:people)
-      |> Person.scope_active()
-      |> select([person], person.company_id)
-
-    from(blob in Blob,
-      where: blob.id == ^id,
-      where:
-        (blob.purpose == :company_file and blob.company_id in subquery(active_company_ids)) or
-          (blob.purpose == :company_transfer_import_artifact and blob.account_id == ^account.id)
-    )
-    |> Repo.one()
-  end
+  defdelegate get_for_download(account, id), to: Operately.Blobs.DownloadAccess, as: :get
 
   def claim_files(person, files, statuses \\ [:uploaded]) do
     ids = Enum.flat_map(files, fn file -> [file.blob_id, file[:preview_blob_id]] end)

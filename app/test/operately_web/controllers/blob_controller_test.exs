@@ -1,23 +1,62 @@
 defmodule OperatelyWeb.BlobControllerTest do
   use OperatelyWeb.ConnCase
 
+  alias Operately.Access.Binding
   alias Operately.Blobs.Blob
   alias Operately.BlobsFixtures
+  alias Operately.Repo
   alias Operately.Support.Factory
 
   setup ctx do
     Factory.setup(ctx)
   end
 
-  test "a member can download a colleague's file without a company header", ctx do
+  test "an anonymous request gets an empty 404 without a redirect", ctx do
+    conn = get(ctx.conn, Blob.url(uploaded_file(ctx.creator)))
+
+    assert response(conn, 404) == ""
+    assert get_resp_header(conn, "location") == []
+  end
+
+  test "a member can download a colleague's avatar without a company header", ctx do
     ctx = Factory.add_company_member(ctx, :colleague)
-    file = uploaded_file(ctx.colleague)
+    file = avatar(ctx.colleague)
 
     conn = ctx.conn |> log_in_account(ctx.account) |> delete_req_header("x-company-id") |> get(Blob.url(file))
 
     assert conn.status == 302
     assert [url] = get_resp_header(conn, "location")
     assert URI.parse(url).path =~ Blob.path(file)
+  end
+
+  test "a file and its S3 preview both require current access to their space", ctx do
+    configure_s3()
+
+    ctx =
+      ctx
+      |> Factory.add_space(:private, company_permissions: Binding.no_access())
+      |> Factory.add_space_member(:reader, :private, permissions: :view_access)
+      |> Factory.add_resource_hub(:hub, :private, :creator)
+      |> Factory.add_file(:file, :hub)
+      |> Factory.preload(:reader, :account)
+
+    file = Repo.get!(Blob, ctx.file.blob_id) |> Ecto.Changeset.change(status: :uploaded, attachment_state: :claimed) |> Repo.update!()
+    preview = uploaded_file(ctx.creator) |> Ecto.Changeset.change(storage_type: :s3, attachment_state: :claimed) |> Repo.update!()
+    ctx.file |> Ecto.Changeset.change(preview_blob_id: preview.id) |> Repo.update!()
+    conn = ctx.conn |> log_in_account(ctx.reader.account) |> delete_req_header("x-company-id")
+
+    assert [local] = get(conn, Blob.url(file)) |> get_resp_header("location")
+    assert URI.parse(local).path == "/media/" <> Blob.path(file)
+    assert [s3] = get(conn, Blob.url(preview)) |> get_resp_header("location")
+    assert URI.parse(s3).query =~ "X-Amz-Signature"
+
+    assert {:ok, _} = Operately.Operations.GroupMemberRemoving.run(ctx.creator, ctx.private, ctx.reader.id)
+
+    for blob <- [file, preview] do
+      denied = get(conn, Blob.url(blob))
+      assert response(denied, 404) == ""
+      assert get_resp_header(denied, "location") == []
+    end
   end
 
   test "an attachment redirect uses the requested filename", ctx do
@@ -56,7 +95,7 @@ defmodule OperatelyWeb.BlobControllerTest do
 
   test "membership in another company does not grant access", ctx do
     other = Factory.setup(%{})
-    file = uploaded_file(other.creator)
+    file = avatar(other.creator)
     conn = ctx.conn |> log_in_account(ctx.account) |> get(Blob.url(file))
 
     assert conn.status == 404
@@ -75,7 +114,7 @@ defmodule OperatelyWeb.BlobControllerTest do
   test "removal rejects a private download through the original browser session", ctx do
     ctx = ctx |> Factory.add_company_member(:member) |> Factory.preload(:member, :account) |> Factory.log_in_person(:member)
     ctx.member.account |> Ecto.Changeset.change(first_login_at: DateTime.utc_now() |> DateTime.truncate(:second)) |> Operately.Repo.update!()
-    file = uploaded_file(ctx.creator)
+    file = avatar(ctx.creator)
     conn = delete_req_header(ctx.conn, "x-company-id")
     assert get(conn, Blob.url(file)).status == 302
     assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.creator, Operately.Repo.reload(ctx.member))
@@ -98,31 +137,43 @@ defmodule OperatelyWeb.BlobControllerTest do
     assert get_resp_header(other, "location") == []
   end
 
-  test "a support session grants its admin access only to the supported company's files", ctx do
+  test "a support session does not grant access to company files", ctx do
     ctx = Factory.add_account(ctx, :admin)
     {:ok, admin} = Operately.People.Account.promote_to_admin(ctx.admin)
     {:ok, token} = OperatelyEE.SupportSession.create_support_session_token(admin, ctx.company)
-    conn = log_in_account(ctx.conn, admin)
-    file = uploaded_file(ctx.creator)
+    conn = ctx.conn |> log_in_account(admin) |> put_req_cookie("support_session_token", token)
 
-    assert get(conn, Blob.url(file)).status == 404
-    support_conn = put_req_cookie(conn, "support_session_token", token)
-    assert get(support_conn, Blob.url(file)).status == 302
+    denied = get(conn, Blob.url(avatar(ctx.creator)))
+    assert response(denied, 404) == ""
+    assert get_resp_header(denied, "location") == []
+  end
 
-    other = Factory.setup(%{})
-    assert get(support_conn, Blob.url(uploaded_file(other.creator))).status == 404
-    artifact = BlobsFixtures.blob_fixture(%{purpose: :company_transfer_import_artifact, account_id: ctx.account.id, status: :uploaded})
-    assert get(support_conn, Blob.url(artifact)).status == 404
-
-    {:ok, other_admin} = Operately.People.Account.promote_to_admin(other.account)
-    wrong_account = ctx.conn |> log_in_account(other_admin) |> put_req_cookie("support_session_token", token)
-    assert get(wrong_account, Blob.url(file)).status == 404
-
-    Factory.suspend_company_member(ctx, :creator)
-    assert get(support_conn, Blob.url(file)).status == 404
+  defp avatar(person) do
+    blob = uploaded_file(person)
+    {:ok, _} = Operately.Operations.PersonPictureUpdating.run(person, person, %{avatar_blob_id: blob.id, avatar_url: Blob.url(blob)})
+    blob
   end
 
   defp uploaded_file(author) do
-    BlobsFixtures.blob_fixture(%{company_id: author.company_id, author_id: author.id, status: :uploaded})
+    BlobsFixtures.blob_fixture(%{company_id: author.company_id, author_id: author.id})
+    |> Ecto.Changeset.change(status: :uploaded)
+    |> Repo.update!()
+  end
+
+  defp configure_s3 do
+    env = %{
+      "OPERATELY_STORAGE_S3_BUCKET" => "test-bucket",
+      "OPERATELY_STORAGE_S3_REGION" => "us-east-1",
+      "OPERATELY_STORAGE_S3_ACCESS_KEY_ID" => "test-key",
+      "OPERATELY_STORAGE_S3_SECRET_ACCESS_KEY" => "test-secret"
+    }
+
+    original = Map.take(System.get_env(), Map.keys(env))
+    System.put_env(env)
+
+    on_exit(fn ->
+      Enum.each(Map.keys(env), &System.delete_env/1)
+      System.put_env(original)
+    end)
   end
 end
