@@ -47,10 +47,10 @@ defmodule Operately.MD.Goal do
       end
     end)
     |> then(fn info ->
-      if match?(%Goals.Goal{}, goal.parent_goal) do
-        info <> "#{gettext("Parent Goal")}: #{goal.parent_goal.name}"
-      else
-        info <> "#{gettext("Parent Goal: None (Top Level Goal)")}"
+      case goal do
+        %{parent_goal_id: nil} -> info <> "#{gettext("Parent Goal: None (Top Level Goal)")}"
+        %{parent_goal: %Goals.Goal{name: name}} -> info <> "#{gettext("Parent Goal")}: #{name}"
+        _ -> info
       end
     end)
     |> then(fn info -> info <> "\n\n" end)

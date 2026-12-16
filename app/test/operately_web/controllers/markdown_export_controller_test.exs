@@ -143,7 +143,9 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     owner_conn = log_in_account(build_conn(), owner.account, ctx.company)
 
     for path <- [Paths.export_project_markdown_path(ctx.company, ctx.project), Paths.export_goal_markdown_path(ctx.company, ctx.child)] do
-      refute download_markdown(ctx.conn, path) =~ ctx.private.name
+      markdown = download_markdown(ctx.conn, path)
+      refute markdown =~ ctx.private.name
+      refute markdown =~ "Parent Goal:"
       assert download_markdown(owner_conn, path) =~ ctx.private.name
     end
   end
