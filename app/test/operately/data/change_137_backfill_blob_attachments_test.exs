@@ -1,6 +1,7 @@
 defmodule Operately.Data.Change137BackfillBlobAttachmentsTest do
   use Operately.DataCase
 
+  alias Ecto.Adapters.SQL.Sandbox
   alias Operately.Blobs.Attachment
   alias Operately.Data.Change137BackfillBlobAttachments, as: Change
   alias Operately.ResourceHubs.DocumentVersion
@@ -72,20 +73,26 @@ defmodule Operately.Data.Change137BackfillBlobAttachmentsTest do
     assert linked?(blob, "message", ctx.discussion)
   end
 
-  test "an edit that removes a file keeps the link only in the original version", ctx do
-    removed = upload(ctx)
-    kept = upload(ctx)
-    ctx = Factory.add_document(ctx, :doc, :hub, content: content([%{"id" => removed.id}, %{"id" => kept.id}]))
-    original = Repo.preload(ctx.doc, [:resource_hub, :node])
-    assert {:ok, edited} = Operately.Operations.ResourceHubDocumentEditing.run(ctx.editor, original, %{name: original.name, content: content([%{"id" => kept.id}])})
-    Change.run()
+  test "the backfill waits for a concurrent edit and only links removed files to the original version" do
+    Sandbox.unboxed_run(Repo, fn ->
+      {ctx, removed, kept} = committed_document()
+      doc = Repo.preload(ctx.doc, [:resource_hub, :node])
 
-    [first, second] = DocumentVersion.list_for_document(edited.id) |> Enum.sort_by(& &1.version_number)
-    refute linked?(removed, "document", edited)
-    assert linked?(removed, "document_version", first)
-    refute linked?(removed, "document_version", second)
-    assert linked?(kept, "document", edited)
-    assert linked?(kept, "document_version", second)
+      {:ok, backfill} =
+        Repo.transaction(fn ->
+          assert {:ok, _} = Operately.Operations.ResourceHubDocumentEditing.run(ctx.creator, doc, %{name: doc.name, content: content([%{"id" => kept.id}])})
+          start_backfill([removed.id, kept.id])
+        end)
+
+      links = Task.await(backfill)
+      [first, second] = DocumentVersion.list_for_document(doc.id) |> Enum.sort_by(& &1.version_number)
+
+      refute {removed.id, "document", doc.id} in links
+      assert {removed.id, "document_version", first.id} in links
+      refute {removed.id, "document_version", second.id} in links
+      assert {kept.id, "document", doc.id} in links
+      assert {kept.id, "document_version", second.id} in links
+    end)
   end
 
   test "processes references across batch boundaries and preserves previously tracked attachments", ctx do
@@ -106,6 +113,57 @@ defmodule Operately.Data.Change137BackfillBlobAttachmentsTest do
 
     assert Repo.get!(Attachment, existing.id)
     assert Repo.aggregate(Attachment, :count) == 253
+  end
+
+  defp committed_document do
+    {:ok, {ctx, removed, kept}} =
+      Repo.transaction(fn ->
+        ctx = Factory.setup(%{}) |> Factory.add_space(:space) |> Factory.add_resource_hub(:hub, :space, :creator)
+        removed = upload(ctx)
+        kept = upload(ctx)
+        ctx = Factory.add_document(ctx, :doc, :hub, content: content([%{"id" => removed.id}, %{"id" => kept.id}]))
+        {ctx, removed, kept}
+      end)
+
+    on_exit(fn ->
+      Sandbox.unboxed_run(Repo, fn ->
+        Repo.delete!(removed)
+        Repo.delete!(kept)
+        Repo.delete!(ctx.company)
+        Repo.delete!(ctx.account)
+        Repo.delete_all(from s in Operately.Notifications.SubscriptionList, where: s.id == ^ctx.doc.subscription_list_id)
+      end)
+    end)
+
+    {ctx, removed, kept}
+  end
+
+  defp start_backfill(blob_ids) do
+    editor = self()
+
+    task =
+      Task.async(fn ->
+        # Run on a separate connection and roll back the migration when the task exits.
+        :ok = Sandbox.checkout(Repo)
+        [[pid]] = Repo.query!("SELECT pg_backend_pid()").rows
+        send(editor, {:backfill, pid})
+        Change.run()
+        Repo.all(from a in Attachment, where: a.blob_id in ^blob_ids, select: {a.blob_id, a.resource_type, a.resource_id})
+      end)
+
+    assert_receive {:backfill, pid}, 2_000
+    assert_waiting_on_edit(pid, 200)
+    task
+  end
+
+  defp assert_waiting_on_edit(pid, attempts) do
+    [[blocked]] = Repo.query!("SELECT pg_backend_pid() = ANY(pg_blocking_pids($1))", [pid]).rows
+
+    unless blocked do
+      assert attempts > 0, "the backfill did not wait for the document edit"
+      Process.sleep(10)
+      assert_waiting_on_edit(pid, attempts - 1)
+    end
   end
 
   defp upload(ctx, attrs \\ []) do
