@@ -1,6 +1,8 @@
 defmodule OperatelyWeb.Api.ExternalQueries.AuthTest do
   use OperatelyWeb.TurboCase, async: true
 
+  alias Operately.Access.Binding
+  alias Operately.Operations.GroupMemberRemoving
   alias Operately.Support.Factory
   alias OperatelyWeb.Api.ExternalQueries.Coverage
   alias Plug.Conn
@@ -94,6 +96,26 @@ defmodule OperatelyWeb.Api.ExternalQueries.AuthTest do
         row.assert_fn.(response, ctx)
       end
     end
+  end
+
+  test "a read-only token lists discussion drafts only while the author has space view access", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space, company_permissions: Binding.no_access())
+      |> Factory.add_space_member(:author, :space, permissions: :view_access)
+      |> Factory.add_messages_board(:messages_board, :space)
+      |> Factory.add_api_token(:api_token, :author, read_only: true)
+
+    ctx = Factory.add_draft_message(ctx, :draft, :messages_board, creator: ctx.author)
+    draft_id = Paths.message_id(ctx.draft)
+    inputs = %{space_id: Paths.space_id(ctx.space), include_my_drafts: true}
+
+    assert {200, %{my_drafts: [%{id: ^draft_id}]}} = external_query(ctx.conn, ctx.api_token, "spaces/list_discussions", inputs)
+
+    assert {:ok, _} = GroupMemberRemoving.run(ctx.creator, ctx.space, ctx.author.id)
+
+    assert {200, %{my_drafts: []}} = external_query(ctx.conn, ctx.api_token, "spaces/list_discussions", inputs)
   end
 
   defp assert_unauthorized(status, response) do

@@ -60,6 +60,7 @@ defmodule OperatelyWeb.Api.Spaces.ListDiscussions do
       preload: ^preload(inputs),
       order_by: [desc: m.inserted_at]
     )
+    |> Filters.filter_by_view_access(me.id)
     |> Repo.all()
     |> after_load(inputs)
   end
