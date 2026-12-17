@@ -10,15 +10,16 @@ import { useKpiStrip } from "./useKpiStrip";
 import { useCreation } from "./useCreation";
 import { useItemEditing } from "./useItemEditing";
 import { usePaths } from "@/routes/paths";
-import { useCompanyLoaderData } from "@/routes/useCompanyLoaderData";
+import { useCompanyLoaderData, useCompanyLoaderInputs } from "@/routes/useCompanyLoaderData";
 import { readView, writeView, clearViewParams, normalizeColumns } from "./viewParams";
 import { readFilters } from "./filters";
 import { useLoadedData } from "./loader";
 
 export function Page() {
+  const { companyId } = useCompanyLoaderInputs();
   const data = useLoadedData();
   if (!data) return <ContentListSkeleton />;
-  return <ReadyPage key={data.space?.id ?? "company"} data={data} />;
+  return <ReadyPage key={data.space?.id ?? companyId} data={data} />;
 }
 
 function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData>> }) {
@@ -34,7 +35,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
   const defaultView = useSaveWorkMapDefaultView(scopeName);
   const organization = useOrganization(settings, settingsInput);
   const itemEditing = useItemEditing(settings);
-  const creation = useCreation(workMap, company, space);
+  const { creation, items } = useCreation(workMap, company, space);
   const builtIn = builtInWorkMapView(Boolean(space));
   const defaults = { ...builtIn, ...settings.defaultView };
   defaults.columns = normalizeColumns(defaults.columns);
@@ -46,7 +47,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
     <WorkMapV2Page
       title={space ? t("Work Map") : t("{{company}} Work Map", { company: company.name })}
       space={space ? { id: space.id, name: space.name, href: paths.spacePath(space.id) } : undefined}
-      items={workMap}
+      items={items}
       kpis={kpis}
       creation={creation}
       itemEditing={itemEditing}

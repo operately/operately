@@ -1,5 +1,6 @@
 import Api, { WorkMapItem } from "@/api";
-import { includesId, Paths, usePaths } from "@/routes/paths";
+import { compareIds, includesId, Paths, usePaths } from "@/routes/paths";
+import { assertPresent } from "@/utils/assertions";
 import React from "react";
 import { WorkMap } from "turboui";
 import { invalidateWorkMapQueries } from "./workMapLifecycle";
@@ -73,7 +74,12 @@ export { invalidateWorkMapQueries };
 
 interface WorkMapItemOptions {
   projectChampionId?: string;
+  optimistic?: boolean;
+  spaceId?: string;
 }
+
+type NewItem = WorkMapItem & { isPending: boolean };
+type AddItemProps = Parameters<WorkMap.AddNewItemFn>[0];
 
 export function useWorkMapItems(
   initialItems: WorkMapItem[] = [],
@@ -81,150 +87,147 @@ export function useWorkMapItems(
 ): [WorkMapItem[], WorkMap.AddNewItemFn] {
   const paths = usePaths();
   const queryClient = useQueryClient();
+  const [additions, setAdditions] = React.useState<NewItem[]>([]);
+  const nextId = React.useRef(0);
+  const creates = React.useRef({ pending: 0, changed: false });
 
-  const [items, setItems] = React.useState<WorkMapItem[]>(initialItems);
-  const inject = useItemInjector(setItems);
+  const saveGoal = useMutation(Api.goals.createMutationOptions());
+  const saveProject = useMutation(Api.projects.createMutationOptions());
+  const createFromTemplate = useMutation(Api.project_templates.createProjectMutationOptions());
 
-  const saveGoal = useMutation({
-    ...Api.goals.createMutationOptions(),
-    onSuccess: () => void invalidateWorkMapQueries(queryClient),
-  });
-  const saveProject = useMutation({
-    ...Api.projects.createMutationOptions(),
-    onSuccess: () => void invalidateWorkMapQueries(queryClient),
-  });
-  const createFromTemplate = useMutation({
-    ...Api.project_templates.createProjectMutationOptions(),
-    onSuccess: () => void invalidateWorkMapQueries(queryClient),
-  });
-
-  // If props change, update the items state
+  // The legacy map replaces all local additions when its source or scope changes.
   React.useEffect(() => {
-    setItems(initialItems);
-  }, [initialItems]);
+    if (!options.optimistic) setAdditions((rows) => (rows.length ? [] : rows));
+  }, [initialItems, options.optimistic]);
 
-  const addNewGoal: WorkMap.AddNewItemFn = async (props) => {
-    const res = await saveGoal.mutateAsync({
+  // A refresh can finish between two saves. Keep each local row until the map returns its real ID.
+  const local = React.useMemo(
+    () => additions.filter((item) => item.isPending || !containsItem(initialItems, item.id)),
+    [initialItems, additions],
+  );
+  React.useEffect(() => {
+    if (local.length !== additions.length) setAdditions((rows) => (rows === additions ? local : rows));
+  }, [local, additions]);
+
+  const items = React.useMemo(() => local.reduce(insertItem, initialItems), [local, initialItems]);
+
+  async function create(props: AddItemProps) {
+    const input = {
       name: props.name,
       spaceId: props.space.id,
-      anonymousAccessLevel: 0,
-      companyAccessLevel: accessLevelAsNumber(props.accessLevels.company),
-      spaceAccessLevel: accessLevelAsNumber(props.accessLevels.space),
-      parentGoalId: props.parentId || null,
-    });
-
-    const item: WorkMapItem = {
-      __typename: "work_map_item",
-      id: res.goal!.id!,
-      type: "goal",
-      name: props.name,
-      space: { __typename: "space", id: props.space.id, name: props.space.name },
-      spacePath: props.space.link,
-      project: null,
-      projectPath: null,
-      parentId: props.parentId || null,
-      state: "active",
-      taskStatus: null,
-      status: "pending",
-      progress: 0,
-      taskCompletion: null,
-      owner: null,
-      ownerPath: null,
-      reviewer: null,
-      reviewerPath: null,
-      nextStep: "",
-      timeframe: null,
-      milestones: [],
-      targets: [],
-      checklist: [],
-      children: [],
-      isNew: true,
-      completedOn: null,
-      assignedAt: null,
-      itemPath: paths.goalPath(res.goal!.id!),
-      privacy: calcPrivacyLevel(
-        accessLevelAsNumber(props.accessLevels.company),
-        accessLevelAsNumber(props.accessLevels.space),
-      ),
-    };
-
-    inject(item);
-
-    return { id: res.goal!.id! };
-  };
-
-  const addNewProject: WorkMap.AddNewItemFn = async (props) => {
-    const accessLevels = {
       anonymousAccessLevel: 0 as const,
       companyAccessLevel: accessLevelAsNumber(props.accessLevels.company),
       spaceAccessLevel: accessLevelAsNumber(props.accessLevels.space),
     };
+    if (props.type === "goal") {
+      const { goal } = await saveGoal.mutateAsync({ ...input, parentGoalId: props.parentId });
+      assertPresent(goal, "Created goal is missing");
+      return goal.id;
+    }
 
-    const res = props.templateId
-      ? await createFromTemplate.mutateAsync({
-          name: props.name,
-          spaceId: props.space.id,
-          goalId: props.parentId || null,
-          templateId: props.templateId,
-          startDate: props.startDate!,
-          ...accessLevels,
-        })
-      : await saveProject.mutateAsync({
-          name: props.name,
-          spaceId: props.space.id,
-          goalId: props.parentId || null,
-          championId: options.projectChampionId,
-          ...accessLevels,
-        });
-
-    const item: WorkMapItem = {
-      __typename: "work_map_item",
-      id: res.project!.id!,
-      type: "project",
-      name: props.name,
-      space: { __typename: "space", id: props.space.id, name: props.space.name },
-      spacePath: props.space.link,
-      project: null,
-      projectPath: null,
-      parentId: props.parentId || null,
-      state: "active",
-      taskStatus: null,
-      status: "pending",
-      progress: 0,
-      taskCompletion: null,
-      owner: null,
-      ownerPath: null,
-      reviewer: null,
-      reviewerPath: null,
-      nextStep: "",
-      timeframe: null,
-      milestones: [],
-      targets: [],
-      checklist: [],
-      children: [],
-      isNew: true,
-      completedOn: null,
-      assignedAt: null,
-      itemPath: paths.projectPath(res.project!.id!),
-      privacy: calcPrivacyLevel(accessLevels.companyAccessLevel, accessLevels.spaceAccessLevel),
-    };
-
-    inject(item);
-
-    return { id: res.project!.id! };
-  };
+    if (props.templateId) {
+      assertPresent(props.startDate, "Project template requires a start date");
+      const { project } = await createFromTemplate.mutateAsync({
+        ...input,
+        goalId: props.parentId,
+        templateId: props.templateId,
+        startDate: props.startDate,
+      });
+      return project.id;
+    }
+    const { project } = await saveProject.mutateAsync({
+      ...input,
+      goalId: props.parentId,
+      championId: options.projectChampionId,
+    });
+    return project.id;
+  }
 
   const addItem: WorkMap.AddNewItemFn = async (props) => {
-    if (props.type === "goal") {
-      return addNewGoal(props);
-    } else if (props.type === "project") {
-      return addNewProject(props);
-    } else {
-      throw new Error(`Unknown item type: ${props.type}`);
+    const inScope = !options.spaceId || compareIds(options.spaceId, props.space.id);
+    const pending = inScope ? newItem(props, `pending:${++nextId.current}`) : null;
+    if (options.optimistic && pending) setAdditions((rows) => [...rows, pending]);
+
+    creates.current.pending++;
+    try {
+      const id = await create(props);
+      creates.current.changed = true;
+      if (!pending) return { id };
+
+      const itemPath = props.type === "goal" ? paths.goalPath(id) : paths.projectPath(id);
+      const spacePath = paths.spaceWorkMapPath(props.space.id);
+      const saved = { ...pending, id, itemPath, spacePath, isPending: false };
+      setAdditions((rows) =>
+        options.optimistic ? rows.map((row) => (row.id === pending.id ? saved : row)) : [...rows, saved],
+      );
+      return { id };
+    } catch (error) {
+      if (options.optimistic && pending) setAdditions((rows) => rows.filter((row) => row.id !== pending.id));
+      throw error;
+    } finally {
+      // A refresh during Create more can return a sibling before its temporary ID has been replaced.
+      creates.current.pending--;
+      if (creates.current.pending === 0 && creates.current.changed) {
+        creates.current.changed = false;
+        void invalidateWorkMapQueries(queryClient);
+      }
     }
   };
 
-  return [items, addItem] as const;
+  return [items, addItem];
+}
+
+function newItem(props: AddItemProps, id: string): NewItem {
+  return {
+    __typename: "work_map_item",
+    id,
+    type: props.type,
+    name: props.name,
+    space: { __typename: "space", id: props.space.id, name: props.space.name },
+    spacePath: null,
+    project: null,
+    projectPath: null,
+    parentId: props.parentId,
+    state: "active",
+    taskStatus: null,
+    status: "pending",
+    progress: 0,
+    taskCompletion: null,
+    owner: null,
+    ownerPath: null,
+    reviewer: null,
+    reviewerPath: null,
+    nextStep: "",
+    timeframe: null,
+    milestones: [],
+    targets: [],
+    checklist: [],
+    children: [],
+    isNew: true,
+    isPending: true,
+    insertedAt: new Date().toISOString(),
+    completedOn: null,
+    assignedAt: null,
+    itemPath: "",
+    privacy: calcPrivacyLevel(
+      accessLevelAsNumber(props.accessLevels.company),
+      accessLevelAsNumber(props.accessLevels.space),
+    ),
+  };
+}
+
+function containsItem(items: WorkMapItem[], id: string): boolean {
+  return items.some((item) => compareIds(item.id, id) || containsItem(item.children, id));
+}
+
+function insertItem(items: WorkMapItem[], item: WorkMapItem): WorkMapItem[] {
+  if (!item.parentId) return [...items, item];
+
+  return items.map((parent) => {
+    if (compareIds(parent.id, item.parentId)) return { ...parent, children: [...parent.children, item] };
+    if (!parent.children.length) return parent;
+    return { ...parent, children: insertItem(parent.children, item) };
+  });
 }
 
 function calcPrivacyLevel(companyAccessLevel: number, spaceAccessLevel: number): WorkMap.Item["privacy"] {
@@ -241,38 +244,4 @@ function calcPrivacyLevel(companyAccessLevel: number, spaceAccessLevel: number):
   }
 
   throw new Error("Invalid access levels for privacy calculation");
-}
-
-// A utility function to inject a new item into the work map.
-//
-// It recursively finds the parent item by `parentId` and adds the new item to its `children` array.
-// If no `parentId` is provided, it adds the item as a root item.
-//
-function useItemInjector(setItems: React.Dispatch<React.SetStateAction<WorkMapItem[]>>) {
-  return (item: WorkMapItem) => {
-    setItems((prevItems) => {
-      // Helper to recursively add the item to the correct parent
-      function addToParent(items: WorkMapItem[]): WorkMapItem[] {
-        return items.map((i) => {
-          if (i.id === item.parentId) {
-            return {
-              ...i,
-              children: [...i.children, item],
-            };
-          }
-          return {
-            ...i,
-            children: addToParent(i.children),
-          };
-        });
-      }
-
-      // If no parentId, add as root item
-      if (!item.parentId) {
-        return [...prevItems, item];
-      }
-
-      return addToParent(prevItems);
-    });
-  };
 }

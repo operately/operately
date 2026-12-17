@@ -20,7 +20,7 @@ import { Menu, MenuActionItem, MenuLinkItem, MenuSeparator } from "../Menu";
 import { Modal } from "../Modal";
 import { tn } from "../i18n";
 import type { SpaceField } from "../SpaceField";
-import { AddItemModal } from "../WorkMap/components/AddItemModal";
+import { AddItemModal, useOptimisticCreation } from "../WorkMap/components/AddItemModal";
 import { ZeroState } from "../WorkMap/components/ZeroState";
 import type { ProjectTemplateSelection } from "../ProjectTemplateSelection";
 import type { WorkMapV2Item } from "./filterWorkMap";
@@ -43,7 +43,12 @@ export interface WorkMapCreation {
   onFirstItemCreated?: AddItemModal.Props["onSaved"];
 }
 
-export function useAddWork(creation: WorkMapCreation | undefined, scopeName: string, spaceId?: string) {
+export function useAddWork(
+  creation: WorkMapCreation | undefined,
+  scopeName: string,
+  spaceId: string | undefined,
+  expand: (id: string) => void,
+) {
   const { t } = useTranslation();
   const [form, setForm] = React.useState<{
     type: AddItemModal.ItemType;
@@ -52,6 +57,7 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
     templateId?: string;
     opener?: HTMLButtonElement;
   } | null>(null);
+  const optimistic = useOptimisticCreation();
   const addWorkButton = React.useRef<HTMLButtonElement>(null);
   const [choosing, setChoosing] = React.useState(false);
   const [addingKpi, setAddingKpi] = React.useState(false);
@@ -177,6 +183,7 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
         )}
         {form && (
           <AddItemModal
+            optimistic={optimistic}
             isOpen
             close={() => {
               setForm(null);
@@ -187,7 +194,10 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
             initialTemplateId={form.templateId}
             space={form.space}
             spaceSearch={creation.spaceSearch}
-            save={creation.save}
+            save={(attrs) => {
+              if (attrs.parentId) expand(attrs.parentId);
+              return creation.save(attrs);
+            }}
             templates={templates}
             templateLibraryPath={templateLibraryPath}
             onCreateProjectTemplate={creation.onCreateProjectTemplate}

@@ -1,15 +1,15 @@
 import "@testing-library/jest-dom";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 
-import { AddItemModal } from "./AddItemModal";
+import { AddItemModal, useOptimisticCreation } from "./AddItemModal";
 import { showErrorToast } from "../../Toasts";
 import { i18n, setupTestCatalog } from "../../../test/i18n";
 
 setupTestCatalog();
 
-jest.mock("../../Toasts", () => ({ showErrorToast: jest.fn() }));
+jest.mock("../../Toasts", () => ({ showErrorToast: jest.fn(() => "toast"), dismissToast: jest.fn() }));
 
 jest.mock("react-select", () => {
   return function MockSelect({
@@ -253,6 +253,43 @@ describe("AddItemModal", () => {
         }),
       );
     });
+  });
+
+  it("retries the failed submission without touching the next draft", async () => {
+    const user = userEvent.setup();
+    const { result } = renderHook(useOptimisticCreation);
+    const request = Promise.withResolvers<{ id: string }>();
+    const save = jest.fn().mockReturnValueOnce(request.promise).mockResolvedValueOnce({ id: "goal" });
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <AddItemModal
+          isOpen
+          optimistic={result.current}
+          close={jest.fn()}
+          parentGoal={null}
+          spaceSearch={async () => [generalSpace]}
+          save={save}
+          space={generalSpace}
+        />,
+      );
+
+      const name = screen.getByRole("textbox");
+      await user.click(screen.getByRole("switch"));
+      await user.type(name, "Launch{Enter}");
+      await waitFor(() => expect(name).toHaveValue(""));
+      await user.type(name, "Next draft");
+      request.reject(new Error("Cannot save"));
+      await waitFor(() => expect(showErrorToast).toHaveBeenCalledWith(expect.any(String), "Launch", expect.anything()));
+      const retry = jest.mocked(showErrorToast).mock.calls.at(-1)?.[2]?.action;
+      expect(name).toHaveValue("Next draft");
+      await act(async () => retry?.onClick());
+      expect(save).toHaveBeenCalledTimes(2);
+      expect(save.mock.calls[1]).toEqual(save.mock.calls[0]);
+      expect(name).toHaveValue("Next draft");
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it("clears and refocuses only the name when creating more projects", async () => {

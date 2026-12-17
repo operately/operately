@@ -23,6 +23,7 @@ export interface WorkMapV2Item extends Pick<
   space: Pick<Space, "id" | "name"> | null;
   owner: MapPerson | null;
   parentId?: string | null;
+  isPending?: boolean;
   reviewer?: MapPerson | null;
   reviewerPath?: string | null;
   completedOn?: string | null;
@@ -146,6 +147,7 @@ export function filterWorkMap(
   spaceId?: string,
 ) {
   const counts = { goal: 0, project: 0 };
+  let hasPending = false;
   const undated = { goal: 0, project: 0 };
   const today = dateInTimezone(new Date(), timezone);
   const ranks = new Map(order.map((id, index) => [referenceId(id), index]));
@@ -180,6 +182,7 @@ export function filterWorkMap(
     const rows: WorkMapRow[] = [];
 
     for (const item of items) {
+      if (item.isPending) hasPending = true;
       const children = visit(item.children);
       const outsideSpace = Boolean(spaceId && !compareIds(item.space?.id, spaceId));
       const matched =
@@ -201,5 +204,5 @@ export function filterWorkMap(
   }
 
   const rows = visit(items);
-  return { rows, counts, undated };
+  return { rows, counts, hasPending, undated };
 }
