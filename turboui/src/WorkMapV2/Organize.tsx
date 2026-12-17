@@ -4,7 +4,7 @@ import { PrimaryButton, SecondaryButton } from "../Button";
 import { IconFilterOff, IconGripVertical } from "../icons";
 import type { WorkMapColumn, WorkMapParentChange } from "../ApiTypes";
 import { Table } from "./Table";
-import { visibleRows, type VisibleRow, type WorkMapRow } from "./filterWorkMap";
+import { updateCollapsed, visibleRows, type VisibleRow, type WorkMapRow } from "./filterWorkMap";
 import { move, moveDestination, openRows, type Placement, type OrganizationDraft } from "./organization";
 import { tableLayout } from "./tableLayout";
 
@@ -41,7 +41,7 @@ export function Organize({
 
   function apply(id: string, target: string | null, placement: Placement) {
     setDraft((current) => move(current, id, target, placement, organization.canReparent(id)));
-    if (target && placement === "inside") setCollapsed((prev) => new Set([...prev].filter((key) => key !== target)));
+    if (target && placement === "inside") setCollapsed((prev) => updateCollapsed(prev, target, "expand"));
   }
   async function save() {
     setSaving(true);
@@ -171,13 +171,7 @@ export function Organize({
         rows={visible}
         layout={tableLayout(width, columns, visible)}
         formattedTimePreferences={formattedTimePreferences}
-        onToggle={(id) =>
-          setCollapsed((prev) => {
-            const next = new Set(prev);
-            if (!next.delete(id)) next.add(id);
-            return next;
-          })
-        }
+        onToggle={(id) => setCollapsed((prev) => updateCollapsed(prev, id, "toggle"))}
         organize={{ controls, rowProps }}
       />
 
