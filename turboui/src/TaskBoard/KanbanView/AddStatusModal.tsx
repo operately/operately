@@ -5,11 +5,8 @@ import { Modal } from "../../Modal";
 import { PrimaryButton, SecondaryButton } from "../../Button";
 import { IconPlus } from "../../icons";
 import { StatusSelector } from "../../StatusSelector";
-import {
-  StatusAppearance,
-  StatusAppearancePicker,
-  STATUS_APPEARANCES,
-} from "../../StatusCustomization/StatusAppearancePicker";
+import { StatusAppearancePicker } from "../../StatusCustomization/StatusAppearancePicker";
+import { generateId, generateStatusValueFromLabel, getStatusAppearance } from "../../StatusCustomization/utils";
 import { createTestId } from "../../TestableElement";
 
 interface Props {
@@ -31,23 +28,12 @@ export function AddStatusModal({
 }: Props) {
   const { t } = useTranslation();
   const [label, setLabel] = React.useState("");
-  const [appearance, setAppearance] = React.useState<StatusAppearance>("gray");
+  const [appearance, setAppearance] = React.useState(() => getStatusAppearance(statusToEdit));
 
   React.useEffect(() => {
     if (isOpen) {
-      if (statusToEdit) {
-        setLabel(statusToEdit.label);
-        setAppearance(
-          (Object.keys(STATUS_APPEARANCES).find(
-            (key) =>
-              STATUS_APPEARANCES[key as StatusAppearance].color === statusToEdit.color &&
-              STATUS_APPEARANCES[key as StatusAppearance].icon === statusToEdit.icon,
-          ) as StatusAppearance) || "gray",
-        );
-      } else {
-        setLabel("");
-        setAppearance("gray");
-      }
+      setLabel(statusToEdit?.label ?? "");
+      setAppearance(getStatusAppearance(statusToEdit));
     }
   }, [isOpen, statusToEdit]);
 
@@ -58,44 +44,26 @@ export function AddStatusModal({
       const trimmedLabel = label.trim();
       if (!trimmedLabel) return;
 
-      const nextIndex =
-        existingStatuses.length === 0
-          ? 0
-          : (existingStatuses[existingStatuses.length - 1]?.index ?? existingStatuses.length - 1) + 1;
-
-      const valueBase = generateStatusValueFromLabel(trimmedLabel);
-      const existingValues = new Set(existingStatuses.map((status) => status.value));
-      let value = valueBase;
-      let suffix = 1;
-
-      while (existingValues.has(value)) {
-        value = `${valueBase}_${suffix}`;
-        suffix += 1;
-      }
-
-      const preset = STATUS_APPEARANCES[appearance];
-
       if (statusToEdit) {
-        const updatedStatus: StatusSelector.StatusOption = {
-          ...statusToEdit,
-          label: trimmedLabel,
-          // Keep value stable to avoid breaking kanban state mapping.
-          color: preset.color,
-          icon: preset.icon,
-          closed: appearance === "green" || appearance === "red",
-        };
-        onStatusUpdated(updatedStatus);
+        // Keep the value stable because it identifies the Kanban column.
+        onStatusUpdated({ ...statusToEdit, ...appearance, label: trimmedLabel });
       } else {
-        const status: StatusSelector.StatusOption = {
+        const valueBase = generateStatusValueFromLabel(trimmedLabel);
+        const existingValues = new Set(existingStatuses.map((status) => status.value));
+        let value = valueBase;
+        let suffix = 1;
+
+        while (existingValues.has(value)) {
+          value = `${valueBase}_${suffix++}`;
+        }
+
+        onStatusCreated({
           id: generateId(),
           label: trimmedLabel,
           value,
-          color: preset.color,
-          icon: preset.icon,
-          index: nextIndex,
-          closed: appearance === "green" || appearance === "red",
-        };
-        onStatusCreated(status);
+          ...appearance,
+          index: (existingStatuses.at(-1)?.index ?? existingStatuses.length - 1) + 1,
+        });
       }
       onClose();
     },
@@ -146,13 +114,4 @@ export function AddStatusModal({
       </form>
     </Modal>
   );
-}
-function generateStatusValueFromLabel(label: string): string {
-  return label.toLowerCase().replace(/\s+/g, "_");
-}
-
-function generateId(): string {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `status-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }

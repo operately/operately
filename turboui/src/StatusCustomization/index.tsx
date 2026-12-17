@@ -205,6 +205,7 @@ export function StatusCustomizationModal(props: StatusCustomizationModalProps) {
             {t("Cancel")}
           </SecondaryButton>
           <PrimaryButton
+            testId="save-statuses"
             type="button"
             onClick={() => {
               const payload = buildSavePayload();

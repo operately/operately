@@ -525,6 +525,17 @@
         "resource_hub_document",
         "resource_hub_file",
         "resource_hub_link"
+      ],
+      "task_status_display_color": [
+        "gray",
+        "blue",
+        "green",
+        "red",
+        "orange",
+        "yellow",
+        "purple",
+        "pink",
+        "teal"
       ]
     },
     "int_enums": {
@@ -3023,6 +3034,17 @@
             },
             "optional": false,
             "nullable": false,
+            "has_default": false
+          },
+          {
+            "default": null,
+            "name": "display_color",
+            "type": {
+              "name": "task_status_display_color",
+              "kind": "named"
+            },
+            "optional": true,
+            "nullable": true,
             "has_default": false
           },
           {

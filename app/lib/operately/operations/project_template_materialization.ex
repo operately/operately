@@ -607,7 +607,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
         status =
           case Enum.find(status_structs, &(Copy.status_key(&1) == Copy.status_key(planned.source.task_status))) do
             nil -> fallback
-            matched -> status_attrs(matched)
+            matched -> Copy.status_attrs(matched)
           end
 
         with {:ok, subscription_list} <- insert_subscription_list(repo, planned.target.id, :project_task),
@@ -728,7 +728,7 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
       statuses
       |> Enum.map(&struct!(Status, &1))
       |> first_open_status()
-      |> status_attrs()
+      |> Copy.status_attrs()
     end
 
     defp first_open_status(statuses) do
@@ -750,17 +750,6 @@ defmodule Operately.Operations.ProjectTemplateMaterialization do
 
     defp reminder_attrs(reminder) do
       %{type: reminder.type, days: reminder.days, date: reminder.date}
-    end
-
-    defp status_attrs(status) do
-      %{
-        id: status.id,
-        label: status.label,
-        color: status.color,
-        index: status.index,
-        value: status.value,
-        closed: status.closed
-      }
     end
 
     defp invalid_child(type, changeset), do: {:error, {:invalid_child, type, changeset}}

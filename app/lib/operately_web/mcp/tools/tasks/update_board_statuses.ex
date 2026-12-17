@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateBoardStatuses do
   use OperatelyWeb.Mcp.Tool
-  alias OperatelyWeb.Mcp.Helpers
+  alias OperatelyWeb.Mcp.{Helpers, TaskStatusInputs}
 
   @impl true
   def definition do
@@ -21,7 +21,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateBoardStatuses do
           "arguments" => %{
             "board_id" => "board_123",
             "task_statuses" => [
-              %{"id" => "pending", "label" => "Pending", "color" => "gray", "index" => 0, "value" => "pending", "closed" => false}
+              %{"id" => "pending", "label" => "Pending", "color" => "gray", "display_color" => "orange", "index" => 0, "value" => "pending", "closed" => false}
             ]
           }
         }
@@ -30,20 +30,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateBoardStatuses do
         JsonSchema.object(
           %{
             "board_id" => JsonSchema.string("The project or space task board identifier."),
-            "task_statuses" =>
-              JsonSchema.array(
-                JsonSchema.object(
-                  %{
-                    "id" => JsonSchema.string("The stable status ID."),
-                    "label" => JsonSchema.string("The display label."),
-                    "color" => JsonSchema.string("The status color."),
-                    "index" => JsonSchema.integer("The zero-based workflow order.", minimum: 0),
-                    "value" => JsonSchema.string("The stable status value."),
-                    "closed" => JsonSchema.boolean("Whether tasks in this status are closed.")
-                  },
-                  required: ["id", "label", "color", "index", "value", "closed"]
-                )
-              ),
+            "task_statuses" => TaskStatusInputs.statuses_schema(),
             "deleted_status_replacements" =>
               JsonSchema.array(
                 JsonSchema.object(

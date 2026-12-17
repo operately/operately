@@ -9,16 +9,14 @@ import {
   IconSearch,
   IconCircle,
   IconCircleDashed,
-  IconCircleDot,
   IconUser,
   IconCalendar,
   IconMessage,
   IconFlag,
   IconX,
-  IconCircleCheckCustom,
-  IconCircleXCustom,
 } from "../../icons";
 import classNames from "../../utils/classnames";
+import { StatusSelector } from "../../StatusSelector";
 import * as Types from "../types";
 import { AvatarWithName } from "../../Avatar";
 import { PrimaryButton, SecondaryButton } from "../../Button";
@@ -40,17 +38,9 @@ function getStatusConfig(status: Types.Status | null | undefined): {
 
   const label = status.label || status.value || i18n.t("Unknown status");
 
-  switch (status.color) {
-    case "blue":
-      return { label, icon: <IconCircleDot size={14} />, color: "text-brand-1" };
-    case "green":
-      return { label, icon: <IconCircleCheckCustom size={14} />, color: "text-success" };
-    case "red":
-      return { label, icon: <IconCircleXCustom size={14} />, color: "text-content-error" };
-    case "gray":
-    default:
-      return { label, icon: <IconCircleDashed size={14} />, color: "text-content-dimmed" };
-  }
+  const Icon = StatusSelector.STATUS_ICON_COMPONENTS[status.icon] ?? IconCircleDashed;
+  const color = StatusSelector.STATUS_COLOR_MAP[StatusSelector.displayColor(status)].iconClass;
+  return { label, icon: <Icon size={14} />, color };
 }
 
 interface FilterOption {

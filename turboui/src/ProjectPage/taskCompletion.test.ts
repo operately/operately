@@ -49,10 +49,10 @@ describe("getTaskCompletionStats", () => {
   it("counts custom completion, missing statuses, and archived tasks with cancellation taking precedence", () => {
     expect(
       getTaskCompletionStats([
-        task("custom-done", { ...done, value: "shipped" }),
+        task("custom-done", { ...done, value: "shipped", displayColor: "red" }),
         task("archived-done", done, { archivedAt: new Date("2026-01-01") }),
         task("missing-status", null),
-        task("custom-canceled", { ...canceled, value: "done" }),
+        task("custom-canceled", { ...canceled, value: "done", displayColor: "green" }),
         task("canceled-green", { ...done, value: "canceled" }),
       ]),
     ).toEqual({ completedCount: 2, totalCount: 3, percentage: 67 });

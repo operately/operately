@@ -7,12 +7,15 @@ defmodule Operately.Tasks.Status do
 
   @primary_key {:id, :string, autogenerate: false}
 
+  # The original color encodes the workflow type. Only display_color is cosmetic.
   @valid_colors [:gray, :blue, :green, :red]
+  @display_colors @valid_colors ++ [:orange, :yellow, :purple, :pink, :teal]
 
   @type t :: %__MODULE__{
           id: String.t() | nil,
           label: String.t() | nil,
           color: :gray | :blue | :green | :red,
+          display_color: :gray | :blue | :green | :red | :orange | :yellow | :purple | :pink | :teal | nil,
           index: integer() | nil,
           value: String.t() | nil,
           closed: boolean() | nil
@@ -21,6 +24,7 @@ defmodule Operately.Tasks.Status do
   embedded_schema do
     field :label, :string
     field :color, Ecto.Enum, values: @valid_colors
+    field :display_color, Ecto.Enum, values: @display_colors
     field :index, :integer
     field :value, :string
     field :closed, :boolean, default: false
@@ -96,4 +100,5 @@ defmodule Operately.Tasks.Status do
   end
 
   def valid_colors, do: @valid_colors
+  def display_colors, do: @display_colors
 end

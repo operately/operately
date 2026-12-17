@@ -6,6 +6,16 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.UpdateTest do
   alias OperatelyWeb.Mcp.Tools.ProjectTemplates.Update
   alias OperatelyWeb.Paths
 
+  test "the template workflow accepts a display color independent of the workflow type" do
+    ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_project_template(:template, :space)
+    status = %{"id" => "waiting", "label" => "Waiting", "color" => "blue", "display_color" => "orange", "index" => 0, "value" => "waiting", "closed" => false}
+    args = %{"template_id" => Paths.project_template_id(ctx.template), "task_statuses" => [status]}
+
+    assert :ok = OperatelyWeb.Mcp.InputValidator.validate(Update.definition().input_schema, args)
+    assert {:ok, %{success: true}} = Update.call(ToolConnHelper.conn(ctx), args)
+    assert [%{display_color: :orange, color: :blue, closed: false}] = Repo.reload!(ctx.template).task_statuses
+  end
+
   test "call/2 updates template metadata" do
     ctx =
       %{}

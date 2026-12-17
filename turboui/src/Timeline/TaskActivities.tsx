@@ -21,6 +21,7 @@ import {
   IconCircleXCustom,
   IconTrash,
 } from "../icons";
+import { StatusSelector } from "../StatusSelector";
 import { TaskActivityProps, TaskActivity, TaskStatus } from "./types";
 import { DateField } from "../DateField";
 import { capitalizeFirstLetter } from "../utils/strings";
@@ -74,15 +75,16 @@ function getStatusIcon(status: TaskStatus | null) {
   if (!status) {
     return <IconCircle size={14} className="text-gray-500" />;
   }
+  const override = status.displayColor && StatusSelector.STATUS_COLOR_MAP[status.displayColor].iconClass;
   switch (status.color) {
     case "gray":
-      return <IconCircle size={14} className="text-gray-500" />;
+      return <IconCircle size={14} className={override || "text-gray-500"} />;
     case "blue":
-      return <IconClockPlay size={14} className="text-blue-500" />;
+      return <IconClockPlay size={14} className={override || "text-blue-500"} />;
     case "green":
-      return <IconCircleCheck size={14} className="text-green-500" />;
+      return <IconCircleCheck size={14} className={override || "text-green-500"} />;
     case "red":
-      return <IconCircleXCustom size={14} className="text-red-500" />;
+      return <IconCircleXCustom size={14} className={override || "text-red-500"} />;
     default:
       return <IconCircle size={14} className="text-gray-500" />;
   }

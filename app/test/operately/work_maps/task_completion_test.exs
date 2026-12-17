@@ -7,12 +7,12 @@ defmodule Operately.WorkMaps.TaskCompletionTest do
     tasks = [
       task(%{value: "done"}),
       task(%{value: "completed"}, :done),
-      task(%{value: "shipped", closed: true, color: :green}),
+      task(%{value: "shipped", closed: true, color: :green, display_color: :red}),
       task(nil),
       task(%{value: "in_progress"}),
       task(%{value: "done"}, nil) |> Map.put(:archived_at, ~N[2026-01-01 00:00:00]),
       task(%{value: "canceled", closed: true, color: :green}),
-      task(%{value: "done", closed: true, color: :red}),
+      task(%{value: "done", closed: true, color: :red, display_color: :green}),
       task(%{value: "in_progress"}, :done),
       task(%{value: "done"}) |> Map.put(:_is_helper_task, true)
     ]

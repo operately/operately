@@ -154,10 +154,7 @@ defmodule Operately.Operations.TaskMoving do
   defp status_to_map(nil), do: {:error, :invalid_task_status}
 
   defp status_to_map(status) do
-    status =
-      status
-      |> Map.from_struct()
-      |> Map.take([:id, :label, :color, :index, :value, :closed])
+    status = Map.from_struct(status)
 
     case status[:value] do
       nil -> {:error, :invalid_task_status}

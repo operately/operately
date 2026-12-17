@@ -7,6 +7,19 @@ defmodule Operately.Features.StatusCustomization.TasksTest do
     {:ok, Steps.setup_project(ctx)}
   end
 
+  feature "recoloring a status updates the list icon for existing tasks", ctx do
+    ctx
+    |> Steps.given_task_exists()
+    |> Steps.visit_project_tasks()
+    |> Steps.open_manage_statuses()
+    |> Steps.recolor_status(index: 0, color: :orange)
+    |> Steps.save_status_changes()
+    |> Steps.assert_orange_list_icon()
+    |> Steps.visit_project_tasks()
+    |> Steps.assert_orange_list_icon()
+    |> Steps.assert_task_status_color(color: :gray)
+  end
+
   feature "custom statuses can be used in tasks", ctx do
     custom_status = %{label: "Ready for QA", color: :blue, value: Steps.status_value("Ready for QA")}
 

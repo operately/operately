@@ -284,8 +284,7 @@ export function applyStatusesChange(
     ...graph,
     statuses: nextStatuses,
     tasks: graph.tasks.map((task) => {
-      const replacementId = deletedStatusReplacements[task.status.id];
-      if (!replacementId) return task;
+      const replacementId = deletedStatusReplacements[task.status.id] ?? task.status.id;
       const nextStatus = statusesById.get(replacementId);
       return nextStatus ? { ...task, status: nextStatus } : task;
     }),
