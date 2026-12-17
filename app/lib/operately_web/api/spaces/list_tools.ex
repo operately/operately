@@ -1,6 +1,7 @@
 defmodule OperatelyWeb.Api.Spaces.ListTools do
   @moduledoc """
   Lists all tools and their contents for a space.
+  Set discussion_preview to true to return only the seven latest published discussions per board.
   """
 
   use TurboConnect.Query
@@ -16,8 +17,11 @@ defmodule OperatelyWeb.Api.Spaces.ListTools do
   alias Operately.Access.Filters
   alias Operately.Kpis
 
+  @discussion_preview_size 7
+
   inputs do
     field :space_id, :id, null: false
+    field? :discussion_preview, :boolean, default: false, null: false
   end
 
   outputs do
@@ -28,7 +32,7 @@ defmodule OperatelyWeb.Api.Spaces.ListTools do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
     |> run(:space, fn -> load_space(inputs.space_id) end)
-    |> run(:tools_data, fn ctx -> load_tools_data(ctx.space, ctx.me) end)
+    |> run(:tools_data, fn ctx -> load_tools_data(ctx.space, ctx.me, inputs[:discussion_preview]) end)
     |> run(:serialized, fn ctx -> serialize(ctx) end)
     |> respond()
   end
@@ -56,13 +60,13 @@ defmodule OperatelyWeb.Api.Spaces.ListTools do
     end
   end
 
-  defp load_tools_data(space, me) do
+  defp load_tools_data(space, me, discussion_preview) do
     [{:ok, projects}, {:ok, goals}, {:ok, tasks}, {:ok, messages_boards}, {:ok, resource_hubs}, {:ok, kpis}, {:ok, templates}] =
       Operately.Parallel.run([
         fn -> load_projects(space.id, me) end,
         fn -> load_goals(space.id, me) end,
         fn -> if space.tools.tasks_enabled, do: load_tasks(space.id, me), else: {:ok, []} end,
-        fn -> if space.tools.discussions_enabled, do: load_messages_boards(space.id, me), else: {:ok, []} end,
+        fn -> if space.tools.discussions_enabled, do: load_messages_boards(space.id, me, discussion_preview), else: {:ok, []} end,
         fn -> if space.tools.resource_hub_enabled, do: load_resource_hubs(space.id, me), else: {:ok, []} end,
         fn -> if space.tools.kpis_enabled, do: load_kpis(space.id, me), else: {:ok, []} end,
         fn -> if space.tools.templates_enabled, do: load_templates(space, me), else: {:ok, []} end
@@ -122,21 +126,38 @@ defmodule OperatelyWeb.Api.Spaces.ListTools do
     {:ok, tasks}
   end
 
-  defp load_messages_boards(space_id, me) do
-    subquery =
-      from(m in Message,
-        where: m.state == :published,
-        preload: :author,
-        order_by: [desc: m.published_at]
-      )
+  defp load_messages_boards(space_id, me, discussion_preview) do
+    messages = from(m in Message, where: m.state == :published, order_by: [desc: m.published_at, desc: m.id])
+    messages = if discussion_preview, do: limit_per_board(messages, space_id), else: messages
 
     boards =
-      from(b in MessagesBoard, join: s in assoc(b, :space), as: :space, preload: [messages: ^subquery], where: b.space_id == ^space_id)
+      from(b in MessagesBoard, join: s in assoc(b, :space), as: :space, preload: [messages: ^messages], where: b.space_id == ^space_id)
       |> Filters.filter_by_view_access(me.id, named_binding: :space)
       |> Repo.all()
+      |> Repo.preload(messages: :author)
       |> MessagesBoard.load_messages_comments_count()
 
     {:ok, boards}
+  end
+
+  defp limit_per_board(messages, space_id) do
+    recent =
+      from(m in messages,
+        where: m.messages_board_id == parent_as(:board).id,
+        limit: @discussion_preview_size,
+        select: %{id: m.id}
+      )
+
+    ids =
+      from(b in MessagesBoard,
+        as: :board,
+        where: b.space_id == ^space_id,
+        inner_lateral_join: m in subquery(recent),
+        on: true,
+        select: m.id
+      )
+
+    from(m in messages, where: m.id in subquery(ids))
   end
 
   defp load_resource_hubs(space_id, me) do

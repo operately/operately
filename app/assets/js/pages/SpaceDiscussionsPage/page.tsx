@@ -9,6 +9,7 @@ import { Discussion } from "@/models/discussions";
 import { usePaths } from "@/routes/paths";
 import {
   DivLink,
+  InfiniteScroll,
   Link,
   PrimaryButton,
   Avatar,
@@ -27,9 +28,11 @@ import { createTestId } from "@/utils/testid";
 
 import classNames from "classnames";
 
+type PageData = ReturnType<typeof useLoadedData>;
+
 export function Page() {
   const { t } = useTranslation();
-  const { space, discussions } = useLoadedData();
+  const { space, discussions, myDrafts, pagination } = useLoadedData();
 
   return (
     <Pages.Page title={[t("Discussions"), space.name]} testId="discussions-page">
@@ -37,30 +40,33 @@ export function Page() {
         <SpacePageNavigation space={space} />
 
         <Paper.Body minHeight="500px">
-          <Header />
-          <ContinueEditingDrafts />
-          {discussions.length < 1 ? <ZeroDiscussions /> : <DiscussionList />}
+          <Header space={space} />
+          <ContinueEditingDrafts space={space} myDrafts={myDrafts} />
+          {discussions.length < 1 ? (
+            <ZeroDiscussions />
+          ) : (
+            <DiscussionList discussions={discussions} pagination={pagination} />
+          )}
         </Paper.Body>
       </Paper.Root>
     </Pages.Page>
   );
 }
 
-function Header() {
+function Header({ space }: Pick<PageData, "space">) {
   const { t } = useTranslation();
   return (
     <Paper.Header
       title={t("Discussions")}
       layout="title-center-actions-left"
-      actions={<NewDiscussionButton />}
+      actions={<NewDiscussionButton space={space} />}
       underline
     />
   );
 }
 
-function NewDiscussionButton() {
+function NewDiscussionButton({ space }: Pick<PageData, "space">) {
   const { t } = useTranslation();
-  const { space } = useLoadedData();
   const paths = usePaths();
 
   if (!space.permissions?.canEdit) return null;
@@ -72,9 +78,8 @@ function NewDiscussionButton() {
   );
 }
 
-function ContinueEditingDrafts() {
+function ContinueEditingDrafts({ space, myDrafts }: Pick<PageData, "space" | "myDrafts">) {
   const { t } = useTranslation();
-  const { space, myDrafts } = useLoadedData();
   const paths = usePaths();
 
   if (myDrafts.length < 1) {
@@ -111,19 +116,36 @@ function ZeroDiscussions() {
   );
 }
 
-function DiscussionList() {
-  const { discussions } = useLoadedData();
-
+function DiscussionList({ discussions, pagination }: Pick<PageData, "discussions" | "pagination">) {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col">
-      {discussions.map((discussion) => (
-        <DiscussionListItem key={discussion.id} discussion={discussion} />
-      ))}
-    </div>
+    <InfiniteScroll
+      {...pagination}
+      loadingLabel={t("Loading more discussions")}
+      errorMessage={t("Couldn’t load more discussions.")}
+    >
+      {(targetRef) => (
+        <div className="flex flex-col">
+          {discussions.map((discussion, index) => (
+            <DiscussionListItem
+              key={discussion.id}
+              discussion={discussion}
+              targetRef={index === discussions.length - 3 ? targetRef : undefined}
+            />
+          ))}
+        </div>
+      )}
+    </InfiniteScroll>
   );
 }
 
-function DiscussionListItem({ discussion }: { discussion: Discussion }) {
+const DiscussionListItem = React.memo(function DiscussionListItem({
+  discussion,
+  targetRef,
+}: {
+  discussion: Discussion;
+  targetRef?: React.RefCallback<HTMLDivElement>;
+}) {
   const paths = usePaths();
   const path = paths.discussionPath(discussion.id);
   const { mentionedPersonLookup } = useRichEditorHandlers();
@@ -145,7 +167,7 @@ function DiscussionListItem({ discussion }: { discussion: Discussion }) {
         </div>
       )}
 
-      <div className="min-w-0 flex-1">
+      <div ref={targetRef} className="min-w-0 flex-1">
         <div className="mb-1 flex min-w-0 items-center gap-2">
           <div className="truncate font-semibold leading-none">{discussion.title}</div>
           {discussion.state === "scheduled" && <ScheduledPostLabel />}
@@ -183,4 +205,4 @@ function DiscussionListItem({ discussion }: { discussion: Discussion }) {
       </div>
     </DivLink>
   );
-}
+});
