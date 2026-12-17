@@ -28,6 +28,19 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ListDiscussionsTest do
     assert Enum.map(discussions, & &1.id) == [Paths.message_id(message)]
   end
 
+  test "call/2 forwards pagination and continuation cursors", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.add_space(:space) |> Factory.add_messages_board(:board, :space) |> Factory.preload(:creator, :account)
+    for _ <- 1..21, do: message_fixture(ctx.creator.id, ctx.board.id)
+    conn = ToolConnHelper.conn_with_assigns(ctx.creator.account, ctx.company, ctx.creator)
+    args = %{"space_id" => Paths.space_id(ctx.space), "paginate" => true}
+
+    assert {:ok, first} = ListDiscussions.call(conn, args)
+    assert length(first.discussions) == 20
+    assert {:ok, %{discussions: [last], next_cursor: nil}} = ListDiscussions.call(conn, Map.put(args, "cursor", first.next_cursor))
+    refute Enum.any?(first.discussions, &(&1.id == last.id))
+    assert {:error, :invalid_arguments} = ListDiscussions.call(conn, Map.put(args, "cursor", 42))
+  end
+
   test "call/2 returns an author's drafts only while they have space view access", ctx do
     ctx =
       ctx

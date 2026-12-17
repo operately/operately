@@ -5,6 +5,17 @@ defmodule Operately.Features.Discussions.PublishingTest do
 
   setup ctx, do: Steps.setup(ctx)
 
+  feature "scrolling near the end of the board appends older discussions", ctx do
+    ctx
+    |> Steps.given_a_long_discussion_history()
+    |> Steps.open_discussions_from_space()
+    |> Steps.assert_discussion_count(20)
+    |> Steps.scroll_to_discussion(20)
+    |> Steps.assert_discussion_count(40)
+    |> Steps.scroll_to_discussion(40)
+    |> Steps.assert_discussion_count(41)
+  end
+
   feature "a title-only discussion can be saved as a draft but cannot be posted", ctx do
     ctx
     |> Steps.start_writting_discussion()

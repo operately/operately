@@ -9769,6 +9769,11 @@ msgid "Couldn’t load more activities."
 msgstr "Não foi possível carregar mais atividades."
 
 #.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:125
+msgid "Couldn’t load more discussions."
+msgstr "Não foi possível carregar mais discussões."
+
+#.frontend
 #: assets/js/models/workMap/useWorkMapKpiPins.ts:83
 msgid "Couldn’t save KPI pins"
 msgstr "Não foi possível salvar os KPIs fixados"
@@ -13880,6 +13885,11 @@ msgid "Invalid activity cursor"
 msgstr "Cursor de atividade inválido"
 
 #.elixir
+#: lib/operately_web/api/spaces/list_discussions.ex:102
+msgid "Invalid discussion cursor"
+msgstr "Cursor de discussão inválido"
+
+#.elixir
 #: lib/operately/operations/company_adding.ex:247
 msgid "Invalid billing intent"
 msgstr "Intenção de faturamento inválida"
@@ -14879,6 +14889,11 @@ msgstr "Carregando itens"
 #: assets/js/features/Feed/index.tsx:105
 msgid "Loading more activities"
 msgstr "Carregando mais atividades"
+
+#.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:124
+msgid "Loading more discussions"
+msgstr "Carregando mais discussões"
 
 #.frontend
 #: ../turboui/src/ContentListState/index.tsx:23

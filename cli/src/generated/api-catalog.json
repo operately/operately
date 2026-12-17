@@ -42138,6 +42138,17 @@
           "optional": true,
           "nullable": true,
           "has_default": false
+        },
+        {
+          "default": null,
+          "name": "next_cursor",
+          "type": {
+            "name": "string",
+            "kind": "named"
+          },
+          "optional": false,
+          "nullable": true,
+          "has_default": false
         }
       ],
       "inputs": [
@@ -42184,12 +42195,34 @@
           "optional": true,
           "nullable": true,
           "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "paginate",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
+        },
+        {
+          "default": null,
+          "name": "cursor",
+          "type": {
+            "name": "string",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": true,
+          "has_default": false
         }
       ],
       "full_name": "spaces/list_discussions",
       "method": "GET",
       "namespace": "spaces",
-      "docstring": "Lists space discussions for a space."
+      "docstring": "Lists space discussions, with the caller's scheduled posts first.\n\nSet paginate to true for pages of 20. Pass next_cursor as cursor to continue.\nDrafts are returned separately on the first page only."
     },
     {
       "name": "list_members",
@@ -42334,12 +42367,23 @@
           "optional": false,
           "nullable": false,
           "has_default": false
+        },
+        {
+          "default": "false",
+          "name": "discussion_preview",
+          "type": {
+            "name": "boolean",
+            "kind": "named"
+          },
+          "optional": true,
+          "nullable": false,
+          "has_default": true
         }
       ],
       "full_name": "spaces/list_tools",
       "method": "GET",
       "namespace": "spaces",
-      "docstring": "Lists all tools and their contents for a space."
+      "docstring": "Lists all tools and their contents for a space.\nSet discussion_preview to true to return only the seven latest published discussions per board."
     },
     {
       "name": "publish_discussion",

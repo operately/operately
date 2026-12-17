@@ -92,3 +92,42 @@ it("rejects an unavailable discussion list even when the space is cached", async
     error.mockRestore();
   }
 });
+
+it("appends older discussions by cursor, preserves drafts, and reuses the loaded pages on return", async () => {
+  jest.mocked(axios.get).mockResolvedValue({
+    data: { space: { id: "space1" }, discussions: [{ id: "one" }], my_drafts: [{ id: "draft" }], next_cursor: "older" },
+  });
+  const inputs = await loader({ params: { id: "space1" } });
+  expect(inputs.discussionsInput).toMatchObject({ paginate: true });
+  jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
+  const { result, unmount } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(result.current.pagination.hasNextPage).toBe(true);
+
+  jest.mocked(axios.get).mockRejectedValueOnce(new Error("Offline"));
+  await act(async () => {
+    await result.current.pagination.onLoadMore();
+  });
+  await waitFor(() => expect(result.current.pagination.hasError).toBe(true));
+  expect(result.current.discussions.map((item) => item.id)).toEqual(["one"]);
+
+  jest
+    .mocked(axios.get)
+    .mockResolvedValue({ data: { discussions: [{ id: "two" }], my_drafts: [], next_cursor: null } });
+  await act(async () => {
+    await result.current.pagination.onLoadMore();
+  });
+  await waitFor(() => expect(result.current.pagination.hasNextPage).toBe(false));
+  expect(axios.get).toHaveBeenLastCalledWith(
+    "/api/v2/spaces/list_discussions",
+    expect.objectContaining({
+      params: expect.objectContaining({ space_id: "space1", paginate: true, cursor: "older" }),
+    }),
+  );
+  expect(result.current.myDrafts.map((item) => item.id)).toEqual(["draft"]);
+  unmount();
+
+  await loader({ params: { id: "space1" } });
+  const returned = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(returned.result.current.discussions.map((item) => item.id)).toEqual(["one", "two"]);
+  expect(axios.get).toHaveBeenCalledTimes(4);
+});

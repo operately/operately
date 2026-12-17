@@ -292,6 +292,34 @@ defmodule OperatelyWeb.Api.Spaces.ListToolsTest do
              }
     end
 
+    test "discussion previews keep the newest seven published messages per board", ctx do
+      ctx =
+        ctx
+        |> Factory.add_messages_board(:board1, :space)
+        |> Factory.add_messages_board(:board2, :space)
+        |> Factory.add_message(:other, :board2)
+        |> Factory.add_draft_message(:draft, :board1)
+
+      messages =
+        for day <- 1..9 do
+          message_fixture(ctx.creator.id, ctx.board1.id)
+          |> Ecto.Changeset.change(published_at: Operately.Time.days_ago(day))
+          |> Repo.update!()
+        end
+
+      inputs = %{space_id: Paths.space_id(ctx.space), discussion_preview: true}
+      assert {200, res} = query(ctx.conn, [:spaces, :list_tools], inputs)
+      boards = Map.new(res.tools.messages_boards, &{&1.id, &1.messages})
+      preview = boards[Paths.messages_board_id(ctx.board1)]
+      assert Enum.map(preview, & &1.id) == Enum.map(Enum.take(messages, 7), &Paths.message_id/1)
+      assert hd(preview).author == Serializer.serialize(ctx.creator)
+      assert hd(preview).comments_count == 0
+      assert Enum.map(boards[Paths.messages_board_id(ctx.board2)], & &1.id) == [Paths.message_id(ctx.other)]
+
+      assert {200, all} = query(ctx.conn, [:spaces, :list_tools], Map.delete(inputs, :discussion_preview))
+      assert length(Enum.find(all.tools.messages_boards, &(&1.id == Paths.messages_board_id(ctx.board1))).messages) == 9
+    end
+
     test "list resource hubs in position and creation order", ctx do
       [newer, older] = Enum.sort_by([ctx.hub1, ctx.hub2], & &1.id)
       newer |> Ecto.Changeset.change(position: 2, inserted_at: ~N[2021-01-01 00:00:00]) |> Repo.update!()

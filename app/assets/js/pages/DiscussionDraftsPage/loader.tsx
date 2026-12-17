@@ -4,7 +4,7 @@ import * as Pages from "@/components/Pages";
 
 export async function loader({ params }) {
   const spaceInput = { id: params.id, includePermissions: true };
-  const discussionsInput = { spaceId: params.id, includeAuthor: true, includeMyDrafts: true };
+  const discussionsInput = { spaceId: params.id, includeAuthor: true, includeMyDrafts: true, paginate: true };
   await Promise.all([Api.spaces.getQuery(spaceInput), Api.spaces.listDiscussionsQuery(discussionsInput)]);
 
   return { spaceInput, discussionsInput };

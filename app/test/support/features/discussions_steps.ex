@@ -18,6 +18,38 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> Factory.log_in_person(:author)
   end
 
+  step :given_a_long_discussion_history, ctx do
+    board = Operately.Messages.get_messages_board!(space_id: ctx.marketing_space.id)
+    ctx = Map.put(ctx, :board, board)
+
+    for index <- 1..41 do
+      ctx
+      |> Factory.add_message(:discussion, :board, title: "Discussion #{index}", creator: ctx.author)
+      |> Map.fetch!(:discussion)
+      |> Ecto.Changeset.change(published_at: Operately.Time.days_ago(index))
+      |> Repo.update!()
+    end
+
+    ctx
+  end
+
+  step :open_discussions_from_space, ctx do
+    Wallaby.Browser.resize_window(ctx.session, 1280, 720)
+
+    ctx
+    |> UI.visit(Paths.space_path(ctx.company, ctx.marketing_space))
+    |> UI.click(testid: "messages-tool")
+    |> UI.assert_has(testid: "discussions-page")
+  end
+
+  step :assert_discussion_count, ctx, count do
+    UI.assert_has(ctx, Wallaby.Query.css("[data-test-id^='discussion-list-item-']", count: count))
+  end
+
+  step :scroll_to_discussion, ctx, index do
+    UI.scroll_to(ctx, testid: "discussion-list-item-discussion-#{index}")
+  end
+
   step :given_comment_access_member, ctx do
     ctx
     |> Factory.add_space_member(:commenter, :marketing_space, permissions: :comment_access)

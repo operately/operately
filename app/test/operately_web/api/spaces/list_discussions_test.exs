@@ -136,6 +136,48 @@ defmodule OperatelyWeb.Api.Spaces.ListDiscussionsTest do
       assert Enum.at(res.discussions, 3).id == OperatelyWeb.Paths.message_id(ctx.message1)
     end
 
+    test "pages through scheduled and published discussions with tied timestamps", ctx do
+      scheduled_at = Time.days_from_now(1)
+      scheduled = for _ <- 1..21, do: message_fixture(ctx.creator.id, ctx.messages_board.id, state: :scheduled, scheduled_at: scheduled_at)
+      published = for _ <- 1..20, do: message_fixture(ctx.creator.id, ctx.messages_board.id)
+      Enum.each(published, &update_published_at(&1, ctx.message.published_at))
+      draft = message_fixture(ctx.creator.id, ctx.messages_board.id, state: :draft)
+      inputs = %{space_id: Paths.space_id(ctx.space), paginate: true, include_my_drafts: true}
+
+      assert {200, first} = query(ctx.conn, [:spaces, :list_discussions], inputs)
+      assert length(first.discussions) == 20
+      assert Enum.map(first.my_drafts, & &1.id) == [Paths.message_id(draft)]
+      assert {200, second} = query(ctx.conn, [:spaces, :list_discussions], Map.put(inputs, :cursor, first.next_cursor))
+      assert length(second.discussions) == 20
+      assert second.my_drafts == []
+      assert {200, last} = query(ctx.conn, [:spaces, :list_discussions], Map.put(inputs, :cursor, second.next_cursor))
+      assert length(last.discussions) == 2
+      assert last.next_cursor == nil
+
+      expected = Enum.sort_by(scheduled, & &1.id, :desc) ++ Enum.sort_by([ctx.message | published], & &1.id, :desc)
+      assert Enum.map(first.discussions ++ second.discussions ++ last.discussions, & &1.id) == Enum.map(expected, &Paths.message_id/1)
+
+      assert {200, all} = query(ctx.conn, [:spaces, :list_discussions], %{space_id: inputs.space_id})
+      assert length(all.discussions) == 42
+      assert all.next_cursor == nil
+    end
+
+    test "a full final page has no cursor, even if the preceding discussion is deleted", ctx do
+      messages = for _ <- 1..39, do: message_fixture(ctx.creator.id, ctx.messages_board.id)
+      Enum.each(messages, &update_published_at(&1, ctx.message.published_at))
+      inputs = %{space_id: Paths.space_id(ctx.space), paginate: true}
+      assert {200, first} = query(ctx.conn, [:spaces, :list_discussions], inputs)
+      {newer, older} = Enum.sort_by([ctx.message | messages], & &1.id, :desc) |> Enum.split(20)
+      Operately.Repo.delete!(List.last(newer))
+      assert {200, last} = query(ctx.conn, [:spaces, :list_discussions], Map.put(inputs, :cursor, first.next_cursor))
+      assert Enum.map(last.discussions, & &1.id) == Enum.map(older, &Paths.message_id/1)
+      assert last.next_cursor == nil
+    end
+
+    test "rejects an invalid cursor", ctx do
+      assert {400, _} = query(ctx.conn, [:spaces, :list_discussions], %{space_id: Paths.space_id(ctx.space), paginate: true, cursor: "bogus"})
+    end
+
     test "with no includes", ctx do
       assert {200, res} = query(ctx.conn, [:spaces, :list_discussions], %{space_id: Paths.space_id(ctx.space)})
 

@@ -10,7 +10,7 @@ export async function loader({ params }) {
     includeUnreadNotifications: true,
     includePermissions: true,
   };
-  const toolsInput = { spaceId: params.id };
+  const toolsInput = { spaceId: params.id, discussionPreview: true };
 
   await Promise.all([Api.spaces.getQuery(spaceInput), Api.spaces.listToolsQuery(toolsInput)]);
 

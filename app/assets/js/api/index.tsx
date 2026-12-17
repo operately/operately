@@ -4719,11 +4719,14 @@ export interface SpacesListDiscussionsInput {
   includeAuthor?: boolean | null;
   includeCommentsCount?: boolean | null;
   includeMyDrafts?: boolean | null;
+  paginate?: boolean;
+  cursor?: string | null;
 }
 
 export interface SpacesListDiscussionsResult {
   discussions: Discussion[];
   myDrafts?: Discussion[] | null;
+  nextCursor: string | null;
 }
 
 export interface SpacesListMembersInput {
@@ -4747,6 +4750,7 @@ export interface SpacesListTasksResult {
 
 export interface SpacesListToolsInput {
   spaceId: Id;
+  discussionPreview?: boolean;
 }
 
 export interface SpacesListToolsResult {

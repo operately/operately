@@ -9324,6 +9324,11 @@ msgid "Couldn’t load more activities."
 msgstr ""
 
 #.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:125
+msgid "Couldn’t load more discussions."
+msgstr ""
+
+#.frontend
 #: assets/js/models/workMap/useWorkMapKpiPins.ts:83
 msgid "Couldn’t save KPI pins"
 msgstr ""
@@ -13198,6 +13203,11 @@ msgid "Invalid activity cursor"
 msgstr ""
 
 #.elixir
+#: lib/operately_web/api/spaces/list_discussions.ex:102
+msgid "Invalid discussion cursor"
+msgstr ""
+
+#.elixir
 #: lib/operately/operations/company_adding.ex:247
 msgid "Invalid billing intent"
 msgstr ""
@@ -14141,6 +14151,11 @@ msgstr ""
 #: ../turboui/src/InfiniteScroll/index.tsx:108
 #: assets/js/features/Feed/index.tsx:105
 msgid "Loading more activities"
+msgstr ""
+
+#.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:124
+msgid "Loading more discussions"
 msgstr ""
 
 #.frontend

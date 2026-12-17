@@ -10,6 +10,8 @@ export interface InfiniteScrollProps {
   isFetchingNextPage?: boolean;
   hasError?: boolean;
   loadingIndicator?: React.ReactNode;
+  loadingLabel?: string;
+  errorMessage?: string;
   /** Return false when a request cannot start yet and the same page should remain eligible. */
   onLoadMore: () => Promise<unknown> | false;
   children: (targetRef: React.RefCallback<HTMLDivElement>) => React.ReactNode;
@@ -17,7 +19,13 @@ export interface InfiniteScrollProps {
 
 export function InfiniteScroll(props: InfiniteScrollProps) {
   const { t } = useTranslation();
-  const [target, setTarget] = React.useState<HTMLDivElement | null>(null);
+  // A new page can render before its ref is attached. Never check the previous row against the new key.
+  const [observed, setObserved] = React.useState<{ key: string; node: HTMLDivElement } | null>(null);
+  const target = observed?.key === props.observationKey ? observed.node : null;
+  const targetRef = React.useCallback(
+    (node: HTMLDivElement | null) => setObserved(node ? { key: props.observationKey, node } : null),
+    [props.observationKey],
+  );
   const [reachedKey, setReachedKey] = React.useState<string | null>(null);
   const [failedKey, setFailedKey] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState(false);
@@ -104,17 +112,20 @@ export function InfiniteScroll(props: InfiniteScrollProps) {
 
   return (
     <>
-      {props.children(setTarget)}
+      {props.children(targetRef)}
       {(props.isFetchingNextPage || pending) &&
         (props.loadingIndicator ?? (
           <div className="py-4">
-            <ContentListSkeleton label={t("Loading more activities")} testId="feed-loading-more" />
+            <ContentListSkeleton
+              label={props.loadingLabel ?? t("Loading more activities")}
+              testId="feed-loading-more"
+            />
           </div>
         ))}
       {failed && (
         <div className="py-4 flex items-center gap-3" data-test-id="feed-pagination-error">
           <span role="alert" className="text-sm text-content-dimmed">
-            {t("Couldn’t load more activities.")}
+            {props.errorMessage ?? t("Couldn’t load more activities.")}
           </span>
           <SecondaryButton size="xs" onClick={loadMore} disabled={props.isFetching || pending} testId="feed-retry">
             {t("Try again")}
