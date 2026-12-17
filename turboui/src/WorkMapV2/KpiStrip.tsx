@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 import type { WorkMapKpi } from "../ApiTypes";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import type { FormattedTimePreferences } from "../FormattedTime";
-import { BlackLink, DimmedActionLink, DimmedLink, Link } from "../Link";
+import { BlackLink, DimmedActionLink, Link } from "../Link";
 import { IconChartLine, IconChevronRight } from "../icons";
 import { KpiFormattingProvider, KpiDate, useKpiFormatting } from "../SpaceKpisPage/formatting";
 import { KpiSparkline } from "../SpaceKpisPage/KpiSparkline";
 import { fromIsoDate } from "../SpaceKpisPage/utils";
 import type { KpiPinChange } from "./kpiPins";
+import { Menu, MenuLinkItem } from "../Menu";
 import { PinManager } from "./PinManager";
 
 export interface WorkMapKpiStrip {
@@ -19,7 +20,7 @@ export interface WorkMapKpiStrip {
   error: boolean;
   retry: () => void;
   allPath?: string;
-  createPath?: string;
+  createSpaces: { id: string; name: string; path: string }[];
   detailPath: (kpi: WorkMapKpi) => string;
   search: (input: { query: string; offset: number } | null) => void;
   results: WorkMapKpi[];
@@ -49,16 +50,25 @@ export function KpiStrip({
       {t("KPIs")}
     </>
   );
-  const labelClass = "inline-flex items-center gap-2 text-sm font-semibold text-link-base underline";
+  const empty = !data.error && !data.loading && displayedKpis.length === 0;
+  const labelClass = empty
+    ? "inline-flex items-center gap-[7px] font-semibold !text-content-base underline"
+    : "inline-flex items-center gap-2 text-sm font-semibold text-link-base underline";
   const actionClass = "ml-auto inline-flex shrink-0 items-center gap-2 px-2 py-1 text-sm font-medium";
 
   return (
     <KpiFormattingProvider value={preferences}>
       <section
         aria-label={t("KPIs")}
-        className="flex flex-wrap items-center gap-y-2 border-b border-surface-outline bg-surface-dimmed px-4 py-3 sm:min-h-[60px] sm:flex-nowrap sm:px-7 sm:py-2 dark:bg-[#212329]"
+        className={`flex flex-wrap items-center border-b border-surface-outline bg-surface-dimmed px-4 sm:px-7 dark:bg-[#212329] ${empty ? "min-h-10 gap-x-3.5 gap-y-1 py-1 text-[13px] leading-[18px]" : "gap-y-2 py-3 sm:min-h-[60px] sm:flex-nowrap sm:py-2"}`}
       >
-        <div className="shrink-0 border-r border-surface-outline pr-5 sm:min-w-[102px]">
+        <div
+          className={
+            empty
+              ? "flex items-center gap-3.5 after:h-4 after:border-r after:border-surface-outline"
+              : "shrink-0 border-r border-surface-outline pr-5 sm:min-w-[102px]"
+          }
+        >
           {data.allPath ? (
             <Link to={data.allPath} className={labelClass}>
               {title}
@@ -68,9 +78,11 @@ export function KpiStrip({
               {title}
             </UnstyledButton>
           )}
-          <div className="text-xs text-content-dimmed">
-            {spaceName ? t("{{name}} space", { name: spaceName }) : t("Across spaces")}
-          </div>
+          {!empty && (
+            <div className="text-xs text-content-dimmed">
+              {spaceName ? t("{{name}} space", { name: spaceName }) : t("Across spaces")}
+            </div>
+          )}
         </div>
 
         {data.error ? (
@@ -93,9 +105,10 @@ export function KpiStrip({
                 ))}
               </div>
             ) : (
-              <div className="order-last w-full text-sm text-content-dimmed sm:order-none sm:w-auto sm:min-w-0 sm:flex-1 sm:px-4">
-                {t("No KPIs yet. Track a number over time, like weekly active teams.")}
-              </div>
+              <>
+                <span className="text-content-dimmed">{t("No KPIs yet.")}</span>
+                <CreateKpi spaces={data.createSpaces} />
+              </>
             )}
             {displayedKpis.length > 0 && data.save && (
               <DimmedActionLink
@@ -106,11 +119,6 @@ export function KpiStrip({
               >
                 {data.pins.length ? t("Manage pins") : t("Pin KPIs")} <IconChevronRight size={15} />
               </DimmedActionLink>
-            )}
-            {displayedKpis.length === 0 && data.createPath && (
-              <DimmedLink to={data.createPath} underline="never" className={actionClass}>
-                {t("Create a KPI")} <IconChevronRight size={15} aria-hidden="true" />
-              </DimmedLink>
             )}
           </>
         )}
@@ -160,5 +168,36 @@ function KpiSummary({ kpi, href }: { kpi: WorkMapKpi; href: string }) {
         </>
       )}
     </BlackLink>
+  );
+}
+
+function CreateKpi({ spaces }: { spaces: WorkMapKpiStrip["createSpaces"] }) {
+  const { t } = useTranslation();
+  const [first] = spaces;
+  if (!first) return null;
+  const label = t("Create a KPI");
+  if (spaces.length === 1)
+    return (
+      <Link
+        to={first.path}
+        className="inline-flex min-h-[30px] items-center font-medium dark:text-blue-300"
+        underline="hover"
+      >
+        {label}
+      </Link>
+    );
+  return (
+    <Menu
+      triggerLabel={label}
+      align="start"
+      triggerClassName="min-h-[30px] !p-0 !text-[13px] !leading-[18px] !text-link-base dark:!text-blue-300 hover:underline [&>svg]:hidden"
+      headerContent={t("Select a space")}
+    >
+      {spaces.map((space) => (
+        <MenuLinkItem key={space.id} to={space.path} testId={`create-kpi-in-${space.id}`}>
+          {space.name}
+        </MenuLinkItem>
+      ))}
+    </Menu>
   );
 }

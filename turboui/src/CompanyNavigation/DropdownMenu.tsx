@@ -52,7 +52,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
   }, [props.children]);
 
   const triggerClassName = classNames(
-    "font-semibold whitespace-nowrap",
+    "text-sm font-medium whitespace-nowrap",
     "flex items-center gap-1",
     "cursor-pointer",
     "group",
@@ -69,7 +69,7 @@ export function DropdownMenu(props: DropdownMenuProps) {
       <Popover.Trigger asChild>
         <div className={triggerClassName} data-test-id={props.testId} title={props.title}>
           {React.createElement(props.icon, { size: 16 })}
-          <div className="font-semibold">{props.name}</div>
+          <div>{props.name}</div>
           {props.showDropdownIcon && <IconChevronDown size={16} />}
         </div>
       </Popover.Trigger>

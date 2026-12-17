@@ -18,7 +18,7 @@
 
 ## About Operately
 
-![hero](github-screenshot.jpg)
+![Summit Coffee’s Work Map shows club membership, weekly sales, and on-time delivery above the goals and projects each team owns.](github-screenshot.png)
 
 Operately helps owners and management teams of growing businesses see how the business is performing, agree on what matters, and keep important work moving—without chasing every update.
 

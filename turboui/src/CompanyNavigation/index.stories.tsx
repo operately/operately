@@ -24,7 +24,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
-  args: defaultProps,
+  args: { ...defaultProps, activeSection: "home" },
 };
 
 const northlineAccount: CompanyNavigation.Person = {

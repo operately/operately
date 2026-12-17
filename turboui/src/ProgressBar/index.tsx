@@ -20,6 +20,7 @@ export function ProgressBar({ progress, status, size = "md", showLabel = false }
   // Determine height based on size
   const heightClass = match(size)
     .with("sm", () => "h-1")
+    .with("compact", () => "h-1.5")
     .with("lg", () => "h-3")
     .with("md", () => "h-2")
     .exhaustive();

@@ -1,9 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { AvatarWithName } from "../Avatar/AvatarWithName";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { DateDisplay } from "../DateField";
-import { parseDate } from "../utils/time";
+import { isOverdue, parseDate } from "../utils/time";
 import FormattedTime, { type FormattedTimePreferences } from "../FormattedTime";
 import { IconChevronDown, IconChevronRight, IconChevronUp, IconGoal, IconProject } from "../icons";
 import { BlackLink, DimmedLink } from "../Link";
@@ -12,7 +11,7 @@ import { StatusBadge } from "../StatusBadge";
 import { formatNumber } from "../utils/formatting";
 import type { WorkMapColumn, WorkMapSort } from "../ApiTypes";
 import type { VisibleRow, WorkMapViewState, WorkMapV2Item } from "./filterWorkMap";
-import { DueDateEditor, PersonEditor, type ItemEditing } from "./ItemFields";
+import { DueDateEditor, MapPerson, PersonEditor, type ItemEditing } from "./ItemFields";
 import type { tableLayout } from "./tableLayout";
 
 type TableSorting = Pick<WorkMapViewState, "sort" | "reverseSort"> & { onSort: (sort: WorkMapSort) => void };
@@ -59,14 +58,14 @@ export function Table({
   const labels = columnLabels(t, showCompletionDate);
   const { phone, visibleColumns, widths } = layout;
   return (
-    <div className="overflow-x-auto">
+    <div>
       <table className="w-full table-fixed border-collapse text-left text-sm">
         <colgroup>
           {visibleColumns.map((c) => (
             <col key={c} style={{ width: widths[c] }} />
           ))}
         </colgroup>
-        <thead className="h-9 border-b border-surface-outline bg-surface-dimmed text-xs text-content-dimmed dark:bg-[#282b32]">
+        <thead className="sticky top-0 z-10 h-9 border-b border-surface-outline bg-surface-dimmed text-xs text-content-dimmed dark:bg-[#282b32]">
           <tr>
             {visibleColumns.map((column) => (
               <ColumnHeader
@@ -81,19 +80,19 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row) => {
-            const showDetails = !row.contextOnly || row.item.state === "closed";
+            const showDetails = !row.contextOnly || (!row.outsideSpace && row.item.state === "closed");
             return (
               <tr
                 key={row.item.id}
                 {...organize?.rowProps(row)}
-                className={`group/row h-[46px] border-b border-surface-outline ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#25272d]" : ""}`}
+                className={`group/row h-[46px] border-b border-surface-outline/70 dark:border-[#303138] ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#272931]" : ""}`}
               >
                 <th
                   scope="row"
                   colSpan={showDetails ? 1 : visibleColumns.length}
                   className="px-1 py-1 pl-2 text-left font-normal sm:pr-3 md:pl-4"
                 >
-                  <div className="flex items-center gap-1">
+                  <div className="relative flex items-center gap-1">
                     {organize?.controls(row)}
                     <RowName row={row} onToggle={onToggle} compact={phone} />
                     {!row.contextOnly && quickAdd?.(row.item)}
@@ -189,14 +188,14 @@ export function RowName({
 }) {
   const { t } = useTranslation();
   const { item, children, expanded, depth } = row;
-  const indentation = depth * 20;
+  const indentation = depth * (compact ? 14 : 24);
   const ItemIcon = item.type === "goal" ? IconGoal : IconProject;
-  const NameLink = item.state === "closed" ? DimmedLink : BlackLink;
+
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
 
   return (
     <div
-      className={`flex min-w-0 items-center ${compact ? "gap-1" : "gap-2"}`}
+      className={`flex min-w-0 items-center ${row.outsideSpace ? "w-full" : ""} ${compact ? "gap-1" : "gap-2"}`}
       style={{ paddingInlineStart: compact ? `min(${indentation}px, 25%)` : indentation }}
     >
       {children.length ? (
@@ -209,17 +208,22 @@ export function RowName({
           <Chevron size={14} />
         </UnstyledButton>
       ) : (
-        <span className="w-4 shrink-0" />
+        <span className="hidden w-4 shrink-0 sm:block" />
       )}
       <ItemIcon size={compact ? 18 : 23} className="shrink-0" />
-      <NameLink
+      <BlackLink
         to={item.itemPath}
         underline="hover"
         title={item.name}
-        className={compact ? "min-w-0 [overflow-wrap:anywhere]" : "truncate"}
+        className={`${compact ? "min-w-0 text-[13px] [overflow-wrap:anywhere]" : "truncate"} ${item.type === "goal" ? "font-semibold" : ""}`}
       >
-        {item.state === "closed" ? <s className="decoration-[0.5px]">{item.name}</s> : item.name}
-      </NameLink>
+        {item.name}
+      </BlackLink>
+      {row.outsideSpace && item.space && (
+        <span className="shrink-0 max-w-[50%] truncate text-xs text-content-dimmed" title={item.space.name}>
+          {t("Parent goal · {{space}}", { space: item.space.name })}
+        </span>
+      )}
     </div>
   );
 }
@@ -262,7 +266,11 @@ function Detail({
             "—"
           ) : (
             <div className="w-[70px]">
-              <ProgressBar progress={item.progress} status={item.status === "outdated" ? undefined : item.status} />
+              <ProgressBar
+                size="compact"
+                progress={item.progress}
+                status={item.status === "outdated" ? undefined : item.status}
+              />
               <span className="sr-only">
                 {formatNumber(item.progress / 100, preferences.locale, { style: "percent" })}
               </span>
@@ -277,7 +285,16 @@ function Detail({
       const dueDate = item.timeframe?.contextualEndDate;
       const calendarDate = parseDate(dueDate?.date);
       const date = dueDate && calendarDate ? { ...dueDate, date: calendarDate } : null;
-      const value = <DateDisplay date={date} locale={preferences.locale} placeholder="—" />;
+      const overdue = item.state === "active" && date && isOverdue(date.date, preferences.timezone);
+      const value = (
+        <span
+          className={overdue ? "font-medium text-content-error dark:text-[#ff9694]" : undefined}
+          title={overdue ? t("Overdue") : undefined}
+        >
+          {overdue && <span className="sr-only">{t("Overdue")} </span>}
+          <DateDisplay date={date} locale={preferences.locale} placeholder="—" />
+        </span>
+      );
       const canEdit = editing?.canEditDueDate(item.id) && !(closed && item.type === "goal");
       return (
         <td className={`px-3 text-[13px] text-content-dimmed ${closed && calendarDate ? "line-through" : ""}`}>
@@ -314,13 +331,7 @@ function Detail({
           {editing?.canEditPeople(item.id) ? (
             <PersonEditor item={item} role={column} editing={editing} />
           ) : person ? (
-            <AvatarWithName
-              person={person}
-              link={path ?? undefined}
-              size="tiny"
-              nameFormat="short"
-              className={closed ? "text-content-dimmed" : undefined}
-            />
+            <MapPerson person={person} link={path ?? undefined} closed={closed} />
           ) : (
             "—"
           )}

@@ -6,7 +6,11 @@ import { logOutAndRedirect } from "@/routes/auth";
 import CompanyLayout from "./index";
 
 jest.mock("turboui", () => ({ CompanyNavigation: jest.fn(() => null) }));
-jest.mock("react-router", () => ({ Outlet: () => null, useNavigate: () => jest.fn() }));
+jest.mock("react-router", () => ({
+  Outlet: () => null,
+  useLocation: () => ({ pathname: "/path" }),
+  useNavigate: () => jest.fn(),
+}));
 jest.mock("./MemberOnboarding", () => ({ MemberOnboarding: () => null }));
 jest.mock("./contactUsLink", () => ({ contactUsLink: () => "mailto:support@operately.com" }));
 jest.mock("./KeyboardShortcutsModal", () => ({

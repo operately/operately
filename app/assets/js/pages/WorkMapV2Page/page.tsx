@@ -40,7 +40,7 @@ function ReadyPage({ data }: { data: NonNullable<ReturnType<typeof useLoadedData
   defaults.columns = normalizeColumns(defaults.columns);
   const view = readView(search, defaults, readFilters(search));
 
-  const kpis = useKpiStrip(company, space, settings.canEdit, view.showKpis);
+  const kpis = useKpiStrip(space, settings.canEdit, view.showKpis);
 
   return (
     <WorkMapV2Page

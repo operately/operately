@@ -28,7 +28,7 @@ export type ProgressBarStatus =
   | "achieved"
   | "missed"
 
-export type ProgressBarSize = "sm" | "md" | "lg";
+export type ProgressBarSize = "sm" | "compact" | "md" | "lg";
 
 export interface ProgressBarProps {
   progress: number;
