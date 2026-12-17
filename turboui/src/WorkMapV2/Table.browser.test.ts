@@ -108,17 +108,18 @@ test("table headers and the Display menu select the same Work Map sort", async (
   assert.equal(await progress.getAttribute("aria-sort"), "descending");
 });
 
-test("Work Map status badges have a visible border", async () => {
+test("Work Map status badges use a fill without an outline or shadow", async () => {
   const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
   await page.goto(url.href);
 
   const badge = page.locator('[data-test-id="work-map-status"] > span').first();
-  const { color, width } = await badge.evaluate((element) => {
+  const { color, width, shadow } = await badge.evaluate((element) => {
     const style = getComputedStyle(element);
-    return { color: style.borderTopColor, width: style.borderTopWidth };
+    return { color: style.backgroundColor, width: style.borderTopWidth, shadow: style.boxShadow };
   });
 
-  assert.ok(parseFloat(width) > 0);
+  assert.equal(width, "0px");
+  assert.equal(shadow, "none");
   assert.notEqual(color, "rgba(0, 0, 0, 0)");
 });
 
@@ -168,7 +169,91 @@ test("phone filters stay in one toolbar row as selections change", async () => {
   await page.locator('[data-test-id="cancel-organize"]').waitFor();
 });
 
-test("Work Map child rows use the previous map's 20 px indent", async () => {
+test("narrow screens keep room for the goal name and sticky headings", async () => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  await page.goto(
+    new URL("iframe.html?id=pages-work-map-v2--empty-kpi-strip&viewMode=story", process.env.TARGET_URL).href,
+  );
+  const table = page.getByRole("table");
+  const goal = table.getByRole("rowheader").first().getByRole("link");
+  const box = await goal.boundingBox();
+  assert.ok(box && box.width > 80);
+  const header = table.getByRole("columnheader").first();
+  await table.getByRole("rowheader").last().scrollIntoViewIfNeeded();
+  assert.ok(await header.evaluate((el) => el.getBoundingClientRect().top >= 0));
+});
+
+test("the empty KPI strip keeps its links and message on the same baseline", async () => {
+  await page.setViewportSize({ width: 1552, height: 800 });
+  await page.goto(
+    new URL("iframe.html?id=pages-work-map-v2--empty-kpi-strip&viewMode=story", process.env.TARGET_URL).href,
+  );
+  const strip = page.getByRole("region", { name: "KPIs" });
+  await strip.getByRole("button").waitFor();
+  const [link, message, trigger] = await Promise.all([
+    strip.getByRole("link").boundingBox(),
+    strip.getByText("No KPIs yet.", { exact: true }).boundingBox(),
+    strip.getByRole("button").boundingBox(),
+  ]);
+  assert.ok(link && message && trigger);
+  assert.equal(link.y, message.y);
+  assert.equal(link.height, message.height);
+  assert.equal(trigger.y + trigger.height / 2, message.y + message.height / 2);
+  assert.equal(trigger.x - message.x - message.width, 14);
+  assert.equal(
+    await strip.getByRole("button").evaluate((el) => getComputedStyle(el).lineHeight),
+    `${message.height}px`,
+  );
+});
+
+test("milestones at the start of the week stay clear of continuation arrows", async () => {
+  const timeline = await page.context().newPage();
+  try {
+    await timeline.clock.setFixedTime(new Date("2026-11-18T12:00:00Z"));
+    await timeline.goto(
+      new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL).href,
+    );
+    await timeline.getByRole("button", { name: "Timeline", exact: true }).click();
+    await timeline.getByRole("button", { name: "Months" }).click();
+    await timeline.getByRole("menuitem", { name: "Weeks" }).click();
+    const bar = timeline.locator('[aria-label^="Custom automations ·"]');
+    await bar.locator('[aria-label^="Beta ·"]').waitFor();
+    assert.equal(await bar.locator("svg").count(), 0);
+  } finally {
+    await timeline.close();
+  }
+});
+
+test("quarters span New Year and keep short bars readable by keyboard", async () => {
+  const timeline = await page.context().newPage();
+  try {
+    await timeline.setViewportSize({ width: 1440, height: 800 });
+    await timeline.clock.setFixedTime(new Date("2026-12-17T12:00:00Z"));
+    await timeline.goto(
+      new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL).href,
+    );
+    await timeline.getByRole("button", { name: "Timeline", exact: true }).click();
+    await timeline.getByRole("button", { name: "Months" }).click();
+    await timeline.getByRole("menuitem", { name: "Quarters" }).click();
+    const range = timeline.getByText(/Jul 2026.*Jun 2027/);
+    await range.waitFor({ timeout: 5000 });
+    const bar = timeline.locator('[aria-label^="GitHub Enterprise ·"]');
+    assert.equal(await bar.getByText("GitHub Enterprise").isVisible(), false);
+    await bar.focus();
+    await timeline
+      .getByRole("tooltip")
+      .filter({ hasText: /GitHub Enterprise.*Nov.*Dec/ })
+      .waitFor({ timeout: 4000 });
+    await timeline.getByRole("button", { name: "Next", exact: true }).click();
+    await range.waitFor({ state: "detached", timeout: 4000 });
+    await timeline.getByRole("button", { name: "Today" }).click();
+    await range.waitFor({ timeout: 4000 });
+  } finally {
+    await timeline.close();
+  }
+});
+
+test("Work Map child rows have a 24 px desktop indent", async () => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
   await page.goto(url.href);
@@ -179,7 +264,7 @@ test("Work Map child rows use the previous map's 20 px indent", async () => {
   const child = await names.nth(1).getByRole("link").boundingBox();
 
   assert.ok(parent && child);
-  assert.equal(child.x - parent.x, 20);
+  assert.equal(child.x - parent.x, 24);
 });
 
 test.each([375, 1280])("Status adapts to visible check-ins while Progress stays in place at %i px", async (width) => {
@@ -250,7 +335,7 @@ test("the Work Map table fits the viewport and keeps progress tracks aligned", a
     assert.ok(tracks.length > 1);
     for (const { width, height } of tracks) {
       assert.equal(width, 70);
-      assert.equal(height, 8);
+      assert.equal(height, 6);
     }
 
     const percentageLabels = table.getByText(/^\d+%$/);

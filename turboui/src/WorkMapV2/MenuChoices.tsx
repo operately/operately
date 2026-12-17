@@ -15,14 +15,17 @@ export function ChoiceGroup({
       <Group aria-label={label}>
         <Label className="flex items-baseline justify-between gap-2 px-3 font-semibold">
           {label}
-          {valueLabel && <span className="text-xs font-normal text-content-subtle">{valueLabel}</span>}
+          {valueLabel && <span className="text-xs font-normal text-content-dimmed">{valueLabel}</span>}
         </Label>
         {children}
         <MenuSeparator />
       </Group>
     );
   return (
-    <SubMenu label={label} valueLabel={valueLabel}>
+    <SubMenu
+      label={label}
+      valueLabel={valueLabel && <span className="text-[13px] text-content-dimmed">{valueLabel}</span>}
+    >
       {children}
     </SubMenu>
   );

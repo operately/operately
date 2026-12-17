@@ -31,7 +31,7 @@ import { Bell } from "./Bell";
 import { CompanyDropdown } from "./CompanyDropdown";
 import { HelpDropdown } from "./HelpDropdown";
 import { NewDropdown } from "./NewDropdown";
-import { Review } from "./Review";
+import { CountBadge } from "./CountBadge";
 import {
   CompanyNavigationLinks,
   CompanyNavigationPerson,
@@ -257,25 +257,38 @@ function DesktopNavigation(props: CompanyNavigationProps) {
           </div>
 
           <div className="flex items-center gap-1 lg:gap-2.5 border-l border-surface-outline px-4">
-            <SectionLink to={links.home} icon={IconHome2}>
+            <SectionLink active={props.activeSection === "home"} to={links.home} icon={<IconHome2 size={16} />}>
               {t("Home")}
             </SectionLink>
 
             <SectionLink
+              active={props.activeSection === "workMap"}
               to={links.workMap}
-              icon={workMapV2Enabled ? IconSitemap : IconBuildingEstate}
+              icon={workMapV2Enabled ? <IconSitemap size={16} /> : <IconBuildingEstate size={16} />}
               testId="company-work-map-link"
             >
               {workMapV2Enabled ? t("Work Map") : t("Company", { context: "navigation" })}
             </SectionLink>
 
-            <SectionLink to={links.profile} icon={IconBriefcase}>
+            <SectionLink
+              active={props.activeSection === "profile"}
+              to={links.profile}
+              icon={<IconBriefcase size={16} />}
+            >
               {t("My work")}
             </SectionLink>
           </div>
 
           <div className="border-l border-surface-outline pl-4">
-            <Review path={links.review} count={props.reviewCount} />
+            <SectionLink
+              active={props.activeSection === "review"}
+              to={links.review}
+              testId="review-link"
+              icon={<IconCoffee size={20} className="mb-[3px]" />}
+            >
+              {t("Review")}
+              <CountBadge count={props.reviewCount} rightOffset={3} testId="review-link-count" />
+            </SectionLink>
           </div>
         </div>
 
@@ -308,21 +321,24 @@ function DesktopNavigation(props: CompanyNavigationProps) {
 }
 
 interface SectionLinkProps {
+  active: boolean;
   to: string;
-  icon: React.ComponentType<{ size?: number }>;
+  icon: React.ReactNode;
   children: React.ReactNode;
   testId?: string;
 }
 
-function SectionLink({ to, children, icon: Icon, testId }: SectionLinkProps) {
+function SectionLink({ active, to, children, icon, testId }: SectionLinkProps) {
   return (
     <DivLink
       to={to}
-      className="font-semibold flex items-center gap-1 cursor-pointer group hover:bg-surface-base px-1.5 py-0.5 rounded whitespace-nowrap"
+      aria-current={active ? "page" : undefined}
+      className="relative flex items-center gap-1 text-sm font-medium cursor-pointer group hover:bg-surface-base px-1.5 py-0.5 rounded whitespace-nowrap"
       testId={testId}
     >
-      <Icon size={16} />
+      {icon}
       {children}
+      {active && <span aria-hidden className="absolute inset-x-1 -bottom-2.5 h-0.5 bg-link-base" />}
     </DivLink>
   );
 }
