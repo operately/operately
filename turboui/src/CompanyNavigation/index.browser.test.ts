@@ -10,9 +10,9 @@ function storyUrl(story: string) {
   return url.href;
 }
 
-test("the pilot navbar shows the Work Map link with a hierarchy icon on desktop and mobile", async () => {
+test("the navbar shows the Work Map link with a hierarchy icon on desktop and mobile", async () => {
   await page.setViewportSize({ width: 1440, height: 805 });
-  await page.goto(storyUrl("work-map-pilot"));
+  await page.goto(storyUrl("default"));
 
   const workMapIcon = page.getByRole("link", { name: "Work Map", exact: true }).locator("svg.tabler-icon-sitemap");
   await workMapIcon.waitFor();

@@ -1,4 +1,3 @@
-import { workMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { MemberOnboarding } from "./MemberOnboarding";
 import { contactUsLink } from "./contactUsLink";
 import * as React from "react";
@@ -112,7 +111,6 @@ function Navigation({
     },
     companyName: company.name,
     companyCount: companiesData?.companies.length,
-    workMapV2Enabled: workMapV2Enabled(company),
     isSiteAdmin: accountData?.account.siteAdmin ?? false,
     me: {
       id: me.id,

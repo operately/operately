@@ -66,10 +66,6 @@ export const DesktopAccounts: Story = {
   ],
 };
 
-export const WorkMapPilot: Story = {
-  args: { ...defaultProps, workMapV2Enabled: true },
-};
-
 export const ZeroCounts: Story = {
   args: {
     ...defaultProps,

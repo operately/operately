@@ -54,7 +54,6 @@ export interface CompanyNavigationProps {
   me: CompanyNavigationPerson;
   links: CompanyNavigationLinks;
   activeSection?: "home" | "workMap" | "profile" | "review";
-  workMapV2Enabled?: boolean;
   canViewCompanyDirectory: boolean;
   canAddGoal: boolean;
   canAddProject: boolean;

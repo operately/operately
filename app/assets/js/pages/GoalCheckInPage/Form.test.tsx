@@ -46,7 +46,6 @@ jest.mock("@/models/goalCheckIns", () => ({
   useEditGoalProgressUpdate: () => ({ mutateAsync: mockEdit }),
   usePostGoalProgressUpdate: () => ({}),
 }));
-jest.mock("@/hooks/useWorkMapV2Enabled", () => ({ useWorkMapV2Enabled: () => false }));
 jest.mock("@/hooks/useScheduleFlow", () => ({ useScheduleFlow: () => ({}) }));
 
 function renderForm() {

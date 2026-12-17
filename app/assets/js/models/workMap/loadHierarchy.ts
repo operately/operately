@@ -1,18 +1,17 @@
 import Api, { type WorkMapsGetSettingsInput } from "@/api";
 import { queryClient } from "@/api/queryClient";
 
-// Both route versions use these inputs so preloading the usual URL also warms the pilot.
 export async function loadCompanyWorkMap() {
   const workMapInput = { includeReviewer: true };
   await Api.companies.getWorkMapQuery(workMapInput);
   return { workMapInput, spaceInput: null };
 }
 
-export async function loadSpaceWorkMap(id: string, includeCrossSpaceParents = false) {
+export async function loadSpaceWorkMap(id: string) {
   const workMapInput = {
     spaceId: id,
     includeReviewer: true,
-    ...(includeCrossSpaceParents && { includeCrossSpaceParents }),
+    includeCrossSpaceParents: true,
   };
   const spaceInput = { id, includeAccessLevels: true, includePermissions: true };
   await Promise.all([Api.companies.getWorkMapQuery(workMapInput), Api.spaces.getQuery(spaceInput)]);
