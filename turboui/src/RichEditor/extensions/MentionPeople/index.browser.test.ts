@@ -4,7 +4,11 @@ import type { Page } from "playwright";
 declare const page: Page;
 
 it("keeps typing after a mention selected with Enter at the start of a paragraph", async () => {
-  await page.goto("http://127.0.0.1:6006/iframe.html?id=components-richeditor--default&viewMode=story");
+  const url = new URL("iframe.html", process.env.TARGET_URL);
+  url.searchParams.set("id", "components-richeditor--default");
+  url.searchParams.set("viewMode", "story");
+  await page.goto(url.href);
+
   const editor = page.locator('[contenteditable="true"]');
   await editor.pressSequentially("@bob");
   await page.locator('[data-test-id="mention-person-bob-williams"]').waitFor();
