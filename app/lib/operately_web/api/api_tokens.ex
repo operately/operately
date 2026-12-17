@@ -1,4 +1,6 @@
 defmodule OperatelyWeb.Api.ApiTokens do
+  alias __MODULE__
+
   defmodule Create do
     use TurboConnect.Mutation
     use OperatelyWeb.Api.Helpers
@@ -15,10 +17,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
     end
 
     def call(conn, inputs) do
-      if conn.assigns[:api_auth_mode] == :api_token do
-        {:error, :forbidden}
-      else
-        person = conn.assigns[:current_person]
+      with {:ok, person} <- ApiTokens.authorized_person(conn) do
         read_only = if is_nil(inputs[:read_only]), do: true, else: inputs[:read_only]
 
         case Operately.People.create_api_token(person, %{read_only: read_only}) do
@@ -48,11 +47,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
     end
 
     def call(conn, inputs) do
-      if conn.assigns[:api_auth_mode] == :api_token do
-        {:error, :forbidden}
-      else
-        person = conn.assigns[:current_person]
-
+      with {:ok, person} <- ApiTokens.authorized_person(conn) do
         case Operately.People.delete_api_token(person, inputs.id) do
           {:ok, :deleted} ->
             {:ok, %{success: true}}
@@ -75,10 +70,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
     end
 
     def call(conn, _inputs) do
-      if conn.assigns[:api_auth_mode] == :api_token do
-        {:error, :forbidden}
-      else
-        person = conn.assigns[:current_person]
+      with {:ok, person} <- ApiTokens.authorized_person(conn) do
         api_tokens = Operately.People.list_api_tokens(person)
         {:ok, %{api_tokens: Enum.map(api_tokens, &Serializer.serialize(&1, level: :essential))}}
       end
@@ -101,11 +93,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
     end
 
     def call(conn, inputs) do
-      if conn.assigns[:api_auth_mode] == :api_token do
-        {:error, :forbidden}
-      else
-        person = conn.assigns[:current_person]
-
+      with {:ok, person} <- ApiTokens.authorized_person(conn) do
         case Operately.People.set_api_token_read_only(person, inputs.id, inputs.read_only) do
           {:ok, api_token} ->
             {:ok, %{
@@ -138,11 +126,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
     end
 
     def call(conn, inputs) do
-      if conn.assigns[:api_auth_mode] == :api_token do
-        {:error, :forbidden}
-      else
-        person = conn.assigns[:current_person]
-
+      with {:ok, person} <- ApiTokens.authorized_person(conn) do
         case Operately.People.set_api_token_name(person, inputs.id, inputs[:name]) do
           {:ok, api_token} ->
             {:ok, %{
@@ -159,6 +143,16 @@ defmodule OperatelyWeb.Api.ApiTokens do
             {:error, :internal_server_error}
         end
       end
+    end
+  end
+
+  def authorized_person(conn) do
+    with nil <- conn.assigns[:api_auth_mode],
+         %{id: account_id} when not is_nil(account_id) <- conn.assigns[:current_account],
+         %{account_id: ^account_id} = person <- conn.assigns[:current_person] do
+      {:ok, person}
+    else
+      _ -> {:error, :forbidden}
     end
   end
 end
