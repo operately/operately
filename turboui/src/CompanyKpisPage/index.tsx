@@ -129,7 +129,6 @@ export function CompanyKpisPage(props: Props) {
           results && (
             <CompanyKpiTable
               {...results}
-              workMapV2Enabled
               showPinnedCount={false}
               pinning={props.pinning}
               emptyMessage={

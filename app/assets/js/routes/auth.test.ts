@@ -6,7 +6,7 @@ import axios from "axios";
 import Api, { Company, Space } from "@/api";
 import { registerApplicationTeardown, teardownApplication } from "@/applicationTeardown";
 import { companyLayoutInputs, useCompanyLayoutQueries } from "@/models/companies/companyLayoutQueries";
-import { useLoadedData } from "@/pages/SpaceWorkMapPage/loader";
+import { useLoadedData } from "@/pages/WorkMapV2Page/loader";
 import { queryClient } from "@/api/queryClient";
 import { navigateTo } from "@/utils/navigateTo";
 import { logIn, logOut, logOutAndRedirect } from "./auth";
@@ -18,8 +18,7 @@ jest.mock("@/components/Pages", () => ({
   useLoadedData: () => ({
     workMapInput: { spaceId: "space-1" },
     spaceInput: { id: "space-1", includeAccessLevels: true, includePermissions: true },
-    templatesInput: { archiveStatus: "active" },
-    editableSpacesInput: { query: "", accessLevel: "edit_access" },
+    settingsQueryInput: { spaceId: "space-1", includePinnedKpis: false },
   }),
 }));
 
@@ -174,6 +173,12 @@ describe("logout of the mounted application", () => {
     queryClient.setQueryData(Api.companies.getQueryKey(inputs.companyInput), { company });
     queryClient.setQueryData(Api.spaces.countByAccessLevelQueryKey(inputs.spacesInput), { count: 1 });
     queryClient.setQueryData(Api.site_messages.listActiveQueryKey({}), { messages: [] });
+    queryClient.setQueryData(Api.work_maps.getSettingsQueryKey({ spaceId: space.id, includePinnedKpis: false }), {
+      canEdit: false,
+      orderedItemIds: [],
+      pinnedKpis: [],
+      defaultView: null,
+    });
     queryClient.setQueryData(Api.companies.getWorkMapQueryKey({ spaceId: space.id }), { workMap: [] });
     queryClient.setQueryData(
       Api.spaces.getQueryKey({ id: space.id, includeAccessLevels: true, includePermissions: true }),
@@ -202,8 +207,8 @@ describe("logout of the mounted application", () => {
     }
     function WorkMapObserver({ renderCount }: { renderCount: number }) {
       const loaded = useLoadedData();
-      if (loaded.status === "pending") return null;
-      return React.createElement("span", { "data-space": loaded.data.space.id, "data-render": renderCount });
+      if (!loaded) return null;
+      return React.createElement("span", { "data-space": loaded.space?.id, "data-render": renderCount });
     }
     await act(async () => {
       root.render(

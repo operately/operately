@@ -5,7 +5,6 @@ import React from "react";
 import { WorkMap } from "turboui";
 import { invalidateWorkMapQueries } from "./workMapLifecycle";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { manualTargetSummary } from "../goals/manualTargetSummary";
 import { accessLevelAsNumber } from "../goals";
 import { parseContextualDate } from "../contextualDates";
 import { parseTaskStatusForTurboUi, parseTaskStatusesForTurboUi } from "../tasks";
@@ -21,18 +20,11 @@ export function convertToWorkMapItems(
   paths: Paths,
   items: WorkMapItem[],
   editableSpaceIds: string[] = [],
-  showKpiTargets = false,
 ): WorkMap.Item[] {
-  return items.map((item) => convertToWorkMapItem(paths, item, editableSpaceIds, showKpiTargets));
+  return items.map((item) => convertToWorkMapItem(paths, item, editableSpaceIds));
 }
 
-function convertToWorkMapItem(
-  paths: Paths,
-  item: WorkMapItem,
-  editableSpaceIds: string[],
-  showKpiTargets: boolean,
-): WorkMap.Item {
-  const manual = showKpiTargets ? null : manualTargetSummary(item.targets, item.checklist);
+function convertToWorkMapItem(paths: Paths, item: WorkMapItem, editableSpaceIds: string[]): WorkMap.Item {
   return {
     ...item,
     // Creating children requires access to the destination space, independently of access to the goal.
@@ -50,11 +42,9 @@ function convertToWorkMapItem(
       dueDate: parseContextualDate(milestone.timeframe?.contextualEndDate),
       link: paths.projectMilestonePath(milestone.id),
     })),
-    targets: manual?.targets ?? item.targets ?? [],
-    progress: manual?.progress ?? item.progress,
-    nextStep: manual?.nextStep ?? item.nextStep,
+    targets: item.targets ?? [],
     checklist: item.checklist || [],
-    children: item.children.map((c) => convertToWorkMapItem(paths, c, editableSpaceIds, showKpiTargets)),
+    children: item.children.map((c) => convertToWorkMapItem(paths, c, editableSpaceIds)),
   };
 }
 
@@ -95,7 +85,7 @@ export function useWorkMapItems(
   const saveProject = useMutation(Api.projects.createMutationOptions());
   const createFromTemplate = useMutation(Api.project_templates.createProjectMutationOptions());
 
-  // The legacy map replaces all local additions when its source or scope changes.
+  // Onboarding navigates to the created item instead of displaying a pending row.
   React.useEffect(() => {
     if (!options.optimistic) setAdditions((rows) => (rows.length ? [] : rows));
   }, [initialItems, options.optimistic]);

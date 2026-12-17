@@ -1,4 +1,3 @@
-import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import i18n from "@/i18n";
 import * as React from "react";
@@ -29,7 +28,6 @@ export function Page() {
   const refresh = useRefresh();
   const queryClient = useQueryClient();
   const { space, kpis, kpi } = useLoadedData();
-  const showMeasuredGoals = useWorkMapV2Enabled();
 
   const peopleSearch = People.usePeopleSearch({ type: "space", id: space.id! });
   const richTextHandlers = useRichTextHandlers({
@@ -57,13 +55,7 @@ export function Page() {
 
   const kpisLink = paths.spaceKpisPath(space.id!);
   const parsedKpis = React.useMemo(() => kpis.map((k) => Kpis.parseKpiForTurboUi(paths, k)), [kpis, paths]);
-  const selectedKpi = React.useMemo(
-    () =>
-      kpi
-        ? { ...Kpis.parseKpiForTurboUi(paths, kpi), measuredGoals: showMeasuredGoals ? kpi.measuredGoals : undefined }
-        : null,
-    [kpi, paths, showMeasuredGoals],
-  );
+  const selectedKpi = React.useMemo(() => (kpi ? Kpis.parseKpiForTurboUi(paths, kpi) : null), [kpi, paths]);
   const subscriptions = useSubscription({
     subscriptionList: kpi?.subscriptionList,
     entityId: kpi?.id ?? "",

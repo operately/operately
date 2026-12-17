@@ -67,7 +67,6 @@ const meta = {
     totalCount: 3,
     spaceCount: 2,
     pinnedCount: 1,
-    workMapV2Enabled: true,
     formattedTimePreferences: defaultFormattedTimePreferences,
     kpiPath: (kpi) => `/spaces/${kpi.spaceId}/kpis/${kpi.id}`,
     goalPath: (id) => `/goals/${id}`,
@@ -123,13 +122,5 @@ export const LaterPage: Story = {
 };
 
 export const NoMatches: Story = { args: { kpis: [], totalCount: 0, spaceCount: 0, pinnedCount: 0 } };
-
-export const FeatureDisabled: Story = {
-  args: { workMapV2Enabled: false },
-  play: async ({ canvasElement }) => {
-    await expect(within(canvasElement).queryByRole("table")).not.toBeInTheDocument();
-    await expect(within(canvasElement).queryByRole("link")).not.toBeInTheDocument();
-  },
-};
 
 export const Narrow: Story = { globals: { viewport: { value: "mobile1", isRotated: false } } };

@@ -10,7 +10,7 @@ defmodule Operately.Features.WorkMap.SpaceTabsTest do
   end
 
   describe "Space Work Map" do
-    feature "All work tab displays goals and projects", ctx do
+    feature "The default view displays active goals and projects", ctx do
       ctx
       |> Steps.visit_space_work_map(:space)
       |> Steps.assert_space_ongoing_goals_are_displayed()
@@ -19,35 +19,31 @@ defmodule Operately.Features.WorkMap.SpaceTabsTest do
       |> Steps.refute_space_completed_items_are_displayed()
     end
 
-    feature "Only goals are displayed in goals tab", ctx do
+    feature "Only goals are displayed from the old goals link", ctx do
       ctx
-      |> Steps.visit_space_work_map(:space)
-      |> Steps.go_to_goals_tab()
+      |> Steps.visit_space_work_map_tab(:goals)
       |> Steps.assert_space_ongoing_goals_are_displayed()
       |> Steps.refute_space_ongoing_projects_are_displayed()
     end
 
-    feature "Only projects are displayed in projects tab", ctx do
+    feature "Only projects are displayed from the old projects link", ctx do
       ctx
-      |> Steps.visit_space_work_map(:space)
-      |> Steps.go_to_projects_tab()
+      |> Steps.visit_space_work_map_tab(:projects)
       |> Steps.assert_space_ongoing_projects_are_displayed()
       |> Steps.refute_space_ongoing_goals_are_displayed()
     end
 
-    feature "Only paused projects are displayed in paused tab", ctx do
+    feature "Only paused projects are displayed from the old paused link", ctx do
       ctx
-      |> Steps.visit_space_work_map(:space)
-      |> Steps.go_to_paused_tab()
+      |> Steps.visit_space_work_map_tab(:paused)
       |> Steps.assert_space_paused_projects_are_displayed()
       |> Steps.refute_space_ongoing_projects_are_displayed()
       |> Steps.refute_space_ongoing_goals_are_displayed()
     end
 
-    feature "Only completed projects and goals are displayed in completed tab", ctx do
+    feature "Only completed projects and goals are displayed from the old completed link", ctx do
       ctx
-      |> Steps.visit_space_work_map(:space)
-      |> Steps.go_to_completed_tab()
+      |> Steps.visit_space_work_map_tab(:completed)
       |> Steps.assert_space_completed_items_are_displayed()
       |> Steps.refute_space_ongoing_projects_are_displayed()
       |> Steps.refute_space_ongoing_goals_are_displayed()

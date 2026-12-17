@@ -1,4 +1,3 @@
-import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import i18n from "@/i18n";
 import { useSpaceSearch } from "@/models/spaces";
 import { useParentGoalSearch } from "@/models/goals/useParentGoalSearch";
@@ -54,9 +53,8 @@ function Page() {
     await Promise.all([docs.refresh(), refresh()]);
   }, [docs.refresh, refresh]);
   const currentUser = useMe();
-  const showKpiTargets = useWorkMapV2Enabled();
 
-  const kpiTargetEditor = useKpiTargetEditor(goal.id, showKpiTargets && goal.permissions.canEdit);
+  const kpiTargetEditor = useKpiTargetEditor(goal.id, goal.permissions.canEdit);
 
   const updateName = Goals.useUpdateGoalName();
   const updateDescription = Goals.useUpdateGoalDescription();
@@ -183,7 +181,7 @@ function Page() {
   const initialTargets = React.useMemo(() => prepareTargets(paths, goal.targets), [paths, goal.targets]);
 
   const { targets, addTarget, deleteTarget, updateTarget, updateTargetValue, updateTargetIndex } = Goals.useGoalTargets(
-    { goalId: goal.id, initialTargets, showKpiTargets },
+    { goalId: goal.id, initialTargets },
   );
 
   const deleteGoal = async () => {
