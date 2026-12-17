@@ -331,31 +331,17 @@ defmodule Operately.Support.Features.WorkMapSteps do
     UI.click(ctx, testid: "privacy-field")
   end
 
-  step :go_to_goals_tab, ctx do
-    UI.click(ctx, testid: "tab-goals")
+  step :visit_company_work_map_tab, ctx, tab do
+    UI.visit(ctx, Paths.work_map_path(ctx.company, tab: tab))
   end
 
-  step :go_to_projects_tab, ctx do
-    UI.click(ctx, testid: "tab-projects")
-  end
-
-  step :go_to_paused_tab, ctx do
-    UI.click(ctx, testid: "tab-paused")
-  end
-
-  step :go_to_completed_tab, ctx do
-    UI.click(ctx, testid: "tab-completed")
-  end
-
-  step :go_to_all_tab, ctx do
-    UI.click_text(ctx, "All work")
+  step :visit_space_work_map_tab, ctx, tab do
+    UI.visit(ctx, Paths.space_work_map_path(ctx.company, ctx.space) <> "?tab=#{tab}")
   end
 
   step :collapse_work_map_goal, ctx, goal_key do
-    goal = ctx[goal_key]
-    testid = UI.testid(["chevron-icon", goal.name])
-
-    UI.click(ctx, testid: testid)
+    path = Paths.goal_path(ctx.company, ctx[goal_key])
+    UI.click(ctx, css: "th:has(a[href='#{path}']) button[aria-expanded='true']")
   end
 
   step :open_work_map_goal, ctx, goal_key do
@@ -430,9 +416,9 @@ defmodule Operately.Support.Features.WorkMapSteps do
     |> UI.assert_text(ctx.company_child_project1.name)
   end
 
-  step :refute_company_goals_are_displayed, ctx do
+  step :assert_paused_project_parent_context, ctx do
     ctx
-    |> UI.refute_text(ctx.company_goal1.name)
+    |> UI.assert_text(ctx.company_goal1.name)
     |> UI.refute_text(ctx.company_goal2.name)
   end
 
@@ -535,8 +521,7 @@ defmodule Operately.Support.Features.WorkMapSteps do
   end
 
   step :assert_project_check_in_is_pending, ctx do
-    row_id = UI.testid(["project", ctx.future_project.name])
-    UI.assert_text(ctx, "Check-in pending", testid: row_id)
+    UI.assert_text(ctx, "Check-in pending", testid: "work-map-status")
   end
 
   #
@@ -575,7 +560,7 @@ defmodule Operately.Support.Features.WorkMapSteps do
 
   step :assert_can_add_items_zero_state, ctx do
     ctx
-    |> UI.assert_text("Start by adding a goal or project")
+    |> UI.assert_has(testid: "work-map-empty")
     |> UI.assert_has(testid: "add-goal")
     |> UI.assert_has(testid: "add-project")
     |> UI.click(testid: "add-goal")
@@ -583,16 +568,12 @@ defmodule Operately.Support.Features.WorkMapSteps do
   end
 
   step :assert_can_add_items, ctx do
-    ctx
-    |> UI.refute_has(testid: "add-item-modal")
-    |> UI.click_text("Add new item")
-    |> UI.assert_has(testid: "add-item-modal")
+    open_add_project_modal(ctx)
   end
 
   step :assert_cannot_add_items_zero_state, ctx do
     ctx
-    |> UI.assert_text("Nothing here yet.")
-    |> UI.refute_text("Start by adding a goal or project")
+    |> UI.assert_has(testid: "work-map-empty")
     |> UI.refute_has(testid: "add-goal")
     |> UI.refute_has(testid: "add-project")
   end
@@ -600,7 +581,7 @@ defmodule Operately.Support.Features.WorkMapSteps do
   step :assert_cannot_add_items, ctx do
     ctx
     |> UI.assert_text(ctx.goal.name)
-    |> UI.refute_text("Add new item")
+    |> UI.refute_has(testid: "work-map-add-work")
   end
 
   #
@@ -701,18 +682,11 @@ defmodule Operately.Support.Features.WorkMapSteps do
     |> Factory.log_in_person(:creator)
   end
 
-  step :open_add_new_item_modal, ctx do
+  step :open_add_project_modal, ctx do
     ctx
-    |> UI.click_text("Add new item")
+    |> UI.click(testid: "work-map-add-work")
+    |> UI.click(testid: "work-map-add-project")
     |> UI.assert_has(testid: "add-item-modal")
-  end
-
-  step :select_add_item_type_project, ctx do
-    UI.click(ctx, testid: "type-project")
-  end
-
-  step :select_add_item_type_goal, ctx do
-    UI.click(ctx, testid: "type-goal")
   end
 
   step :fill_work_map_item_name, ctx, name do

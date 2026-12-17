@@ -91,7 +91,7 @@ export function clearViewParams(search: URLSearchParams) {
   return result;
 }
 
-export function readPersonalFilters(search: URLSearchParams): WorkMapFilter[] | undefined {
+function readPersonalFilters(search: URLSearchParams): WorkMapFilter[] | undefined {
   const raw = search.get("filters");
   if (!raw) return undefined;
 

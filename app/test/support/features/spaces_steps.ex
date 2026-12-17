@@ -611,8 +611,8 @@ defmodule Operately.Support.Features.SpacesSteps do
   step :assert_user_can_add_projects_and_goals_zero_state, ctx do
     ctx
     |> UI.visit(Paths.space_work_map_path(ctx.company, ctx.space))
-    |> UI.assert_text("Add a goal")
-    |> UI.assert_text("Add a project")
+    |> UI.assert_has(testid: "add-goal")
+    |> UI.assert_has(testid: "add-project")
   end
 
   step :assert_user_can_add_projects_and_goals_non_zero_state, ctx do
@@ -621,13 +621,15 @@ defmodule Operately.Support.Features.SpacesSteps do
     |> Factory.add_goal(:goal, :space, name: "Test Goal")
     |> UI.visit(Paths.space_work_map_path(ctx.company, ctx.space))
     |> UI.assert_text("Test Goal")
-    |> UI.assert_text("Add new item")
+    |> UI.assert_has(testid: "work-map-add-work")
   end
 
   step :refute_user_can_add_projects_and_goals_zero_state, ctx do
     ctx
     |> UI.visit(Paths.space_work_map_path(ctx.company, ctx.space))
-    |> UI.assert_text("Nothing here yet.")
+    |> UI.assert_has(testid: "work-map-empty")
+    |> UI.refute_has(testid: "add-goal")
+    |> UI.refute_has(testid: "add-project")
   end
 
   step :refute_user_can_add_projects_and_goals_non_zero_state, ctx do
@@ -636,7 +638,7 @@ defmodule Operately.Support.Features.SpacesSteps do
     |> Factory.add_goal(:goal, :space, name: "Test Goal")
     |> UI.visit(Paths.space_work_map_path(ctx.company, ctx.space))
     |> UI.assert_text("Test Goal")
-    |> UI.refute_text("Add new item")
+    |> UI.refute_has(testid: "work-map-add-work")
   end
 
   step :assert_user_can_post_discussion, ctx do

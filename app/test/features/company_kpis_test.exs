@@ -27,7 +27,6 @@ defmodule Operately.Features.CompanyKpisTest do
       |> Operately.Support.Features.WorkMapSteps.given_there_is_a_space_with_view_access()
       |> Operately.Support.Features.WorkMapSteps.given_user_has_view_access_to_general_space()
       |> Factory.set_company_access_level(:member, Operately.Access.Binding.view_access())
-      |> Factory.enable_feature("work_map_v2")
 
     kpi = Operately.KpisFixtures.kpi_fixture(ctx.creator, space_id: ctx.view_space.id)
 
@@ -40,15 +39,5 @@ defmodule Operately.Features.CompanyKpisTest do
     |> UI.assert_has(css: "table a[href='#{Paths.space_kpi_path(ctx.company, ctx.view_space, kpi)}']")
     |> UI.refute_has(testid: "pin-#{Paths.kpi_id(kpi)}")
     |> UI.refute_has(testid: "new-company-kpi")
-  end
-
-  feature "direct visits to the disabled index return to the company Work Map", ctx do
-    ctx = Targets.setup(ctx)
-
-    ctx
-    |> Factory.disable_feature("work_map_v2")
-    |> UI.visit(Paths.company_kpis_path(ctx.company))
-    |> UI.assert_page(Paths.work_map_path(ctx.company))
-    |> UI.refute_has(testid: "company-kpis")
   end
 end

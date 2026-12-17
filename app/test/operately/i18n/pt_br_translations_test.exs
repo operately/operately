@@ -13,6 +13,7 @@ defmodule Operately.I18n.PtBrTranslationsTest do
   test "returns reviewed Portuguese translations for the pilot workflow" do
     Gettext.with_locale(@backend, "pt_BR", fn ->
       assert dgettext("Home") == "Início"
+      assert dgettext("Work Map") == "Mapa de trabalho"
       assert dgettext("View Task") == "Ver tarefa"
       assert dgettext("Comments & Activity") == "Comentários & Atividade"
       assert dgettext("Docs & Files") == "Docs & Arquivos"
@@ -27,7 +28,7 @@ defmodule Operately.I18n.PtBrTranslationsTest do
 
       assert dngettext("%{count} update in %{place}", "%{count} updates in %{place}", 1, place: "Launch") == "1 atualização em Launch"
       assert dngettext("%{count} update in %{place}", "%{count} updates in %{place}", 2, place: "Launch") == "2 atualizações em Launch"
-      assert dpgettext("navigation", "Company") == "Empresa"
+      assert dpgettext("navigation", "People") == "Pessoas"
     end)
   end
 

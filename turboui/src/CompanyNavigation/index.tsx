@@ -8,7 +8,6 @@ import { GlobalSearch } from "../GlobalSearch";
 import {
   IconBell,
   IconBriefcase,
-  IconBuildingEstate,
   IconCheck,
   IconCircleKey,
   IconCoffee,
@@ -67,7 +66,6 @@ function MobileNavigation({
   isSiteAdmin,
   links,
   onLogOut,
-  workMapV2Enabled,
 }: CompanyNavigation.Props) {
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
@@ -122,8 +120,8 @@ function MobileNavigation({
             {t("Home")}
           </MobileSectionLink>
 
-          <MobileSectionLink to={links.workMap} icon={workMapV2Enabled ? IconSitemap : IconBuildingEstate}>
-            {workMapV2Enabled ? t("Work Map") : t("Company", { context: "navigation" })}
+          <MobileSectionLink to={links.workMap} icon={IconSitemap}>
+            {t("Work Map")}
           </MobileSectionLink>
 
           <MobileSectionLink to={links.profile} icon={IconBriefcase}>
@@ -234,7 +232,7 @@ function MobileSectionAction({
 
 function DesktopNavigation(props: CompanyNavigationProps) {
   const { t } = useTranslation();
-  const { companyName, links, canAddGoal, canAddProject, canAddSpace, canInvitePeople, workMapV2Enabled } = props;
+  const { companyName, links, canAddGoal, canAddProject, canAddSpace, canInvitePeople } = props;
 
   return (
     <div className="transition-all z-50 py-1.5 bg-base border-b border-surface-outline">
@@ -264,10 +262,10 @@ function DesktopNavigation(props: CompanyNavigationProps) {
             <SectionLink
               active={props.activeSection === "workMap"}
               to={links.workMap}
-              icon={workMapV2Enabled ? <IconSitemap size={16} /> : <IconBuildingEstate size={16} />}
+              icon={<IconSitemap size={16} />}
               testId="company-work-map-link"
             >
-              {workMapV2Enabled ? t("Work Map") : t("Company", { context: "navigation" })}
+              {t("Work Map")}
             </SectionLink>
 
             <SectionLink

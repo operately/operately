@@ -106,7 +106,12 @@ export function useAddWork(
         <MenuActionItem className={menuItemClass} icon={IconTarget} onClick={() => open("goal")}>
           {t("Goal")}
         </MenuActionItem>
-        <MenuActionItem className={menuItemClass} icon={IconFileText} onClick={() => open("project")}>
+        <MenuActionItem
+          testId="work-map-add-project"
+          className={menuItemClass}
+          icon={IconFileText}
+          onClick={() => open("project")}
+        >
           {t("Project")}
         </MenuActionItem>
         <MenuActionItem

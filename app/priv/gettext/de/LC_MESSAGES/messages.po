@@ -2981,8 +2981,7 @@ msgid "%{company_name}: Your work for today"
 msgstr "%{company_name}: Deine Arbeit für heute"
 
 #.frontend
-#: assets/js/pages/CompanyWorkMapPage/page.tsx:55
-#: assets/js/pages/WorkMapV2Page/page.tsx:47
+#: assets/js/pages/WorkMapV2Page/page.tsx:51
 msgid "%{company} Work Map"
 msgstr "Arbeitsübersicht von %{company}"
 
@@ -3515,24 +3514,24 @@ msgid "%{storage} storage"
 msgstr "%{storage} Speicher"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:121
+#: ../turboui/src/CompanyKpiTable/index.tsx:119
 msgid "%{total} KPI"
 msgid_plural "%{total} KPIs"
 msgstr[0] "%{total} KPI"
 msgstr[1] "%{total} KPIs"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:90
+#: ../turboui/src/CompanyKpiTable/index.tsx:88
 msgid "%{total} on this page"
 msgstr "%{total} auf dieser Seite"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:115
+#: ../turboui/src/CompanyKpiTable/index.tsx:113
 msgid "%{total} pinned to Work Map"
 msgstr "An die Arbeitsübersicht angeheftet: %{total}"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:102
+#: ../turboui/src/CompanyKpiTable/index.tsx:100
 msgid "%{total} space"
 msgid_plural "%{total} spaces"
 msgstr[0] "%{total} Arbeitsbereich"
@@ -4906,7 +4905,7 @@ msgstr[1] "%{count} Mitglieder"
 
 #.frontend
 #: ../turboui/src/SpaceTemplatesTool/index.tsx:100
-#: ../turboui/src/WorkMapV2/AddWork.tsx:294
+#: ../turboui/src/WorkMapV2/AddWork.tsx:309
 msgid "1 milestone"
 msgid_plural "%{count} milestones"
 msgstr[0] "1 Meilenstein"
@@ -5155,7 +5154,7 @@ msgstr[1] "1 Teilziel und %{count} Projekte"
 #: ../turboui/src/SpaceTemplatesTool/index.tsx:63
 #: ../turboui/src/SpaceTemplatesTool/index.tsx:100
 #: ../turboui/src/TaskBoard/components/CompletedMilestonesSection.tsx:98
-#: ../turboui/src/WorkMapV2/AddWork.tsx:295
+#: ../turboui/src/WorkMapV2/AddWork.tsx:310
 msgid "1 task"
 msgid_plural "%{count} tasks"
 msgstr[0] "1 Aufgabe"
@@ -5747,7 +5746,7 @@ msgstr "Zugriffsmodus für neues Token"
 #.elixir
 #.frontend
 #: ../turboui/src/CompanyNavigation/User.tsx:42
-#: ../turboui/src/CompanyNavigation/index.tsx:146
+#: ../turboui/src/CompanyNavigation/index.tsx:144
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:311
 #: lib/operately_web/controllers/cli_login_html/page.html.heex:84
 msgid "Account"
@@ -5893,9 +5892,9 @@ msgid "Active Company Criteria"
 msgstr "Kriterien für aktive Unternehmen"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
-#: ../turboui/src/CompanyKpiTable/index.tsx:72
+#: ../turboui/src/CompanyKpiTable/index.tsx:70
 #: ../turboui/src/CompanyKpisPage/index.tsx:108
+#: ../turboui/src/SpaceKpisPage/MeasuredGoals.tsx:46
 msgid "Active goals"
 msgstr "Aktive Ziele"
 
@@ -5981,7 +5980,7 @@ msgstr "Aktivitäten aus deinen Arbeitsbereichen, Zielen und Projekten erscheine
 #: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:91
 #: ../turboui/src/WorkMap/components/TableRow/ActionButtons.tsx:31
 #: ../turboui/src/WorkMap/components/TableRow/ItemNameCell.tsx:313
-#: ../turboui/src/WorkMapV2/AddWork.tsx:79
+#: ../turboui/src/WorkMapV2/AddWork.tsx:85
 #: assets/js/pages/CompanyAdminTrustedEmailDomainsPage/page.tsx:102
 msgid "Add"
 msgstr "Hinzufügen"
@@ -6082,8 +6081,8 @@ msgid "Add a document or file"
 msgstr "Dokument oder Datei hinzufügen"
 
 #.frontend
-#: ../turboui/src/WorkMap/components/ZeroState.tsx:80
-#: ../turboui/src/WorkMapV2/EmptyWork.tsx:40
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:81
+#: ../turboui/src/WorkMapV2/EmptyWork.tsx:35
 msgid "Add a goal"
 msgstr "Ziel hinzufügen"
 
@@ -6099,8 +6098,8 @@ msgid "Add a new task"
 msgstr "Neue Aufgabe hinzufügen"
 
 #.frontend
-#: ../turboui/src/WorkMap/components/ZeroState.tsx:87
-#: ../turboui/src/WorkMapV2/EmptyWork.tsx:30
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:88
+#: ../turboui/src/WorkMapV2/EmptyWork.tsx:25
 msgid "Add a project"
 msgstr "Projekt hinzufügen"
 
@@ -6393,7 +6392,7 @@ msgid "Add the server configuration"
 msgstr "Serverkonfiguration hinzufügen"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:91
+#: ../turboui/src/WorkMapV2/AddWork.tsx:97
 msgid "Add work"
 msgstr "Arbeit hinzufügen"
 
@@ -6678,8 +6677,8 @@ msgid "All selected options have been cleared."
 msgstr "Alle ausgewählten Optionen wurden gelöscht."
 
 #.frontend
-#: assets/js/models/search/useCompanySearch.ts:179
 #: ../turboui/src/CompanyKpisPage/index.tsx:94
+#: assets/js/models/search/useCompanySearch.ts:179
 msgid "All spaces"
 msgstr "Alle Arbeitsbereiche"
 
@@ -7606,11 +7605,12 @@ msgid "CONTRIBUTOR"
 msgstr "MITWIRKENDE PERSON"
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:68
 #: ../turboui/src/CuratedTemplates/DetailPage/DefinitionFields.tsx:42
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:38
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:250
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:82
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:255
-#: ../turboui/src/CompanyKpiTable/index.tsx:70
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:102
 msgid "Cadence"
 msgstr "Rhythmus"
 
@@ -7878,7 +7878,7 @@ msgstr "Zellaktionen"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:71
+#: ../turboui/src/CompanyKpiTable/index.tsx:69
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:103
 #: ../turboui/src/Forms/ProjectPickers.stories.tsx:54
 #: ../turboui/src/GoalPage/Sidebar.tsx:145
@@ -7893,7 +7893,7 @@ msgstr "Zellaktionen"
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:38
 #: ../turboui/src/WorkMapV2/ItemFields.tsx:96
 #: ../turboui/src/WorkMapV2/ItemFields.tsx:128
-#: ../turboui/src/WorkMapV2/Table.tsx:26
+#: ../turboui/src/WorkMapV2/Table.tsx:27
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:235
 #: lib/operately/md/goal.ex:132
 #: lib/operately/md/workmap.ex:102
@@ -8323,7 +8323,7 @@ msgid "Choose a plan with more member capacity."
 msgstr "Wähle einen Tarif mit Platz für mehr Mitglieder."
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:230
+#: ../turboui/src/WorkMapV2/AddWork.tsx:245
 msgid "Choose a project template"
 msgstr "Projektvorlage auswählen"
 
@@ -8442,7 +8442,7 @@ msgstr "Filter entfernen"
 #.frontend
 #: ../turboui/src/CompanyKpisPage/index.tsx:113
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:274
-#: ../turboui/src/WorkMapV2/index.tsx:234
+#: ../turboui/src/WorkMapV2/index.tsx:250
 msgid "Clear filters"
 msgstr "Filter zurücksetzen"
 
@@ -8798,7 +8798,7 @@ msgstr "Unternehmen"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:46
-#: ../turboui/src/CompanyNavigation/index.tsx:150
+#: ../turboui/src/CompanyNavigation/index.tsx:148
 msgid "Company Admin"
 msgstr "Unternehmensverwaltung"
 
@@ -9572,9 +9572,7 @@ msgid "Couldn't load KPIs"
 msgstr "KPIs konnten nicht geladen werden"
 
 #.frontend
-#: assets/js/pages/CompanyWorkMapPage/page.tsx:42
-#: assets/js/pages/SpaceWorkMapPage/page.tsx:45
-#: assets/js/pages/WorkMapV2Page/useCreation.ts:68
+#: assets/js/pages/WorkMapV2Page/useCreation.ts:79
 msgid "Couldn't load options for adding goals and projects."
 msgstr "Optionen zum Hinzufügen von Zielen und Projekten konnten nicht geladen werden."
 
@@ -9670,7 +9668,7 @@ msgstr "API-Token erstellen"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:52
-#: ../turboui/src/CompanyNavigation/index.tsx:157
+#: ../turboui/src/CompanyNavigation/index.tsx:155
 #: ../turboui/src/LobbyPage/index.tsx:126
 #: assets/js/pages/NewCompanyPage/index.tsx:85
 msgid "Create Company"
@@ -11701,11 +11699,11 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/models/comments/useOptimisticComments.tsx:94
 #: assets/js/models/comments/useOptimisticComments.tsx:110
 #: assets/js/models/comments/useOptimisticComments.tsx:133
-#: assets/js/models/goals/useGoalTargets.ts:70
-#: assets/js/models/goals/useGoalTargets.ts:94
+#: assets/js/models/goals/useGoalTargets.ts:61
+#: assets/js/models/goals/useGoalTargets.ts:85
 #: assets/js/models/milestones/useMilestoneCompletion.ts:33
 #: assets/js/models/milestones/useMilestoneCompletion.ts:73
-#: assets/js/models/people/profileContactDetailsLifecycle.ts:47
+#: assets/js/models/people/profileContactDetailsLifecycle.ts:51
 #: assets/js/models/projects/useProjectMilestoneOrdering.ts:132
 #: assets/js/models/projects/useTaskStatuses.tsx:67
 #: assets/js/models/projects/useTaskStatuses.tsx:73
@@ -11744,18 +11742,19 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/pages/HomePage/index.tsx:97
 #: assets/js/pages/MilestonePage/index.tsx:80
 #: assets/js/pages/MilestonePage/useComments.tsx:78
-#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:51
-#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:83
-#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:104
-#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:193
-#: assets/js/pages/ProfilePage/index.tsx:97
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:54
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:84
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:99
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:187
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:191
+#: assets/js/pages/ProfilePage/index.tsx:95
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/ProjectPage/index.tsx:215
 #: assets/js/pages/ProjectPage/index.tsx:292
 #: assets/js/pages/ProjectPage/index.tsx:795
 #: assets/js/pages/ProjectPage/index.tsx:824
 #: assets/js/pages/SpaceKanbanPage/useSpaceTaskStatuses.tsx:67
-#: assets/js/pages/SpaceKpisPage/page.tsx:113
+#: assets/js/pages/SpaceKpisPage/page.tsx:105
 #: assets/js/pages/SpacePage/page.tsx:119
 #: assets/js/pages/TaskPage/index.tsx:85
 #: assets/js/pages/TaskPage/index.tsx:94
@@ -11789,7 +11788,7 @@ msgid "Error loading companies: %{message}"
 msgstr "Fehler beim Laden der Unternehmen: %{message}"
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:462
+#: assets/js/pages/GoalPage/index.tsx:457
 msgid "Error: %{message}"
 msgstr "Fehler: %{message}"
 
@@ -12161,7 +12160,7 @@ msgid "Failed to add reaction."
 msgstr "Reaktion konnte nicht hinzugefügt werden."
 
 #.frontend
-#: assets/js/models/goals/useGoalTargets.ts:65
+#: assets/js/models/goals/useGoalTargets.ts:61
 msgid "Failed to add target"
 msgstr "Messgröße konnte nicht hinzugefügt werden"
 
@@ -12259,7 +12258,7 @@ msgid "Failed to delete space"
 msgstr "Arbeitsbereich konnte nicht gelöscht werden"
 
 #.frontend
-#: assets/js/models/goals/useGoalTargets.ts:99
+#: assets/js/models/goals/useGoalTargets.ts:95
 msgid "Failed to delete target"
 msgstr "Messgröße konnte nicht gelöscht werden"
 
@@ -12275,7 +12274,7 @@ msgid "Failed to delete task."
 msgstr "Aufgabe konnte nicht gelöscht werden."
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:202
+#: assets/js/pages/GoalPage/index.tsx:198
 msgid "Failed to delete the goal. Please try again."
 msgstr "Das Ziel konnte nicht gelöscht werden. Versuche es erneut."
 
@@ -12332,7 +12331,7 @@ msgid "Failed to reorder milestones"
 msgstr "Meilensteine konnten nicht neu angeordnet werden"
 
 #.frontend
-#: assets/js/models/goals/useGoalTargets.ts:143
+#: assets/js/models/goals/useGoalTargets.ts:139
 msgid "Failed to reorder targets"
 msgstr "Messgrößen konnten nicht neu angeordnet werden"
 
@@ -12434,7 +12433,7 @@ msgid "Failed to unsubscribe from task notifications."
 msgstr "Aufgabenbenachrichtigungen konnten nicht abbestellt werden."
 
 #.frontend
-#: assets/js/pages/SpaceKpisPage/page.tsx:112
+#: assets/js/pages/SpaceKpisPage/page.tsx:105
 msgid "Failed to update KPI description."
 msgstr "KPI-Beschreibung konnte nicht aktualisiert werden."
 
@@ -12506,12 +12505,12 @@ msgid "Failed to update product in Polar"
 msgstr "Produkt konnte nicht in Polar aktualisiert werden"
 
 #.frontend
-#: assets/js/models/goals/useGoalTargets.ts:118
+#: assets/js/models/goals/useGoalTargets.ts:114
 msgid "Failed to update target"
 msgstr "Messgröße konnte nicht aktualisiert werden"
 
 #.frontend
-#: assets/js/models/goals/useGoalTargets.ts:126
+#: assets/js/models/goals/useGoalTargets.ts:122
 msgid "Failed to update target value"
 msgstr "Wert der Messgröße konnte nicht aktualisiert werden"
 
@@ -13016,8 +13015,8 @@ msgstr "Zur Startseite"
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:165
 #: ../turboui/src/RichEditor/extensions/MentionResources/ResourceList.tsx:155
 #: ../turboui/src/SearchPage/index.tsx:317
-#: ../turboui/src/WorkMap/components/AddItemModal.tsx:100
-#: ../turboui/src/WorkMapV2/AddWork.tsx:101
+#: ../turboui/src/WorkMap/components/AddItemModal.tsx:135
+#: ../turboui/src/WorkMapV2/AddWork.tsx:107
 #: assets/js/pages/GoalAccessAddPage/index.tsx:38
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:32
 #: assets/js/pages/GoalEditAccessLevelsPage/index.tsx:25
@@ -13087,7 +13086,7 @@ msgid "Goal description"
 msgstr "Zielbeschreibung"
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:82
+#: assets/js/pages/GoalPage/index.tsx:78
 msgid "Goal name cannot be empty"
 msgstr "Zielname darf nicht leer sein"
 
@@ -13315,8 +13314,8 @@ msgstr "Mit diesem Link stimmt etwas nicht. Prüfe ihn oder bitte die Person, vo
 #: ../turboui/src/AccountSecurityPage/index.tsx:21
 #: ../turboui/src/AccountSettingsPage/index.tsx:52
 #: ../turboui/src/CompanyAdminPage/index.tsx:55
-#: ../turboui/src/CompanyNavigation/index.tsx:122
-#: ../turboui/src/CompanyNavigation/index.tsx:261
+#: ../turboui/src/CompanyNavigation/index.tsx:120
+#: ../turboui/src/CompanyNavigation/index.tsx:259
 #: ../turboui/src/HomePage/index.tsx:20
 #: ../turboui/src/ProfileEditPage/index.tsx:86
 #: ../turboui/src/ProjectPageLayout/PageHeader.tsx:23
@@ -14007,12 +14006,12 @@ msgid "Joining adds you to the member list. You’ll get the access and notifica
 msgstr "Beim Beitritt wirst du zur Mitgliederliste hinzugefügt. Du erhältst den Zugriff und die Benachrichtigungen, die für Mitglieder des Arbeitsbereichs festgelegt sind."
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:67
+#: ../turboui/src/CompanyKpiTable/index.tsx:65
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateDetails.tsx:18
 #: ../turboui/src/CuratedTemplates/DetailPage/TemplateEditor.tsx:164
 #: ../turboui/src/GoalPage/KpiTargetForm.tsx:76
 #: ../turboui/src/SpaceKpisPage/KpiList.tsx:35
-#: ../turboui/src/WorkMapV2/AddWork.tsx:120
+#: ../turboui/src/WorkMapV2/AddWork.tsx:131
 msgid "KPI"
 msgstr "KPI"
 
@@ -14060,7 +14059,7 @@ msgid "KPI: <kpi>%{kpiName}</kpi>"
 msgstr "KPI: <kpi>%{kpiName}</kpi>"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:63
+#: ../turboui/src/CompanyKpiTable/index.tsx:61
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:25
 #: ../turboui/src/SpaceKpisPage/KpiSummaryCard.tsx:70
 #: ../turboui/src/SpaceKpisPage/KpiSummaryCard.tsx:116
@@ -14288,7 +14287,7 @@ msgid "Latest"
 msgstr "Neueste"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:68
+#: ../turboui/src/CompanyKpiTable/index.tsx:66
 msgid "Latest reading"
 msgstr "Letzter Messwert"
 
@@ -14603,14 +14602,18 @@ msgid "Loading tasks"
 msgstr "Aufgaben werden geladen"
 
 #.frontend
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:61
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:129
-#: ../turboui/src/ProfileContactDetails/index.tsx:104
+#: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:50
+#: ../turboui/src/ProfileContactDetails/index.tsx:132
 #: ../turboui/src/SelectLocalization/index.ts:56
 #: ../turboui/src/TaskPage/MoveModal.tsx:260
-#: assets/js/pages/GoalPage/index.tsx:458
-#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:51
-#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:104
-#: assets/js/pages/ProfilePage/index.tsx:96
+#: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:22
+#: assets/js/pages/CompanyPoliciesPage/CompanyProfilePolicy.tsx:36
+#: assets/js/pages/GoalPage/index.tsx:456
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:54
+#: assets/js/pages/ProfilePage/ProfileTaskSlideIn.tsx:99
+#: assets/js/pages/ProfilePage/index.tsx:94
 #: assets/js/pages/SpacePage/page.tsx:118
 msgid "Loading..."
 msgstr "Wird geladen …"
@@ -14631,7 +14634,7 @@ msgstr "Wird geladen…"
 #~ msgstr "Unternehmensauswahl"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:192
+#: ../turboui/src/CompanyNavigation/index.tsx:190
 msgid "Log Out"
 msgstr "Abmelden"
 
@@ -15312,8 +15315,8 @@ msgid "My upcoming work"
 msgstr "Meine anstehende Arbeit"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:130
-#: ../turboui/src/CompanyNavigation/index.tsx:278
+#: ../turboui/src/CompanyNavigation/index.tsx:128
+#: ../turboui/src/CompanyNavigation/index.tsx:276
 msgid "My work"
 msgstr "Meine Arbeit"
 
@@ -15410,7 +15413,7 @@ msgid "Navbar update badge"
 msgstr "Hinweis auf neue Version in der Navigationsleiste"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:107
+#: ../turboui/src/CompanyNavigation/index.tsx:105
 msgid "Navigation menu"
 msgstr "Navigationsmenü"
 
@@ -15420,6 +15423,18 @@ msgid "Need help? <guides>Setup guides</guides>"
 msgstr "Brauchst du Hilfe? <guides>Einrichtungsanleitungen</guides>"
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:75
+#: assets/js/pages/GoalPage/index.tsx:84
+#: assets/js/pages/GoalPage/index.tsx:91
+#: assets/js/pages/GoalPage/index.tsx:101
+#: assets/js/pages/GoalPage/index.tsx:107
+#: assets/js/pages/GoalPage/index.tsx:113
+#: assets/js/pages/GoalPage/index.tsx:119
+#: assets/js/pages/GoalPage/index.tsx:125
+#: assets/js/pages/GoalPage/index.tsx:131
+#: assets/js/pages/InviteTeamPage/index.tsx:80
+#: assets/js/pages/InviteTeamPage/index.tsx:106
+#: assets/js/pages/InviteTeamPage/index.tsx:117
 #: assets/js/pages/ProjectPage/index.tsx:101
 #: assets/js/pages/ProjectPage/index.tsx:111
 #: assets/js/pages/ProjectPage/index.tsx:127
@@ -15428,18 +15443,6 @@ msgstr "Brauchst du Hilfe? <guides>Einrichtungsanleitungen</guides>"
 #: assets/js/pages/ProjectPage/index.tsx:670
 #: assets/js/pages/ProjectPage/index.tsx:676
 #: assets/js/pages/ProjectPage/index.tsx:682
-#: assets/js/pages/GoalPage/index.tsx:79
-#: assets/js/pages/GoalPage/index.tsx:88
-#: assets/js/pages/GoalPage/index.tsx:95
-#: assets/js/pages/GoalPage/index.tsx:105
-#: assets/js/pages/GoalPage/index.tsx:111
-#: assets/js/pages/GoalPage/index.tsx:117
-#: assets/js/pages/GoalPage/index.tsx:123
-#: assets/js/pages/GoalPage/index.tsx:129
-#: assets/js/pages/GoalPage/index.tsx:135
-#: assets/js/pages/InviteTeamPage/index.tsx:69
-#: assets/js/pages/InviteTeamPage/index.tsx:95
-#: assets/js/pages/InviteTeamPage/index.tsx:106
 msgid "Network Error"
 msgstr "Netzwerkfehler"
 
@@ -15494,10 +15497,10 @@ msgid "New Document"
 msgstr "Neues Dokument"
 
 #.frontend
-#: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:68
-#: ../turboui/src/SpaceKpisPage/index.tsx:70
 #: ../turboui/src/CompanyKpisPage/index.tsx:60
 #: ../turboui/src/CompanyKpisPage/index.tsx:66
+#: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:68
+#: ../turboui/src/SpaceKpisPage/index.tsx:70
 msgid "New KPI"
 msgstr "Neue KPI"
 
@@ -15639,13 +15642,13 @@ msgid "New timeframe: %{new_start_date} → %{new_end_date}"
 msgstr "Neuer Zeitraum: %{new_start_date} → %{new_end_date}"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:154
+#: ../turboui/src/CompanyKpisPage/index.tsx:153
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:96
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:97
 #: ../turboui/src/TaskCalendar/Calendar.tsx:161
 #: ../turboui/src/WorkMapV2/PinManager.tsx:257
-#: ../turboui/src/WorkMapV2/Timeline.tsx:231
-#: ../turboui/src/WorkMapV2/Timeline.tsx:232
+#: ../turboui/src/WorkMapV2/Timeline.tsx:240
+#: ../turboui/src/WorkMapV2/Timeline.tsx:244
 msgid "Next"
 msgstr "Weiter"
 
@@ -15711,7 +15714,7 @@ msgid "No KPIs yet."
 msgstr "Noch keine KPIs."
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:136
+#: ../turboui/src/CompanyKpisPage/index.tsx:135
 msgid "No KPIs yet. Track a number over time, like weekly active teams."
 msgstr "Noch keine KPIs. Verfolge eine Kennzahl im Zeitverlauf, etwa die Zahl der wöchentlich aktiven Teams."
 
@@ -15751,7 +15754,7 @@ msgid "No active companies found"
 msgstr "Keine aktiven Unternehmen gefunden"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:212
+#: ../turboui/src/CompanyKpiTable/index.tsx:210
 msgid "No active goal"
 msgstr "Kein aktives Ziel"
 
@@ -15798,14 +15801,14 @@ msgid "No available boards in this space."
 msgstr "In diesem Arbeitsbereich sind keine Boards verfügbar."
 
 #.frontend
+#: ../turboui/src/CompanyKpiTable/index.tsx:196
 #: ../turboui/src/GoalPage/Sidebar.tsx:168
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:171
 #: ../turboui/src/ProjectPage/OverviewSidebar.tsx:180
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:237
+#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:244
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:99
 #: ../turboui/src/TemplateProjectPage/People.tsx:96
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:240
-#: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:247
-#: ../turboui/src/CompanyKpiTable/index.tsx:198
 msgid "No champion"
 msgstr "Kein Champion"
 
@@ -15988,7 +15991,7 @@ msgid "No inline comments yet."
 msgstr "Noch keine Inline-Kommentare."
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:59
+#: ../turboui/src/CompanyKpiTable/index.tsx:57
 #: ../turboui/src/WorkMapV2/PinManager.tsx:247
 msgid "No matching KPIs"
 msgstr "Keine passenden KPIs"
@@ -16215,7 +16218,7 @@ msgid "No provider-managed plans available"
 msgstr "Keine vom Zahlungsanbieter verwalteten Tarife verfügbar"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:180
+#: ../turboui/src/CompanyKpiTable/index.tsx:178
 msgid "No readings yet"
 msgstr "Noch keine Messwerte"
 
@@ -16301,7 +16304,7 @@ msgid "No template"
 msgstr "Keine Vorlage"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:304
+#: ../turboui/src/WorkMapV2/AddWork.tsx:319
 msgid "No templates found"
 msgstr "Keine Vorlagen gefunden"
 
@@ -16374,7 +16377,7 @@ msgid "Not available"
 msgstr "Nicht verfügbar"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:165
+#: ../turboui/src/CompanyKpiTable/index.tsx:163
 msgid "Not pinned to company Work Map"
 msgstr "Nicht an die Arbeitsübersicht des Unternehmens angeheftet"
 
@@ -16428,7 +16431,7 @@ msgid "Note (optional)"
 msgstr "Notiz (optional)"
 
 #.frontend
-#: assets/js/pages/SpaceKpisPage/page.tsx:142
+#: assets/js/pages/SpaceKpisPage/page.tsx:135
 msgid "Note not posted"
 msgstr "Notiz nicht veröffentlicht"
 
@@ -16494,7 +16497,7 @@ msgstr "Benachrichtigungseinstellungen"
 #: ../turboui/src/AccountPage/index.tsx:61
 #: ../turboui/src/CompanyNavigation/Bell.tsx:26
 #: ../turboui/src/CompanyNavigation/User.tsx:98
-#: ../turboui/src/CompanyNavigation/index.tsx:142
+#: ../turboui/src/CompanyNavigation/index.tsx:140
 #: ../turboui/src/SidebarSection/index.tsx:34
 #: assets/js/pages/NotificationsPage/index.tsx:38
 #: assets/js/pages/NotificationsPage/index.tsx:41
@@ -16577,7 +16580,7 @@ msgid "One or more selected companies are invalid"
 msgstr "Ein oder mehrere ausgewählte Unternehmen sind ungültig"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:243
+#: ../turboui/src/CompanyKpiTable/index.tsx:236
 msgid "One reading"
 msgstr "Ein Messwert"
 
@@ -16802,9 +16805,9 @@ msgid "Open tasks"
 msgstr "Offene Aufgaben"
 
 #.frontend
-#: ../turboui/src/WorkMap/components/AddItemModal.tsx:161
-#: ../turboui/src/WorkMapV2/AddWork.tsx:125
-#: ../turboui/src/WorkMapV2/AddWork.tsx:249
+#: ../turboui/src/WorkMap/components/AddItemModal.tsx:196
+#: ../turboui/src/WorkMapV2/AddWork.tsx:136
+#: ../turboui/src/WorkMapV2/AddWork.tsx:264
 msgid "Open template library"
 msgstr "Vorlagenbibliothek öffnen"
 
@@ -17095,7 +17098,7 @@ msgid "Parent Goal"
 msgstr "Übergeordnetes Ziel"
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:137
+#: assets/js/pages/GoalPage/index.tsx:133
 msgid "Parent Goal Updated"
 msgstr "Übergeordnetes Ziel aktualisiert"
 
@@ -17436,7 +17439,7 @@ msgid "Pinned to Work Map · %{used} of %{limit}"
 msgstr "An der Arbeitsübersicht angeheftet · %{used} von %{limit}"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:165
+#: ../turboui/src/CompanyKpiTable/index.tsx:163
 msgid "Pinned to company Work Map"
 msgstr "An die Arbeitsübersicht des Unternehmens angeheftet"
 
@@ -17736,12 +17739,12 @@ msgid "Preview: %{size}"
 msgstr "Vorschau: %{size}"
 
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:147
+#: ../turboui/src/CompanyKpisPage/index.tsx:146
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:89
 #: ../turboui/src/TaskCalendar/Calendar.tsx:158
 #: ../turboui/src/WorkMapV2/PinManager.tsx:254
-#: ../turboui/src/WorkMapV2/Timeline.tsx:228
-#: ../turboui/src/WorkMapV2/Timeline.tsx:229
+#: ../turboui/src/WorkMapV2/Timeline.tsx:231
+#: ../turboui/src/WorkMapV2/Timeline.tsx:235
 msgid "Previous"
 msgstr "Zurück"
 
@@ -17928,8 +17931,8 @@ msgstr "Produkte"
 
 #.frontend
 #: ../turboui/src/AccountPage/index.tsx:49
-#: assets/js/pages/ProfilePage/index.tsx:60
 #: ../turboui/src/CompanyNavigation/User.tsx:92
+#: assets/js/pages/ProfilePage/index.tsx:58
 msgid "Profile"
 msgstr "Profil"
 
@@ -17971,9 +17974,9 @@ msgstr "Planmäßiger Fortschritt. Keine Hindernisse."
 #: ../turboui/src/RichEditor/extensions/MentionResources/ResourceList.tsx:155
 #: ../turboui/src/SearchPage/index.tsx:315
 #: ../turboui/src/TaskPage/MoveModal.tsx:113
-#: ../turboui/src/WorkMap/components/AddItemModal.tsx:105
+#: ../turboui/src/WorkMap/components/AddItemModal.tsx:140
 #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:234
-#: ../turboui/src/WorkMapV2/AddWork.tsx:104
+#: ../turboui/src/WorkMapV2/AddWork.tsx:115
 #: assets/js/features/activities/ProjectContributorsAddition/index.tsx:87
 #: lib/operately/md/milestone.ex:20
 #: lib/operately/md/task.ex:105
@@ -18061,7 +18064,7 @@ msgid "Project duration"
 msgstr "Projektdauer"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:112
+#: ../turboui/src/WorkMapV2/AddWork.tsx:123
 msgid "Project from template…"
 msgstr "Projekt aus Vorlage…"
 
@@ -18630,7 +18633,7 @@ msgid "Recent activity"
 msgstr "Letzte Aktivitäten"
 
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:69
+#: ../turboui/src/CompanyKpiTable/index.tsx:67
 msgid "Recent readings"
 msgstr "Letzte Messwerte"
 
@@ -19380,37 +19383,37 @@ msgid "Returning a hierarchical view of all goals and projects in your company."
 msgstr "Eine hierarchische Ansicht aller Ziele und Projekte deines Unternehmens wird zurückgegeben."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:91
 #: assets/js/pages/ProjectPage/index.tsx:127
-#: assets/js/pages/GoalPage/index.tsx:95
 msgid "Reverted the access levels to their previous values."
 msgstr "Die Zugriffsstufen wurden auf ihre vorherigen Werte zurückgesetzt."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:119
 #: assets/js/pages/ProjectPage/index.tsx:676
-#: assets/js/pages/GoalPage/index.tsx:123
 msgid "Reverted the champion to its previous value."
 msgstr "Die Zuweisung der Rolle „Champion“ wurde auf den vorherigen Stand zurückgesetzt."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:84
 #: assets/js/pages/ProjectPage/index.tsx:101
-#: assets/js/pages/GoalPage/index.tsx:88
 msgid "Reverted the description to its previous value."
 msgstr "Die Beschreibung wurde auf ihren vorherigen Wert zurückgesetzt."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:113
 #: assets/js/pages/ProjectPage/index.tsx:133
-#: assets/js/pages/GoalPage/index.tsx:117
 msgid "Reverted the due date to its previous value."
 msgstr "Das Fälligkeitsdatum wurde auf seinen vorherigen Wert zurückgesetzt."
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:80
+#: assets/js/pages/GoalPage/index.tsx:76
 msgid "Reverted the goal name to its previous value."
 msgstr "Der Zielname wurde auf seinen vorherigen Wert zurückgesetzt."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:131
 #: assets/js/pages/ProjectPage/index.tsx:111
-#: assets/js/pages/GoalPage/index.tsx:135
 msgid "Reverted the parent goal to its previous value."
 msgstr "Das übergeordnete Ziel wurde auf seinen vorherigen Wert zurückgesetzt."
 
@@ -19422,19 +19425,19 @@ msgid "Reverted the project name to its previous value."
 msgstr "Der Projektname wurde auf seinen vorherigen Wert zurückgesetzt."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:125
 #: assets/js/pages/ProjectPage/index.tsx:682
-#: assets/js/pages/GoalPage/index.tsx:129
 msgid "Reverted the reviewer to its previous value."
 msgstr "Die Zuweisung der Rolle „Reviewer“ wurde auf den vorherigen Stand zurückgesetzt."
 
 #.frontend
+#: assets/js/pages/GoalPage/index.tsx:101
 #: assets/js/pages/ProjectPage/index.tsx:670
-#: assets/js/pages/GoalPage/index.tsx:105
 msgid "Reverted the space to its previous value."
 msgstr "Der Arbeitsbereich wurde auf seinen vorherigen Wert zurückgesetzt."
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:111
+#: assets/js/pages/GoalPage/index.tsx:107
 msgid "Reverted the start date to its previous value."
 msgstr "Das Startdatum wurde auf seinen vorherigen Wert zurückgesetzt."
 
@@ -19444,8 +19447,8 @@ msgid "Reverted the started date to its previous value."
 msgstr "Das tatsächliche Startdatum wurde auf seinen vorherigen Wert zurückgesetzt."
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:134
-#: ../turboui/src/CompanyNavigation/index.tsx:289
+#: ../turboui/src/CompanyNavigation/index.tsx:132
+#: ../turboui/src/CompanyNavigation/index.tsx:287
 #: ../turboui/src/ReviewPage/index.tsx:83
 #: ../turboui/src/ReviewPage/index.tsx:132
 msgid "Review"
@@ -19701,7 +19704,7 @@ msgstr "Sa"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:58
-#: ../turboui/src/CompanyNavigation/index.tsx:162
+#: ../turboui/src/CompanyNavigation/index.tsx:160
 #: ee/assets/js/layouts/SaasAdminLayout.tsx:39
 msgid "Saas Admin Panel"
 msgstr "Instanzverwaltung"
@@ -19901,7 +19904,7 @@ msgid "Search"
 msgstr "Suche"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:262
+#: ../turboui/src/WorkMapV2/AddWork.tsx:277
 msgid "Search %{name} templates…"
 msgstr "Vorlagen in %{name} suchen…"
 
@@ -19911,13 +19914,13 @@ msgid "Search Index"
 msgstr "Suchindex"
 
 #.frontend
+#: ../turboui/src/CompanyKpisPage/index.tsx:87
+#: ../turboui/src/CompanyKpisPage/index.tsx:88
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:44
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:50
 #: ../turboui/src/GoalPage/KpiTargetPicker.tsx:51
 #: ../turboui/src/WorkMapV2/PinManager.tsx:189
 #: ../turboui/src/WorkMapV2/PinManager.tsx:190
-#: ../turboui/src/CompanyKpisPage/index.tsx:87
-#: ../turboui/src/CompanyKpisPage/index.tsx:88
 msgid "Search KPIs"
 msgstr "KPIs suchen"
 
@@ -20047,7 +20050,7 @@ msgid "Search spaces..."
 msgstr "Arbeitsbereiche suchen …"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:261
+#: ../turboui/src/WorkMapV2/AddWork.tsx:276
 msgid "Search templates"
 msgstr "Vorlagen suchen"
 
@@ -20186,7 +20189,7 @@ msgstr "Wähle für jeden gelöschten Status einen Ersatz aus. Aufgaben mit gel�
 #.frontend
 #: ../turboui/src/CompanyKpisPage/index.tsx:70
 #: ../turboui/src/CuratedTemplates/UsePage/index.tsx:42
-#: ../turboui/src/WorkMapV2/KpiStrip.tsx:190
+#: ../turboui/src/WorkMapV2/KpiStrip.tsx:194
 msgid "Select a space"
 msgstr "Arbeitsbereich auswählen"
 
@@ -20905,9 +20908,9 @@ msgstr "Einige Meilenstein-IDs gehören nicht zu diesem Projekt"
 #.frontend
 #: assets/js/models/tasks/useProjectTasksForTurboUi.tsx:396
 #: assets/js/models/tasks/useProjectTasksForTurboUi.tsx:464
+#: assets/js/pages/GoalPage/index.tsx:198
 #: assets/js/pages/GoalPage/useChecklists.tsx:66
 #: assets/js/pages/GoalPage/useChecklists.tsx:90
-#: assets/js/pages/GoalPage/index.tsx:202
 msgid "Something went wrong"
 msgstr "Etwas ist schiefgelaufen"
 
@@ -20929,6 +20932,7 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/DiscussionForm/index.tsx:45
+#: ../turboui/src/GoalPage/KpiTargetForm.tsx:257
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:55
 #: ../turboui/src/SpaceKpisPage/AnnotationForm.tsx:83
 #: ../turboui/src/SpaceKpisPage/DeleteEntryDialog.tsx:35
@@ -20941,10 +20945,9 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
-#: assets/js/pages/GoalDiscussionPage/index.tsx:88
+#: assets/js/pages/GoalDiscussionPage/index.tsx:89
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
-#: ../turboui/src/GoalPage/KpiTargetForm.tsx:254
-#: assets/js/pages/SpaceKpisPage/page.tsx:250
+#: assets/js/pages/SpaceKpisPage/page.tsx:244
 msgid "Something went wrong. Please try again."
 msgstr "Etwas ist schiefgelaufen. Versuche es erneut."
 
@@ -21237,7 +21240,7 @@ msgid "Start search index maintenance?"
 msgstr "Suchindexwartung starten?"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:312
+#: ../turboui/src/WorkMapV2/AddWork.tsx:327
 msgid "Start with a blank project"
 msgstr "Mit einem leeren Projekt beginnen"
 
@@ -21559,12 +21562,12 @@ msgstr "Gesperrte Konten können nicht in externe Personen umgewandelt werden"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:52
-#: ../turboui/src/CompanyNavigation/index.tsx:157
+#: ../turboui/src/CompanyNavigation/index.tsx:155
 msgid "Switch Company"
 msgstr "Unternehmen wechseln"
 
 #.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:168
+#: ../turboui/src/CompanyNavigation/index.tsx:166
 #: ../turboui/src/ErrorPage/index.tsx:50
 #: ../turboui/src/LobbyPage/index.tsx:44
 msgid "Switch account"
@@ -22439,7 +22442,7 @@ msgid "The notification is still unread. Try again."
 msgstr "Die Benachrichtigung ist noch ungelesen. Versuche es erneut."
 
 #.frontend
-#: assets/js/pages/GoalPage/index.tsx:137
+#: assets/js/pages/GoalPage/index.tsx:133
 msgid "The parent goal has been successfully changed."
 msgstr "Das übergeordnete Ziel wurde erfolgreich geändert."
 
@@ -22712,7 +22715,7 @@ msgid "The uploaded file is unavailable"
 msgstr "Die hochgeladene Datei ist nicht verfügbar"
 
 #.frontend
-#: assets/js/pages/SpaceKpisPage/page.tsx:142
+#: assets/js/pages/SpaceKpisPage/page.tsx:135
 msgid "The value was recorded, but the note wasn't saved."
 msgstr "Der Wert wurde erfasst, aber die Notiz wurde nicht gespeichert."
 
@@ -23741,18 +23744,17 @@ msgstr "Nur vertrauenswürdige E-Mail-Domains"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyKpisPage/index.tsx:169
+#: ../turboui/src/CompanyKpisPage/index.tsx:168
 #: ../turboui/src/InfiniteScroll/index.tsx:120
 #: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:45
+#: ../turboui/src/WorkMap/components/AddItemModal.tsx:85
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:92
 #: ../turboui/src/WorkMapV2/PinManager.tsx:223
 #: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:17
 #: assets/js/pages/CompanyPoliciesPage/CompanyContactPolicy.tsx:47
 #: assets/js/pages/CompanyPoliciesPage/CompanyProfilePolicy.tsx:30
-#: assets/js/pages/CompanyWorkMapPage/page.tsx:46
 #: assets/js/pages/InviteLinkFullPage/index.tsx:45
-#: assets/js/pages/SpaceWorkMapPage/page.tsx:49
-#: assets/js/pages/WorkMapV2Page/useCreation.ts:75
+#: assets/js/pages/WorkMapV2Page/useCreation.ts:80
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:105
 msgid "Try again"
 msgstr "Erneut versuchen"
@@ -23768,9 +23770,7 @@ msgid "Try another filter or clear them to see more work."
 msgstr "Probiere einen anderen Filter aus oder entferne die Filter, um mehr zu sehen."
 
 #.frontend
-#: assets/js/pages/CompanyWorkMapPage/page.tsx:42
-#: assets/js/pages/SpaceWorkMapPage/page.tsx:45
-#: assets/js/pages/WorkMapV2Page/useCreation.ts:68
+#: assets/js/pages/WorkMapV2Page/useCreation.ts:79
 msgid "Try loading them again."
 msgstr "Versuche, sie erneut zu laden."
 
@@ -24523,7 +24523,7 @@ msgstr "Verwende mindestens 12 Zeichen, darunter einen Großbuchstaben, einen Kl
 #~ msgstr "In einem Chat verwenden"
 
 #.frontend
-#: ../turboui/src/WorkMapV2/AddWork.tsx:321
+#: ../turboui/src/WorkMapV2/AddWork.tsx:336
 msgid "Use template"
 msgstr "Vorlage verwenden"
 
@@ -25349,14 +25349,14 @@ msgstr "Geschäftliche E-Mail-Adresse"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyKpiTable/index.tsx:73
+#: ../turboui/src/CompanyKpiTable/index.tsx:71
 #: ../turboui/src/CompanyKpisPage/index.tsx:54
-#: ../turboui/src/CompanyNavigation/index.tsx:126
-#: ../turboui/src/CompanyNavigation/index.tsx:270
+#: ../turboui/src/CompanyNavigation/index.tsx:124
+#: ../turboui/src/CompanyNavigation/index.tsx:268
 #: ../turboui/src/GoalPage/PageHeader.tsx:19
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:98
 #: ../turboui/src/ResourceHub/Navigation/parentNavigation.ts:112
-#: ../turboui/src/WorkMapV2/index.tsx:143
+#: ../turboui/src/WorkMapV2/index.tsx:158
 #: assets/js/features/goals/useGoalDiscussionNavigation.ts:13
 #: assets/js/features/goals/useGoalDiscussionNavigation.ts:15
 #: assets/js/pages/GoalAccessManagementPage/page.tsx:59
@@ -25380,8 +25380,7 @@ msgstr "Geschäftliche E-Mail-Adresse"
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:35
 #: assets/js/pages/ProjectRetrospectivePage/navigation.tsx:12
 #: assets/js/pages/ProjectRetrospectivePage/navigation.tsx:14
-#: assets/js/pages/SpaceWorkMapPage/page.tsx:81
-#: assets/js/pages/WorkMapV2Page/page.tsx:47
+#: assets/js/pages/WorkMapV2Page/page.tsx:51
 #: lib/operately/rich_content/resource_link_resolver.ex:214
 msgid "Work Map"
 msgstr "Arbeitsübersicht"
@@ -28191,16 +28190,16 @@ msgctxt "message"
 msgid "Title"
 msgstr "Titel"
 
-#.frontend
-#: ../turboui/src/CompanyNavigation/index.tsx:126
-#: ../turboui/src/CompanyNavigation/index.tsx:270
-msgctxt "navigation"
-msgid "Company"
-msgstr "Unternehmen"
+#~ #.frontend
+#~ #: ../turboui/src/CompanyNavigation/index.tsx:126
+#~ #: ../turboui/src/CompanyNavigation/index.tsx:270
+#~ msgctxt "navigation"
+#~ msgid "Company"
+#~ msgstr "Unternehmen"
 
 #.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:37
-#: ../turboui/src/CompanyNavigation/index.tsx:138
+#: ../turboui/src/CompanyNavigation/index.tsx:136
 msgctxt "navigation"
 msgid "People"
 msgstr "Personen"

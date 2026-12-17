@@ -171,7 +171,7 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     assert owner_markdown =~ ctx.private.id
   end
 
-  test "goal downloads include live and saved readings only with the rollout and source access", ctx do
+  test "goal downloads include live and saved readings only with source access", ctx do
     private_space = group_fixture(ctx.company_creator, company_permissions: Binding.no_access())
     kpi = kpi_fixture(ctx.company_creator, space_id: private_space.id)
     entry = kpi_entry_fixture(ctx.company_creator, kpi, period: ~D[2026-10-01], value: 120)
@@ -183,9 +183,6 @@ defmodule OperatelyWeb.MarkdownExportControllerTest do
     path = Paths.export_goal_markdown_path(ctx.company, goal)
     owner = Operately.Repo.preload(ctx.company_creator, :account)
     owner_conn = log_in_account(build_conn(), owner.account, ctx.company)
-    refute download_markdown(owner_conn, path) =~ target.name
-
-    {:ok, _} = Operately.Companies.enable_experimental_feature(ctx.company, "work_map_v2")
     markdown = download_markdown(owner_conn, path)
     assert markdown =~ "Current Value: 135.0 users"
     assert markdown =~ "#{target.name} - 120 users"

@@ -27,7 +27,6 @@ import CompanyImportPage from "./CompanyImportPage";
 import CompanyPermissionsPage from "./CompanyPermissionsPage";
 import CompanyPoliciesPage from "./CompanyPoliciesPage";
 import CompanyRenamePage from "./CompanyRenamePage";
-import CompanyWorkMapPage from "./CompanyWorkMapPage";
 import CuratedTemplateEntryPage from "./CuratedTemplateEntryPage";
 import CuratedTemplateUsePage from "./CuratedTemplateUsePage";
 import DiscussionDraftsPage from "./DiscussionDraftsPage";
@@ -125,7 +124,6 @@ import CompanyKpisPage from "./CompanyKpisPage";
 import SpaceKpisPage from "./SpaceKpisPage";
 import SpacePage from "./SpacePage";
 import SpaceToolsConfigurationPage from "./SpaceToolsConfigurationPage";
-import SpaceWorkMapPage from "./SpaceWorkMapPage";
 import TaskPage from "./TaskPage";
 import WorkMapV2Page from "./WorkMapV2Page";
 
@@ -158,7 +156,6 @@ export default {
   CompanyPermissionsPage,
   CompanyPoliciesPage,
   CompanyRenamePage,
-  CompanyWorkMapPage,
   CuratedTemplateEntryPage,
   CuratedTemplateUsePage,
   DiscussionDraftsPage,
@@ -256,7 +253,6 @@ export default {
   SpaceKpisPage,
   SpacePage,
   SpaceToolsConfigurationPage,
-  SpaceWorkMapPage,
   TaskPage,
   WorkMapV2Page,
 };

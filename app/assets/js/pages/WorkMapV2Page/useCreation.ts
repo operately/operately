@@ -9,7 +9,7 @@ import { useActiveProjectTemplates } from "@/models/projectTemplates";
 import { parseSpaceForTurboUI, useEditableSpaces, useGetSpacePrivacy, useSpaceSearch } from "@/models/spaces";
 import { invalidateWorkMapSettingsQueries, useWorkMapItems } from "@/models/workMap";
 import { compareIds, usePaths } from "@/routes/paths";
-import { shouldShowFirstProjectOnboarding } from "../CompanyWorkMapPage/firstProjectOnboarding";
+import { shouldShowFirstProjectOnboarding } from "./firstProjectOnboarding";
 import { dismissToast, showErrorToast, type WorkMapV2PageProps } from "turboui";
 
 export function useCreation(workMap: WorkMapItem[], company: Company, space?: Space) {
@@ -77,6 +77,7 @@ function useCreationOptions(space?: Space) {
   React.useEffect(() => {
     if (!retry) return;
     const id = showErrorToast(t("Couldn't load options for adding goals and projects."), t("Try loading them again."), {
+      duration: Infinity,
       action: { label: t("Try again"), onClick: () => void retry() },
     });
     return () => dismissToast(id);

@@ -27,7 +27,7 @@ defmodule Operately.Support.Features.CompanyKpisSteps do
     path = Paths.company_kpis_path(ctx.company)
 
     ctx
-    |> UI.visit(Paths.work_map_path(ctx.company) <> "/v2?showKpis=true")
+    |> UI.visit(Paths.work_map_path(ctx.company) <> "?showKpis=true")
     |> UI.click(testid: "manage-work-map-pins")
     |> UI.assert_has(css: "[role='dialog'] a[href='#{path}']")
     |> UI.send_keys([:escape])
@@ -55,7 +55,7 @@ defmodule Operately.Support.Features.CompanyKpisSteps do
     |> UI.hover(css: "span:has(> button[data-test-id='pin-#{fourth_id}']:disabled)[tabindex]")
     |> UI.assert_has(css: "[role='tooltip']")
     |> WorkMapSteps.assert_saved_kpi_pins([company_id: ctx.company.id], [first.id, second.id, third.id])
-    |> UI.visit(Paths.work_map_path(ctx.company) <> "/v2?showKpis=true")
+    |> UI.visit(Paths.work_map_path(ctx.company))
     |> UI.click(testid: "manage-work-map-pins")
     |> UI.assert_has(testid: "unpin-#{Paths.kpi_id(first)}")
     |> UI.assert_has(testid: "unpin-#{Paths.kpi_id(second)}")

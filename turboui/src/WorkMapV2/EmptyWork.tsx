@@ -11,7 +11,7 @@ export function EmptyWork({
 }) {
   const { t } = useTranslation();
   return (
-    <section className="px-4 pb-12 pt-16 text-center sm:pt-[104px]">
+    <section data-test-id="work-map-empty" className="px-4 pb-12 pt-16 text-center sm:pt-[104px]">
       <h2 className="text-[22px] font-semibold leading-7">{t("No goals or projects yet")}</h2>
       {onAddProject && onAddGoal && (
         <p className="mt-2.5 text-sm text-content-dimmed dark:text-[#c2c4cd]">

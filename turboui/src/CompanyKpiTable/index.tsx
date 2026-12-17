@@ -26,7 +26,6 @@ export interface CompanyKpiTableProps {
   };
   showPinnedCount?: boolean;
   emptyMessage?: string;
-  workMapV2Enabled?: boolean;
   formattedTimePreferences: FormattedTimePreferences;
   kpiPath: (kpi: WorkMapKpi) => string;
   goalPath: (goalId: string) => string;
@@ -45,7 +44,6 @@ function groupBySpace(rows: CompanyKpiRow[]) {
 
 export function CompanyKpiTable(props: CompanyKpiTableProps) {
   const { t } = useTranslation();
-  if (!props.workMapV2Enabled) return null;
 
   const { kpis, totalCount, spaceCount, pinnedCount, formattedTimePreferences, kpiPath, goalPath } = props;
   const locale = formattedTimePreferences.locale;
@@ -214,12 +212,7 @@ function KpiRow({ row, kpiPath, goalPath, pinning }: { row: CompanyKpiRow } & Ro
       </td>
       <td className="px-4 py-3">
         {pinning ? (
-          <KpiPinButton
-            kpi={kpi}
-            pinned={pinned}
-            atLimit={!pinned && pinning.full}
-            onToggle={pinning.toggle}
-          />
+          <KpiPinButton kpi={kpi} pinned={pinned} atLimit={!pinned && pinning.full} onToggle={pinning.toggle} />
         ) : (
           <span
             role="img"
