@@ -1,9 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { AvatarWithName } from "../Avatar";
-import { shortName } from "../Avatar/AvatarWithName";
 import { DateField } from "../DateField";
-import { IconPencil } from "../icons";
+import { IconPencil, IconUserPlus } from "../icons";
 import { PersonField } from "../PersonField";
 import { useAsyncSearch } from "../utils/useAsyncSearch";
 import type { WorkMapV2Item } from "./filterWorkMap";
@@ -53,6 +52,28 @@ export function DueDateEditor({
   );
 }
 
+export function MapPerson({
+  person,
+  link,
+  closed,
+}: {
+  person: NonNullable<WorkMapV2Item["owner"]>;
+  link?: string;
+  closed: boolean;
+}) {
+  return (
+    <div title={person.fullName} className="min-w-0 [&>div>div:last-child]:min-w-0">
+      <AvatarWithName
+        person={person}
+        link={link}
+        size="tiny"
+        nameFormat="short"
+        className={`truncate !text-[13px] ${closed ? "text-content-dimmed" : "text-content-base"}`}
+      />
+    </div>
+  );
+}
+
 export function PersonEditor({
   item,
   role,
@@ -72,22 +93,20 @@ export function PersonEditor({
   const assignment = role === "reviewer" ? item.reviewer : item.owner;
   const path = role === "reviewer" ? item.reviewerPath : item.ownerPath;
   const person = assignment ? { ...assignment, profileLink: path ?? undefined } : null;
-  let trigger: PersonField.Props["trigger"];
-  if (role === "champion") {
-    trigger = editTrigger(
-      person ? (
-        <AvatarWithName
-          person={person}
-          size="tiny"
-          nameFormat="short"
-          className={item.state === "closed" ? "text-content-dimmed" : "text-content-base"}
-        />
-      ) : (
-        "—"
-      ),
-      person ? `${t("Champion")} ${shortName(person.fullName)}` : t("Set champion"),
-    );
-  }
+  const roleLabel = role === "champion" ? t("Champion") : t("Reviewer");
+  const trigger = editTrigger(
+    person ? (
+      <MapPerson person={person} closed={item.state === "closed"} />
+    ) : role === "reviewer" ? (
+      <span className="flex items-center gap-1.5 text-[13px] text-content-dimmed">
+        <IconUserPlus size={16} className="shrink-0" />
+        {t("Assign reviewer")}
+      </span>
+    ) : (
+      "—"
+    ),
+    person ? `${roleLabel} ${person.fullName}` : role === "reviewer" ? t("Assign reviewer") : t("Set champion"),
+  );
 
   async function save(next: PersonField.Person | null) {
     setSaving(true);
@@ -125,7 +144,7 @@ export function PersonEditor({
 function editTrigger(value: React.ReactNode, accessibleName?: string): NonNullable<PersonField.Props["trigger"]> {
   return {
     "aria-label": accessibleName,
-    className: "group/edit relative max-w-full rounded text-left focus-visible:outline-2 focus-visible:outline-brand-1",
+    className: "group/edit relative block max-w-full rounded text-left focus-visible:outline-2 focus-visible:outline-brand-1",
     children: (
       <>
         {value}

@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import type { WorkMapColumn } from "../ApiTypes";
 import { MenuActionItem } from "../Menu";
-import { mapColumns } from "./filterWorkMap";
 import { CheckChoice } from "./MenuChoices";
 import { columnLabels } from "./Table";
 import type { tableLayout } from "./tableLayout";
@@ -20,7 +19,7 @@ export function ColumnChoices({ columns, layout, showCompletionDate, onChange }:
   const [expandedColumn, setExpandedColumn] = React.useState<WorkMapColumn>();
   const { visibleColumns, showColumn } = layout;
 
-  return mapColumns.map((column) => {
+  return layout.availableColumns.map((column) => {
     const label = labels[column];
     const isSelected = columns.includes(column);
     const isVisible = visibleColumns.includes(column);
