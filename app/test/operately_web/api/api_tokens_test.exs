@@ -294,6 +294,23 @@ defmodule OperatelyWeb.Api.ApiTokensTest do
     end
   end
 
+  test "a support session cannot manage the customer's API tokens", ctx do
+    ctx = Factory.add_account(ctx, :admin)
+    {:ok, admin} = Operately.People.Account.promote_to_admin(ctx.admin)
+    {:ok, session} = OperatelyEE.SupportSession.create_support_session_token(admin, ctx.company)
+    conn = ctx.conn |> log_in_account(admin, ctx.company) |> Plug.Test.put_req_cookie("support_session_token", session)
+
+    {:ok, token, _} = Operately.People.create_api_token(ctx.creator, %{read_only: true})
+    id = Paths.token_id(token)
+
+    assert {403, _} = mutation(conn, [:api_tokens, :create], %{read_only: false})
+    assert {403, _} = query(conn, [:api_tokens, :list], %{})
+    assert {403, _} = mutation(conn, [:api_tokens, :set_read_only], %{id: id, read_only: false})
+    assert {403, _} = mutation(conn, [:api_tokens, :update_name], %{id: id, name: "Renamed"})
+    assert {403, _} = mutation(conn, [:api_tokens, :delete], %{id: id})
+    assert [^token] = Operately.People.list_api_tokens(ctx.creator)
+  end
+
   defp extract_id(map) when is_map(map) do
     map[:id] || map["id"]
   end
