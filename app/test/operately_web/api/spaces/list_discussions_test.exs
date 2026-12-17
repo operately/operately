@@ -6,7 +6,11 @@ defmodule OperatelyWeb.Api.Spaces.ListDiscussionsTest do
   import Operately.MessagesFixtures
 
   alias Operately.Access.Binding
+  alias Operately.Groups
+  alias Operately.Operations.GroupMemberRemoving
+  alias Operately.Support.RichText
   alias Operately.Time
+  alias OperatelyWeb.Api.Helpers
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -66,6 +70,41 @@ defmodule OperatelyWeb.Api.Spaces.ListDiscussionsTest do
       assert {200, res} = query(ctx.conn, [:spaces, :list_discussions], %{space_id: Paths.space_id(space)})
       assert_messages(res, messages)
     end
+  end
+
+  test "authors can list their latest draft only while they have space view access", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space, company_permissions: Binding.no_access())
+      |> Factory.add_space_member(:author, :space, permissions: :edit_access)
+      |> Factory.add_space_member(:editor, :space, permissions: :edit_access)
+      |> Factory.add_messages_board(:messages_board, :space)
+
+    ctx = Factory.add_draft_message(ctx, :draft, :messages_board, creator: ctx.author)
+    %{conn: author_conn} = Factory.log_in_person(ctx, :author)
+    %{conn: editor_conn} = Factory.log_in_person(ctx, :editor)
+    draft_id = Paths.message_id(ctx.draft)
+    inputs = %{space_id: Paths.space_id(ctx.space), include_my_drafts: true}
+
+    assert {200, %{my_drafts: [%{id: ^draft_id}]}} = query(author_conn, [:spaces, :list_discussions], inputs)
+
+    assert {:ok, _} = GroupMemberRemoving.run(ctx.creator, ctx.space, ctx.author.id)
+
+    title = "Updated draft title"
+    body = RichText.rich_text("Updated draft body")
+
+    assert {200, _} =
+             mutation(editor_conn, [:spaces, :update_discussion], %{id: draft_id, title: title, body: Jason.encode!(body)})
+
+    assert {200, %{my_drafts: []}} = query(author_conn, [:spaces, :list_discussions], inputs)
+
+    assert {:ok, _} = Groups.add_members(ctx.creator, ctx.space.id, [%{id: ctx.author.id, access_level: Binding.view_access()}])
+
+    assert {200, %{my_drafts: [restored_draft]}} = query(author_conn, [:spaces, :list_discussions], inputs)
+    assert Helpers.decode_id(restored_draft.id) == {:ok, ctx.draft.id}
+    assert restored_draft.title == title
+    assert Jason.decode!(restored_draft.body) == body
   end
 
   describe "space_discussions/list functionality" do
