@@ -12,19 +12,23 @@ defmodule Operately.CompanyTransfers.Export.FileArchive do
   """
 
   require Logger
+  import Ecto.Query
 
-  alias Operately.Blobs
+  alias Operately.Blobs.Blob
   alias Operately.CompanyTransfers.BlobIO
   alias Operately.CompanyTransfers.Package.Archive
+  alias Operately.Repo
 
   def create!(zip_path, json_path, files) when is_binary(zip_path) and is_binary(json_path) and is_list(files) do
     staging_root = Path.join(Path.dirname(zip_path), ".blob-export-#{System.unique_integer([:positive])}")
 
     try do
+      blobs_by_id = load_blobs_by_id(files)
+
       entries =
         [%{path: "data.json", source_path: json_path}] ++
           Enum.flat_map(files, fn %{"blob_id" => blob_id, "path" => relative_path} ->
-            blob = Blobs.get_blob!(blob_id)
+            blob = fetch_blob!(blobs_by_id, blob_id)
             source_path = Path.join(staging_root, relative_path)
             File.mkdir_p!(Path.dirname(source_path))
 
@@ -41,6 +45,23 @@ defmodule Operately.CompanyTransfers.Export.FileArchive do
       Archive.create!(zip_path, entries)
     after
       File.rm_rf!(staging_root)
+    end
+  end
+
+  defp load_blobs_by_id([]), do: %{}
+
+  defp load_blobs_by_id(files) do
+    blob_ids = files |> Enum.map(fn %{"blob_id" => id} -> Ecto.UUID.cast!(id) end) |> Enum.uniq()
+
+    from(b in Blob, where: b.id in ^blob_ids)
+    |> Repo.all()
+    |> Map.new(&{&1.id, &1})
+  end
+
+  defp fetch_blob!(blobs_by_id, blob_id) do
+    case Map.fetch(blobs_by_id, Ecto.UUID.cast!(blob_id)) do
+      {:ok, blob} -> blob
+      :error -> raise Ecto.NoResultsError, queryable: from(b in Blob, where: b.id == ^blob_id)
     end
   end
 
