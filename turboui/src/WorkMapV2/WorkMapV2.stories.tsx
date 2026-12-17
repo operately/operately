@@ -125,8 +125,8 @@ const items = [
                 contextualEndDate: {
                   __typename: "contextual_date",
                   dateType: "day",
-                  date: "2026-11-18",
-                  value: "2026-11-18",
+                  date: "2026-11-15",
+                  value: "2026-11-15",
                 },
               },
             },
@@ -196,8 +196,10 @@ function useStoryKpis(state: KpiState, spaceId?: string): WorkMapKpiStrip {
     error,
     retry: () => setError(false),
     detailPath: (k) => "#kpi-" + k.id,
-    allPath: spaceId ? "#space-kpis" : undefined,
-    createPath: "#new-kpi",
+    allPath: spaceId ? "#space-kpis" : "#company-kpis",
+    createSpaces: [product, growth]
+      .filter((space) => !spaceId || space.id === spaceId)
+      .map((space) => ({ ...space, path: "#new-kpi-" + space.id })),
     results: available.filter((k) => k.name.toLowerCase().includes(input?.query.toLowerCase() ?? "")),
     search,
     searching: false,
@@ -371,9 +373,9 @@ export const ManagePins: Story = {
     await userEvent.click(await panel.findByRole("button", { name: "Pin Successful runs" }));
     panel.getByRole("button", { name: "Reorder Design partners" }).focus();
     await userEvent.keyboard("{ArrowUp}");
-    await expect(within(canvasElement).getByRole("region", { name: "KPIs" }).querySelector("a")).toHaveTextContent(
-      "Design partners",
-    );
+    await expect(
+      within(canvasElement).getByRole("region", { name: "KPIs" }).querySelectorAll("a")[1],
+    ).toHaveTextContent("Design partners");
   },
 };
 
@@ -392,6 +394,22 @@ export const PinningFirstKpis: Story = {
     await expect(panel.getByText(reorderHint)).toBeVisible();
     await userEvent.click(panel.getByRole("button", { name: "Unpin Design partners" }));
     await expect(panel.queryByText(reorderHint)).not.toBeInTheDocument();
+  },
+};
+
+export const EmptyKpiStrip: Story = {
+  render: (args) => <StoryWithNavigation {...args} kpiState="first-use" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Create a KPI" }));
+    const menu = within(await within(canvasElement.ownerDocument.body).findByRole("menu"));
+    for (const space of [product, growth]) {
+      await expect(menu.getByRole("menuitem", { name: space.name })).toHaveAttribute(
+        "data-test-id",
+        "create-kpi-in-" + space.id,
+      );
+    }
+    await userEvent.keyboard("{Escape}");
   },
 };
 
@@ -523,6 +541,33 @@ export const Timeline: Story = {
   },
 };
 
+export const CrossSpaceParent: Story = {
+  args: {
+    space: { id: product.id, name: product.name, href: productSpace.link },
+    scopeName: product.name,
+    view: builtInWorkMapView(true),
+    items: [
+      item("Grow adoption", 50, null, "", {
+        type: "goal",
+        space: growth,
+        children: [item("Improve onboarding", 60, "2026-12-10", "Review the draft")],
+      }),
+    ],
+  },
+  render: (args) => <StoryPage {...args} kpiState="first-use" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const parent = canvas.getByRole("row", { name: /Grow adoption/ });
+    await expect(parent).toHaveTextContent(growth.name);
+    await expect(within(parent).queryAllByRole("cell")).toHaveLength(0);
+    await expect(canvas.getByRole("status")).toHaveTextContent("1 project in Product");
+    await expect(canvas.getByRole("link", { name: "Create a KPI" })).toHaveAttribute(
+      "href",
+      expect.stringContaining("#new-kpi-product"),
+    );
+  },
+};
+
 export const NestedSpaceMap: Story = {
   args: {
     title: "Product Work Map",
@@ -580,7 +625,7 @@ export const ClosedParentWithActiveProject: Story = {
     const parent = within(canvas.getByRole("row", { name: /Launch the partner program/ }));
     await expect(parent.getByRole("cell", { name: "Achieved" })).toBeVisible();
     const title = parent.getByText("Launch the partner program", { exact: true });
-    await expect(getComputedStyle(title).textDecorationLine).toContain("line-through");
+    await expect(getComputedStyle(title).textDecorationLine).not.toContain("line-through");
     await expect(parent.queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "Publish the partner guide" })).toBeVisible();
   },
@@ -596,6 +641,8 @@ export const CompletedProjects: Story = {
     if (window.innerWidth >= 1024) {
       const completion = canvasElement.querySelector('time[datetime="2026-11-04T18:00:00Z"]');
       await expect(completion).toBeVisible();
+      await expect(canvas.queryByRole("columnheader", { name: "Progress" })).not.toBeInTheDocument();
+      await expect(canvas.queryByRole("columnheader", { name: "Next step" })).not.toBeInTheDocument();
       await expect(completion).toHaveTextContent(/Nov 5\b/);
     }
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(4);
@@ -625,6 +672,7 @@ export const ChangeFilters: Story = {
     await userEvent.keyboard("{Escape}{Escape}");
     await userEvent.click(canvas.getByRole("button", { name: "Active work" }));
     await userEvent.click(await body.findByRole("menuitemcheckbox", { name: "Completed" }));
+    await expect(canvas.getByRole("button", { name: "Active + Completed", hidden: true })).toBeInTheDocument();
     await userEvent.click(body.getByRole("menuitemcheckbox", { name: "Active" }));
     await userEvent.keyboard("{Escape}");
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(4);
@@ -645,7 +693,8 @@ export const ChangeFilters: Story = {
     clearFilter.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(canvas.getByRole("button", { name: "Filter" })).toHaveFocus());
-    await expect(canvas.queryByRole("button", { name: "Reset view" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Reset view" }));
+    await expect(canvas.getByRole("button", { name: "Active work" })).toBeVisible();
   },
 };
 
@@ -685,6 +734,8 @@ function StoryWithNavigation(props: WorkMapV2PageProps & { kpiState?: KpiState }
     <div className="flex h-screen flex-col">
       <CompanyNavigation
         {...navigationProps}
+        workMapV2Enabled
+        activeSection="workMap"
         companyName="Nexus Dynamics"
         unreadNotificationCount={0}
         reviewCount={0}

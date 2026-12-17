@@ -73,7 +73,7 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
         <SecondaryButton
           size="xxs"
           testId="add-subitem"
-          className="opacity-0 group-hover/row:opacity-100 focus:opacity-100"
+          className="opacity-0 group-hover/row:opacity-100 focus:opacity-100 max-sm:absolute max-sm:right-0 max-sm:bottom-0 max-sm:bg-surface-base"
           onClick={(event) => setForm({ type: "goal", parent: item, space, opener: event.currentTarget })}
         >
           {t("Add")}

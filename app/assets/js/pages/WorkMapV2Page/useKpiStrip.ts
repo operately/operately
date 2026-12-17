@@ -1,11 +1,10 @@
 import type { KpiPinChange, WorkMapV2PageProps } from "turboui";
-import type { Company, Space } from "@/api";
+import type { Space } from "@/api";
 import { useWorkMapKpiPins } from "@/models/workMap/useWorkMapKpiPins";
 import { useEditableSpaces } from "@/models/spaces";
 import { compareIds, usePaths } from "@/routes/paths";
 
 export function useKpiStrip(
-  company: Company,
   space: Space | undefined,
   canEdit: boolean,
   enabled: boolean,
@@ -14,11 +13,7 @@ export function useKpiStrip(
   const scope = space ? { spaceId: space.id } : {};
   const { pins, setSearch, results, optimisticData, savePin } = useWorkMapKpiPins(scope, enabled);
   const destinations = useEditableSpaces({ enabled: enabled && !space && pins.data?.hasKpis === false });
-  const createSpace = space
-    ? space.permissions?.canEdit
-      ? space
-      : undefined
-    : (destinations.data?.find((s) => compareIds(s.id, company.companySpaceId)) ?? destinations.data?.[0]);
+  const createSpaces = space ? (space.permissions?.canEdit ? [space] : []) : (destinations.data ?? []);
 
   function save(change: KpiPinChange) {
     // The search endpoint returns one reading. Keep the chart already displayed in the strip.
@@ -35,7 +30,7 @@ export function useKpiStrip(
     limit: pins.data?.pinLimit ?? 3,
     detailPath: (kpi) => paths.spaceKpiPath(kpi.spaceId, kpi.id),
     allPath: space ? paths.spaceKpisPath(space.id) : paths.companyKpisPath(),
-    createPath: createSpace ? paths.spaceKpisPath(createSpace.id) + "?new=true" : undefined,
+    createSpaces: createSpaces.map(({ id, name }) => ({ id, name, path: paths.spaceKpisPath(id) + "?new=true" })),
     search: setSearch,
     results: results.data?.kpis ?? [],
     searching: results.isPending,

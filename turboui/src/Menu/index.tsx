@@ -58,7 +58,7 @@ interface MenuActionItemProps extends MenuItemProps {
 
 interface SubMenuProps {
   label: string;
-  valueLabel?: string;
+  valueLabel?: React.ReactNode;
   icon?: React.ComponentType<{ size: any }>;
   children: React.ReactNode;
   hidden?: boolean;
