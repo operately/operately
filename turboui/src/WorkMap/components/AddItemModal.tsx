@@ -9,7 +9,7 @@ import { ProjectTemplateFields, ProjectTemplateSelection } from "../../ProjectTe
 import { SpaceField } from "../../SpaceField";
 import { SwitchToggle } from "../../SwitchToggle";
 import { TextField } from "../../TextField";
-import { showErrorToast } from "../../Toasts";
+import { dismissToast, showErrorToast } from "../../Toasts";
 
 export namespace AddItemModal {
   export interface SaveProps {
@@ -37,7 +37,7 @@ export namespace AddItemModal {
     hideCompanyAccess?: boolean;
     hideCreateMore?: boolean;
     keepOpenAfterSave?: boolean;
-    optimistic?: boolean;
+    optimistic?: ReturnType<typeof useOptimisticCreation>;
     onSaved?: (type: ItemType, id: string) => void | Promise<void>;
     templates?: ProjectTemplateSelection.Template[];
     onCreateProjectTemplate?: (spaceId: string) => void;
@@ -58,6 +58,40 @@ export namespace AddItemModal {
     submit: () => Promise<void>;
     submitting: boolean;
   }
+}
+
+// Retry actions belong to the map. The form can close or start a new draft while a save is in flight.
+export function useOptimisticCreation() {
+  const { t } = useTranslation();
+  const notifications = React.useRef<Set<string> | null>(null);
+  React.useEffect(() => {
+    const active = new Set<string>();
+    notifications.current = active;
+    return () => {
+      notifications.current = null;
+      active.forEach(dismissToast);
+    };
+  }, []);
+
+  function offerRetry(title: string, name: string, retry: () => void) {
+    const active = notifications.current;
+    if (!active) {
+      showErrorToast(title, name);
+      return;
+    }
+    const id = showErrorToast(title, name, {
+      duration: Infinity,
+      action: {
+        label: t("Try again"),
+        onClick: () => {
+          if (notifications.current?.delete(id)) retry();
+        },
+      },
+    });
+    active.add(id);
+  }
+
+  return { offerRetry };
 }
 
 export function AddItemModal(props: AddItemModal.Props) {
@@ -314,24 +348,29 @@ function useAddItemModalState(props: AddItemModal.Props) {
   const submit = async () => {
     if (privacyLoading || !validate() || !space) return;
 
-    if (!props.optimistic) setSubmitting(true);
-    try {
-      const saving = props.save({
-        name: name.trim(),
-        type: itemType,
-        space,
-        accessLevels: hideCompanyAccess ? { ...accessLevels, company: "no_access" } : accessLevels,
-        parentId: props.parentGoal?.id ?? null,
-        ...(itemType === "project" && templateId ? { templateId, startDate } : {}),
-      });
+    const attrs: AddItemModal.SaveProps = {
+      name: name.trim(),
+      type: itemType,
+      space,
+      accessLevels: hideCompanyAccess ? { ...accessLevels, company: "no_access" } : accessLevels,
+      parentId: props.parentGoal?.id ?? null,
+      ...(itemType === "project" && templateId ? { templateId, startDate } : {}),
+    };
 
-      if (props.optimistic) resetAfterSubmit();
-      const result = await saving;
-      await props.onSaved?.(itemType, result.id);
+    if (props.optimistic) resetAfterSubmit();
+    else setSubmitting(true);
+    await save(attrs);
+  };
+
+  async function save(attrs: AddItemModal.SaveProps) {
+    try {
+      const result = await props.save(attrs);
+      await props.onSaved?.(attrs.type, result.id);
       if (!props.optimistic) resetAfterSubmit();
     } catch (error) {
       console.error("Failed to create item:", error);
-      const failureMessage = itemType === "goal" ? t("Failed to create the goal.") : t("Failed to create the project.");
+      const failureMessage =
+        attrs.type === "goal" ? t("Failed to create the goal.") : t("Failed to create the project.");
 
       if (isPermissionDenied(error)) {
         showErrorToast(
@@ -341,13 +380,13 @@ function useAddItemModalState(props: AddItemModal.Props) {
           ),
         );
       } else if (props.optimistic) {
-        showErrorToast(failureMessage, name.trim());
+        props.optimistic.offerRetry(failureMessage, attrs.name, () => void save(attrs));
       } else {
         showErrorToast(t("Network error"), failureMessage);
       }
       if (!props.optimistic) setSubmitting(false);
     }
-  };
+  }
 
   return {
     createMore,

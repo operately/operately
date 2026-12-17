@@ -20,7 +20,7 @@ import { Menu, MenuActionItem, MenuLinkItem, MenuSeparator } from "../Menu";
 import { Modal } from "../Modal";
 import { tn } from "../i18n";
 import type { SpaceField } from "../SpaceField";
-import { AddItemModal } from "../WorkMap/components/AddItemModal";
+import { AddItemModal, useOptimisticCreation } from "../WorkMap/components/AddItemModal";
 import { ZeroState } from "../WorkMap/components/ZeroState";
 import type { ProjectTemplateSelection } from "../ProjectTemplateSelection";
 import type { WorkMapV2Item } from "./filterWorkMap";
@@ -57,6 +57,7 @@ export function useAddWork(
     templateId?: string;
     opener?: HTMLButtonElement;
   } | null>(null);
+  const optimistic = useOptimisticCreation();
   const addWorkButton = React.useRef<HTMLButtonElement>(null);
   const [choosing, setChoosing] = React.useState(false);
   const [addingKpi, setAddingKpi] = React.useState(false);
@@ -182,7 +183,7 @@ export function useAddWork(
         )}
         {form && (
           <AddItemModal
-            optimistic
+            optimistic={optimistic}
             isOpen
             close={() => {
               setForm(null);

@@ -64,7 +64,12 @@ export function WorkMapV2Page({
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const addWork = useAddWork(creation, scopeName, space?.id, (id) => {
-    if (collapsed.has(id)) toggle(id);
+    setCollapsed((previous) => {
+      if (!previous.has(id)) return previous;
+      const next = new Set(previous);
+      next.delete(id);
+      return next;
+    });
   });
   const [organizing, setOrganizing] = React.useState(false);
   const { locale, timezone } = formattedTimePreferences;
