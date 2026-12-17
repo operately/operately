@@ -116,13 +116,13 @@ export function FilterMenu({
   function chip(f: WorkMapFilter) {
     const values = f.values
       .map((v) => choices[f.field][v] ?? (f.field === "champion" || f.field === "space" ? t("Unavailable") : v))
-      .join(", ");
+      .join(f.field === "lifecycle" && f.operator !== "is_not" ? " + " : ", ");
     if (f.field === "lifecycle" && f.values.length === 1 && f.operator !== "is_not") {
       if (f.values[0] === "active") return t("Active work");
       if (f.values[0] === "closed") return t("Completed work");
       if (f.values[0] === "paused") return t("Paused work");
     }
-    if (f.field === "work_type" && f.operator !== "is_not") return values;
+    if ((f.field === "work_type" || f.field === "lifecycle") && f.operator !== "is_not") return values;
     return t("{{field}} {{operator}} {{values}}", { field: labels[f.field], operator: operators[f.operator], values });
   }
 
@@ -135,7 +135,7 @@ export function FilterMenu({
             ? t("Filter ({{activeCount}})", { activeCount: formatNumber(filters.length, i18n.language) })
             : t("Filter")
         }
-        triggerClassName={compact ? "ml-auto min-h-10 whitespace-nowrap" : undefined}
+        triggerClassName={compact ? "ml-auto min-h-10 whitespace-nowrap" : "!text-[13px]"}
         triggerIcon={IconFilter}
         align="start"
         size="small"
@@ -186,7 +186,7 @@ function AppliedFilter({
       triggerRef={trigger}
       align="start"
       size="small"
-      triggerClassName="rounded-md border border-surface-outline bg-surface-accent px-2 py-1 text-xs"
+      triggerClassName="!rounded-md border border-surface-outline bg-surface-accent !px-2.5 !py-1 !text-[13px] !leading-[18px] !text-content-base"
       triggerLabel={label}
       onCloseAutoFocus={(e) => {
         if (!trigger.current) {

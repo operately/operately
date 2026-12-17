@@ -3,12 +3,12 @@ import { mapColumns, type VisibleRow } from "./filterWorkMap";
 
 const primaryColumns: WorkMapColumn[] = ["name", "status", "progress"];
 
-export function tableLayout(width: number, columns: WorkMapColumn[], rows: VisibleRow[]) {
+export function tableLayout(width: number, columns: WorkMapColumn[], rows: VisibleRow[], completedOnly = false) {
   const phone = width < 640;
   const hasPendingCheckIn = rows.some(
     ({ item, contextOnly }) => !contextOnly && item.state !== "closed" && item.status === "pending",
   );
-  const statusWidths = phone ? { compact: 96, wide: 128 } : { compact: 124, wide: 168 };
+  const statusWidths = phone ? { compact: 96, wide: width < 360 ? 96 : 128 } : { compact: 124, wide: 168 };
   const progressWidth = phone ? 80 : 94;
   // Names can wrap on phones. Leave room for the default Status and Progress columns.
   const nameWidth = phone ? Math.max(112, Math.min(352, width - statusWidths.wide - progressWidth)) : 352;
@@ -23,7 +23,17 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     next_step: 152,
     last_check_in_date: 144,
   };
-  const visibleColumns = columnsThatFit(columns, minimums, width);
+  // These fields are empty on closed rows. Keep the selection intact when the filter changes.
+  const availableColumns = mapColumns.filter(
+    (column) => !completedOnly || (column !== "progress" && column !== "next_step"),
+  );
+  const fit = (selected: WorkMapColumn[]) =>
+    columnsThatFit(
+      selected.filter((c) => availableColumns.includes(c)),
+      minimums,
+      width,
+    );
+  const visibleColumns = fit(columns);
   const defaultOrder = mapColumns.filter((column) => columns.includes(column));
   const usesDefaultOrder = columns.every((column, index) => column === defaultOrder[index]);
 
@@ -31,9 +41,11 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
   // flexible detail columns as the table approaches their minimum widths.
   const preferred = {
     ...minimums,
-    space: Math.max(minimums.space, width * 0.12),
-    champion: Math.max(minimums.champion, width * 0.1),
-    reviewer: Math.max(minimums.reviewer, width * 0.1),
+    status: completedOnly && !phone ? 161 : minimums.status,
+    due_date: completedOnly ? 156 : minimums.due_date,
+    space: Math.max(minimums.space, width * (completedOnly ? 0.133 : 0.12)),
+    champion: Math.max(minimums.champion, width * (completedOnly ? 0.144 : 0.1)),
+    reviewer: Math.max(154, width * 0.11),
     next_step: Math.max(minimums.next_step, width * 0.18),
   };
   const spareWidth = Math.max(0, width - visibleColumns.reduce((sum, column) => sum + minimums[column], 0));
@@ -57,7 +69,7 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     } else if (usesDefaultOrder) {
       selected = mapColumns.filter((c) => selected.includes(c));
     }
-    const shown = columnsThatFit(selected, minimums, width);
+    const shown = fit(selected);
     // Adding a column must keep every visible column except the one the user chose to replace.
     if (shown.includes(column) && visibleColumns.every((c) => c === replacing || shown.includes(c))) {
       return selected;
@@ -65,7 +77,7 @@ export function tableLayout(width: number, columns: WorkMapColumn[], rows: Visib
     return undefined;
   }
 
-  return { phone, visibleColumns, widths: { ...widths, name: "auto" }, showColumn };
+  return { phone, availableColumns, visibleColumns, widths: { ...widths, name: "auto" }, showColumn };
 }
 
 function columnsThatFit(columns: WorkMapColumn[], minimums: Record<WorkMapColumn, number>, width: number) {

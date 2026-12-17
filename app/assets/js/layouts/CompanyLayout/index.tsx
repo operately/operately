@@ -7,7 +7,7 @@ import { CompanyNavigation } from "turboui";
 
 import csrfToken from "@/utils/csrf_token";
 import { logOutAndRedirect } from "@/routes/auth";
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 
 import { KeyboardShortcutsModal, useKeyboardShortcutsModal } from "./KeyboardShortcutsModal";
 
@@ -76,6 +76,7 @@ function Navigation({
   const me = useMe()!;
   const paths = usePaths();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const unreadNotificationCount = Notifications.useUnreadCount();
   const [reviewCount, refetchReviewCount] = useAssignmentsCount();
   useReviewRefreshSignal(refetchReviewCount);
@@ -85,7 +86,16 @@ function Navigation({
   const switchAccountInput = React.useRef<HTMLInputElement>(null);
   const desktopAccounts = window.appConfig.desktopAccounts;
   const browserDesktopLinks = useBrowserDesktopLinks();
+  function activeSection(): CompanyNavigation.Props["activeSection"] {
+    if (/\/work-map(?:\/v2)?\/?$/.test(pathname)) return "workMap";
+    if (pathname === paths.homePath()) return "home";
+    if (pathname === paths.profilePath(me.id)) return "profile";
+    if (pathname === paths.reviewPath()) return "review";
+    return undefined;
+  }
+
   const props: CompanyNavigation.Props = {
+    activeSection: activeSection(),
     browserDesktopLinks,
     desktopAccounts: desktopAccounts && {
       accounts: desktopAccounts,
