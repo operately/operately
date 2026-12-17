@@ -42,8 +42,12 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
               )}
         </p>
         <div className="flex gap-3">
-          <PrimaryButton onClick={() => choose(true)}>{t("Restore my edits")}</PrimaryButton>
-          <GhostButton onClick={() => choose(false)}>{t("Discard my edits")}</GhostButton>
+          <PrimaryButton testId="recovery-restore" onClick={() => choose(true)}>
+            {t("Restore my edits")}
+          </PrimaryButton>
+          <GhostButton testId="recovery-discard" onClick={() => choose(false)}>
+            {t("Discard my edits")}
+          </GhostButton>
         </div>
       </div>
     );

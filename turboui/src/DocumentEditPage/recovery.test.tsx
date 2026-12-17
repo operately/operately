@@ -1,5 +1,5 @@
 import React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import * as Forms from "../Forms";
 import { RecoveryStatus } from "./DocumentRecovery";
@@ -7,6 +7,8 @@ import { RecoverySession } from "./RecoverySession";
 import { DocumentEditPage } from "./index";
 import { NewDocumentPage } from "../NewDocumentPage";
 import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
+
+configure({ testIdAttribute: "data-test-id" });
 
 const content = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "First" }] }] };
 const save = jest.fn();
@@ -66,7 +68,7 @@ it("recovers the title and rich text on another browser without submitting", asy
   localStorage.clear();
   edit({ snapshot: save.mock.calls[0][0], revision: "rev1" });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    fireEvent.click(screen.getByTestId("submit"));
   });
   expect(onSubmit).toHaveBeenCalledWith({ title: "After", content }, { action: "save", contentChanged: true });
   expect(save).toHaveBeenCalledTimes(1);
@@ -77,14 +79,14 @@ it("keeps a local copy after failed submission and clears it only on success", a
   const first = edit();
   rename("After");
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    fireEvent.click(screen.getByTestId("submit"));
   });
   first.unmount();
   const second = edit();
   expect(screen.getByDisplayValue("After")).toBeTruthy();
   onSubmit.mockResolvedValue(true);
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    fireEvent.click(screen.getByTestId("submit"));
   });
   second.unmount();
   edit();
@@ -99,7 +101,7 @@ it("keeps new documents separate by folder and user even before a body exists", 
       </MemoryRouter>,
     );
   const first = create("person:folder");
-  fireEvent.change(screen.getByPlaceholderText("Title..."), { target: { value: "Idea" } });
+  fireEvent.change(screen.getByTestId("title"), { target: { value: "Idea" } });
   first.unmount();
   const other = create("other:folder");
   expect(screen.queryByDisplayValue("Idea")).toBeNull();
@@ -131,7 +133,7 @@ it("requires a decision when the shared document changed", () => {
   first.unmount();
   edit({ base: "2" });
   expect(screen.queryByDisplayValue("After")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Restore my edits" }));
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("After")).toBeTruthy();
 });
 
@@ -149,7 +151,7 @@ it("serializes final cleanup behind a pending autosave", async () => {
   rename("Saved");
   await act(() => jest.advanceTimersByTimeAsync(2500));
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+    fireEvent.click(screen.getByTestId("submit"));
   });
   first.unmount();
   expect(save).toHaveBeenCalledTimes(1);
@@ -169,7 +171,7 @@ it("does not silently upload an old browser copy over a newer server copy", asyn
   edit({ snapshot, revision: "other" });
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(save).not.toHaveBeenCalled();
-  expect(screen.getByRole("button", { name: "Restore my edits" })).toBeTruthy();
+  expect(screen.getByTestId("recovery-conflict-browser")).toBeTruthy();
 });
 
 it("attempts a final server write on navigation when browser storage is unavailable", async () => {
@@ -194,7 +196,7 @@ it("keeps edits typed while the previous save was pending", async () => {
   );
   const first = edit();
   rename("Submitted");
-  fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+  fireEvent.click(screen.getByTestId("submit"));
   fireEvent.change(screen.getByDisplayValue("Submitted"), { target: { value: "Still editing" } });
   await act(async () => {
     finish(true);
@@ -211,7 +213,7 @@ it("can discard a stale browser copy without deleting the other device's copy", 
   first.unmount();
   const snapshot = JSON.stringify({ base: "1", title: "Other browser", content });
   edit({ snapshot, revision: "other" });
-  fireEvent.click(screen.getByRole("button", { name: "Discard my edits" }));
+  fireEvent.click(screen.getByTestId("recovery-discard"));
   expect(save).not.toHaveBeenCalled();
   expect(screen.getByDisplayValue("Other browser")).toBeTruthy();
 });
@@ -220,7 +222,7 @@ it("can discard restored edits without submitting the shared document", async ()
   const snapshot = JSON.stringify({ base: "1", title: "Recovered", content });
   edit({ snapshot, revision: "restored" });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Discard my edits" }));
+    fireEvent.click(screen.getByTestId("cancel"));
   });
   expect(save).toHaveBeenCalledWith(null, "restored");
   expect(onSubmit).not.toHaveBeenCalled();
@@ -233,11 +235,11 @@ it("requires a separate decision for a newer server copy when the shared documen
   first.unmount();
   const snapshot = JSON.stringify({ base: "2", title: "Server edit", content });
   edit({ base: "3", snapshot, revision: "other" });
-  fireEvent.click(screen.getByRole("button", { name: "Discard my edits" }));
+  fireEvent.click(screen.getByTestId("recovery-discard"));
   expect(save).not.toHaveBeenCalled();
   expect(localStorage.length).toBe(0);
-  expect(document.querySelector('[data-test-id="recovery-conflict-server"]')).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Restore my edits" }));
+  expect(screen.getByTestId("recovery-conflict-server")).toBeTruthy();
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("Server edit")).toBeTruthy();
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(save).toHaveBeenCalledWith(expect.stringContaining("Server edit"), "other");
@@ -254,7 +256,7 @@ it("waits for the first successful read and resolves divergent edits before writ
   view.rerender(editor({ snapshot, revision: "remote" }));
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(save).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Restore my edits" }));
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("Offline changes")).toBeTruthy();
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(save).toHaveBeenCalledWith(expect.stringContaining("Offline changes"), "remote");
