@@ -2,7 +2,7 @@ import { reportQueryError } from "@/api/queryErrors";
 import React from "react";
 
 import { setDevData } from "@/features/DevBar/useDevBarData";
-import { isSsoOnly, startSsoLogin } from "@/utils/sso";
+import { isSsoOnly, oidcAuthUrl } from "@/utils/sso";
 import { isUnauthorizedError, loginPath } from "@/utils/unauthorized";
 import nprogress from "nprogress";
 import { redirect, redirectDocument } from "react-router";
@@ -83,7 +83,10 @@ function stopProgressIndicator() {
 function loginRedirect() {
   if (window.appConfig.desktop) return redirectDocument("/desktop");
   if (isSsoOnly()) {
-    startSsoLogin(window.location.pathname === "/" ? null : window.location.pathname);
+    const { pathname, search, hash } = window.location;
+    const redirectTo = pathname === "/" ? null : pathname + search + hash;
+    const inviteToken = new URLSearchParams(search).get("invite_token");
+    return redirectDocument(oidcAuthUrl({ redirectTo, inviteToken }));
   }
   return redirect(loginPath());
 }

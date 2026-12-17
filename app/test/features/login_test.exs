@@ -11,6 +11,16 @@ defmodule Operately.Features.LoginTest do
   @oidc_sign_in_query Query.css("[data-test-id=sign-in-with-oidc]")
 
   setup ctx do
+    keys = [:allow_login_with_google, :allow_login_with_email, :allow_login_with_oidc, :oidc_issuer_url, :oidc_provider_name]
+    previous = for key <- keys, do: {key, Application.fetch_env(:operately, key)}
+
+    on_exit(fn ->
+      Enum.each(previous, fn
+        {key, {:ok, value}} -> Application.put_env(:operately, key, value)
+        {key, :error} -> Application.delete_env(:operately, key)
+      end)
+    end)
+
     company = company_fixture()
     person_fixture_with_account(%{company_id: company.id, full_name: "John Admin"})
 
@@ -40,7 +50,6 @@ defmodule Operately.Features.LoginTest do
     Application.put_env(:operately, :oidc_issuer_url, "https://idp.example.localhost/app/")
     Application.put_env(:operately, :oidc_provider_name, "Authentik")
     Application.put_env(:operately, :allow_login_with_email, true)
-    on_exit(fn -> Application.put_env(:operately, :allow_login_with_oidc, false) end)
 
     ctx
     |> UI.visit("/")
@@ -54,10 +63,6 @@ defmodule Operately.Features.LoginTest do
     Application.put_env(:operately, :oidc_issuer_url, "https://idp.example.localhost/app/")
     Application.put_env(:operately, :allow_login_with_email, false)
     Application.put_env(:operately, :allow_login_with_google, false)
-    on_exit(fn ->
-      Application.put_env(:operately, :allow_login_with_oidc, false)
-      Application.put_env(:operately, :allow_login_with_email, true)
-    end)
 
     ctx
     |> UI.visit("/log_in?sso_error=no_account")
