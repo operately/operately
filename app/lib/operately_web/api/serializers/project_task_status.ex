@@ -8,5 +8,9 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.Tasks.Status do
       value: task_status.value,
       closed: task_status.closed
     }
+    |> put_display_color(task_status.display_color)
   end
+
+  defp put_display_color(status, nil), do: status
+  defp put_display_color(status, color), do: Map.put(status, :display_color, Atom.to_string(color))
 end

@@ -140,9 +140,19 @@ const DEFAULT_STATUS_OPTIONS: Types.Status[] = [
     closed: true,
     index: 3,
   },
+  {
+    id: "waiting",
+    value: "waiting",
+    label: "Waiting",
+    icon: "circleDot",
+    color: "blue",
+    displayColor: "orange",
+    closed: false,
+    index: 4,
+  },
 ];
 
-const [PENDING_STATUS, IN_PROGRESS_STATUS, DONE_STATUS, CANCELED_STATUS] = DEFAULT_STATUS_OPTIONS;
+const [PENDING_STATUS, IN_PROGRESS_STATUS, DONE_STATUS, CANCELED_STATUS, WAITING_STATUS] = DEFAULT_STATUS_OPTIONS;
 
 const longTitleOne =
   "Coordinate cross-functional launch strategy across marketing, sales, support, and product to keep messaging aligned through release";
@@ -267,6 +277,11 @@ export const MixedStatusTaskList: Story = {
         title: "Send client proposal",
         status: PENDING_STATUS,
         dueDate: new Date(new Date().setDate(new Date().getDate() - 2)), // 2 days ago (overdue)
+      },
+      {
+        id: "task-waiting",
+        title: "Get approval for the launch budget",
+        status: WAITING_STATUS,
       },
       {
         id: "task-7",

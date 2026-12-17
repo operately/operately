@@ -80,16 +80,7 @@ defmodule Operately.ProjectTemplates.Graph.Copy do
   def due_relative_reminders(_reminders), do: []
 
   @doc "Returns the persisted attributes for a copied workflow status."
-  def status_attrs(status) do
-    %{
-      id: status.id,
-      label: status.label,
-      color: status.color,
-      index: status.index,
-      value: status.value,
-      closed: status.closed
-    }
-  end
+  def status_attrs(%Status{} = status), do: Map.from_struct(status)
 
   @doc "Returns the key used for a status in persisted Kanban state."
   def status_key(status), do: status.value || status.id
@@ -142,16 +133,7 @@ defmodule Operately.ProjectTemplates.Graph.Copy do
     |> Enum.find_value(fn {status, _position} -> if status.closed, do: nil, else: status end)
   end
 
-  defp copy_status(status) do
-    %Status{
-      id: Ecto.UUID.generate(),
-      label: status.label,
-      color: status.color,
-      index: status.index,
-      value: status.value,
-      closed: status.closed
-    }
-  end
+  defp copy_status(status), do: %{status | id: Ecto.UUID.generate()}
 
   defp path_id(path), do: Helpers.id_without_comments(path)
 end

@@ -1,9 +1,18 @@
-import {
-  StatusAppearance,
-  STATUS_APPEARANCES,
-  APPEARANCE_ORDER,
-} from "./StatusAppearancePicker";
-import { StatusSelector } from "../StatusSelector";
+import type { StatusSelector } from "../StatusSelector";
+
+export type StatusAppearance = Pick<StatusSelector.StatusOption, "color" | "icon" | "closed" | "displayColor">;
+
+export const STATUS_TYPES = {
+  gray: { color: "gray", icon: "circleDashed", closed: false },
+  blue: { color: "blue", icon: "circleDot", closed: false },
+  green: { color: "green", icon: "circleCheck", closed: true },
+  red: { color: "red", icon: "circleX", closed: true },
+} satisfies Record<StatusSelector.StatusColorName, StatusAppearance>;
+
+export function getStatusAppearance(status?: Partial<StatusAppearance>): StatusAppearance {
+  const preset = STATUS_TYPES[status?.color ?? "gray"];
+  return { ...preset, closed: status?.closed ?? preset.closed, displayColor: status?.displayColor };
+}
 
 /**
  * Generates a status value from a label by converting to lowercase and replacing spaces with underscores.
@@ -18,31 +27,17 @@ export const generateId = () =>
     ? crypto.randomUUID()
     : `status-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
-export const getAppearanceFromStatus = (status?: Partial<StatusSelector.StatusOption>): StatusAppearance => {
-  if (!status) return "gray";
-  const found = APPEARANCE_ORDER.find((appearance) => {
-    const preset = STATUS_APPEARANCES[appearance];
-    return status.color === preset.color && status.icon === preset.icon;
-  });
-  return found ?? "gray";
-};
-
 export const buildStatus = (
   status?: Partial<StatusSelector.StatusOption>,
   index?: number,
   isNew?: boolean,
 ): StatusSelector.StatusOption => {
-  const appearance = getAppearanceFromStatus(status);
-  const preset = STATUS_APPEARANCES[appearance];
-
   return {
     id: status?.id ?? generateId(),
     value: status?.value ?? "",
     label: status?.label ?? "",
-    color: preset.color,
-    icon: preset.icon,
+    ...getStatusAppearance(status),
     index: status?.index ?? index ?? 0,
     isNew: status?.isNew ?? isNew ?? false,
-    closed: status?.closed ?? (appearance === "green" || appearance === "red"),
   };
 };

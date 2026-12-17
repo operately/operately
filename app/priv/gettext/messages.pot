@@ -5340,7 +5340,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/StatusCustomization/index.tsx:164
-#: ../turboui/src/TaskBoard/KanbanView/Kanban.tsx:268
+#: ../turboui/src/TaskBoard/KanbanView/Kanban.tsx:259
 msgid "<icon/>Add status"
 msgstr ""
 
@@ -5757,11 +5757,6 @@ msgstr ""
 msgid "Active work"
 msgstr ""
 
-#.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:38
-msgid "Active work underway"
-msgstr ""
-
 #.elixir
 #.frontend
 #: ../turboui/src/GoalPage/Activity.tsx:9
@@ -6171,8 +6166,8 @@ msgid "Add spaces"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:79
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:111
-#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:143
 msgid "Add status"
 msgstr ""
 
@@ -7323,8 +7318,8 @@ msgid "Blob cannot be marked as uploaded from its current state"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:60
-msgid "Blocked or intentionally stopped"
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:31
+msgid "Blue"
 msgstr ""
 
 #.frontend
@@ -7488,7 +7483,7 @@ msgstr ""
 #: ../turboui/src/Checklist/index.tsx:349
 #: ../turboui/src/Checklist/index.tsx:407
 #: ../turboui/src/CommentSection/CommentInput.tsx:314
-#: ../turboui/src/CommentSection/CommentItem.tsx:404
+#: ../turboui/src/CommentSection/CommentItem.tsx:318
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/ConvertToGuestModal.tsx:37
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/RemovePersonModal.tsx:46
 #: ../turboui/src/ConfirmByTypingModal/index.tsx:100
@@ -7518,7 +7513,7 @@ msgstr ""
 #: ../turboui/src/Modal/MoveModal.tsx:73
 #: ../turboui/src/PageDescription/index.tsx:209
 #: ../turboui/src/PrivacyField/index.tsx:117
-#: ../turboui/src/ProfileEditPage/index.tsx:168
+#: ../turboui/src/ProfileEditPage/index.tsx:176
 #: ../turboui/src/ProjectPage/DeleteModal.tsx:50
 #: ../turboui/src/ProjectTemplateLifecycle/index.tsx:89
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:432
@@ -7541,12 +7536,12 @@ msgstr ""
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:111
 #: ../turboui/src/SpaceToolsConfigurationPage/index.tsx:103
 #: ../turboui/src/StatusCustomization/index.tsx:205
-#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:135
+#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:103
 #: ../turboui/src/TaskBoard/KanbanView/Column.tsx:273
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:92
 #: ../turboui/src/TaskBoard/components/InlineTaskCreator.tsx:104
 #: ../turboui/src/TaskBoard/components/MilestoneCreationModal.tsx:110
-#: ../turboui/src/TaskBoard/components/TaskFilter.tsx:596
+#: ../turboui/src/TaskBoard/components/TaskFilter.tsx:586
 #: ../turboui/src/TaskCreationModal/index.tsx:391
 #: ../turboui/src/TaskPage/DeleteModal.tsx:75
 #: ../turboui/src/TaskPage/MoveModal.tsx:197
@@ -7554,7 +7549,8 @@ msgstr ""
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:82
 #: ../turboui/src/TemplateProjectPage/TemplateMoveResourceModal.tsx:63
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:183
-#: ../turboui/src/WorkMapV2/Organize.tsx:148
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:125
+#: ../turboui/src/WorkMapV2/Organize.tsx:163
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:114
 #: assets/js/pages/AccountChangePasswordPage/index.tsx:83
 #: assets/js/pages/GoalCheckInPage/Options.tsx:89
@@ -7579,12 +7575,8 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/CompanyBillingPage/index.tsx:237
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:27
 msgid "Canceled"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:57
-msgid "Canceled (red)"
 msgstr ""
 
 #.frontend
@@ -7762,7 +7754,7 @@ msgid "Change plan"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusSelector/index.tsx:278
+#: ../turboui/src/StatusSelector/index.tsx:294
 msgid "Change status..."
 msgstr ""
 
@@ -8378,6 +8370,12 @@ msgid "Collecting Rows"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:85
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:87
+msgid "Color"
+msgstr ""
+
+#.frontend
 #: ../turboui/src/AccountSettingsPage/index.tsx:61
 msgid "Color Mode"
 msgstr ""
@@ -8756,11 +8754,6 @@ msgstr ""
 #.frontend
 #: ../turboui/src/MilestonePage/components/Sidebar.tsx:176
 msgid "Completed on"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:49
-msgid "Completed or approved"
 msgstr ""
 
 #.frontend
@@ -9843,6 +9836,7 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:247
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:94
 msgid "Default"
 msgstr ""
 
@@ -10523,13 +10517,9 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/DocumentPublicSharingModal/index.tsx:95
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:26
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:110
 msgid "Done"
-msgstr ""
-
-#.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:46
-msgid "Done (green)"
 msgstr ""
 
 #.frontend
@@ -10918,7 +10908,7 @@ msgid "Edit source"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:111
+#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:79
 msgid "Edit status"
 msgstr ""
 
@@ -12796,6 +12786,16 @@ msgid "Granted you admin privileges"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:30
+msgid "Gray"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:32
+msgid "Green"
+msgstr ""
+
+#.frontend
 #: ../turboui/src/TaskBoard/KanbanView/Card.tsx:232
 msgid "Has comments"
 msgstr ""
@@ -13039,8 +13039,8 @@ msgid "Imports and reconciles Operately-managed Polar products. Unrelated manual
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:35
-msgid "In progress (blue)"
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:25
+msgid "In progress"
 msgstr ""
 
 #.frontend
@@ -14848,16 +14848,17 @@ msgstr ""
 #: ../turboui/src/GoalTargetList/index.tsx:189
 #: ../turboui/src/GoalTargetList/index.tsx:254
 #: ../turboui/src/GoalTargetList/index.tsx:400
-#: ../turboui/src/ProfileEditPage/index.tsx:123
+#: ../turboui/src/ProfileEditPage/index.tsx:128
 #: ../turboui/src/ResourceHub/AddFolderModal.tsx:46
 #: ../turboui/src/ResourceHub/nodeMenus/FolderMenu.tsx:176
 #: ../turboui/src/ResourceHubPage/RenameCollectionModal.tsx:53
 #: ../turboui/src/SortControl/index.tsx:18
 #: ../turboui/src/SpaceKpisPage/NewKpiModal.tsx:73
 #: ../turboui/src/SpaceToolsConfigurationPage/ToolManagement.tsx:393
-#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:117
+#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:85
 #: ../turboui/src/WorkMap/components/AddItemModal.tsx:125
 #: ../turboui/src/WorkMap/components/WorkMapTable.tsx:214
+#: ../turboui/src/WorkMapV2/AddKpiModal.tsx:71
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:34
 #: ../turboui/src/WorkMapV2/Table.tsx:22
 #: ../turboui/src/WorkMapV2/Timeline.tsx:257
@@ -15746,9 +15747,10 @@ msgid "No spaces yet"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/StatusSelector/index.tsx:63
 #: ../turboui/src/StatusSelector/index.tsx:233
-#: ../turboui/src/StatusSelector/index.tsx:61
-#: ../turboui/src/TaskCalendar/TaskCard.tsx:21
+#: ../turboui/src/StatusSelector/index.tsx:248
+#: ../turboui/src/TaskCalendar/TaskCard.tsx:27
 msgid "No status"
 msgstr ""
 
@@ -15885,12 +15887,8 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:194
-msgid "Not started"
-msgstr ""
-
-#.frontend
 #: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:24
-msgid "Not started (gray)"
+msgid "Not started"
 msgstr ""
 
 #.frontend
@@ -16405,6 +16403,11 @@ msgid "Or, visit the <actionLink>Admin Panel</actionLink>."
 msgstr ""
 
 #.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:34
+msgid "Orange"
+msgstr ""
+
+#.frontend
 #: ../turboui/src/CompanyNavigation/CompanyDropdown.tsx:52
 #: ../turboui/src/PeopleOrgChartPage/index.tsx:39
 #: assets/js/pages/PeopleOrgChartPage/page.tsx:16
@@ -16884,6 +16887,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/WorkMapV2/KpiStrip.tsx:107
 msgid "Pin KPIs"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:37
+msgid "Pink"
 msgstr ""
 
 #.frontend
@@ -17695,6 +17703,11 @@ msgid "Publishing Artifacts"
 msgstr ""
 
 #.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:36
+msgid "Purple"
+msgstr ""
+
+#.frontend
 #: assets/js/pages/SpaceAddPage/index.tsx:116
 #: assets/js/pages/SpaceEditPage/index.tsx:52
 msgid "Purpose"
@@ -18130,6 +18143,11 @@ msgstr ""
 msgid "Recorded updates"
 msgstr ""
 
+#.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:33
+msgid "Red"
+msgstr ""
+
 #.elixir
 #: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:147
 msgid "Redirect Host"
@@ -18299,7 +18317,7 @@ msgid "Remove site admin access from %{fullName}? This will revoke access to the
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusCustomization/components/StatusRow.tsx:65
+#: ../turboui/src/StatusCustomization/components/StatusRow.tsx:62
 msgid "Remove status"
 msgstr ""
 
@@ -19178,8 +19196,8 @@ msgstr ""
 
 #.frontend
 #: ../turboui/src/SpaceKpisPage/EditEntryForm.tsx:114
-#: ../turboui/src/StatusCustomization/index.tsx:220
-#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:143
+#: ../turboui/src/StatusCustomization/index.tsx:221
+#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:111
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
@@ -19700,7 +19718,7 @@ msgid "Select space..."
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:94
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:50
 msgid "Select status color and icon"
 msgstr ""
 
@@ -20692,13 +20710,19 @@ msgid "Status is required"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusCustomization/components/StatusRow.tsx:49
+#: ../turboui/src/StatusCustomization/components/StatusRow.tsx:46
 msgid "Status label"
 msgstr ""
 
 #.frontend
-#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:125
+#: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:93
 msgid "Status name"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:62
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:63
+msgid "Status type"
 msgstr ""
 
 #.frontend
@@ -21204,6 +21228,11 @@ msgstr ""
 #: lib/operately_email/templates/assignments.html.eex:2
 #: lib/operately_email/templates/assignments.text.eex:3
 msgid "Tasks, reminders, and reviews that need your attention today."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:38
+msgid "Teal"
 msgstr ""
 
 #.frontend
@@ -23779,11 +23808,6 @@ msgid "Use at least 12 characters, including an uppercase letter, a lowercase le
 msgstr ""
 
 #.frontend
-#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:27
-msgid "Use for backlog or paused work"
-msgstr ""
-
-#.frontend
 #: ../turboui/src/WorkMapV2/AddWork.tsx:299
 msgid "Use template"
 msgstr ""
@@ -24735,6 +24759,11 @@ msgstr ""
 #.frontend
 #: assets/js/features/SpaceTools/GoalsAndProjects/ZeroState.tsx:36
 msgid "Yearly Goal"
+msgstr ""
+
+#.frontend
+#: ../turboui/src/StatusCustomization/StatusAppearancePicker.tsx:35
+msgid "Yellow"
 msgstr ""
 
 #.frontend

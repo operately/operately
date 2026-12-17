@@ -11,6 +11,8 @@ import {
   IconCircleDot,
   IconCircleXCustom,
 } from "../icons";
+import type { ProjectTaskStatusColor, TaskStatusDisplayColor } from "../ApiTypes";
+import { Tooltip } from "../Tooltip";
 import { createTestId } from "../TestableElement";
 
 const BUTTON_SIZE_CONFIG: Record<StatusSelector.Size, { textSize: string; padding: string; iconSize: number }> = {
@@ -74,7 +76,7 @@ type StatusButtonProps<T extends StatusSelector.StatusOption> = {
 
 function StatusButton<T extends StatusSelector.StatusOption>({ option, size, readonly }: StatusButtonProps<T>) {
   const { textSize, padding, iconSize } = BUTTON_SIZE_CONFIG[size];
-  const colorClasses = StatusSelector.STATUS_COLOR_MAP[option.color];
+  const colorClasses = StatusSelector.STATUS_COLOR_MAP[StatusSelector.displayColor(option)];
   const buttonClassName = classNames(
     "inline-flex items-center gap-1.5 rounded-full border font-medium transition-all duration-100 whitespace-nowrap",
     textSize,
@@ -210,9 +212,7 @@ export function StatusSelector<T extends StatusSelector.StatusOption = StatusSel
   };
 
   const ActiveIcon = currentOption ? StatusSelector.STATUS_ICON_COMPONENTS[currentOption.icon] : IconCircleDashed;
-  const activeColorClasses = currentOption
-    ? StatusSelector.STATUS_COLOR_MAP[currentOption.color]
-    : StatusSelector.STATUS_COLOR_MAP.gray;
+  const activeColorClasses = StatusSelector.STATUS_COLOR_MAP[StatusSelector.displayColor(currentOption)];
   const activeIconClass = classNames(
     "flex items-center self-center",
     activeColorClasses.iconClass,
@@ -245,19 +245,35 @@ export function StatusSelector<T extends StatusSelector.StatusOption = StatusSel
     </div>
   );
 
-  if (readonly) {
-    return (
-      <div className={triggerClassName || undefined} data-test-id={testId}>
-        {statusControl}
-      </div>
-    );
-  }
+  const iconLabel = !isFormField && !showFullBadge ? (currentOption?.label ?? t("No status")) : undefined;
+  const trigger = readonly ? (
+    <div
+      className={triggerClassName || undefined}
+      data-test-id={testId}
+      role={iconLabel ? "img" : undefined}
+      aria-label={iconLabel}
+      tabIndex={iconLabel ? 0 : undefined}
+    >
+      {statusControl}
+    </div>
+  ) : (
+    <Popover.Trigger className={triggerClassName} data-test-id={testId} aria-label={iconLabel}>
+      {statusControl}
+    </Popover.Trigger>
+  );
+  const labeledTrigger = iconLabel ? (
+    <Tooltip content={iconLabel} size="sm" disabled={isOpen}>
+      {trigger}
+    </Tooltip>
+  ) : (
+    trigger
+  );
+
+  if (readonly) return labeledTrigger;
 
   return (
     <Popover.Root open={isOpen} onOpenChange={handleOpenChange}>
-      <Popover.Trigger className={triggerClassName} data-test-id={testId}>
-        {statusControl}
-      </Popover.Trigger>
+      {labeledTrigger}
 
       <Popover.Portal>
         <Popover.Content
@@ -288,7 +304,7 @@ export function StatusSelector<T extends StatusSelector.StatusOption = StatusSel
                 const isCurrentStatus = Boolean(currentOption && option.value === currentOption.value);
                 const isSelected = index === selectedIndex;
                 const OptionIcon = StatusSelector.STATUS_ICON_COMPONENTS[option.icon];
-                const optionColor = StatusSelector.STATUS_COLOR_MAP[option.color];
+                const optionColor = StatusSelector.STATUS_COLOR_MAP[StatusSelector.displayColor(option)];
 
                 return (
                   <div
@@ -342,9 +358,27 @@ export namespace StatusSelector {
     blue: { iconClass: "text-brand-1", buttonColorClass: "text-brand-1" },
     green: { iconClass: "text-callout-success-content", buttonColorClass: "text-callout-success-content" },
     red: { iconClass: "text-callout-error-content", buttonColorClass: "text-callout-error-content" },
-  } as const;
+    orange: {
+      iconClass: "text-orange-600 dark:text-orange-400",
+      buttonColorClass: "text-orange-700 dark:text-orange-300",
+    },
+    yellow: {
+      iconClass: "text-yellow-600 dark:text-yellow-400",
+      buttonColorClass: "text-yellow-800 dark:text-yellow-300",
+    },
+    purple: {
+      iconClass: "text-purple-600 dark:text-purple-400",
+      buttonColorClass: "text-purple-700 dark:text-purple-300",
+    },
+    pink: { iconClass: "text-pink-600 dark:text-pink-400", buttonColorClass: "text-pink-700 dark:text-pink-300" },
+    teal: { iconClass: "text-teal-600 dark:text-teal-400", buttonColorClass: "text-teal-700 dark:text-teal-300" },
+  } satisfies Record<TaskStatusDisplayColor, { iconClass: string; buttonColorClass: string }>;
 
-  export type StatusColorName = keyof typeof STATUS_COLOR_MAP;
+  export type StatusColorName = ProjectTaskStatusColor;
+
+  export function displayColor(status?: Pick<StatusOption, "color" | "displayColor"> | null): TaskStatusDisplayColor {
+    return status?.displayColor ?? status?.color ?? "gray";
+  }
 
   export const STATUS_BUTTON_VARIANTS = {
     default: {
@@ -372,6 +406,7 @@ export namespace StatusSelector {
     label: string;
     icon: StatusIconName;
     color: StatusColorName;
+    displayColor?: TaskStatusDisplayColor | null;
     index: number;
     value: string;
     closed?: boolean;

@@ -2981,6 +2981,7 @@ export interface TaskStatus {
   id: string;
   label: string;
   color: ProjectTaskStatusColor;
+  displayColor?: TaskStatusDisplayColor | null;
   index: number;
   value: string;
   closed: boolean;
@@ -3600,6 +3601,9 @@ export type SuccessStatus = "achieved" | "missed";
 export type TaskBoardArchiveStatus = "active" | "archived" | "all";
 
 export type TaskReminderType = "before_due" | "due_day" | "overdue" | "on_date";
+
+export type TaskStatusDisplayColor =
+  "gray" | "blue" | "green" | "red" | "orange" | "yellow" | "purple" | "pink" | "teal";
 
 export type TaskType = "space" | "project";
 

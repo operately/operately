@@ -2948,10 +2948,13 @@ defmodule OperatelyWeb.Api.Types do
 
   enum(:project_task_status_color, values: Operately.Tasks.Status.valid_colors())
 
+  enum(:task_status_display_color, values: Operately.Tasks.Status.display_colors())
+
   object :task_status, for: Operately.Tasks.Status do
     field :id, :string, null: false
     field :label, :string, null: false
     field :color, :project_task_status_color, null: false
+    field? :display_color, :task_status_display_color, null: true
     field :index, :integer, null: false
     field :value, :string, null: false
     field :closed, :boolean, null: false

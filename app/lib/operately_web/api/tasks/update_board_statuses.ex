@@ -26,6 +26,7 @@ defmodule OperatelyWeb.Api.Tasks.UpdateBoardStatuses do
     |> validate_status_replacements(inputs.task_statuses, replacements)
     |> require_status_replacements(inputs.task_statuses, replacements)
     |> update_task_statuses(inputs.task_statuses)
+    |> sync_display_colors()
     |> replace_deleted_task_statuses(replacements)
     |> Steps.commit()
     |> TaskSteps.broadcast_project_update()
@@ -76,6 +77,25 @@ defmodule OperatelyWeb.Api.Tasks.UpdateBoardStatuses do
       else
         {:error, gettext("Replacement statuses must be existing statuses that are not being deleted")}
       end
+    end)
+  end
+
+  defp sync_display_colors(multi) do
+    Multi.run(multi, :sync_display_colors, fn repo, %{board: board, updated_board: updated} ->
+      previous = Map.new(board.task_statuses, &{&1.id, &1.display_color})
+
+      for status <- updated.task_statuses, previous[status.id] != status.display_color do
+        # Tasks embed a snapshot. A cosmetic edit must not trigger a task transition.
+        attrs = %{display_color: status.display_color}
+
+        from(t in Operately.Tasks.Task,
+          where: t.board_id == ^board.id and fragment("?->>'id'", t.task_status) == ^status.id,
+          update: [set: [task_status: fragment("? || ?::jsonb", t.task_status, ^attrs)]]
+        )
+        |> repo.update_all([])
+      end
+
+      {:ok, :synced}
     end)
   end
 
