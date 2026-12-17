@@ -5106,7 +5106,7 @@ msgstr[1] "%{count} Projekte in diesem Jahr abgeschlossen."
 #: ../turboui/src/WorkMapV2/index.tsx:118
 msgid "1 project in %{space}"
 msgid_plural "%{count} projects in %{space}"
-msgstr[0] "%{count} Projekt in %{space}"
+msgstr[0] "1 Projekt in %{space}"
 msgstr[1] "%{count} Projekte in %{space}"
 
 #.frontend
