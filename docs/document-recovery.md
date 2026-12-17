@@ -9,6 +9,7 @@ When you edit a document in Docs & Files, the editor saves your title and rich t
 - Wait for **Private copy saved** before moving to another device. Open the same editor with the same account to continue.
 - For an unfinished new document, choose New Document in the same folder or hub. Each destination has one private copy per person.
 - If only the browser copy is available, stay in the same browser profile and reconnect. The editor retries while open. If autosave is unavailable, copy your work elsewhere before leaving.
+- When the browser and server hold different edits, the editor identifies which copy you are reviewing. Discarding the browser copy keeps the server copy. If the shared document also changed, you get a separate choice about the server copy.
 - If the document changed, review the shared version before choosing whether to restore your edits. Restoring replaces the text in your editor. Other people see changes only after you explicitly save.
 - A successful save or explicit discard clears the corresponding copy. A failed cleanup request can leave an older copy available on the next visit.
 

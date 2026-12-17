@@ -8,6 +8,21 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
+msgid "Edits in this browser"
+msgstr "Änderungen in diesem Browser"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
+msgid "Private edits on the server"
+msgstr "Private Änderungen auf dem Server"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:39
+msgid "Restoring these edits replaces your private server copy. Discarding them keeps the server copy."
+msgstr "Wenn du diese Änderungen wiederherstellst, ersetzen sie deine private Kopie auf dem Server. Wenn du sie verwirfst, bleibt die Serverkopie erhalten."
+
+#.frontend
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:68
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "Automatisches Speichern ist nicht verfügbar. Kopiere deinen Text, bevor du die Seite verlässt."

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import React, { useState } from "react";
+import { userEvent, within } from "storybook/test";
+import type { DocumentRecovery } from "./RecoverySession";
 
 import { DocumentEditPage } from "./index";
 import type { DocumentEditPage as DocumentEditPageTypes } from "./types";
@@ -87,6 +89,72 @@ export const Default: Story = {
     );
   },
 };
+
+function recoveryStory(overrides: Partial<DocumentRecovery>, edit = false): Story {
+  return {
+    args: {} as DocumentEditPageTypes.Props,
+    render: () => {
+      // Keep story sessions isolated without changing the viewer's browser storage.
+      const [storage] = useState(() => new Map<string, string>());
+      return (
+        <DocumentEditPage
+          pageTitle="Edit Document"
+          navigation={navigation}
+          richTextHandlers={createMockRichEditorHandlers()}
+          initialTitle="Launch Checklist"
+          initialContent={initialContent}
+          recovery={{
+            key: "storybook:recovery",
+            base: "2",
+            snapshot: null,
+            revision: null,
+            save: async () => "saved",
+            storage: {
+              getItem: (key) => storage.get(key) ?? null,
+              setItem: (key, value) => storage.set(key, value),
+              removeItem: (key) => storage.delete(key),
+            },
+            ...overrides,
+          }}
+          cancelLink="/documents/doc-1"
+          hideSubscriptions
+          hidePublishAction
+          onSubmit={async () => true}
+        />
+      );
+    },
+    play: edit
+      ? async ({ canvasElement }) => {
+          await userEvent.type(within(canvasElement).getByDisplayValue("Launch Checklist"), " v2");
+        }
+      : undefined,
+  };
+}
+
+function privateCopy(base: string) {
+  return {
+    revision: "saved",
+    snapshot: JSON.stringify({ base, title: "Launch checklist with edits", content: initialContent }),
+  };
+}
+
+export const Restored = recoveryStory(privateCopy("2"));
+export const RestoreOrDiscard = recoveryStory(privateCopy("1"));
+export const Saving = recoveryStory({ save: () => new Promise(() => {}) }, true);
+export const BrowserOnly = recoveryStory({ readFailed: true }, true);
+export const AutosaveUnavailable = recoveryStory(
+  {
+    readFailed: true,
+    storage: {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("Storage unavailable");
+      },
+      removeItem: () => {},
+    },
+  },
+  true,
+);
 
 export const Published: Story = {
   args: {} as DocumentEditPageTypes.Props,

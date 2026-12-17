@@ -10,7 +10,8 @@ export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: stri
     gcTime: 0,
     networkMode: "always",
     refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    refetchOnReconnect: (query) => query.state.status === "error",
+    refetchInterval: (query) => (query.state.status === "error" ? 15_000 : false),
   });
   const { mutateAsync } = useMutation({
     ...Api.documents.saveRecoveryMutationOptions(),
@@ -18,7 +19,8 @@ export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: stri
     gcTime: 0,
   });
 
-  if (copy.isPending || !me?.id) return null;
+  // A retry with no data goes back to pending. Keep the editor and any offline edits mounted.
+  if (!copy.isFetched || !me?.id) return null;
 
   const target = input.documentId
     ? `edit:${input.documentId}`
@@ -27,6 +29,7 @@ export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: stri
   return {
     key: `${idWithoutComments(me.id)}:${target}`,
     base,
+    readFailed: !copy.isSuccess,
     snapshot: copy.data?.snapshot ?? null,
     revision: copy.data?.revision ?? null,
     async save(snapshot: string | null, revision: string | null) {

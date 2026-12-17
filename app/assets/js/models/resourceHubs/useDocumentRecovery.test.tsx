@@ -1,7 +1,7 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React from "react";
 import axios from "axios";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import Api from "@/api";
 import { queryClient } from "@/api/queryClient";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
@@ -57,4 +57,31 @@ it("allows local recovery if the server is unavailable", async () => {
   await waitFor(() => expect(result.current?.snapshot).toBeNull());
   expect(result.current?.key).toContain("hub");
   expect(result.current?.key).toContain("folder");
+});
+
+it("retries an unavailable recovery on reconnect without unmounting the editor", async () => {
+  const get = jest.mocked(axios.get);
+  get.mockRejectedValueOnce(new Error("Offline"));
+  const { result } = renderHook(() => useDocumentRecovery({ documentId: "doc2" }, "1"), {
+    initialProps: undefined,
+    wrapper,
+  });
+  await waitFor(() => expect(result.current?.readFailed).toBe(true));
+  let finish: () => void = () => {};
+  get.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = () => resolve({ data: { snapshot: "recovered", revision: "a" } });
+      }),
+  );
+  await act(async () => {
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+  });
+  await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+  expect(result.current?.readFailed).toBe(true);
+  await act(async () => finish());
+  await waitFor(() =>
+    expect(result.current).toMatchObject({ snapshot: "recovered", revision: "a", readFailed: false }),
+  );
 });

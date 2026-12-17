@@ -13,30 +13,37 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
   const [conflict, setConflict] = React.useState(session?.conflict);
   const { t } = useTranslation();
 
+  React.useLayoutEffect(() => {
+    if (session?.waitingForRead && options && !options.readFailed) setConflict(session.reconnect(options));
+  }, [session, options]);
+
   function prompt(form: FormState<Values>) {
     if (!conflict || !session) return null;
-    const choose = (values: Values | null) => {
+    const choose = (restore: boolean) => {
+      const values = session.resolveConflict(restore);
       if (values) {
         form.actions.setValue("title", values.title);
         form.actions.setValue("content", values.content);
       }
-      setConflict(null);
+      setConflict(session.conflict);
     };
 
     return (
-      <div className="px-12 py-10">
+      <div className="px-12 py-10" data-test-id={`recovery-conflict-${conflict.source}`}>
+        <p className="mb-2 font-semibold">
+          {conflict.source === "browser" ? t("Edits in this browser") : t("Private edits on the server")}
+        </p>
+        <p className="mb-2 break-words">{conflict.values.title}</p>
         <p className="mb-4">
-          {t("This document changed after your last edit. Restoring your edits will replace the text in this editor.")}
+          {session.hasServerAlternative
+            ? t("Restoring these edits replaces your private server copy. Discarding them keeps the server copy.")
+            : t(
+                "This document changed after your last edit. Restoring your edits will replace the text in this editor.",
+              )}
         </p>
         <div className="flex gap-3">
-          <PrimaryButton onClick={() => choose(conflict)}>{t("Restore my edits")}</PrimaryButton>
-          <GhostButton
-            onClick={() => {
-              choose(session.dismissConflict());
-            }}
-          >
-            {t("Discard my edits")}
-          </GhostButton>
+          <PrimaryButton onClick={() => choose(true)}>{t("Restore my edits")}</PrimaryButton>
+          <GhostButton onClick={() => choose(false)}>{t("Discard my edits")}</GhostButton>
         </div>
       </div>
     );
@@ -51,8 +58,8 @@ export function RecoveryStatus({ session }: { session: RecoverySession }) {
   const status = React.useSyncExternalStore(session.subscribe, session.getStatus);
 
   React.useLayoutEffect(() => {
-    if (form.state !== "uploading") session.update(form.values);
-  }, [form.state, form.values, session]);
+    session.update(form.values);
+  }, [form.values, session]);
 
   React.useEffect(() => {
     if (status !== "failed" && status !== "local" && status !== "saving") return;
