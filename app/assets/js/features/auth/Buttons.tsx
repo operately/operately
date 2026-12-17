@@ -1,8 +1,8 @@
 import { internalReturnPath } from "@/routes/paths";
 import * as React from "react";
+import { oidcAuthUrl } from "@/utils/sso";
+import { AuthProviderButton, GoogleLogo, IconMail, IconShieldLock } from "turboui";
 import { useTranslation } from "react-i18next";
-import classNames from "classnames";
-import { DivLink, GoogleLogo, IconMail } from "turboui";
 
 export function SignUpWithEmail({
   inviteToken,
@@ -14,7 +14,7 @@ export function SignUpWithEmail({
   const { t } = useTranslation();
 
   return (
-    <SignUpButton
+    <AuthProviderButton
       title={t("Sign up with email")}
       link={signupEmailPath(inviteToken, redirectTo)}
       icon={<IconMail size={24} className="text-content-dimmed" />}
@@ -27,7 +27,7 @@ export function SignInWithGoogleButton() {
   const { t } = useTranslation();
 
   return (
-    <SignUpButton
+    <AuthProviderButton
       title={t("Sign in with Google")}
       link={getGoogleAuthUrl()}
       icon={<GoogleLogo />}
@@ -41,7 +41,7 @@ export function SignUpWithGoogleButton() {
   const { t } = useTranslation();
 
   return (
-    <SignUpButton
+    <AuthProviderButton
       title={t("Sign up with Google")}
       link={getGoogleAuthUrl()}
       icon={<GoogleLogo />}
@@ -49,6 +49,37 @@ export function SignUpWithGoogleButton() {
       testId="sign-up-with-google"
     />
   );
+}
+
+export function SignInWithOidcButton() {
+  const { t } = useTranslation();
+  return (
+    <AuthProviderButton
+      title={t("Sign in with {{provider}}", { provider: window.appConfig.oidcProviderName || "SSO" })}
+      link={oidcLinkFromLocation()}
+      icon={<IconShieldLock size={24} className="text-content-dimmed" />}
+      external
+      testId="sign-in-with-oidc"
+    />
+  );
+}
+
+export function SignUpWithOidcButton() {
+  const { t } = useTranslation();
+  return (
+    <AuthProviderButton
+      title={t("Sign up with {{provider}}", { provider: window.appConfig.oidcProviderName || "SSO" })}
+      link={oidcLinkFromLocation()}
+      icon={<IconShieldLock size={24} className="text-content-dimmed" />}
+      external
+      testId="sign-up-with-oidc"
+    />
+  );
+}
+
+function oidcLinkFromLocation(): string {
+  const params = new URLSearchParams(window.location.search);
+  return oidcAuthUrl({ redirectTo: params.get("redirect_to"), inviteToken: params.get("invite_token") });
 }
 
 function signupEmailPath(inviteToken?: string | null, redirectTo?: string | null): string {
@@ -69,29 +100,6 @@ function signupEmailPath(inviteToken?: string | null, redirectTo?: string | null
   } else {
     return "/sign_up/email";
   }
-}
-
-interface SignUpButtonProps {
-  title: string;
-  link: string;
-  icon: React.ReactNode;
-  external?: boolean;
-  testId?: string;
-}
-
-function SignUpButton({ title, link, icon, external, testId }: SignUpButtonProps) {
-  const className = classNames(
-    "w-full inline-flex gap-3 py-2.5 px-4",
-    "bg-surface-base rounded-md shadow font-semibold",
-    "hover:bg-surface-dimmed border border-surface-outline",
-  );
-
-  return (
-    <DivLink to={link} className={className} data-test-id={testId} external={external}>
-      {icon}
-      <div className="text-center w-10/12">{title}</div>
-    </DivLink>
-  );
 }
 
 function getGoogleAuthUrl(): string {

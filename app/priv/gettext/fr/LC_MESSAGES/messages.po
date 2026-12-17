@@ -6,6 +6,61 @@ msgstr "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: assets/js/utils/sso.ts:37
+msgid "%{provider} did not confirm your email address."
+msgstr "%{provider} n’a pas confirmé votre adresse e-mail."
+
+#.frontend
+#: assets/js/pages/JoinPage/index.tsx:165
+msgid "* Sign in with the account for <email>%{email}</email>."
+msgstr "* Connectez-vous avec le compte associé à <email>%{email}</email>."
+
+#.frontend
+#: assets/js/utils/sso.ts:35
+msgid "No Operately account for this email. Ask an admin for an invite."
+msgstr "Aucun compte Operately ne correspond à cette adresse. Demandez une invitation à un administrateur."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:23
+msgid "Sign in again"
+msgstr "Se reconnecter"
+
+#.frontend
+#: assets/js/features/auth/Buttons.tsx:58
+msgid "Sign in with %{provider}"
+msgstr "Se connecter avec %{provider}"
+
+#.frontend
+#: assets/js/features/auth/Buttons.tsx:71
+msgid "Sign up with %{provider}"
+msgstr "S’inscrire avec %{provider}"
+
+#.frontend
+#: assets/js/utils/sso.ts:43
+msgid "Sign-in failed. Please try again."
+msgstr "Échec de la connexion. Réessayez."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:15
+msgid "Signed out"
+msgstr "Déconnexion"
+
+#.frontend
+#: assets/js/utils/sso.ts:41
+msgid "Single sign-on is not configured."
+msgstr "L’authentification unique n’est pas configurée."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:21
+msgid "You can close this tab, or sign in again."
+msgstr "Vous pouvez fermer cet onglet ou vous reconnecter."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:20
+msgid "You've signed out"
+msgstr "Vous êtes déconnecté"
+
 #.elixir
 #: lib/operately_web/controllers/cli_login_controller.ex:76
 msgid "Authorize Operately CLI?"

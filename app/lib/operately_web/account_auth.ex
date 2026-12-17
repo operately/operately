@@ -23,11 +23,12 @@ defmodule OperatelyWeb.AccountAuth do
 
   OAuth callers can supply the analytics context saved before the redirect.
   """
-  def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil) do
+  def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil, extra_session \\ %{}) do
     path = params["redirect_to"] || get_session(conn, :redirect_to) || get_session(conn, :account_return_to) || after_login_path(account)
 
     conn
     |> start_account_session(account, params, analytics_context)
+    |> put_extra_session(extra_session)
     |> redirect(to: path)
   end
 
@@ -124,6 +125,10 @@ defmodule OperatelyWeb.AccountAuth do
     |> put_resp_cookie("_operately_desktop", "1", max_age: @max_age, same_site: "Lax")
   end
 
+  defp put_extra_session(conn, extra) do
+    Enum.reduce(extra, conn, fn {k, v}, conn -> put_session(conn, k, v) end)
+  end
+
   defp maybe_write_remember_me_cookie(conn, token, %{"remember_me" => "true"}) do
     put_resp_cookie(conn, @remember_me_cookie, token, @remember_me_options)
   end
@@ -169,7 +174,8 @@ defmodule OperatelyWeb.AccountAuth do
   It clears all session data for safety. See renew_session.
   """
   def log_out_account(conn) do
-    conn |> end_account_session() |> send_resp(200, "")
+    redirect_url = Operately.Oidc.Logout.redirect_url(get_session(conn, :oidc_id_token))
+    conn |> end_account_session() |> json(%{redirect_url: redirect_url})
   end
 
   def end_account_session(conn) do

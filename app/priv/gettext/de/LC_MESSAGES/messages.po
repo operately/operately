@@ -7,6 +7,61 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: assets/js/utils/sso.ts:37
+msgid "%{provider} did not confirm your email address."
+msgstr "%{provider} hat deine E-Mail-Adresse nicht bestätigt."
+
+#.frontend
+#: assets/js/pages/JoinPage/index.tsx:165
+msgid "* Sign in with the account for <email>%{email}</email>."
+msgstr "* Melde dich mit dem Konto für <email>%{email}</email> an."
+
+#.frontend
+#: assets/js/utils/sso.ts:35
+msgid "No Operately account for this email. Ask an admin for an invite."
+msgstr "Für diese E-Mail-Adresse gibt es kein Operately-Konto. Bitte einen Administrator um eine Einladung."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:23
+msgid "Sign in again"
+msgstr "Erneut anmelden"
+
+#.frontend
+#: assets/js/features/auth/Buttons.tsx:58
+msgid "Sign in with %{provider}"
+msgstr "Mit %{provider} anmelden"
+
+#.frontend
+#: assets/js/features/auth/Buttons.tsx:71
+msgid "Sign up with %{provider}"
+msgstr "Mit %{provider} registrieren"
+
+#.frontend
+#: assets/js/utils/sso.ts:43
+msgid "Sign-in failed. Please try again."
+msgstr "Anmeldung fehlgeschlagen. Versuche es erneut."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:15
+msgid "Signed out"
+msgstr "Abgemeldet"
+
+#.frontend
+#: assets/js/utils/sso.ts:41
+msgid "Single sign-on is not configured."
+msgstr "Single Sign-on ist nicht eingerichtet."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:21
+msgid "You can close this tab, or sign in again."
+msgstr "Du kannst diesen Tab schließen oder dich erneut anmelden."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:20
+msgid "You've signed out"
+msgstr "Du hast dich abgemeldet"
+
 #.elixir
 #: lib/operately_web/controllers/cli_login_controller.ex:76
 msgid "Authorize Operately CLI?"

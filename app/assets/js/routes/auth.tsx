@@ -11,10 +11,14 @@ type LogOutResult = "success" | "failure";
 type LogInResult = "success" | "failure";
 
 export async function logOut(): Promise<LogOutResult> {
+  return (await endSession()) ? "success" : "failure";
+}
+
+async function endSession() {
   const res = await fetch("/accounts/log_out", { method: "DELETE", headers: autheaders() });
 
   if (res.status !== 200) {
-    return "failure";
+    return null;
   }
 
   resetAnalytics();
@@ -23,13 +27,15 @@ export async function logOut(): Promise<LogOutResult> {
   teardownApplication();
   queryClient.clear();
 
-  return "success";
+  return res;
 }
 
 export async function logOutAndRedirect() {
-  if ((await logOut()) === "success") {
-    navigateTo("/");
-  }
+  const response = await endSession();
+  if (!response) return;
+
+  const body = await response.json().catch(() => null);
+  navigateTo(typeof body?.redirect_url === "string" ? body.redirect_url : "/");
 }
 
 interface LogInOptions {
