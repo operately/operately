@@ -66,9 +66,19 @@ export interface VisibleRow extends WorkMapRow {
   expanded: boolean;
 }
 
+export function updateCollapsed(collapsed: Set<string>, itemId: string, action: "toggle" | "expand") {
+  const id = referenceId(itemId);
+  if (action === "expand" && !collapsed.has(id)) return collapsed;
+
+  const next = new Set(collapsed);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
 export function visibleRows(rows: WorkMapRow[], collapsed: Set<string>, depth = 0): VisibleRow[] {
   return rows.flatMap((row) => {
-    const expanded = !collapsed.has(row.item.id);
+    const expanded = !collapsed.has(referenceId(row.item.id));
     return [{ ...row, depth, expanded }, ...(expanded ? visibleRows(row.children, collapsed, depth + 1) : [])];
   });
 }

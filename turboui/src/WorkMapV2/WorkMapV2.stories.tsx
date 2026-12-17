@@ -326,6 +326,7 @@ const meta = {
   render: (args) => <StoryPage {...args} />,
   args: {
     title: "Nexus Dynamics Work Map",
+    viewerId: marko.id,
     items,
     view: builtInWorkMapView(false),
     defaultFilters: builtInWorkMapView(false).filters,

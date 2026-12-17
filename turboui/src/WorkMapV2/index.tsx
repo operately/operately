@@ -7,7 +7,15 @@ import { tn } from "../i18n";
 import { IconChevronRight } from "../icons";
 import { BlackLink } from "../Link";
 import { PageNew } from "../Page";
-import { filterWorkMap, visibleRows, type WorkMapViewState, type WorkMapV2Item } from "./filterWorkMap";
+import { useStateWithLocalStorage } from "../utils/useStateWithLocalStorage";
+import {
+  filterWorkMap,
+  referenceId,
+  updateCollapsed,
+  visibleRows,
+  type WorkMapViewState,
+  type WorkMapV2Item,
+} from "./filterWorkMap";
 import { EmptyWork } from "./EmptyWork";
 import { Timeline } from "./Timeline";
 import { KpiStrip, type WorkMapKpiStrip } from "./KpiStrip";
@@ -24,6 +32,7 @@ export { builtInWorkMapView, mapColumns, type WorkMapViewState, type WorkMapV2It
 
 export interface WorkMapV2PageProps {
   title: string;
+  viewerId: string;
   space?: { id: string; name: string; href: string };
   organization?: Organization;
   creation?: WorkMapCreation;
@@ -44,6 +53,7 @@ export interface WorkMapV2PageProps {
 
 export function WorkMapV2Page({
   title,
+  viewerId,
   organization,
   creation,
   kpis,
@@ -62,14 +72,17 @@ export function WorkMapV2Page({
   formattedTimePreferences,
 }: WorkMapV2PageProps) {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
+  const [collapsed, setCollapsed] = useStateWithLocalStorage<Set<string>>(
+    "workmap-v2:collapsed",
+    `${referenceId(viewerId)}:${space ? referenceId(space.id) : "company"}`,
+    new Set(),
+    {
+      serialize: (ids) => JSON.stringify([...ids]),
+      deserialize: (value) => new Set(JSON.parse(value)),
+    },
+  );
   const addWork = useAddWork(creation, scopeName, space?.id, (id) => {
-    setCollapsed((previous) => {
-      if (!previous.has(id)) return previous;
-      const next = new Set(previous);
-      next.delete(id);
-      return next;
-    });
+    setCollapsed((previous) => updateCollapsed(previous, id, "expand"));
   });
   const [organizing, setOrganizing] = React.useState(false);
   const { locale, timezone } = formattedTimePreferences;
@@ -103,12 +116,7 @@ export function WorkMapV2Page({
   }
 
   function toggle(id: string) {
-    setCollapsed((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setCollapsed((previous) => updateCollapsed(previous, id, "toggle"));
   }
   const typeFilter = view.filters.find((f) => f.field === "work_type" && f.operator !== "is_not");
   const onlyType = typeFilter?.values.length === 1 ? typeFilter.values[0] : undefined;

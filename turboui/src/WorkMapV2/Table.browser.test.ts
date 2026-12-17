@@ -253,6 +253,24 @@ test("quarters span New Year and keep short bars readable by keyboard", async ()
   }
 });
 
+test("Work Map remembers collapsed and re-expanded goals after reload", async () => {
+  await page.goto(new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL).href);
+  const table = page.getByRole("table");
+  const toggle = table.getByRole("button", { name: /Grow adoption/ });
+  const child = table.getByRole("link", { name: "Design partner program" });
+
+  await child.waitFor();
+  await toggle.click();
+  await page.reload();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  assert.equal(await child.count(), 0);
+
+  await toggle.click();
+  await page.reload();
+  assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+  assert.ok(await child.isVisible());
+});
+
 test("Work Map child rows have a 24 px desktop indent", async () => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const url = new URL("iframe.html?id=pages-work-map-v2--active-work&viewMode=story", process.env.TARGET_URL);
