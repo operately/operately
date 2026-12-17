@@ -4,7 +4,7 @@ import * as Pages from "@/components/Pages";
 
 export async function loader({ params }) {
   const spaceQueryInput = { id: params.id, includePermissions: true };
-  const toolsQueryInput = { spaceId: params.id };
+  const toolsQueryInput = { spaceId: params.id, discussionPreview: true };
 
   const boardsQueryInput = { spaceId: params.id, archiveStatus: "all" as const };
   const hubsQueryInput = { spaceId: params.id };

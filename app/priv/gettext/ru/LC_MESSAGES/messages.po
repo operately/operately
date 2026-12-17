@@ -9842,6 +9842,11 @@ msgid "Couldn’t load more activities."
 msgstr "Не удалось загрузить дополнительные действия."
 
 #.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:125
+msgid "Couldn’t load more discussions."
+msgstr "Не удалось загрузить дополнительные обсуждения."
+
+#.frontend
 #: assets/js/models/workMap/useWorkMapKpiPins.ts:83
 msgid "Couldn’t save KPI pins"
 msgstr "Не удалось сохранить закреплённые KPI"
@@ -13812,6 +13817,11 @@ msgid "Invalid activity cursor"
 msgstr "Некорректный курсор истории действий"
 
 #.elixir
+#: lib/operately_web/api/spaces/list_discussions.ex:102
+msgid "Invalid discussion cursor"
+msgstr "Некорректный курсор обсуждений"
+
+#.elixir
 #: lib/operately/operations/company_adding.ex:247
 msgid "Invalid billing intent"
 msgstr "Некорректное намерение оплаты"
@@ -14806,6 +14816,11 @@ msgstr "Загрузка элементов"
 #: assets/js/features/Feed/index.tsx:105
 msgid "Loading more activities"
 msgstr "Загрузка дополнительных действий"
+
+#.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:124
+msgid "Loading more discussions"
+msgstr "Загрузка дополнительных обсуждений"
 
 #.frontend
 #: ../turboui/src/ContentListState/index.tsx:23

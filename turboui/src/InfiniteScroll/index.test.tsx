@@ -202,6 +202,32 @@ describe("InfiniteScroll", () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it("does not count a passed row from the previous page as reaching the new target", async () => {
+    const load = jest.fn().mockResolvedValue(undefined);
+    const { rerender } = render(
+      <InfiniteScroll observationKey="page-1" hasNextPage isFetching={false} onLoadMore={load}>
+        {content}
+      </InfiniteScroll>,
+    );
+    await intersect();
+    jest.spyOn(screen.getByTestId("activity"), "getBoundingClientRect").mockReturnValue(boundsAt(-100));
+
+    rerender(
+      <InfiniteScroll observationKey="page-2" hasNextPage isFetching={false} onLoadMore={load}>
+        {(ref) => (
+          <>
+            <div data-testid="activity">Activity</div>
+            <div ref={ref}>Older activity</div>
+          </>
+        )}
+      </InfiniteScroll>,
+    );
+    await intersect(false);
+    expect(load).toHaveBeenCalledTimes(1);
+    await intersect();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it("detects a target skipped by scrolling and cleans up scheduled position checks", async () => {
     const load = jest.fn().mockResolvedValue(undefined);
     let frame: FrameRequestCallback | undefined;

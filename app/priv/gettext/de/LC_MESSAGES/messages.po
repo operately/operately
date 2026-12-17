@@ -9618,6 +9618,11 @@ msgid "Couldn’t load more activities."
 msgstr "Weitere Aktivitäten konnten nicht geladen werden."
 
 #.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:125
+msgid "Couldn’t load more discussions."
+msgstr "Weitere Diskussionen konnten nicht geladen werden."
+
+#.frontend
 #: assets/js/models/workMap/useWorkMapKpiPins.ts:83
 msgid "Couldn’t save KPI pins"
 msgstr "Angeheftete KPIs konnten nicht gespeichert werden"
@@ -13582,6 +13587,11 @@ msgid "Invalid activity cursor"
 msgstr "Ungültiger Aktivitätscursor"
 
 #.elixir
+#: lib/operately_web/api/spaces/list_discussions.ex:102
+msgid "Invalid discussion cursor"
+msgstr "Ungültiger Diskussionscursor"
+
+#.elixir
 #: lib/operately/operations/company_adding.ex:247
 msgid "Invalid billing intent"
 msgstr "Ungültige Abrechnungsabsicht"
@@ -14576,6 +14586,11 @@ msgstr "Einträge werden geladen"
 #: assets/js/features/Feed/index.tsx:105
 msgid "Loading more activities"
 msgstr "Weitere Aktivitäten werden geladen"
+
+#.frontend
+#: assets/js/pages/SpaceDiscussionsPage/page.tsx:124
+msgid "Loading more discussions"
+msgstr "Weitere Diskussionen werden geladen"
 
 #.frontend
 #: ../turboui/src/ContentListState/index.tsx:23

@@ -25,6 +25,9 @@ type Story = StoryObj<typeof meta>;
 
 export const Loading: Story = { args: { isFetching: true, isFetchingNextPage: true } };
 export const Failed: Story = { args: { hasError: true } };
+export const DiscussionRetry: Story = {
+  args: { hasError: true, errorMessage: "Couldn’t load more discussions." },
+};
 export const Complete: Story = { args: { hasNextPage: false } };
 
 export const Progression: Story = {

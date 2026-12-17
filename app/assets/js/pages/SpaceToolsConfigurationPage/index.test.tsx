@@ -119,7 +119,7 @@ it("starts configuration and management requests concurrently", async () => {
 it("returns loader inputs and reuses cached queries on mount and re-entry", async () => {
   expect(await visit()).toEqual({
     spaceQueryInput: { id: "space-1", includePermissions: true },
-    toolsQueryInput: { spaceId: "space-1" },
+    toolsQueryInput: { spaceId: "space-1", discussionPreview: true },
     boardsQueryInput: { spaceId: "space-1", archiveStatus: "all" },
     hubsQueryInput: { spaceId: "space-1" },
   });
@@ -151,7 +151,9 @@ it("keeps unsaved settings when background queries update", async () => {
   await visit();
   await act(async () => pageProps().onToolsChange(changedTools));
   await act(async () => {
-    queryClient.setQueryData(Api.spaces.listToolsQueryKey({ spaceId: "space-1" }), { tools: initialTools });
+    queryClient.setQueryData(Api.spaces.listToolsQueryKey({ spaceId: "space-1", discussionPreview: true }), {
+      tools: initialTools,
+    });
     queryClient.setQueryData(Api.spaces.getQueryKey({ id: "space-1", includePermissions: true }), {
       space: { id: "growth-1", name: "Growth" },
     });
@@ -167,7 +169,9 @@ it("resets the form when navigating to another space", async () => {
   queryClient.setQueryData(Api.spaces.getQueryKey({ id: "space-2", includePermissions: true }), {
     space: { id: "space-2", name: "Engineering" },
   });
-  queryClient.setQueryData(Api.spaces.listToolsQueryKey({ spaceId: "space-2" }), { tools: initialTools });
+  queryClient.setQueryData(Api.spaces.listToolsQueryKey({ spaceId: "space-2", discussionPreview: true }), {
+    tools: initialTools,
+  });
   await visit("space-2");
   expect(pageProps().tools).toEqual(initialTools);
 });

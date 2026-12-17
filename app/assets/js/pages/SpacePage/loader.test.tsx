@@ -47,6 +47,7 @@ it("prefetches both queries in parallel and reuses cached data on mount and rout
   finish.forEach((resolve) => resolve({ data: response }));
 
   const inputs = await loading;
+  expect(inputs.toolsInput).toMatchObject({ discussionPreview: true });
   expect(inputs).not.toHaveProperty("space");
 
   const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
