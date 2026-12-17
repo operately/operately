@@ -1,5 +1,4 @@
 import type { WorkMapItemType, WorkMapItemState } from "@/api";
-import { readPersonalFilters, clearViewParams } from "./viewParams";
 
 interface WorkMapV2Filters {
   workTypes: WorkMapItemType[];
@@ -23,39 +22,4 @@ export function readFilters(search: URLSearchParams): WorkMapV2Filters {
   }
 
   return { workTypes: types, lifecycle };
-}
-
-export function writeFilters(search: URLSearchParams, filters: WorkMapV2Filters) {
-  const result = new URLSearchParams(search);
-  result.delete("tab");
-  result.delete("workType");
-  result.delete("lifecycle");
-
-  for (const type of filters.workTypes) result.append("workType", type);
-
-  if (!filters.lifecycle.length) result.set("lifecycle", "all");
-  else {
-    for (const state of filters.lifecycle) result.append("lifecycle", state);
-  }
-
-  return result;
-}
-
-export function legacySearch(search: URLSearchParams) {
-  const advanced = readPersonalFilters(search);
-  const { workTypes, lifecycle } = advanced
-    ? {
-        workTypes: advanced.find((f) => f.field === "work_type" && f.operator !== "is_not")?.values ?? [],
-        lifecycle: advanced.find((f) => f.field === "lifecycle" && f.operator !== "is_not")?.values ?? [],
-      }
-    : readFilters(search);
-  const result = clearViewParams(search);
-  if (search.get("view") === "timeline") result.set("view", "timeline");
-
-  if (lifecycle.length === 1 && lifecycle[0] === "closed") result.set("tab", "completed");
-  else if (lifecycle.length === 1 && lifecycle[0] === "paused") result.set("tab", "paused");
-  else if (workTypes.length === 1) result.set("tab", workTypes[0] + "s");
-
-  if (result.get("tab") !== "projects") result.delete("view");
-  return result;
 }

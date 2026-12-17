@@ -10,7 +10,6 @@ import { SubscriptionsState } from "@/models/subscriptions";
 import { isKpiTarget } from "../GoalTargetsV2/types";
 import { validateTargets } from "../GoalTargetsV2/targetErrors";
 
-import { useWorkMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
 import { usePaths } from "@/routes/paths";
 import { Forms, emptyContent } from "turboui";
 import type { ScheduleFlow } from "@/hooks/useScheduleFlow";
@@ -44,8 +43,6 @@ export function useForm(props: EditProps | NewProps) {
   });
 
   const timeframe = props.mode === "edit" ? props.update.timeframe : props.goal.timeframe;
-
-  const showKpiTargets = useWorkMapV2Enabled();
 
   const savedTargets = (props.mode === "edit" ? props.update.goalTargetUpdates : goal.targets) ?? [];
   const readingSource = props.mode === "edit" && !canSchedule ? savedTargets : (goal.targets ?? []);
@@ -154,9 +151,7 @@ export function useForm(props: EditProps | NewProps) {
     },
   });
 
-  const visibleTargets = showKpiTargets
-    ? sortByIndex([...form.values.targets, ...readingSource.filter(isKpiTarget)])
-    : form.values.targets;
+  const visibleTargets = sortByIndex([...form.values.targets, ...readingSource.filter(isKpiTarget)]);
 
   return {
     ...form,

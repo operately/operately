@@ -1,31 +1,17 @@
 import React from "react";
 import { Navigate, useLocation, useNavigationType, useSearchParams } from "react-router";
 import { CompanyKpisPage } from "turboui";
+import { emptyLoader } from "@/components/Pages";
 import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
-import { workMapV2Enabled } from "@/hooks/useWorkMapV2Enabled";
-import { compareIds, Paths, usePaths } from "@/routes/paths";
-import { redirectIfFeatureNotEnabled } from "@/routes/redirectUtils";
+import { compareIds, usePaths } from "@/routes/paths";
 import type { PageModule } from "@/routes/types";
 import { useCompanyKpiIndex } from "@/models/kpis/useCompanyKpiIndex";
 import { useCompanyLoaderData, useCompanyLoaderInputs } from "@/routes/useCompanyLoaderData";
 import { PAGE_SIZE, readIndexParams } from "./filters";
 
-async function loader({ params, request }: { params: { companyId: string }; request: Request }) {
-  await redirectIfFeatureNotEnabled(request, {
-    feature: "work_map_v2",
-    path: Paths.companyWorkMapPath(params.companyId),
-  });
-  return null;
-}
-
 function Page() {
   const { company, billingAccessState } = useCompanyLoaderData();
-  const paths = usePaths();
-  return workMapV2Enabled(company) ? (
-    <Index key={company.id} readOnly={billingAccessState?.accessState === "read_only"} />
-  ) : (
-    <Navigate to={paths.workMapPath()} replace />
-  );
+  return <Index key={company.id} readOnly={billingAccessState?.accessState === "read_only"} />;
 }
 
 function Index({ readOnly }: { readOnly: boolean }) {
@@ -120,7 +106,7 @@ function Index({ readOnly }: { readOnly: boolean }) {
 export default {
   name: "CompanyKpisPage",
   Page,
-  loader,
+  loader: emptyLoader,
   shouldRevalidate: ({ currentUrl, nextUrl, defaultShouldRevalidate }) =>
     currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search ? false : defaultShouldRevalidate,
 } satisfies PageModule;

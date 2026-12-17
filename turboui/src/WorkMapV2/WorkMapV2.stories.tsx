@@ -735,7 +735,6 @@ function StoryWithNavigation(props: WorkMapV2PageProps & { kpiState?: KpiState }
     <div className="flex h-screen flex-col">
       <CompanyNavigation
         {...navigationProps}
-        workMapV2Enabled
         activeSection="workMap"
         companyName="Nexus Dynamics"
         unreadNotificationCount={0}

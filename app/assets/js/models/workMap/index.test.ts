@@ -51,7 +51,7 @@ it("checks each destination space, including nested goals, independently of goal
   expect(parent?.children.map((item) => item.canAddChildren)).toEqual([true, false]);
 });
 
-it("keeps hidden KPI targets out of nested progress and next steps on the legacy map", () => {
+it("preserves KPI targets, progress and next steps for nested goals in My Work", () => {
   const manual = { __typename: "target" as const, name: "Manual", index: 1, from: 0, value: 5, to: 10 };
   const measured = { ...manual, name: "Measured", index: 0, baselinePeriod: "2026-10-01", value: 9 };
   const item = {
@@ -74,11 +74,6 @@ it("keeps hidden KPI targets out of nested progress and next steps on the legacy
   const paths = new Paths({ companyId: "company" });
   const parent = { ...goal, children: [item] };
   expect(convertToWorkMapItems(paths, [parent])[0]?.children[0]).toMatchObject({
-    targets: [manual],
-    progress: 75,
-    nextStep: "Manual",
-  });
-  expect(convertToWorkMapItems(paths, [parent], [], true)[0]?.children[0]).toMatchObject({
     targets: [measured, manual],
     progress: 80,
     nextStep: "Measured",

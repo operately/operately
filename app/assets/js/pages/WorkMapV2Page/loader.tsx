@@ -7,9 +7,7 @@ import Api, {
 import { useLoadedQuery } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { loadCompanyWorkMap, loadSpaceWorkMap, loadWorkMapSettings } from "@/models/workMap/loadHierarchy";
-import { redirectIfFeatureNotEnabled } from "@/routes/redirectUtils";
 import { assertPresent } from "@/utils/assertions";
-import { legacyWorkMapPath } from "./routing";
 
 interface LoadedData {
   workMap: WorkMapItem[];
@@ -18,16 +16,14 @@ interface LoadedData {
   settingsInput: WorkMapsGetSettingsInput;
 }
 
-export async function loader({ params, request }: { params: { id?: string }; request: Request }) {
-  await redirectIfFeatureNotEnabled(request, { feature: "work_map_v2", path: legacyWorkMapPath(request) });
-  return preload({ params });
+type LoaderArgs = { params: { id?: string } };
+
+export function preload({ params }: LoaderArgs) {
+  return params.id ? loadSpaceWorkMap(params.id) : loadCompanyWorkMap();
 }
 
-export async function preload({ params }: { params: { id?: string } }) {
-  const [inputs, settingsQueryInput] = await Promise.all([
-    params.id ? loadSpaceWorkMap(params.id, true) : loadCompanyWorkMap(),
-    loadWorkMapSettings(params.id),
-  ]);
+export async function loader({ params }: LoaderArgs) {
+  const [inputs, settingsQueryInput] = await Promise.all([preload({ params }), loadWorkMapSettings(params.id)]);
   return { ...inputs, settingsQueryInput };
 }
 

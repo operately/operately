@@ -9,7 +9,6 @@ defmodule Operately.Support.Features.KpiGoalTargetsSteps do
       |> Factory.add_space(:metrics)
       |> Factory.add_space(:planning)
       |> Factory.add_goal(:goal, :planning)
-      |> Factory.enable_feature("work_map_v2")
       |> Factory.log_in_person(:creator)
 
     Map.put(ctx, :kpi, kpi_fixture(ctx.creator, space_id: ctx.metrics.id))
@@ -52,18 +51,6 @@ defmodule Operately.Support.Features.KpiGoalTargetsSteps do
     ctx
   end
 
-  step :verify_flag_off, ctx do
-    ctx
-    |> Factory.disable_feature("work_map_v2")
-    |> visit_goal()
-    |> UI.assert_has(testid: "add-target")
-    |> UI.refute_has(testid: "link-kpi-target")
-    |> UI.refute_has(testid: UI.testid(["target", ctx.kpi.name]))
-    |> UI.visit(Paths.space_kpi_path(ctx.company, ctx.metrics, ctx.kpi))
-    |> UI.assert_has(testid: "kpi-history")
-    |> UI.refute_has(testid: "measured-goal-#{Paths.goal_id(ctx.goal)}")
-  end
-
   step :setup_measured_target, ctx do
     baseline = kpi_entry_fixture(ctx.creator, ctx.kpi, value: 120, period: ~D[2026-10-05])
     entry = kpi_entry_fixture(ctx.creator, ctx.kpi, value: 126, period: ~D[2026-11-09])
@@ -80,10 +67,6 @@ defmodule Operately.Support.Features.KpiGoalTargetsSteps do
     ctx
     |> UI.visit(form)
     |> UI.assert_has(css: source <> "[target='_blank']")
-    |> Factory.disable_feature("work_map_v2")
-    |> UI.visit(form)
-    |> UI.assert_has(Wallaby.Query.css("input[data-test-id^='target-input-']", minimum: 1))
-    |> UI.refute_has(css: source)
   end
 
   step :visit_target_source, ctx do

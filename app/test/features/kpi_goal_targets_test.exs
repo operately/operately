@@ -9,7 +9,6 @@ defmodule Operately.Features.KpiGoalTargetsTest do
     |> Steps.visit_goal()
     |> Steps.add_measured_target()
     |> Steps.edit_measured_target()
-    |> Steps.verify_flag_off()
   end
 
   feature "follow the target source, correct its reading, and delete only the target", ctx do
@@ -23,7 +22,7 @@ defmodule Operately.Features.KpiGoalTargetsTest do
     |> Steps.delete_measured_target()
   end
 
-  feature "check-in authors can follow a measured reading to its source when enabled", ctx do
+  feature "check-in authors can follow a measured reading to its source", ctx do
     ctx
     |> Steps.setup()
     |> Steps.setup_measured_target()

@@ -6,7 +6,7 @@ import Api from "@/api";
 import { queryClient } from "@/api/queryClient";
 import * as Pages from "@/components/Pages";
 import { renderHook, waitFor } from "@/__tests__/renderHook";
-import { preload, useLoadedData } from "./loader";
+import { loader, useLoadedData } from "./loader";
 
 jest.mock("axios");
 jest.mock("turboui", () => ({}));
@@ -24,7 +24,7 @@ it.each([undefined, "product"])("recovers expired data when the map mounts (spac
         ? { space: { id, name: "Product" } }
         : { work_map: [] },
   }));
-  const inputs = await preload({ params: { id } });
+  const inputs = await loader({ params: { id } });
   jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
   const expiredKey = inputs.spaceInput
     ? Api.spaces.getQueryKey(inputs.spaceInput)

@@ -23,6 +23,7 @@ export function parseKpiForTurboUi(paths: Paths, kpi: ApiKpi): SpaceKpisPage.Kpi
   return {
     id: kpi.id,
     name: kpi.name,
+    measuredGoals: kpi.measuredGoals,
     description: kpi.description ? JSON.parse(kpi.description) : null,
     unit: kpi.unit,
     cadence: kpi.cadence as SpaceKpisPage.Cadence,

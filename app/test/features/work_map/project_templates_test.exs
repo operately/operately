@@ -34,8 +34,7 @@ defmodule Operately.Features.WorkMap.ProjectTemplatesTest do
       ctx
       |> Steps.setup_company_work_map_with_templates()
       |> Steps.visit_company_work_map()
-      |> Steps.open_add_new_item_modal()
-      |> Steps.select_add_item_type_project()
+      |> Steps.open_add_project_modal()
       |> Steps.assert_work_map_template_option("General launch kit")
       |> Steps.refute_work_map_template_option("Growth playbook")
       |> Steps.select_work_map_item_space("Growth Space")
@@ -50,8 +49,7 @@ defmodule Operately.Features.WorkMap.ProjectTemplatesTest do
       ctx
       |> Steps.setup_company_work_map_with_templates()
       |> Steps.visit_company_work_map()
-      |> Steps.open_add_new_item_modal()
-      |> Steps.select_add_item_type_project()
+      |> Steps.open_add_project_modal()
       |> Steps.start_project_template_creation_from_work_map()
     end
 

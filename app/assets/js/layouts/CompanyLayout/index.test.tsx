@@ -37,10 +37,9 @@ jest.mock("@/models/people", () => ({ useGetAccount: () => ({ data: { account: {
 jest.mock("@/models/productReleases/useProductRelease", () => ({
   useProductRelease: () => ({ productRelease: null, canAnnounce: false }),
 }));
-let mockEnabledExperimentalFeatures: string[] | undefined;
 jest.mock("@/routes/useCompanyLoaderData", () => ({
   useCompanyLoaderData: () => ({
-    company: { id: "company-1", name: "Acme", enabledExperimentalFeatures: mockEnabledExperimentalFeatures },
+    company: { id: "company-1", name: "Acme" },
     canAddGoal: false,
     canAddProject: false,
   }),
@@ -65,10 +64,6 @@ function renderNavigation() {
   }
 }
 
-beforeEach(() => {
-  mockEnabledExperimentalFeatures = undefined;
-});
-
 it("wires the existing company navigation logout control to shared teardown and redirect", () => {
   const navigation = renderNavigation();
   expect(navigation?.onLogOut).toBe(logOutAndRedirect);
@@ -77,14 +72,4 @@ it("wires the existing company navigation logout control to shared teardown and 
     isSiteAdmin: true,
     links: { adminPanel: "/admin", newCompany: "/new" },
   });
-});
-
-it.each([
-  { flags: undefined, enabled: false },
-  { flags: ["other_feature"], enabled: false },
-  { flags: ["work_map_v2"], enabled: true },
-])("sets the navbar pilot flag to $enabled for company flags $flags", ({ flags, enabled }) => {
-  mockEnabledExperimentalFeatures = flags;
-
-  expect(renderNavigation()?.workMapV2Enabled).toBe(enabled);
 });

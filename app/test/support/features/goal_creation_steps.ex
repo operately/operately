@@ -159,7 +159,7 @@ defmodule Operately.Support.Features.GoalCreationTestSteps do
 
   step :hover_over_and_click_add_button, ctx, goal_name do
     ctx
-    |> UI.hover(testid: UI.testid(["work-item", goal_name]))
+    |> UI.hover(css: "th a[title='#{goal_name}']")
     |> UI.click(testid: "add-subitem")
   end
 
