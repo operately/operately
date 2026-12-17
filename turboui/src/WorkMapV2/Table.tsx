@@ -1,5 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { Spinner } from "../Button/Spinner";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { DateDisplay } from "../DateField";
 import { isOverdue, parseDate } from "../utils/time";
@@ -80,12 +81,14 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row) => {
+            const interactive = !row.contextOnly && !row.item.isPending;
             const showDetails = !row.contextOnly || (!row.outsideSpace && row.item.state === "closed");
             return (
               <tr
                 key={row.item.id}
+                aria-busy={row.item.isPending || undefined}
                 {...organize?.rowProps(row)}
-                className={`group/row h-[46px] border-b border-surface-outline/70 dark:border-[#303138] ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#272931]" : ""}`}
+                className={`group/row ${row.item.isPending ? "opacity-60" : ""} h-[46px] border-b border-surface-outline/70 dark:border-[#303138] ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#272931]" : ""}`}
               >
                 <th
                   scope="row"
@@ -95,7 +98,7 @@ export function Table({
                   <div className="relative flex items-center gap-1">
                     {organize?.controls(row)}
                     <RowName row={row} onToggle={onToggle} compact={phone} />
-                    {!row.contextOnly && quickAdd?.(row.item)}
+                    {interactive && quickAdd?.(row.item)}
                   </div>
                 </th>
                 {showDetails &&
@@ -109,7 +112,7 @@ export function Table({
                         preferences={formattedTimePreferences}
                         phone={phone}
                         showCompletionDate={showCompletionDate}
-                        editing={row.contextOnly ? undefined : itemEditing}
+                        editing={interactive ? itemEditing : undefined}
                       />
                     ))}
               </tr>
@@ -192,6 +195,7 @@ export function RowName({
   const ItemIcon = item.type === "goal" ? IconGoal : IconProject;
 
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
+  const nameClass = `${compact ? "min-w-0 text-[13px] [overflow-wrap:anywhere]" : "truncate"} ${item.type === "goal" ? "font-semibold" : ""}`;
 
   return (
     <div
@@ -211,19 +215,38 @@ export function RowName({
         <span className="hidden w-4 shrink-0 sm:block" />
       )}
       <ItemIcon size={compact ? 18 : 23} className="shrink-0" />
-      <BlackLink
-        to={item.itemPath}
-        underline="hover"
-        title={item.name}
-        className={`${compact ? "min-w-0 text-[13px] [overflow-wrap:anywhere]" : "truncate"} ${item.type === "goal" ? "font-semibold" : ""}`}
-      >
-        {item.name}
-      </BlackLink>
+      {item.isPending ? (
+        <>
+          <span className={nameClass} title={item.name}>
+            {item.name}
+          </span>
+          <PendingSpinner />
+        </>
+      ) : (
+        <BlackLink to={item.itemPath} underline="hover" title={item.name} className={nameClass}>
+          {item.name}
+        </BlackLink>
+      )}
       {row.outsideSpace && item.space && (
         <span className="shrink-0 max-w-[50%] truncate text-xs text-content-dimmed" title={item.space.name}>
           {t("Parent goal · {{space}}", { space: item.space.name })}
         </span>
       )}
+    </div>
+  );
+}
+
+function PendingSpinner() {
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+
+  return (
+    <div className="relative size-4 shrink-0" aria-hidden>
+      <Spinner loading size="xxs" color="currentColor" />
     </div>
   );
 }
@@ -312,7 +335,7 @@ function Detail({
       const SpaceLink = closed ? DimmedLink : BlackLink;
       return (
         <td className="truncate px-3 text-[13px] text-content-dimmed">
-          {item.space && item.spacePath ? (
+          {item.space && item.spacePath && !item.isPending ? (
             <SpaceLink to={item.spacePath} underline="hover">
               {item.space.name}
             </SpaceLink>

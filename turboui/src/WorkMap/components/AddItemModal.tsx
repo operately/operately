@@ -9,7 +9,7 @@ import { ProjectTemplateFields, ProjectTemplateSelection } from "../../ProjectTe
 import { SpaceField } from "../../SpaceField";
 import { SwitchToggle } from "../../SwitchToggle";
 import { TextField } from "../../TextField";
-import { showErrorToast } from "../../Toasts";
+import { dismissToast, showErrorToast } from "../../Toasts";
 
 export namespace AddItemModal {
   export interface SaveProps {
@@ -37,6 +37,7 @@ export namespace AddItemModal {
     hideCompanyAccess?: boolean;
     hideCreateMore?: boolean;
     keepOpenAfterSave?: boolean;
+    optimistic?: ReturnType<typeof useOptimisticCreation>;
     onSaved?: (type: ItemType, id: string) => void | Promise<void>;
     templates?: ProjectTemplateSelection.Template[];
     onCreateProjectTemplate?: (spaceId: string) => void;
@@ -57,6 +58,40 @@ export namespace AddItemModal {
     submit: () => Promise<void>;
     submitting: boolean;
   }
+}
+
+// Retry actions belong to the map. The form can close or start a new draft while a save is in flight.
+export function useOptimisticCreation() {
+  const { t } = useTranslation();
+  const notifications = React.useRef<Set<string> | null>(null);
+  React.useEffect(() => {
+    const active = new Set<string>();
+    notifications.current = active;
+    return () => {
+      notifications.current = null;
+      active.forEach(dismissToast);
+    };
+  }, []);
+
+  function offerRetry(title: string, name: string, retry: () => void) {
+    const active = notifications.current;
+    if (!active) {
+      showErrorToast(title, name);
+      return;
+    }
+    const id = showErrorToast(title, name, {
+      duration: Infinity,
+      action: {
+        label: t("Try again"),
+        onClick: () => {
+          if (notifications.current?.delete(id)) retry();
+        },
+      },
+    });
+    active.add(id);
+  }
+
+  return { offerRetry };
 }
 
 export function AddItemModal(props: AddItemModal.Props) {
@@ -294,47 +329,49 @@ function useAddItemModalState(props: AddItemModal.Props) {
     return ok;
   };
 
-  const submit = async () => {
-    if (privacyLoading || !validate()) {
-      return;
+  function resetAfterSubmit() {
+    setName("");
+    setNameError(undefined);
+    setSpaceError(undefined);
+    setStartDateError(undefined);
+    if (createMore) {
+      requestAnimationFrame(() => nameInputRef.current?.focus());
+    } else {
+      setSpace(props.space || null);
+      setTemplateId("");
+      setStartDate("");
+      if (!props.keepOpenAfterSave) props.close();
     }
+    if (!props.keepOpenAfterSave) setSubmitting(false);
+  }
 
-    setSubmitting(true);
+  const submit = async () => {
+    if (privacyLoading || !validate() || !space) return;
+
+    const attrs: AddItemModal.SaveProps = {
+      name: name.trim(),
+      type: itemType,
+      space,
+      accessLevels: hideCompanyAccess ? { ...accessLevels, company: "no_access" } : accessLevels,
+      parentId: props.parentGoal?.id ?? null,
+      ...(itemType === "project" && templateId ? { templateId, startDate } : {}),
+    };
+
+    if (props.optimistic) resetAfterSubmit();
+    else setSubmitting(true);
+    await save(attrs);
+  };
+
+  async function save(attrs: AddItemModal.SaveProps) {
     try {
-      const result = await props.save({
-        name: name.trim(),
-        type: itemType,
-        space: space!,
-        accessLevels: hideCompanyAccess ? { ...accessLevels, company: "no_access" } : accessLevels,
-        parentId: props.parentGoal ? props.parentGoal.id : null,
-        ...(itemType === "project" && templateId ? { templateId, startDate } : {}),
-      });
-
-      setName("");
-      setNameError(undefined);
-      setSpaceError(undefined);
-      setStartDateError(undefined);
-
-      if (!createMore) {
-        setSpace(props.space || null);
-        setTemplateId("");
-        setStartDate("");
-      }
-
-      await props.onSaved?.(itemType, result.id);
-
-      if (createMore) {
-        requestAnimationFrame(() => nameInputRef.current?.focus());
-      } else if (!props.keepOpenAfterSave) {
-        props.close();
-      }
-
-      if (!props.keepOpenAfterSave) {
-        setSubmitting(false);
-      }
+      const result = await props.save(attrs);
+      await props.onSaved?.(attrs.type, result.id);
+      if (!props.optimistic) resetAfterSubmit();
     } catch (error) {
       console.error("Failed to create item:", error);
-      const failureMessage = itemType === "goal" ? t("Failed to create the goal.") : t("Failed to create the project.");
+      const failureMessage =
+        attrs.type === "goal" ? t("Failed to create the goal.") : t("Failed to create the project.");
+
       if (isPermissionDenied(error)) {
         showErrorToast(
           failureMessage,
@@ -342,12 +379,14 @@ function useAddItemModalState(props: AddItemModal.Props) {
             "You don't have permission to create goals or projects in this space. Choose another space or ask a space manager for Edit access.",
           ),
         );
+      } else if (props.optimistic) {
+        props.optimistic.offerRetry(failureMessage, attrs.name, () => void save(attrs));
       } else {
         showErrorToast(t("Network error"), failureMessage);
       }
-      setSubmitting(false);
+      if (!props.optimistic) setSubmitting(false);
     }
-  };
+  }
 
   return {
     createMore,
