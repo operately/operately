@@ -12,6 +12,11 @@ const colors = {
   blue: "border-callout-info-content bg-callout-info-bg text-callout-info-content",
   green: "border-callout-success-content bg-callout-success-bg text-callout-success-content",
   red: "border-callout-error-content bg-callout-error-bg text-callout-error-content",
+  orange: "border-orange-500 bg-orange-50 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300",
+  yellow: "border-yellow-500 bg-yellow-50 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300",
+  purple: "border-purple-500 bg-purple-50 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300",
+  pink: "border-pink-500 bg-pink-50 text-pink-800 dark:bg-pink-950/40 dark:text-pink-300",
+  teal: "border-teal-500 bg-teal-50 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300",
 };
 
 export function TaskCard({ task, expanded, timezone }: { task: Task; expanded?: boolean; timezone: string }) {
@@ -32,7 +37,7 @@ export function TaskCard({ task, expanded, timezone }: { task: Task; expanded?: 
       className={classNames(
         "w-full min-w-0 rounded border-l-2 px-1.5 text-left",
         expanded ? "py-2" : "py-1",
-        colors[status?.color ?? "gray"],
+        colors[StatusSelector.displayColor(status)],
       )}
     >
       <div

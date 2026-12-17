@@ -59,8 +59,7 @@ function TaskStatus({ task }: { task: Task }) {
         : color === "blue"
           ? IconCircleDot
           : IconCircleDashed;
-  const colorClass =
-    StatusSelector.STATUS_COLOR_MAP[color]?.iconClass ?? StatusSelector.STATUS_COLOR_MAP.gray.iconClass;
+  const colorClass = StatusSelector.STATUS_COLOR_MAP[StatusSelector.displayColor(task.status)].iconClass;
   return (
     <span title={task.status.label} className={`shrink-0 ${colorClass}`}>
       <Icon size={16} />

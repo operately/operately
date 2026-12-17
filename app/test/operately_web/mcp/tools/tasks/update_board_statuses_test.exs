@@ -12,6 +12,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateBoardStatusesTest do
     board = Operately.Projects.Project.task_board(ctx.project)
     statuses = board.task_statuses |> Enum.map(&OperatelyWeb.Api.Serializer.serialize/1) |> Jason.encode!() |> Jason.decode!()
     [deleted, replacement | rest] = statuses
+    replacement = Map.put(replacement, "display_color", "purple")
     task = Operately.TasksFixtures.task_fixture(%{creator_id: ctx.creator.id, project_id: ctx.project.id})
 
     args = %{
@@ -23,6 +24,7 @@ defmodule OperatelyWeb.Mcp.Tools.Tasks.UpdateBoardStatusesTest do
     assert {:ok, %{success: true, board_id: id}} = UpdateBoardStatuses.call(ToolConnHelper.conn(ctx), args)
     assert id == args["board_id"]
     assert Repo.reload!(task).task_status.id == replacement["id"]
+    assert Repo.reload!(task).task_status.display_color == :purple
   end
 
   test "rejects malformed inputs and hides cross-company boards", ctx do

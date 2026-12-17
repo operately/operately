@@ -4,7 +4,6 @@ import { StatusCustomizationModal } from "./index";
 import { PrimaryButton } from "../Button";
 import { StatusSelector } from "../StatusSelector";
 
-
 const meta = {
   title: "Components/StatusCustomizationModal",
   component: StatusCustomizationModal,
@@ -19,28 +18,22 @@ type Story = StoryObj<typeof StatusCustomizationModal>;
 const DEFAULT_STATUSES: StatusSelector.StatusOption[] = [
   { id: "pending", value: "pending", label: "Not started", color: "gray", icon: "circleDashed", index: 0 },
   { id: "progress", value: "in_progress", label: "In progress", color: "blue", icon: "circleDot", index: 1 },
-  { id: "qa", value: "qa", label: "QA", color: "blue", icon: "circleDot", index: 2 },
+  {
+    id: "waiting",
+    value: "waiting",
+    label: "Waiting",
+    color: "blue",
+    displayColor: "orange",
+    icon: "circleDot",
+    index: 2,
+  },
   { id: "done", value: "done", label: "Done", color: "green", icon: "circleCheck", index: 3 },
   { id: "canceled", value: "canceled", label: "Canceled", color: "red", icon: "circleX", index: 4 },
 ];
 
 const StatusPreview = ({ statuses }: { statuses: StatusSelector.StatusOption[] }) => {
-  const options = React.useMemo(
-    () =>
-      statuses.map((status) => ({
-        id: status.id,
-        value: status.value ?? status.id,
-        label: status.label,
-        icon: status.icon,
-        color: status.color,
-        index: status.index,
-      })),
-    [statuses],
-  );
-
-  const [activeStatus, setActiveStatus] = React.useState<StatusSelector.StatusOption | null>(
-    () => options[0] ?? null,
-  );
+  const options = statuses;
+  const [activeStatus, setActiveStatus] = React.useState<StatusSelector.StatusOption | null>(() => options[0] ?? null);
 
   React.useEffect(() => {
     if (!activeStatus) {
@@ -60,8 +53,8 @@ const StatusPreview = ({ statuses }: { statuses: StatusSelector.StatusOption[] }
         <div>
           <h3 className="text-sm font-semibold text-content-base mb-1">Live Preview</h3>
           <p className="text-xs text-content-dimmed">
-            This shows how your custom statuses will appear in the application. Click "Customize statuses" below to
-            add, remove, edit, or reorder them.
+            This shows how your custom statuses will appear in the application. Click "Customize statuses" below to add,
+            remove, edit, or reorder them.
           </p>
         </div>
 
@@ -70,7 +63,7 @@ const StatusPreview = ({ statuses }: { statuses: StatusSelector.StatusOption[] }
           <div className="flex flex-wrap gap-2">
             {options.map((option) => {
               const IconComponent = StatusSelector.STATUS_ICON_COMPONENTS[option.icon];
-              const colorClass = StatusSelector.STATUS_COLOR_MAP[option.color].iconClass || "text-content-base";
+              const colorClass = StatusSelector.STATUS_COLOR_MAP[StatusSelector.displayColor(option)].iconClass;
               return (
                 <span
                   key={option.value}
@@ -89,7 +82,7 @@ const StatusPreview = ({ statuses }: { statuses: StatusSelector.StatusOption[] }
             <div className="text-xs font-medium text-content-dimmed mb-2">Status selector</div>
             <StatusSelector
               statusOptions={options}
-              status={activeStatus ?? options[0]!}
+              status={activeStatus ?? options[0] ?? null}
               onChange={setActiveStatus}
               showFullBadge
             />

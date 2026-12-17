@@ -111,6 +111,7 @@ export function serializeTaskStatus(status: StatusSelector.StatusOption | null |
     id: status.id,
     label: status.label,
     color: status.color,
+    displayColor: status.displayColor,
     index: status.index,
     value: status.value,
     closed: status.closed ?? false,

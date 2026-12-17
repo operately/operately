@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.Update do
   use OperatelyWeb.Mcp.Tool
 
   alias OperatelyWeb.Api.ProjectTemplates.Update, as: TemplateUpdate
-  alias OperatelyWeb.Mcp.Helpers
+  alias OperatelyWeb.Mcp.{Helpers, TaskStatusInputs}
 
   @impl true
   def definition do
@@ -30,20 +30,7 @@ defmodule OperatelyWeb.Mcp.Tools.ProjectTemplates.Update do
             "name" => JsonSchema.string("A replacement name."),
             "description" => JsonSchema.nullable(JsonSchema.markdown("Markdown description; null clears it.")),
             "duration_days" => JsonSchema.nullable(JsonSchema.integer("Duration in days; null clears it.", minimum: 0)),
-            "task_statuses" =>
-              JsonSchema.array(
-                JsonSchema.object(
-                  %{
-                    "id" => JsonSchema.string("The stable status ID."),
-                    "label" => JsonSchema.string("The display label."),
-                    "color" => JsonSchema.string("The status color."),
-                    "index" => JsonSchema.integer("The zero-based workflow order.", minimum: 0),
-                    "value" => JsonSchema.string("The stable status value."),
-                    "closed" => JsonSchema.boolean("Whether tasks in this status are closed.")
-                  },
-                  required: ["id", "label", "color", "index", "value", "closed"]
-                )
-              ),
+            "task_statuses" => TaskStatusInputs.statuses_schema(),
             "deleted_status_replacements" =>
               JsonSchema.array(
                 JsonSchema.object(

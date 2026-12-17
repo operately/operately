@@ -1,4 +1,4 @@
-import type { StatusSelector } from "../StatusSelector";
+import type { TaskStatusDisplayColor } from "../ApiTypes";
 
 export type ColumnColorMode = "vivid" | "soft" | "bordered" | "none";
 
@@ -30,8 +30,33 @@ const columnColors = {
     soft: "bg-red-50 dark:bg-red-950/40",
     bordered: "bg-surface-dimmed ring-1 ring-inset ring-red-400 dark:ring-red-700",
   },
-} satisfies Record<StatusSelector.StatusColorName, Record<Exclude<ColumnColorMode, "none">, string>>;
+  orange: {
+    vivid: "bg-orange-200 dark:bg-orange-900",
+    soft: "bg-orange-50 dark:bg-orange-950/40",
+    bordered: "bg-surface-dimmed ring-1 ring-inset ring-orange-400 dark:ring-orange-700",
+  },
+  yellow: {
+    vivid: "bg-yellow-200 dark:bg-yellow-900",
+    soft: "bg-yellow-50 dark:bg-yellow-950/40",
+    bordered: "bg-surface-dimmed ring-1 ring-inset ring-yellow-400 dark:ring-yellow-700",
+  },
+  purple: {
+    vivid: "bg-purple-200 dark:bg-purple-900",
+    soft: "bg-purple-50 dark:bg-purple-950/40",
+    bordered: "bg-surface-dimmed ring-1 ring-inset ring-purple-400 dark:ring-purple-700",
+  },
+  pink: {
+    vivid: "bg-pink-200 dark:bg-pink-900",
+    soft: "bg-pink-50 dark:bg-pink-950/40",
+    bordered: "bg-surface-dimmed ring-1 ring-inset ring-pink-400 dark:ring-pink-700",
+  },
+  teal: {
+    vivid: "bg-teal-200 dark:bg-teal-900",
+    soft: "bg-teal-50 dark:bg-teal-950/40",
+    bordered: "bg-surface-dimmed ring-1 ring-inset ring-teal-400 dark:ring-teal-700",
+  },
+} satisfies Record<TaskStatusDisplayColor, Record<Exclude<ColumnColorMode, "none">, string>>;
 
-export function columnColorClass(color: StatusSelector.StatusColorName, mode: ColumnColorMode): string {
+export function columnColorClass(color: TaskStatusDisplayColor, mode: ColumnColorMode): string {
   return mode === "none" ? neutralColumn : columnColors[color][mode];
 }

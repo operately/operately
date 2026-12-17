@@ -1,3 +1,4 @@
+import type { TaskStatusDisplayColor } from "../ApiTypes";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import React from "react";
@@ -25,7 +26,7 @@ export function StatusBadge({
     const iconName = option.buttonIcon ?? option.icon;
     const IconComponent = (iconName && StatusSelector.STATUS_ICON_COMPONENTS[iconName]) || IconCircleDashed;
 
-    const { bgColor, textColor, borderColor } = getStatusOptionBadgeStyles(option.color);
+    const { bgColor, textColor, borderColor } = getStatusOptionBadgeStyles(StatusSelector.displayColor(option));
 
     return (
       <span
@@ -64,8 +65,38 @@ function isStatusOption(status: StatusBadgeProps["status"]): status is StatusSel
   return typeof status === "object" && status !== null && "value" in status;
 }
 
-function getStatusOptionBadgeStyles(color: StatusSelector.StatusColorName) {
+function getStatusOptionBadgeStyles(color: TaskStatusDisplayColor) {
   switch (color) {
+    case "orange":
+      return {
+        bgColor: "bg-orange-50 dark:bg-orange-900/30",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+        borderColor: "border-orange-200 dark:border-orange-800",
+      };
+    case "yellow":
+      return {
+        bgColor: "bg-yellow-50 dark:bg-yellow-900/30",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+        borderColor: "border-yellow-200 dark:border-yellow-800",
+      };
+    case "purple":
+      return {
+        bgColor: "bg-purple-50 dark:bg-purple-900/30",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+        borderColor: "border-purple-200 dark:border-purple-800",
+      };
+    case "pink":
+      return {
+        bgColor: "bg-pink-50 dark:bg-pink-900/30",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+        borderColor: "border-pink-200 dark:border-pink-800",
+      };
+    case "teal":
+      return {
+        bgColor: "bg-teal-50 dark:bg-teal-900/30",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+        borderColor: "border-teal-200 dark:border-teal-800",
+      };
     case "green":
       return {
         bgColor: "bg-callout-success-bg",
