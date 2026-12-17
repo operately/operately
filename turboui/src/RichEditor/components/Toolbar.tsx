@@ -41,65 +41,126 @@ export function Toolbar({ compact, hideTopBorder }: { compact?: boolean; hideTop
   );
 }
 
+// Groups move into More in this order, independently of their position on the toolbar.
+const overflowOrder = [
+  "extras",
+  "quoteAndCode",
+  "highlight",
+  "history",
+  "lists",
+  "heading",
+  "taskListAndTable",
+  "link",
+] as const;
+type ToolGroup = (typeof overflowOrder)[number];
+
 function DesktopToolbar() {
   const editor = useTipTapEditor();
   const uploadFile = useUploadFile();
+  const rowRef = React.useRef<HTMLDivElement>(null);
+  const overflow = useToolbarOverflow(rowRef);
+  const extrasInMenu = overflow.includes("extras");
+
+  const groups: Record<ToolGroup, React.ReactNode> = {
+    heading: overflow.includes("heading") ? (
+      <HeadingButtons editor={editor} iconSize={20} />
+    ) : (
+      <HeadingMenu editor={editor} />
+    ),
+    highlight: <ColorPicker editor={editor} iconSize={18} />,
+    lists: (
+      <>
+        <BulletListButton editor={editor} iconSize={20} />
+        <NumberListButton editor={editor} iconSize={20} />
+      </>
+    ),
+    taskListAndTable: (
+      <>
+        <TaskListButton editor={editor} iconSize={20} />
+        <TableButton editor={editor} iconSize={20} tabIndex={overflow.includes("taskListAndTable") ? 0 : -1} />
+      </>
+    ),
+    quoteAndCode: (
+      <>
+        <BlockquoteButton editor={editor} iconSize={20} />
+        <CodeBlockButton editor={editor} iconSize={20} />
+      </>
+    ),
+    link: <LinkButton editor={editor} iconSize={20} />,
+    extras: (
+      <>
+        <MermaidButton editor={editor} iconSize={20} tabIndex={extrasInMenu ? 0 : -1} />
+        <DividerButton editor={editor} iconSize={20} tabIndex={extrasInMenu ? 0 : -1} />
+        {!extrasInMenu && <MarkdownHelp />}
+      </>
+    ),
+    history: (
+      <>
+        <UndoButton editor={editor} iconSize={20} />
+        <RedoButton editor={editor} iconSize={20} />
+      </>
+    ),
+  };
+
+  function inlineGroup(name: ToolGroup, separator?: React.ReactNode) {
+    if (overflow.includes(name)) return null;
+    return (
+      <div data-tool-group={name} className="flex shrink-0 items-center">
+        {separator}
+        {groups[name]}
+      </div>
+    );
+  }
 
   return (
-    <div className="flex items-start border-stroke-base border-b">
-      <div className="flex flex-wrap items-center min-w-0">
+    <div ref={rowRef} className="flex items-center border-stroke-base border-b">
+      <div data-tool-group="basic" className="flex shrink-0 items-center">
         <BoldButton editor={editor} iconSize={20} />
         <ItalicButton editor={editor} iconSize={20} />
         <StrikeButton editor={editor} iconSize={20} />
-
-        <Separator />
-
-        <HeadingMenu editor={editor} />
-
-        <Separator />
-        <ColorPicker editor={editor} iconSize={18} />
-        <Separator />
-
-        <BulletListButton editor={editor} iconSize={20} />
-        <NumberListButton editor={editor} iconSize={20} />
-        <TaskListButton editor={editor} iconSize={20} />
-        <TableButton editor={editor} iconSize={20} />
-        <BlockquoteButton editor={editor} iconSize={20} />
-        <CodeBlockButton editor={editor} iconSize={20} />
-
-        <Separator />
-        <LinkButton editor={editor} iconSize={20} />
-        <Separator />
       </div>
-      <DesktopExtraTools />
-
-      <div className="flex shrink-0 items-center gap-1">
-        {uploadFile ? (
-          <>
-            <AttachmentButton editor={editor} iconSize={20} />
-            <Separator />
-          </>
-        ) : null}
-        <UndoButton editor={editor} iconSize={20} />
-        <RedoButton editor={editor} iconSize={20} />
+      {inlineGroup("heading", <Separator />)}
+      {inlineGroup("highlight", <Separator />)}
+      {inlineGroup("lists", <Separator />)}
+      {inlineGroup("taskListAndTable")}
+      {inlineGroup("quoteAndCode")}
+      {inlineGroup("link", <Separator />)}
+      {inlineGroup("extras", <Separator />)}
+      <div data-tool-group="attachment" className="ml-auto flex shrink-0 items-center">
+        {uploadFile && <AttachmentButton editor={editor} iconSize={20} />}
       </div>
+      {inlineGroup("history", uploadFile && <Separator />)}
+      {overflow.length > 0 && (
+        <MoreFormattingOptions>
+          {overflow.map((name) => (
+            <React.Fragment key={name}>{groups[name]}</React.Fragment>
+          ))}
+        </MoreFormattingOptions>
+      )}
     </div>
   );
 }
 
-function DesktopExtraTools() {
-  const editor = useTipTapEditor();
-  const slotRef = React.useRef<HTMLDivElement>(null);
-  const [collapsed, setCollapsed] = React.useState(false);
+function useToolbarOverflow(rowRef: React.RefObject<HTMLDivElement>) {
+  const [count, setCount] = React.useState(0);
 
   React.useLayoutEffect(() => {
-    const slot = slotRef.current;
-    if (!slot) return;
+    const row = rowRef.current;
+    if (!row) return;
 
+    // Keep the last measured width for groups that are currently in More.
+    const widths = new Map<string, number>();
     const measure = () => {
-      // Diagram, divider, shortcuts, and the overflow trigger use the same icon button size.
-      const button = slot.querySelector("button");
-      if (button) setCollapsed(slot.clientWidth < 3 * button.offsetWidth);
+      const button = row.querySelector("button");
+      if (!button || !row.clientWidth) return;
+
+      // Layout widths stay unscaled when an embedded editor uses a CSS transform.
+      row.querySelectorAll<HTMLElement>("[data-tool-group]").forEach((group) => {
+        const name = group.dataset.toolGroup;
+        if (name) widths.set(name, group.offsetWidth);
+      });
+
+      setCount(overflowCount(widths, row.clientWidth, button.offsetWidth));
     };
 
     measure();
@@ -108,29 +169,23 @@ function DesktopExtraTools() {
       return () => window.removeEventListener("resize", measure);
     }
     const observer = new ResizeObserver(measure);
-    observer.observe(slot);
+    observer.observe(row);
     return () => observer.disconnect();
-  }, []);
+  }, [rowRef]);
 
-  const tools = (
-    <>
-      <MermaidButton editor={editor} iconSize={20} tabIndex={collapsed ? 0 : -1} />
-      <DividerButton editor={editor} iconSize={20} tabIndex={collapsed ? 0 : -1} />
-    </>
-  );
+  return overflowOrder.slice(0, count);
+}
 
-  return (
-    <div ref={slotRef} className="min-w-[calc(20px+0.75rem)] flex-1">
-      {collapsed ? (
-        <MoreFormattingOptions>{tools}</MoreFormattingOptions>
-      ) : (
-        <div className="flex w-max items-center">
-          {tools}
-          <MarkdownHelp />
-        </div>
-      )}
-    </div>
-  );
+function overflowCount(widths: Map<string, number>, available: number, moreButtonWidth: number) {
+  const fullWidth = Array.from(widths.values()).reduce((sum, width) => sum + width, 0);
+  if (fullWidth <= available) return 0;
+
+  let required = fullWidth + moreButtonWidth;
+  for (const [index, name] of overflowOrder.entries()) {
+    required -= widths.get(name) ?? 0;
+    if (required <= available) return index + 1;
+  }
+  return overflowOrder.length;
 }
 
 function MobileToolbar({ hideTopBorder }: { hideTopBorder?: boolean }) {

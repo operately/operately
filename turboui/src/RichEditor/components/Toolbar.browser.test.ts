@@ -89,6 +89,34 @@ describe("Rich editor toolbar in a browser", () => {
     assert.equal(await editor.locator("p").first().textContent(), "First paragraph");
   });
 
+  test("moves trailing tools into More on a 460px desktop comment toolbar", async () => {
+    await openStory("components-commentsection--empty", 1280);
+    await page.locator('[data-test-id="add-comment"]').click();
+    const composer = page.locator('[data-test-id="new-comment-form"]');
+    const toolbar = composer.locator('[data-test-id="rich-editor-toolbar"]');
+    const editor = composer.locator('[contenteditable="true"]');
+    const more = toolbar.locator('[data-test-id="rich-editor-overflow"]');
+    await editor.fill("Selected paragraph");
+    await editor.press("ControlOrMeta+a");
+    await toolbar.locator("..").evaluate((element) => (element.style.width = "460px"));
+    await more.waitFor();
+
+    await assertToolbarFits(toolbar, editor);
+    assert.equal(await controlRowCount(toolbar.locator("button")), 1);
+    assert.equal(await toolbar.locator("button").last().getAttribute("data-test-id"), "rich-editor-overflow");
+    for (const name of ["Heading", "Task list", "Table", "Add/Edit Links", "Add an Image or File"]) {
+      assert.ok(await toolbar.getByRole("button", { name, exact: true }).isVisible());
+    }
+
+    await more.click();
+    const popup = page.getByRole("dialog");
+    for (const name of ["Code Block", "Highlight", "Insert diagram", "Divider", "Markdown shortcuts"]) {
+      assert.ok(await popup.getByRole("button", { name, exact: true }).isVisible(), name);
+    }
+    await popup.getByRole("button", { name: "Quote" }).click();
+    await editor.locator("blockquote").filter({ hasText: "Selected paragraph" }).waitFor();
+  });
+
   test("shows comment composer tooltips outside its clipped border", async () => {
     await openStory("components-commentsection--empty", 1280);
     await page.locator('[data-test-id="add-comment"]').click();
@@ -271,6 +299,7 @@ describe("Rich editor toolbar in a browser", () => {
     const toolbar = slideIn.locator('[data-test-id="rich-editor-toolbar"]');
     const editor = slideIn.locator('[contenteditable="true"]');
     await assertToolbarFits(toolbar, editor);
+    assert.equal(await controlRowCount(toolbar.locator("button")), 1);
     assert.equal(await toolbar.locator('[data-test-id="toolbar-button-table"]').count(), 1);
 
     const toolbarBounds = await toolbar.boundingBox();

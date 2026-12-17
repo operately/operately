@@ -52,6 +52,17 @@ export const Default: Story = {
   },
 };
 
+export const NarrowToolbar: Story = {
+  ...Default,
+  decorators: [
+    (Story) => (
+      <div className="w-[462px] max-w-full resize-x overflow-auto">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
 export const Typography: Story = {
   render: () => {
     const editor = useEditor({ content: richTextTypographyContent, handlers: createMockRichEditorHandlers() });
