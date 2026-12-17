@@ -1,3 +1,4 @@
+import { useRecovery, RecoveryStatus } from "../DocumentEditPage/DocumentRecovery";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import { useNavigate } from "react-router";
@@ -16,11 +17,12 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  const recovery = useRecovery(props.recovery, {
+    title: props.initialTitle,
+    content: props.initialContent,
+  });
   const form = Forms.useForm<DocumentEditPageNS.Values>({
-    fields: {
-      title: props.initialTitle,
-      content: props.initialContent,
-    },
+    fields: recovery.fields,
     validate: (addError) => {
       if (!form.values.title.trim()) {
         addError("title", t("Title is required"));
@@ -29,10 +31,15 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
         addError("content", t("Content is required"));
       }
     },
-    cancel: () => navigate(props.cancelLink),
-    submit: (action: "save" | "publish-draft" = "save") => {
+    cancel: () => {
+      recovery.session?.discard();
+      navigate(props.cancelLink);
+    },
+    submit: async (action: "save" | "publish-draft" = "save") => {
       const contentChanged = hasContentChanged(props.initialTitle, props.initialContent, form.values);
-      return props.onSubmit(form.values, { action, contentChanged });
+      const saved = await props.onSubmit(form.values, { action, contentChanged });
+      if (saved) recovery.session?.submitted(form.values);
+      return saved;
     },
   });
 
@@ -43,38 +50,42 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
       navigation={props.navigation}
       testId={props.testId ?? "document-edit-page"}
     >
-      <Forms.Form form={form}>
-        <div className="px-12 py-10">
-          <Forms.FieldGroup>
-            <Forms.TitleInput field="title" placeholder={t("Title...")} />
+      {recovery.prompt(form) ?? (
+        <Forms.Form form={form}>
+          <div className="px-12 py-10">
+            {recovery.session && <RecoveryStatus session={recovery.session} />}
+            <Forms.FieldGroup>
+              <Forms.TitleInput field="title" placeholder={t("Title...")} />
 
-            <Forms.RichTextArea
-              field="content"
-              rebaseLocalDraftOnSave
-              richTextHandlers={props.richTextHandlers}
-              placeholder={t("Write here...")}
-              hideBorder
-              showToolbarTopBorder
-              fontSize="text-lg"
-              fontWeight="font-normal"
-              horizontalPadding="px-0"
-              verticalPadding="pt-2"
-            />
-          </Forms.FieldGroup>
-        </div>
+              <Forms.RichTextArea
+                localDraftKey={props.recovery ? null : undefined}
+                field="content"
+                rebaseLocalDraftOnSave
+                richTextHandlers={props.richTextHandlers}
+                placeholder={t("Write here...")}
+                hideBorder
+                showToolbarTopBorder
+                fontSize="text-lg"
+                fontWeight="font-normal"
+                horizontalPadding="px-0"
+                verticalPadding="pt-2"
+              />
+            </Forms.FieldGroup>
+          </div>
 
-        <PageFooter className="px-12 py-10">
-          <Spacer size={4} />
-          {!props.hideSubscriptions && <SubscribersSelector {...props.subscriptions} />}
+          <PageFooter className="px-12 py-10">
+            <Spacer size={4} />
+            {!props.hideSubscriptions && <SubscribersSelector {...props.subscriptions} />}
 
-          <FormActions hidePublishAction={Boolean(props.hidePublishAction)} />
-        </PageFooter>
-      </Forms.Form>
+            <FormActions hidePublishAction={Boolean(props.hidePublishAction)} hasRecovery={Boolean(recovery.session)} />
+          </PageFooter>
+        </Forms.Form>
+      )}
     </Page>
   );
 }
 
-function FormActions({ hidePublishAction }: { hidePublishAction: boolean }) {
+function FormActions({ hidePublishAction, hasRecovery }: { hidePublishAction: boolean; hasRecovery: boolean }) {
   const { t } = useTranslation();
   const form = Forms.useFormContext();
 
@@ -95,7 +106,12 @@ function FormActions({ hidePublishAction }: { hidePublishAction: boolean }) {
           onClick={() => form.actions.submit("publish-draft")}
         />
       )}
-      <Forms.SubmitButton name="cancel" text={t("Cancel")} buttonSize="base" onClick={() => form.actions.cancel()} />
+      <Forms.SubmitButton
+        name="cancel"
+        text={hasRecovery ? t("Discard my edits") : t("Cancel")}
+        buttonSize="base"
+        onClick={() => form.actions.cancel()}
+      />
     </div>
   );
 }

@@ -74,6 +74,7 @@ export const Default: Story = {
         navigation={navigation}
         testId="resource-hub-edit-document-page"
         richTextHandlers={createMockRichEditorHandlers()}
+        recovery={{ key: "storybook:launch", base: "1", snapshot: null, revision: null, save: async () => "example" }}
         initialTitle="Launch Checklist"
         initialContent={initialContent}
         cancelLink="/documents/doc-1"
