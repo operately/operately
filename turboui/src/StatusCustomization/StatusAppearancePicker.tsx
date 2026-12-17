@@ -1,71 +1,13 @@
-import i18n from "../i18n";
-import { useTranslation } from "react-i18next";
 import * as React from "react";
 import * as Popover from "@radix-ui/react-popover";
-
-import classNames from "../utils/classnames";
+import { useTranslation } from "react-i18next";
+import type { TaskStatusDisplayColor } from "../ApiTypes";
+import { UnstyledButton } from "../Button/UnstalyedButton";
+import { IconCheck } from "../icons";
 import { StatusSelector } from "../StatusSelector";
 import { createTestId } from "../TestableElement";
-
-export type StatusAppearance = "gray" | "blue" | "green" | "red";
-
-export const STATUS_APPEARANCES: Record<
-  StatusAppearance,
-  {
-    label: string;
-    description: string;
-    color: StatusSelector.StatusColorName;
-    icon: StatusSelector.StatusIconName;
-    swatchClassName: string;
-  }
-> = {
-  gray: {
-    get label() {
-      return i18n.t("Not started (gray)");
-    },
-    get description() {
-      return i18n.t("Use for backlog or paused work");
-    },
-    color: "gray",
-    icon: "circleDashed",
-    swatchClassName: "bg-gray-400 dark:bg-gray-500",
-  },
-  blue: {
-    get label() {
-      return i18n.t("In progress (blue)");
-    },
-    get description() {
-      return i18n.t("Active work underway");
-    },
-    color: "blue",
-    icon: "circleDot",
-    swatchClassName: "bg-brand-1",
-  },
-  green: {
-    get label() {
-      return i18n.t("Done (green)");
-    },
-    get description() {
-      return i18n.t("Completed or approved");
-    },
-    color: "green",
-    icon: "circleCheck",
-    swatchClassName: "bg-emerald-500",
-  },
-  red: {
-    get label() {
-      return i18n.t("Canceled (red)");
-    },
-    get description() {
-      return i18n.t("Blocked or intentionally stopped");
-    },
-    color: "red",
-    icon: "circleX",
-    swatchClassName: "bg-rose-500",
-  },
-};
-
-export const APPEARANCE_ORDER = Object.keys(STATUS_APPEARANCES) as StatusAppearance[];
+import classNames from "../utils/classnames";
+import { STATUS_TYPES, type StatusAppearance } from "./utils";
 
 export type StatusAppearancePickerProps = {
   value: StatusAppearance;
@@ -76,55 +18,101 @@ export type StatusAppearancePickerProps = {
 export function StatusAppearancePicker({ value, onChange, testId }: StatusAppearancePickerProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = React.useState(false);
-  const currentPreset = STATUS_APPEARANCES[value];
-  const CurrentIcon = StatusSelector.STATUS_ICON_COMPONENTS[currentPreset.icon];
-  const iconClass = StatusSelector.STATUS_COLOR_MAP[currentPreset.color].iconClass || "text-content-base";
-
-  const handleChange = (appearance: StatusAppearance) => {
-    onChange(appearance);
-    setIsOpen(false);
+  const CurrentIcon = StatusSelector.STATUS_ICON_COMPONENTS[value.icon];
+  const currentColor = StatusSelector.displayColor(value);
+  const typeLabels = {
+    gray: t("Not started"),
+    blue: t("In progress"),
+    green: t("Done"),
+    red: t("Canceled"),
   };
+  const colorLabels = {
+    gray: t("Gray"),
+    blue: t("Blue"),
+    green: t("Green"),
+    red: t("Red"),
+    orange: t("Orange"),
+    yellow: t("Yellow"),
+    purple: t("Purple"),
+    pink: t("Pink"),
+    teal: t("Teal"),
+  } satisfies Record<TaskStatusDisplayColor, string>;
+
+  function selectColor(displayColor: TaskStatusDisplayColor | null) {
+    onChange({ ...value, displayColor });
+    setIsOpen(false);
+  }
 
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
-      <Popover.Trigger asChild>
-        <button
-          type="button"
-          className="flex items-center justify-center p-1 rounded-md hover:bg-surface-dimmed transition"
-          aria-label={t("Select status color and icon")}
-          data-test-id={testId}
-        >
-          <CurrentIcon size={16} className={iconClass} />
-        </button>
+      <Popover.Trigger
+        className="flex items-center justify-center p-1 rounded-md hover:bg-surface-dimmed transition"
+        aria-label={t("Select status color and icon")}
+        data-test-id={testId}
+      >
+        <CurrentIcon size={16} className={StatusSelector.STATUS_COLOR_MAP[currentColor].iconClass} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          className="rounded-lg border border-surface-outline bg-surface-base shadow-xl p-3 w-72 z-50"
+          className="rounded-lg border border-surface-outline bg-surface-base shadow-xl p-3 w-72 z-50 text-content-base"
           sideOffset={8}
           align="start"
+          collisionPadding={8}
         >
-          <div className="flex flex-col gap-2">
-            {APPEARANCE_ORDER.map((appearance) => {
-              const preset = STATUS_APPEARANCES[appearance];
-              const IconComponent = StatusSelector.STATUS_ICON_COMPONENTS[preset.icon];
-              const presetIconClass = StatusSelector.STATUS_COLOR_MAP[preset.color].iconClass || "text-content-base";
-              const isActive = appearance === value;
+          <div role="group" aria-label={t("Status type")}>
+            <div className="mb-1 px-1 text-xs font-medium text-content-dimmed">{t("Status type")}</div>
+            {Object.values(STATUS_TYPES).map((preset) => {
+              const Icon = StatusSelector.STATUS_ICON_COMPONENTS[preset.icon];
+              const selected = preset.color === value.color;
               return (
-                <button
-                  key={appearance}
-                  type="button"
-                  onClick={() => handleChange(appearance)}
+                <UnstyledButton
+                  key={preset.color}
+                  aria-pressed={selected}
+                  onClick={() => onChange({ ...preset, displayColor: value.displayColor })}
                   className={classNames(
-                    "flex items-center gap-3 rounded-md px-3 py-2 text-left transition",
-                    isActive ? "bg-surface-dimmed text-content-base" : "hover:bg-surface-dimmed text-content-base",
+                    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-dimmed",
+                    selected && "bg-surface-dimmed",
                   )}
-                  data-test-id={createTestId("status-appearance-option", appearance)}
+                  testId={createTestId("status-appearance-option", preset.color)}
                 >
-                  <IconComponent size={16} className={presetIconClass} />
-                  <span className="text-xs">{preset.description}</span>
-                </button>
+                  <Icon size={16} className={StatusSelector.STATUS_COLOR_MAP[preset.color].iconClass} />
+                  {typeLabels[preset.color]}
+                  {selected && <IconCheck size={14} className="ml-auto" />}
+                </UnstyledButton>
               );
             })}
+          </div>
+          <div role="group" aria-label={t("Color")} className="mt-2 border-t border-stroke-base pt-2">
+            <div className="flex items-center justify-between px-1 mb-1 text-xs font-medium">
+              <span className="text-content-dimmed">{t("Color")}</span>
+              <UnstyledButton
+                className="text-link-base hover:underline disabled:text-content-dimmed disabled:no-underline"
+                onClick={() => selectColor(null)}
+                disabled={!value.displayColor}
+                testId="status-display-color-default"
+              >
+                {t("Default")}
+              </UnstyledButton>
+            </div>
+            <div className="grid grid-cols-9">
+              {(Object.keys(colorLabels) as TaskStatusDisplayColor[]).map((color) => (
+                <UnstyledButton
+                  key={color}
+                  ariaLabel={colorLabels[color]}
+                  aria-pressed={color === currentColor}
+                  testId={createTestId("status-display-color", color)}
+                  className={classNames(
+                    "group/swatch flex h-8 items-center justify-center rounded",
+                    StatusSelector.STATUS_COLOR_MAP[color].iconClass,
+                  )}
+                  onClick={() => selectColor(color)}
+                >
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-current group-hover/swatch:ring-2 ring-offset-2 ring-offset-surface-base ring-current">
+                    {color === currentColor && <IconCheck size={14} stroke={3} className="text-surface-base" />}
+                  </span>
+                </UnstyledButton>
+              ))}
+            </div>
           </div>
         </Popover.Content>
       </Popover.Portal>

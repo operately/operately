@@ -68,7 +68,7 @@ export function WorkMapV2Page({
   });
   const [organizing, setOrganizing] = React.useState(false);
   const { locale, timezone } = formattedTimePreferences;
-  const { rows, counts, hasContext, hasPending, undated } = React.useMemo(
+  const { rows, counts, hasPending, undated } = React.useMemo(
     () => filterWorkMap(items, view, orderedItemIds ?? [], locale, timezone, space?.id),
     [items, view, orderedItemIds, locale, timezone, space?.id],
   );
@@ -85,7 +85,6 @@ export function WorkMapV2Page({
   const visible = React.useMemo(() => visibleRows(rows, collapsed), [rows, collapsed]);
   const header = React.useRef<HTMLElement>(null);
   const width = useElementWidth(header, 1280);
-  const layout = tableLayout(width, view.columns, visible);
 
   function changeSort(sort: WorkMapSort, reverseSort = sort === view.sort && view.reverseSort) {
     onViewChange({ ...view, sort, reverseSort });
@@ -115,32 +114,34 @@ export function WorkMapV2Page({
         ? values.includes("active") && values.includes("paused") && !values.includes("closed")
         : values.length === 1 && values[0] === "closed"),
   );
-  const summary =
-    onlyType === "project"
-      ? tn("1 matching project", "{{count}} matching projects", counts.project)
-      : onlyType === "goal"
-        ? tn("1 matching goal", "{{count}} matching goals", counts.goal)
-        : [tn("1 goal", "{{count}} goals", counts.goal), tn("1 project", "{{count}} projects", counts.project)].join(
-            " · ",
-          );
+  const layout = tableLayout(width, view.columns, visible, showCompletionDate);
+  function summary() {
+    if (space && counts.goal === 0)
+      return tn("1 project in {{space}}", "{{count}} projects in {{space}}", counts.project, { space: space.name });
+    if (onlyType === "project") return tn("1 matching project", "{{count}} matching projects", counts.project);
+    if (onlyType === "goal") return tn("1 matching goal", "{{count}} matching goals", counts.goal);
+    return [tn("1 goal", "{{count}} goals", counts.goal), tn("1 project", "{{count}} projects", counts.project)].join(
+      " · ",
+    );
+  }
 
   return (
     <PageNew title={title} size="fullwidth" className="dark:bg-[#202126] dark:text-[#f0f0f3]">
-      <header ref={header} className="flex min-h-[78px] items-center justify-between gap-4 px-4 sm:px-7">
-        <div className="flex min-w-0 items-center gap-3">
+      <header ref={header} className="flex min-h-[62px] items-center justify-between gap-4 px-4 sm:px-7">
+        <div className="flex min-w-0 items-center gap-2.5">
           {space && (
             <>
               <BlackLink
                 to={space.href}
                 underline="hover"
-                className="truncate text-lg font-semibold dark:text-[#c2c4cd]"
+                className="truncate text-[17px] font-medium leading-6 !text-content-dimmed dark:!text-[#c2c4cd]"
               >
                 {space.name}
               </BlackLink>
               <IconChevronRight size={16} className="shrink-0 text-content-dimmed" />
             </>
           )}
-          <h1 className="min-w-0 break-words text-2xl font-semibold leading-tight tracking-tight">
+          <h1 className="min-w-0 break-words text-[22px] font-semibold leading-tight tracking-[-0.5px] sm:leading-[31px]">
             {space ? t("Work Map") : title}
           </h1>
         </div>
@@ -212,8 +213,7 @@ export function WorkMapV2Page({
                 role="status"
                 className="flex flex-wrap justify-between gap-2 px-4 py-4 text-xs text-content-dimmed sm:px-7"
               >
-                {summary}
-                {hasContext && <span>{t("Parent goals shown for context")}</span>}
+                {summary()}
                 {view.view === "timeline" && (
                   <span>
                     {[

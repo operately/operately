@@ -6,7 +6,10 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ListDiscussionsTest do
   import Operately.MessagesFixtures
   import Operately.PeopleFixtures
 
+  alias Operately.Access.Binding
+  alias Operately.Operations.GroupMemberRemoving
   alias Operately.People
+  alias Operately.Support.Factory
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Mcp.Tools.Spaces.ListDiscussions
   alias OperatelyWeb.Paths
@@ -23,5 +26,26 @@ defmodule OperatelyWeb.Mcp.Tools.Spaces.ListDiscussionsTest do
 
     assert {:ok, %{discussions: discussions}} = ListDiscussions.call(conn, %{"space_id" => Paths.space_id(space)})
     assert Enum.map(discussions, & &1.id) == [Paths.message_id(message)]
+  end
+
+  test "call/2 returns an author's drafts only while they have space view access", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space, company_permissions: Binding.no_access())
+      |> Factory.add_space_member(:author, :space, permissions: :view_access)
+      |> Factory.preload(:author, :account)
+      |> Factory.add_messages_board(:messages_board, :space)
+
+    ctx = Factory.add_draft_message(ctx, :draft, :messages_board, creator: ctx.author)
+    conn = ToolConnHelper.conn_with_assigns(ctx.author.account, ctx.company, ctx.author)
+    draft_id = Paths.message_id(ctx.draft)
+    args = %{"space_id" => Paths.space_id(ctx.space)}
+
+    assert {:ok, %{my_drafts: [%{id: ^draft_id}]}} = ListDiscussions.call(conn, args)
+
+    assert {:ok, _} = GroupMemberRemoving.run(ctx.creator, ctx.space, ctx.author.id)
+
+    assert {:ok, %{my_drafts: []}} = ListDiscussions.call(conn, args)
   end
 end

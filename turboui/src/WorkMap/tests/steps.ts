@@ -177,24 +177,20 @@ export const assertStatusBadge = async (
 
     switch (color) {
       case "green":
-        expect(statusBadge.className).toContain("bg-callout-success-bg");
-        expect(statusBadge.className).toContain("text-callout-success-content");
-        expect(statusBadge?.className).toContain("border-emerald-200");
+        expect(statusBadge.className).toContain("bg-emerald-50");
+        expect(statusBadge.className).toContain("text-emerald-800");
         break;
       case "amber":
         expect(statusBadge.className).toContain("bg-amber-50");
         expect(statusBadge.className).toContain("text-amber-800");
-        expect(statusBadge?.className).toContain("border-amber-200");
         break;
       case "red":
         expect(statusBadge.className).toContain("bg-red-50");
         expect(statusBadge.className).toContain("text-red-700");
-        expect(statusBadge?.className).toContain("border-red-200");
         break;
       case "gray":
         expect(statusBadge.className).toContain("bg-gray-100");
         expect(statusBadge.className).toContain("text-gray-700");
-        expect(statusBadge?.className).toContain("border-gray-200");
         break;
     }
   });

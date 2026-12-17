@@ -115,7 +115,7 @@ it("keeps an ancestor from another space only as context for matching work in th
     }),
   ];
   const result = filterWorkMap(tree, builtInWorkMapView(true), [], "en", "UTC", "456");
-  expect(result.rows[0]?.contextOnly).toBe(true);
+  expect(result.rows[0]).toMatchObject({ contextOnly: true, outsideSpace: true });
   expect(result.counts).toEqual({ goal: 0, project: 1 });
 });
 

@@ -58,6 +58,7 @@ export function builtInWorkMapView(space: boolean): WorkMapViewState {
 export interface WorkMapRow {
   item: WorkMapV2Item;
   contextOnly: boolean;
+  outsideSpace?: boolean;
   children: WorkMapRow[];
 }
 export interface VisibleRow extends WorkMapRow {
@@ -146,7 +147,6 @@ export function filterWorkMap(
   spaceId?: string,
 ) {
   const counts = { goal: 0, project: 0 };
-  let hasContext = false;
   let hasPending = false;
   const undated = { goal: 0, project: 0 };
   const today = dateInTimezone(new Date(), timezone);
@@ -184,8 +184,9 @@ export function filterWorkMap(
     for (const item of items) {
       if (item.isPending) hasPending = true;
       const children = visit(item.children);
+      const outsideSpace = Boolean(spaceId && !compareIds(item.space?.id, spaceId));
       const matched =
-        (!spaceId || compareIds(item.space?.id, spaceId)) &&
+        !outsideSpace &&
         common.every((f) => matches(item, f, today, timezone)) &&
         (!statuses.length ||
           statuses.some((f) => f.field === item.type + "_status" && matches(item, f, today, timezone)));
@@ -195,13 +196,13 @@ export function filterWorkMap(
         counts[item.type]++;
         if (!item.timeframe?.contextualStartDate?.date && !item.timeframe?.contextualEndDate?.date)
           undated[item.type]++;
-      } else hasContext = true;
+      }
 
-      rows.push({ item, children, contextOnly: !matched });
+      rows.push({ item, children, contextOnly: !matched, outsideSpace });
     }
     return rows.sort(compare);
   }
 
   const rows = visit(items);
-  return { rows, counts, hasContext, hasPending, undated };
+  return { rows, counts, hasPending, undated };
 }

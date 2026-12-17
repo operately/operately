@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { SecondaryButton } from "../Button";
+import { UnstyledButton } from "../Button/UnstalyedButton";
 import { IconAdjustmentsHorizontal, IconDots, IconGripVertical, IconTable, IconTimeline } from "../icons";
 import { Menu, MenuActionItem, MenuSeparator } from "../Menu";
 import { ViewToggle } from "../ViewToggle";
@@ -45,10 +45,14 @@ export function Toolbar({
 }: Props) {
   const { t } = useTranslation();
   const { phone, visibleColumns } = layout;
-  const resetButton = adjusted && view.filters.length > 0 && (
-    <SecondaryButton size="xs" onClick={onReset} testId="work-map-reset-view">
+  const resetButton = adjusted && (
+    <UnstyledButton
+      className="min-h-8 px-2 text-[13px] font-medium text-link-base dark:text-blue-300 hover:underline"
+      onClick={onReset}
+      testId="work-map-reset-view"
+    >
       {t("Reset view")}
-    </SecondaryButton>
+    </UnstyledButton>
   );
   const sorts: Record<WorkMapSort, string> = {
     map_order: t("Map order"),
@@ -59,9 +63,10 @@ export function Toolbar({
   };
   return (
     <div
-      className={`min-h-[57px] items-center gap-2 border-y border-surface-outline px-4 py-2 sm:px-7 ${phone ? "grid grid-cols-[auto_1fr_auto]" : "flex flex-wrap"}`}
+      className={`min-h-[54px] items-center gap-2 border-y border-surface-outline px-4 py-2 sm:px-7 ${phone ? "grid grid-cols-[auto_1fr_auto]" : "flex flex-wrap"}`}
     >
       <ViewToggle
+        className="[&>button]:text-[13px] [&>button]:font-medium dark:[&>button[aria-pressed=true]]:bg-gray-700"
         value={view.view}
         ariaLabel={t("Work map view")}
         options={[
@@ -95,9 +100,19 @@ export function Toolbar({
           triggerLabel={phone ? undefined : t("Display")}
           ariaLabel={phone ? t("Actions") : undefined}
           triggerIcon={phone ? IconDots : IconAdjustmentsHorizontal}
-          triggerClassName={phone ? "min-h-10 min-w-10 flex items-center justify-center" : undefined}
+          triggerClassName={
+            phone ? "min-h-10 min-w-10 flex items-center justify-center" : "!rounded-md !text-[13px] !leading-[18px]"
+          }
           align="end"
           size="small"
+          contentProps={
+            phone
+              ? undefined
+              : {
+                  className:
+                    "w-[308px] [&>[role=menuitem]]:text-content-base [&>[role=menuitem]]:font-normal [&>[role=menuitem]]:min-h-[35px]",
+                }
+          }
         >
           {phone && onOrganize && (
             <MenuActionItem
@@ -129,26 +144,23 @@ export function Toolbar({
             checked={view.showKpis}
             onChange={() => onChange({ ...view, showKpis: !view.showKpis })}
           />
-          <MenuSeparator />
+          {onSave && <MenuSeparator />}
           {onSave && (
             <MenuActionItem testId="work-map-save-default" disabled={saving} onClick={onSave}>
               {t("Set default view for {{name}}", { name: scopeName })}
             </MenuActionItem>
           )}
-          <MenuActionItem onClick={onReset} disabled={!adjusted}>
-            {spaceId ? t("Reset to space default") : t("Reset to company default")}
-          </MenuActionItem>
         </Menu>
         {!phone && onOrganize && (
-          <SecondaryButton
+          <UnstyledButton
             testId="work-map-organize"
             disabled={organizeDisabled}
-            size="xs"
+            className="flex min-h-8 items-center gap-1.5 rounded px-1.5 text-[13px] font-medium text-content-dimmed hover:bg-surface-highlight hover:text-content-base disabled:opacity-50 disabled:cursor-default"
             onClick={onOrganize}
-            icon={IconGripVertical}
           >
+            <IconGripVertical size={14} />
             {t("Organize")}
-          </SecondaryButton>
+          </UnstyledButton>
         )}
       </div>
       {phone && resetButton && <div className="col-span-full justify-self-end">{resetButton}</div>}

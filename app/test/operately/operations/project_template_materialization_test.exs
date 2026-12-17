@@ -40,6 +40,7 @@ defmodule Operately.Operations.ProjectTemplateMaterializationTest do
 
   test "materializes an independent core graph with dates, workflow, ordering, and reminders", ctx do
     [not_started, done] = statuses()
+    not_started = %{not_started | display_color: :teal}
 
     ctx =
       ctx
@@ -122,6 +123,8 @@ defmodule Operately.Operations.ProjectTemplateMaterializationTest do
     refute copied_not_started.id in Enum.map(ctx.template.task_statuses, & &1.id)
     assert root_task.task_status.id == copied_done.id
     assert root_open_task.task_status.id == copied_not_started.id
+    assert copied_not_started.display_color == :teal
+    assert root_open_task.task_status.display_color == :teal
     assert milestone_task.task_status.id == copied_done.id
     assert milestone_open_task.task_status.id == copied_not_started.id
     assert Enum.all?(project.tasks, &(is_nil(&1.closed_at) and is_nil(&1.reopened_at)))

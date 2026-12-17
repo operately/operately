@@ -1,6 +1,7 @@
 defmodule Operately.Support.Features.WorkMapSteps do
   use Operately.FeatureCase
   alias Operately.Access.Binding
+  alias Operately.People.Person
 
   step :setup_company_work_map, ctx do
     ctx
@@ -215,7 +216,7 @@ defmodule Operately.Support.Features.WorkMapSteps do
     ctx = ctx
       |> UI.click(testid: field)
       |> UI.click(testid: UI.testid([field, "search-result", ctx.candidate.full_name]))
-      |> UI.wait_until_text(ctx.candidate.full_name, testid: field)
+      |> UI.wait_until_text(Person.short_name(ctx.candidate), testid: field)
 
     assert Operately.Projects.get_reviewer(ctx.project).id == ctx.candidate.id
     ctx
@@ -227,7 +228,7 @@ defmodule Operately.Support.Features.WorkMapSteps do
       ctx
       |> UI.click(testid: field)
       |> UI.click(testid: UI.testid([field, "search-result", ctx.candidate.full_name]))
-      |> UI.wait_until_text("Reviewer C.", testid: field)
+      |> UI.wait_until_text(Person.short_name(ctx.candidate), testid: field)
 
     assert Operately.Goals.get_goal!(ctx.goal.id).champion_id == ctx.candidate.id
     ctx

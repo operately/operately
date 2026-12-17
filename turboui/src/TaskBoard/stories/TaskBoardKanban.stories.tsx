@@ -41,7 +41,7 @@ const SIX_STATUSES: Types.Status[] = [
   { id: "pending", value: "pending", label: "Pending", color: "gray", icon: "circleDashed", index: 0 },
   { id: "in_progress", value: "in_progress", label: "In progress", color: "blue", icon: "circleDot", index: 1 },
   { id: "review", value: "review", label: "Review", color: "gray", icon: "circleDot", index: 2 },
-  { id: "qa", value: "qa", label: "QA", color: "blue", icon: "circleDot", index: 3 },
+  { id: "qa", value: "qa", label: "QA", color: "blue", displayColor: "purple", icon: "circleDot", index: 3 },
   { id: "done", value: "done", label: "Done", color: "green", icon: "circleCheck", index: 4, closed: true },
   { id: "canceled", value: "canceled", label: "Canceled", color: "red", icon: "circleX", index: 5, closed: true },
 ];

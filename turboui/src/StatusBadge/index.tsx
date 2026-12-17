@@ -1,3 +1,4 @@
+import type { TaskStatusDisplayColor } from "../ApiTypes";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import React from "react";
@@ -25,15 +26,14 @@ export function StatusBadge({
     const iconName = option.buttonIcon ?? option.icon;
     const IconComponent = (iconName && StatusSelector.STATUS_ICON_COMPONENTS[iconName]) || IconCircleDashed;
 
-    const { bgColor, textColor, borderColor } = getStatusOptionBadgeStyles(option.color);
+    const { bgColor, textColor } = getStatusOptionBadgeStyles(StatusSelector.displayColor(option));
 
     return (
       <span
         className={classNames(
-          "inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium whitespace-nowrap border shadow-sm",
+          "inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium whitespace-nowrap",
           bgColor,
           textColor,
-          borderColor,
           className,
         )}
         style={style}
@@ -45,12 +45,12 @@ export function StatusBadge({
     );
   }
 
-  const { bgColor, textColor, borderColor, label } = getStatusProperties(status, t);
+  const { bgColor, textColor, label } = getStatusProperties(status, t);
   const icon = hideIcon ? null : getStatusIcon(status, textColor);
 
   return (
     <span
-      className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium whitespace-nowrap ${bgColor} ${textColor} border ${borderColor} shadow-sm ${className}`}
+      className={`inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-medium whitespace-nowrap ${bgColor} ${textColor} ${className}`}
       style={style}
       data-test-id={testId}
     >
@@ -64,31 +64,52 @@ function isStatusOption(status: StatusBadgeProps["status"]): status is StatusSel
   return typeof status === "object" && status !== null && "value" in status;
 }
 
-function getStatusOptionBadgeStyles(color: StatusSelector.StatusColorName) {
+function getStatusOptionBadgeStyles(color: TaskStatusDisplayColor) {
   switch (color) {
+    case "orange":
+      return {
+        bgColor: "bg-orange-50 dark:bg-orange-400/15",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+      };
+    case "yellow":
+      return {
+        bgColor: "bg-yellow-50 dark:bg-yellow-400/15",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+      };
+    case "purple":
+      return {
+        bgColor: "bg-purple-50 dark:bg-purple-400/15",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+      };
+    case "pink":
+      return {
+        bgColor: "bg-pink-50 dark:bg-pink-400/15",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+      };
+    case "teal":
+      return {
+        bgColor: "bg-teal-50 dark:bg-teal-400/15",
+        textColor: StatusSelector.STATUS_COLOR_MAP[color].buttonColorClass,
+      };
     case "green":
       return {
-        bgColor: "bg-callout-success-bg",
-        textColor: "text-callout-success-content",
-        borderColor: "border-emerald-200 dark:border-emerald-800",
+        bgColor: "bg-emerald-50 dark:bg-emerald-400/10",
+        textColor: "text-emerald-800 dark:text-emerald-300",
       };
     case "red":
       return {
-        bgColor: "bg-red-50 dark:bg-red-900/30",
+        bgColor: "bg-red-50 dark:bg-red-400/15",
         textColor: "text-red-700 dark:text-red-300",
-        borderColor: "border-red-200 dark:border-red-800",
       };
     case "blue":
       return {
-        bgColor: "bg-blue-50 dark:bg-blue-900/30",
+        bgColor: "bg-blue-50 dark:bg-blue-400/15",
         textColor: "text-blue-700 dark:text-blue-300",
-        borderColor: "border-blue-200 dark:border-blue-800",
       };
     default:
       return {
-        bgColor: "bg-gray-50 dark:bg-gray-700",
+        bgColor: "bg-gray-50 dark:bg-gray-400/15",
         textColor: "text-gray-700 dark:text-gray-300",
-        borderColor: "border-gray-200 dark:border-gray-600",
       };
   }
 }
@@ -97,83 +118,63 @@ const getStatusProperties = (status: BadgeStatus, t: TFunction) => {
   switch (status) {
     case "on_track":
       return {
-        bgColor: "bg-callout-success-bg",
-        textColor: "text-callout-success-content",
-        dotColor: "bg-callout-success-content",
-        borderColor: "border-emerald-200",
+        bgColor: "bg-emerald-50 dark:bg-emerald-400/10",
+        textColor: "text-emerald-800 dark:text-emerald-300",
         label: t("On track"),
       };
     case "achieved":
       return {
-        bgColor: "bg-callout-success-bg",
-        textColor: "text-callout-success-content",
-        dotColor: "bg-callout-success-content",
-        borderColor: "border-emerald-200",
+        bgColor: "bg-emerald-50 dark:bg-emerald-400/10",
+        textColor: "text-emerald-800 dark:text-emerald-300",
         label: t("Achieved"),
       };
     case "completed":
       return {
-        bgColor: "bg-callout-success-bg",
-        textColor: "text-callout-success-content",
-        dotColor: "bg-callout-success-content",
-        borderColor: "border-emerald-200",
+        bgColor: "bg-emerald-50 dark:bg-emerald-400/10",
+        textColor: "text-emerald-800 dark:text-emerald-300",
         label: t("Completed"),
       };
     case "paused":
       return {
-        bgColor: "bg-gray-100 dark:bg-gray-700",
+        bgColor: "bg-gray-100 dark:bg-gray-400/15",
         textColor: "text-gray-700 dark:text-gray-300",
-        dotColor: "bg-gray-400 dark:bg-gray-400",
-        borderColor: "border-gray-200 dark:border-gray-600",
         label: t("Paused"),
       };
     case "outdated":
       return {
-        bgColor: "bg-gray-100 dark:bg-gray-700",
+        bgColor: "bg-gray-100 dark:bg-gray-400/15",
         textColor: "text-gray-700 dark:text-gray-300",
-        dotColor: "bg-gray-400 dark:bg-gray-400",
-        borderColor: "border-gray-200 dark:border-gray-600",
         label: t("Outdated"),
       };
     case "caution":
       return {
-        bgColor: "bg-amber-50 dark:bg-amber-900/30",
+        bgColor: "bg-amber-50 dark:bg-amber-400/15",
         textColor: "text-amber-800 dark:text-amber-300",
-        dotColor: "bg-amber-500 dark:bg-amber-400",
-        borderColor: "border-amber-200 dark:border-amber-800",
         label: t("Caution"),
       };
     case "off_track":
       return {
-        bgColor: "bg-red-50 dark:bg-red-900/30",
+        bgColor: "bg-red-50 dark:bg-red-400/15",
         textColor: "text-red-700 dark:text-red-300",
-        dotColor: "bg-red-500 dark:bg-red-400",
-        borderColor: "border-red-200 dark:border-red-800",
         label: t("Off track"),
       };
     case "missed":
       return {
-        bgColor: "bg-red-50 dark:bg-red-900/30",
+        bgColor: "bg-red-50 dark:bg-red-400/15",
         textColor: "text-red-700 dark:text-red-300",
-        dotColor: "bg-red-500 dark:bg-red-400",
-        borderColor: "border-red-200 dark:border-red-800",
         label: t("Missed"),
       };
     case "pending":
       return {
-        bgColor: "bg-blue-50 dark:bg-blue-900/30",
+        bgColor: "bg-blue-50 dark:bg-blue-400/15",
         textColor: "text-blue-700 dark:text-blue-300",
-        dotColor: "bg-blue-500 dark:bg-blue-400",
-        borderColor: "border-blue-200 dark:border-blue-800",
         label: t("Pending", { context: "work status" }),
       };
 
     default:
       return {
-        bgColor: "bg-gray-50 dark:bg-gray-700",
+        bgColor: "bg-gray-50 dark:bg-gray-400/15",
         textColor: "text-gray-700 dark:text-gray-300",
-        dotColor: "bg-gray-400 dark:bg-gray-400",
-        borderColor: "border-gray-200 dark:border-gray-600",
         label: status,
       };
   }

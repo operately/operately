@@ -120,7 +120,7 @@ export function Column({
       ref={!disableDnD ? columnRef : null}
       className={classNames(
         "relative flex flex-col gap-3 flex-shrink-0 p-3 rounded-lg",
-        columnColorClass(status.color, colorMode),
+        columnColorClass(StatusSelector.displayColor(status), colorMode),
       )}
       style={{ width: columnWidth }}
       data-color-mode={colorMode}

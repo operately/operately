@@ -63,8 +63,18 @@ defmodule Operately.Support.Features.StatusCustomizationSteps do
     |> UI.click_button("Add status")
     |> UI.fill(testid: "status-label-input-4", with: label)
     |> UI.click(testid: "status-color-picker-4")
-    |> UI.click_text(color_description(color))
+    |> UI.click(testid: "status-appearance-option-#{color}")
     |> Map.put(:custom_status, %{label: label, value: status_value(label), color: color})
+  end
+
+  step :recolor_status, ctx, index: index, color: color do
+    ctx
+    |> UI.click(testid: "status-color-picker-#{index}")
+    |> UI.click(testid: "status-display-color-#{color}")
+  end
+
+  step :assert_orange_list_icon, ctx do
+    UI.assert_has(ctx, css: "[data-test-id='task-status'] svg.text-orange-600")
   end
 
   step :rename_status, ctx, old_label: old_label, new_label: new_label do
@@ -185,11 +195,6 @@ defmodule Operately.Support.Features.StatusCustomizationSteps do
       UI.assert_text(el, task_name)
     end)
   end
-
-  defp color_description(:gray), do: "Use for backlog or paused work"
-  defp color_description(:blue), do: "Active work underway"
-  defp color_description(:green), do: "Completed or approved"
-  defp color_description(:red), do: "Blocked or intentionally stopped"
 
   def status_value(label) do
     label

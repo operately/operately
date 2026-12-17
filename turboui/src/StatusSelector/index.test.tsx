@@ -9,6 +9,13 @@ const statuses = [
 ] as const satisfies ReadonlyArray<StatusSelector.StatusOption>;
 
 describe("StatusSelector", () => {
+  it("shows the chosen color and names the icon-only list control", () => {
+    const status = { ...statuses[0], label: "Waiting", displayColor: "orange" as const };
+    render(<StatusSelector statusOptions={[status]} status={status} onChange={jest.fn()} />);
+    const trigger = screen.getByRole("button", { name: status.label });
+    expect(trigger.querySelector("svg")).toHaveClass("text-orange-600");
+  });
+
   it("keeps the default trigger as a compact control", () => {
     render(
       <StatusSelector
