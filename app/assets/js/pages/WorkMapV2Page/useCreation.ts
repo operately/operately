@@ -12,7 +12,7 @@ import { compareIds, usePaths } from "@/routes/paths";
 import { shouldShowFirstProjectOnboarding } from "../CompanyWorkMapPage/firstProjectOnboarding";
 import { dismissToast, showErrorToast, type WorkMapV2PageProps } from "turboui";
 
-export function useCreation(workMap: WorkMapItem[], company: Company, space?: Space): WorkMapV2PageProps["creation"] {
+export function useCreation(workMap: WorkMapItem[], company: Company, space?: Space) {
   const me = useMe();
   const paths = usePaths();
   const navigate = useNavigate();
@@ -29,13 +29,17 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
       canAddItem: Boolean(defaultSpace),
     });
 
-  const [, addItem] = useWorkMapItems(workMap, { projectChampionId: onboarding ? me?.id : undefined });
+  const [items, addItem] = useWorkMapItems(workMap, {
+    optimistic: !onboarding,
+    spaceId: space?.id,
+    projectChampionId: onboarding ? me?.id : undefined,
+  });
   const getSpacePrivacy = useGetSpacePrivacy();
   const createKpi = useCreateKpi();
 
-  if (!options) return undefined;
+  if (!options) return { items, creation: undefined };
 
-  return {
+  const creation: WorkMapV2PageProps["creation"] = {
     defaultSpace: defaultSpace ? parseSpaceForTurboUI(paths, defaultSpace) : undefined,
     spaces: options.spaces.map((s) => parseSpaceForTurboUI(paths, s)),
     spaceSearch,
@@ -56,6 +60,7 @@ export function useCreation(workMap: WorkMapItem[], company: Company, space?: Sp
       ? (type, id) => navigate(type === "project" ? paths.projectPath(id) : paths.goalPath(id))
       : undefined,
   };
+  return { items: onboarding ? workMap : items, creation };
 }
 
 function useCreationOptions(space?: Space) {

@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { AvatarWithName } from "../Avatar/AvatarWithName";
+import { Spinner } from "../Button/Spinner";
 import { UnstyledButton } from "../Button/UnstalyedButton";
 import { DateDisplay } from "../DateField";
 import { parseDate } from "../utils/time";
@@ -81,12 +82,14 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row) => {
+            const interactive = !row.contextOnly && !row.item.isPending;
             const showDetails = !row.contextOnly || row.item.state === "closed";
             return (
               <tr
                 key={row.item.id}
+                aria-busy={row.item.isPending || undefined}
                 {...organize?.rowProps(row)}
-                className={`group/row h-[46px] border-b border-surface-outline ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#25272d]" : ""}`}
+                className={`group/row ${row.item.isPending ? "opacity-60" : ""} h-[46px] border-b border-surface-outline ${row.item.type === "goal" ? "bg-surface-dimmed dark:bg-[#25272d]" : ""}`}
               >
                 <th
                   scope="row"
@@ -96,7 +99,7 @@ export function Table({
                   <div className="flex items-center gap-1">
                     {organize?.controls(row)}
                     <RowName row={row} onToggle={onToggle} compact={phone} />
-                    {!row.contextOnly && quickAdd?.(row.item)}
+                    {interactive && quickAdd?.(row.item)}
                   </div>
                 </th>
                 {showDetails &&
@@ -110,7 +113,7 @@ export function Table({
                         preferences={formattedTimePreferences}
                         phone={phone}
                         showCompletionDate={showCompletionDate}
-                        editing={row.contextOnly ? undefined : itemEditing}
+                        editing={interactive ? itemEditing : undefined}
                       />
                     ))}
               </tr>
@@ -193,6 +196,7 @@ export function RowName({
   const ItemIcon = item.type === "goal" ? IconGoal : IconProject;
   const NameLink = item.state === "closed" ? DimmedLink : BlackLink;
   const Chevron = expanded ? IconChevronDown : IconChevronRight;
+  const nameClass = compact ? "min-w-0 [overflow-wrap:anywhere]" : "truncate";
 
   return (
     <div
@@ -212,14 +216,33 @@ export function RowName({
         <span className="w-4 shrink-0" />
       )}
       <ItemIcon size={compact ? 18 : 23} className="shrink-0" />
-      <NameLink
-        to={item.itemPath}
-        underline="hover"
-        title={item.name}
-        className={compact ? "min-w-0 [overflow-wrap:anywhere]" : "truncate"}
-      >
-        {item.state === "closed" ? <s className="decoration-[0.5px]">{item.name}</s> : item.name}
-      </NameLink>
+      {item.isPending ? (
+        <>
+          <span className={nameClass} title={item.name}>
+            {item.name}
+          </span>
+          <PendingSpinner />
+        </>
+      ) : (
+        <NameLink to={item.itemPath} underline="hover" title={item.name} className={nameClass}>
+          {item.state === "closed" ? <s className="decoration-[0.5px]">{item.name}</s> : item.name}
+        </NameLink>
+      )}
+    </div>
+  );
+}
+
+function PendingSpinner() {
+  const [visible, setVisible] = React.useState(false);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+
+  return (
+    <div className="relative size-4 shrink-0" aria-hidden>
+      <Spinner loading size="xxs" color="currentColor" />
     </div>
   );
 }
@@ -295,7 +318,7 @@ function Detail({
       const SpaceLink = closed ? DimmedLink : BlackLink;
       return (
         <td className="truncate px-3 text-[13px] text-content-dimmed">
-          {item.space && item.spacePath ? (
+          {item.space && item.spacePath && !item.isPending ? (
             <SpaceLink to={item.spacePath} underline="hover">
               {item.space.name}
             </SpaceLink>

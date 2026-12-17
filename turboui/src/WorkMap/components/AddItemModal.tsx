@@ -37,6 +37,7 @@ export namespace AddItemModal {
     hideCompanyAccess?: boolean;
     hideCreateMore?: boolean;
     keepOpenAfterSave?: boolean;
+    optimistic?: boolean;
     onSaved?: (type: ItemType, id: string) => void | Promise<void>;
     templates?: ProjectTemplateSelection.Template[];
     onCreateProjectTemplate?: (spaceId: string) => void;
@@ -294,47 +295,44 @@ function useAddItemModalState(props: AddItemModal.Props) {
     return ok;
   };
 
-  const submit = async () => {
-    if (privacyLoading || !validate()) {
-      return;
+  function resetAfterSubmit() {
+    setName("");
+    setNameError(undefined);
+    setSpaceError(undefined);
+    setStartDateError(undefined);
+    if (createMore) {
+      requestAnimationFrame(() => nameInputRef.current?.focus());
+    } else {
+      setSpace(props.space || null);
+      setTemplateId("");
+      setStartDate("");
+      if (!props.keepOpenAfterSave) props.close();
     }
+    if (!props.keepOpenAfterSave) setSubmitting(false);
+  }
 
-    setSubmitting(true);
+  const submit = async () => {
+    if (privacyLoading || !validate() || !space) return;
+
+    if (!props.optimistic) setSubmitting(true);
     try {
-      const result = await props.save({
+      const saving = props.save({
         name: name.trim(),
         type: itemType,
-        space: space!,
+        space,
         accessLevels: hideCompanyAccess ? { ...accessLevels, company: "no_access" } : accessLevels,
-        parentId: props.parentGoal ? props.parentGoal.id : null,
+        parentId: props.parentGoal?.id ?? null,
         ...(itemType === "project" && templateId ? { templateId, startDate } : {}),
       });
 
-      setName("");
-      setNameError(undefined);
-      setSpaceError(undefined);
-      setStartDateError(undefined);
-
-      if (!createMore) {
-        setSpace(props.space || null);
-        setTemplateId("");
-        setStartDate("");
-      }
-
+      if (props.optimistic) resetAfterSubmit();
+      const result = await saving;
       await props.onSaved?.(itemType, result.id);
-
-      if (createMore) {
-        requestAnimationFrame(() => nameInputRef.current?.focus());
-      } else if (!props.keepOpenAfterSave) {
-        props.close();
-      }
-
-      if (!props.keepOpenAfterSave) {
-        setSubmitting(false);
-      }
+      if (!props.optimistic) resetAfterSubmit();
     } catch (error) {
       console.error("Failed to create item:", error);
       const failureMessage = itemType === "goal" ? t("Failed to create the goal.") : t("Failed to create the project.");
+
       if (isPermissionDenied(error)) {
         showErrorToast(
           failureMessage,
@@ -342,10 +340,12 @@ function useAddItemModalState(props: AddItemModal.Props) {
             "You don't have permission to create goals or projects in this space. Choose another space or ask a space manager for Edit access.",
           ),
         );
+      } else if (props.optimistic) {
+        showErrorToast(failureMessage, name.trim());
       } else {
         showErrorToast(t("Network error"), failureMessage);
       }
-      setSubmitting(false);
+      if (!props.optimistic) setSubmitting(false);
     }
   };
 

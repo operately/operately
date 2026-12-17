@@ -19,6 +19,7 @@ interface Props {
   onSort: (sort: WorkMapSort) => void;
   onReset: () => void;
   onOrganize?: () => void;
+  organizeDisabled: boolean;
   onSave?: () => void;
   saving?: boolean;
   adjusted: boolean;
@@ -35,6 +36,7 @@ export function Toolbar({
   onReset,
   onSave,
   onOrganize,
+  organizeDisabled,
   saving,
   adjusted,
   showCompletionDate,
@@ -98,7 +100,12 @@ export function Toolbar({
           size="small"
         >
           {phone && onOrganize && (
-            <MenuActionItem testId="work-map-organize" icon={IconGripVertical} onClick={onOrganize}>
+            <MenuActionItem
+              testId="work-map-organize"
+              disabled={organizeDisabled}
+              icon={IconGripVertical}
+              onClick={onOrganize}
+            >
               {t("Organize")}
             </MenuActionItem>
           )}
@@ -133,7 +140,13 @@ export function Toolbar({
           </MenuActionItem>
         </Menu>
         {!phone && onOrganize && (
-          <SecondaryButton testId="work-map-organize" size="xs" onClick={onOrganize} icon={IconGripVertical}>
+          <SecondaryButton
+            testId="work-map-organize"
+            disabled={organizeDisabled}
+            size="xs"
+            onClick={onOrganize}
+            icon={IconGripVertical}
+          >
             {t("Organize")}
           </SecondaryButton>
         )}

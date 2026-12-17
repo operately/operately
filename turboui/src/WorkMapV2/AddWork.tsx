@@ -43,7 +43,12 @@ export interface WorkMapCreation {
   onFirstItemCreated?: AddItemModal.Props["onSaved"];
 }
 
-export function useAddWork(creation: WorkMapCreation | undefined, scopeName: string, spaceId?: string) {
+export function useAddWork(
+  creation: WorkMapCreation | undefined,
+  scopeName: string,
+  spaceId: string | undefined,
+  expand: (id: string) => void,
+) {
   const { t } = useTranslation();
   const [form, setForm] = React.useState<{
     type: AddItemModal.ItemType;
@@ -177,6 +182,7 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
         )}
         {form && (
           <AddItemModal
+            optimistic
             isOpen
             close={() => {
               setForm(null);
@@ -187,7 +193,10 @@ export function useAddWork(creation: WorkMapCreation | undefined, scopeName: str
             initialTemplateId={form.templateId}
             space={form.space}
             spaceSearch={creation.spaceSearch}
-            save={creation.save}
+            save={(attrs) => {
+              if (attrs.parentId) expand(attrs.parentId);
+              return creation.save(attrs);
+            }}
             templates={templates}
             templateLibraryPath={templateLibraryPath}
             onCreateProjectTemplate={creation.onCreateProjectTemplate}

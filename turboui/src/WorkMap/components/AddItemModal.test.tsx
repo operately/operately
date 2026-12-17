@@ -255,6 +255,36 @@ describe("AddItemModal", () => {
     });
   });
 
+  it("allows the next draft while saving and preserves it after a late failure", async () => {
+    const user = userEvent.setup();
+    const request = Promise.withResolvers<{ id: string }>();
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      render(
+        <AddItemModal
+          isOpen
+          optimistic
+          close={jest.fn()}
+          parentGoal={null}
+          spaceSearch={async () => [generalSpace]}
+          save={() => request.promise}
+          space={generalSpace}
+        />,
+      );
+
+      const name = screen.getByRole("textbox");
+      await user.click(screen.getByRole("switch"));
+      await user.type(name, "Launch{Enter}");
+      await waitFor(() => expect(name).toHaveValue(""));
+      await user.type(name, "Next draft");
+      request.reject(new Error("Cannot save"));
+      await waitFor(() => expect(showErrorToast).toHaveBeenCalledWith(expect.any(String), "Launch"));
+      expect(name).toHaveValue("Next draft");
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
   it("clears and refocuses only the name when creating more projects", async () => {
     const user = userEvent.setup();
     const save = jest

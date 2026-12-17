@@ -62,10 +62,13 @@ export function WorkMapV2Page({
   formattedTimePreferences,
 }: WorkMapV2PageProps) {
   const { t } = useTranslation();
-  const addWork = useAddWork(creation, scopeName, space?.id);
+  const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
+  const addWork = useAddWork(creation, scopeName, space?.id, (id) => {
+    if (collapsed.has(id)) toggle(id);
+  });
   const [organizing, setOrganizing] = React.useState(false);
   const { locale, timezone } = formattedTimePreferences;
-  const { rows, counts, hasContext, undated } = React.useMemo(
+  const { rows, counts, hasContext, hasPending, undated } = React.useMemo(
     () => filterWorkMap(items, view, orderedItemIds ?? [], locale, timezone, space?.id),
     [items, view, orderedItemIds, locale, timezone, space?.id],
   );
@@ -79,7 +82,6 @@ export function WorkMapV2Page({
         space?.id,
       ).rows
     : [];
-  const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const visible = React.useMemo(() => visibleRows(rows, collapsed), [rows, collapsed]);
   const header = React.useRef<HTMLElement>(null);
   const width = useElementWidth(header, 1280);
@@ -169,6 +171,7 @@ export function WorkMapV2Page({
               adjusted={adjusted}
               scopeName={scopeName}
               spaceId={space?.id}
+              organizeDisabled={hasPending}
               onOrganize={organization ? () => setOrganizing(true) : undefined}
               onSave={onSaveDefault}
               saving={saving}

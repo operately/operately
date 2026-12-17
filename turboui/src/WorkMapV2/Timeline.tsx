@@ -259,7 +259,8 @@ function NameColumn({ rows, onToggle }: { rows: VisibleRow[]; onToggle: (id: str
       {rows.map((row) => (
         <div
           key={row.item.id}
-          className={`flex h-[42px] items-center overflow-hidden border-b border-surface-outline px-2 sm:px-6 ${row.item.type === "goal" ? "bg-surface-dimmed" : ""}`}
+          aria-busy={row.item.isPending || undefined}
+          className={`flex ${row.item.isPending ? "opacity-60" : ""} h-[42px] items-center overflow-hidden border-b border-surface-outline px-2 sm:px-6 ${row.item.type === "goal" ? "bg-surface-dimmed" : ""}`}
         >
           <RowName row={row} onToggle={onToggle} />
         </div>
