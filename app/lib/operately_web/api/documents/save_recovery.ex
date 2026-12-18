@@ -1,4 +1,5 @@
 defmodule OperatelyWeb.Api.Documents.SaveRecovery do
+  use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
@@ -37,7 +38,8 @@ defmodule OperatelyWeb.Api.Documents.SaveRecovery do
       {:error, :resource, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
       {:error, :parent_folder, _} -> {:error, :not_found}
-      {:error, :operation, %{error: :stale_revision}} -> {:error, :bad_request}
+      {:error, :operation, %{error: :stale_revision}} ->
+        {:error, :bad_request, gettext("Your private copy changed elsewhere."), %{reason: "stale_revision"}}
       {:error, :operation, %{error: %Ecto.Changeset{}}} -> {:error, :bad_request}
       _ -> {:error, :internal_server_error}
     end

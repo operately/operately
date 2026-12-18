@@ -48,7 +48,7 @@ defmodule OperatelyWeb.Api.Documents.SaveRecoveryTest do
     assert {200, %{revision: second}} = save(ctx, %{revision: first, snapshot: "later"})
     refute first == second
     assert {400, _} = save(ctx)
-    assert {400, _} = save(ctx, %{revision: first})
+    assert {400, %{details: %{reason: "stale_revision"}}} = save(ctx, %{revision: first})
     assert {400, _} = save(ctx, %{revision: first, snapshot: nil})
     assert {200, %{revision: nil}} = save(ctx, %{revision: second, snapshot: nil})
     assert {200, _} = save(ctx)

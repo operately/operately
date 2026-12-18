@@ -1,17 +1,23 @@
 import type { DocumentEditPage } from "./types";
 
 type Values = DocumentEditPage.Values;
-export interface DocumentRecovery {
+type ServerCopy = { snapshot: string | null; revision: string | null };
+type SaveResult = { revision: string | null } | { conflict: ServerCopy | null };
+
+export interface DocumentRecovery extends ServerCopy {
   key: string;
   base: string;
-  snapshot: string | null;
   readFailed?: boolean;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
-  revision: string | null;
-  save: (snapshot: string | null, revision: string | null) => Promise<string | null>;
+  save: (snapshot: string | null, revision: string | null) => Promise<SaveResult>;
 }
 
-type Conflict = { source: "browser" | "server"; values: Values };
+type Conflict = {
+  source: "browser" | "server";
+  values: Values;
+  // Only private-copy conflicts have an alternative. A null copy is no longer available.
+  otherCopy?: ReturnType<typeof decode>;
+};
 
 type Status = "idle" | "restored" | "saving" | "saved" | "local" | "failed";
 
@@ -36,13 +42,14 @@ export class RecoverySession {
   readonly initial: Values;
   conflict: Conflict | null = null;
   private readonly key: string;
-  private serverAlternative: ReturnType<typeof decode> = null;
   private readonly originalSnapshot: string;
   private revision: string | null;
   private local: string | null = null;
   private latest: string;
   private pending: string | null | undefined;
   private saving = false;
+  private uploading = false;
+  private deferredRead?: DocumentRecovery;
   private storedLocally = false;
   private timer?: number;
   private status: Status = "idle";
@@ -51,6 +58,7 @@ export class RecoverySession {
   constructor(
     private options: DocumentRecovery,
     private original: Values,
+    private onConflict?: (conflict: Conflict) => void,
   ) {
     this.originalSnapshot = this.encode(original);
     this.key = "operately:document-recovery:" + options.key;
@@ -64,8 +72,9 @@ export class RecoverySession {
     const server = decode(options.snapshot);
     this.revision = options.readFailed ? (browser?.revision ?? null) : options.revision;
     const recovered = browser ?? server;
-    if (browser && server && browser.revision !== options.revision) this.serverAlternative = server;
-    if (recovered && (recovered.base !== options.base || this.serverAlternative)) {
+    if (browser && !options.readFailed && browser.revision !== options.revision) {
+      this.conflict = { source: "browser", values: browser.values, otherCopy: server };
+    } else if (recovered && recovered.base !== options.base) {
       this.conflict = { source: browser ? "browser" : "server", values: recovered.values };
     }
     this.initial = recovered && !this.conflict ? recovered.values : original;
@@ -78,16 +87,18 @@ export class RecoverySession {
     return this.options.storage ?? window.localStorage;
   }
 
-  get hasServerAlternative() {
-    return this.serverAlternative !== null;
-  }
-
   get waitingForRead() {
     return this.options.readFailed === true;
   }
 
-  // The editor may already contain work when a failed initial read finally succeeds.
+  // The editor may already contain work when the initial read or a conflict refresh finishes.
   reconnect(options: DocumentRecovery) {
+    // The prompt unmounts the editor. Let it finish adding any attachments first.
+    if (this.uploading) {
+      this.deferredRead = options;
+      return;
+    }
+
     const previousRevision = this.revision;
     this.options = options;
     this.revision = options.revision;
@@ -95,17 +106,16 @@ export class RecoverySession {
     const browser = this.conflict?.values ?? decode(this.pending ?? null)?.values;
     if (server && !browser) {
       this.conflict = { source: "server", values: server.values };
-    } else if (server && browser && previousRevision !== options.revision) {
-      this.serverAlternative = server;
-      this.conflict = { source: "browser", values: browser };
+    } else if (browser && previousRevision !== options.revision) {
+      this.conflict = { source: "browser", values: browser, otherCopy: server };
     }
 
     if (this.conflict) {
       this.pending = undefined;
+      this.onConflict?.(this.conflict);
     } else if (this.pending) {
       this.queue(this.pending);
     }
-    return this.conflict;
   }
 
   subscribe = (listener: () => void) => {
@@ -139,15 +149,19 @@ export class RecoverySession {
     });
   }
 
-  update(values: Values) {
+  update(values: Values, uploading = false) {
+    this.uploading = uploading;
     const snapshot = this.encode(values);
-    if (snapshot === this.latest) return;
-    this.latest = snapshot;
-    if (snapshot === this.originalSnapshot) {
-      this.discard();
-      return;
+    if (snapshot !== this.latest) {
+      this.latest = snapshot;
+      if (snapshot === this.originalSnapshot) this.discard();
+      else this.queue(snapshot);
     }
-    this.queue(snapshot);
+
+    if (!uploading && this.deferredRead) {
+      this.reconnect(this.deferredRead);
+      this.deferredRead = undefined;
+    }
   }
 
   private writeLocal(snapshot: string | null) {
@@ -183,9 +197,8 @@ export class RecoverySession {
   resolveConflict(restore: boolean): Values | null {
     const conflict = this.conflict;
     if (!conflict) return null;
-    const alternative = this.serverAlternative;
+    const alternative = conflict.otherCopy;
     this.conflict = null;
-    this.serverAlternative = null;
 
     if (restore) {
       this.latest = this.encode(conflict.values);
@@ -198,10 +211,17 @@ export class RecoverySession {
       return conflict.values;
     }
 
-    if (alternative) {
+    if (alternative !== undefined) {
       // The first discard applies only to the browser copy. A server copy
       // from an older document version needs its own decision.
       this.writeLocal(null);
+      if (!alternative) {
+        // Later edits or cleanup must not target a revision we could not read.
+        this.revision = null;
+        this.latest = this.originalSnapshot;
+        this.setStatus("idle");
+        return this.original;
+      }
       if (alternative.base !== this.options.base) {
         this.conflict = { source: "server", values: alternative.values };
         return null;
@@ -230,11 +250,29 @@ export class RecoverySession {
     void this.flush();
   };
 
+  private handleStaleRevision(snapshot: string | null, latest: ServerCopy | null) {
+    // The user may have typed more or discarded the edits while the request was in flight.
+    if (this.pending === undefined) this.pending = snapshot;
+    if (this.pending === null) {
+      // A discard only applies to the rejected revision. Never retry it against the new one.
+      this.pending = undefined;
+      this.setStatus("idle");
+      return;
+    }
+
+    if (!latest) {
+      this.options = { ...this.options, readFailed: true };
+      this.setStatus(this.storedLocally ? "local" : "failed");
+      return;
+    }
+    this.reconnect({ ...this.options, ...latest });
+  }
+
   // Only one request can own the current revision, including final cleanup.
   private flush = async () => {
     window.clearTimeout(this.timer);
     this.timer = undefined;
-    if (this.waitingForRead || this.conflict || this.saving || this.pending === undefined) return;
+    if (this.waitingForRead || this.deferredRead || this.conflict || this.saving || this.pending === undefined) return;
 
     const snapshot = this.pending;
     this.pending = undefined;
@@ -244,7 +282,12 @@ export class RecoverySession {
     }
     this.saving = true;
     try {
-      this.revision = await this.options.save(snapshot, this.revision);
+      const result = await this.options.save(snapshot, this.revision);
+      if ("conflict" in result) {
+        this.handleStaleRevision(snapshot, result.conflict);
+        return;
+      }
+      this.revision = result.revision;
       if (this.pending === undefined) {
         this.writeLocal(null);
         this.setStatus(snapshot === null ? "idle" : "saved");

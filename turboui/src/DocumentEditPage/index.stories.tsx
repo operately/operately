@@ -76,7 +76,13 @@ export const Default: Story = {
         navigation={navigation}
         testId="resource-hub-edit-document-page"
         richTextHandlers={createMockRichEditorHandlers()}
-        recovery={{ key: "storybook:launch", base: "1", snapshot: null, revision: null, save: async () => "example" }}
+        recovery={{
+          key: "storybook:launch",
+          base: "1",
+          snapshot: null,
+          revision: null,
+          save: async () => ({ revision: "example" }),
+        }}
         initialTitle="Launch Checklist"
         initialContent={initialContent}
         cancelLink="/documents/doc-1"
@@ -108,7 +114,7 @@ function recoveryStory(overrides: Partial<DocumentRecovery>, edit = false): Stor
             base: "2",
             snapshot: null,
             revision: null,
-            save: async () => "saved",
+            save: async () => ({ revision: "saved" }),
             storage: {
               getItem: (key) => storage.get(key) ?? null,
               setItem: (key, value) => storage.set(key, value),
@@ -140,6 +146,10 @@ function privateCopy(base: string) {
 
 export const Restored = recoveryStory(privateCopy("2"));
 export const RestoreOrDiscard = recoveryStory(privateCopy("1"));
+export const AutosaveConflict = recoveryStory(
+  { save: async (_, revision) => (revision ? { revision: "updated" } : { conflict: privateCopy("2") }) },
+  true,
+);
 export const Saving = recoveryStory({ save: () => new Promise(() => {}) }, true);
 export const BrowserOnly = recoveryStory({ readFailed: true }, true);
 export const AutosaveUnavailable = recoveryStory(

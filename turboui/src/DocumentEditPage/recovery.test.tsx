@@ -48,7 +48,7 @@ function rename(title: string) {
 beforeEach(() => {
   localStorage.clear();
   jest.clearAllMocks();
-  save.mockResolvedValue("rev1");
+  save.mockResolvedValue({ revision: "rev1" });
   onSubmit.mockResolvedValue(false);
 });
 
@@ -139,13 +139,8 @@ it("requires a decision when the shared document changed", () => {
 
 it("serializes final cleanup behind a pending autosave", async () => {
   jest.useFakeTimers();
-  let finish: (revision: string) => void = () => {};
-  save.mockImplementationOnce(
-    () =>
-      new Promise<string>((resolve) => {
-        finish = resolve;
-      }),
-  );
+  const autosave = Promise.withResolvers<{ revision: string }>();
+  save.mockReturnValueOnce(autosave.promise);
   onSubmit.mockResolvedValue(true);
   const first = edit();
   rename("Saved");
@@ -156,7 +151,7 @@ it("serializes final cleanup behind a pending autosave", async () => {
   first.unmount();
   expect(save).toHaveBeenCalledTimes(1);
   await act(async () => {
-    finish("ack");
+    autosave.resolve({ revision: "ack" });
   });
   expect(save).toHaveBeenLastCalledWith(null, "ack");
   expect(localStorage.length).toBe(0);
@@ -219,7 +214,7 @@ it("can discard a stale browser copy without deleting the other device's copy", 
 });
 
 it("does not restore discarded edits when the editor closes before cleanup finishes", async () => {
-  const cleanup = Promise.withResolvers<null>();
+  const cleanup = Promise.withResolvers<{ revision: null }>();
   save.mockReturnValueOnce(cleanup.promise);
   const snapshot = JSON.stringify({ base: "1", title: "Recovered", content });
   const first = edit({ snapshot, revision: "restored" });
@@ -229,7 +224,7 @@ it("does not restore discarded edits when the editor closes before cleanup finis
 
   expect(save).toHaveBeenCalledWith(null, "restored");
   expect(onSubmit).not.toHaveBeenCalled();
-  await act(async () => cleanup.resolve(null));
+  await act(async () => cleanup.resolve({ revision: null }));
 
   edit();
   expect(screen.getByDisplayValue("Before")).toBeTruthy();
@@ -319,4 +314,120 @@ it("captures text and finished attachments while an upload is pending", async ()
   expect(local).toMatchObject({ title: "Uploading", content: body([text, complete]) });
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(JSON.parse(save.mock.calls[0][0])).toMatchObject({ title: "Uploading", content: body([text, complete]) });
+});
+
+function otherCopy(revision: string) {
+  return { revision, snapshot: JSON.stringify({ base: "1", title: "Other browser", content }) };
+}
+
+it("pauses on a stale save and keeps edits typed while the other copy loads", async () => {
+  jest.useFakeTimers();
+  const refresh = Promise.withResolvers<{ conflict: ReturnType<typeof otherCopy> }>();
+  save.mockReturnValueOnce(refresh.promise);
+  edit();
+  rename("Local");
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  fireEvent.change(screen.getByDisplayValue("Local"), { target: { value: "Still editing" } });
+  await act(async () => refresh.resolve({ conflict: otherCopy("new") }));
+  await act(() => jest.advanceTimersByTimeAsync(30000));
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(localStorage.length).toBe(1);
+  expect(screen.getByTestId("recovery-conflict-browser")).toBeTruthy();
+
+  fireEvent.click(screen.getByTestId("recovery-restore"));
+  expect(screen.getByDisplayValue("Still editing")).toBeTruthy();
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  expect(save).toHaveBeenLastCalledWith(expect.stringContaining("Still editing"), "new");
+  expect(localStorage.length).toBe(0);
+});
+
+it("protects a second remote change and resumes autosave after choosing the other copy", async () => {
+  jest.useFakeTimers();
+  save.mockResolvedValueOnce({ conflict: otherCopy("new") }).mockResolvedValueOnce({ conflict: otherCopy("newer") });
+  edit({ revision: "old" });
+  rename("Local");
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  fireEvent.click(screen.getByTestId("recovery-restore"));
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  expect(save).toHaveBeenLastCalledWith(expect.stringContaining("Local"), "new");
+  fireEvent.click(screen.getByTestId("recovery-discard"));
+  expect(localStorage.length).toBe(0);
+  expect(save).toHaveBeenCalledTimes(2);
+  fireEvent.change(screen.getByDisplayValue("Other browser"), { target: { value: "Continue" } });
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  expect(save).toHaveBeenLastCalledWith(expect.stringContaining("Continue"), "newer");
+});
+
+it("never retries a stale discard against the other browser's revision", async () => {
+  jest.useFakeTimers();
+  save.mockResolvedValueOnce({ conflict: otherCopy("new") });
+  edit({ revision: "old" });
+  rename("Local");
+  fireEvent.click(screen.getByTestId("cancel"));
+  await act(() => jest.advanceTimersByTimeAsync(30000));
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save).toHaveBeenCalledWith(null, "old");
+  expect(screen.queryByTestId("recovery-conflict-browser")).toBeNull();
+});
+
+it("waits for a failed conflict read to recover before offering to recreate a removed copy", async () => {
+  jest.useFakeTimers();
+  save.mockResolvedValueOnce({ conflict: null });
+  const view = edit({ revision: "old" });
+  rename("Local");
+  view.rerender(editor({ readFailed: true, revision: "old" }));
+  await act(() => jest.advanceTimersByTimeAsync(30000));
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId("recovery-local")).toBeTruthy();
+  view.rerender(editor());
+  expect(screen.getByTestId("recovery-conflict-browser")).toBeTruthy();
+  fireEvent.click(screen.getByTestId("recovery-restore"));
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  expect(save).toHaveBeenLastCalledWith(expect.stringContaining("Local"), null);
+});
+
+it("lets an upload finish before opening a conflict and keeps the completed attachment", async () => {
+  jest.useFakeTimers();
+  save.mockResolvedValueOnce({ conflict: otherCopy("new") });
+  const session = new RecoverySession(recovery, { title: "Before", content });
+  const unsubscribe = session.subscribe(() => {});
+  const withFile = (status: string) => ({
+    title: "Local",
+    content: { type: "doc", content: [{ type: "blob", attrs: { status, id: "file" } }] },
+  });
+  session.update(withFile("uploading"), true);
+  await jest.advanceTimersByTimeAsync(2500);
+  expect(session.conflict).toBeNull();
+  session.update(withFile("uploaded"), false);
+  expect(session.resolveConflict(true)).toEqual(withFile("uploaded"));
+  await jest.advanceTimersByTimeAsync(2500);
+  expect(save).toHaveBeenLastCalledWith(expect.stringContaining("uploaded"), "new");
+  unsubscribe();
+});
+
+it("warns before leaving a conflict when the browser could not store the edits", async () => {
+  jest.useFakeTimers();
+  jest.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("quota");
+  });
+  save.mockResolvedValueOnce({ conflict: otherCopy("new") });
+  edit();
+  rename("Only copy");
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  expect(screen.getByTestId("recovery-conflict-browser")).toBeTruthy();
+  const leave = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(leave);
+  expect(leave.defaultPrevented).toBe(true);
+});
+
+it("discards only local edits when the other revision cannot be decoded", async () => {
+  jest.useFakeTimers();
+  save.mockResolvedValueOnce({ conflict: { snapshot: "unreadable", revision: "new" } });
+  edit();
+  rename("Local");
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  fireEvent.click(screen.getByTestId("recovery-discard"));
+  expect(screen.getByDisplayValue("Before")).toBeTruthy();
+  fireEvent.click(screen.getByTestId("cancel"));
+  expect(save).toHaveBeenCalledTimes(1);
 });

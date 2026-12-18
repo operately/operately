@@ -34,7 +34,7 @@ it("uses the private recovery endpoints and passes through opaque rich text", as
   expect(result.current?.key).toContain("abc");
   expect(result.current?.key).toContain("doc1");
   await act(async () => {
-    expect(await result.current?.save(snapshot, "a")).toBe("b");
+    expect(await result.current?.save(snapshot, "a")).toEqual({ revision: "b" });
   });
   expect(axios.post).toHaveBeenCalledTimes(1);
   expect(axios.post).toHaveBeenCalledWith(
@@ -84,4 +84,26 @@ it("retries an unavailable recovery on reconnect without unmounting the editor",
   await waitFor(() =>
     expect(result.current).toMatchObject({ snapshot: "recovered", revision: "a", readFailed: false }),
   );
+});
+
+it("fetches the latest copy only when the server rejects a stale revision", async () => {
+  const latest = { snapshot: "Other browser", revision: "new" };
+  jest.mocked(axios.get).mockResolvedValueOnce({ data: { snapshot: "Initial", revision: "old" } });
+  jest.mocked(axios.get).mockResolvedValueOnce({ data: latest });
+  jest.mocked(axios.isAxiosError).mockImplementation(jest.requireActual("axios").isAxiosError);
+  jest.mocked(axios.post).mockRejectedValueOnce(new Error("Offline"));
+  jest.mocked(axios.post).mockRejectedValueOnce({
+    isAxiosError: true,
+    response: { status: 400, data: { details: { reason: "stale_revision" } } },
+  });
+  const { result } = renderHook(() => useDocumentRecovery({ documentId: "doc1" }, "1"), {
+    initialProps: undefined,
+    wrapper,
+  });
+  await waitFor(() => expect(result.current?.revision).toBe("old"));
+  await act(async () => {
+    await expect(result.current?.save("Local", "old")).rejects.toThrow("Offline");
+    expect(axios.get).toHaveBeenCalledTimes(1);
+    await expect(result.current?.save("Local", "old")).resolves.toEqual({ conflict: latest });
+  });
 });

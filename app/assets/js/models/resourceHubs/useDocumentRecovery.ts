@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import axios from "axios";
 import Api, { type DocumentsGetRecoveryInput } from "@/api";
 import { useMe } from "@/contexts/CurrentCompanyContext";
 import { idWithoutComments } from "@/routes/paths";
@@ -33,8 +34,15 @@ export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: stri
     snapshot: copy.data?.snapshot ?? null,
     revision: copy.data?.revision ?? null,
     async save(snapshot: string | null, revision: string | null) {
-      const result = await mutateAsync({ ...input, snapshot, revision });
-      return result.revision;
+      try {
+        return await mutateAsync({ ...input, snapshot, revision });
+      } catch (error) {
+        if (!axios.isAxiosError(error) || error.response?.data?.details?.reason !== "stale_revision") throw error;
+
+        // A failed refetch can still carry the cached copy. Wait for the query's next successful read.
+        const latest = await copy.refetch();
+        return { conflict: latest.isSuccess ? latest.data : null };
+      }
     },
   };
 }
