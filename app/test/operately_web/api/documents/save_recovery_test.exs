@@ -15,6 +15,19 @@ defmodule OperatelyWeb.Api.Documents.SaveRecoveryTest do
     assert {401, _} = save(ctx)
     viewer = ctx |> Factory.add_space_member(:viewer, :space, permissions: :view_access) |> Factory.log_in_person(:viewer)
     assert {403, _} = save(viewer)
+    assert {403, _} = save(viewer, %{document_id: nil, resource_hub_id: Paths.resource_hub_id(ctx.hub)})
+  end
+
+  test "rejects ambiguous destinations and folders outside the requested hub", ctx do
+    ctx =
+      ctx
+      |> Factory.add_resource_hub(:other_hub, :space, :creator)
+      |> Factory.add_folder(:folder, :other_hub)
+      |> Factory.log_in_person(:creator)
+
+    hub_id = Paths.resource_hub_id(ctx.hub)
+    assert {400, _} = save(ctx, %{resource_hub_id: hub_id})
+    assert {404, _} = save(ctx, %{document_id: nil, resource_hub_id: hub_id, folder_id: Paths.folder_id(ctx.folder)})
   end
 
   test "autosaving neither publishes nor creates versions or activities", ctx do
