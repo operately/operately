@@ -657,17 +657,12 @@ defmodule Operately.Support.Features.SpaceKanbanSteps do
     })
   end
 
-  step :assert_description_change_updated_email_sent, ctx, opts do
-    recipient = Map.fetch!(ctx, Keyword.fetch!(opts, :to))
-    task_name = Keyword.fetch!(opts, :task_name)
-
+  step :assert_assignee_notified_only_of_assignment, ctx do
     ctx
-    |> EmailSteps.assert_activity_email_sent(%{
-      where: ctx.space.name,
-      to: recipient,
-      action: "updated the description for \"#{task_name}\"",
-      author: ctx.creator
-    })
+    |> UI.login_as(ctx.teammate)
+    |> NotificationsSteps.visit_notifications_page()
+    |> UI.assert_has(testid: "notification-item-task_assignee_updating")
+    |> UI.refute_has(testid: "notification-item-task_description_change")
   end
 
   #

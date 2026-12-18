@@ -2628,15 +2628,16 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
     # Notifications
     #
 
-    test "it sends notifications to mentioned people", ctx do
+    test "it only notifies people mentioned in the description, excluding the editor", ctx do
       use Operately.Support.Notifications
 
       ctx =
         ctx
+        |> Factory.add_task_assignee(:assignee, :task, :new_champion)
         |> Factory.add_space_member(:mentioned_person, :engineering)
         |> Factory.log_in_person(:creator)
 
-      description = RichText.rich_text(mentioned_people: [ctx.mentioned_person])
+      description = RichText.rich_text(mentioned_people: [ctx.mentioned_person, ctx.creator])
 
       {200, _} = Oban.Testing.with_testing_mode(:manual, fn ->
         mutation(ctx.conn, [:tasks, :update_description], %{

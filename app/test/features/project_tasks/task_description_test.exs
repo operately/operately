@@ -86,7 +86,7 @@ defmodule Operately.Features.ProjectTasks.TaskDescriptionTest do
   end
 
   @tag login_as: :contributor
-  feature "updating task description for subscribed person sends notification with 'updated' subject", ctx do
+  feature "editing a task description without mentions does not notify subscribers", ctx do
     ctx =
       ctx
       |> Steps.given_task_exists()
@@ -99,10 +99,8 @@ defmodule Operately.Features.ProjectTasks.TaskDescriptionTest do
     |> Steps.login_as_contributor()
     |> Steps.visit_task_page()
     |> Steps.edit_task_description("Updated task description without mentions")
-
-    ctx
-    |> Steps.assert_space_member_task_description_notification_sent()
-    |> Steps.assert_space_member_task_description_updated_email_sent()
+    |> Steps.assert_change_in_feed("updated the description")
+    |> Steps.assert_space_member_task_description_not_notified()
   end
 
   @tag login_as: :contributor
