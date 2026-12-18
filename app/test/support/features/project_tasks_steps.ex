@@ -962,16 +962,6 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     })
   end
 
-  step :assert_space_member_task_description_updated_email_sent, ctx do
-    ctx
-    |> EmailSteps.assert_activity_email_sent(%{
-      where: ctx.project.name,
-      to: ctx.space_member,
-      author: ctx.contributor,
-      action: "updated the description for \"#{ctx.task.name}\""
-    })
-  end
-
   #
   # Notifications
   #
@@ -1072,7 +1062,8 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     ctx
     |> UI.login_as(ctx.space_member)
     |> NotificationsSteps.visit_notifications_page()
-    |> UI.refute_text("Updated the description of: #{ctx.task.name}")
+    |> UI.assert_has(testid: "notifications-bell")
+    |> UI.refute_has(testid: "notification-item-task_description_change")
   end
 
   step :assert_task_description_indicator_visible, ctx do
