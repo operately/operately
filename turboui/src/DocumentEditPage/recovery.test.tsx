@@ -218,14 +218,21 @@ it("can discard a stale browser copy without deleting the other device's copy", 
   expect(screen.getByDisplayValue("Other browser")).toBeTruthy();
 });
 
-it("can discard restored edits without submitting the shared document", async () => {
+it("does not restore discarded edits when the editor closes before cleanup finishes", async () => {
+  const cleanup = Promise.withResolvers<null>();
+  save.mockReturnValueOnce(cleanup.promise);
   const snapshot = JSON.stringify({ base: "1", title: "Recovered", content });
-  edit({ snapshot, revision: "restored" });
-  await act(async () => {
-    fireEvent.click(screen.getByTestId("cancel"));
-  });
+  const first = edit({ snapshot, revision: "restored" });
+  fireEvent.change(screen.getByDisplayValue("Recovered"), { target: { value: "Edited again" } });
+  fireEvent.click(screen.getByTestId("cancel"));
+  first.unmount();
+
   expect(save).toHaveBeenCalledWith(null, "restored");
   expect(onSubmit).not.toHaveBeenCalled();
+  await act(async () => cleanup.resolve(null));
+
+  edit();
+  expect(screen.getByDisplayValue("Before")).toBeTruthy();
 });
 
 it("requires a separate decision for a newer server copy when the shared document also changed", async () => {

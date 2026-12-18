@@ -31,10 +31,7 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
         addError("content", t("Content is required"));
       }
     },
-    cancel: () => {
-      recovery.session?.discard();
-      navigate(props.cancelLink);
-    },
+    cancel: () => navigate(props.cancelLink),
     submit: async (action: "save" | "publish-draft" = "save") => {
       const contentChanged = hasContentChanged(props.initialTitle, props.initialContent, form.values);
       const saved = await props.onSubmit(form.values, { action, contentChanged });
@@ -42,6 +39,12 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
       return saved;
     },
   });
+
+  function handleDiscard() {
+    // Form cancellation resets the fields to the restored copy, which would autosave it again.
+    recovery.session?.discard();
+    navigate(props.cancelLink);
+  }
 
   return (
     <Page
@@ -77,7 +80,10 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
             <Spacer size={4} />
             {!props.hideSubscriptions && <SubscribersSelector {...props.subscriptions} />}
 
-            <FormActions hidePublishAction={Boolean(props.hidePublishAction)} hasRecovery={Boolean(recovery.session)} />
+            <FormActions
+              hidePublishAction={Boolean(props.hidePublishAction)}
+              onDiscard={recovery.session ? handleDiscard : undefined}
+            />
           </PageFooter>
         </Forms.Form>
       )}
@@ -85,7 +91,7 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
   );
 }
 
-function FormActions({ hidePublishAction, hasRecovery }: { hidePublishAction: boolean; hasRecovery: boolean }) {
+function FormActions({ hidePublishAction, onDiscard }: { hidePublishAction: boolean; onDiscard?: () => void }) {
   const { t } = useTranslation();
   const form = Forms.useFormContext();
 
@@ -108,9 +114,9 @@ function FormActions({ hidePublishAction, hasRecovery }: { hidePublishAction: bo
       )}
       <Forms.SubmitButton
         name="cancel"
-        text={hasRecovery ? t("Discard my edits") : t("Cancel")}
+        text={onDiscard ? t("Discard my edits") : t("Cancel")}
         buttonSize="base"
-        onClick={() => form.actions.cancel()}
+        onClick={onDiscard ?? form.actions.cancel}
       />
     </div>
   );
