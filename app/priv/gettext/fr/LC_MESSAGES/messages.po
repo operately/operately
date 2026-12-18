@@ -49,7 +49,7 @@ msgstr "Modifications privées sur le serveur"
 #~ msgstr "Restaurer ces modifications remplacera votre copie privée sur le serveur. Si vous les abandonnez, la copie sur le serveur sera conservée."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:84
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:85
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "L’enregistrement automatique est indisponible. Copiez votre travail avant de quitter cette page."
 
@@ -83,11 +83,6 @@ msgstr "Enregistrement d’une copie privée…"
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
 msgid "This document changed after your last edit. Restoring your edits will replace the text in this editor."
 msgstr "Ce document a changé depuis votre dernière modification. La restauration de vos modifications remplacera le texte dans cet éditeur."
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:88
-msgid "Your edits will be autosaved privately."
-msgstr "Vos modifications seront enregistrées automatiquement dans une copie privée."
 
 #.frontend
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:89

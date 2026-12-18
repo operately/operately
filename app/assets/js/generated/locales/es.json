@@ -4078,7 +4078,6 @@
   "Your drafts ({{count}})_one": "Tus borradores ({{count}})",
   "Your drafts ({{count}})_other": "Tus borradores ({{count}})",
   "Your edits differ from those saved in another tab or browser. Choosing one version discards the other.": "Tus cambios difieren de los que se guardaron en otra pestaña u otro navegador. Al elegir una versión, se descartará la otra.",
-  "Your edits will be autosaved privately.": "Tus cambios se guardarán automáticamente en una copia privada.",
   "Your email address has changed": "Tu dirección de correo electrónico ha cambiado",
   "Your last confirmed template is still displayed. Try again.": "Tu última plantilla confirmada sigue visible. Vuelve a intentarlo.",
   "Your password has been updated successfully.": "Tu contraseña se actualizó correctamente.",

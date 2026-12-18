@@ -80,12 +80,12 @@ export function RecoveryStatus({ session }: { session: RecoverySession }) {
 
   useWarnBeforeLeaving(status === "failed" || status === "local" || status === "saving");
 
+  if (status === "idle") return null;
   if (status === "failed") {
     return <Forms.ErrorMessage error={t("Autosave unavailable. Copy your work before leaving this page.")} />;
   }
 
   const messages = {
-    idle: t("Your edits will be autosaved privately."),
     restored: t("Your unsaved edits were restored."),
     saving: t("Saving a private copy…"),
     saved: t("Private copy saved."),

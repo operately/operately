@@ -50,7 +50,7 @@ msgstr "Личные изменения на сервере"
 #~ msgstr "Если восстановить эти изменения, они заменят вашу личную копию на сервере. Если их отменить, копия на сервере сохранится."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:84
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:85
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "Автосохранение недоступно. Скопируйте текст перед уходом со страницы."
 
@@ -84,11 +84,6 @@ msgstr "Сохранение личной копии…"
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
 msgid "This document changed after your last edit. Restoring your edits will replace the text in this editor."
 msgstr "После вашей последней правки документ изменился. Если восстановить ваши правки, они заменят текст в этом редакторе."
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:88
-msgid "Your edits will be autosaved privately."
-msgstr "Ваши правки будут автоматически сохраняться в личной копии."
 
 #.frontend
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:89

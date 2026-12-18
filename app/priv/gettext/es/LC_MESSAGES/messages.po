@@ -49,7 +49,7 @@ msgstr "Cambios privados en el servidor"
 #~ msgstr "Al restaurar estos cambios, se reemplazará tu copia privada en el servidor. Si los descartas, se conservará la copia del servidor."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:84
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:85
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "El guardado automático no está disponible. Copia tu trabajo antes de salir de esta página."
 
@@ -83,11 +83,6 @@ msgstr "Guardando una copia privada…"
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
 msgid "This document changed after your last edit. Restoring your edits will replace the text in this editor."
 msgstr "Este documento cambió después de tu última edición. Si restauras tus cambios, se reemplazará el texto de este editor."
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:88
-msgid "Your edits will be autosaved privately."
-msgstr "Tus cambios se guardarán automáticamente en una copia privada."
 
 #.frontend
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:89
