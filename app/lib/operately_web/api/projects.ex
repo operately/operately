@@ -277,6 +277,7 @@ defmodule OperatelyWeb.Api.Projects do
           previous_goal_name: changes.previous_goal && changes.previous_goal.name,
         }
       end)
+      |> Steps.enqueue_project_search_updates()
       |> Steps.commit()
       |> Steps.broadcast_project_update()
       |> Steps.respond(fn _ -> %{success: true} end)
@@ -795,6 +796,14 @@ defmodule OperatelyWeb.Api.Projects do
           {:ok, %{project | goal: parent_goal}}
         end
       end)
+    end
+
+    def enqueue_project_search_updates(multi) do
+      project_id = fn changes -> changes.project.id end
+
+      multi
+      |> Operately.Search.IndexUpdates.enqueue(:search_project, "project", project_id)
+      |> Operately.Search.CoreWorkIndexUpdates.enqueue_project(project_id)
     end
 
     def update_project_reviewer(multi, new_reviewer_id) do
