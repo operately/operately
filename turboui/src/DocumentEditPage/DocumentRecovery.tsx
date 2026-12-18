@@ -1,8 +1,10 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { GhostButton, PrimaryButton } from "../Button";
+import { PrimaryButton, SecondaryButton } from "../Button";
 import * as Forms from "../Forms";
 import type { FormState } from "../Forms/types";
+import { Modal } from "../Modal";
+import { dismissToast, showErrorToast, showSuccessToast } from "../Toasts";
 import { RecoverySession, type DocumentRecovery } from "./RecoverySession";
 import type { DocumentEditPage } from "./types";
 
@@ -23,23 +25,38 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
   function prompt(form: FormState<Values>) {
     if (!conflict || !session) return null;
     const { otherCopy, source } = conflict;
-    const privateConflict = otherCopy !== undefined;
-    const heading = source === "browser" ? t("Edits in this browser") : t("Private edits on the server");
+    const title = conflict.values.title.trim() || t("Untitled");
 
-    function explanation() {
+    function getPromptLabels() {
       if (otherCopy) {
-        return t(
-          "Your edits differ from those saved in another tab or browser. Choosing one version discards the other.",
-        );
+        return {
+          heading: t("Which edits do you want to keep?"),
+          message: t("Another tab or browser autosaved a different version of “{{title}}”. You can only keep one.", {
+            title,
+          }),
+          keep: t("Keep current edits"),
+          discard: t("Use autosaved edits"),
+        };
       }
+
       if (otherCopy === null) {
-        return t("The other version is unavailable. Do you want to keep your current edits?");
+        return {
+          heading: t("Keep your edits?"),
+          message: t("The autosaved version of “{{title}}” is no longer available.", { title }),
+          keep: t("Keep current edits"),
+          discard: t("Discard my edits"),
+        };
       }
-      return t(
-        "This document changed after your last edit. Restoring your edits will replace the text in this editor.",
-      );
+
+      return {
+        heading: t("Restore your edits?"),
+        message: t("“{{title}}” has changed since your last edit. You can review your edits before saving.", { title }),
+        keep: t("Restore my edits"),
+        discard: t("Discard my edits"),
+      };
     }
 
+    const labels = getPromptLabels();
     const choose = (restore: boolean) => {
       const values = session.resolveConflict(restore);
       if (values) {
@@ -50,26 +67,42 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
     };
 
     return (
-      <div className="px-12 py-10" data-test-id={`recovery-conflict-${conflict.source}`}>
-        <p className="mb-2 font-semibold">{privateConflict ? t("Your private copy changed elsewhere.") : heading}</p>
-        <p className="mb-2 break-words">{conflict.values.title}</p>
-        <p className="mb-4">{explanation()}</p>
-        <div className="flex flex-wrap gap-3">
-          <PrimaryButton testId="recovery-restore" onClick={() => choose(true)}>
-            {privateConflict ? t("Keep my current edits") : t("Restore my edits")}
+      <Modal
+        isOpen
+        onClose={null}
+        trapFocus
+        size="medium"
+        title={labels.heading}
+        testId={`recovery-conflict-${source}`}
+      >
+        {/* Focus the message so typing Space or Enter when the modal opens cannot discard edits. */}
+        <p tabIndex={0} className="break-words text-content-base outline-none">
+          {labels.message}
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <PrimaryButton
+            testId="recovery-restore"
+            className="max-w-full !whitespace-normal"
+            onClick={() => choose(true)}
+          >
+            {labels.keep}
           </PrimaryButton>
-          <GhostButton testId="recovery-discard" onClick={() => choose(false)}>
-            {otherCopy ? t("Use the other version") : t("Discard my edits")}
-          </GhostButton>
+          <SecondaryButton
+            testId="recovery-discard"
+            className="max-w-full !whitespace-normal"
+            onClick={() => choose(false)}
+          >
+            {labels.discard}
+          </SecondaryButton>
         </div>
-      </div>
+      </Modal>
     );
   }
 
   return { session, fields: session?.initial ?? original, prompt };
 }
 
-export function RecoveryStatus({ session }: { session: RecoverySession }) {
+export function DocumentAutosave({ session }: { session: RecoverySession }) {
   const { t } = useTranslation();
   const form = Forms.useFormContext<Values>();
   const status = React.useSyncExternalStore(session.subscribe, session.getStatus);
@@ -80,23 +113,27 @@ export function RecoveryStatus({ session }: { session: RecoverySession }) {
 
   useWarnBeforeLeaving(status === "failed" || status === "local" || status === "saving");
 
-  if (status === "idle") return null;
-  if (status === "failed") {
-    return <Forms.ErrorMessage error={t("Autosave unavailable. Copy your work before leaving this page.")} />;
-  }
+  const toastId = React.useId();
+  const lastNotice = React.useRef<typeof status>("idle");
 
-  const messages = {
-    restored: t("Your unsaved edits were restored."),
-    saving: t("Saving a private copy…"),
-    saved: t("Private copy saved."),
-    local: t("Saved in this browser only. Retrying…"),
-  };
+  React.useEffect(() => {
+    // Typing during an outage can switch repeatedly between saving and local.
+    if (status === "saving" || status === lastNotice.current) return;
 
-  return (
-    <p className="mb-3 text-sm text-content-dimmed" role="status" data-test-id={`recovery-${status}`}>
-      {messages[status]}
-    </p>
-  );
+    const previous = lastNotice.current;
+    lastNotice.current = status;
+    if (status === "restored") {
+      showSuccessToast(t("Your unsaved edits were restored."), "", { id: toastId });
+    } else if (status === "local") {
+      showErrorToast(t("Saved in this browser only. Retrying…"), "", { id: toastId });
+    } else if (status === "failed") {
+      showErrorToast(t("Autosave unavailable. Copy your work before leaving this page."), "", { id: toastId });
+    } else if (previous === "local" || previous === "failed") {
+      dismissToast(toastId);
+    }
+  }, [status, t, toastId]);
+
+  return null;
 }
 
 function useWarnBeforeLeaving(enabled: boolean) {

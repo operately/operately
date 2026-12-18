@@ -2,13 +2,16 @@ import React from "react";
 import { act, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import * as Forms from "../Forms";
-import { RecoveryStatus } from "./DocumentRecovery";
+import { dismissToast, showErrorToast, showSuccessToast } from "../Toasts";
+import { DocumentAutosave } from "./DocumentRecovery";
 import { RecoverySession } from "./RecoverySession";
 import { DocumentEditPage } from "./index";
 import { NewDocumentPage } from "../NewDocumentPage";
 import { createMockRichEditorHandlers } from "../utils/storybook/richEditor";
 
 configure({ testIdAttribute: "data-test-id" });
+
+jest.mock("../Toasts", () => ({ showSuccessToast: jest.fn(), showErrorToast: jest.fn(), dismissToast: jest.fn() }));
 
 const content = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "First" }] }] };
 const save = jest.fn();
@@ -66,7 +69,10 @@ it("recovers the title and rich text on another browser without submitting", asy
   expect(onSubmit).not.toHaveBeenCalled();
   first.unmount();
   localStorage.clear();
+  expect(showSuccessToast).not.toHaveBeenCalled();
   edit({ snapshot: save.mock.calls[0][0], revision: "rev1" });
+  expect(showSuccessToast).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("recovery-restored")).toBeNull();
   await act(async () => {
     fireEvent.click(screen.getByTestId("submit"));
   });
@@ -119,12 +125,26 @@ it("warns if neither browser nor server can save and retries when online", async
   edit();
   rename("Offline");
   await act(() => jest.advanceTimersByTimeAsync(5000));
-  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(showErrorToast).toHaveBeenCalledTimes(1);
+  expect(screen.queryByRole("alert")).toBeNull();
   await act(async () => {
     window.dispatchEvent(new Event("online"));
   });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
-  expect(screen.queryByRole("alert")).toBeNull();
+  expect(dismissToast).toHaveBeenCalled();
+});
+
+it("shows one error toast while edits keep failing to sync", async () => {
+  jest.useFakeTimers();
+  save.mockRejectedValueOnce(new Error("offline")).mockRejectedValueOnce(new Error("offline"));
+  edit();
+  rename("Offline");
+  await act(() => jest.advanceTimersByTimeAsync(2500));
+  fireEvent.change(screen.getByDisplayValue("Offline"), { target: { value: "More edits" } });
+  await act(() => jest.advanceTimersByTimeAsync(16000));
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(showErrorToast).toHaveBeenCalledTimes(1);
+  expect(screen.queryByTestId("recovery-local")).toBeNull();
 });
 
 it("requires a decision when the shared document changed", () => {
@@ -135,6 +155,14 @@ it("requires a decision when the shared document changed", () => {
   expect(screen.queryByDisplayValue("After")).toBeNull();
   fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("After")).toBeTruthy();
+});
+
+it("does not announce a restore while discarding an older server copy", async () => {
+  const snapshot = JSON.stringify({ base: "0", title: "Old edits", content });
+  edit({ snapshot, revision: "old" });
+  fireEvent.click(screen.getByTestId("recovery-discard"));
+  await act(async () => {});
+  expect(showSuccessToast).not.toHaveBeenCalled();
 });
 
 it("serializes final cleanup behind a pending autosave", async () => {
@@ -166,7 +194,15 @@ it("does not silently upload an old browser copy over a newer server copy", asyn
   edit({ snapshot, revision: "other" });
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(save).not.toHaveBeenCalled();
-  expect(screen.getByTestId("recovery-conflict-browser")).toBeTruthy();
+  const dialog = screen.getByRole("dialog");
+  expect(dialog).toBe(screen.getByTestId("recovery-conflict-browser"));
+  expect(dialog.contains(document.activeElement)).toBe(true);
+  expect(document.activeElement?.closest("button")).toBeNull();
+  fireEvent.keyDown(document, { key: "Escape" });
+  fireEvent.click(dialog);
+  expect(screen.getByRole("dialog")).toBe(dialog);
+  expect(save).not.toHaveBeenCalled();
+  expect(localStorage.length).toBe(1);
 });
 
 it("attempts a final server write on navigation when browser storage is unavailable", async () => {
@@ -209,6 +245,7 @@ it("can discard a stale browser copy without deleting the other device's copy", 
   const snapshot = JSON.stringify({ base: "1", title: "Other browser", content });
   edit({ snapshot, revision: "other" });
   fireEvent.click(screen.getByTestId("recovery-discard"));
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(save).not.toHaveBeenCalled();
   expect(screen.getByDisplayValue("Other browser")).toBeTruthy();
 });
@@ -305,7 +342,7 @@ it("captures text and finished attachments while an upload is pending", async ()
     }, []);
     return (
       <Forms.Form form={form}>
-        <RecoveryStatus session={session} />
+        <DocumentAutosave session={session} />
       </Forms.Form>
     );
   }
@@ -378,7 +415,7 @@ it("waits for a failed conflict read to recover before offering to recreate a re
   view.rerender(editor({ readFailed: true, revision: "old" }));
   await act(() => jest.advanceTimersByTimeAsync(30000));
   expect(save).toHaveBeenCalledTimes(1);
-  expect(screen.getByTestId("recovery-local")).toBeTruthy();
+  expect(showErrorToast).toHaveBeenCalledTimes(1);
   view.rerender(editor());
   expect(screen.getByTestId("recovery-conflict-browser")).toBeTruthy();
   fireEvent.click(screen.getByTestId("recovery-restore"));

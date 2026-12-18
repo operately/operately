@@ -79,7 +79,7 @@ export class RecoverySession {
     }
     this.initial = recovered && !this.conflict ? recovered.values : original;
     this.latest = this.encode(this.initial);
-    if (recovered) this.status = "restored";
+    if (recovered && !this.conflict) this.status = "restored";
     if (browser && !this.conflict && this.latest !== options.snapshot) this.pending = this.latest;
   }
 
