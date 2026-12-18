@@ -12,6 +12,7 @@ defmodule Operately.Activities.Content.TaskDescriptionChange do
     field :project_name, :string
     field :has_description, :boolean
     field :description, :map
+    field :added_mention_ids, {:array, :binary_id}
   end
 
   def changeset(attrs) do

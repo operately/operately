@@ -2729,57 +2729,54 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       end)
     end
 
-    test "it only notifies mentioned people for the current description update", ctx do
-      use Operately.Support.Notifications
+    test "editing text around a mention from space task creation does not notify the person again", ctx do
+      original = RichText.rich_text(mentioned_people: [ctx.new_champion]) |> Jason.decode!()
+      edited = Map.update!(original, "content", &(&1 ++ RichText.rich_text("More details")["content"]))
 
-      ctx = Factory.add_space_member(ctx, :mentioned_person, :engineering)
-      ctx = Factory.log_in_person(ctx, :creator)
+      ctx =
+        ctx
+        |> Factory.create_space_task(:space_task, :engineering, description: original)
+        |> Factory.log_in_person(:creator)
 
-      # First update: mention the person
-      description_with_mention = RichText.rich_text(mentioned_people: [ctx.mentioned_person])
+      assert {200, _} = mutation(ctx.conn, [:tasks, :update_description], %{
+        task_id: Paths.task_id(ctx.space_task),
+        description: Jason.encode!(edited),
+        type: "space"
+      })
 
-      {200, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-        mutation(ctx.conn, [:tasks, :update_description], %{
-          task_id: Paths.task_id(ctx.task),
-          description: description_with_mention,
-          type: "project"
-        })
-      end)
-
-      action = "task_description_change"
-      activity = get_activity(ctx.task.id, action)
-
-      dispatch_activity_notifications(activity.id)
-      notifications = fetch_notifications(activity.id, action: action)
-
-      assert 1 == notifications_count(action: action)
-      assert hd(notifications).person_id == ctx.mentioned_person.id
-      first_activity_id = activity.id
-
-      # Second update: don't mention the person, so they should not be notified again
-      description_without_mention = RichText.rich_text("Updated description without mentions", :as_string)
-
-      {200, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-        mutation(ctx.conn, [:tasks, :update_description], %{
-          task_id: Paths.task_id(ctx.task),
-          description: description_without_mention,
-          type: "project"
-        })
-      end)
-
-      activity = get_activity(ctx.task.id, action, except: first_activity_id)
-
-      dispatch_activity_notifications(activity.id)
-
-      assert notifications_count(action: action) == 1
-      assert fetch_notifications(activity.id, action: action) == []
+      activity = get_activity(task: ctx.space_task, action: "task_description_change")
+      assert activity.content["description"] == edited
+      assert fetch_notifications(activity.id) == []
     end
 
-    test "Person without permissions is not notified when mentioned", ctx do
-      use Operately.Support.Notifications
-      alias Operately.Access.Binding
+    test "each edit only notifies newly mentioned people, even when dispatch is delayed", ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:first, :engineering)
+        |> Factory.add_space_member(:second, :engineering)
+        |> Factory.log_in_person(:creator)
 
-      # Without permissions
+      action = "task_description_change"
+
+      {first_edit, second_edit} =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          update_project_task_description(ctx, RichText.rich_text(mentioned_people: [ctx.first]))
+          first_edit = get_activity(ctx.task.id, action)
+
+          update_project_task_description(ctx, RichText.rich_text(mentioned_people: [ctx.first, ctx.second]))
+          second_edit = get_activity(ctx.task.id, action, except: first_edit.id)
+
+          {first_edit, second_edit}
+        end)
+
+      dispatch_activity_notifications(first_edit.id)
+      dispatch_activity_notifications(second_edit.id)
+
+      assert Enum.map(fetch_notifications(first_edit.id), & &1.person_id) == [ctx.first.id]
+      assert Enum.map(fetch_notifications(second_edit.id), & &1.person_id) == [ctx.second.id]
+    end
+
+    test "granting access does not notify an existing mention until it is removed and added again", ctx do
       ctx =
         ctx
         |> Factory.log_in_person(:creator)
@@ -2789,45 +2786,32 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
         |> Factory.add_project_task(:task, :milestone)
 
       description = RichText.rich_text(mentioned_people: [ctx.person])
-
-      {200, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-        mutation(ctx.conn, [:tasks, :update_description], %{
-          task_id: Paths.task_id(ctx.task),
-          description: description,
-          type: "project"
-        })
-      end)
-
       action = "task_description_change"
-      activity = get_activity(ctx.task.id, action)
 
-      dispatch_activity_notifications(activity.id)
-
+      update_project_task_description(ctx, description)
       assert notifications_count(action: action) == 0
-      assert fetch_notifications(activity.id, action: action) == []
 
-      # With permissions
-      :timer.sleep(25)
       {:ok, _} = Operately.Groups.add_members(ctx.creator, ctx.engineering.id, [
         %{id: ctx.person.id, access_level: Operately.Access.Binding.view_access()}
       ])
 
-      {200, _} = Oban.Testing.with_testing_mode(:manual, fn ->
-        mutation(ctx.conn, [:tasks, :update_description], %{
-          task_id: Paths.task_id(ctx.task),
-          description: description,
-          type: "project"
-        })
-      end)
+      update_project_task_description(ctx, description)
+      assert notifications_count(action: action) == 0
 
-      activity = get_activity(ctx.task.id, action)
+      update_project_task_description(ctx, RichText.rich_text("No mentions", :as_string))
+      assert notifications_count(action: action) == 0
 
-      dispatch_activity_notifications(activity.id)
-      notifications = fetch_notifications(activity.id, action: action)
-
+      update_project_task_description(ctx, description)
       assert notifications_count(action: action) == 1
-      assert hd(notifications).person_id == ctx.person.id
     end
+  end
+
+  defp update_project_task_description(ctx, description) do
+    assert {200, _} = mutation(ctx.conn, [:tasks, :update_description], %{
+      task_id: Paths.task_id(ctx.task),
+      description: description,
+      type: "project"
+    })
   end
 
   describe "update task name" do

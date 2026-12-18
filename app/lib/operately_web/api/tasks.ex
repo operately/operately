@@ -80,6 +80,8 @@ defmodule OperatelyWeb.Api.Tasks do
     use TurboConnect.Mutation
     use OperatelyWeb.Api.Helpers
 
+    alias Operately.Activities.Notifications.MentionedPeople
+
     inputs do
       field :task_id, :id, null: false
       field :description, :json, null: false
@@ -96,7 +98,7 @@ defmodule OperatelyWeb.Api.Tasks do
       |> Steps.find_task(inputs.task_id, inputs.type)
       |> Steps.check_task_permissions(:can_edit)
       |> Steps.update_task_description(inputs.description)
-      |> Steps.save_activity(:task_description_change, &build_activity_content(inputs, &1))
+      |> Steps.save_activity(:task_description_change, &build_activity_content/1)
       |> Steps.commit()
       |> Steps.broadcast_project_update()
       |> Steps.respond(fn changes ->
@@ -104,13 +106,18 @@ defmodule OperatelyWeb.Api.Tasks do
       end)
     end
 
-    defp build_activity_content(inputs, changes) do
+    defp build_activity_content(changes) do
+      task = changes.locked_task
+      description = changes.updated_task.description
+      previous_mentions = MapSet.new(MentionedPeople.ids(task.description))
+
       base = %{
-        milestone_id: changes.task.milestone_id,
-        task_id: changes.task.id,
-        task_name: changes.task.name,
-        has_description: Operately.RichContent.empty?(inputs.description),
-        description: inputs.description
+        milestone_id: task.milestone_id,
+        task_id: task.id,
+        task_name: task.name,
+        has_description: Operately.RichContent.empty?(description),
+        description: description,
+        added_mention_ids: Enum.reject(MentionedPeople.ids(description), &MapSet.member?(previous_mentions, &1))
       }
 
       cond do
@@ -809,14 +816,21 @@ defmodule OperatelyWeb.Api.Tasks do
 
     def update_task_description(multi, description) do
       multi
-      |> Ecto.Multi.update(:updated_task, fn %{me: me, task: task} ->
+      |> Ecto.Multi.run(:locked_task, fn repo, %{task: task} ->
+        # Compare mentions against the last saved edit, even when two edits overlap.
+        case Repo.Locking.lock_for_update(repo, task) do
+          {:ok, current} when current.project_id == task.project_id and current.space_id == task.space_id -> {:ok, current}
+          _ -> {:error, :not_found}
+        end
+      end)
+      |> Ecto.Multi.update(:updated_task, fn %{me: me, locked_task: task} ->
         Operately.Tasks.Task.changeset(task, %{description: description})
         |> Operately.Blobs.Attachments.track(me)
       end)
       |> Ecto.Multi.merge(fn changes ->
         Ecto.Multi.new()
         |> Ecto.Multi.run(:subscription_list, fn _repo, _changes ->
-          Operately.Notifications.SubscriptionList.get(:system, id: changes.task.subscription_list_id)
+          Operately.Notifications.SubscriptionList.get(:system, id: changes.locked_task.subscription_list_id)
         end)
         |> SubscriptionOps.insert(changes.me, %{content: description, subscriber_ids: []})
       end)
