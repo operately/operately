@@ -7,6 +7,61 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: assets/js/utils/sso.ts:37
+msgid "%{provider} did not confirm your email address."
+msgstr "Сервис %{provider} не подтвердил ваш адрес электронной почты."
+
+#.frontend
+#: assets/js/pages/JoinPage/index.tsx:165
+msgid "* Sign in with the account for <email>%{email}</email>."
+msgstr "* Войдите в учётную запись с адресом <email>%{email}</email>."
+
+#.frontend
+#: assets/js/utils/sso.ts:35
+msgid "No Operately account for this email. Ask an admin for an invite."
+msgstr "В Operately нет учётной записи с этим адресом. Попросите администратора прислать приглашение."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:23
+msgid "Sign in again"
+msgstr "Войти снова"
+
+#.frontend
+#: assets/js/features/auth/Buttons.tsx:58
+msgid "Sign in with %{provider}"
+msgstr "Войти через %{provider}"
+
+#.frontend
+#: assets/js/features/auth/Buttons.tsx:71
+msgid "Sign up with %{provider}"
+msgstr "Зарегистрироваться через %{provider}"
+
+#.frontend
+#: assets/js/utils/sso.ts:43
+msgid "Sign-in failed. Please try again."
+msgstr "Не удалось войти. Попробуйте ещё раз."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:15
+msgid "Signed out"
+msgstr "Выход выполнен"
+
+#.frontend
+#: assets/js/utils/sso.ts:41
+msgid "Single sign-on is not configured."
+msgstr "Единый вход не настроен."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:21
+msgid "You can close this tab, or sign in again."
+msgstr "Можно закрыть эту вкладку или войти снова."
+
+#.frontend
+#: assets/js/pages/LoggedOutPage/index.tsx:20
+msgid "You've signed out"
+msgstr "Вы вышли из системы"
+
 #.elixir
 #: lib/operately_web/controllers/cli_login_controller.ex:76
 msgid "Authorize Operately CLI?"

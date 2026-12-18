@@ -8,6 +8,7 @@ export { AccessLevelSummary } from "./AccessLevelSummary";
 export type { AccessLevelSummaryProps } from "./AccessLevelSummary";
 export { AssigneesField } from "./AssigneesField";
 export * from "./Avatar";
+export * from "./AuthProviderButton";
 export * from "./Button";
 export { UnstyledButton } from "./Button/UnstalyedButton";
 export * from "./BorderedRow";

@@ -8,7 +8,7 @@ import { OperatelyLogo } from "@/components/OperatelyLogo";
 import { Link } from "turboui";
 
 import { TosAndPrivacyPolicy } from "@/features/auth/AgreeToTosAndPp";
-import { SignUpWithEmail, SignUpWithGoogleButton } from "@/features/auth/Buttons";
+import { SignUpWithEmail, SignUpWithGoogleButton, SignUpWithOidcButton } from "@/features/auth/Buttons";
 import { translationText } from "@/i18n";
 import { PageModule } from "@/routes/types";
 
@@ -28,6 +28,7 @@ function Page() {
 
             <div className="flex flex-col gap-3 mb-8">
               {window.appConfig.allowSignupWithGoogle && <SignUpWithGoogleButton />}
+              {window.appConfig.allowSignupWithOidc && <SignUpWithOidcButton />}
               {window.appConfig.allowSignupWithEmail && (
                 <SignUpWithEmail inviteToken={inviteToken} redirectTo={redirectTo} />
               )}

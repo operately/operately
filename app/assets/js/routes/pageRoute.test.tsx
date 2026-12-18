@@ -84,3 +84,19 @@ it("loads the desktop sign-in document when a signed-in workspace receives a 401
 
   await expect(pageRoute("example", page).loader(request)).rejects.toEqual({ documentRedirect: "/desktop" });
 });
+
+it("returns SSO-only visitors to the selected task, tab and fragment", async () => {
+  window.appConfig.ssoOnly = true;
+  window.appConfig.account = { id: "" };
+  const path = "/people/alex?taskId=abc&tab=work#comments";
+  window.history.replaceState(null, "", path);
+  try {
+    const query = new URLSearchParams({ redirect_to: path });
+    await expect(pageRoute("example", page).loader(request)).rejects.toEqual({
+      documentRedirect: `/accounts/auth/oidc?${query}`,
+    });
+    expect(page.loader).not.toHaveBeenCalled();
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});

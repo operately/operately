@@ -8,9 +8,10 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { OperatelyLogo } from "@/components/OperatelyLogo";
 
-import { SignInWithGoogleButton } from "@/features/auth/Buttons";
-import { translationText } from "@/i18n";
+import { SignInWithGoogleButton, SignInWithOidcButton } from "@/features/auth/Buttons";
 import { logIn } from "@/routes/auth";
+import { shouldAutoStartSso, ssoErrorMessage, startSsoLogin } from "@/utils/sso";
+import { translationText } from "@/i18n";
 import { PageModule } from "@/routes/types";
 import classNames from "classnames";
 import { Forms, DimmedLink, Link, type FormState } from "turboui";
@@ -23,6 +24,13 @@ function Page() {
   const [error, setError] = React.useState<string | null>(null);
   const inviteToken = React.useMemo(() => new URLSearchParams(window.location.search).get("invite_token"), []);
   const redirectTo = React.useMemo(() => getRedirectTo(), []);
+  const ssoError = React.useMemo(() => new URLSearchParams(window.location.search).get("sso_error"), []);
+
+  const ssoMessage = ssoErrorMessage(ssoError, t);
+
+  React.useEffect(() => {
+    if (shouldAutoStartSso(ssoError)) startSsoLogin(redirectTo);
+  }, []);
 
   const form = Forms.useForm({
     fields: {
@@ -76,8 +84,14 @@ function Page() {
             <p className="text-content-dimmed mb-8">{t("Please enter your details to sign in")}</p>
 
             <Forms.Form form={form}>
+              {ssoMessage && (
+                <div className="mb-4">
+                  <Forms.ErrorMessage error={ssoMessage} />
+                </div>
+              )}
               {window.appConfig.allowLoginWithEmail && <EmailLogin form={form} error={error} />}
               {window.appConfig.allowLoginWithGoogle && <GoogleLogin />}
+              {window.appConfig.allowLoginWithOidc && <OidcLogin />}
 
               {isSignupEnabled() && (
                 <div className="mt-8 text-center text-sm font-medium">
@@ -96,7 +110,11 @@ function Page() {
 }
 
 function isSignupEnabled(): boolean {
-  return window.appConfig.allowSignupWithEmail || window.appConfig.allowSignupWithGoogle;
+  return (
+    window.appConfig.allowSignupWithEmail ||
+    window.appConfig.allowSignupWithGoogle ||
+    window.appConfig.allowSignupWithOidc
+  );
 }
 
 function EmailLogin({ form, error }: { form: FormState<{ email: string; password: string }>; error: string | null }) {
@@ -156,6 +174,17 @@ function GoogleLogin() {
     <div>
       {window.appConfig.allowLoginWithEmail && <OrSeparator />}
       <SignInWithGoogleButton />
+    </div>
+  );
+}
+
+function OidcLogin() {
+  const hasOtherMethod = window.appConfig.allowLoginWithEmail || window.appConfig.allowLoginWithGoogle;
+
+  return (
+    <div>
+      {hasOtherMethod && <OrSeparator />}
+      <SignInWithOidcButton />
     </div>
   );
 }

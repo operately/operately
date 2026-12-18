@@ -15,6 +15,10 @@ defmodule OperatelyWeb.Router do
     plug OperatelyWeb.Plugs.SetLocale
   end
 
+  pipeline :sso_only_login_redirect do
+    plug(OperatelyWeb.Plugs.SsoOnlyLoginRedirect)
+  end
+
   pipeline :api do
     plug OperatelyWeb.Api.Plugs.PublicCuratedTemplateHeaders
     plug(:accepts, ["json"])
@@ -66,6 +70,7 @@ defmodule OperatelyWeb.Router do
     if Application.compile_env(:operately, :test_routes) do
       get("/accounts/auth/test_login", AccountSessionController, :test_login)
       get("/accounts/auth/test_google", AccountOauthController, :test_google)
+      get("/accounts/auth/test_oidc", AccountOauthController, :test_oidc)
     end
   end
 
@@ -205,7 +210,7 @@ defmodule OperatelyWeb.Router do
   end
 
   scope "/", OperatelyWeb do
-    pipe_through([:browser])
+    pipe_through([:browser, :sso_only_login_redirect])
 
     get("/*page", PageController, :index)
   end

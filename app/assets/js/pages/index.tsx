@@ -54,6 +54,7 @@ import InviteLinkJoinPage from "./InviteLinkJoinPage";
 import InviteTeamPage from "./InviteTeamPage";
 import JoinPage from "./JoinPage";
 import LobbyPage from "./LobbyPage";
+import LoggedOutPage from "./LoggedOutPage";
 import LoginPage from "./LoginPage";
 import MemberTypeSelectionPage from "./MemberTypeSelectionPage";
 import MilestonePage from "./MilestonePage";
@@ -183,6 +184,7 @@ export default {
   InviteTeamPage,
   JoinPage,
   LobbyPage,
+  LoggedOutPage,
   LoginPage,
   MemberTypeSelectionPage,
   MilestonePage,

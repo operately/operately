@@ -9,7 +9,7 @@ import * as React from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { OperatelyLogo } from "@/components/OperatelyLogo";
-import { SignInWithGoogleButton } from "@/features/auth/Buttons";
+import { SignInWithGoogleButton, SignInWithOidcButton } from "@/features/auth/Buttons";
 import { translationText } from "@/i18n";
 import { logIn } from "@/routes/auth";
 
@@ -128,6 +128,7 @@ function Form({ inviteLink, token, member }: LoadedData) {
       )}
 
       {window.appConfig.allowLoginWithGoogle && <GoogleLogin member={member} />}
+      {window.appConfig.allowLoginWithOidc && <OidcLogin member={member} />}
     </Forms.Form>
   );
 }
@@ -145,6 +146,24 @@ function GoogleLogin({ member }: Pick<LoadedData, "member">) {
         <div className="text-xs text-content-dimmed">
           <Trans
             i18nKey="* If you sign in with Google, you must use <email>{{email}}</email>."
+            values={{ email: member.email }}
+            components={{ email: <span className="font-semibold break-all" /> }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OidcLogin({ member }: Pick<LoadedData, "member">) {
+  return (
+    <div>
+      {(window.appConfig.allowLoginWithEmail || window.appConfig.allowLoginWithGoogle) && <OrSeparator />}
+      <div className="space-y-2">
+        <SignInWithOidcButton />
+        <div className="text-xs text-content-dimmed">
+          <Trans
+            i18nKey="* Sign in with the account for <email>{{email}}</email>."
             values={{ email: member.email }}
             components={{ email: <span className="font-semibold break-all" /> }}
           />

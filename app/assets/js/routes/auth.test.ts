@@ -64,17 +64,23 @@ describe("authentication cache isolation", () => {
     expect(queryClient.getQueryData(["company-layout", "previous-account"])).toEqual({ company: "private" });
   });
 
-  it.each([200, 401])("redirects to home only after successful logout (HTTP %s)", async (status) => {
+  it.each([
+    [200, null],
+    [200, "https://auth.example.test/end-session"],
+    [401, null],
+  ] as const)("redirects after logout (HTTP %s, destination %s)", async (status, destination) => {
     const redirect = jest.mocked(navigateTo);
     const teardown = jest.fn();
     registerApplicationTeardown(teardown);
-    jest.mocked(global.fetch).mockResolvedValue({ status } as Response);
+    jest
+      .mocked(global.fetch)
+      .mockResolvedValue({ status, json: async () => ({ redirect_url: destination }) } as Response);
     try {
       await logOutAndRedirect();
       expect(global.fetch).toHaveBeenCalledWith("/accounts/log_out", expect.objectContaining({ method: "DELETE" }));
       if (status === 200) {
         expect(teardown).toHaveBeenCalledTimes(1);
-        expect(redirect).toHaveBeenCalledWith("/");
+        expect(redirect).toHaveBeenCalledWith(destination ?? "/");
         const clearOrder = jest.mocked(queryClient.clear).mock.invocationCallOrder[0] ?? 0;
         expect(teardown.mock.invocationCallOrder[0]).toBeLessThan(clearOrder);
         expect(clearOrder).toBeLessThan(redirect.mock.invocationCallOrder[0] ?? 0);
