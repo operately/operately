@@ -16,7 +16,7 @@ import { buildNewDocumentPageNavigation } from "./navigation";
 export function Page() {
   const { t } = useTranslation();
   const { resourceHub, folder } = useLoadedData();
-  const recovery = useDocumentRecovery({ resourceHubId: resourceHub.id, folderId: folder?.id }, "new");
+  const recovery = useDocumentRecovery({ resourceHubId: resourceHub.id }, "new");
   const paths = usePaths();
   const navigate = useNavigate();
   const { mutateAsync: post } = useCreateDocument();

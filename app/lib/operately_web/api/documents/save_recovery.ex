@@ -4,13 +4,11 @@ defmodule OperatelyWeb.Api.Documents.SaveRecovery do
   use OperatelyWeb.Api.Helpers
 
   alias Operately.Operations.ResourceHubDocumentRecoverySaving
-  alias Operately.ResourceHubs
   alias Operately.ResourceHubs.{Document, Permissions, ResourceHub}
 
   inputs do
     field? :document_id, :id, null: true
     field? :resource_hub_id, :id, null: true
-    field? :folder_id, :id, null: true
     field? :revision, :string, null: true
     field :snapshot, :string, null: true
   end
@@ -26,8 +24,7 @@ defmodule OperatelyWeb.Api.Documents.SaveRecovery do
     |> run(:permissions, fn ctx ->
       Permissions.check(ctx.resource.request_info.access_level, required_permission(ctx.resource), company_read_only: company_read_only(conn))
     end)
-    |> run(:parent_folder, fn ctx -> ResourceHubs.validate_parent_folder(ctx.me, inputs[:resource_hub_id], inputs[:folder_id]) end)
-    |> run(:operation, fn ctx -> ResourceHubDocumentRecoverySaving.run(ctx.me, ctx.parent_folder || ctx.resource, inputs[:revision], inputs.snapshot) end)
+    |> run(:operation, fn ctx -> ResourceHubDocumentRecoverySaving.run(ctx.me, ctx.resource, inputs[:revision], inputs.snapshot) end)
     |> respond()
   end
 
@@ -37,7 +34,6 @@ defmodule OperatelyWeb.Api.Documents.SaveRecovery do
       {:error, :resource, %{error: :bad_request}} -> {:error, :bad_request}
       {:error, :resource, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
-      {:error, :parent_folder, _} -> {:error, :not_found}
       {:error, :operation, %{error: :stale_revision}} ->
         {:error, :bad_request, gettext("Your private copy changed elsewhere."), %{reason: "stale_revision"}}
       {:error, :operation, %{error: %Ecto.Changeset{}}} -> {:error, :bad_request}
@@ -46,9 +42,9 @@ defmodule OperatelyWeb.Api.Documents.SaveRecovery do
   end
 
   defp find_resource(me, inputs) do
-    case {inputs[:document_id], inputs[:resource_hub_id], inputs[:folder_id]} do
-      {id, nil, nil} when is_binary(id) -> Document.get(me, id: id)
-      {nil, id, _} when is_binary(id) -> ResourceHub.get(me, id: id)
+    case {inputs[:document_id], inputs[:resource_hub_id]} do
+      {id, nil} when is_binary(id) -> Document.get(me, id: id)
+      {nil, id} when is_binary(id) -> ResourceHub.get(me, id: id)
       _ -> {:error, :bad_request}
     end
   end

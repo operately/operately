@@ -50,15 +50,14 @@ it("uses the private recovery endpoints and passes through opaque rich text", as
   );
 });
 
-it("allows local recovery if the server is unavailable", async () => {
+it("keeps one local recovery key per person and hub when offline", async () => {
   jest.mocked(axios.get).mockRejectedValue(new Error("Offline"));
-  const { result } = renderHook(() => useDocumentRecovery({ resourceHubId: "name-hub", folderId: "folder" }, "new"), {
+  const { result } = renderHook(() => useDocumentRecovery({ resourceHubId: "name-hub" }, "new"), {
     initialProps: undefined,
     wrapper,
   });
   await waitFor(() => expect(result.current?.snapshot).toBeNull());
-  expect(result.current?.key).toContain("hub");
-  expect(result.current?.key).toContain("folder");
+  expect(result.current?.key).toBe("abc:new:hub");
 });
 
 it("retries an unavailable recovery on reconnect without unmounting the editor", async () => {

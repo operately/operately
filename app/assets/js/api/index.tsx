@@ -3929,7 +3929,6 @@ export interface DocumentsGetPublicResult {
 export interface DocumentsGetRecoveryInput {
   documentId?: Id | null;
   resourceHubId?: Id | null;
-  folderId?: Id | null;
 }
 
 export interface DocumentsGetRecoveryResult {
@@ -5464,7 +5463,6 @@ export interface DocumentsRestoreVersionResult {
 export interface DocumentsSaveRecoveryInput {
   documentId?: Id | null;
   resourceHubId?: Id | null;
-  folderId?: Id | null;
   revision?: string | null;
   snapshot: string | null;
 }

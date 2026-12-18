@@ -4,7 +4,9 @@ When you edit a document in Docs & Files, the editor saves your title and rich t
 
 ## Recovering work
 
-Open the same document for editing with the same account. For an unfinished new document, choose **New Document** in the same folder or hub root. Each location has one private copy per person.
+Open the same document for editing with the same account. Each existing document has its own private copy of your edits.
+
+For an unfinished new document, choose **New Document** anywhere in the same resource hub. You have one unfinished copy per space, project, or goal hub. If you start in folder A and restore in folder B, the document is created in folder B when you save it.
 
 If you have unsaved edits, the editor asks whether to restore them and shows when they were last autosaved. Closing the tab without choosing keeps the copy for later.
 
@@ -18,6 +20,6 @@ To continue on another device, allow a few seconds for autosave while connected.
 
 The editor writes pending changes to browser storage, then sends the latest snapshot to the server about every two seconds during continuous typing. Acknowledged snapshots are removed from browser storage. Anyone with access to a shared browser profile can read local storage. Use separate profiles on shared devices.
 
-Server copies are scoped to a person and document or creation destination. The server checks edit or create access on each request and accepts up to 4 MiB per copy. A stale revision cannot overwrite or delete a newer copy. Copies persist until replaced, cleared or removed through a cascading database deletion. Account for these copies when setting database backup and retention policies.
+Server copies belong to one person and either an existing document or a resource hub. The server checks edit or create access on each request and accepts up to 4 MiB per copy. A stale revision cannot overwrite or delete a newer copy. Copies persist until replaced, cleared or removed through a cascading database deletion. Account for these copies when setting database backup and retention policies.
 
 Pending uploads and notification recipients are outside the snapshot. Legacy local rich-text drafts have no reliable account identifier, so the editor leaves those entries untouched.

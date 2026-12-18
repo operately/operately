@@ -115,20 +115,20 @@ it("keeps a local copy after failed submission and clears it only on success", a
   expect(screen.getByDisplayValue("Before")).toBeTruthy();
 });
 
-it("keeps new documents separate by folder and user even before a body exists", () => {
+it("keeps new documents separate by hub and user even before a body exists", () => {
   const create = (key: string) =>
     render(
       <MemoryRouter>
         <NewDocumentPage {...shared} pageTitle="New" recovery={{ ...recovery, key }} />
       </MemoryRouter>,
     );
-  const first = create("person:folder");
+  const first = create("person:new:hub");
   fireEvent.change(screen.getByTestId("title"), { target: { value: "Idea" } });
   first.unmount();
-  const other = create("other:folder");
+  const other = create("other:new:hub");
   expect(screen.queryByDisplayValue("Idea")).toBeNull();
   other.unmount();
-  create("person:folder");
+  create("person:new:hub");
   expect(screen.queryByDisplayValue("Idea")).toBeNull();
   fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("Idea")).toBeTruthy();

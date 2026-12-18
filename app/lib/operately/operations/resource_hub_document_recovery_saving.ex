@@ -7,7 +7,7 @@ defmodule Operately.Operations.ResourceHubDocumentRecoverySaving do
 
   alias Operately.People.Person
   alias Operately.Repo
-  alias Operately.ResourceHubs.{Document, DocumentRecovery, Folder, ResourceHub}
+  alias Operately.ResourceHubs.{Document, DocumentRecovery, ResourceHub}
 
   def run(_person, _resource, nil, nil), do: {:error, :stale_revision}
   def run(person, resource, nil, snapshot), do: create(person, resource, snapshot)
@@ -62,7 +62,6 @@ defmodule Operately.Operations.ResourceHubDocumentRecoverySaving do
   end
 
   defp parent_attrs(%Document{id: id}), do: %{document_id: id}
-  defp parent_attrs(%Folder{id: id}), do: %{folder_id: id}
   defp parent_attrs(%ResourceHub{id: id}), do: %{resource_hub_id: id}
 
   defp lock_person(person_id) do

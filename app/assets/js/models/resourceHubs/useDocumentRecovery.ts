@@ -25,9 +25,7 @@ export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: stri
   // A retry with no data goes back to pending. Keep the editor and any offline edits mounted.
   if (!copy.isFetched || !me?.id) return null;
 
-  const target = input.documentId
-    ? `edit:${input.documentId}`
-    : `new:${idWithoutComments(input.resourceHubId ?? "")}:${input.folderId ?? "root"}`;
+  const target = input.documentId ? `edit:${input.documentId}` : `new:${idWithoutComments(input.resourceHubId ?? "")}`;
 
   return {
     key: `${idWithoutComments(me.id)}:${target}`,
