@@ -24,13 +24,15 @@ afterEach(() => queryClient.clear());
 
 it("uses the private recovery endpoints and passes through opaque rich text", async () => {
   const snapshot = JSON.stringify({ title: "Plan", content: { type: "doc", content: [] } });
-  jest.mocked(axios.get).mockResolvedValue({ data: { snapshot, revision: "a" } });
+  const updatedAt = "2026-10-15T14:00:00Z";
+  jest.mocked(axios.get).mockResolvedValue({ data: { snapshot, revision: "a", updated_at: updatedAt } });
   jest.mocked(axios.post).mockResolvedValue({ data: { revision: "b" } });
   const { result } = renderHook(() => useDocumentRecovery({ documentId: "doc1" }, "1"), {
     initialProps: undefined,
     wrapper,
   });
   await waitFor(() => expect(result.current?.snapshot).toBe(snapshot));
+  expect(result.current?.updatedAt).toBe(updatedAt);
   expect(result.current?.key).toContain("abc");
   expect(result.current?.key).toContain("doc1");
   await act(async () => {

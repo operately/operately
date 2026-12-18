@@ -1,6 +1,7 @@
 import React from "react";
 import { act, configure, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
+import { defaultFormattedTimePreferences } from "../FormattedTime";
 import * as Forms from "../Forms";
 import { dismissToast, showErrorToast, showSuccessToast } from "../Toasts";
 import { DocumentAutosave } from "./DocumentRecovery";
@@ -16,7 +17,15 @@ jest.mock("../Toasts", () => ({ showSuccessToast: jest.fn(), showErrorToast: jes
 const content = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "First" }] }] };
 const save = jest.fn();
 const onSubmit = jest.fn();
-const recovery = { key: "person:document", base: "1", snapshot: null, revision: null, save };
+const recovery = {
+  key: "person:document",
+  base: "1",
+  snapshot: null,
+  revision: null,
+  updatedAt: null,
+  formattedTimePreferences: defaultFormattedTimePreferences,
+  save,
+};
 const shared = {
   navigation: [],
   richTextHandlers: createMockRichEditorHandlers(),
@@ -70,7 +79,13 @@ it("recovers the title and rich text on another browser without submitting", asy
   first.unmount();
   localStorage.clear();
   expect(showSuccessToast).not.toHaveBeenCalled();
-  edit({ snapshot: save.mock.calls[0][0], revision: "rev1" });
+  const updatedAt = new Date().toISOString();
+  edit({ snapshot: save.mock.calls[0][0], revision: "rev1", updatedAt });
+  expect(screen.getByRole("dialog").querySelector("time")?.dateTime).toBe(updatedAt);
+  expect(screen.queryByDisplayValue("After")).toBeNull();
+  expect(showSuccessToast).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByTestId("recovery-restore"));
+  await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(showSuccessToast).toHaveBeenCalledTimes(1);
   expect(screen.queryByTestId("recovery-restored")).toBeNull();
   await act(async () => {
@@ -89,6 +104,7 @@ it("keeps a local copy after failed submission and clears it only on success", a
   });
   first.unmount();
   const second = edit();
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("After")).toBeTruthy();
   onSubmit.mockResolvedValue(true);
   await act(async () => {
@@ -113,7 +129,10 @@ it("keeps new documents separate by folder and user even before a body exists", 
   expect(screen.queryByDisplayValue("Idea")).toBeNull();
   other.unmount();
   create("person:folder");
+  expect(screen.queryByDisplayValue("Idea")).toBeNull();
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("Idea")).toBeTruthy();
+  expect(showSuccessToast).toHaveBeenCalledTimes(1);
 });
 
 it("warns if neither browser nor server can save and retries when online", async () => {
@@ -191,11 +210,16 @@ it("does not silently upload an old browser copy over a newer server copy", asyn
   rename("Offline");
   first.unmount();
   const snapshot = JSON.stringify({ base: "1", title: "Other browser", content });
-  edit({ snapshot, revision: "other" });
+  const updatedAt = "2026-10-01T12:30:00Z";
+  edit({ snapshot, revision: "other", updatedAt });
   await act(() => jest.advanceTimersByTimeAsync(3000));
   expect(save).not.toHaveBeenCalled();
   const dialog = screen.getByRole("dialog");
   expect(dialog).toBe(screen.getByTestId("recovery-conflict-browser"));
+  const times = dialog.querySelectorAll("time");
+  expect(times).toHaveLength(2);
+  expect(times[0]?.dateTime).not.toBe(updatedAt);
+  expect(times[1]?.dateTime).toBe(updatedAt);
   expect(dialog.contains(document.activeElement)).toBe(true);
   expect(document.activeElement?.closest("button")).toBeNull();
   fireEvent.keyDown(document, { key: "Escape" });
@@ -234,6 +258,7 @@ it("keeps edits typed while the previous save was pending", async () => {
   });
   first.unmount();
   edit();
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   expect(screen.getByDisplayValue("Still editing")).toBeTruthy();
 });
 
@@ -255,6 +280,7 @@ it("does not restore discarded edits when the editor closes before cleanup finis
   save.mockReturnValueOnce(cleanup.promise);
   const snapshot = JSON.stringify({ base: "1", title: "Recovered", content });
   const first = edit({ snapshot, revision: "restored" });
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   fireEvent.change(screen.getByDisplayValue("Recovered"), { target: { value: "Edited again" } });
   fireEvent.click(screen.getByTestId("cancel"));
   first.unmount();
@@ -319,6 +345,7 @@ it("retains the known revision through an offline reload", async () => {
   rename("Offline edit");
   first.unmount();
   const view = edit({ readFailed: true });
+  fireEvent.click(screen.getByTestId("recovery-restore"));
   fireEvent.change(screen.getByDisplayValue("Offline edit"), { target: { value: "More edits" } });
   view.rerender(editor({ revision: "old", snapshot: JSON.stringify({ base: "1", title: "Older", content }) }));
   await act(() => jest.advanceTimersByTimeAsync(3000));
@@ -434,9 +461,9 @@ it("lets an upload finish before opening a conflict and keeps the completed atta
   });
   session.update(withFile("uploading"), true);
   await jest.advanceTimersByTimeAsync(2500);
-  expect(session.conflict).toBeNull();
+  expect(session.prompt).toBeNull();
   session.update(withFile("uploaded"), false);
-  expect(session.resolveConflict(true)).toEqual(withFile("uploaded"));
+  expect(session.resolvePrompt(true)).toEqual(withFile("uploaded"));
   await jest.advanceTimersByTimeAsync(2500);
   expect(save).toHaveBeenLastCalledWith(expect.stringContaining("uploaded"), "new");
   unsubscribe();
@@ -467,4 +494,46 @@ it("discards only local edits when the other revision cannot be decoded", async 
   expect(screen.getByDisplayValue("Before")).toBeTruthy();
   fireEvent.click(screen.getByTestId("cancel"));
   expect(save).toHaveBeenCalledTimes(1);
+});
+
+it("preserves the browser copy and its timestamp until the user chooses", async () => {
+  jest.useFakeTimers();
+  const first = edit();
+  const editedAt = new Date().toISOString();
+  rename("Abandoned");
+  first.unmount();
+
+  for (let visit = 0; visit < 2; visit++) {
+    jest.setSystemTime(Date.now() + 86400000);
+    const view = edit();
+    expect(screen.getByRole("dialog").querySelector("time")?.dateTime).toBe(editedAt);
+    await act(() => jest.advanceTimersByTimeAsync(3000));
+    expect(save).not.toHaveBeenCalled();
+    view.unmount();
+  }
+
+  edit();
+  fireEvent.click(screen.getByTestId("recovery-discard"));
+  expect(screen.getByDisplayValue("Before")).toBeTruthy();
+  expect(localStorage.length).toBe(0);
+  expect(save).not.toHaveBeenCalled();
+});
+
+it("offers an unfinished new document and lets the user start fresh", async () => {
+  const snapshot = JSON.stringify({ base: "new", title: "Unfinished", content });
+  render(
+    <MemoryRouter>
+      <NewDocumentPage
+        {...shared}
+        pageTitle="New"
+        recovery={{ ...recovery, base: "new", snapshot, revision: "draft" }}
+      />
+    </MemoryRouter>,
+  );
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(screen.getByTestId("recovery-discard"));
+  });
+  expect(screen.getByTestId("title")).toHaveProperty("value", "");
+  expect(save).toHaveBeenCalledWith(null, "draft");
 });

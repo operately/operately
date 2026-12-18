@@ -2,10 +2,12 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import Api, { type DocumentsGetRecoveryInput } from "@/api";
 import { useMe } from "@/contexts/CurrentCompanyContext";
+import { useFormattedTimePreferences } from "@/hooks/useFormattedTimePreferences";
 import { idWithoutComments } from "@/routes/paths";
 
 export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: string) {
   const me = useMe();
+  const formattedTimePreferences = useFormattedTimePreferences();
   const copy = useQuery({
     ...Api.documents.getRecoveryQueryOptions(input),
     gcTime: 0,
@@ -30,9 +32,11 @@ export function useDocumentRecovery(input: DocumentsGetRecoveryInput, base: stri
   return {
     key: `${idWithoutComments(me.id)}:${target}`,
     base,
+    formattedTimePreferences,
     readFailed: !copy.isSuccess,
     snapshot: copy.data?.snapshot ?? null,
     revision: copy.data?.revision ?? null,
+    updatedAt: copy.data?.updatedAt ?? null,
     async save(snapshot: string | null, revision: string | null) {
       try {
         return await mutateAsync({ ...input, snapshot, revision });

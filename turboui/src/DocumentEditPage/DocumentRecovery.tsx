@@ -1,6 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { PrimaryButton, SecondaryButton } from "../Button";
+import { FormattedTime, type FormattedTimePreferences } from "../FormattedTime";
+import { Trans } from "../Translate";
 import * as Forms from "../Forms";
 import type { FormState } from "../Forms/types";
 import { Modal } from "../Modal";
@@ -12,20 +14,27 @@ type Values = DocumentEditPage.Values;
 
 export function useRecovery(options: DocumentRecovery | undefined, original: Values) {
   const [session] = React.useState<RecoverySession | undefined>(
-    () => options && new RecoverySession(options, original, (next) => setConflict(next)),
+    () => options && new RecoverySession(options, original, (next) => setPrompt(next)),
   );
-  const [conflict, setConflict] = React.useState(session?.conflict);
-  useWarnBeforeLeaving(!!conflict && session?.getStatus() === "failed");
+  const [prompt, setPrompt] = React.useState(session?.prompt);
+  useWarnBeforeLeaving(!!prompt && session?.getStatus() === "failed");
   const { t } = useTranslation();
 
   React.useLayoutEffect(() => {
     if (session?.waitingForRead && options && !options.readFailed) session.reconnect(options);
   }, [session, options]);
 
-  function prompt(form: FormState<Values>) {
-    if (!conflict || !session) return null;
-    const { otherCopy, source } = conflict;
-    const title = conflict.values.title.trim() || t("Untitled");
+  function renderPrompt(form: FormState<Values>) {
+    if (!prompt || !session || !options) return null;
+    const { copy, otherCopy, source } = prompt;
+    const date = copy.updatedAt && (
+      <RecoveryTime time={copy.updatedAt} preferences={options.formattedTimePreferences} />
+    );
+    const otherDate = otherCopy?.updatedAt && (
+      <RecoveryTime time={otherCopy.updatedAt} preferences={options.formattedTimePreferences} />
+    );
+    const changed = copy.base !== options.base;
+    const title = copy.values.title.trim() || t("Untitled");
 
     function getPromptLabels() {
       if (otherCopy) {
@@ -48,6 +57,23 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
         };
       }
 
+      if (!changed) {
+        return {
+          heading: t("Restore your unsaved edits?"),
+          message: date ? (
+            <Trans
+              i18nKey="You last edited “{{title}}” <date/>. Would you like to continue where you left off?"
+              values={{ title }}
+              components={{ date }}
+            />
+          ) : (
+            t("You have unsaved edits to “{{title}}”.", { title })
+          ),
+          keep: t("Restore my edits"),
+          discard: t("Discard my edits"),
+        };
+      }
+
       return {
         heading: t("Restore your edits?"),
         message: t("“{{title}}” has changed since your last edit. You can review your edits before saving.", { title }),
@@ -58,12 +84,12 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
 
     const labels = getPromptLabels();
     const choose = (restore: boolean) => {
-      const values = session.resolveConflict(restore);
+      const values = session.resolvePrompt(restore);
       if (values) {
         form.actions.setValue("title", values.title);
         form.actions.setValue("content", values.content);
       }
-      setConflict(session.conflict);
+      setPrompt(session.prompt);
     };
 
     return (
@@ -79,6 +105,27 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
         <p tabIndex={0} className="break-words text-content-base outline-none">
           {labels.message}
         </p>
+        {otherCopy ? (
+          <div className="mt-3 text-sm text-content-dimmed">
+            {date && (
+              <p>
+                <Trans i18nKey="Saved in this browser <date/>" components={{ date }} />
+              </p>
+            )}
+            {otherDate && (
+              <p>
+                <Trans i18nKey="Saved on the server <date/>" components={{ date: otherDate }} />
+              </p>
+            )}
+          </div>
+        ) : (
+          date &&
+          (changed || otherCopy === null) && (
+            <p className="mt-3 text-sm text-content-dimmed">
+              <Trans i18nKey="Last saved <date/>" components={{ date }} />
+            </p>
+          )
+        )}
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <PrimaryButton
             testId="recovery-restore"
@@ -99,7 +146,15 @@ export function useRecovery(options: DocumentRecovery | undefined, original: Val
     );
   }
 
-  return { session, fields: session?.initial ?? original, prompt };
+  return { session, fields: original, prompt: renderPrompt };
+}
+
+function RecoveryTime({ time, preferences }: { time: string; preferences: FormattedTimePreferences }) {
+  return (
+    <time dateTime={time}>
+      <FormattedTime time={time} format="relative" {...preferences} />
+    </time>
+  );
 }
 
 export function DocumentAutosave({ session }: { session: RecoverySession }) {

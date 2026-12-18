@@ -14,6 +14,7 @@ defmodule OperatelyWeb.Api.Documents.GetRecovery do
   outputs do
     field :revision, :string, null: true
     field :snapshot, :string, null: true
+    field :updated_at, :datetime, null: true
   end
 
   def call(conn, inputs) do
@@ -30,8 +31,8 @@ defmodule OperatelyWeb.Api.Documents.GetRecovery do
 
   defp respond(result) do
     case result do
-      {:ok, %{recovery: nil}} -> {:ok, %{revision: nil, snapshot: nil}}
-      {:ok, ctx} -> {:ok, %{revision: ctx.recovery.revision, snapshot: ctx.recovery.snapshot}}
+      {:ok, %{recovery: nil}} -> {:ok, %{revision: nil, snapshot: nil, updated_at: nil}}
+      {:ok, %{recovery: copy}} -> {:ok, %{revision: copy.revision, snapshot: copy.snapshot, updated_at: Serializer.serialize(copy.updated_at)}}
       {:error, :resource, %{error: :bad_request}} -> {:error, :bad_request}
       {:error, :resource, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}

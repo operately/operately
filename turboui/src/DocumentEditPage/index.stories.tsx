@@ -4,6 +4,7 @@ import { userEvent, within } from "storybook/test";
 import type { DocumentRecovery } from "./RecoverySession";
 
 import { DocumentEditPage } from "./index";
+import { defaultFormattedTimePreferences } from "../FormattedTime";
 import type { DocumentEditPage as DocumentEditPageTypes } from "./types";
 import { SubscribersSelector } from "../Subscriptions";
 import { emptyContent } from "../RichContent/contentOps";
@@ -81,6 +82,8 @@ export const Default: Story = {
           base: "1",
           snapshot: null,
           revision: null,
+          updatedAt: null,
+          formattedTimePreferences: defaultFormattedTimePreferences,
           save: async () => ({ revision: "example" }),
         }}
         initialTitle="Launch Checklist"
@@ -114,6 +117,8 @@ function recoveryStory(overrides: Partial<DocumentRecovery>, edit = false): Stor
             base: "2",
             snapshot: null,
             revision: null,
+            updatedAt: null,
+            formattedTimePreferences: defaultFormattedTimePreferences,
             save: async () => ({ revision: "saved" }),
             storage: {
               getItem: (key) => storage.get(key) ?? null,
@@ -140,11 +145,12 @@ function recoveryStory(overrides: Partial<DocumentRecovery>, edit = false): Stor
 function privateCopy(base: string) {
   return {
     revision: "saved",
+    updatedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
     snapshot: JSON.stringify({ base, title: "Launch checklist with edits", content: initialContent }),
   };
 }
 
-export const Restored = recoveryStory(privateCopy("2"));
+export const UnsavedEdits = recoveryStory(privateCopy("2"));
 export const RestoreOrDiscard = recoveryStory(privateCopy("1"));
 export const AutosaveConflict = recoveryStory(
   { save: async (_, revision) => (revision ? { revision: "updated" } : { conflict: privateCopy("2") }) },

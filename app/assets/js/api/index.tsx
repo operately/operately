@@ -3935,6 +3935,7 @@ export interface DocumentsGetRecoveryInput {
 export interface DocumentsGetRecoveryResult {
   revision: string | null;
   snapshot: string | null;
+  updatedAt: string | null;
 }
 
 export interface DocumentsGetVersionInput {

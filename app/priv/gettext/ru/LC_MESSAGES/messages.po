@@ -8,43 +8,68 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:62
+msgid "Restore your unsaved edits?"
+msgstr "Восстановить ваши несохранённые изменения?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:112
+msgid "Saved in this browser <date/>"
+msgstr "Сохранено в этом браузере <date/>"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:117
+msgid "Saved on the server <date/>"
+msgstr "Сохранено на сервере <date/>"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:70
+msgid "You have unsaved edits to “%{title}”."
+msgstr "У вас есть несохранённые изменения в «%{title}»."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:64
+msgid "You last edited “%{title}” <date/>. Would you like to continue where you left off?"
+msgstr "В последний раз вы редактировали «%{title}» <date/>. Хотите продолжить с того места, где остановились?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:43
 msgid "Another tab or browser autosaved a different version of “%{title}”. You can only keep one."
 msgstr "В другой вкладке или другом браузере автоматически сохранена другая версия «%{title}». Можно оставить только одну версию."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:37
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:46
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:55
 msgid "Keep current edits"
 msgstr "Оставить текущие правки"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:44
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:53
 msgid "Keep your edits?"
 msgstr "Сохранить ваши правки?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:52
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:78
 msgid "Restore your edits?"
 msgstr "Восстановить ваши правки?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:45
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:54
 msgid "The autosaved version of “%{title}” is no longer available."
 msgstr "Автоматически сохранённая версия «%{title}» больше недоступна."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:47
 msgid "Use autosaved edits"
 msgstr "Использовать автосохранённую версию"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:33
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:42
 msgid "Which edits do you want to keep?"
 msgstr "Какие правки вы хотите сохранить?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:53
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:79
 msgid "“%{title}” has changed since your last edit. You can review your edits before saving."
 msgstr "С тех пор как вы редактировали «%{title}», документ изменился. Перед сохранением вы можете проверить свои правки."
 
@@ -59,29 +84,31 @@ msgstr "Ваша личная копия изменилась в другой в
 #~ msgstr "Если восстановить эти изменения, они заменят вашу личную копию на сервере. Если их отменить, копия на сервере сохранится."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:129
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:185
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "Автосохранение недоступно. Скопируйте текст перед уходом со страницы."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:47
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:55
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:56
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:73
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:81
 #: ../turboui/src/DocumentEditPage/index.tsx:121
 msgid "Discard my edits"
 msgstr "Отменить мои правки"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:54
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:72
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:80
 msgid "Restore my edits"
 msgstr "Восстановить мои правки"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:127
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:183
 msgid "Saved in this browser only. Retrying…"
 msgstr "Сохранено только в этом браузере. Повторная попытка…"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:125
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:181
 msgid "Your unsaved edits were restored."
 msgstr "Ваши несохранённые правки восстановлены."
 
@@ -14568,6 +14595,7 @@ msgid "Last recorded value was <value>%{value}</value>."
 msgstr "Последнее записанное значение: <value>%{value}</value>."
 
 #.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:125
 #: ../turboui/src/ResourceHub/DraftNodesList.tsx:47
 msgid "Last saved <date/>"
 msgstr "Последнее сохранение: <date/>"
@@ -24466,7 +24494,7 @@ msgid "Unsupported PKCE Method"
 msgstr "Неподдерживаемый метод PKCE"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:28
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:37
 #: ../turboui/src/DocumentVersionComparisonPage/ComparisonPanel.tsx:180
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:104
 #: ../turboui/src/RichContentDiff/index.tsx:310

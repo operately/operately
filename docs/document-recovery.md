@@ -2,16 +2,17 @@
 
 When you edit a document in Docs & Files, the editor saves your title and rich text privately. Use **Save Changes** or **Publish Now** when you want to update the shared document. Autosave does not send notifications or create versions.
 
-![The editor shows Private copy saved above the title](images/document-recovery.png)
-
 ## Recovering work
 
-- Wait for **Private copy saved** before moving to another device. Open the same editor with the same account to continue.
-- For an unfinished new document, choose New Document in the same folder or hub. Each destination has one private copy per person.
-- If only the browser copy is available, stay in the same browser profile and reconnect. The editor retries while open. If autosave is unavailable, copy your work elsewhere before leaving.
-- When the browser and server hold different edits, the editor identifies which copy you are reviewing. Discarding the browser copy keeps the server copy. If the shared document also changed, you get a separate choice about the server copy.
-- If the document changed, review the shared version before choosing whether to restore your edits. Restoring replaces the text in your editor. Other people see changes only after you explicitly save.
-- A successful save or explicit discard clears the corresponding copy. A failed cleanup request can leave an older copy available on the next visit.
+Open the same document for editing with the same account. For an unfinished new document, choose **New Document** in the same folder or hub root. Each location has one private copy per person.
+
+If you have unsaved edits, the editor asks whether to restore them and shows when they were last autosaved. Closing the tab without choosing keeps the copy for later.
+
+- **Restore my edits** loads your private copy into the editor. If someone changed the shared document, review your edits before saving.
+- **Discard my edits** opens the current document or a blank new document. A successful save or discard clears the corresponding copy. If cleanup fails, the editor may offer it again.
+- If another tab or browser autosaved different edits, compare the times shown for this browser and the server before choosing which edits to keep. If the shared document also changed, the editor asks separately before restoring the server copy.
+
+To continue on another device, allow a few seconds for autosave while connected. If your edits are saved only in this browser, reconnect in the same browser profile. The editor retries while open. If autosave is unavailable, copy your work elsewhere before leaving.
 
 ## Storage
 

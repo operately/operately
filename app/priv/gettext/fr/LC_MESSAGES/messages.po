@@ -7,43 +7,68 @@ msgstr "Language: fr\n"
 "X-Generator: Operately I18n\n"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:62
+msgid "Restore your unsaved edits?"
+msgstr "Restaurer vos modifications non enregistrées ?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:112
+msgid "Saved in this browser <date/>"
+msgstr "Enregistré dans ce navigateur <date/>"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:117
+msgid "Saved on the server <date/>"
+msgstr "Enregistré sur le serveur <date/>"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:70
+msgid "You have unsaved edits to “%{title}”."
+msgstr "Vous avez des modifications non enregistrées dans « %{title} »."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:64
+msgid "You last edited “%{title}” <date/>. Would you like to continue where you left off?"
+msgstr "Vous avez modifié « %{title} » pour la dernière fois <date/>. Voulez-vous reprendre là où vous vous êtes arrêté ?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:43
 msgid "Another tab or browser autosaved a different version of “%{title}”. You can only keep one."
 msgstr "Une autre version de « %{title} » a été enregistrée automatiquement dans un autre onglet ou navigateur. Vous ne pouvez en conserver qu’une."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:37
 #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:46
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:55
 msgid "Keep current edits"
 msgstr "Conserver les modifications actuelles"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:44
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:53
 msgid "Keep your edits?"
 msgstr "Conserver vos modifications ?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:52
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:78
 msgid "Restore your edits?"
 msgstr "Restaurer vos modifications ?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:45
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:54
 msgid "The autosaved version of “%{title}” is no longer available."
 msgstr "La version de « %{title} » enregistrée automatiquement n’est plus disponible."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:47
 msgid "Use autosaved edits"
 msgstr "Utiliser la sauvegarde automatique"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:33
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:42
 msgid "Which edits do you want to keep?"
 msgstr "Quelles modifications voulez-vous conserver ?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:53
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:79
 msgid "“%{title}” has changed since your last edit. You can review your edits before saving."
 msgstr "« %{title} » a changé depuis votre dernière modification. Vous pouvez vérifier vos modifications avant de les enregistrer."
 
@@ -58,29 +83,31 @@ msgstr "Votre copie privée a été modifiée ailleurs."
 #~ msgstr "Restaurer ces modifications remplacera votre copie privée sur le serveur. Si vous les abandonnez, la copie sur le serveur sera conservée."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:129
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:185
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "L’enregistrement automatique est indisponible. Copiez votre travail avant de quitter cette page."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:47
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:55
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:56
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:73
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:81
 #: ../turboui/src/DocumentEditPage/index.tsx:121
 msgid "Discard my edits"
 msgstr "Ignorer mes modifications"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:54
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:72
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:80
 msgid "Restore my edits"
 msgstr "Restaurer mes modifications"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:127
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:183
 msgid "Saved in this browser only. Retrying…"
 msgstr "Enregistré uniquement dans ce navigateur. Nouvelle tentative…"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:125
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:181
 msgid "Your unsaved edits were restored."
 msgstr "Vos modifications non enregistrées ont été restaurées."
 
@@ -14337,6 +14364,7 @@ msgid "Last recorded value was <value>%{value}</value>."
 msgstr "La dernière valeur enregistrée était <value>%{value}</value>."
 
 #.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:125
 #: ../turboui/src/ResourceHub/DraftNodesList.tsx:47
 msgid "Last saved <date/>"
 msgstr "Dernier enregistrement le <date/>"
@@ -24184,7 +24212,7 @@ msgid "Unsupported PKCE Method"
 msgstr "Méthode PKCE non prise en charge"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:28
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:37
 #: ../turboui/src/DocumentVersionComparisonPage/ComparisonPanel.tsx:180
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:104
 #: ../turboui/src/RichContentDiff/index.tsx:310

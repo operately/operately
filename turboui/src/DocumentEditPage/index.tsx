@@ -41,7 +41,6 @@ export function DocumentEditPage(props: DocumentEditPageNS.Props) {
   });
 
   function handleDiscard() {
-    // Form cancellation resets the fields to the restored copy, which would autosave it again.
     recovery.session?.discard();
     navigate(props.cancelLink);
   }

@@ -1,35 +1,46 @@
+import type { FormattedTimePreferences } from "../FormattedTime";
 import type { DocumentEditPage } from "./types";
 
 type Values = DocumentEditPage.Values;
-type ServerCopy = { snapshot: string | null; revision: string | null };
+type ServerCopy = { snapshot: string | null; revision: string | null; updatedAt: string | null };
 type SaveResult = { revision: string | null } | { conflict: ServerCopy | null };
 
 export interface DocumentRecovery extends ServerCopy {
   key: string;
   base: string;
+  formattedTimePreferences: FormattedTimePreferences;
   readFailed?: boolean;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
   save: (snapshot: string | null, revision: string | null) => Promise<SaveResult>;
 }
 
-type Conflict = {
-  source: "browser" | "server";
+type RecoveryCopy = {
+  base: string;
   values: Values;
+  revision: string | null;
+  updatedAt: string | null;
+};
+
+type RecoveryPrompt = {
+  source: "browser" | "server";
+  copy: RecoveryCopy;
   // Only private-copy conflicts have an alternative. A null copy is no longer available.
-  otherCopy?: ReturnType<typeof decode>;
+  otherCopy?: RecoveryCopy | null;
 };
 
 type Status = "idle" | "restored" | "saving" | "saved" | "local" | "failed";
 
-function decode(raw: string | null) {
+function decode(raw: string | null, updatedAt?: string | null): RecoveryCopy | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
     if (typeof parsed?.title !== "string" || parsed.content?.type !== "doc" || !Array.isArray(parsed.content.content)) {
       return null;
     }
+    const savedAt = updatedAt ?? parsed.updatedAt;
     return {
       base: parsed.base,
+      updatedAt: typeof savedAt === "string" && Number.isFinite(Date.parse(savedAt)) ? savedAt : null,
       revision: typeof parsed.revision === "string" ? parsed.revision : null,
       values: { title: parsed.title, content: parsed.content },
     };
@@ -39,13 +50,13 @@ function decode(raw: string | null) {
 }
 
 export class RecoverySession {
-  readonly initial: Values;
-  conflict: Conflict | null = null;
+  prompt: RecoveryPrompt | null = null;
   private readonly key: string;
   private readonly originalSnapshot: string;
   private revision: string | null;
   private local: string | null = null;
   private latest: string;
+  private editedAt: string | null = null;
   private pending: string | null | undefined;
   private saving = false;
   private uploading = false;
@@ -58,9 +69,10 @@ export class RecoverySession {
   constructor(
     private options: DocumentRecovery,
     private original: Values,
-    private onConflict?: (conflict: Conflict) => void,
+    private onPrompt?: (prompt: RecoveryPrompt) => void,
   ) {
     this.originalSnapshot = this.encode(original);
+    this.latest = this.originalSnapshot;
     this.key = "operately:document-recovery:" + options.key;
     try {
       this.local = this.storage.getItem(this.key);
@@ -69,18 +81,14 @@ export class RecoverySession {
     }
 
     const browser = decode(this.local);
-    const server = decode(options.snapshot);
+    const server = decode(options.snapshot, options.updatedAt);
     this.revision = options.readFailed ? (browser?.revision ?? null) : options.revision;
-    const recovered = browser ?? server;
-    if (browser && !options.readFailed && browser.revision !== options.revision) {
-      this.conflict = { source: "browser", values: browser.values, otherCopy: server };
-    } else if (recovered && recovered.base !== options.base) {
-      this.conflict = { source: browser ? "browser" : "server", values: recovered.values };
+    if (browser) {
+      const changedElsewhere = !options.readFailed && browser.revision !== options.revision;
+      this.prompt = { source: "browser", copy: browser, otherCopy: changedElsewhere ? server : undefined };
+    } else if (server) {
+      this.prompt = { source: "server", copy: server };
     }
-    this.initial = recovered && !this.conflict ? recovered.values : original;
-    this.latest = this.encode(this.initial);
-    if (recovered && !this.conflict) this.status = "restored";
-    if (browser && !this.conflict && this.latest !== options.snapshot) this.pending = this.latest;
   }
 
   private get storage() {
@@ -102,17 +110,17 @@ export class RecoverySession {
     const previousRevision = this.revision;
     this.options = options;
     this.revision = options.revision;
-    const server = decode(options.snapshot);
-    const browser = this.conflict?.values ?? decode(this.pending ?? null)?.values;
+    const server = decode(options.snapshot, options.updatedAt);
+    const browser = this.prompt?.copy ?? decode(this.pending ?? null, this.editedAt);
     if (server && !browser) {
-      this.conflict = { source: "server", values: server.values };
+      this.prompt = { source: "server", copy: server };
     } else if (browser && previousRevision !== options.revision) {
-      this.conflict = { source: "browser", values: browser, otherCopy: server };
+      this.prompt = { source: "browser", copy: browser, otherCopy: server };
     }
 
-    if (this.conflict) {
+    if (this.prompt) {
       this.pending = undefined;
-      this.onConflict?.(this.conflict);
+      this.onPrompt?.(this.prompt);
     } else if (this.pending) {
       this.queue(this.pending);
     }
@@ -154,6 +162,7 @@ export class RecoverySession {
     const snapshot = this.encode(values);
     if (snapshot !== this.latest) {
       this.latest = snapshot;
+      this.editedAt = new Date().toISOString();
       if (snapshot === this.originalSnapshot) this.discard();
       else this.queue(snapshot);
     }
@@ -172,7 +181,7 @@ export class RecoverySession {
         this.storage.removeItem(this.key);
         this.local = null;
       } else {
-        const raw = JSON.stringify({ ...JSON.parse(snapshot), revision: this.revision });
+        const raw = JSON.stringify({ ...JSON.parse(snapshot), revision: this.revision, updatedAt: this.editedAt });
         this.storage.setItem(this.key, raw);
         this.local = raw;
       }
@@ -194,21 +203,25 @@ export class RecoverySession {
     if (this.timer === undefined) this.timer = window.setTimeout(this.flush, 2000);
   }
 
-  resolveConflict(restore: boolean): Values | null {
-    const conflict = this.conflict;
-    if (!conflict) return null;
-    const alternative = conflict.otherCopy;
-    this.conflict = null;
+  resolvePrompt(restore: boolean): Values | null {
+    if (!this.prompt) return null;
+    const { copy, source, otherCopy: alternative } = this.prompt;
+    this.prompt = null;
 
     if (restore) {
-      this.latest = this.encode(conflict.values);
-      if (this.latest === this.options.snapshot) {
+      this.latest = this.encode(copy.values);
+      this.editedAt = copy.updatedAt;
+      if (this.latest === this.options.snapshot || (source === "server" && copy.base === this.options.base)) {
         this.writeLocal(null);
-        this.setStatus("restored");
+      } else if (alternative === undefined && copy.base === this.options.base) {
+        // Resume the browser's pending autosave when the editor mounts.
+        this.pending = this.latest;
       } else {
         this.queue(this.latest);
+        return copy.values;
       }
-      return conflict.values;
+      this.setStatus("restored");
+      return copy.values;
     }
 
     if (alternative !== undefined) {
@@ -223,7 +236,7 @@ export class RecoverySession {
         return this.original;
       }
       if (alternative.base !== this.options.base) {
-        this.conflict = { source: "server", values: alternative.values };
+        this.prompt = { source: "server", copy: alternative };
         return null;
       }
       this.latest = this.encode(alternative.values);
@@ -272,7 +285,7 @@ export class RecoverySession {
   private flush = async () => {
     window.clearTimeout(this.timer);
     this.timer = undefined;
-    if (this.waitingForRead || this.deferredRead || this.conflict || this.saving || this.pending === undefined) return;
+    if (this.waitingForRead || this.deferredRead || this.prompt || this.saving || this.pending === undefined) return;
 
     const snapshot = this.pending;
     this.pending = undefined;
