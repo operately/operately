@@ -8,63 +8,107 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
-msgid "Edits in this browser"
-msgstr "Alterações neste navegador"
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:62
+msgid "Restore your unsaved edits?"
+msgstr "Restaurar suas alterações não salvas?"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
-msgid "Private edits on the server"
-msgstr "Alterações privadas no servidor"
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:112
+msgid "Saved in this browser <date/>"
+msgstr "Salvo neste navegador <date/>"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:39
-msgid "Restoring these edits replaces your private server copy. Discarding them keeps the server copy."
-msgstr "Restaurar estas alterações substitui sua cópia privada no servidor. Descartá-las preserva a cópia no servidor."
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:117
+msgid "Saved on the server <date/>"
+msgstr "Salvo no servidor <date/>"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:68
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:70
+msgid "You have unsaved edits to “%{title}”."
+msgstr "Você tem alterações não salvas em “%{title}”."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:64
+msgid "You last edited “%{title}” <date/>. Would you like to continue where you left off?"
+msgstr "Você editou “%{title}” pela última vez <date/>. Quer continuar de onde parou?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:43
+msgid "Another tab or browser autosaved a different version of “%{title}”. You can only keep one."
+msgstr "Outra versão de “%{title}” foi salva automaticamente em outra aba ou em outro navegador. Você só pode manter uma delas."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:46
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:55
+msgid "Keep current edits"
+msgstr "Manter alterações atuais"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:53
+msgid "Keep your edits?"
+msgstr "Manter suas alterações?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:78
+msgid "Restore your edits?"
+msgstr "Restaurar suas alterações?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:54
+msgid "The autosaved version of “%{title}” is no longer available."
+msgstr "A versão de “%{title}” salva automaticamente não está mais disponível."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:47
+msgid "Use autosaved edits"
+msgstr "Usar alterações salvas automaticamente"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:42
+msgid "Which edits do you want to keep?"
+msgstr "Quais alterações você quer manter?"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:79
+msgid "“%{title}” has changed since your last edit. You can review your edits before saving."
+msgstr "“%{title}” mudou desde a sua última edição. Você pode revisar suas alterações antes de salvar."
+
+#.elixir
+#: lib/operately_web/api/documents/save_recovery.ex:42
+msgid "Your private copy changed elsewhere."
+msgstr "Sua cópia privada foi alterada em outro lugar."
+
+#~ #.frontend
+#~ #: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:39
+#~ msgid "Restoring these edits replaces your private server copy. Discarding them keeps the server copy."
+#~ msgstr "Restaurar estas alterações substitui sua cópia privada no servidor. Descartá-las preserva a cópia no servidor."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:185
 msgid "Autosave unavailable. Copy your work before leaving this page."
 msgstr "O salvamento automático está indisponível. Copie seu trabalho antes de sair desta página."
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
-#: ../turboui/src/DocumentEditPage/index.tsx:111
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:56
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:73
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:81
+#: ../turboui/src/DocumentEditPage/index.tsx:121
 msgid "Discard my edits"
 msgstr "Descartar minhas alterações"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:75
-msgid "Private copy saved."
-msgstr "Cópia privada salva."
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:32
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:72
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:80
 msgid "Restore my edits"
 msgstr "Restaurar minhas alterações"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:76
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:183
 msgid "Saved in this browser only. Retrying…"
 msgstr "Salvo apenas neste navegador. Tentando novamente…"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:74
-msgid "Saving a private copy…"
-msgstr "Salvando uma cópia privada…"
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:29
-msgid "This document changed after your last edit. Restoring your edits will replace the text in this editor."
-msgstr "Este documento mudou após sua última edição. Restaurar suas alterações substituirá o texto neste editor."
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:72
-msgid "Your edits will be autosaved privately."
-msgstr "Suas alterações serão salvas automaticamente em uma cópia privada."
-
-#.frontend
-#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:73
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:181
 msgid "Your unsaved edits were restored."
 msgstr "Suas alterações não salvas foram restauradas."
 
@@ -7875,7 +7919,7 @@ msgstr "Não pode ser a mesma pessoa que o champion"
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:114
 #: ../turboui/src/DateField/components/ActionButtons.tsx:23
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
-#: ../turboui/src/DocumentEditPage/index.tsx:98
+#: ../turboui/src/DocumentEditPage/index.tsx:121
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:143
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:155
 #: ../turboui/src/Forms/Submit.tsx:24
@@ -7930,7 +7974,7 @@ msgstr "Não pode ser a mesma pessoa que o champion"
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:75
 #: ../turboui/src/TemplateProjectPage/MilestoneFormModal.tsx:82
 #: ../turboui/src/TemplateProjectPage/TemplateMoveResourceModal.tsx:63
-#: ../turboui/src/WorkMap/components/AddItemModal.tsx:183
+#: ../turboui/src/WorkMap/components/AddItemModal.tsx:218
 #: ../turboui/src/WorkMapV2/AddKpiModal.tsx:125
 #: ../turboui/src/WorkMapV2/Organize.tsx:163
 #: assets/js/features/goals/GoalTargetsV2/EditTargetCard.tsx:114
@@ -8726,11 +8770,11 @@ msgstr "Host do cliente"
 #: ../turboui/src/AccountApiTokensPage/index.tsx:197
 #: ../turboui/src/BillingLimitGuidanceNotice/index.tsx:63
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/LegacyModal.tsx:66
-#: ../turboui/src/Modal/index.tsx:151
-#: ../turboui/src/Reactions/index.tsx:958
-#: ../turboui/src/RichEditor/components/MarkdownHelp.tsx:93
-#: ../turboui/src/SlideIn/index.tsx:129
-#: ../turboui/src/SlideIn/index.tsx:131
+#: ../turboui/src/Modal/index.tsx:152
+#: ../turboui/src/Reactions/index.tsx:1049
+#: ../turboui/src/RichEditor/components/MarkdownHelp.tsx:91
+#: ../turboui/src/SlideIn/index.tsx:133
+#: ../turboui/src/SlideIn/index.tsx:135
 #: ../turboui/src/Subscriptions/components/SubscribersSelectorModal.tsx:134
 #: ../turboui/src/TaskBoard/KanbanView/DeleteStatusModal.tsx:55
 msgid "Close"
@@ -9451,8 +9495,8 @@ msgid "Content does not contain \"%{query}\""
 msgstr "O conteúdo não contém \"%{query}\""
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/index.tsx:29
-#: ../turboui/src/NewDocumentPage/index.tsx:64
+#: ../turboui/src/DocumentEditPage/index.tsx:31
+#: ../turboui/src/NewDocumentPage/index.tsx:69
 msgid "Content is required"
 msgstr "O conteúdo é obrigatório"
 
@@ -9981,7 +10025,7 @@ msgid "Create and manage tokens for programmatic access"
 msgstr "Crie e gerencie tokens para acesso por código"
 
 #.frontend
-#: ../turboui/src/NewDocumentPage/index.tsx:103
+#: ../turboui/src/NewDocumentPage/index.tsx:117
 msgid "Create document"
 msgstr "Criar documento"
 
@@ -14624,6 +14668,7 @@ msgid "Last recorded value was <value>%{value}</value>."
 msgstr "O último valor registrado foi <value>%{value}</value>."
 
 #.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:125
 #: ../turboui/src/ResourceHub/DraftNodesList.tsx:47
 msgid "Last saved <date/>"
 msgstr "Salvo pela última vez em <date/>"
@@ -17339,7 +17384,7 @@ msgid "Or, <cancel>Cancel</cancel> or <discard>Discard draft</discard>"
 msgstr "Ou <cancel>Cancelar</cancel> ou <discard>Descartar rascunho</discard>"
 
 #.frontend
-#: ../turboui/src/NewDocumentPage/index.tsx:146
+#: ../turboui/src/NewDocumentPage/index.tsx:171
 msgid "Or, <discard>Discard this document</discard>"
 msgstr "Ou <discard>Descartar este documento</discard>"
 
@@ -18703,7 +18748,7 @@ msgstr "Publicar"
 
 #.frontend
 #: ../turboui/src/DiscussionEditPage/index.tsx:62
-#: ../turboui/src/DocumentEditPage/index.tsx:92
+#: ../turboui/src/DocumentEditPage/index.tsx:114
 msgid "Publish Now"
 msgstr "Publicar agora"
 
@@ -20255,13 +20300,13 @@ msgstr "Salvar"
 
 #.frontend
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:155
-#: ../turboui/src/AccountSettingsPage/index.tsx:92
-#: ../turboui/src/CommentSection/CommentItem.tsx:401
+#: ../turboui/src/AccountSettingsPage/index.tsx:99
+#: ../turboui/src/CommentSection/CommentItem.tsx:315
 #: ../turboui/src/DiscussionEditPage/index.tsx:53
 #: ../turboui/src/DiscussionEditPage/index.tsx:63
 #: ../turboui/src/DiscussionEditPage/index.tsx:88
-#: ../turboui/src/DocumentEditPage/index.tsx:85
-#: ../turboui/src/ProfileEditPage/index.tsx:173
+#: ../turboui/src/DocumentEditPage/index.tsx:106
+#: ../turboui/src/ProfileEditPage/index.tsx:181
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:446
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:456
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:133
@@ -20283,7 +20328,7 @@ msgstr "Salvar anotação"
 #: ../turboui/src/DiscussionEditPage/index.tsx:78
 #: ../turboui/src/DiscussionEditPage/index.tsx:88
 #: ../turboui/src/NewDiscussionPage/index.tsx:44
-#: ../turboui/src/NewDocumentPage/index.tsx:138
+#: ../turboui/src/NewDocumentPage/index.tsx:163
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:428
 #: ../turboui/src/ProjectCheckInFormPage/index.tsx:474
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:120
@@ -24153,19 +24198,19 @@ msgid "Title in the company"
 msgstr "Cargo na empresa"
 
 #.frontend
-#: ../turboui/src/DocumentEditPage/index.tsx:26
+#: ../turboui/src/DocumentEditPage/index.tsx:28
 #: ../turboui/src/FileEditPage/index.tsx:24
 #: ../turboui/src/LinkEditPage/index.tsx:24
 #: ../turboui/src/LinkNewPage/index.tsx:28
-#: ../turboui/src/NewDocumentPage/index.tsx:61
+#: ../turboui/src/NewDocumentPage/index.tsx:66
 msgid "Title is required"
 msgstr "O cargo é obrigatório"
 
 #.frontend
 #: ../turboui/src/DiscussionForm/index.tsx:64
-#: ../turboui/src/DocumentEditPage/index.tsx:49
+#: ../turboui/src/DocumentEditPage/index.tsx:63
 #: ../turboui/src/FileEditPage/index.tsx:43
-#: ../turboui/src/NewDocumentPage/index.tsx:82
+#: ../turboui/src/NewDocumentPage/index.tsx:93
 #: ../turboui/src/TemplateDiscussionForm/index.tsx:51
 msgid "Title..."
 msgstr "Título..."
@@ -24701,6 +24746,7 @@ msgid "Unsupported PKCE Method"
 msgstr "Método PKCE incompatível"
 
 #.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:37
 #: ../turboui/src/DocumentVersionComparisonPage/ComparisonPanel.tsx:180
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:104
 #: ../turboui/src/RichContentDiff/index.tsx:310
@@ -26084,9 +26130,9 @@ msgstr "Anote os próximos passos..."
 
 #.frontend
 #: ../turboui/src/DiscussionEditPage/index.tsx:44
-#: ../turboui/src/DocumentEditPage/index.tsx:54
-#: ../turboui/src/FileEditPage/index.tsx:47
-#: ../turboui/src/NewDocumentPage/index.tsx:87
+#: ../turboui/src/DocumentEditPage/index.tsx:71
+#: ../turboui/src/FileEditPage/index.tsx:48
+#: ../turboui/src/NewDocumentPage/index.tsx:100
 #: assets/js/features/goals/GoalCheckIn/Form.tsx:378
 #: assets/js/pages/GoalReopenPage/useForm.tsx:23
 #: assets/js/pages/ProjectPausePage/Form.tsx:60

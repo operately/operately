@@ -1,29 +1,46 @@
+import type { FormattedTimePreferences } from "../FormattedTime";
 import type { DocumentEditPage } from "./types";
 
 type Values = DocumentEditPage.Values;
-export interface DocumentRecovery {
+type ServerCopy = { snapshot: string | null; revision: string | null; updatedAt: string | null };
+type SaveResult = { revision: string | null } | { conflict: ServerCopy | null };
+
+export interface DocumentRecovery extends ServerCopy {
   key: string;
   base: string;
-  snapshot: string | null;
+  formattedTimePreferences: FormattedTimePreferences;
   readFailed?: boolean;
   storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
-  revision: string | null;
-  save: (snapshot: string | null, revision: string | null) => Promise<string | null>;
+  save: (snapshot: string | null, revision: string | null) => Promise<SaveResult>;
 }
 
-type Conflict = { source: "browser" | "server"; values: Values };
+type RecoveryCopy = {
+  base: string;
+  values: Values;
+  revision: string | null;
+  updatedAt: string | null;
+};
+
+type RecoveryPrompt = {
+  source: "browser" | "server";
+  copy: RecoveryCopy;
+  // Only private-copy conflicts have an alternative. A null copy is no longer available.
+  otherCopy?: RecoveryCopy | null;
+};
 
 type Status = "idle" | "restored" | "saving" | "saved" | "local" | "failed";
 
-function decode(raw: string | null) {
+function decode(raw: string | null, updatedAt?: string | null): RecoveryCopy | null {
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
     if (typeof parsed?.title !== "string" || parsed.content?.type !== "doc" || !Array.isArray(parsed.content.content)) {
       return null;
     }
+    const savedAt = updatedAt ?? parsed.updatedAt;
     return {
       base: parsed.base,
+      updatedAt: typeof savedAt === "string" && Number.isFinite(Date.parse(savedAt)) ? savedAt : null,
       revision: typeof parsed.revision === "string" ? parsed.revision : null,
       values: { title: parsed.title, content: parsed.content },
     };
@@ -33,16 +50,17 @@ function decode(raw: string | null) {
 }
 
 export class RecoverySession {
-  readonly initial: Values;
-  conflict: Conflict | null = null;
+  prompt: RecoveryPrompt | null = null;
   private readonly key: string;
-  private serverAlternative: ReturnType<typeof decode> = null;
   private readonly originalSnapshot: string;
   private revision: string | null;
   private local: string | null = null;
   private latest: string;
+  private editedAt: string | null = null;
   private pending: string | null | undefined;
   private saving = false;
+  private uploading = false;
+  private deferredRead?: DocumentRecovery;
   private storedLocally = false;
   private timer?: number;
   private status: Status = "idle";
@@ -51,8 +69,10 @@ export class RecoverySession {
   constructor(
     private options: DocumentRecovery,
     private original: Values,
+    private onPrompt?: (prompt: RecoveryPrompt) => void,
   ) {
     this.originalSnapshot = this.encode(original);
+    this.latest = this.originalSnapshot;
     this.key = "operately:document-recovery:" + options.key;
     try {
       this.local = this.storage.getItem(this.key);
@@ -61,51 +81,49 @@ export class RecoverySession {
     }
 
     const browser = decode(this.local);
-    const server = decode(options.snapshot);
+    const server = decode(options.snapshot, options.updatedAt);
     this.revision = options.readFailed ? (browser?.revision ?? null) : options.revision;
-    const recovered = browser ?? server;
-    if (browser && server && browser.revision !== options.revision) this.serverAlternative = server;
-    if (recovered && (recovered.base !== options.base || this.serverAlternative)) {
-      this.conflict = { source: browser ? "browser" : "server", values: recovered.values };
+    if (browser) {
+      const changedElsewhere = !options.readFailed && browser.revision !== options.revision;
+      this.prompt = { source: "browser", copy: browser, otherCopy: changedElsewhere ? server : undefined };
+    } else if (server) {
+      this.prompt = { source: "server", copy: server };
     }
-    this.initial = recovered && !this.conflict ? recovered.values : original;
-    this.latest = this.encode(this.initial);
-    if (recovered) this.status = "restored";
-    if (browser && !this.conflict && this.latest !== options.snapshot) this.pending = this.latest;
   }
 
   private get storage() {
     return this.options.storage ?? window.localStorage;
   }
 
-  get hasServerAlternative() {
-    return this.serverAlternative !== null;
-  }
-
   get waitingForRead() {
     return this.options.readFailed === true;
   }
 
-  // The editor may already contain work when a failed initial read finally succeeds.
+  // The editor may already contain work when the initial read or a conflict refresh finishes.
   reconnect(options: DocumentRecovery) {
+    // The prompt unmounts the editor. Let it finish adding any attachments first.
+    if (this.uploading) {
+      this.deferredRead = options;
+      return;
+    }
+
     const previousRevision = this.revision;
     this.options = options;
     this.revision = options.revision;
-    const server = decode(options.snapshot);
-    const browser = this.conflict?.values ?? decode(this.pending ?? null)?.values;
+    const server = decode(options.snapshot, options.updatedAt);
+    const browser = this.prompt?.copy ?? decode(this.pending ?? null, this.editedAt);
     if (server && !browser) {
-      this.conflict = { source: "server", values: server.values };
-    } else if (server && browser && previousRevision !== options.revision) {
-      this.serverAlternative = server;
-      this.conflict = { source: "browser", values: browser };
+      this.prompt = { source: "server", copy: server };
+    } else if (browser && previousRevision !== options.revision) {
+      this.prompt = { source: "browser", copy: browser, otherCopy: server };
     }
 
-    if (this.conflict) {
+    if (this.prompt) {
       this.pending = undefined;
+      this.onPrompt?.(this.prompt);
     } else if (this.pending) {
       this.queue(this.pending);
     }
-    return this.conflict;
   }
 
   subscribe = (listener: () => void) => {
@@ -139,15 +157,20 @@ export class RecoverySession {
     });
   }
 
-  update(values: Values) {
+  update(values: Values, uploading = false) {
+    this.uploading = uploading;
     const snapshot = this.encode(values);
-    if (snapshot === this.latest) return;
-    this.latest = snapshot;
-    if (snapshot === this.originalSnapshot) {
-      this.discard();
-      return;
+    if (snapshot !== this.latest) {
+      this.latest = snapshot;
+      this.editedAt = new Date().toISOString();
+      if (snapshot === this.originalSnapshot) this.discard();
+      else this.queue(snapshot);
     }
-    this.queue(snapshot);
+
+    if (!uploading && this.deferredRead) {
+      this.reconnect(this.deferredRead);
+      this.deferredRead = undefined;
+    }
   }
 
   private writeLocal(snapshot: string | null) {
@@ -158,7 +181,7 @@ export class RecoverySession {
         this.storage.removeItem(this.key);
         this.local = null;
       } else {
-        const raw = JSON.stringify({ ...JSON.parse(snapshot), revision: this.revision });
+        const raw = JSON.stringify({ ...JSON.parse(snapshot), revision: this.revision, updatedAt: this.editedAt });
         this.storage.setItem(this.key, raw);
         this.local = raw;
       }
@@ -180,30 +203,40 @@ export class RecoverySession {
     if (this.timer === undefined) this.timer = window.setTimeout(this.flush, 2000);
   }
 
-  resolveConflict(restore: boolean): Values | null {
-    const conflict = this.conflict;
-    if (!conflict) return null;
-    const alternative = this.serverAlternative;
-    this.conflict = null;
-    this.serverAlternative = null;
+  resolvePrompt(restore: boolean): Values | null {
+    if (!this.prompt) return null;
+    const { copy, source, otherCopy: alternative } = this.prompt;
+    this.prompt = null;
 
     if (restore) {
-      this.latest = this.encode(conflict.values);
-      if (this.latest === this.options.snapshot) {
+      this.latest = this.encode(copy.values);
+      this.editedAt = copy.updatedAt;
+      if (this.latest === this.options.snapshot || (source === "server" && copy.base === this.options.base)) {
         this.writeLocal(null);
-        this.setStatus("restored");
+      } else if (alternative === undefined && copy.base === this.options.base) {
+        // Resume the browser's pending autosave when the editor mounts.
+        this.pending = this.latest;
       } else {
         this.queue(this.latest);
+        return copy.values;
       }
-      return conflict.values;
+      this.setStatus("restored");
+      return copy.values;
     }
 
-    if (alternative) {
+    if (alternative !== undefined) {
       // The first discard applies only to the browser copy. A server copy
       // from an older document version needs its own decision.
       this.writeLocal(null);
+      if (!alternative) {
+        // Later edits or cleanup must not target a revision we could not read.
+        this.revision = null;
+        this.latest = this.originalSnapshot;
+        this.setStatus("idle");
+        return this.original;
+      }
       if (alternative.base !== this.options.base) {
-        this.conflict = { source: "server", values: alternative.values };
+        this.prompt = { source: "server", copy: alternative };
         return null;
       }
       this.latest = this.encode(alternative.values);
@@ -230,11 +263,29 @@ export class RecoverySession {
     void this.flush();
   };
 
+  private handleStaleRevision(snapshot: string | null, latest: ServerCopy | null) {
+    // The user may have typed more or discarded the edits while the request was in flight.
+    if (this.pending === undefined) this.pending = snapshot;
+    if (this.pending === null) {
+      // A discard only applies to the rejected revision. Never retry it against the new one.
+      this.pending = undefined;
+      this.setStatus("idle");
+      return;
+    }
+
+    if (!latest) {
+      this.options = { ...this.options, readFailed: true };
+      this.setStatus(this.storedLocally ? "local" : "failed");
+      return;
+    }
+    this.reconnect({ ...this.options, ...latest });
+  }
+
   // Only one request can own the current revision, including final cleanup.
   private flush = async () => {
     window.clearTimeout(this.timer);
     this.timer = undefined;
-    if (this.waitingForRead || this.conflict || this.saving || this.pending === undefined) return;
+    if (this.waitingForRead || this.deferredRead || this.prompt || this.saving || this.pending === undefined) return;
 
     const snapshot = this.pending;
     this.pending = undefined;
@@ -244,7 +295,12 @@ export class RecoverySession {
     }
     this.saving = true;
     try {
-      this.revision = await this.options.save(snapshot, this.revision);
+      const result = await this.options.save(snapshot, this.revision);
+      if ("conflict" in result) {
+        this.handleStaleRevision(snapshot, result.conflict);
+        return;
+      }
+      this.revision = result.revision;
       if (this.pending === undefined) {
         this.writeLocal(null);
         this.setStatus(snapshot === null ? "idle" : "saved");
