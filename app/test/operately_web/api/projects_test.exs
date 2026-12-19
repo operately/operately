@@ -1222,6 +1222,25 @@ defmodule OperatelyWeb.Api.ProjectsTest do
       assert updated_project.goal_id == ctx.parent_goal.id
     end
 
+    test "the project and its completed tasks stay searchable when the parent goal changes", ctx do
+      ctx =
+        ctx
+        |> Factory.add_goal(:parent_goal, :engineering)
+        |> Factory.add_project_task(:task, :milestone, name: "Review Notion access", closed_at: NaiveDateTime.utc_now(:second))
+        |> Factory.log_in_person(:creator)
+
+      assert {:ok, _} = SourceIndexer.sync("task", ctx.task.id)
+
+      assert {200, %{success: true}} = mutation(ctx.conn, [:projects, :update_parent_goal], %{
+        project_id: Paths.project_id(ctx.project),
+        goal_id: Paths.goal_id(ctx.parent_goal)
+      })
+
+      assert [%{id: task_id, state: :completed}] = Operately.Search.search_company(ctx.creator, "notion")
+      assert task_id == ctx.task.id
+      assert Enum.any?(Operately.Search.search_company(ctx.creator, ctx.project.name), &(&1.id == ctx.project.id))
+    end
+
     test "it clears the parent goal when goal_id is null", ctx do
       ctx =
         ctx

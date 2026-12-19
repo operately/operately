@@ -3,7 +3,6 @@ defmodule Operately.Features.SpaceKanban.NotificationUpdatesTest do
   @moduletag login_as: :creator
 
   alias Operately.Support.Features.SpaceKanbanSteps, as: Steps
-  alias Operately.Support.Time
 
   setup ctx, do: Steps.setup(ctx)
 
@@ -39,7 +38,7 @@ defmodule Operately.Features.SpaceKanban.NotificationUpdatesTest do
     |> Steps.assert_description_change_mentioned_email_sent(to: :teammate, task_name: ctx.task.name)
   end
 
-  feature "updating task description for assigned person sends notification with 'updated' subject", ctx do
+  feature "editing a task description without mentions does not notify the assignee", ctx do
     assignee_name = ctx.teammate.full_name
 
     ctx
@@ -54,7 +53,6 @@ defmodule Operately.Features.SpaceKanban.NotificationUpdatesTest do
       title: "updated the description of #{ctx.task.name}",
       long_title: "updated the description of #{ctx.task.name} in #{ctx.space.name}"
     )
-    |> Steps.assert_description_change_notification_sent(to: :teammate, task_name: ctx.task.name)
-    |> Steps.assert_description_change_updated_email_sent(to: :teammate, task_name: ctx.task.name)
+    |> Steps.assert_assignee_notified_only_of_assignment()
   end
 end

@@ -58,7 +58,7 @@ operately companies get_work_map
 
 ## Current CLI Shape
 
-The current bundled API catalog exposes **268 endpoint commands** across **12 namespaces**:
+The current bundled API catalog exposes **274 endpoint commands** across **12 namespaces**:
 
 - `comments`
 - `companies`
