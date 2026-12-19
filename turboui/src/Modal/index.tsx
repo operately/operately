@@ -15,9 +15,9 @@ export interface ModalProps {
   isOpen: boolean;
 
   /**
-   * Called when the modal should close
+   * Pass null when the user must choose an action to close the modal.
    */
-  onClose: () => void;
+  onClose: (() => void) | null;
 
   /**
    * Title to display in the modal header
@@ -76,7 +76,7 @@ export function Modal({
   const embedding = useEmbedding();
   const overlayRef = React.useRef<HTMLDivElement>(null);
   useFocusTrap(overlayRef, mounted && isOpen && trapFocus && !embedding);
-  useEmbeddedOverlay(mounted && isOpen, onClose, overlayRef);
+  useEmbeddedOverlay(mounted && isOpen, () => onClose?.(), overlayRef);
 
   // Handle mounting the modal in the DOM
   useEffect(() => {
@@ -89,7 +89,7 @@ export function Modal({
       // Handle ESC key to close the modal
       const handleEsc = (event: KeyboardEvent) => {
         if (event.key === "Escape" && !event.defaultPrevented) {
-          onClose();
+          onClose?.();
         }
       };
 
@@ -108,7 +108,7 @@ export function Modal({
   // rely on click events reaching the document to detect outside dismiss.
   const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (closeOnBackdropClick && e.target === e.currentTarget) {
-      onClose();
+      onClose?.();
     }
   };
 
@@ -145,13 +145,15 @@ export function Modal({
             <h2 id={titleId} className="text-lg font-semibold text-content-accent">
               {title}
             </h2>
-            <button
-              onClick={onClose}
-              className="text-content-subtle hover:text-content-base transition-colors p-1 rounded-full hover:bg-surface-highlight"
-              aria-label={translationText(t("Close"))}
-            >
-              <IconX size={20} />
-            </button>
+            {onClose && (
+              <button
+                onClick={onClose}
+                className="text-content-subtle hover:text-content-base transition-colors p-1 rounded-full hover:bg-surface-highlight"
+                aria-label={translationText(t("Close"))}
+              >
+                <IconX size={20} />
+              </button>
+            )}
           </div>
         )}
 

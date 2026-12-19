@@ -63,7 +63,13 @@ export function FormattedTime(props: FormattedTimeProps): JSX.Element {
     case "relative":
     case "relative-compact":
       return (
-        <RelativeTime time={parsedTime} locale={locale} timezone={timezone} compact={format === "relative-compact"} />
+        <RelativeTime
+          time={parsedTime}
+          locale={locale}
+          timezone={timezone}
+          timeFormat={timeFormat}
+          compact={format === "relative-compact"}
+        />
       );
     case "relative-time-or-date":
       return <RelativeTimeOrDate time={parsedTime} locale={locale} timezone={timezone} />;

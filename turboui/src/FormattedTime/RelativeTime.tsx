@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
+import { formatTime, type TimeFormat } from "../utils/formatting";
 import { useRenderInterval } from "./useRenderInterval";
 import { useWindowSizeBiggerOrEqualTo } from "../utils/useWindowSizeBreakpoint";
 import { Tooltip } from "../Tooltip";
@@ -9,6 +10,7 @@ interface RelativeTimeProps {
   time: Date;
   locale: string;
   timezone?: string;
+  timeFormat?: TimeFormat;
   compact?: boolean;
 }
 
@@ -16,6 +18,7 @@ export default function RelativeTime({
   time,
   locale,
   compact,
+  timeFormat,
   timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
 }: RelativeTimeProps): JSX.Element {
   const { t } = useTranslation();
@@ -32,7 +35,7 @@ export default function RelativeTime({
   const months = Math.floor(days / 30);
   const years = Math.floor(days / 365);
 
-  const precision = new Intl.DateTimeFormat(locale, {
+  const precision = formatTime(time, locale, timeFormat, {
     timeZone: timezone,
     weekday: "long",
     year: "numeric",
@@ -40,7 +43,7 @@ export default function RelativeTime({
     day: "numeric",
     hour: "numeric",
     minute: "numeric",
-  }).format(time);
+  });
 
   function formatAgo(count: number, range: Intl.RelativeTimeFormatUnit) {
     if (compact) return new Intl.RelativeTimeFormat(locale, { style: "narrow" }).format(-count, range);
