@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 import { FormattedTime } from "./index";
@@ -59,6 +59,21 @@ describe("FormattedTime", () => {
     );
 
     expect(screen.getByText("5 minutes ago")).toBeInTheDocument();
+  });
+
+  it("uses the selected clock and timezone in the relative time tooltip", () => {
+    render(
+      <FormattedTime
+        {...defaultFormattedTimePreferences}
+        time="2023-12-31T17:30:00Z"
+        timezone="America/Sao_Paulo"
+        timeFormat="hour_24"
+        format="relative"
+      />,
+    );
+
+    fireEvent.focus(screen.getByText("18 hours ago"));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("14:30");
   });
 
   it.each([

@@ -1,5 +1,5 @@
 import type { DocumentRecovery } from "../DocumentEditPage/RecoverySession";
-import { useRecovery, RecoveryStatus } from "../DocumentEditPage/DocumentRecovery";
+import { useRecovery, DocumentAutosave } from "../DocumentEditPage/DocumentRecovery";
 import { Trans, useTranslation } from "react-i18next";
 import React from "react";
 
@@ -76,6 +76,8 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
     },
   });
 
+  const prompt = recovery.prompt(form);
+
   return (
     <Page
       title={props.pageTitle}
@@ -83,28 +85,30 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
       navigation={props.navigation}
       testId={props.testId ?? "new-document-page"}
     >
-      {recovery.prompt(form) ?? (
-        <Forms.Form form={form}>
-          <div className="px-12 py-10">
-            {recovery.session && <RecoveryStatus session={recovery.session} />}
-            <Forms.FieldGroup>
-              <Forms.TitleInput field="title" placeholder={t("Title...")} autoFocus />
+      {prompt}
+      <Forms.Form form={form}>
+        <div className="px-12 py-10">
+          {!prompt && recovery.session && <DocumentAutosave session={recovery.session} />}
+          <Forms.FieldGroup>
+            <Forms.TitleInput readonly={!!prompt} field="title" placeholder={t("Title...")} autoFocus />
 
-              <Forms.RichTextArea
-                localDraftKey={props.recovery ? null : undefined}
-                field="content"
-                richTextHandlers={props.richTextHandlers}
-                placeholder={t("Write here...")}
-                hideBorder
-                showToolbarTopBorder
-                fontSize="text-lg"
-                fontWeight="font-normal"
-                horizontalPadding="px-0"
-                verticalPadding="pt-2"
-              />
-            </Forms.FieldGroup>
-          </div>
+            <Forms.RichTextArea
+              readonly={!!prompt}
+              localDraftKey={props.recovery ? null : undefined}
+              field="content"
+              richTextHandlers={props.richTextHandlers}
+              placeholder={t("Write here...")}
+              hideBorder
+              showToolbarTopBorder
+              fontSize="text-lg"
+              fontWeight="font-normal"
+              horizontalPadding="px-0"
+              verticalPadding="pt-2"
+            />
+          </Forms.FieldGroup>
+        </div>
 
+        {!prompt && (
           <PageFooter className="px-12 py-10">
             <Spacer size={4} />
             {!props.hideSubscriptions && <SubscribersSelector {...props.subscriptions} />}
@@ -123,8 +127,8 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
               hideDraftActions={Boolean(props.hideDraftActions)}
             />
           </PageFooter>
-        </Forms.Form>
-      )}
+        )}
+      </Forms.Form>
     </Page>
   );
 }
