@@ -381,7 +381,7 @@ it("captures text and finished attachments while an upload is pending", async ()
 });
 
 function otherCopy(revision: string) {
-  return { revision, snapshot: JSON.stringify({ base: "1", title: "Other browser", content }) };
+  return { revision, updatedAt: null, snapshot: JSON.stringify({ base: "1", title: "Other browser", content }) };
 }
 
 it("pauses on a stale save and keeps edits typed while the other copy loads", async () => {
@@ -448,6 +448,25 @@ it("waits for a failed conflict read to recover before offering to recreate a re
   fireEvent.click(screen.getByTestId("recovery-restore"));
   await act(() => jest.advanceTimersByTimeAsync(2500));
   expect(save).toHaveBeenLastCalledWith(expect.stringContaining("Local"), null);
+});
+
+it("discards a known copy when the connection returns during an upload", () => {
+  const original = { title: "Before", content };
+  const first = new RecoverySession({ ...recovery, revision: "known" }, original);
+  const close = first.subscribe(() => {});
+  first.update({ title: "Offline", content });
+  close();
+
+  const session = new RecoverySession({ ...recovery, readFailed: true }, original);
+  session.resolvePrompt(true);
+  const unsubscribe = session.subscribe(() => {});
+  session.update({ ...original, title: "More edits" }, true);
+  session.reconnect({ ...recovery, ...otherCopy("known") });
+  session.discard();
+  unsubscribe();
+
+  expect(save).toHaveBeenCalledWith(null, "known");
+  expect(localStorage.length).toBe(0);
 });
 
 it("lets an upload finish before opening a conflict and keeps the completed attachment", async () => {
