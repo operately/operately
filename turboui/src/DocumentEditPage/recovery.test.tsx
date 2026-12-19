@@ -474,6 +474,30 @@ it("discards a known copy when the connection returns during an upload", () => {
   expect(localStorage.length).toBe(0);
 });
 
+it("discards the restored revision when only an upload remains on reconnect", () => {
+  const { session, original, unsubscribe } = restoreOfflineCopy();
+  session.update(original, true);
+  session.reconnect({ ...recovery, ...otherCopy("known") });
+  session.discard();
+  unsubscribe();
+
+  expect(save).toHaveBeenCalledWith(null, "known");
+});
+
+it("preserves a newer server revision when discarding during an upload", async () => {
+  jest.useFakeTimers();
+  save.mockResolvedValueOnce({ conflict: otherCopy("new") });
+  const session = new RecoverySession({ ...recovery, revision: "old" }, { title: "Before", content });
+  const unsubscribe = session.subscribe(() => {});
+  session.update({ title: "Local", content }, true);
+  await jest.advanceTimersByTimeAsync(2500);
+  session.discard();
+  unsubscribe();
+
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(localStorage.length).toBe(0);
+});
+
 it("keeps the editor mounted when only the pending upload differs from the original", async () => {
   jest.useFakeTimers();
   const { session, original, unsubscribe } = restoreOfflineCopy();

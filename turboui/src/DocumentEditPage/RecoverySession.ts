@@ -255,7 +255,15 @@ export class RecoverySession {
 
   discard = () => {
     this.writeLocal(null);
-    if (this.waitingForRead) {
+
+    // Discard can use a completed read without waiting for the upload, but
+    // only if the server still has the revision this editor was working on.
+    if (this.deferredRead && this.deferredRead.revision === this.revision) {
+      this.options = this.deferredRead;
+      this.deferredRead = undefined;
+    }
+
+    if (this.waitingForRead || this.deferredRead) {
       this.pending = undefined;
       this.setStatus("idle");
       return;
