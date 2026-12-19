@@ -101,9 +101,9 @@ export class RecoverySession {
 
   // The editor may already contain work when the initial read or a conflict refresh finishes.
   reconnect(options: DocumentRecovery) {
-    // Only a different revision needs a prompt that would interrupt the upload.
-    // Resume saving or discarding the known copy as soon as we reconnect.
-    if (this.uploading && this.revision !== options.revision) {
+    // Pending edits on the same revision can sync immediately. Otherwise a
+    // recovery prompt could unmount the editor before the upload finishes.
+    if (this.uploading && (!this.pending || this.revision !== options.revision)) {
       this.deferredRead = options;
       return;
     }

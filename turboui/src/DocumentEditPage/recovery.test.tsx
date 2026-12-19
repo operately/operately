@@ -450,7 +450,7 @@ it("waits for a failed conflict read to recover before offering to recreate a re
   expect(save).toHaveBeenLastCalledWith(expect.stringContaining("Local"), null);
 });
 
-it("discards a known copy when the connection returns during an upload", () => {
+function restoreOfflineCopy() {
   const original = { title: "Before", content };
   const first = new RecoverySession({ ...recovery, revision: "known" }, original);
   const close = first.subscribe(() => {});
@@ -460,6 +460,11 @@ it("discards a known copy when the connection returns during an upload", () => {
   const session = new RecoverySession({ ...recovery, readFailed: true }, original);
   session.resolvePrompt(true);
   const unsubscribe = session.subscribe(() => {});
+  return { session, original, unsubscribe };
+}
+
+it("discards a known copy when the connection returns during an upload", () => {
+  const { session, original, unsubscribe } = restoreOfflineCopy();
   session.update({ ...original, title: "More edits" }, true);
   session.reconnect({ ...recovery, ...otherCopy("known") });
   session.discard();
@@ -467,6 +472,24 @@ it("discards a known copy when the connection returns during an upload", () => {
 
   expect(save).toHaveBeenCalledWith(null, "known");
   expect(localStorage.length).toBe(0);
+});
+
+it("keeps the editor mounted when only the pending upload differs from the original", async () => {
+  jest.useFakeTimers();
+  const { session, original, unsubscribe } = restoreOfflineCopy();
+  const withFile = (status: string) => ({
+    ...original,
+    content: { ...content, content: [...content.content, { type: "blob", attrs: { status, id: "file" } }] },
+  });
+  session.update(original);
+  session.update(withFile("uploading"), true);
+  session.reconnect({ ...recovery, ...otherCopy("known") });
+  expect(session.prompt).toBeNull();
+
+  session.update(withFile("uploaded"), false);
+  await jest.advanceTimersByTimeAsync(2500);
+  expect(save).toHaveBeenCalledWith(expect.stringContaining("uploaded"), "known");
+  unsubscribe();
 });
 
 it("lets an upload finish before opening a conflict and keeps the completed attachment", async () => {
