@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { resourceHubLandingPath, useCreateDocument } from "@/models/resourceHubs";
+import { useDocumentRecovery } from "@/models/resourceHubs/useDocumentRecovery";
 import { useRichEditorHandlers } from "@/hooks/useRichEditorHandlers";
 import { useSubscriptionsAdapter } from "@/models/subscriptions";
 import { usePaths } from "@/routes/paths";
@@ -15,6 +16,7 @@ import { buildNewDocumentPageNavigation } from "./navigation";
 export function Page() {
   const { t } = useTranslation();
   const { resourceHub, folder } = useLoadedData();
+  const recovery = useDocumentRecovery({ resourceHubId: resourceHub.id, folderId: folder?.id }, "new");
   const paths = usePaths();
   const navigate = useNavigate();
   const { mutateAsync: post } = useCreateDocument();
@@ -52,8 +54,13 @@ export function Page() {
     }
   }
 
+  if (!recovery) return null;
+
   return (
     <NewDocumentPage
+      key={recovery.key}
+      recovery={recovery}
+      onDiscard={() => navigate(cancelLink)}
       pageTitle={t("New Document")}
       navigation={buildNewDocumentPageNavigation(resourceHub, folder, paths)}
       testId="resource-hub-new-document-page"

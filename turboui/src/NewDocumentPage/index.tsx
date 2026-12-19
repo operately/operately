@@ -1,7 +1,9 @@
+import type { DocumentRecovery } from "../DocumentEditPage/RecoverySession";
+import { useRecovery, RecoveryStatus } from "../DocumentEditPage/DocumentRecovery";
 import { Trans, useTranslation } from "react-i18next";
 import React from "react";
 
-import { Link } from "../Link";
+import { ActionLink, Link } from "../Link";
 import { Page } from "../Page";
 import { PageFooter } from "../Page/PageFooter";
 import type { Navigation } from "../Page/Navigation";
@@ -24,6 +26,8 @@ export namespace NewDocumentPage {
     testId?: string;
     richTextHandlers: RichEditorHandlers;
     cancelLink: string;
+    recovery?: DocumentRecovery;
+    onDiscard?: () => void;
     submitLabel?: string;
     onSubmit: (values: Values, meta: { isDraft: boolean }) => Promise<boolean>;
   }
@@ -51,11 +55,12 @@ export namespace NewDocumentPage {
 
 export function NewDocumentPage(props: NewDocumentPage.Props) {
   const { t } = useTranslation();
+  const recovery = useRecovery(props.recovery, {
+    title: "",
+    content: emptyContent(),
+  });
   const form = Forms.useForm<NewDocumentPage.Values>({
-    fields: {
-      title: "",
-      content: emptyContent(),
-    },
+    fields: recovery.fields,
     validate: (addError) => {
       if (!form.values.title.trim()) {
         addError("title", t("Title is required"));
@@ -64,7 +69,11 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
         addError("content", t("Content is required"));
       }
     },
-    submit: (isDraft?: boolean) => props.onSubmit(form.values, { isDraft: Boolean(isDraft) }),
+    submit: async (isDraft?: boolean) => {
+      const saved = await props.onSubmit(form.values, { isDraft: Boolean(isDraft) });
+      if (saved) recovery.session?.submitted(form.values);
+      return saved;
+    },
   });
 
   return (
@@ -74,36 +83,48 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
       navigation={props.navigation}
       testId={props.testId ?? "new-document-page"}
     >
-      <Forms.Form form={form}>
-        <div className="px-12 py-10">
-          <Forms.FieldGroup>
-            <Forms.TitleInput field="title" placeholder={t("Title...")} autoFocus />
+      {recovery.prompt(form) ?? (
+        <Forms.Form form={form}>
+          <div className="px-12 py-10">
+            {recovery.session && <RecoveryStatus session={recovery.session} />}
+            <Forms.FieldGroup>
+              <Forms.TitleInput field="title" placeholder={t("Title...")} autoFocus />
 
-            <Forms.RichTextArea
-              field="content"
-              richTextHandlers={props.richTextHandlers}
-              placeholder={t("Write here...")}
-              hideBorder
-              showToolbarTopBorder
-              fontSize="text-lg"
-              fontWeight="font-normal"
-              horizontalPadding="px-0"
-              verticalPadding="pt-2"
+              <Forms.RichTextArea
+                localDraftKey={props.recovery ? null : undefined}
+                field="content"
+                richTextHandlers={props.richTextHandlers}
+                placeholder={t("Write here...")}
+                hideBorder
+                showToolbarTopBorder
+                fontSize="text-lg"
+                fontWeight="font-normal"
+                horizontalPadding="px-0"
+                verticalPadding="pt-2"
+              />
+            </Forms.FieldGroup>
+          </div>
+
+          <PageFooter className="px-12 py-10">
+            <Spacer size={4} />
+            {!props.hideSubscriptions && <SubscribersSelector {...props.subscriptions} />}
+
+            <FormActions
+              submitLabel={props.submitLabel ?? t("Create document")}
+              cancelLink={props.cancelLink}
+              onDiscard={
+                props.onDiscard && recovery.session
+                  ? () => {
+                      recovery.session?.discard();
+                      props.onDiscard?.();
+                    }
+                  : undefined
+              }
+              hideDraftActions={Boolean(props.hideDraftActions)}
             />
-          </Forms.FieldGroup>
-        </div>
-
-        <PageFooter className="px-12 py-10">
-          <Spacer size={4} />
-          {!props.hideSubscriptions && <SubscribersSelector {...props.subscriptions} />}
-
-          <FormActions
-            submitLabel={props.submitLabel ?? t("Create document")}
-            cancelLink={props.cancelLink}
-            hideDraftActions={Boolean(props.hideDraftActions)}
-          />
-        </PageFooter>
-      </Forms.Form>
+          </PageFooter>
+        </Forms.Form>
+      )}
     </Page>
   );
 }
@@ -111,10 +132,12 @@ export function NewDocumentPage(props: NewDocumentPage.Props) {
 function FormActions({
   submitLabel,
   cancelLink,
+  onDiscard,
   hideDraftActions,
 }: {
   submitLabel: string;
   cancelLink: string;
+  onDiscard?: () => void;
   hideDraftActions: boolean;
 }) {
   const { t } = useTranslation();
@@ -143,7 +166,13 @@ function FormActions({
       <div className="mt-4">
         <Trans
           i18nKey="Or, <discard>Discard this document</discard>"
-          components={{ discard: <Link to={cancelLink} testId="discard" className="font-medium" /> }}
+          components={{
+            discard: onDiscard ? (
+              <ActionLink onClick={onDiscard} testId="discard" className="font-medium" />
+            ) : (
+              <Link to={cancelLink} testId="discard" className="font-medium" />
+            ),
+          }}
         />
       </div>
     </div>

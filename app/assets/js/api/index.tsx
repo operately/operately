@@ -3926,6 +3926,17 @@ export interface DocumentsGetPublicResult {
   document: PublicDocument;
 }
 
+export interface DocumentsGetRecoveryInput {
+  documentId?: Id | null;
+  resourceHubId?: Id | null;
+  folderId?: Id | null;
+}
+
+export interface DocumentsGetRecoveryResult {
+  revision: string | null;
+  snapshot: string | null;
+}
+
 export interface DocumentsGetVersionInput {
   documentId: Id;
   versionNumber: number;
@@ -5447,6 +5458,18 @@ export interface DocumentsRestoreVersionInput {
 export interface DocumentsRestoreVersionResult {
   document: ResourceHubDocument;
   restoredVersion?: DocumentVersion | null;
+}
+
+export interface DocumentsSaveRecoveryInput {
+  documentId?: Id | null;
+  resourceHubId?: Id | null;
+  folderId?: Id | null;
+  revision?: string | null;
+  snapshot: string | null;
+}
+
+export interface DocumentsSaveRecoveryResult {
+  revision: string | null;
 }
 
 export interface DocumentsUpdateInput {
@@ -7898,6 +7921,10 @@ class ApiNamespaceDocuments {
     return this.client.post("/documents/restore_version", input);
   }
 
+  async saveRecovery(input: DocumentsSaveRecoveryInput): Promise<DocumentsSaveRecoveryResult> {
+    return this.client.post("/documents/save_recovery", input);
+  }
+
   async update(input: DocumentsUpdateInput): Promise<DocumentsUpdateResult> {
     return this.client.post("/documents/update", input);
   }
@@ -10309,6 +10336,25 @@ export default {
         staleTime: Infinity,
       }),
 
+    getRecoveryQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/documents/get_recovery"),
+    getRecoveryQueryKey: (input: DocumentsGetRecoveryInput) =>
+      buildApiQueryKey(defaultApiClient, "/documents/get_recovery", input),
+    getRecoveryQueryOptions: (input: DocumentsGetRecoveryInput) =>
+      buildApiQueryOptions<DocumentsGetRecoveryInput, DocumentsGetRecoveryResult>(
+        defaultApiClient,
+        "/documents/get_recovery",
+        input,
+      ),
+    getRecoveryQuery: (input: DocumentsGetRecoveryInput) =>
+      queryClient.query({
+        ...buildApiQueryOptions<DocumentsGetRecoveryInput, DocumentsGetRecoveryResult>(
+          defaultApiClient,
+          "/documents/get_recovery",
+          input,
+        ),
+        staleTime: Infinity,
+      }),
+
     getVersionQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/documents/get_version"),
     getVersionQueryKey: (input: DocumentsGetVersionInput) =>
       buildApiQueryKey(defaultApiClient, "/documents/get_version", input),
@@ -10377,6 +10423,16 @@ export default {
     updateMutationOptions: () =>
       mutationOptions({
         mutationFn: (input: DocumentsUpdateInput) => defaultApiClient.apiNamespaceDocuments.update(input),
+      }),
+
+    saveRecovery: (input: DocumentsSaveRecoveryInput) => defaultApiClient.apiNamespaceDocuments.saveRecovery(input),
+    useSaveRecovery: () =>
+      useMutation<DocumentsSaveRecoveryInput, DocumentsSaveRecoveryResult>((input) =>
+        defaultApiClient.apiNamespaceDocuments.saveRecovery(input),
+      ),
+    saveRecoveryMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: DocumentsSaveRecoveryInput) => defaultApiClient.apiNamespaceDocuments.saveRecovery(input),
       }),
 
     delete: (input: DocumentsDeleteInput) => defaultApiClient.apiNamespaceDocuments.delete(input),

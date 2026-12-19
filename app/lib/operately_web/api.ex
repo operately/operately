@@ -422,6 +422,8 @@ defmodule OperatelyWeb.Api do
       end
 
       namespace :documents do
+        query :get_recovery, OperatelyWeb.Api.Documents.GetRecovery
+        mutation :save_recovery, OperatelyWeb.Api.Documents.SaveRecovery
         query :get_public, OperatelyWeb.Api.Documents.GetPublic
         mutation :update_public_sharing, OperatelyWeb.Api.Documents.UpdatePublicSharing
       end

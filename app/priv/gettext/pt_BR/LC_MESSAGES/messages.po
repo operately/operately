@@ -7,6 +7,67 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
+msgid "Edits in this browser"
+msgstr "Alterações neste navegador"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:34
+msgid "Private edits on the server"
+msgstr "Alterações privadas no servidor"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:39
+msgid "Restoring these edits replaces your private server copy. Discarding them keeps the server copy."
+msgstr "Restaurar estas alterações substitui sua cópia privada no servidor. Descartá-las preserva a cópia no servidor."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:68
+msgid "Autosave unavailable. Copy your work before leaving this page."
+msgstr "O salvamento automático está indisponível. Copie seu trabalho antes de sair desta página."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:38
+#: ../turboui/src/DocumentEditPage/index.tsx:111
+msgid "Discard my edits"
+msgstr "Descartar minhas alterações"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:75
+msgid "Private copy saved."
+msgstr "Cópia privada salva."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:32
+msgid "Restore my edits"
+msgstr "Restaurar minhas alterações"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:76
+msgid "Saved in this browser only. Retrying…"
+msgstr "Salvo apenas neste navegador. Tentando novamente…"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:74
+msgid "Saving a private copy…"
+msgstr "Salvando uma cópia privada…"
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:29
+msgid "This document changed after your last edit. Restoring your edits will replace the text in this editor."
+msgstr "Este documento mudou após sua última edição. Restaurar suas alterações substituirá o texto neste editor."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:72
+msgid "Your edits will be autosaved privately."
+msgstr "Suas alterações serão salvas automaticamente em uma cópia privada."
+
+#.frontend
+#: ../turboui/src/DocumentEditPage/DocumentRecovery.tsx:73
+msgid "Your unsaved edits were restored."
+msgstr "Suas alterações não salvas foram restauradas."
+
 #.elixir
 #: lib/operately_web/controllers/cli_login_controller.ex:76
 msgid "Authorize Operately CLI?"

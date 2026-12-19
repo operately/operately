@@ -1,3 +1,4 @@
+import type { DocumentRecovery } from "./RecoverySession";
 import type { Page } from "../Page";
 import type { Navigation } from "../Page/Navigation";
 import type { RichEditorHandlers } from "../RichEditor/useEditor";
@@ -14,6 +15,7 @@ export namespace DocumentEditPage {
     navigation: Navigation.Item[];
     testId?: string;
     richTextHandlers: RichEditorHandlers;
+    recovery?: DocumentRecovery;
     initialTitle: string;
     initialContent: unknown;
     cancelLink: string;
