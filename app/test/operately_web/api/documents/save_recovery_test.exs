@@ -15,6 +15,13 @@ defmodule OperatelyWeb.Api.Documents.SaveRecoveryTest do
     assert {401, _} = save(ctx)
     viewer = ctx |> Factory.add_space_member(:viewer, :space, permissions: :view_access) |> Factory.log_in_person(:viewer)
     assert {403, _} = save(viewer)
+    assert {403, _} = save(viewer, %{document_id: nil, resource_hub_id: Paths.resource_hub_id(ctx.hub)})
+  end
+
+  test "requires exactly one document or resource hub", ctx do
+    ctx = Factory.log_in_person(ctx, :creator)
+    assert {400, _} = save(ctx, %{document_id: nil})
+    assert {400, _} = save(ctx, %{resource_hub_id: Paths.resource_hub_id(ctx.hub)})
   end
 
   test "autosaving neither publishes nor creates versions or activities", ctx do
@@ -35,7 +42,7 @@ defmodule OperatelyWeb.Api.Documents.SaveRecoveryTest do
     assert {200, %{revision: second}} = save(ctx, %{revision: first, snapshot: "later"})
     refute first == second
     assert {400, _} = save(ctx)
-    assert {400, _} = save(ctx, %{revision: first})
+    assert {400, %{details: %{reason: "stale_revision"}}} = save(ctx, %{revision: first})
     assert {400, _} = save(ctx, %{revision: first, snapshot: nil})
     assert {200, %{revision: nil}} = save(ctx, %{revision: second, snapshot: nil})
     assert {200, _} = save(ctx)

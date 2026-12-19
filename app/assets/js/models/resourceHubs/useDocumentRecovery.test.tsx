@@ -24,17 +24,19 @@ afterEach(() => queryClient.clear());
 
 it("uses the private recovery endpoints and passes through opaque rich text", async () => {
   const snapshot = JSON.stringify({ title: "Plan", content: { type: "doc", content: [] } });
-  jest.mocked(axios.get).mockResolvedValue({ data: { snapshot, revision: "a" } });
+  const updatedAt = "2026-10-15T14:00:00Z";
+  jest.mocked(axios.get).mockResolvedValue({ data: { snapshot, revision: "a", updated_at: updatedAt } });
   jest.mocked(axios.post).mockResolvedValue({ data: { revision: "b" } });
   const { result } = renderHook(() => useDocumentRecovery({ documentId: "doc1" }, "1"), {
     initialProps: undefined,
     wrapper,
   });
   await waitFor(() => expect(result.current?.snapshot).toBe(snapshot));
+  expect(result.current?.updatedAt).toBe(updatedAt);
   expect(result.current?.key).toContain("abc");
   expect(result.current?.key).toContain("doc1");
   await act(async () => {
-    expect(await result.current?.save(snapshot, "a")).toBe("b");
+    expect(await result.current?.save(snapshot, "a")).toEqual({ revision: "b" });
   });
   expect(axios.post).toHaveBeenCalledTimes(1);
   expect(axios.post).toHaveBeenCalledWith(
@@ -48,15 +50,14 @@ it("uses the private recovery endpoints and passes through opaque rich text", as
   );
 });
 
-it("allows local recovery if the server is unavailable", async () => {
+it("keeps one local recovery key per person and hub when offline", async () => {
   jest.mocked(axios.get).mockRejectedValue(new Error("Offline"));
-  const { result } = renderHook(() => useDocumentRecovery({ resourceHubId: "name-hub", folderId: "folder" }, "new"), {
+  const { result } = renderHook(() => useDocumentRecovery({ resourceHubId: "name-hub" }, "new"), {
     initialProps: undefined,
     wrapper,
   });
   await waitFor(() => expect(result.current?.snapshot).toBeNull());
-  expect(result.current?.key).toContain("hub");
-  expect(result.current?.key).toContain("folder");
+  expect(result.current?.key).toBe("abc:new:hub");
 });
 
 it("retries an unavailable recovery on reconnect without unmounting the editor", async () => {
@@ -84,4 +85,26 @@ it("retries an unavailable recovery on reconnect without unmounting the editor",
   await waitFor(() =>
     expect(result.current).toMatchObject({ snapshot: "recovered", revision: "a", readFailed: false }),
   );
+});
+
+it("fetches the latest copy only when the server rejects a stale revision", async () => {
+  const latest = { snapshot: "Other browser", revision: "new" };
+  jest.mocked(axios.get).mockResolvedValueOnce({ data: { snapshot: "Initial", revision: "old" } });
+  jest.mocked(axios.get).mockResolvedValueOnce({ data: latest });
+  jest.mocked(axios.isAxiosError).mockImplementation(jest.requireActual("axios").isAxiosError);
+  jest.mocked(axios.post).mockRejectedValueOnce(new Error("Offline"));
+  jest.mocked(axios.post).mockRejectedValueOnce({
+    isAxiosError: true,
+    response: { status: 400, data: { details: { reason: "stale_revision" } } },
+  });
+  const { result } = renderHook(() => useDocumentRecovery({ documentId: "doc1" }, "1"), {
+    initialProps: undefined,
+    wrapper,
+  });
+  await waitFor(() => expect(result.current?.revision).toBe("old"));
+  await act(async () => {
+    await expect(result.current?.save("Local", "old")).rejects.toThrow("Offline");
+    expect(axios.get).toHaveBeenCalledTimes(1);
+    await expect(result.current?.save("Local", "old")).resolves.toEqual({ conflict: latest });
+  });
 });

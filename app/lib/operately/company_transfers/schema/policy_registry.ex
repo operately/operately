@@ -11,6 +11,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
      - `company_export_runs`, `company_import_runs` - Transfer metadata
      - `blob_attachments` - Local attachment relationships, rebuilt from validated resources
      - `curated_templates` - Global catalog, not company-owned
+     - `document_recoveries` - Private autosaves of unfinished edits
      - `accounts_tokens`, `api_tokens`, `cli_auth_sessions`, `email_activation_codes`, `invite_links` - Authentication/invitation tokens
      - `email_change_requests` - Account-level email verification requests
      - `mcp_*` - OAuth grants, tokens, and transport sessions for remote MCP clients
@@ -84,6 +85,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
     "cli_auth_sessions",
     "company_billing_accounts",
     "curated_templates",
+    "document_recoveries",
     "email_activation_codes",
     "email_change_requests",
     "invite_links",
