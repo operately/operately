@@ -59,29 +59,44 @@ defmodule Operately.Data.Change092BackfillPersonalInviteLinksForOpenInvitations 
       select: {t, i, p}
     )
     |> Repo.all()
-    |> Enum.each(fn {token, invitation, person} ->
-      maybe_create_invite_link(token, invitation, person)
-    end)
+    |> backfill_invite_links()
   end
 
-  defp maybe_create_invite_link(token, invitation, person) do
-    case Repo.get_by(InviteLink, person_id: person.id) do
-      nil ->
-        %InviteLink{
-          token: Operately.InviteLinks.InviteLink.build_token(),
-          type: :personal,
-          company_id: person.company_id,
-          author_id: invitation.admin_id,
-          person_id: person.id,
-          expires_at: token.valid_until,
-          use_count: 0,
-          is_active: true,
-          allowed_domains: []
-        }
-        |> Repo.insert!()
+  defp backfill_invite_links([]), do: :ok
 
-      _ ->
-        :ok
+  defp backfill_invite_links(rows) do
+    person_ids =
+      rows
+      |> Enum.map(fn {_, _, person} -> person.id end)
+      |> Enum.uniq()
+
+    people_with_links =
+      from(link in InviteLink, where: link.person_id in ^person_ids, select: link.person_id)
+      |> Repo.all()
+      |> MapSet.new()
+
+    Enum.reduce(rows, people_with_links, &maybe_create_invite_link/2)
+    :ok
+  end
+
+  defp maybe_create_invite_link({token, invitation, person}, people_with_links) do
+    if MapSet.member?(people_with_links, person.id) do
+      people_with_links
+    else
+      %InviteLink{
+        token: Operately.InviteLinks.InviteLink.build_token(),
+        type: :personal,
+        company_id: person.company_id,
+        author_id: invitation.admin_id,
+        person_id: person.id,
+        expires_at: token.valid_until,
+        use_count: 0,
+        is_active: true,
+        allowed_domains: []
+      }
+      |> Repo.insert!()
+
+      MapSet.put(people_with_links, person.id)
     end
   end
 end
