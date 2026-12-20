@@ -29,16 +29,29 @@ defmodule Operately.Data.Change126PurgeDeletedProjectMilestones do
   end
 
   def run do
-    from(m in Milestone, where: not is_nil(m.deleted_at), select: [:project_id, :id])
-    |> Repo.all()
+    deleted_milestones = Repo.all(from m in Milestone, where: not is_nil(m.deleted_at), select: [:project_id, :id])
+    task_ids_by_milestone = deleted_milestones |> Enum.map(& &1.id) |> lock_task_ids_by_milestone()
+
+    deleted_milestones
     |> Enum.group_by(& &1.project_id, & &1.id)
     |> Enum.each(fn {project_id, milestone_ids} ->
-      task_ids =
-        Repo.all(from t in "tasks", where: type(t.milestone_id, :binary_id) in ^milestone_ids, select: type(t.id, :binary_id), lock: "FOR UPDATE")
+      task_ids = Enum.flat_map(milestone_ids, &Map.get(task_ids_by_milestone, &1, []))
 
       remove_ordering_paths(project_id, milestone_ids, task_ids)
       purge(milestone_ids, task_ids)
     end)
+  end
+
+  defp lock_task_ids_by_milestone([]), do: %{}
+
+  defp lock_task_ids_by_milestone(milestone_ids) do
+    from(t in "tasks",
+      where: type(t.milestone_id, :binary_id) in ^milestone_ids,
+      select: {type(t.milestone_id, :binary_id), type(t.id, :binary_id)},
+      lock: "FOR UPDATE"
+    )
+    |> Repo.all()
+    |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
   end
 
   defp purge(milestone_ids, task_ids) do
