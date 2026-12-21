@@ -1,6 +1,7 @@
 defmodule OperatelyWeb.AccountOauthControllerTest do
   use OperatelyWeb.ConnCase
 
+  import Mock
   import Operately.CompaniesFixtures
   import Operately.PeopleFixtures
   import Operately.InviteLinksFixtures
@@ -291,33 +292,30 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       %{ctx | conn: conn}
     end
 
+    test "an unverified Google email cannot sign in to an existing account", %{conn: conn} do
+      account = account_fixture()
+      request = get(conn, "/accounts/auth/google")
+      callback = google_callback(request, account, email_verified: false)
+
+      assert redirected_to(callback) == "/"
+      refute get_session(callback, :account_token)
+      assert [%{message_key: "missing_email"}] = callback.assigns.ueberauth_failure.errors
+    end
+
     test "stores redirect_to parameter during request phase", %{conn: conn} do
       conn = get(conn, "/accounts/auth/google?redirect_to=/company/goals")
 
       assert get_session(conn, :oauth_redirect_to) == "/company/goals"
     end
 
-    test "uses redirect_to parameter from session during callback phase", %{conn: conn} do
-      first_conn = get(conn, "/accounts/auth/google?redirect_to=/company/goals")
+    test "a verified Google email signs in and restores the saved redirect", %{conn: conn} do
+      account = account_fixture()
+      request = get(conn, "/accounts/auth/google?redirect_to=/company/goals")
+      callback = google_callback(request, account, email_verified: true)
 
-      conn =
-        conn
-        |> init_test_session(get_session(first_conn))
-        |> fetch_flash()
-        |> Plug.Conn.assign(:ueberauth_auth, %{
-          info: %{
-            email: "john@example.localhost",
-            image: "http://example.com/image.png",
-            name: "John Doe"
-          }
-        })
-        |> get("/accounts/auth/google/callback", %{"provider" => "google"})
-
-      # Verify that the redirect happened to the correct location
-      assert redirected_to(conn) == "/company/goals"
-
-      # Verify that the session variable was cleared
-      assert get_session(conn, :oauth_redirect_to) == nil
+      assert Operately.People.get_account_by_session_token(get_session(callback, :account_token)).id == account.id
+      assert redirected_to(callback) == "/company/goals"
+      refute get_session(callback, :oauth_redirect_to)
     end
 
     test "handles empty redirect_to parameter", %{conn: conn} do
@@ -339,6 +337,17 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
         |> get("/accounts/auth/google/callback", %{"provider" => "google"})
 
       assert redirected_to(conn) == "/"
+    end
+  end
+
+  defp google_callback(request, account, email_verified: verified) do
+    state = URI.decode_query(URI.parse(redirected_to(request)).query)["state"]
+    profile = %{"sub" => "google-user", "email" => account.email, "email_verified" => verified, "name" => account.full_name}
+
+    with_mock Ueberauth.Strategy.Google.OAuth,
+      get_access_token: fn _, _ -> {:ok, OAuth2.AccessToken.new("test-token")} end,
+      get: fn _, _ -> {:ok, %OAuth2.Response{status_code: 200, body: profile}} end do
+      get(recycle(request), "/accounts/auth/google/callback", %{state: state, code: "test-code"})
     end
   end
 
