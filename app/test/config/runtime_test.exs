@@ -113,6 +113,25 @@ defmodule Operately.RuntimeConfigTest do
       assert endpoint_config()[:http][:port] == 4000
     end
 
+    test "Google redirects use the public URL when the proxy forwards over HTTP" do
+      for {port, origin} <- [{"443", "https://operately.example.com"}, {"8443", "https://operately.example.com:8443"}] do
+        System.put_env("OPERATELY_URL_PORT", port)
+        config = Config.Reader.read!(Path.expand("../../config/runtime.exs", __DIR__), env: :prod)
+        google = config[:ueberauth][Ueberauth][:providers][:google]
+
+        conn =
+          Plug.Test.conn(:get, "http://operately.example.com/accounts/auth/google")
+          |> Map.put(:secret_key_base, OperatelyWeb.Endpoint.config(:secret_key_base))
+          |> Plug.Conn.put_req_header("x-forwarded-proto", "https")
+          |> Plug.Conn.fetch_query_params()
+          |> Ueberauth.run_request(:google, google)
+
+        [location] = Plug.Conn.get_resp_header(conn, "location")
+        params = URI.decode_query(URI.parse(location).query)
+        assert params["redirect_uri"] == origin <> "/accounts/auth/google/callback"
+      end
+    end
+
     test "supports custom public ports for HTTP and HTTPS" do
       for {scheme, port} <- [{"http", 8080}, {"https", 8443}] do
         System.put_env("OPERATELY_URL_SCHEME", scheme)
