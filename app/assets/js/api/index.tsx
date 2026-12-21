@@ -7091,7 +7091,7 @@ export interface ReactionsDeleteResult {
 }
 
 export interface RequestPasswordResetInput {
-  email?: string | null;
+  email: string;
 }
 
 export interface RequestPasswordResetResult {}
