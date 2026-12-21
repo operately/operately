@@ -35,6 +35,7 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     landing = get(recycle(desktop), "/desktop/open", notification(recipient))
     params = authorize_params(landing)
 
+    assert get(browser, "/desktop/authorize", %{params | "challenge" => Operately.People.DesktopSignIn.new_verifier()}).status == 400
     refute html_response(get(browser, "/desktop/authorize", params), 200) =~ ~s(action="/desktop/authorize")
     assert post(browser, "/desktop/authorize", params).status == 403
     assert current_account(landing).id == first.id
@@ -45,7 +46,9 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     assert current_account(rejected).id == first.id
 
     recipient_browser = log_in_account(build_conn(), recipient)
-    opened = approve(landing, recipient_browser)
+    [retry_path] = rejected |> html_response(403) |> Floki.parse_document!() |> Floki.attribute("a[href^='/desktop/open?']", "href")
+    retry = get(recycle(rejected), retry_path)
+    opened = approve(retry, recipient_browser)
     assert redirected_to(opened) == @destination
     assert current_account(opened).id == recipient.id
   end
@@ -71,10 +74,21 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     uri = url |> DesktopLinks.for_email(recipient.id) |> URI.parse()
     assert uri.fragment == "comment-123"
 
-    token = URI.decode_query(uri.query)["desktop_recipient"]
+    assert %{"r" => token} = URI.decode_query(uri.query)
+    assert token =~ ~r/\A[A-Za-z0-9_-]{60}\z/
     assert {:ok, %{recipient_id: id}} = DesktopLinks.resolve(@destination, token)
     assert id == recipient.id
     assert DesktopLinks.for_email("https://external.example/page", recipient.id) == "https://external.example/page"
+  end
+
+  test "opens previously emailed links and still checks their destination", %{account: account, conn: browser} do
+    token = Phoenix.Token.encrypt(OperatelyWeb.Endpoint, "desktop notification recipient", {account.id, :crypto.hash(:sha256, @destination)}, max_age: :infinity)
+    params = %{destination: @destination, recipient: token}
+
+    assert get(build_conn(), "/desktop/open", %{params | destination: "/another-page"}).status == 400
+    opened = approve(get(build_conn(), "/desktop/open", params), browser)
+    assert redirected_to(opened) == @destination
+    assert current_account(opened).id == account.id
   end
 
   defp notification(account), do: %{destination: @destination, recipient: DesktopLinks.recipient_token(account.id, @destination)}
