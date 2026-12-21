@@ -66,16 +66,6 @@ config :operately, OperatelyWeb.Gettext,
   default_locale: "en",
   allowed_locales: ~w(en pt_BR de ru fr es)
 
-config :ueberauth, Ueberauth,
-  base_path: "/accounts/auth",
-  providers: [
-    google:
-      {Ueberauth.Strategy.Google,
-       [
-         default_scope: "email profile"
-       ]}
-  ]
-
 config :ueberauth, Ueberauth.Strategy.Google.OAuth,
   client_id: {System, :get_env, ["GOOGLE_LOGIN_CLIENT_ID"]},
   client_secret: {System, :get_env, ["GOOGLE_LOGIN_CLIENT_SECRET"]}
