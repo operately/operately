@@ -6,7 +6,7 @@ defmodule Operately.Operations.GroupMemberRemoving do
   alias Operately.Access
   alias Operately.Activities
   alias Operately.Groups.Member
-  alias Operately.Access.Group
+  alias Operately.Access.GroupMembership
 
   def run(author, space, person_id) do
     Multi.new()
@@ -30,15 +30,15 @@ defmodule Operately.Operations.GroupMemberRemoving do
   end
 
   defp delete_access_group_memberships(multi, group_id, person_id) do
-    from(g in Group, where: g.group_id == ^group_id)
+    from(membership in GroupMembership,
+      join: group in assoc(membership, :group),
+      where: membership.person_id == ^person_id and group.group_id == ^group_id,
+      select: {group.tag, membership}
+    )
     |> Repo.all()
-    |> Enum.reduce(multi, fn (access_group, multi) ->
-      case Access.get_group_membership(group_id: access_group.id, person_id: person_id) do
-        nil -> multi
-        membership ->
-          name = Atom.to_string(access_group.tag) <> "_membership_deleted"
-          Multi.delete(multi, name, membership)
-      end
+    |> Enum.reduce(multi, fn {tag, membership}, multi ->
+      name = Atom.to_string(tag) <> "_membership_deleted"
+      Multi.delete(multi, name, membership)
     end)
   end
 
