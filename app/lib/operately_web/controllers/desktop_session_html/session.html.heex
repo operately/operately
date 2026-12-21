@@ -43,10 +43,10 @@
             <button class="account"><%= account.fullName %><small><%= account.email %></small></button>
           </form>
         </div>
-        <a data-action="login" href={@login_path}><%= gettext("Sign in with your browser") %></a>
+        <a data-action="login" href={@login_retry_path || @login_path}><%= gettext("Sign in with your browser") %></a>
         <a :if={@signup? && @step != :add} class="secondary" href={@login_path <> "&intent=signup"}><%= gettext("Create an account") %></a>
         <a :if={@conn.assigns.current_account} class="secondary" href="/desktop"><%= gettext("Back") %></a>
-        <script :if={@step == :add}>window.location.assign(document.querySelector('[data-action="login"]').href);</script>
+        <script :if={@step == :add} data-login-path={@login_path}>window.location.assign(document.currentScript.dataset.loginPath);</script>
       </section>
       <form :if={@step == :open_link} id="open-desktop-link" action="/desktop/open" method="post">
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />

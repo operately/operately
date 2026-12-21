@@ -117,6 +117,7 @@ defmodule OperatelyWeb.DesktopSessionController do
     |> render(:session,
       step: step,
       login_path: "/desktop/browser?" <> URI.encode_query(params),
+      login_retry_path: if(link && link.recipient_id, do: link_retry_path(link)),
       accounts: accounts,
       signup?: signup_enabled?() && !(link && link.recipient)
     )

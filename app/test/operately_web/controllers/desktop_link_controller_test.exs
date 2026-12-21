@@ -53,6 +53,23 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     assert current_account(opened).id == recipient.id
   end
 
+  test "retrying from an idle notification launcher starts a fresh browser sign-in for the same destination", %{conn: browser, account: recipient} do
+    landing = get(build_conn(), "/desktop/open", notification(recipient))
+    original = authorize_params(landing)
+
+    [retry_path] = landing |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
+    assert URI.parse(retry_path).path == "/desktop/open"
+    retry = get(recycle(landing), retry_path)
+    fresh = authorize_params(retry)
+
+    refute fresh["challenge"] == original["challenge"]
+    refute fresh["recipient"] == original["recipient"]
+    assert {:ok, recipient.id} == DesktopLinks.sign_in_recipient(fresh["recipient"], fresh["challenge"])
+    opened = approve(retry, browser)
+    assert redirected_to(opened) == @destination
+    assert current_account(opened).id == recipient.id
+  end
+
   test "keeps a destination through account selection while signed out", %{conn: browser, account: account} do
     desktop = desktop_sign_in(browser)
     chooser = get(recycle(desktop), "/desktop/accounts", %{destination: @destination})
@@ -96,7 +113,14 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
   defp desktop_sign_in(browser), do: approve(get(build_conn(), "/desktop"), browser)
 
   defp authorize_params(landing) do
-    [url] = landing |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
+    page = landing |> html_response(200) |> Floki.parse_document!()
+
+    [url] =
+      case Floki.attribute(page, "script[data-login-path]", "data-login-path") do
+        [] -> Floki.attribute(page, "a[data-action=login]", "href")
+        paths -> paths
+      end
+
     url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.put("port", @port)
   end
 
