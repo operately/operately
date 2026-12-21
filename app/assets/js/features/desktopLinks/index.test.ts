@@ -13,8 +13,8 @@ test("builds the same handoff for any Operately page, without changing its path,
   }
 });
 
-test("carries encrypted notification metadata separately from the original destination", () => {
-  const link = destination.replace("#comment-123", "&desktop_recipient=sealed-token#comment-123");
+test.each(["r", "desktop_recipient"])("carries %s separately from the original destination", (param) => {
+  const link = destination.replace("#comment-123", `&${param}=sealed-token#comment-123`);
   const fallback = "/log_in?redirect_to=" + encodeURIComponent(link);
 
   expect(desktopDestination(fallback)).toEqual({ path: destination, recipient: "sealed-token" });

@@ -509,8 +509,9 @@ defmodule OperatelyEmail.Mailers.DigestMailerTest do
         [link] = Floki.find(document, "a[href^='#{item.item_url}?']")
         [url] = Floki.attribute(link, "href")
         uri = URI.parse(url)
-        token = URI.decode_query(uri.query)["desktop_recipient"]
-        assert DesktopLinks.recipient_id(token) == {:ok, person.account_id}
+        token = URI.decode_query(uri.query)["r"]
+        assert {:ok, %{recipient_id: recipient_id}} = DesktopLinks.resolve(uri.path, token)
+        assert recipient_id == person.account_id
         assert Floki.text(link) == label
         assert email.text_body =~ "#{label}: #{url}"
       end

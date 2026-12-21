@@ -103,8 +103,14 @@ defmodule OperatelyWeb.DesktopSessionController do
     accounts = DesktopSessions.accounts(AccountAuth.desktop_device_hash(conn))
 
     link = get_session(conn, :desktop_destination)
-    params = %{"challenge" => DesktopSignIn.challenge(verifier)}
-    params = if link && link.recipient, do: Map.put(params, "recipient", link.recipient), else: params
+    challenge = DesktopSignIn.challenge(verifier)
+
+    params =
+      if link && link.recipient_id do
+        %{"challenge" => challenge, "recipient" => DesktopLinks.sign_in_token(link.recipient_id, challenge)}
+      else
+        %{"challenge" => challenge}
+      end
 
     conn
     |> put_session(:desktop_verifier, verifier)
@@ -120,7 +126,7 @@ defmodule OperatelyWeb.DesktopSessionController do
 
   def authorize(conn, params) do
     with {:ok, port, challenge} <- callback_params(params),
-         {:ok, expected_id} <- DesktopLinks.recipient_id(params["recipient"]) do
+         {:ok, expected_id} <- DesktopLinks.sign_in_recipient(params["recipient"], challenge) do
       account = conn.assigns.current_account
 
       cond do
