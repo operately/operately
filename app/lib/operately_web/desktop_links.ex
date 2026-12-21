@@ -3,8 +3,11 @@ defmodule OperatelyWeb.DesktopLinks do
   alias OperatelyWeb.Endpoint
 
   @feature "desktop_links"
-  @recipient_param "desktop_recipient"
-  @salt "desktop notification recipient"
+  @recipient_param "r"
+  @version 1
+  @legacy_salt "desktop notification recipient"
+  @sign_in_salt "desktop sign-in recipient"
+  @sign_in_max_age 15 * 60
   @reserved ~w(accounts analytics api blobs cli-login desktop dev forgot-password join log_in log_out media oauth reset-password setup sign_up webhooks)
 
   def enabled_for?(nil), do: false
@@ -33,7 +36,10 @@ defmodule OperatelyWeb.DesktopLinks do
   def destination(_), do: :error
 
   def recipient_token(account_id, path) do
-    Phoenix.Token.encrypt(Endpoint, @salt, {account_id, destination_hash(path)}, max_age: :infinity)
+    nonce = :crypto.strong_rand_bytes(12)
+    {ciphertext, tag} = :crypto.crypto_one_time_aead(:aes_256_gcm, recipient_key(), nonce, Ecto.UUID.dump!(account_id), path, true)
+
+    Base.url_encode64(<<@version, nonce::binary, ciphertext::binary, tag::binary>>, padding: false)
   end
 
   def resolve(path, nil) do
@@ -42,22 +48,26 @@ defmodule OperatelyWeb.DesktopLinks do
 
   def resolve(path, token) do
     with {:ok, path} <- destination(path),
-         {:ok, {recipient_id, hash}} <- decode(token),
-         true <- hash == destination_hash(path) do
+         {:ok, recipient_id} <- decode_recipient(token, path) do
       {:ok, %{path: path, recipient_id: recipient_id, recipient: token}}
-    else
+    end
+  end
+
+  # Browser approval only receives the challenge, so it cannot verify the path-bound email token.
+  def sign_in_token(recipient_id, challenge) do
+    Phoenix.Token.encrypt(Endpoint, @sign_in_salt, {recipient_id, challenge}, max_age: @sign_in_max_age)
+  end
+
+  def sign_in_recipient(nil, _challenge), do: {:ok, nil}
+
+  def sign_in_recipient(token, challenge) when is_binary(token) and byte_size(token) <= 512 do
+    case Phoenix.Token.decrypt(Endpoint, @sign_in_salt, token, max_age: @sign_in_max_age) do
+      {:ok, {id, ^challenge}} -> {:ok, id}
       _ -> :error
     end
   end
 
-  def recipient_id(nil), do: {:ok, nil}
-
-  def recipient_id(token) do
-    case decode(token) do
-      {:ok, {id, _hash}} -> {:ok, id}
-      _ -> :error
-    end
-  end
+  def sign_in_recipient(_token, _challenge), do: :error
 
   def for_email(url, account_id) when is_binary(url) and is_binary(account_id) do
     with {:ok, %URI{} = uri} <- URI.new(url),
@@ -72,13 +82,27 @@ defmodule OperatelyWeb.DesktopLinks do
 
   def for_email(url, _account_id), do: url
 
-  defp decode(token) when is_binary(token) and byte_size(token) <= 512 do
-    Phoenix.Token.decrypt(Endpoint, @salt, token, max_age: :infinity)
+  defp decode_recipient(<<token::binary-size(60)>>, path) do
+    with {:ok, <<@version, nonce::binary-size(12), ciphertext::binary-size(16), tag::binary-size(16)>>} <- Base.url_decode64(token, padding: false),
+         <<uuid::binary-size(16)>> <- :crypto.crypto_one_time_aead(:aes_256_gcm, recipient_key(), nonce, ciphertext, path, tag, false) do
+      Ecto.UUID.load(uuid)
+    else
+      _ -> :error
+    end
   end
 
-  defp decode(_token), do: :error
+  defp decode_recipient(token, path) when is_binary(token) and byte_size(token) <= 512 do
+    case Phoenix.Token.decrypt(Endpoint, @legacy_salt, token, max_age: :infinity) do
+      {:ok, {id, hash}} -> if hash == :crypto.hash(:sha256, path), do: {:ok, id}, else: :error
+      _ -> :error
+    end
+  end
 
-  defp destination_hash(path), do: :crypto.hash(:sha256, path)
+  defp decode_recipient(_token, _path), do: :error
+
+  defp recipient_key do
+    Plug.Crypto.KeyGenerator.generate(Endpoint.config(:secret_key_base), "desktop notification recipient v1", cache: Plug.Crypto.Keys)
+  end
 
   defp relative_url(uri), do: URI.to_string(%URI{path: uri.path || "/", query: uri.query, fragment: uri.fragment})
 
