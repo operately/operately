@@ -29,6 +29,48 @@ defmodule OperatelyWeb.Api.Mutations.ResetPasswordTest do
     assert is_nil(Repo.get_by(Operately.People.AccountToken, account_id: account.id))
   end
 
+  describe "incomplete requests" do
+    setup ctx do
+      inputs = %{
+        email: "hello@local.test",
+        password: "new-password-123",
+        password_confirmation: "new-password-123",
+        reset_password_token: ctx.reset_password_token
+      }
+
+      {:ok, inputs: inputs}
+    end
+
+    test "rejects an empty request", ctx do
+      assert {403, %{error: "Forbidden"}} = mutation(ctx.conn, :reset_password, %{})
+    end
+
+    test "rejects a null reset token", ctx do
+      inputs = %{ctx.inputs | reset_password_token: nil}
+      assert {403, %{error: "Forbidden"}} = mutation(ctx.conn, :reset_password, inputs)
+    end
+
+    test "rejects an omitted email and keeps the password and tokens usable", ctx do
+      inputs = Map.delete(ctx.inputs, :email)
+      assert {403, %{error: "Forbidden"}} = mutation(ctx.conn, :reset_password, inputs)
+
+      account = Operately.People.get_account!(ctx.member.account_id)
+      assert Operately.People.Account.valid_password?(account, "Aa12345#&!123")
+      assert Operately.People.get_account_by_reset_password_token(ctx.reset_password_token).id == account.id
+      assert Operately.People.get_account_by_session_token(ctx.session_token).id == account.id
+    end
+
+    for field <- [:password, :password_confirmation] do
+      test "rejects missing and empty #{field}", ctx do
+        missing = Map.delete(ctx.inputs, unquote(field))
+        empty = Map.replace!(ctx.inputs, unquote(field), "")
+
+        assert {403, %{error: "Forbidden"}} = mutation(ctx.conn, :reset_password, missing)
+        assert {403, %{error: "Forbidden"}} = mutation(ctx.conn, :reset_password, empty)
+      end
+    end
+  end
+
   describe "security" do
     test "it rejects a replay without changing the recovered password", ctx do
       assert {200, %{}} =

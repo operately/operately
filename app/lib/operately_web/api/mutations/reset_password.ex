@@ -1,6 +1,8 @@
 defmodule OperatelyWeb.Api.Mutations.ResetPassword do
   use TurboConnect.Mutation
 
+  alias Operately.People
+
   inputs do
     field? :email, :string, null: true
     field? :password, :string, null: true
@@ -8,59 +10,21 @@ defmodule OperatelyWeb.Api.Mutations.ResetPassword do
     field? :reset_password_token, :string, null: true
   end
 
+  defguardp non_empty_string?(value) when is_binary(value) and value != ""
+
   def call(_conn, inputs) do
     with(
-      {:ok, account} <- find_account(inputs.reset_password_token),
-      :ok <- verify_account_email(account, inputs.email),
-      :ok <- verify_presence_of_fields(inputs),
-      :ok <- verify_password_confirmation(inputs),
-      :ok <- change_password(account, inputs.password, inputs.reset_password_token)
+      token when non_empty_string?(token) <- inputs[:reset_password_token],
+      email when non_empty_string?(email) <- inputs[:email],
+      password when non_empty_string?(password) <- inputs[:password],
+      confirmation when non_empty_string?(confirmation) <- inputs[:password_confirmation],
+      true <- password == confirmation,
+      %People.Account{email: ^email} = account <- People.get_account_by_reset_password_token(token),
+      {:ok, _} <- People.reset_account_password(account, %{password: password}, token)
     ) do
       {:ok, %{}}
     else
       _ -> {:error, :forbidden}
     end
   end
-
-  defp find_account(token) do
-    case Operately.People.get_account_by_reset_password_token(token) do
-      nil -> {:error, :account_not_found}
-      account -> {:ok, account}
-    end
-  end
-
-  defp verify_account_email(account, email) do
-    case account.email == email do
-      true -> :ok
-      false -> {:error, :forbidden}
-    end
-  end
-
-  defp verify_password_confirmation(inputs) do
-    case inputs.password == inputs.password_confirmation do
-      true -> :ok
-      false -> {:error, :forbidden}
-    end
-  end
-
-  defp verify_presence_of_fields(inputs) do
-    with(
-      true <- verify_non_empty_string?(inputs[:password]),
-      true <- verify_non_empty_string?(inputs[:password_confirmation])
-    ) do
-      :ok
-    else
-      _ -> {:error, :forbidden}
-    end
-  end
-
-  defp change_password(account, password, token) do
-    case Operately.People.reset_account_password(account, %{password: password}, token) do
-      {:ok, _} -> :ok
-      {:error, _} -> {:error, :forbidden}
-    end
-  end
-
-  defp verify_non_empty_string?(value) when is_binary(value) and value != "", do: true
-  defp verify_non_empty_string?(_), do: false
 end
