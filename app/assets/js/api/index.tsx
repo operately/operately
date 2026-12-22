@@ -7093,16 +7093,16 @@ export interface ReactionsDeleteResult {
 }
 
 export interface RequestPasswordResetInput {
-  email?: string | null;
+  email: string;
 }
 
 export interface RequestPasswordResetResult {}
 
 export interface ResetPasswordInput {
-  email?: string | null;
-  password?: string | null;
-  passwordConfirmation?: string | null;
-  resetPasswordToken?: string | null;
+  email: string;
+  password: string;
+  passwordConfirmation: string;
+  resetPasswordToken: string;
 }
 
 export interface ResetPasswordResult {}

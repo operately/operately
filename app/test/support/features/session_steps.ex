@@ -58,6 +58,16 @@ defmodule Operately.Support.Features.SessionTestSteps do
     ctx |> UI.click(testid: "forgot-password-link")
   end
 
+  step :open_password_reset_without_token, ctx do
+    UI.visit(ctx, "/reset-password")
+  end
+
+  step :assert_on_forgot_password_page, ctx do
+    ctx
+    |> UI.assert_has(testid: "forgot-password-page")
+    |> UI.assert_page("/forgot-password")
+  end
+
   step :fill_out_forgot_password_form_and_submit, ctx, account_info do
     ctx
     |> UI.fill(testid: "email", with: account_info[:email])
