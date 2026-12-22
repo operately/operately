@@ -1,0 +1,24 @@
+defmodule Operately.AccountRestrictions.Event do
+  use Operately.Schema
+
+  alias Operately.AccountRestrictions.Incident
+  alias Operately.People.Account
+
+  @signals [:high_volume, :distinct_failures, :admin_denied, :internal_network_blocked]
+
+  schema "account_restriction_events" do
+    belongs_to :account, Account
+    belongs_to :incident, Incident
+    belongs_to :actor, Account
+
+    field :signal_id, :binary_id
+    field :kind, Ecto.Enum, values: @signals ++ [:suspend, :confirm, :dismiss, :restore]
+    field :count, :integer
+    field :reason, :string
+    field :occurred_at, :utc_datetime_usec
+    field :action, Ecto.Enum, values: Incident.actions()
+    field :expires_at, :utc_datetime_usec
+  end
+
+  def signals, do: @signals
+end
