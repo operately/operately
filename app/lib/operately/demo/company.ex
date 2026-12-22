@@ -2,10 +2,11 @@ defmodule Operately.Demo.Company do
   alias Operately.Demo.{Resources, RichText}
 
   def create_company(resources, account, company_name, title, description) do
-    {:ok, company} = Operately.Operations.CompanyAdding.run(%{
-      company_name: company_name,
-      title: title,
-    }, account)
+    company =
+      case Operately.Operations.CompanyAdding.run(%{company_name: company_name, title: title}, account) do
+        {:ok, company} -> company
+        {:error, reason} -> Operately.Repo.rollback(reason)
+      end
 
     owner = Operately.People.get_person!(account, company)
 

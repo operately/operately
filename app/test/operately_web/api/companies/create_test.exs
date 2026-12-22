@@ -88,6 +88,19 @@ defmodule OperatelyWeb.Api.Companies.CreateTest do
       assert billing_account.plan_key == nil
     end
 
+    test "demo creation returns a temporary account restriction without creating a company", ctx do
+      previous = Application.fetch_env!(:operately, :demo_builder_allowed)
+      Application.put_env(:operately, :demo_builder_allowed, true)
+      on_exit(fn -> Application.put_env(:operately, :demo_builder_allowed, previous) end)
+
+      account = Operately.PeopleFixtures.account_fixture()
+      conn = log_in_account(ctx.conn, account)
+      {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+
+      assert {429, _} = mutation(conn, [:companies, :create], Map.put(@input, :is_demo, true))
+      refute Operately.Companies.get_company_by_name(@input.company_name)
+    end
+
     test "does not remember billing intent for demo companies", ctx do
       previous_demo_builder_allowed = Application.get_env(:operately, :demo_builder_allowed)
 

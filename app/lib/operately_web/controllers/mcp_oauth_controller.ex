@@ -186,6 +186,8 @@ defmodule OperatelyWeb.McpOAuthController do
     )
   end
 
+  defp render_authorization_error(conn, {:rate_limited, _} = reason), do: OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
   defp render_authorization_error(conn, reason) do
     Observability.oauth_authorize(%{
       result: reason,
@@ -193,6 +195,8 @@ defmodule OperatelyWeb.McpOAuthController do
     })
 
     case reason do
+      :forbidden -> render_error(conn, 403, gettext("Authorization Error"), gettext("You don't have permission to perform this action"))
+      :invalid_grant -> render_error(conn, 400, gettext("Authorization Error"), gettext("The supplied authorization grant is invalid, expired, or has already been used."))
       :invalid_redirect_uri -> render_error(conn, 400, gettext("Invalid Redirect URI"), gettext("The requested redirect URI is not registered for this client."))
       :invalid_target_resource -> render_error(conn, 400, gettext("Invalid Resource"), gettext("The authorization request must target this server's canonical MCP endpoint."))
       :invalid_scope -> render_error(conn, 400, gettext("Invalid Scope"), gettext("The authorization request contains an unsupported scope."))
@@ -211,6 +215,8 @@ defmodule OperatelyWeb.McpOAuthController do
     |> put_view(OperatelyWeb.McpOAuthHTML)
     |> render(:error, title: title, message: message)
   end
+
+  defp oauth_json_error(conn, {:rate_limited, seconds}), do: OperatelyWeb.Mcp.Plugs.RateLimitOAuth.deny(conn, :oauth_token, seconds)
 
   defp oauth_json_error(conn, reason) do
     {status, error, description} =

@@ -44,23 +44,20 @@ defmodule OperatelyWeb.CliLoginController do
     session = CliAuthSession.get_by_id(id)
     account = People.get_account_by_email(attrs.email)
 
-    cond do
-      not CliAuthSession.pending_google?(session) ->
-        redirect(conn, to: Paths.cli_login_success_path(id))
+    with true <- CliAuthSession.pending_google?(session),
+         :ok <- People.check_google_auth(account),
+         false <- CliAuthSession.signup?(session) and not is_nil(account) do
+      identity = Map.merge(attrs, %{account_id: account && account.id, credential_version: account && account.credential_version})
+      approval = %{session_id: id, identity: identity, invite_token: invite_token, nonce: Ecto.UUID.generate()}
 
-      not People.google_auth_allowed?(account) ->
-        fail_request(conn, session, "forbidden")
-
-      CliAuthSession.signup?(session) and not is_nil(account) ->
-        fail_request(conn, session, CliAuthSession.existing_account_reason())
-
-      true ->
-        identity = Map.put(attrs, :account_id, account && account.id)
-        approval = %{session_id: id, identity: identity, invite_token: invite_token, nonce: Ecto.UUID.generate()}
-
-        conn
-        |> put_session(@approval_key, approval)
-        |> redirect(to: Paths.cli_login_approval_path(id))
+      conn
+      |> put_session(@approval_key, approval)
+      |> redirect(to: Paths.cli_login_approval_path(id))
+    else
+      false -> redirect(conn, to: Paths.cli_login_success_path(id))
+      true -> fail_request(conn, session, CliAuthSession.existing_account_reason())
+      {:error, :forbidden} -> fail_request(conn, session, "forbidden")
+      {:error, {:rate_limited, _} = reason} -> OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
     end
   end
 
@@ -97,6 +94,7 @@ defmodule OperatelyWeb.CliLoginController do
       |> redirect(to: Paths.cli_login_success_path(id))
     else
       {:error, :unavailable} -> redirect(conn, to: Paths.cli_login_success_path(id))
+      {:error, {:rate_limited, _} = reason} -> OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
       _ -> send_resp(conn, 403, "")
     end
   end

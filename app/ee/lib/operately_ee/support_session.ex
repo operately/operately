@@ -11,7 +11,8 @@ defmodule OperatelyEE.SupportSession do
   def get_as_person(token, %{id: admin_id} = account, %{id: company_id} = company) do
     with(
       true <- Operately.People.Account.is_site_admin?(account),
-      {:ok, %{admin_id: ^admin_id, person_id: person_id}} <- decode_support_session_cookie(token, company),
+      {:ok, %{admin_id: ^admin_id, person_id: person_id} = session} <- decode_support_session_cookie(token, company),
+      true <- session[:credential_version] == account.credential_version,
       %Operately.People.Person{company_id: ^company_id} = person <- Operately.People.get_person(person_id),
       true <- Operately.People.Person.active?(person)
     ) do
@@ -29,7 +30,7 @@ defmodule OperatelyEE.SupportSession do
       {:ok, :valid} <- validate_expiry(data),
       {:ok, :valid} <- validate_company(data, company)
     ) do
-      {:ok, Map.take(data, [:admin_id, :company_id, :person_id])}
+      {:ok, Map.take(data, [:admin_id, :company_id, :person_id, :credential_version])}
     else
       {:error, _} -> {:error, :invalid_token}
     end
@@ -45,6 +46,7 @@ defmodule OperatelyEE.SupportSession do
       [owner | _] ->
         data = %{
           admin_id: admin_account.id,
+          credential_version: admin_account.credential_version,
           company_id: OperatelyWeb.Paths.company_id(company),
           person_id: owner.id,
           expires_at: DateTime.utc_now() |> DateTime.add(3600, :second), # 1 hour

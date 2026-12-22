@@ -21,6 +21,9 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompany do
       {:error, reason} when is_binary(reason) ->
         {:error, :bad_request, reason}
 
+      {:error, :provisioning, {:rate_limited, _} = reason, _} ->
+        {:error, reason}
+
       {:error, :provisioning, :invalid_invitation, _} ->
         {:error, :bad_request, gettext("Invalid token")}
 

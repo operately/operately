@@ -10,6 +10,16 @@ defmodule Operately.Mcp.Operations.Session do
   Records a new MCP protocol session for a grant and access token.
   """
   def create_session(%Grant{} = grant, %AccessToken{} = access_token, params) do
+    Operately.AccountRestrictions.with_access(grant.account_id, fn ->
+      if Repo.exists?(from t in AccessToken, where: t.id == ^access_token.id and is_nil(t.revoked_at)) do
+        insert_session(grant, access_token, params)
+      else
+        {:error, :unauthorized}
+      end
+    end)
+  end
+
+  defp insert_session(grant, access_token, params) do
     now = Token.now()
 
     %Session{}
