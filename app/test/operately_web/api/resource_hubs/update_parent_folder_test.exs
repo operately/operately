@@ -67,6 +67,42 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolderTest do
     end
   end
 
+  describe "unsupported resource types" do
+    setup ctx do
+      ctx =
+        ctx
+        |> Factory.add_space(:space)
+        |> Factory.fetch_default_resource_hub(:hub, :space)
+        |> Factory.add_folder(:parent, :hub)
+        |> Factory.add_folder(:destination, :hub)
+        |> Factory.add_document(:document, :hub, folder: :parent)
+
+      inputs = %{resource_id: Paths.document_id(ctx.document), resource_type: "unsupported", new_folder_id: Paths.folder_id(ctx.destination)}
+      node = Repo.preload(ctx.document, :node).node
+      assert node.parent_folder_id == ctx.parent.id
+
+      %{inputs: inputs, node: node, parent: ctx.parent}
+    end
+
+    test "returns a bad request on the session route", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+
+      assert mutation(ctx.conn, [:resource_hubs, :update_parent_folder], ctx.inputs) == bad_request_response()
+      assert Repo.reload(ctx.node).parent_folder_id == ctx.parent.id
+    end
+
+    for namespace <- ["resource_hubs", "documents"] do
+      @route "#{namespace}/update_parent_folder"
+
+      test "returns a bad request on the external #{@route} route", ctx do
+        ctx = Factory.add_api_token(ctx, :token, :creator, read_only: false)
+
+        assert external_mutation(ctx.conn, ctx.token, @route, ctx.inputs) == bad_request_response()
+        assert Repo.reload(ctx.node).parent_folder_id == ctx.parent.id
+      end
+    end
+  end
+
   describe "permissions" do
     @table [
       %{company: :no_access,      space: :no_access,      expected: 404},

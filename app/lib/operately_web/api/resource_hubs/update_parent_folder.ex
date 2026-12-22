@@ -34,6 +34,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolder do
   defp respond(result) do
     case result do
       {:ok, ctx} -> {:ok, ctx.result}
+      {:error, :resource, %{error: :invalid_resource_type}} -> {:error, :bad_request}
       {:error, :resource, _} -> {:error, :not_found}
       {:error, :parent_folder, _} -> {:error, :not_found}
       {:error, :permissions, _} -> {:error, :forbidden}
@@ -60,6 +61,10 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolder do
 
   defp find_resource(me, id, "link") do
     Link.get(me, id: id, opts: [preload: [:node, :resource_hub]])
+  end
+
+  defp find_resource(_me, _id, _resource_type) do
+    {:error, :invalid_resource_type}
   end
 
   defp changeset_error_message(%Ecto.Changeset{} = changeset) do
