@@ -17,15 +17,22 @@ defmodule Operately.AccountRestrictions do
   @doc "Returns the strongest active restriction, or nil. Expiry needs no background job."
   def current(%Account{id: account_id}, now \\ DateTime.utc_now()) do
     active(account_id, now)
-    |> order_by([i], desc: i.action, desc: i.expires_at)
     |> limit(1)
     |> Repo.one()
+  end
+
+  @doc "Returns all decisions an account-wide restore would release, strongest first."
+  def restore_snapshot(%Account{id: account_id}, now \\ DateTime.utc_now()) do
+    active(account_id, now)
+    |> select([i], map(i, [:id, :action, :expires_at, :status]))
+    |> Repo.all()
   end
 
   defp active(account_id, now) do
     from i in Incident,
       where: i.account_id == ^account_id and i.action != :none and is_nil(i.released_at),
-      where: is_nil(i.expires_at) or i.expires_at > ^now
+      where: is_nil(i.expires_at) or i.expires_at > ^now,
+      order_by: [desc: i.action, desc: i.expires_at, asc: i.id]
   end
 
   @doc """
@@ -44,16 +51,16 @@ defmodule Operately.AccountRestrictions do
         :duplicate
       else
         incident = automatic_incident(account, now)
-        escalate(account, incident, signal_action(incident, kind), now)
+        escalate(incident, signal_action(incident, kind), now)
         log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
       end
     end)
   end
 
   @doc """
-  Supports `:suspend`, `{:restore, current_restriction}`, `{:confirm, incident_id}`
-  and `{:dismiss, incident_id}`. Pass the restriction the administrator saw
-  when requesting a restore so a newer decision cannot be released by mistake.
+  Supports `:suspend`, `{:restore, snapshot}`, `{:confirm, incident_id}` and
+  `{:dismiss, incident_id}`. Pass the result of `restore_snapshot/2` that the
+  administrator reviewed so a newer decision cannot be released by mistake.
   """
   def review(%Account{} = account, command, %Account{} = actor, reason, opts \\ []) do
     with_account_lock(account, opts, fn now ->
@@ -79,7 +86,7 @@ defmodule Operately.AccountRestrictions do
 
     query =
       from i in Incident,
-        where: i.account_id == ^account.id and i.source == :automatic,
+        where: i.account_id == ^account.id and i.source == :automatic and i.status == :open,
         where: i.opened_at > ^window_start and is_nil(i.released_at),
         order_by: [desc: i.opened_at],
         limit: 1
@@ -104,10 +111,12 @@ defmodule Operately.AccountRestrictions do
     end
   end
 
-  defp escalate(account, incident, action, now) do
-    existing = current(account, now)
+  defp escalate(_incident, :none, _now), do: :ok
 
-    if is_nil(existing) or Incident.severity(action) > Incident.severity(existing.action) do
+  defp escalate(incident, action, now) do
+    expired = incident.expires_at && DateTime.compare(incident.expires_at, now) != :gt
+
+    if expired || Incident.severity(action) > Incident.severity(incident.action) do
       expires_at = if seconds = @durations[action], do: DateTime.add(now, seconds, :second)
       incident |> Ecto.Changeset.change(action: action, expires_at: expires_at) |> Repo.update!()
     end
@@ -122,14 +131,14 @@ defmodule Operately.AccountRestrictions do
     {:suspend, incident}
   end
 
-  defp apply_review(account, {:restore, %Incident{} = expected}, now) do
-    incident = current(account, now) || Repo.rollback(:not_restricted)
-    fields = [:id, :action, :expires_at, :status]
+  defp apply_review(account, {:restore, expected}, now) do
+    snapshot = restore_snapshot(account, now)
+    if snapshot == [], do: Repo.rollback(:not_restricted)
+    if snapshot != expected, do: Repo.rollback(:restriction_changed)
 
-    if Map.take(incident, fields) != Map.take(expected, fields), do: Repo.rollback(:restriction_changed)
-
-    Repo.update_all(active(account.id, now), set: [released_at: now])
-    {:restore, incident}
+    ids = Enum.map(snapshot, & &1.id)
+    Repo.update_all(from(i in Incident, where: i.id in ^ids), set: [released_at: now])
+    {:restore, hd(snapshot)}
   end
 
   defp apply_review(account, {kind, id}, now) when kind in [:confirm, :dismiss] do

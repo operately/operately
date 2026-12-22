@@ -55,6 +55,15 @@ defmodule Operately.AccountRestrictionsTest do
       assert review.expires_at == nil
       assert AccountRestrictions.current(account, at(100_000)).action == :pending_review
     end
+
+    test "overlapping suspensions from separate incidents expire independently", %{account: account} do
+      {:ok, first} = record(account, :internal_network_blocked, 0)
+      {:ok, second} = record(account, :internal_network_blocked, 3600)
+
+      assert first.incident_id != second.incident_id
+      assert AccountRestrictions.current(account, at(86_400)).id == second.incident_id
+      assert AccountRestrictions.current(account, at(90_000)) == nil
+    end
   end
 
   describe "administrator decisions" do
@@ -84,7 +93,7 @@ defmodule Operately.AccountRestrictionsTest do
       assert ban.reason == "Investigation"
       assert ban.occurred_at == at(3720)
       assert AccountRestrictions.current(ctx.account, at(100_000)).action == :banned
-      restriction = AccountRestrictions.current(ctx.account, at(100_001))
+      restriction = AccountRestrictions.restore_snapshot(ctx.account, at(100_001))
       assert {:ok, _} = review(ctx, {:restore, restriction}, 100_001)
       assert AccountRestrictions.current(ctx.account, at(100_001)) == nil
       assert Repo.reload!(ban).action == :banned
@@ -95,7 +104,7 @@ defmodule Operately.AccountRestrictionsTest do
       assert {:ok, _} = review(ctx, :suspend, 10)
       assert {:ok, _} = review(ctx, {:dismiss, automatic.incident_id}, 20)
       assert AccountRestrictions.current(ctx.account, at(20)).action == :pending_review
-      restriction = AccountRestrictions.current(ctx.account, at(30))
+      restriction = AccountRestrictions.restore_snapshot(ctx.account, at(30))
       assert {:ok, _} = review(ctx, {:restore, restriction}, 30)
       assert AccountRestrictions.current(ctx.account, at(30)) == nil
     end
@@ -119,10 +128,37 @@ defmodule Operately.AccountRestrictionsTest do
       {:ok, first} = record(ctx.account, :admin_denied, 0)
       {:ok, _} = review(ctx, {:confirm, first.incident_id}, 1)
       {:ok, second} = record(ctx.account, :distinct_failures, 3600)
-      restriction = AccountRestrictions.current(ctx.account, at(3601))
+      restriction = AccountRestrictions.restore_snapshot(ctx.account, at(3601))
       assert {:ok, _} = review(ctx, {:confirm, second.incident_id}, 3602)
       assert {:error, :restriction_changed} = review(ctx, {:restore, restriction}, 3603)
       assert AccountRestrictions.current(ctx.account, at(3604)).action == :banned
+    end
+
+    test "a stale restore cannot clear a second ban with the same severity and expiry", ctx do
+      {:ok, first} = record(ctx.account, :admin_denied, 0)
+      {:ok, second} = record(ctx.account, :admin_denied, 3600)
+      {:ok, third} = record(ctx.account, :admin_denied, 7200)
+      {:ok, _} = review(ctx, {:confirm, first.incident_id}, 7201)
+      {:ok, _} = review(ctx, {:confirm, second.incident_id}, 7202)
+      snapshot = AccountRestrictions.restore_snapshot(ctx.account, at(7203))
+      {:ok, _} = review(ctx, {:confirm, third.incident_id}, 7204)
+
+      assert {:error, :restriction_changed} = review(ctx, {:restore, snapshot}, 7205)
+      assert AccountRestrictions.current(ctx.account, at(7205)).action == :banned
+      fresh = AccountRestrictions.restore_snapshot(ctx.account, at(7206))
+      assert {:ok, _} = review(ctx, {:restore, fresh}, 7207)
+      assert AccountRestrictions.current(ctx.account, at(7207)) == nil
+    end
+
+    test "new signals after confirmation open a reviewable incident within the hour", ctx do
+      {:ok, flag} = record(ctx.account, :admin_denied, 0)
+      {:ok, _} = review(ctx, {:confirm, flag.incident_id}, 1)
+      {:ok, next} = record(ctx.account, :distinct_failures, 2)
+
+      assert next.incident_id != flag.incident_id
+      assert next.action == :restricted
+      assert {:ok, _} = review(ctx, {:dismiss, next.incident_id}, 3)
+      assert AccountRestrictions.current(ctx.account, at(4)) == nil
     end
   end
 
