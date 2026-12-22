@@ -18,9 +18,9 @@ msgstr "Accès rétabli"
 
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:92
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:30
-msgid "Account access"
-msgstr "Accès au compte"
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:32
+msgid "Review restrictions"
+msgstr "Examiner les restrictions"
 
 #.elixir
 #: ee/lib/admin_api/mutations/review_account_restriction.ex:31
@@ -9670,7 +9670,7 @@ msgid "Copy a prompt, paste it into %{client}, and run it."
 msgstr "Copiez une requête, collez-la dans %{client}, puis lancez-la."
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:27
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:29
 msgid "Copy account ID"
 msgstr "Copier l’identifiant du compte"
 
@@ -10536,7 +10536,7 @@ msgid "Delete Task"
 msgstr "Supprimer la tâche"
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:43
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:45
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:130
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:135
 msgid "Delete account"
@@ -18468,7 +18468,7 @@ msgid "Promote to manager"
 msgstr "Nommer administrateur de l’espace"
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:34
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:36
 msgid "Promote to site admin"
 msgstr "Nommer administrateur de l’instance"
 
@@ -19158,7 +19158,7 @@ msgid "Remove reviewer"
 msgstr "Retirer le référent"
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:39
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:41
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:119
 msgid "Remove site admin access"
 msgstr "Retirer les droits d’administration de l’instance"

@@ -1,10 +1,10 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { IconCopy, IconHistory, IconShieldLock, IconTrash } from "../icons";
+import { IconCopy, IconShieldLock, IconShieldSearch, IconTrash } from "../icons";
 import { Menu, MenuActionItem } from "../Menu";
 
 interface SaasAdminAccountActionsMenuProps {
-  account: { id: string; siteAdmin: boolean };
+  account: { id: string; siteAdmin: boolean; restriction?: string | null };
   onAccess: () => void;
   onCopyId: () => void;
   onPromote: () => void;
@@ -21,15 +21,17 @@ export function SaasAdminAccountActionsMenu({
   onDelete,
 }: SaasAdminAccountActionsMenuProps) {
   const { t } = useTranslation();
+  const canPromote = !account.siteAdmin && (!account.restriction || account.restriction === "none");
+
   return (
     <Menu align="end" testId={`account-actions-${account.id}`}>
       <MenuActionItem icon={IconCopy} onClick={onCopyId} testId={`copy-account-id-${account.id}`}>
         {t("Copy account ID")}
       </MenuActionItem>
-      <MenuActionItem icon={IconHistory} onClick={onAccess} testId={`account-access-${account.id}`}>
-        {t("Account access")}
+      <MenuActionItem icon={IconShieldSearch} onClick={onAccess} testId={`account-access-${account.id}`}>
+        {t("Review restrictions")}
       </MenuActionItem>
-      {!account.siteAdmin && (
+      {canPromote && (
         <MenuActionItem icon={IconShieldLock} onClick={onPromote} testId={`promote-account-${account.id}`}>
           {t("Promote to site admin")}
         </MenuActionItem>

@@ -89,7 +89,7 @@ export function AccountAccessDialog(props: Props) {
     <Modal
       isOpen
       trapFocus
-      title={t("Account access")}
+      title={t("Review restrictions")}
       onClose={saving ? null : props.onClose}
       size="large"
       testId="account-access-dialog"

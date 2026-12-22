@@ -19,9 +19,9 @@ msgstr "Acesso restaurado"
 
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:92
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:30
-msgid "Account access"
-msgstr "Acesso à conta"
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:32
+msgid "Review restrictions"
+msgstr "Revisar restrições"
 
 #.elixir
 #: ee/lib/admin_api/mutations/review_account_restriction.ex:31
@@ -9817,7 +9817,7 @@ msgid "Copy a prompt, paste it into %{client}, and run it."
 msgstr "Copie um prompt, cole-o no %{client} e execute-o."
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:27
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:29
 msgid "Copy account ID"
 msgstr "Copiar ID da conta"
 
@@ -10703,7 +10703,7 @@ msgid "Delete Task"
 msgstr "Excluir tarefa"
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:43
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:45
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:130
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:135
 msgid "Delete account"
@@ -18889,7 +18889,7 @@ msgid "Promote to manager"
 msgstr "Promover a gestor"
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:34
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:36
 msgid "Promote to site admin"
 msgstr "Promover a administrador do site"
 
@@ -19594,7 +19594,7 @@ msgid "Remove reviewer"
 msgstr "Remover reviewer"
 
 #.frontend
-#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:39
+#: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:41
 #: ee/assets/js/pages/SaasAdminPage/AccountActionsMenu.tsx:119
 msgid "Remove site admin access"
 msgstr "Remover acesso de administrador do site"
