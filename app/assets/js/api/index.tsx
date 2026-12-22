@@ -3511,6 +3511,8 @@ export type ResourceAccessTypes = "space" | "goal" | "project";
 export type ResourceHubLinkType =
   "airtable" | "dropbox" | "figma" | "google" | "google_doc" | "google_sheet" | "google_slides" | "notion" | "other";
 
+export type ResourceHubNodeType = "document" | "folder" | "file" | "link";
+
 export type ReviewAssignmentDueStatus = "overdue" | "due_today" | "due_soon" | "upcoming" | "none";
 
 export type ReviewAssignmentOriginTypes = "project" | "goal" | "space";
@@ -4264,7 +4266,7 @@ export interface PeopleGetAssignmentsCountResult {
 }
 
 export interface PeopleGetBindedInput {
-  resourseType: string;
+  resourseType: ResourceAccessTypes;
   resourseId: Id;
 }
 
@@ -7179,7 +7181,7 @@ export interface ResourceHubsReorderResult {
 
 export interface ResourceHubsUpdateParentFolderInput {
   resourceId: Id;
-  resourceType: string;
+  resourceType: ResourceHubNodeType;
   newFolderId?: Id | null;
 }
 

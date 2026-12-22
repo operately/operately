@@ -24143,10 +24143,10 @@ msgstr "Unbekannter Eingabetyp: %{type}"
 msgid "Unknown plan"
 msgstr "Unbekannter Tarif"
 
-#.elixir
-#: lib/operately_web/api/people/get_binded.ex:41
-msgid "Unknown resourse type: %{type}"
-msgstr "Unbekannter Inhaltstyp: %{type}"
+#~ #.elixir
+#~ #: lib/operately_web/api/people/get_binded.ex:41
+#~ msgid "Unknown resourse type: %{type}"
+#~ msgstr "Unbekannter Inhaltstyp: %{type}"
 
 #.elixir
 #: ee/lib/admin_api/mutations/start_search_index_maintenance.ex:31

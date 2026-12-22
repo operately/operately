@@ -127,6 +127,34 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolderTest do
       |> Factory.add_folder(:folder, :hub)
     end
 
+    test "unsupported resource types leave the item in its original folder on all routes", ctx do
+      ctx =
+        ctx
+        |> Factory.add_document(:document, :hub, folder: :folder)
+        |> Factory.add_api_token(:token, :creator, read_only: false)
+
+      inputs = %{resource_id: Paths.document_id(ctx.document), resource_type: "unknown", new_folder_id: nil}
+      node = Repo.preload(ctx.document, :node).node
+
+      assert {400, _} = mutation(ctx.conn, [:resource_hubs, :update_parent_folder], inputs)
+      assert {400, _} = external_mutation(ctx.conn, ctx.token, "resource_hubs/update_parent_folder", inputs)
+      assert {400, _} = external_mutation(ctx.conn, ctx.token, "documents/update_parent_folder", inputs)
+      assert Repo.reload(node).parent_folder_id == ctx.folder.id
+    end
+
+    test "a missing item of a supported type returns not found", ctx do
+      inputs = %{resource_id: Ecto.UUID.generate(), resource_type: "document", new_folder_id: ctx.folder.id}
+      assert {404, _} = mutation(ctx.conn, [:resource_hubs, :update_parent_folder], inputs)
+    end
+
+    test "change link parent folder", ctx do
+      ctx = Factory.add_link(ctx, :link, :hub)
+      inputs = %{resource_id: Paths.link_id(ctx.link), resource_type: "link", new_folder_id: ctx.folder.id}
+
+      assert {200, %{success: true}} = mutation(ctx.conn, [:resource_hubs, :update_parent_folder], inputs)
+      assert Repo.preload(ctx.link, :node, force: true).node.parent_folder_id == ctx.folder.id
+    end
+
     test "change document parent folder", ctx do
       ctx = Factory.add_document(ctx, :document, :hub)
 

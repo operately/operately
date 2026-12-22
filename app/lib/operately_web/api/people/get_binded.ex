@@ -3,12 +3,11 @@ defmodule OperatelyWeb.Api.People.GetBinded do
   Gets people bound to a resource.
   """
 
-  use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
   inputs do
-    field :resourse_type, :string, null: false
+    field :resourse_type, :resource_access_types, null: false
     field :resourse_id, :id, null: false
   end
 
@@ -25,27 +24,23 @@ defmodule OperatelyWeb.Api.People.GetBinded do
     |> respond()
   end
 
-  def load_access_context("project", id) do
-    {:ok, Operately.Access.get_context!(project_id: id)}
-  end
+  defp load_access_context(:project, id), do: fetch_context(project_id: id)
+  defp load_access_context(:space, id), do: fetch_context(group_id: id)
+  defp load_access_context(:goal, id), do: fetch_context(goal_id: id)
+  defp load_access_context(_, _), do: {:error, :bad_request}
 
-  def load_access_context("space", id) do
-    {:ok, Operately.Access.get_context!(group_id: id)}
-  end
-
-  def load_access_context("goal", id) do
-    {:ok, Operately.Access.get_context!(goal_id: id)}
-  end
-
-  def load_access_context(type, _) do
-    {:error, :bad_request, gettext("Unknown resourse type: %{type}", type: type)}
+  defp fetch_context(filters) do
+    case Operately.Access.get_context(filters) do
+      nil -> {:error, :not_found}
+      context -> {:ok, context}
+    end
   end
 
   def respond(ctx) do
     case ctx do
       {:ok, ctx} -> {:ok, ctx.serialized}
-      {:error, :inputs, _} -> {:error, :bad_request}
-      {:error, :not_found, _} -> {:error, :not_found}
+      {:error, :access_context, %{error: :bad_request}} -> {:error, :bad_request}
+      {:error, :access_context, %{error: :not_found}} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :not_found}
       _ -> {:error, :internal_server_error}
     end
