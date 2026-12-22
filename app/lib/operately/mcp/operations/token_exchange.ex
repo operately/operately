@@ -75,8 +75,18 @@ defmodule Operately.Mcp.Operations.TokenExchange do
 
   defp verify_pkce(_, _), do: {:error, :invalid_grant}
 
+  defp lock_account!(grant) do
+    case Operately.AccountRestrictions.lock_access(grant.account) do
+      {:ok, _} -> :ok
+      {:error, :forbidden} -> Repo.rollback(:invalid_grant)
+      {:error, reason} -> Repo.rollback(reason)
+    end
+  end
+
   defp consume_code_and_issue_tokens(%AuthorizationCode{} = code) do
     Repo.transaction(fn ->
+      lock_account!(code.grant)
+
       code =
         Repo.one!(
           from(c in AuthorizationCode,
@@ -86,7 +96,7 @@ defmodule Operately.Mcp.Operations.TokenExchange do
           )
         )
 
-      if code.consumed_at || Token.expired?(code.expires_at) do
+      if code.grant.revoked_at || code.consumed_at || Token.expired?(code.expires_at) do
         Repo.rollback(:invalid_grant)
       end
 
@@ -108,6 +118,8 @@ defmodule Operately.Mcp.Operations.TokenExchange do
   defp rotate_refresh_token(%RefreshToken{} = refresh_token) do
     result =
       Repo.transaction(fn ->
+        lock_account!(refresh_token.grant)
+
         refresh_token =
           Repo.one!(
             from(t in RefreshToken,
@@ -118,7 +130,7 @@ defmodule Operately.Mcp.Operations.TokenExchange do
           )
 
         cond do
-          refresh_token.revoked_at ->
+          refresh_token.grant.revoked_at || refresh_token.revoked_at ->
             Repo.rollback(:invalid_grant)
 
           refresh_token.used_at ->

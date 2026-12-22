@@ -212,6 +212,8 @@ defmodule OperatelyWeb.McpOAuthController do
     |> render(:error, title: title, message: message)
   end
 
+  defp oauth_json_error(conn, {:rate_limited, seconds}), do: OperatelyWeb.Mcp.Plugs.RateLimitOAuth.deny(conn, :oauth_token, seconds)
+
   defp oauth_json_error(conn, reason) do
     {status, error, description} =
       case reason do

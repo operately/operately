@@ -19,11 +19,14 @@ defmodule OperatelyWeb.Api.Mutations.RequestPasswordReset do
   defp request_reset(email) do
     with(
       {:ok, account} <- find_account(email),
-      {:ok, token} <- create_token(account),
+      {:ok, token} <- Operately.AccountRestrictions.with_access(account, fn -> create_token(account) end),
       {:ok, _} <- send_email(account, token)
     ) do
       {:ok, %{}}
     else
+      {:error, :forbidden} -> {:ok, %{}}
+      {:error, {:rate_limited, _}} -> {:ok, %{}}
+
       {:error, :account_not_found} ->
         Logger.info("Password reset requested for non-existent account with email: #{email}")
         # don't expose that an account with this email doesn't exist

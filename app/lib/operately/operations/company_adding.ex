@@ -16,6 +16,7 @@ defmodule Operately.Operations.CompanyAdding do
     with :ok <- validate_billing_intent(attrs),
          :ok <- validate_company_name(attrs) do
       Multi.new()
+      |> check_access(account)
       |> insert_company(attrs)
       |> insert_access_context()
       |> insert_access_groups()
@@ -30,6 +31,12 @@ defmodule Operately.Operations.CompanyAdding do
       |> Repo.transaction()
       |> extract_company()
     end
+  end
+
+  defp check_access(multi, nil), do: multi
+
+  defp check_access(multi, account) do
+    Multi.run(multi, :access, fn _, _ -> Operately.AccountRestrictions.lock_access(account) end)
   end
 
   defp track_company_creation(multi, account, analytics_context) do

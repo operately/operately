@@ -3,6 +3,7 @@ defmodule OperatelyWeb.AccountAuth do
   import Phoenix.Controller
 
   alias Operately.People
+  alias OperatelyWeb.Plugs.AccountAccess
   alias Operately.Billing
   alias Operately.Companies.Company
 
@@ -26,16 +27,20 @@ defmodule OperatelyWeb.AccountAuth do
   def log_in_account(conn, account, params \\ %{}, analytics_context \\ nil) do
     path = params["redirect_to"] || get_session(conn, :redirect_to) || get_session(conn, :account_return_to) || after_login_path(account)
 
-    conn
-    |> start_account_session(account, params, analytics_context)
-    |> redirect(to: path)
+    conn = start_account_session(conn, account, params, analytics_context)
+    if conn.halted, do: conn, else: redirect(conn, to: path)
   end
 
   @doc "Starts a session for an authenticated account without redirecting the browser."
   def start_account_session(conn, account, params, analytics_context \\ nil) do
-    account = record_login(conn, account, analytics_context)
-    token = People.generate_account_session_token(account)
-    activate_session(conn, token, params)
+    case People.generate_account_session_token(account) do
+      {:error, reason} ->
+        AccountAccess.deny(conn, reason)
+
+      token ->
+        record_login(conn, account, analytics_context)
+        activate_session(conn, token, params)
+    end
   end
 
   defp record_login(conn, account, analytics_context) do
@@ -100,20 +105,32 @@ defmodule OperatelyWeb.AccountAuth do
     existing_device = conn.cookies[@device_cookie]
     secret = existing_device || :crypto.strong_rand_bytes(32)
     previous_token = if is_nil(existing_device) && conn.cookies["_operately_desktop"] == "1", do: get_session(conn, :account_token)
-    account = record_login(conn, account, nil)
-    token = People.DesktopSessions.approve(account, :crypto.hash(:sha256, secret), previous_token)
 
-    conn
-    |> put_desktop_cookies(secret)
-    |> activate_session(token, %{"remember_me" => "true"})
-    |> redirect(to: destination || after_login_path(account))
+    case People.DesktopSessions.approve(account, :crypto.hash(:sha256, secret), previous_token) do
+      {:error, reason} ->
+        AccountAccess.deny(conn, reason)
+
+      token ->
+        record_login(conn, account, nil)
+
+        conn
+        |> put_desktop_cookies(secret)
+        |> activate_session(token, %{"remember_me" => "true"})
+        |> redirect(to: destination || after_login_path(account))
+    end
   end
 
   def switch_desktop_account(conn, account, token, destination \\ nil) do
-    conn
-    |> put_flash(:desktop_account, account.email)
-    |> activate_session(token, %{"remember_me" => "true"})
-    |> redirect(to: destination || after_login_path(account))
+    case Operately.AccountRestrictions.check_access(account) do
+      :ok ->
+        conn
+        |> put_flash(:desktop_account, account.email)
+        |> activate_session(token, %{"remember_me" => "true"})
+        |> redirect(to: destination || after_login_path(account))
+
+      {:error, reason} ->
+        AccountAccess.deny(conn, reason)
+    end
   end
 
   defp put_desktop_cookies(conn, nil), do: conn
