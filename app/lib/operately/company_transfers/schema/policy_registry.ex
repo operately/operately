@@ -12,6 +12,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
      - `blob_attachments` - Local attachment relationships, rebuilt from validated resources
      - `curated_templates` - Global catalog, not company-owned
      - `document_recoveries` - Private autosaves of unfinished edits
+     - `account_restriction_incidents`, `account_restriction_events` - Account-wide restrictions and audit history
      - `accounts_tokens`, `api_tokens`, `cli_auth_sessions`, `email_activation_codes`, `invite_links` - Authentication/invitation tokens
      - `email_change_requests` - Account-level email verification requests
      - `mcp_*` - OAuth grants, tokens, and transport sessions for remote MCP clients
@@ -74,6 +75,8 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
     "oban_peers",
     "company_export_runs",
     "company_import_runs",
+    "account_restriction_incidents",
+    "account_restriction_events",
     "accounts_tokens",
     "api_tokens",
     "billing_limit_breach_alerts",
