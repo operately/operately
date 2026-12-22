@@ -7223,7 +7223,7 @@ export interface SpacesCreateResult {
 export interface SpacesCreateDiscussionInput {
   spaceId: Id;
   title: string;
-  body?: Json;
+  body: Json;
   postAsDraft?: boolean;
   sendNotificationsToEveryone?: boolean;
   subscriberIds?: Id[];

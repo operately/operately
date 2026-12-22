@@ -121,6 +121,39 @@ defmodule OperatelyWeb.Api.Spaces.CreateDiscussionTest do
     end
   end
 
+  describe "body validation" do
+    setup ctx do
+      ctx =
+        ctx
+        |> Map.put(:external_conn, ctx.conn)
+        |> Factory.setup()
+        |> Factory.add_space(:space)
+        |> Factory.add_space_member(:editor, :space, permissions: :edit_access)
+        |> Factory.add_api_token(:write_token, :editor, read_only: false)
+        |> Factory.log_in_person(:editor)
+
+      Map.put(ctx, :inputs, %{space_id: Paths.space_id(ctx.space), title: "Discussion"})
+    end
+
+    test "web API rejects a missing body", ctx do
+      assert {400, %{message: "Missing required fields: body"}} = mutation(ctx.conn, [:spaces, :create_discussion], ctx.inputs)
+      assert Operately.Messages.list_messages(ctx.space.id) == []
+    end
+
+    test "token API rejects a missing body", ctx do
+      assert {400, %{message: "Missing required fields: body"}} = external_mutation(ctx.external_conn, ctx.write_token, "spaces/create_discussion", ctx.inputs)
+      assert Operately.Messages.list_messages(ctx.space.id) == []
+    end
+
+    test "both APIs reject a null body", ctx do
+      inputs = Map.put(ctx.inputs, :body, nil)
+
+      assert {400, %{message: "Field 'body' cannot be null"}} = mutation(ctx.conn, [:spaces, :create_discussion], inputs)
+      assert {400, %{message: "Field 'body' cannot be null"}} = external_mutation(ctx.external_conn, ctx.write_token, "spaces/create_discussion", inputs)
+      assert Operately.Messages.list_messages(ctx.space.id) == []
+    end
+  end
+
   describe "subscriptions to notifications" do
     setup :register_and_log_in_account
     setup ctx do
