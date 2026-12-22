@@ -106,6 +106,34 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
     assert body =~ "Write access lets this client create, update, delete, and archive content in your workspace."
   end
 
+  test "consent returns the retry time when the account is throttled after opening the page", %{conn: conn, client: client} do
+    account = account_fixture()
+    company = company_fixture(%{company_name: "Consent Co"}, account)
+    params = authorize_params(client, hd(client.redirect_uris))
+    consent = conn |> log_in_account(account, company) |> get("/oauth/authorize", params)
+    {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+
+    response = post(recycle(consent), "/oauth/authorize", Map.merge(params, %{"decision" => "approve", "_csrf_token" => csrf_token(consent)}))
+
+    assert html_response(response, 429)
+    assert [seconds] = get_resp_header(response, "retry-after")
+    assert String.to_integer(seconds) in 1..300
+    assert Mcp.list_grants_for_company(account, company) == []
+  end
+
+  test "consent returns forbidden if the account is suspended after authentication", %{client: client} do
+    account = account_fixture()
+    company = company_fixture(%{company_name: "Consent Co"}, account)
+    params = Map.put(authorize_params(client, hd(client.redirect_uris)), "decision", "approve")
+    conn = build_conn(:post, "/oauth/authorize", params) |> assign(:current_account, account) |> Phoenix.Controller.put_format("html")
+    {:ok, _} = Operately.AccountRestrictions.record(account, :internal_network_blocked, Ecto.UUID.generate(), 2)
+
+    response = OperatelyWeb.McpOAuthController.call(conn, :submit_authorization)
+
+    assert response.status == 403
+    assert Mcp.list_grants_for_company(account, company) == []
+  end
+
   test "defaults to read and write when scope is omitted", %{conn: conn, client: client} do
     account = account_fixture()
     company = company_fixture(%{company_name: "Default Scope Co"}, account)

@@ -52,7 +52,12 @@ defmodule OperatelyWeb.Api.Plugs.RequireCliAuthSession do
     end
   end
 
-  defp maybe_assign_account(conn, %{account: %{} = account}), do: assign(conn, :current_account, account)
+  defp maybe_assign_account(conn, %{account: %{} = account}) do
+    conn
+    |> assign(:current_account, account)
+    |> OperatelyWeb.Plugs.AccountAccess.call([])
+  end
+
   defp maybe_assign_account(conn, _session), do: conn
 
   defp unauthorized(conn) do

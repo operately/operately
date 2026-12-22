@@ -105,6 +105,12 @@ defmodule OperatelyWeb.McpController do
         }
       })
     else
+      {:error, {:rate_limited, _} = reason} ->
+        OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
+      {:error, reason} when reason in [:forbidden, :unauthorized] ->
+        Auth.unauthorized(conn, error: "invalid_token")
+
       {:error, _} ->
         observe_rpc(conn, "initialize", "invalid_params")
         jsonrpc_http_error(conn, 400, -32602, "Invalid params", request["id"])

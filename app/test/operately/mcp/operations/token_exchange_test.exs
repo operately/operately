@@ -46,6 +46,45 @@ defmodule Operately.Mcp.Operations.TokenExchangeTest do
     end)
   end
 
+  test "a refresh waiting on suspension cannot issue successor credentials" do
+    supervisor = start_supervised!(Task.Supervisor)
+    parent = self()
+
+    Sandbox.unboxed_run(Repo, fn ->
+      {grant, _, attrs} = committed_authorization_code()
+      account = Repo.get!(Operately.People.Account, grant.account_id)
+      {:ok, tokens} = TokenExchange.exchange_authorization_code(attrs)
+      refresh = Map.put(attrs, "refresh_token", tokens.refresh_token)
+
+      try do
+        {:ok, task} =
+          Repo.transaction(fn ->
+            {:ok, _} = Operately.AccountRestrictions.record(account, :internal_network_blocked, Ecto.UUID.generate(), 2)
+
+            task = Task.Supervisor.async_nolink(supervisor, fn ->
+              Sandbox.unboxed_run(Repo, fn ->
+                %{rows: [[pid]]} = Repo.query!("SELECT pg_backend_pid()")
+                send(parent, {:refresh_started, pid})
+                TokenExchange.refresh_access_token(refresh)
+              end)
+            end)
+
+            assert_receive {:refresh_started, pid}, 5_000
+            assert_waiting_on_lock(pid)
+            task
+          end)
+
+        assert {:error, :invalid_grant} = Task.await(task)
+        assert Repo.reload!(grant).revoked_at
+        assert {:error, :unauthorized} = TokenExchange.authenticate_access_token(tokens.access_token, grant.resource)
+        refute Repo.exists?(from t in RefreshToken, where: t.grant_id == ^grant.id and is_nil(t.revoked_at))
+      after
+        Repo.delete_all(from e in Operately.AccountRestrictions.Event, where: e.account_id == ^account.id)
+        Repo.delete_all(from i in Operately.AccountRestrictions.Incident, where: i.account_id == ^account.id)
+      end
+    end)
+  end
+
   test "allows only one successor per refresh token" do
     account = account_fixture()
     company = company_fixture(%{company_name: "Unique Successor Co"}, account)

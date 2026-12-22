@@ -97,6 +97,18 @@ defmodule Operately.Mcp.Operations.GrantTest do
     assert {:error, :not_found} = GrantOps.revoke_grant_for_company(account, company, Ecto.UUID.generate())
   end
 
+  test "suspension invalidates outstanding codes before a grant can be reused", ctx do
+    grant = insert_grant!(ctx.account, ctx.company)
+    request = Map.merge(grant, %{code_challenge: "challenge", code_challenge_method: "S256"})
+    {:ok, code, _} = GrantOps.issue_authorization_code(grant, request)
+
+    {:ok, _} = Operately.AccountRestrictions.record(ctx.account, :internal_network_blocked, Ecto.UUID.generate(), 2)
+
+    assert Repo.reload!(code).consumed_at
+    assert {:error, :forbidden} = GrantOps.issue_authorization_code(grant, request)
+    assert {:error, :forbidden} = GrantOps.upsert_grant(ctx.account, ctx.company, request)
+  end
+
   test "Mcp delegates list and revoke", %{account: account, company: company} do
     grant = insert_grant!(account, company)
 

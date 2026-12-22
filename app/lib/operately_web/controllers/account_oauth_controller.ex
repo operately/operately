@@ -61,6 +61,9 @@ defmodule OperatelyWeb.AccountOauthController do
           params = Map.put(redirect_params, "remember_me", "true")
           AccountAuth.log_in_account(conn, account, params, account_attrs.analytics_context)
 
+        {:error, {:rate_limited, _} = reason} ->
+          OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
         {:error, :forbidden} ->
           authentication_failed(conn)
 

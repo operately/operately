@@ -141,8 +141,10 @@ defmodule OperatelyWeb.DesktopSessionController do
           )
 
         is_nil(expected_id) || account.id == expected_id ->
-          {:ok, code} = DesktopSignIn.issue(account, challenge)
-          redirect(conn, external: "http://127.0.0.1:#{port}/operately/#{challenge}?code=#{code}")
+          case DesktopSignIn.issue(account, challenge) do
+            {:ok, code} -> redirect(conn, external: "http://127.0.0.1:#{port}/operately/#{challenge}?code=#{code}")
+            {:error, reason} -> OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+          end
 
         true ->
           conn |> put_status(:forbidden) |> render(:session, step: :error, retry_path: authorize_path(params, port, challenge))
@@ -177,6 +179,9 @@ defmodule OperatelyWeb.DesktopSessionController do
          true <- is_nil(link) || is_nil(link.recipient_id) || link.recipient_id == account.id do
       AccountAuth.log_in_desktop_account(conn, account, link && link.path)
     else
+      {:error, {:rate_limited, _} = reason} ->
+        OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
       _ ->
         retry_path = if link, do: link_retry_path(link), else: default_retry_path(conn)
         conn |> put_status(:forbidden) |> render(:session, step: :error, retry_path: retry_path)

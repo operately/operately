@@ -58,7 +58,7 @@ defmodule Operately.People.CliAuthSession do
       when auth_method in @valid_auth_methods and intent in @valid_intents do
     {raw_token, token_hash} = build_bootstrap_token()
 
-    Repo.transact(fn ->
+    Operately.AccountRestrictions.with_access(account, fn ->
       with {:ok, _account} <- People.mark_account_first_login(account) do
         %CliAuthSession{}
         |> changeset(%{
@@ -152,7 +152,8 @@ defmodule Operately.People.CliAuthSession do
 
   defp approve(session, identity, invite_token) do
     with_pending_google(session, fn current ->
-      with {:ok, account} <- resolve_identity(identity),
+      with :ok <- check_approval(identity),
+           {:ok, account} <- resolve_identity(identity),
            :ok <- join_google_invitation(account, invite_token),
            {:ok, _account} <- People.mark_account_first_login(account) do
         current
@@ -160,6 +161,14 @@ defmodule Operately.People.CliAuthSession do
         |> Repo.update()
       end
     end)
+  end
+
+  defp check_approval(%{account_id: nil}), do: :ok
+
+  defp check_approval(identity) do
+    with {:ok, account} <- Operately.AccountRestrictions.lock_access(identity.account_id) do
+      if account.credential_version == identity[:credential_version], do: :ok, else: {:error, :forbidden}
+    end
   end
 
   defp resolve_identity(%{account_id: expected_id} = attrs) do

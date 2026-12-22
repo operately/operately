@@ -129,6 +129,17 @@ defmodule OperatelyWeb.DesktopSessionControllerTest do
     refute html_response(get(browser, "/"), 200) =~ "desktopAccounts"
   end
 
+  test "a throttled desktop can retry an unexpired approval", %{account: account} do
+    verifier = Operately.People.DesktopSignIn.new_verifier()
+    {:ok, code} = Operately.People.DesktopSignIn.issue(account, Operately.People.DesktopSignIn.challenge(verifier))
+    {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+
+    for _ <- 1..2 do
+      desktop = init_test_session(build_conn(), %{desktop_verifier: verifier})
+      assert get(desktop, "/desktop/finish", %{code: code}).status == 429
+    end
+  end
+
   test "choosing another browser account preserves the desktop challenge", %{conn: browser} do
     desktop = get(build_conn(), "/desktop")
     params = %{"challenge" => login_challenge(desktop), "port" => "43210"}

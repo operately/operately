@@ -152,6 +152,32 @@ defmodule OperatelyWeb.CliLoginControllerTest do
     refute Operately.People.get_account_by_email(identity.email)
   end
 
+  test "a temporary throttle preserves pending Google approvals and returns a retry time", ctx do
+    account = ctx.creator.account
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    pending = google_callback(ctx.conn, session, account)
+    {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+
+    for conn <- [approve(pending), google_callback(build_conn(), session, account), get(build_conn(), "/accounts/auth/test_google", %{account_id: account.id})] do
+      assert conn.status == 429
+      assert [_] = get_resp_header(conn, "retry-after")
+    end
+
+    assert Repo.reload!(session).status == :pending
+  end
+
+  test "restoration does not revive a pending Google approval", ctx do
+    account = ctx.creator.account
+    {:ok, admin} = Operately.People.Account.promote_to_admin(Operately.Support.Factory.add_account(ctx, :admin).admin)
+    {:ok, session, _} = CliAuthSession.create_pending_google_session()
+    conn = google_callback(ctx.conn, session, account)
+    {:ok, _} = Operately.AccountRestrictions.review(account, :suspend, admin, "Review")
+    snapshot = Operately.AccountRestrictions.restore_snapshot(account)
+    {:ok, _} = Operately.AccountRestrictions.review(account, {:restore, snapshot}, admin, "Resolved")
+    approve(conn)
+    assert Repo.reload!(session).status == :failed
+  end
+
   test "disabling Google login while approval is pending prevents CLI access", ctx do
     {:ok, session, _} = CliAuthSession.create_pending_google_session()
     conn = google_callback(ctx.conn, session, ctx.creator.account)
