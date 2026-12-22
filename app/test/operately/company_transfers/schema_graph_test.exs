@@ -379,6 +379,8 @@ defmodule Operately.CompanyTransfers.SchemaGraphTest do
 
   describe "SchemaDiscovery.classify_table/1" do
     test "classifies excluded tables" do
+      assert Discovery.classify_table("account_restriction_incidents") == :excluded
+      assert Discovery.classify_table("account_restriction_events") == :excluded
       assert Discovery.classify_table("schema_migrations") == :excluded
       assert Discovery.classify_table("oban_jobs") == :excluded
       assert Discovery.classify_table("curated_templates") == :excluded
