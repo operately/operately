@@ -14,7 +14,7 @@ defmodule OperatelyWeb.Api.Spaces.CreateDiscussion do
   inputs do
     field :space_id, :id, null: false
     field :title, :string, null: false
-    field? :body, :json, null: false
+    field :body, :json, null: false
     field? :post_as_draft, :boolean, null: false, default: false
 
     field? :send_notifications_to_everyone, :boolean, null: false, default: false, external_default: true
