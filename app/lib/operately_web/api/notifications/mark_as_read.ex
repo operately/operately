@@ -6,18 +6,21 @@ defmodule OperatelyWeb.Api.Notifications.MarkAsRead do
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
 
+  alias Operately.Notifications
+  alias Operately.Notifications.Notification
+
   inputs do
     field :id, :id, null: false
   end
 
   def call(conn, inputs) do
-    notification = Operately.Notifications.get_notification!(inputs.id)
+    case Repo.get_by(Notification, id: inputs.id, person_id: me(conn).id) do
+      nil ->
+        {:error, :not_found}
 
-    if notification.person_id == me(conn).id do
-      Operately.Notifications.mark_as_read(notification)
-      {:ok, %{}}
-    else
-      {:error, :not_found}
+      notification ->
+        Notifications.mark_as_read(notification)
+        {:ok, %{}}
     end
   end
 end

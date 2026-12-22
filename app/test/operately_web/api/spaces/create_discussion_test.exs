@@ -7,7 +7,7 @@ defmodule OperatelyWeb.Api.Spaces.CreateDiscussionTest do
   alias Operately.Access.Binding
   alias Operately.Support.RichText
   alias Operately.Messages.Message
-  alias Operately.Notifications.SubscriptionList
+  alias Operately.Notifications.{Notification, Subscription, SubscriptionList}
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -216,6 +216,25 @@ defmodule OperatelyWeb.Api.Spaces.CreateDiscussionTest do
     end
   end
 
+  test "rejects missing and null bodies without creating a discussion, subscriptions or notifications", ctx do
+    ctx =
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_api_token(:token, :creator, read_only: false)
+      |> Factory.log_in_person(:creator)
+
+    inputs = %{space_id: Paths.space_id(ctx.space), title: "Discussion", send_notifications_to_everyone: true}
+    schemas = [Message, SubscriptionList, Subscription, Notification]
+    counts = Enum.map(schemas, &Repo.aggregate(&1, :count))
+
+    for params <- [inputs, Map.put(inputs, :body, nil)] do
+      assert {400, _} = mutation(ctx.conn, [:spaces, :create_discussion], params)
+      assert {400, _} = external_mutation(ctx.conn, ctx.token, "spaces/create_discussion", params)
+    end
+
+    assert Enum.map(schemas, &Repo.aggregate(&1, :count)) == counts
+  end
 
   #
   # Steps
