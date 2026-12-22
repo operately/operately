@@ -7,6 +7,14 @@ defmodule Operately.Mcp.Operations.Grant do
   @authorization_code_ttl_seconds 5 * 60
   @authorization_code_prefix "opmc_"
 
+  def revoke_all(account) do
+    now = Token.now()
+
+    from(g in Grant, where: g.account_id == ^account.id and is_nil(g.revoked_at))
+    |> Repo.all()
+    |> Enum.each(&revoke_grant_lineage(&1, now, true))
+  end
+
   @doc """
   Lists active MCP grants for an account and company with last-used timestamps.
   """
@@ -144,6 +152,9 @@ defmodule Operately.Mcp.Operations.Grant do
       |> Grant.changeset(%{revoked_at: now})
       |> Repo.update!()
     end
+
+    from(c in AuthorizationCode, where: c.grant_id == ^grant.id and is_nil(c.consumed_at))
+    |> Repo.update_all(set: [consumed_at: now, updated_at: now])
 
     from(t in AccessToken, where: t.grant_id == ^grant.id and is_nil(t.revoked_at))
     |> Repo.update_all(set: [revoked_at: now, updated_at: now])

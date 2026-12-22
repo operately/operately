@@ -111,6 +111,8 @@ defmodule Operately.AccountRestrictions do
     end
   end
 
+  # Only a stronger action can replace an active restriction and reset its deadline.
+  # Once it expires, even a weaker action can start a new restriction.
   defp escalate(_incident, :none, _now), do: :ok
 
   defp escalate(incident, action, now) do

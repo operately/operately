@@ -16,6 +16,10 @@ defmodule Operately.People.Account do
     field :site_admin, :boolean, default: false
     field :theme, Ecto.Enum, values: @valid_themes, default: :system
 
+    # Revocation rotates this version so signed credentials like WebSocket
+    # tokens stay invalid even after account access is restored.
+    field :credential_version, :binary_id
+
     request_info()
     soft_delete()
     timestamps()
