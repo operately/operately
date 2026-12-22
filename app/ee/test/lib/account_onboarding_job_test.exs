@@ -1,6 +1,10 @@
 defmodule OperatelyEE.AccountOnboardingJobTest do
   use Operately.DataCase
   import Mock
+  import Swoosh.TestAssertions
+
+  alias OperatelyEE.AccountOnboardingJob
+  alias OperatelyEmail.Mailers.BaseMailer
 
   setup ctx do
     ctx = Factory.setup(ctx) |> Factory.add_account(:account)
@@ -15,77 +19,76 @@ defmodule OperatelyEE.AccountOnboardingJobTest do
     {:ok, ctx}
   end
 
-  test "it adds the new user to the contact list", ctx do
-    mock_response = {:ok, %{status: 202, body: "Mocked response"}}
+  test "sends one plain-text welcome email to the new account", ctx do
+    assert :ok = perform(ctx.account.id)
 
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> mock_response end do
-      assert :ok = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
-    end
+    assert_email_sent(fn email ->
+      assert email.to == [{"", ctx.account.email}]
+      assert email.from == {"Operately", OperatelyEmail.notification_email_address()}
+      assert email.reply_to == {"", "support@operately.com"}
+      assert email.subject == "Welcome to Operately"
+
+      assert email.text_body == """
+             Hi there,
+
+             Thanks for giving Operately a try. We’re a small team building it in the open, and we’re glad you found us.
+
+             If you’re wondering where to start, just reply to this email and tell us a little about how your team works. We’d love to help you get set up.
+
+             Open Operately — #{OperatelyWeb.Paths.to_url("/")}
+             Help Center — https://operately.com/help/
+
+             — The Operately team
+             """
+
+      assert is_nil(email.html_body)
+    end)
+
+    refute_email_sent()
   end
 
-  test "discards the job when SendGrid forbids the request", ctx do
-    mock_response = {:ok, %{status: 403, body: %{"errors" => [%{"message" => "access forbidden"}]}}}
+  test "uses the account language and restores the worker locale", ctx do
+    {:ok, person} = Operately.People.update_person(ctx.creator, %{language: "de"})
+    previous = Gettext.get_locale(OperatelyWeb.Gettext)
 
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> mock_response end do
-      assert {:discard, reason} = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
+    assert :ok = perform(person.account_id)
+
+    assert_email_sent(fn email ->
+      assert email.subject == "Willkommen bei Operately"
+      assert email.text_body =~ "antworte einfach auf diese E-Mail"
+    end)
+
+    assert Gettext.get_locale(OperatelyWeb.Gettext) == previous
+  end
+
+  test "discards permanent SendGrid errors", ctx do
+    with_mock BaseMailer, deliver_now: fn _ -> {:error, {403, "forbidden"}} end do
+      assert {:discard, reason} = perform(ctx.account.id)
       assert reason =~ "403"
-      assert reason =~ "access forbidden"
     end
   end
 
-  test "discards the job when SendGrid rejects the request as a client error", ctx do
-    mock_response = {:ok, %{status: 400, body: %{"errors" => [%{"message" => "invalid email"}]}}}
-
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> mock_response end do
-      assert {:discard, reason} = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
-      assert reason =~ "400"
-    end
-  end
-
-  test "retries when SendGrid times out the request", ctx do
-    mock_response = {:ok, %{status: 408, body: "request timeout"}}
-
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> mock_response end do
-      assert {:error, reason} = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
-      assert reason =~ "408"
-    end
-  end
-
-  test "retries when SendGrid rate-limits the request", ctx do
-    mock_response = {:ok, %{status: 429, body: %{"errors" => [%{"message" => "too many requests"}]}}}
-
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> mock_response end do
-      assert {:error, reason} = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
-      assert reason =~ "429"
-    end
-  end
-
-  test "retries when SendGrid is unavailable", ctx do
-    mock_response = {:ok, %{status: 503, body: "unavailable"}}
-
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> mock_response end do
-      assert {:error, reason} = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
-      assert reason =~ "503"
-    end
-  end
-
-  test "retries when the SendGrid request fails to connect", ctx do
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> {:error, %{reason: :timeout}} end do
-      assert {:error, "Failed to add contact to SendGrid list"} =
-               OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
+  test "retries transient delivery failures", ctx do
+    for reason <- [{408, "timeout"}, {429, "rate limited"}, {503, "unavailable"}, :timeout] do
+      with_mock BaseMailer, deliver_now: fn _ -> {:error, reason} end do
+        assert {:error, ^reason} = perform(ctx.account.id)
+      end
     end
   end
 
   test "discards the job when the account no longer exists" do
-    assert {:discard, "account_not_found"} =
-             OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => Ecto.UUID.generate()}})
+    assert {:discard, "account_not_found"} = perform(Ecto.UUID.generate())
+    refute_email_sent()
   end
 
-  test "does not call SendGrid when onboarding emails are disabled", ctx do
+  test "does not send when onboarding emails are disabled", ctx do
     Application.put_env(:operately, :send_onboarding_emails, false)
 
-    with_mock Req, put: fn _url, headers: _headers, json: _body -> flunk("SendGrid should not be called") end do
-      assert :ok = OperatelyEE.AccountOnboardingJob.perform(%{args: %{"account_id" => ctx.account.id}})
-    end
+    assert :ok = perform(ctx.account.id)
+    refute_email_sent()
+  end
+
+  defp perform(account_id) do
+    AccountOnboardingJob.perform(%{args: %{"account_id" => account_id}})
   end
 end

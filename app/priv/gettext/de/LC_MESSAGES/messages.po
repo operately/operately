@@ -13339,6 +13339,11 @@ msgstr "Überschrift %{level}"
 msgid "Help"
 msgstr "Hilfe"
 
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:8
+msgid "Help Center"
+msgstr "Hilfe-Center"
+
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:182
 msgid "Help your teammates put a face to your name."
@@ -13353,6 +13358,11 @@ msgstr "Hier findest du alle Benachrichtigungen, die du von Operately erhalten h
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:24
 msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this link to finish setting up your account: %{link}"
 msgstr "Hallo %{name}, ich habe dich zu %{company} auf Operately eingeladen. Schließe über diesen Link die Einrichtung deines Kontos ab: %{link}"
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:1
+msgid "Hi there,"
+msgstr "Hallo,"
 
 #.frontend
 #: ../turboui/src/WorkMapV2/ColumnChoices.tsx:53
@@ -13482,6 +13492,11 @@ msgstr "Wenn du Hilfe brauchst oder dich fachlich austauschen möchtest, schreib
 #: ../turboui/src/AccountChangeEmailPage/EnterEmailStep.tsx:56
 msgid "If you sign in with Google, you’ll need to use a Google account with the new email address."
 msgstr "Wenn du dich mit Google anmeldest, musst du ein Google-Konto mit der neuen E-Mail-Adresse verwenden."
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:5
+msgid "If you’re wondering where to start, just reply to this email and tell us a little about how your team works. We’d love to help you get set up."
+msgstr "Wenn du dich fragst, wo du anfangen sollst, antworte einfach auf diese E-Mail und erzähl uns ein bisschen davon, wie dein Team arbeitet. Wir helfen dir gerne beim Einstieg."
 
 #.elixir
 #.frontend
@@ -16848,6 +16863,11 @@ msgstr "Öffne die MCP-Einstellungen von Cursor, suche Operately und wähle Verb
 #: ../turboui/src/LinkPage/index.tsx:46
 msgid "Open Link"
 msgstr "Link öffnen"
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:7
+msgid "Open Operately"
+msgstr "Operately öffnen"
 
 #.frontend
 #: ../turboui/src/BrowserDesktopLinks/index.tsx:59
@@ -22125,6 +22145,11 @@ msgstr "Test-E-Mail erfolgreich gesendet."
 msgid "Th"
 msgstr "Do"
 
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:3
+msgid "Thanks for giving Operately a try. We’re a small team building it in the open, and we’re glad you found us."
+msgstr "Danke, dass du Operately ausprobierst. Wir sind ein kleines Team und entwickeln Operately als Open-Source-Projekt. Schön, dass du uns gefunden hast."
+
 #.frontend
 #: ../turboui/src/OnboardingWizard/WelcomeStep.tsx:38
 msgid "Thanks for signing up!"
@@ -22205,6 +22230,11 @@ msgstr "Der MCP-Client kann nicht mehr auf dein Konto zugreifen."
 #: lib/operately_web/controllers/mcp_oauth_controller.ex:201
 msgid "The OAuth client is not registered for this Operately MCP server."
 msgstr "Der OAuth-Client ist für diesen Operately-MCP-Server nicht registriert."
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:10
+msgid "The Operately team"
+msgstr "Das Operately-Team"
 
 #.frontend
 #: ../turboui/src/WorkMap/components/ZeroState.tsx:168
@@ -25261,6 +25291,11 @@ msgstr "Wöchentliche Check-ins halten alle auf dem Laufenden. Updates erscheine
 #: ../turboui/src/WorkMapV2/Timeline.tsx:219
 msgid "Weeks"
 msgstr "Wochen"
+
+#.elixir
+#: lib/operately_email/emails/welcome_email.ex:16
+msgid "Welcome to Operately"
+msgstr "Willkommen bei Operately"
 
 #.frontend
 #: assets/js/pages/JoinPage/index.tsx:28

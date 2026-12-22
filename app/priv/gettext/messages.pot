@@ -12965,6 +12965,11 @@ msgstr ""
 msgid "Help"
 msgstr ""
 
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:8
+msgid "Help Center"
+msgstr ""
+
 #.frontend
 #: ../turboui/src/OnboardingWizard/CompanyMemberOnboarding.tsx:182
 msgid "Help your teammates put a face to your name."
@@ -12978,6 +12983,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:24
 msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this link to finish setting up your account: %{link}"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:1
+msgid "Hi there,"
 msgstr ""
 
 #.frontend
@@ -13107,6 +13117,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/AccountChangeEmailPage/EnterEmailStep.tsx:56
 msgid "If you sign in with Google, you’ll need to use a Google account with the new email address."
+msgstr ""
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:5
+msgid "If you’re wondering where to start, just reply to this email and tell us a little about how your team works. We’d love to help you get set up."
 msgstr ""
 
 #.elixir
@@ -16363,6 +16378,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/LinkPage/index.tsx:46
 msgid "Open Link"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:7
+msgid "Open Operately"
 msgstr ""
 
 #.frontend
@@ -21514,6 +21534,11 @@ msgstr ""
 msgid "Th"
 msgstr ""
 
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:3
+msgid "Thanks for giving Operately a try. We’re a small team building it in the open, and we’re glad you found us."
+msgstr ""
+
 #.frontend
 #: ../turboui/src/OnboardingWizard/WelcomeStep.tsx:38
 msgid "Thanks for signing up!"
@@ -21593,6 +21618,11 @@ msgstr ""
 #.elixir
 #: lib/operately_web/controllers/mcp_oauth_controller.ex:201
 msgid "The OAuth client is not registered for this Operately MCP server."
+msgstr ""
+
+#.elixir
+#: lib/operately_email/templates/welcome.text.eex:10
+msgid "The Operately team"
 msgstr ""
 
 #.frontend
@@ -24559,6 +24589,11 @@ msgstr ""
 #.frontend
 #: ../turboui/src/WorkMapV2/Timeline.tsx:219
 msgid "Weeks"
+msgstr ""
+
+#.elixir
+#: lib/operately_email/emails/welcome_email.ex:16
+msgid "Welcome to Operately"
 msgstr ""
 
 #.frontend
