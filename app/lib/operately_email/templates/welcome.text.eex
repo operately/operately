@@ -1,0 +1,10 @@
+<%= gettext("Hi there,") %>
+
+<%= gettext("Thanks for giving Operately a try. We’re a small team building it in the open, and we’re glad you found us.") %>
+
+<%= gettext("If you’re wondering where to start, just reply to this email and tell us a little about how your team works. We’d love to help you get set up.") %>
+
+<%= gettext("Open Operately") %> — <%= @app_url %>
+<%= gettext("Help Center") %> — https://operately.com/help/
+
+— <%= gettext("The Operately team") %>
