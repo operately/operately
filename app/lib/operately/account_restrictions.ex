@@ -16,10 +16,13 @@ defmodule Operately.AccountRestrictions do
   @durations [throttled: 300, restricted: 3_600, suspended: 86_400]
 
   @doc "Returns the strongest active restriction, or nil. Expiry needs no background job."
-  def current(%Account{id: account_id}, now \\ DateTime.utc_now()) do
+  def current(account, now \\ DateTime.utc_now()) do
+    Repo.one(current_query(account, now))
+  end
+
+  def current_query(%Account{id: account_id}, now \\ DateTime.utc_now()) do
     active(account_id, now)
     |> limit(1)
-    |> Repo.one()
   end
 
   def check_access(account) do
@@ -68,9 +71,25 @@ defmodule Operately.AccountRestrictions do
     |> Repo.all()
   end
 
-  defp active(account_id, now) do
+  def restricted_account_ids_query do
+    active(DateTime.utc_now())
+    |> exclude(:order_by)
+    |> select([i], i.account_id)
+  end
+
+  def current_actions do
+    active(DateTime.utc_now())
+    |> distinct([i], i.account_id)
+    |> select([i], {i.account_id, i.action})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  defp active(account_id, now), do: where(active(now), [i], i.account_id == ^account_id)
+
+  defp active(now) do
     from i in Incident,
-      where: i.account_id == ^account_id and i.action != :none and is_nil(i.released_at),
+      where: i.action != :none and is_nil(i.released_at),
       where: is_nil(i.expires_at) or i.expires_at > ^now,
       order_by: [desc: i.action, desc: i.expires_at, asc: i.id]
   end
@@ -106,6 +125,13 @@ defmodule Operately.AccountRestrictions do
     with_account_lock(account, opts, fn now ->
       unless Repo.exists?(from a in Account, where: a.id == ^actor.id and a.site_admin), do: Repo.rollback(:forbidden)
       unless is_binary(reason) and String.trim(reason) != "", do: Repo.rollback(:reason_required)
+
+      # Events are append-only. Reject a stale review under the same lock as the
+      # decision, e.g. if another confirmation would now turn this one into a ban.
+      if version = opts[:expected_version] do
+        actual = Repo.aggregate(from(e in Event, where: e.account_id == ^account.id), :count)
+        if actual != version, do: Repo.rollback(:restriction_changed)
+      end
 
       {kind, incident} = apply_review(account, command, now)
       log_event(account, incident, now, %Event{kind: kind, actor_id: actor.id, reason: String.trim(reason)})

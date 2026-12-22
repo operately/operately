@@ -337,6 +337,7 @@ export { useSelectLocalization } from "./SelectLocalization";
 export * from "./CuratedTemplates";
 
 export * from "./SaasAdminAccountActionsMenu";
+export * from "./AccountAccessDialog";
 
 export { TitleSetupPrompt } from "./TitleSetupPrompt";
 export { SignupCodeResend } from "./SignupCodeResend";

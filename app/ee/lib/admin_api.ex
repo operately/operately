@@ -12,6 +12,7 @@ defmodule OperatelyEE.AdminApi do
   query :get_companies, Q.GetCompanies
   query :get_active_companies, Q.GetActiveCompanies
   query :get_accounts, Q.GetAccounts
+  query :get_account_restrictions, Q.GetAccountRestrictions
   query :get_company, Q.GetCompany
   query :get_activities, Q.GetActivities
   query :get_email_settings, Q.GetEmailSettings
@@ -22,6 +23,7 @@ defmodule OperatelyEE.AdminApi do
   query :get_search_index_status, Q.GetSearchIndexStatus
 
   mutation :delete_account, M.DeleteAccount
+  mutation :review_account_restriction, M.ReviewAccountRestriction
   mutation :promote_account_to_site_admin, M.PromoteAccountToSiteAdmin
   mutation :demote_account_from_site_admin, M.DemoteAccountFromSiteAdmin
   mutation :enable_feature, M.EnableFeature

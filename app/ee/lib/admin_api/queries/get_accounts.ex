@@ -66,12 +66,15 @@ defmodule OperatelyEE.AdminApi.Queries.GetAccounts do
   end
 
   defp serialize_accounts(accounts) do
+    actions = Operately.AccountRestrictions.current_actions()
+
     Enum.map(accounts, fn data ->
       %{
         id: data.account.id,
         full_name: data.account.full_name,
         email: data.account.email,
         site_admin: data.account.site_admin,
+        restriction: actions[data.account.id],
         companies_count: data.companies_count,
         owned_companies_count: data.owned_companies_count,
         inserted_at: OperatelyWeb.Api.Serializer.serialize(data.account.inserted_at, level: :essential)

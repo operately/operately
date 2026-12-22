@@ -149,6 +149,7 @@ import IconRss from "@tabler/icons-react/dist/esm/icons/IconRss.mjs";
 import IconSearch from "@tabler/icons-react/dist/esm/icons/IconSearch.mjs";
 import IconSettings from "@tabler/icons-react/dist/esm/icons/IconSettings.mjs";
 import IconShieldLock from "@tabler/icons-react/dist/esm/icons/IconShieldLock.mjs";
+import IconShieldSearch from "@tabler/icons-react/dist/esm/icons/IconShieldSearch.mjs";
 import IconSitemap from "@tabler/icons-react/dist/esm/icons/IconSitemap.mjs";
 import IconSlash from "@tabler/icons-react/dist/esm/icons/IconSlash.mjs";
 import IconSparkles from "@tabler/icons-react/dist/esm/icons/IconSparkles.mjs";
@@ -332,6 +333,7 @@ export {
   IconSearch,
   IconSettings,
   IconShieldLock,
+  IconShieldSearch,
   IconSitemap,
   IconSlash,
   IconSparkles,
