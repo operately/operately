@@ -32,6 +32,12 @@ defmodule TurboConnect.Plugs.ParseInputsTest do
     assert {:ok, 20} = ParseInputs.parse_input(:integer, types, "20", false)
   end
 
+  test "returns not found for a non-string ID" do
+    types = OperatelyWeb.Api.Internal.__types__()
+
+    assert {:error, 404, "The requested resource was not found"} = ParseInputs.parse_input(:id, types, 42, true)
+  end
+
   test "rejects malformed lists in queries and mutations" do
     for strict <- [false, true], value <- ["not-a-list", %{"url" => "/bad"}, 123, false] do
       assert {:error, 400, _} = ParseInputs.parse_input({:list, :string}, %{}, value, strict)

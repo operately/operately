@@ -86,6 +86,43 @@ defmodule OperatelyWeb.Api.Goals.CreateDiscussionTest do
     end
   end
 
+  describe "scheduled discussions" do
+    setup ctx do
+      ctx
+      |> Factory.setup()
+      |> Factory.add_space(:space)
+      |> Factory.add_goal(:goal, :space)
+      |> Factory.log_in_person(:creator)
+    end
+
+    test "rejects a nested subscriber list without creating a discussion", ctx do
+      scheduled_at = DateTime.add(DateTime.utc_now(:second), 1, :hour)
+
+      assert request(ctx.conn, ctx.goal, %{
+               scheduled_at: DateTime.to_iso8601(scheduled_at),
+               subscriber_ids: [[]]
+             }) == not_found_response()
+
+      refute Repo.get_by(Operately.Messages.Message, goal_id: ctx.goal.id)
+    end
+
+    test "saves the scheduled time and selected subscriber from a flat list", ctx do
+      ctx = Factory.add_company_member(ctx, :subscriber)
+      scheduled_at = DateTime.add(DateTime.utc_now(:second), 1, :hour)
+
+      assert {200, res} =
+               request(ctx.conn, ctx.goal, %{
+                 scheduled_at: DateTime.to_iso8601(scheduled_at),
+                 subscriber_ids: [Paths.person_id(ctx.subscriber)]
+               })
+
+      discussion = fetch_discussion(res.discussion.id)
+      assert discussion.state == :scheduled
+      assert discussion.scheduled_at == scheduled_at
+      assert Enum.any?(fetch_subscriptions(discussion.id), &(&1.person_id == ctx.subscriber.id))
+    end
+  end
+
   describe "subscriptions to notifications" do
     setup :register_and_log_in_account
     setup ctx do
