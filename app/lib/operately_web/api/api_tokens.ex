@@ -27,8 +27,8 @@ defmodule OperatelyWeb.Api.ApiTokens do
               token: raw_token,
             }}
 
-          {:error, _changeset} ->
-            {:error, :internal_server_error}
+          {:error, %Ecto.Changeset{}} -> {:error, :internal_server_error}
+          {:error, reason} -> {:error, reason}
         end
       end
     end

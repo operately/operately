@@ -31,22 +31,26 @@ defmodule OperatelyWeb.Mcp.Plugs.RateLimitToolsCall do
           })
         )
 
-        conn
-        |> put_resp_header("retry-after", Integer.to_string(retry_after))
-        |> put_status(429)
-        |> json(%{
-          jsonrpc: @jsonrpc_version,
-          id: conn.body_params["id"],
-          error: %{
-            code: -32_000,
-            message: "Rate limit exceeded"
-          }
-        })
-        |> halt()
+        deny(conn, retry_after)
     end
   end
 
   def call(conn, _opts), do: conn
+
+  def deny(conn, retry_after) do
+    conn
+    |> put_resp_header("retry-after", Integer.to_string(retry_after))
+    |> put_status(429)
+    |> json(%{
+      jsonrpc: @jsonrpc_version,
+      id: Map.get(conn.body_params, "id"),
+      error: %{
+        code: -32_000,
+        message: "Rate limit exceeded"
+      }
+    })
+    |> halt()
+  end
 
   defp grant_id(conn) do
     case conn.assigns[:current_mcp_grant] do

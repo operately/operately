@@ -9,6 +9,7 @@ defmodule Operately.Operations.CliApiTokenCreating do
 
   def run(%CliAuthSession{} = session, %Account{} = account, company_short_id, read_only) when is_boolean(read_only) do
     Multi.new()
+    |> Multi.run(:access, fn _, _ -> Operately.AccountRestrictions.lock_access(account) end)
     |> load_session_for_update(session.id)
     |> validate_session_for_token_creation(account)
     |> load_company_and_person(account, company_short_id)
@@ -19,20 +20,11 @@ defmodule Operately.Operations.CliApiTokenCreating do
       {:ok, %{company_and_person: {company, _person}, api_token: {api_token, raw_token}}} ->
         {:ok, company, api_token, raw_token}
 
-      {:error, :session, error, _changes} ->
-        {:error, error}
-
-      {:error, :validation, error, _changes} ->
-        {:error, error}
-
-      {:error, :company_and_person, :not_found, _changes} ->
-        {:error, :not_found}
-
-      {:error, :api_token, changeset, _changes} ->
-        {:error, changeset}
-
       {:error, :consume_session, _changeset, _changes} ->
         {:error, :unauthorized}
+
+      {:error, _step, reason, _changes} ->
+        {:error, reason}
     end
   end
 

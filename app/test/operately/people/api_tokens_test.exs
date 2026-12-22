@@ -232,10 +232,11 @@ defmodule Operately.People.ApiTokensTest do
     end
 
     test "it returns unauthorized when person has no account", ctx do
-      person_without_account = person_fixture(%{company_id: ctx.company.id, full_name: "No Account Person"})
-      assert person_without_account.account_id == nil
+      person = person_fixture_with_account(%{company_id: ctx.company.id, full_name: "No Account Person"})
+      assert {:ok, _, raw_token} = People.create_api_token(person, %{})
+      Repo.update_all(from(p in Person, where: p.id == ^person.id), set: [account_id: nil])
 
-      assert {:ok, _api_token, raw_token} = People.create_api_token(person_without_account, %{})
+      assert {:error, :forbidden} = People.create_api_token(Repo.reload!(person))
       assert {:error, :unauthorized} = People.authenticate_api_token(raw_token)
     end
 

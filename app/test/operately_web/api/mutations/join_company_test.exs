@@ -13,6 +13,18 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
     Map.merge(ctx, %{token: token, invite_link: invite_link})
   end
 
+  test "a temporary restriction preserves the invitation for web and CLI retries", ctx do
+    account = Repo.preload(ctx.invite_link, person: :account).person.account
+    {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+    inputs = %{token: ctx.token, password: "Aa12345#&!123", password_confirmation: "Aa12345#&!123"}
+
+    for endpoint <- [:join_company, [:cli_auth, :join_company]] do
+      assert {429, _} = mutation(ctx.conn, endpoint, inputs)
+    end
+
+    assert Repo.reload!(ctx.invite_link).is_active
+  end
+
   describe "join_company functionality" do
     setup :register_and_log_in_account
 

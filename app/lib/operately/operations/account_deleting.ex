@@ -5,9 +5,6 @@ defmodule Operately.Operations.AccountDeleting do
   alias Operately.Access.Binding
   alias Operately.Companies.Company
   alias Operately.People.Account
-  alias Operately.People.AccountToken
-  alias Operately.People.ApiToken
-  alias Operately.People.CliAuthSession
   alias Operately.People.Person
   alias Operately.Operations.AccountSiteAdminUpdating
   alias Operately.Repo
@@ -25,9 +22,7 @@ defmodule Operately.Operations.AccountDeleting do
       Multi.new()
       |> anonymize_people(account.people)
       |> anonymize_account(account)
-      |> Multi.delete_all(:account_tokens, AccountToken.account_and_contexts_query(account, :all))
-      |> Multi.delete_all(:cli_auth_sessions, from(s in CliAuthSession, where: s.account_id == ^account.id))
-      |> Multi.delete_all(:api_tokens, api_tokens_query(account.id))
+      |> Operately.People.Credentials.revoke_sessions(account)
       |> Repo.transaction()
       |> Repo.extract_result(:account)
     end
@@ -146,13 +141,6 @@ defmodule Operately.Operations.AccountDeleting do
       hashed_password: nil,
       site_admin: false,
       deleted_at: DateTime.utc_now()
-    )
-  end
-
-  defp api_tokens_query(account_id) do
-    from(t in ApiToken,
-      join: p in assoc(t, :person),
-      where: p.account_id == ^account_id
     )
   end
 

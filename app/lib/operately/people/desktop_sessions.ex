@@ -64,7 +64,7 @@ defmodule Operately.People.DesktopSessions do
   # Existing desktop installations have an ordinary remembered session. Keep it
   # when the first additional account is approved.
   def approve(account, device_hash, previous_token) do
-    {:ok, token} = Repo.transaction(fn ->
+    Operately.AccountRestrictions.with_access(account, fn ->
       if previous_token do
         AccountToken.token_and_context_query(previous_token, "session")
         |> Repo.update_all(set: [desktop_device_hash: device_hash])
@@ -77,9 +77,11 @@ defmodule Operately.People.DesktopSessions do
         on_conflict: {:replace, [:token, :inserted_at]}
       )
 
-      token
+      {:ok, token}
     end)
-
-    token
+    |> case do
+      {:ok, token} -> token
+      error -> error
+    end
   end
 end

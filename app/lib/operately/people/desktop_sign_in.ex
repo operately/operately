@@ -1,7 +1,7 @@
 defmodule Operately.People.DesktopSignIn do
   import Ecto.Query
 
-  alias Operately.People.{Account, AccountToken}
+  alias Operately.People.AccountToken
   alias Operately.Repo
 
   @validity_minutes 2
@@ -14,12 +14,12 @@ defmodule Operately.People.DesktopSignIn do
     code = new_verifier()
     token = %AccountToken{account_id: account.id, context: "desktop:" <> challenge, token: :crypto.hash(:sha256, code)}
 
-    Repo.transaction(fn ->
+    Operately.AccountRestrictions.with_access(account, fn ->
       from(t in AccountToken, where: t.account_id == ^account.id and like(t.context, "desktop:%") and t.inserted_at <= ago(@validity_minutes, "minute"))
       |> Repo.delete_all()
 
       Repo.insert!(token)
-      code
+      {:ok, code}
     end)
   end
 
@@ -29,9 +29,20 @@ defmodule Operately.People.DesktopSignIn do
       |> where([t], t.inserted_at > ago(@validity_minutes, "minute"))
       |> select([t], t.account_id)
 
-    case Repo.delete_all(query) do
-      {1, [id]} -> Repo.one(from a in Account, where: a.id == ^id and is_nil(a.deleted_at))
-      _ -> nil
+    Repo.transact(fn ->
+      with id when is_binary(id) <- Repo.one(query),
+           {:ok, account} <- Operately.AccountRestrictions.lock_access(id),
+           {1, _} <- Repo.delete_all(query) do
+        {:ok, account}
+      else
+        {:error, {:rate_limited, _}} = error -> error
+        _ -> {:error, :forbidden}
+      end
+    end)
+    |> case do
+      {:ok, account} -> account
+      {:error, :forbidden} -> nil
+      error -> error
     end
   end
 

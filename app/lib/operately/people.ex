@@ -7,6 +7,7 @@ defmodule Operately.People do
   alias Operately.Billing
   alias Operately.Companies
   alias Operately.Companies.Company
+  alias Operately.AccountRestrictions
   alias Operately.People.{Account, AccountToken, ApiToken, ManagerCycle, Person}
   alias Operately.Search.IndexUpdates
   alias Operately.Access.Binding
@@ -291,6 +292,7 @@ defmodule Operately.People do
       |> Account.validate_current_password(password)
 
     Ecto.Multi.new()
+    |> Ecto.Multi.run(:access, fn _, _ -> AccountRestrictions.lock_access(account) end)
     |> Ecto.Multi.update(:account, changeset)
     |> Ecto.Multi.delete_all(:tokens, AccountToken.account_and_contexts_query(account, :all))
     |> maybe_insert_session_token(session_token)
@@ -307,15 +309,15 @@ defmodule Operately.People do
   def create_api_token(%Person{} = person, attrs \\ %{}) when is_map(attrs) do
     raw_token = ApiToken.generate_raw_token()
 
-    %ApiToken{}
-    |> ApiToken.changeset(%{
-      person_id: person.id,
-      name: ApiToken.get_attr(attrs, :name),
-      token_hash: ApiToken.hash_token(raw_token),
-      read_only: ApiToken.get_attr(attrs, :read_only, true)
-    })
-    |> Repo.insert()
-    |> case do
+    changeset =
+      ApiToken.changeset(%ApiToken{}, %{
+        person_id: person.id,
+        name: ApiToken.get_attr(attrs, :name),
+        token_hash: ApiToken.hash_token(raw_token),
+        read_only: ApiToken.get_attr(attrs, :read_only, true)
+      })
+
+    case AccountRestrictions.with_access(person.account_id, fn -> Repo.insert(changeset) end) do
       {:ok, api_token} -> {:ok, api_token, raw_token}
       {:error, changeset} -> {:error, changeset}
     end
@@ -413,8 +415,10 @@ defmodule Operately.People do
 
   def generate_account_session_token(account) do
     {token, account_token} = AccountToken.build_session_token(account)
-    Repo.insert!(account_token)
-    token
+    case AccountRestrictions.with_access(account, fn -> Repo.insert(account_token) end) do
+      {:ok, _} -> token
+      {:error, reason} -> {:error, reason}
+    end
   end
 
   def get_account_by_session_token(token) do
@@ -461,26 +465,29 @@ defmodule Operately.People do
 
   defp consume_reset_password_token(account, token) do
     # Serialize all recovery attempts for this account before rechecking the token.
-    Repo.one(from a in Account, where: a.id == ^account.id, lock: "FOR UPDATE")
-
-    with {:ok, query} <- AccountToken.verify_email_token_query(token, "reset_password"),
+    with {:ok, _} <- AccountRestrictions.lock_access(account),
+         {:ok, query} <- AccountToken.verify_email_token_query(token, "reset_password"),
          {1, _} <- query |> where([_token, a], a.id == ^account.id) |> exclude(:select) |> Repo.delete_all() do
       {:ok, :consumed}
     else
+      {:error, {:rate_limited, _}} = error -> error
       _ -> {:error, :invalid_token}
     end
   end
 
-  def google_auth_allowed?(nil), do: Application.get_env(:operately, :allow_signup_with_google, false)
-  def google_auth_allowed?(%Account{}), do: Application.get_env(:operately, :allow_login_with_google, false)
+  def check_google_auth(nil) do
+    if Application.get_env(:operately, :allow_signup_with_google, false), do: :ok, else: {:error, :forbidden}
+  end
+
+  def check_google_auth(%Account{} = account) do
+    if Application.get_env(:operately, :allow_login_with_google, false), do: AccountRestrictions.check_access(account), else: {:error, :forbidden}
+  end
 
   def find_or_create_google_account(attrs) do
     account = get_account_by_email(attrs.email)
 
-    if google_auth_allowed?(account) do
+    with :ok <- check_google_auth(account) do
       Operately.People.FetchOrCreateAccountOperation.call(attrs, account)
-    else
-      {:error, :forbidden}
     end
   end
 

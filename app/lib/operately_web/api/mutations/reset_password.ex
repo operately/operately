@@ -22,10 +22,11 @@ defmodule OperatelyWeb.Api.Mutations.ResetPassword do
       {:ok, account} <- find_account(inputs.reset_password_token),
       :ok <- verify_account_email(account, inputs.email),
       :ok <- verify_password_confirmation(inputs),
-      :ok <- change_password(account, inputs.password, inputs.reset_password_token)
+      {:ok, _} <- Operately.People.reset_account_password(account, %{password: inputs.password}, inputs.reset_password_token)
     ) do
       {:ok, %{}}
     else
+      {:error, {:rate_limited, _}} = error -> error
       _ -> {:error, :forbidden}
     end
   end
@@ -48,13 +49,6 @@ defmodule OperatelyWeb.Api.Mutations.ResetPassword do
     case inputs.password == inputs.password_confirmation do
       true -> :ok
       false -> {:error, :forbidden}
-    end
-  end
-
-  defp change_password(account, password, token) do
-    case Operately.People.reset_account_password(account, %{password: password}, token) do
-      {:ok, _} -> :ok
-      {:error, _} -> {:error, :forbidden}
     end
   end
 end

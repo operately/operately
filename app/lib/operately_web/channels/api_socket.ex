@@ -4,8 +4,8 @@ defmodule OperatelyWeb.ApiSocket do
   @token_name "api-socket-token"
   def gen_token(conn) do
     if conn.assigns[:current_account] do
-      id = conn.assigns[:current_account].id
-      Phoenix.Token.sign(OperatelyWeb.Endpoint, @token_name, id)
+      account = conn.assigns.current_account
+      Phoenix.Token.sign(OperatelyWeb.Endpoint, @token_name, {account.id, account.credential_version})
     else
       ""
     end
@@ -57,11 +57,15 @@ defmodule OperatelyWeb.ApiSocket do
   #
   # Returning `nil` makes this socket anonymous.
   @impl true
-  def id(socket), do: "api_socket:#{socket.assigns.account.id}"
+  def id(socket), do: topic(socket.assigns.account)
+
+  def disconnect(account), do: OperatelyWeb.Endpoint.broadcast(topic(account), "disconnect", %{})
+  defp topic(account), do: "api_socket:#{account.id}"
 
   defp authenticate(%{"token" => token}, socket) when is_binary(token) do
     case Phoenix.Token.verify(OperatelyWeb.Endpoint, @token_name, token) do
-      {:ok, id} -> assign_current_account(id, socket)
+      {:ok, {id, version}} -> assign_current_account(id, version, socket)
+      {:ok, id} when is_binary(id) -> assign_current_account(id, nil, socket)
       {:error, _} -> {:error, :unauthorized}
     end
   end
@@ -70,15 +74,12 @@ defmodule OperatelyWeb.ApiSocket do
     {:error, :unauthorized}
   end
 
-  defp assign_current_account(account_id, socket) do
-    account = Operately.People.get_account!(account_id)
-
-    if account do
-      socket = assign(socket, :account, account)
-
-      {:ok, socket}
+  defp assign_current_account(account_id, version, socket) do
+    with %{credential_version: ^version} = account <- Operately.Repo.get(Operately.People.Account, account_id),
+         :ok <- Operately.AccountRestrictions.check_access(account) do
+      {:ok, assign(socket, :account, account)}
     else
-      {:error, :unauthorized}
+      _ -> {:error, :unauthorized}
     end
   end
 
