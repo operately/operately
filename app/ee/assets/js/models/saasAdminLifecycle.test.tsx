@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@/__tests__/renderHook";
 import {
   useGetAccounts,
+  useReviewAccountRestriction,
+  useAccountRestrictions,
   useGetCompanies,
   useGetActiveCompanies,
   useDeleteAccount,
@@ -143,3 +145,58 @@ it.each([useDeleteAccount, useDemoteAccountFromSiteAdmin])(
     expect(client.getQueryState(AdminApi.getAccountsQueryKey({}))?.isInvalidated).toBe(true);
   },
 );
+
+it.each([true, false])(
+  "refreshes the list and only the reviewed history after a review (success %s)",
+  async (success) => {
+    const list = AdminApi.getAccountsQueryKey({});
+    const target = AdminApi.getAccountRestrictionsQueryKey({ accountId: "target" });
+    const other = AdminApi.getAccountRestrictionsQueryKey({ accountId: "other" });
+    for (const key of [list, target, other]) client.setQueryData(key, {});
+    if (success) jest.mocked(axios.post).mockResolvedValue({ data: { success: true } });
+    else jest.mocked(axios.post).mockRejectedValue(new Error("Stale review"));
+    const { result } = renderHook(useReviewAccountRestriction, { initialProps: undefined, wrapper });
+    await act(async () => {
+      const review = result.current.mutateAsync({
+        accountId: "target",
+        action: "restore",
+        version: 1,
+        reason: "Resolved",
+      });
+      if (success) await review;
+      else await expect(review).rejects.toThrow("Stale review");
+    });
+    expect(client.getQueryState(list)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(target)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(other)?.isInvalidated).toBe(false);
+  },
+);
+
+it("reloads the open review when a timed restriction expires", async () => {
+  jest.useFakeTimers();
+  try {
+    const history = {
+      version: 1,
+      incidents: [{ id: "incident", expires_at: new Date(Date.now() + 60_000).toISOString() }],
+    };
+    jest
+      .mocked(axios.get)
+      .mockResolvedValueOnce({ data: { ...history, current_incident_id: "incident" } })
+      .mockResolvedValueOnce({ data: { ...history, current_incident_id: null } });
+    const { result, unmount } = renderHook(() => useAccountRestrictions("target"), {
+      initialProps: undefined,
+      wrapper,
+    });
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(5);
+    });
+    expect(result.current.data?.currentIncidentId).toBe("incident");
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(60_000);
+    });
+    expect(result.current.data?.currentIncidentId).toBeNull();
+    unmount();
+  } finally {
+    jest.useRealTimers();
+  }
+});
