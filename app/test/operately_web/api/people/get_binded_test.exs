@@ -23,6 +23,27 @@ defmodule OperatelyWeb.Api.People.GetBindedTest do
     })
   end
 
+  test "rejects unsupported resource types on both APIs", ctx do
+    ctx = ctx |> Factory.log_in_person(:mike) |> Factory.add_api_token(:token, :mike)
+    inputs = %{resourse_type: "unknown", resourse_id: Paths.project_id(ctx.hello)}
+
+    assert {400, _} = query(ctx.conn, [:people, :get_binded], inputs)
+    assert {400, _} = external_query(ctx.conn, ctx.token, "people/get_binded", inputs)
+  end
+
+  test "a missing resource of a supported type returns not found", ctx do
+    ctx = Factory.log_in_person(ctx, :mike)
+    assert {404, _} = query(ctx.conn, [:people, :get_binded], %{resourse_type: "project", resourse_id: Ecto.UUID.generate()})
+  end
+
+  test "loads people with access to a space", ctx do
+    ctx = Factory.log_in_person(ctx, :mike)
+    inputs = %{resourse_type: "space", resourse_id: Paths.space_id(ctx.product_space)}
+
+    assert {200, result} = query(ctx.conn, [:people, :get_binded], inputs)
+    assert Enum.any?(result.people, &(&1.id == Paths.person_id(ctx.mike)))
+  end
+
   test "loading binded people for a project", ctx do
     ctx = log_in_account(ctx, ctx.mike)
 

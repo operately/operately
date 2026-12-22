@@ -24413,10 +24413,10 @@ msgstr "Неизвестный тип ввода: %{type}"
 msgid "Unknown plan"
 msgstr "Неизвестный тариф"
 
-#.elixir
-#: lib/operately_web/api/people/get_binded.ex:41
-msgid "Unknown resourse type: %{type}"
-msgstr "Неизвестный тип ресурса: %{type}"
+#~ #.elixir
+#~ #: lib/operately_web/api/people/get_binded.ex:41
+#~ msgid "Unknown resourse type: %{type}"
+#~ msgstr "Неизвестный тип ресурса: %{type}"
 
 #.elixir
 #: ee/lib/admin_api/mutations/start_search_index_maintenance.ex:31

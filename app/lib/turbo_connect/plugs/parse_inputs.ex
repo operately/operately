@@ -181,12 +181,8 @@ defmodule TurboConnect.Plugs.ParseInputs do
           _ ->
             case decode_with.(value) do
               {:ok, decoded} -> {:ok, decoded}
-              {:error, reason} ->
-                if type == :id do
-                  {:error, 404, gettext("The requested resource was not found")}
-                else
-                  {:error, 400, reason}
-                end
+              {:error, _reason} when type == :id and is_binary(value) -> {:error, 404, gettext("The requested resource was not found")}
+              {:error, reason} -> {:error, 400, reason}
             end
         end
 

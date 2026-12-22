@@ -12,7 +12,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolder do
 
   inputs do
     field :resource_id, :id, null: false
-    field :resource_type, :string, null: false
+    field :resource_type, :resource_hub_node_type, null: false
     field? :new_folder_id, :id, null: true
   end
 
@@ -46,19 +46,19 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolder do
     end
   end
 
-  defp find_resource(me, id, "document") do
+  defp find_resource(me, id, :document) do
     Document.get(me, id: id, opts: [preload: [:node, :resource_hub]])
   end
 
-  defp find_resource(me, id, "folder") do
+  defp find_resource(me, id, :folder) do
     Folder.get(me, id: id, opts: [preload: [:node, :resource_hub]])
   end
 
-  defp find_resource(me, id, "file") do
+  defp find_resource(me, id, :file) do
     File.get(me, id: id, opts: [preload: [:node, :resource_hub]])
   end
 
-  defp find_resource(me, id, "link") do
+  defp find_resource(me, id, :link) do
     Link.get(me, id: id, opts: [preload: [:node, :resource_hub]])
   end
 

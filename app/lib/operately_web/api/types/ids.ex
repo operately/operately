@@ -1,5 +1,6 @@
 defmodule OperatelyWeb.Api.Types.Id do
   use Gettext, backend: OperatelyWeb.Gettext
+
   def decode(id) when id == nil or id == "" do
     {:ok, nil}
   end
@@ -15,6 +16,8 @@ defmodule OperatelyWeb.Api.Types.Id do
     end
   end
 
+  def decode(_id), do: invalid_id()
+
   defp remove_comments(id) do
     id |> String.split("-") |> List.last()
   end
@@ -24,5 +27,7 @@ defmodule OperatelyWeb.Api.Types.Id do
   end
 
   defp handle_error({:ok, id}), do: {:ok, id}
-  defp handle_error({:error, _}), do: {:error, gettext("Invalid id format")}
+  defp handle_error({:error, _}), do: invalid_id()
+
+  defp invalid_id, do: {:error, gettext("Invalid id format")}
 end

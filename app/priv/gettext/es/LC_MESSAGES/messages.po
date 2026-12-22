@@ -24131,10 +24131,10 @@ msgstr "Tipo de entrada desconocido: %{type}"
 msgid "Unknown plan"
 msgstr "Plan desconocido"
 
-#.elixir
-#: lib/operately_web/api/people/get_binded.ex:41
-msgid "Unknown resourse type: %{type}"
-msgstr "Tipo de recurso desconocido: %{type}"
+#~ #.elixir
+#~ #: lib/operately_web/api/people/get_binded.ex:41
+#~ msgid "Unknown resourse type: %{type}"
+#~ msgstr "Tipo de recurso desconocido: %{type}"
 
 #.elixir
 #: ee/lib/admin_api/mutations/start_search_index_maintenance.ex:31

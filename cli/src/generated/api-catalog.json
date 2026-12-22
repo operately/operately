@@ -536,6 +536,12 @@
         "purple",
         "pink",
         "teal"
+      ],
+      "resource_hub_node_type": [
+        "document",
+        "folder",
+        "file",
+        "link"
       ]
     },
     "int_enums": {
@@ -30108,7 +30114,7 @@
           "default": null,
           "name": "resource_type",
           "type": {
-            "name": "string",
+            "name": "resource_hub_node_type",
             "kind": "named"
           },
           "optional": false,
@@ -34351,7 +34357,7 @@
           "default": null,
           "name": "resourse_type",
           "type": {
-            "name": "string",
+            "name": "resource_access_types",
             "kind": "named"
           },
           "optional": false,
