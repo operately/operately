@@ -110,6 +110,7 @@ export interface Account {
   fullName: string;
   email: string;
   siteAdmin: boolean;
+  restriction?: RestrictionAction | null;
   companiesCount: number;
   ownedCompaniesCount: number;
   insertedAt: string;
@@ -203,6 +204,30 @@ export interface Person {
   title: string;
 }
 
+export interface RestrictionEvent {
+  __typename: "restriction_event";
+  id: string;
+  kind: RestrictionEventKind;
+  occurredAt: string;
+  action: RestrictionAction;
+  expiresAt?: string | null;
+  count?: number | null;
+  actorEmail?: string | null;
+  reason?: string | null;
+}
+
+export interface RestrictionIncident {
+  __typename: "restriction_incident";
+  id: string;
+  status: RestrictionStatus;
+  action: RestrictionAction;
+  manual: boolean;
+  openedAt: string;
+  expiresAt?: string | null;
+  releasedAt?: string | null;
+  events: RestrictionEvent[];
+}
+
 export interface SearchIndexRun {
   __typename: "search_index_run";
   id: string;
@@ -257,6 +282,22 @@ export type CuratedTemplateType = "kpi" | "goal" | "project";
 
 export type EmailProvider = "smtp" | "sendgrid";
 
+export type RestrictionAction = "none" | "throttled" | "restricted" | "suspended" | "pending_review" | "banned";
+
+export type RestrictionEventKind =
+  | "high_volume"
+  | "distinct_failures"
+  | "admin_denied"
+  | "internal_network_blocked"
+  | "suspend"
+  | "confirm"
+  | "dismiss"
+  | "restore";
+
+export type RestrictionReview = "suspend" | "restore" | "confirm" | "dismiss";
+
+export type RestrictionStatus = "open" | "confirmed" | "dismissed";
+
 export type SearchIndexMaintenanceKind = "backfill" | "reconciliation";
 
 export type SearchIndexRunPhase = "source_scan" | "index_scan";
@@ -298,6 +339,16 @@ export interface CuratedTemplatesListInput {
 export interface CuratedTemplatesListResult {
   templates: CuratedTemplate[];
   total: number;
+}
+
+export interface GetAccountRestrictionsInput {
+  accountId: Id;
+}
+
+export interface GetAccountRestrictionsResult {
+  version: number;
+  currentIncidentId?: string | null;
+  incidents: RestrictionIncident[];
 }
 
 export interface GetAccountsInput {}
@@ -561,6 +612,18 @@ export interface PromoteAccountToSiteAdminResult {
   error?: string;
 }
 
+export interface ReviewAccountRestrictionInput {
+  accountId: Id;
+  action: RestrictionReview;
+  version: number;
+  reason: string;
+  incidentId?: Id;
+}
+
+export interface ReviewAccountRestrictionResult {
+  success: boolean;
+}
+
 export interface SendTestEmailInput {
   recipient: string;
   subject: string;
@@ -750,6 +813,10 @@ class ApiNamespaceRoot {
     return this.client.post("/promote_account_to_site_admin", input);
   }
 
+  async reviewAccountRestriction(input: ReviewAccountRestrictionInput): Promise<ReviewAccountRestrictionResult> {
+    return this.client.post("/review_account_restriction", input);
+  }
+
   async sendTestEmail(input: SendTestEmailInput): Promise<SendTestEmailResult> {
     return this.client.post("/send_test_email", input);
   }
@@ -898,6 +965,10 @@ export class ApiClient {
     return this.apiNamespaceRoot.promoteAccountToSiteAdmin(input);
   }
 
+  reviewAccountRestriction(input: ReviewAccountRestrictionInput): Promise<ReviewAccountRestrictionResult> {
+    return this.apiNamespaceRoot.reviewAccountRestriction(input);
+  }
+
   sendTestEmail(input: SendTestEmailInput): Promise<SendTestEmailResult> {
     return this.apiNamespaceRoot.sendTestEmail(input);
   }
@@ -1001,6 +1072,11 @@ export async function promoteAccountToSiteAdmin(
 ): Promise<PromoteAccountToSiteAdminResult> {
   return defaultApiClient.promoteAccountToSiteAdmin(input);
 }
+export async function reviewAccountRestriction(
+  input: ReviewAccountRestrictionInput,
+): Promise<ReviewAccountRestrictionResult> {
+  return defaultApiClient.reviewAccountRestriction(input);
+}
 export async function sendTestEmail(input: SendTestEmailInput): Promise<SendTestEmailResult> {
   return defaultApiClient.sendTestEmail(input);
 }
@@ -1042,6 +1118,29 @@ export async function updateUpdateBadgeSettings(
   input: UpdateUpdateBadgeSettingsInput,
 ): Promise<UpdateUpdateBadgeSettingsResult> {
   return defaultApiClient.updateUpdateBadgeSettings(input);
+}
+
+export function getAccountRestrictionsQueryKeyPrefix() {
+  return buildApiQueryKeyPrefix(defaultApiClient, "/get_account_restrictions");
+}
+
+export function getAccountRestrictionsQueryKey(input: GetAccountRestrictionsInput) {
+  return buildApiQueryKey(defaultApiClient, "/get_account_restrictions", input);
+}
+
+export function getAccountRestrictionsQueryOptions(input: GetAccountRestrictionsInput) {
+  return buildApiQueryOptions<GetAccountRestrictionsInput, GetAccountRestrictionsResult>(
+    defaultApiClient,
+    "/get_account_restrictions",
+    input,
+  );
+}
+
+export function getAccountRestrictionsQuery(input: GetAccountRestrictionsInput) {
+  return queryClient.query({
+    ...getAccountRestrictionsQueryOptions(input),
+    staleTime: Infinity,
+  });
 }
 
 export function getAccountsQueryKeyPrefix() {
@@ -1347,6 +1446,12 @@ export function promoteAccountToSiteAdminMutationOptions() {
   });
 }
 
+export function reviewAccountRestrictionMutationOptions() {
+  return mutationOptions({
+    mutationFn: (input: ReviewAccountRestrictionInput) => defaultApiClient.reviewAccountRestriction(input),
+  });
+}
+
 export function sendTestEmailMutationOptions() {
   return mutationOptions({
     mutationFn: (input: SendTestEmailInput) => defaultApiClient.sendTestEmail(input),
@@ -1485,6 +1590,15 @@ export function usePromoteAccountToSiteAdmin(): UseMutationHookResult<
   );
 }
 
+export function useReviewAccountRestriction(): UseMutationHookResult<
+  ReviewAccountRestrictionInput,
+  ReviewAccountRestrictionResult
+> {
+  return useMutation<ReviewAccountRestrictionInput, ReviewAccountRestrictionResult>((input) =>
+    defaultApiClient.reviewAccountRestriction(input),
+  );
+}
+
 export function useSendTestEmail(): UseMutationHookResult<SendTestEmailInput, SendTestEmailResult> {
   return useMutation<SendTestEmailInput, SendTestEmailResult>((input) => defaultApiClient.sendTestEmail(input));
 }
@@ -1567,6 +1681,10 @@ export function useUpdateUpdateBadgeSettings(): UseMutationHookResult<
 export default {
   default: defaultApiClient,
 
+  getAccountRestrictionsQueryKeyPrefix,
+  getAccountRestrictionsQueryKey,
+  getAccountRestrictionsQueryOptions,
+  getAccountRestrictionsQuery,
   getAccountsQueryKeyPrefix,
   getAccountsQueryKey,
   getAccountsQueryOptions,
@@ -1644,6 +1762,9 @@ export default {
   promoteAccountToSiteAdmin,
   usePromoteAccountToSiteAdmin,
   promoteAccountToSiteAdminMutationOptions,
+  reviewAccountRestriction,
+  useReviewAccountRestriction,
+  reviewAccountRestrictionMutationOptions,
   sendTestEmail,
   useSendTestEmail,
   sendTestEmailMutationOptions,

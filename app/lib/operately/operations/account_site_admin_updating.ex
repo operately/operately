@@ -30,17 +30,11 @@ defmodule Operately.Operations.AccountSiteAdminUpdating do
   defp ensure_not_last_site_admin(%Account{site_admin: false}), do: :ok
 
   defp ensure_not_last_site_admin(%Account{} = account) do
-    site_admin_count =
-      Repo.aggregate(
-        from(a in Account, where: a.site_admin == true and a.id != ^account.id),
-        :count,
-        :id
-      )
+    other_admins =
+      from a in Account,
+        where: a.site_admin and a.id != ^account.id,
+        where: a.id not in subquery(Operately.AccountRestrictions.restricted_account_ids_query())
 
-    if site_admin_count == 0 do
-      {:error, :last_site_admin}
-    else
-      :ok
-    end
+    if Repo.exists?(other_admins), do: :ok, else: {:error, :last_site_admin}
   end
 end

@@ -36,6 +36,17 @@ defmodule Operately.Operations.AccountSiteAdminUpdatingTest do
       refute persisted_account.site_admin
     end
 
+    test "a suspended admin cannot serve as the last administrator", ctx do
+      ctx = ctx |> Factory.add_account(:admin) |> Factory.add_account(:other)
+      {:ok, admin} = Account.promote_to_admin(ctx.admin)
+      {:ok, other} = Account.promote_to_admin(ctx.other)
+      {:ok, _} = Operately.AccountRestrictions.review(other, :suspend, admin, "Investigation")
+
+      assert {:error, :last_site_admin} = AccountSiteAdminUpdating.demote(admin)
+      assert {:error, :last_site_admin} = Operately.Operations.AccountDeleting.run(admin)
+      assert {:ok, _} = AccountSiteAdminUpdating.demote(other)
+    end
+
     test "blocks demoting the last remaining site admin", ctx do
       ctx = Factory.setup(ctx)
 

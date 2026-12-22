@@ -32,6 +32,7 @@ jest.mock("turboui", () => {
     i18nOptions: jest.requireActual("../../../../../../turboui/src/i18nOptions").i18nOptions,
     ...Object.fromEntries(
       [
+        "AccountRestrictionBadge",
         "AvatarList",
         "FormattedTime",
         "IconBuilding",
@@ -193,6 +194,15 @@ it("shows all three lists and preserves each tab's debounced filter", async () =
   click("tab-active");
   expect(container.querySelector("input")?.value).toBe("missing");
   expect(companyLinks()).toEqual([]);
+});
+
+it("hides promotion for restricted accounts while keeping account access available", async () => {
+  accounts = accounts.map((account) => ({ ...account, restriction: "throttled" }));
+  mount();
+  click("tab-accounts");
+  await waitFor(() => expect(control("account-access-alice")).not.toBeNull());
+  expect(control("promote-account-alice")).toBeNull();
+  expect(control("demote-account-bob")).not.toBeNull();
 });
 
 it.each(["promote", "demote", "delete"])(

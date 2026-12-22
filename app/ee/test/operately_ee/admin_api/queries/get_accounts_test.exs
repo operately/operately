@@ -50,6 +50,15 @@ defmodule OperatelyEE.AdminApi.Queries.GetAccountsTest do
       assert account.inserted_at
     end
 
+    test "shows the strongest active restriction per account", ctx do
+      ctx = Factory.add_account(ctx, :target)
+      {:ok, _} = Operately.AccountRestrictions.record(ctx.target, :high_volume, Ecto.UUID.generate(), 301)
+      {:ok, _} = Operately.AccountRestrictions.review(ctx.target, :suspend, ctx.account, "Investigation")
+      assert {200, %{accounts: accounts}} = admin_query(ctx.conn, :get_accounts, %{})
+      assert Enum.find(accounts, &(&1.id == ctx.target.id)).restriction == "pending_review"
+      refute Enum.find(accounts, &(&1.id == ctx.account.id)).restriction
+    end
+
     test "counts only active memberships", ctx do
       second_person = People.get_person!(People.get_person(ctx.account, ctx.second_company).id)
       {:ok, _} = People.update_person(second_person, %{suspended: true, suspended_at: DateTime.utc_now() |> DateTime.truncate(:second)})
