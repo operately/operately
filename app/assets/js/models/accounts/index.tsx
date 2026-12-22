@@ -1,4 +1,5 @@
 export { useCreateEmailActivationCode, useCreateAccount } from "./signupLifecycle";
+export { useRequestPasswordReset, useResetPassword } from "./passwordResetLifecycle";
 
 export type { ApiToken, McpGrant } from "@/api";
 

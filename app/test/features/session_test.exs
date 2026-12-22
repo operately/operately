@@ -54,6 +54,12 @@ defmodule Operately.Features.SessionTest do
     |> Steps.assert_on_the_protected_page()
   end
 
+  feature "a password reset link without a token leads to a new request", ctx do
+    ctx
+    |> Steps.open_password_reset_without_token()
+    |> Steps.assert_on_forgot_password_page()
+  end
+
   feature "forgot password", ctx do
     ctx
     |> Steps.given_i_have_an_account(@account_info)
