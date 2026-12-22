@@ -5,6 +5,7 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
 
   alias Operately.Notifications.{BufferedEmailWorker, Notification}
   alias Operately.Operations.ReactionAdding
+  alias Operately.Updates
   alias OperatelyWeb.Paths
 
   setup ctx do
@@ -13,11 +14,19 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
     |> Factory.add_space(:space)
     |> Factory.add_messages_board(:board, :space)
     |> Factory.add_message(:message, :board, title: "Design <review>")
-    |> Factory.add_space_member(:alicia_jones, :space)
+    |> Factory.add_space_member(:alicia_jones, :space, name: "Alicia Jones")
   end
 
-  test "a one-item batch emails the message author and links to the message", ctx do
-    enqueue_reactions(ctx, [{:message, ctx.message}])
+  test "a standalone message email shows distinct emoji from the recorded reactors", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space_member(:beth, :space)
+      |> Factory.add_space_member(:cole, :space)
+
+    add_reaction(ctx.alicia_jones, :message, ctx.message, "👍")
+    add_reaction(ctx.beth, :message, ctx.message, "👍")
+    add_reaction(ctx.cole, :message, ctx.message, "🚀")
+    add_reaction(ctx.creator, :message, ctx.message, "🎉")
 
     flush_fixture_emails()
     assert :ok = deliver_reaction_batch(ctx.creator)
@@ -25,21 +34,29 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
 
     assert_email_sent(fn email ->
       assert email.to == [{"", ctx.creator.email}]
-      assert email.html_body =~ url
-      assert email.text_body =~ url
       assert email.html_body =~ "Design &lt;review&gt;"
       assert email.text_body =~ "Design <review>"
+
+      for body <- [email.html_body, email.text_body] do
+        assert body =~ url
+        assert body =~ "Alicia J. and 2 other people"
+        assert length(:binary.matches(body, "👍")) == 1
+        assert length(:binary.matches(body, "🚀")) == 1
+        refute body =~ "🎉"
+      end
+
       true
     end)
   end
 
-  test "a reaction joins an existing batch as a digest item", ctx do
+  test "each buffered digest item pairs its emoji with its target link", ctx do
     ctx =
       ctx
       |> Factory.add_resource_hub(:hub, :space, :creator)
       |> Factory.add_document(:document, :hub)
 
-    enqueue_reactions(ctx, [{:message, ctx.message}, {:resource_hub_document, ctx.document}])
+    add_reaction(ctx.alicia_jones, :message, ctx.message, "👍")
+    add_reaction(ctx.alicia_jones, :resource_hub_document, ctx.document, "<b>🚀</b>")
 
     flush_fixture_emails()
     assert :ok = deliver_reaction_batch(ctx.creator)
@@ -47,16 +64,50 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
     assert_email_sent(fn email ->
       assert email.to == [{"", ctx.creator.email}]
 
-      targets = [
-        {"Reactions to your message", Paths.message_path(ctx.company, ctx.message)},
-        {"Reactions to your document", Paths.document_path(ctx.company, ctx.document)}
-      ]
+      message_url = Paths.message_path(ctx.company, ctx.message) |> Paths.to_url()
+      document_url = Paths.document_path(ctx.company, ctx.document) |> Paths.to_url()
 
-      for {headline, path} <- targets do
-        assert email.html_body =~ headline
-        assert email.text_body =~ headline
-        assert email.html_body =~ Paths.to_url(path)
-        assert email.text_body =~ Paths.to_url(path)
+      for body <- [email.html_body, email.text_body] do
+        assert body =~ "Reactions to your message"
+        assert body =~ "Reactions to your document"
+      end
+
+      assert_digest_reactions(email.html_body, [{"👍", message_url}, {"&lt;b&gt;🚀&lt;/b&gt;", document_url}])
+      assert_digest_reactions(email.text_body, [{"👍", message_url}, {"<b>🚀</b>", document_url}])
+      refute email.html_body =~ "<b>🚀</b>"
+      true
+    end)
+  end
+
+  test "skips a standalone email when its queued reaction was removed and no usable emoji remain", ctx do
+    reaction = add_reaction(ctx.alicia_jones, :message, ctx.message, "👍")
+    assert {:ok, _} = Updates.delete_reaction(reaction)
+
+    for emoji <- [nil, " \t"] do
+      Repo.insert!(%Updates.Reaction{person_id: ctx.alicia_jones.id, entity_id: ctx.message.id, entity_type: :message, emoji: emoji})
+    end
+
+    flush_fixture_emails()
+    assert :ok = deliver_reaction_batch(ctx.creator)
+    refute_email_sent()
+  end
+
+  test "a buffered digest still delivers other items when a queued reaction was removed", ctx do
+    ctx = Factory.add_message(ctx, :other_message, :board)
+    reaction = add_reaction(ctx.alicia_jones, :message, ctx.message, "👍")
+    add_reaction(ctx.alicia_jones, :message, ctx.other_message, "🚀")
+    assert {:ok, _} = Updates.delete_reaction(reaction)
+
+    flush_fixture_emails()
+    assert :ok = deliver_reaction_batch(ctx.creator)
+
+    assert_email_sent(fn email ->
+      removed_url = Paths.message_path(ctx.company, ctx.message) |> Paths.to_url()
+      remaining_url = Paths.message_path(ctx.company, ctx.other_message) |> Paths.to_url()
+
+      for body <- [email.html_body, email.text_body] do
+        refute body =~ removed_url
+        assert_digest_reactions(body, [{"🚀", remaining_url}])
       end
 
       true
@@ -69,7 +120,7 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
       |> Factory.add_project(:project, :space)
       |> Factory.add_project_check_in(:check_in, :project, :creator)
 
-    enqueue_reactions(ctx, [{:project_check_in, ctx.check_in}])
+    add_reaction(ctx.alicia_jones, :project_check_in, ctx.check_in, "👍")
 
     flush_fixture_emails()
     assert :ok = deliver_reaction_batch(ctx.creator)
@@ -79,15 +130,24 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
       url = Paths.project_check_in_path(ctx.company, ctx.check_in) |> Paths.to_url()
       assert email.html_body =~ url
       assert email.text_body =~ url
+      assert email.html_body =~ "👍"
+      assert email.text_body =~ "👍"
       true
     end)
   end
 
-  defp enqueue_reactions(ctx, targets) do
+  defp assert_digest_reactions(body, reactions) do
+    expected = for {emoji, url} <- reactions, do: [emoji, url]
+    pattern = expected |> List.flatten() |> Enum.map_join("|", &Regex.escape/1) |> Regex.compile!("u")
+    actual = Regex.scan(pattern, body, capture: :first) |> List.flatten() |> Enum.chunk_every(2)
+
+    assert Enum.sort(actual) == Enum.sort(expected)
+  end
+
+  defp add_reaction(reactor, type, target, emoji) do
     Oban.Testing.with_testing_mode(:manual, fn ->
-      for {type, target} <- targets do
-        assert {:ok, _} = ReactionAdding.run(ctx.alicia_jones, target.id, type, "👍")
-      end
+      assert {:ok, reaction} = ReactionAdding.run(reactor, target.id, type, emoji)
+      reaction
     end)
   end
 

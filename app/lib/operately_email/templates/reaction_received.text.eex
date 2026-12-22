@@ -2,5 +2,6 @@
 
 <%= @reactors %>
 <%= @location %>
+<%= @emoji_text %>
 
 <%= gettext("Link: %{url}", url: @cta_url) %>

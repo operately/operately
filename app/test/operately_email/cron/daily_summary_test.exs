@@ -10,8 +10,10 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
   import Operately.NotificationsFixtures
 
   alias Operately.Notifications.Notification
+  alias Operately.Operations.ReactionAdding
   alias Operately.People.{Account, Person}
   alias OperatelyEmail.Cron.DailySummary
+  alias OperatelyWeb.Paths
 
   setup ctx do
     ctx =
@@ -239,6 +241,34 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
   end
 
   describe "deliver_daily_summary/2" do
+    test "renders a reaction emoji and its target link in both formats", ctx do
+      ctx =
+        ctx
+        |> Factory.add_messages_board(:board, :space)
+        |> Factory.add_message(:message, :board)
+        |> Factory.add_space_member(:reactor, :space)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert {:ok, _} = ReactionAdding.run(ctx.reactor, ctx.message.id, :message, "🎉")
+      end)
+
+      flush_emails()
+      assert :ok = DailySummary.deliver_daily_summary(ctx.creator.id)
+
+      url = Paths.message_path(ctx.company, ctx.message) |> Paths.to_url()
+
+      assert_email_sent(fn email ->
+        assert email.to == [{"", ctx.creator.email}]
+
+        for body <- [email.html_body, email.text_body] do
+          assert body =~ "🎉"
+          assert body =~ url
+        end
+
+        true
+      end)
+    end
+
     test "skips a summary queued before the member was removed", ctx do
       ctx = Factory.add_company_member(ctx, :member, has_open_invitation: false, preferences: %{notifications: %{send_daily_summary: true}})
       activity = activity_fixture(author_id: ctx.creator.id, action: "project_created", content: %{"project_id" => ctx.project.id})
