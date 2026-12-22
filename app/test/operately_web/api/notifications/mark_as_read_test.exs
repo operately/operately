@@ -28,8 +28,14 @@ defmodule OperatelyWeb.Api.Notifications.MarkAsReadTest do
     end
   end
 
-  describe "mark_all_as_read functionality" do
+  describe "mark_as_read functionality" do
     setup :register_and_log_in_account
+
+    test "it returns not found for a missing notification", ctx do
+      id = Operately.ShortUuid.generate()
+
+      assert mutation(ctx.conn, [:notifications, :mark_as_read], %{id: id}) == not_found_response()
+    end
 
     test "it marks the notification as read", ctx do
       activity = activity_fixture(author_id: ctx.person.id)

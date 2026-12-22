@@ -18,6 +18,10 @@ defmodule Operately.Notifications do
 
   def get_notification!(id), do: Repo.get!(Notification, id)
 
+  def get_notification_for_person(id, person_id) do
+    Repo.get_by(Notification, id: id, person_id: person_id)
+  end
+
   def create_notification(attrs \\ %{}) do
     %Notification{}
     |> Notification.changeset(attrs)
