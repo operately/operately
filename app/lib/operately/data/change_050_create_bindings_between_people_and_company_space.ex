@@ -13,6 +13,7 @@ defmodule Operately.Data.Change050CreateBindingsBetweenPeopleAndCompanySpace do
   }
 
   @edit_access 70
+  @binding_batch_size 250
   @standard_tag "standard"
 
   defmodule Company do
@@ -67,12 +68,6 @@ defmodule Operately.Data.Change050CreateBindingsBetweenPeopleAndCompanySpace do
 
       timestamps()
     end
-
-    def changeset(binding, attrs) do
-      binding
-      |> cast(attrs, [:group_id, :context_id, :access_level])
-      |> validate_required([:group_id, :context_id, :access_level])
-    end
   end
 
   defmodule AccessGroupMembership do
@@ -118,21 +113,68 @@ defmodule Operately.Data.Change050CreateBindingsBetweenPeopleAndCompanySpace do
   defp create_bindings(company = %Company{}, people) do
     company_space = get_company_space!(company)
     context = get_context!(company_space.id)
+    person_ids = Enum.map(people, & &1.id)
 
-    Enum.each(people, fn p ->
-      group = get_person_access_group!(p.id)
-      create_binding(group.id, context.id)
+    person_ids
+    |> missing_binding_group_ids!(context.id)
+    |> Enum.chunk_every(@binding_batch_size)
+    |> Enum.each(&insert_bindings(&1, context.id))
+  end
+
+  defp missing_binding_group_ids!(person_ids, context_id) do
+    bindings_by_person =
+      from(g in AccessGroup,
+        where: g.person_id in ^person_ids,
+        left_join: b in AccessBinding,
+        on: b.group_id == g.id and b.context_id == ^context_id,
+        select: {g.person_id, {g.id, b.id}}
+      )
+      |> Repo.all()
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+
+    Enum.flat_map(person_ids, fn person_id ->
+      case Map.get(bindings_by_person, person_id, []) do
+        [] -> raise Ecto.NoResultsError, queryable: personal_group_query(person_id)
+        [{group_id, nil}] -> [group_id]
+        [{_group_id, _binding_id}] -> []
+        rows -> raise_multiple_results!(rows, person_id, context_id)
+      end
     end)
   end
 
-  defp create_binding(group_id, context_id) do
-    case Repo.get_by(AccessBinding, group_id: group_id, context_id: context_id) do
-      nil ->
-        {:ok, _} = create_access_binding(group_id, context_id)
+  defp raise_multiple_results!(rows, person_id, context_id) do
+    group_ids = rows |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+
+    case group_ids do
+      [group_id] ->
+        query = from(b in AccessBinding, where: b.group_id == ^group_id and b.context_id == ^context_id)
+        raise Ecto.MultipleResultsError, queryable: query, count: length(rows)
 
       _ ->
-        :ok
+        raise Ecto.MultipleResultsError, queryable: personal_group_query(person_id), count: length(group_ids)
     end
+  end
+
+  defp personal_group_query(person_id) do
+    from(g in AccessGroup, where: g.person_id == ^person_id)
+  end
+
+  defp insert_bindings(group_ids, context_id) do
+    now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
+
+    bindings =
+      for group_id <- group_ids do
+        %{
+          id: Ecto.UUID.generate(),
+          group_id: group_id,
+          context_id: context_id,
+          access_level: @edit_access,
+          inserted_at: now,
+          updated_at: now
+        }
+      end
+
+    Repo.insert_all(AccessBinding, bindings)
   end
 
   defp create_memberships(company = %Company{}, people) do
@@ -162,22 +204,8 @@ defmodule Operately.Data.Change050CreateBindingsBetweenPeopleAndCompanySpace do
     Repo.get_by!(AccessContext, group_id: group_id)
   end
 
-  defp get_person_access_group!(person_id) do
-    Repo.get_by!(AccessGroup, person_id: person_id)
-  end
-
   defp get_group_access_group!(group_id) do
     Repo.get_by!(AccessGroup, group_id: group_id, tag: @standard_tag)
-  end
-
-  defp create_access_binding(group_id, context_id) do
-    %AccessBinding{}
-    |> AccessBinding.changeset(%{
-      group_id: group_id,
-      context_id: context_id,
-      access_level: @edit_access
-    })
-    |> Repo.insert()
   end
 
   defp create_group_membership(person_id, group_id) do
