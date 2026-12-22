@@ -57,7 +57,10 @@ defmodule OperatelyWeb.ApiSocket do
   #
   # Returning `nil` makes this socket anonymous.
   @impl true
-  def id(socket), do: "api_socket:#{socket.assigns.account.id}"
+  def id(socket), do: topic(socket.assigns.account)
+
+  def disconnect(account), do: OperatelyWeb.Endpoint.broadcast(topic(account), "disconnect", %{})
+  defp topic(account), do: "api_socket:#{account.id}"
 
   defp authenticate(%{"token" => token}, socket) when is_binary(token) do
     case Phoenix.Token.verify(OperatelyWeb.Endpoint, @token_name, token) do

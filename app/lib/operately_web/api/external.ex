@@ -5,6 +5,7 @@ defmodule OperatelyWeb.Api.External do
   defdelegate prepare_response(conn, response), to: OperatelyWeb.Api.RichContent.Preparation
 
   plug(OperatelyWeb.Api.Plugs.RequireApiToken)
+  plug(OperatelyWeb.Plugs.AccountAccess)
   plug(OperatelyWeb.Plugs.SetLocale)
   plug(OperatelyWeb.Api.Plugs.EnforceTokenAccessMode)
 

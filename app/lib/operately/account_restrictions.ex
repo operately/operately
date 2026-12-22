@@ -114,11 +114,29 @@ defmodule Operately.AccountRestrictions do
 
   # Lock the account even on its first signal, when no incident exists to lock.
   defp with_account_lock(account, opts, fun) do
-    Repo.transaction(fn ->
-      target = Repo.one(from a in Account, where: a.id == ^account.id, select: a.id, lock: "FOR UPDATE")
-      if is_nil(target), do: Repo.rollback(:not_found)
-      fun.(Keyword.get_lazy(opts, :now, &DateTime.utc_now/0))
-    end)
+    result =
+      Repo.transaction(fn ->
+        target = lock_account(account.id) || Repo.rollback(:not_found)
+        now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
+        was_blocked = match?(%Incident{action: action} when action in @blocking_actions, current(target, now))
+        event = fun.(now)
+
+        if not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event) do
+          {:ok, _} = Operately.People.Credentials.revoke(target)
+          {:disconnect, event}
+        else
+          event
+        end
+      end)
+
+    case result do
+      {:ok, {:disconnect, event}} ->
+        OperatelyWeb.ApiSocket.disconnect(account)
+        {:ok, event}
+
+      other ->
+        other
+    end
   end
 
   defp automatic_incident(account, now) do

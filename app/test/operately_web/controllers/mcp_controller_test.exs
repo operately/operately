@@ -39,6 +39,34 @@ defmodule OperatelyWeb.McpControllerTest do
     %{account: account, company: company, client: client}
   end
 
+  test "throttling preserves MCP credentials and suspension closes the session", ctx do
+    tokens = authorize_and_issue_tokens(ctx.account, ctx.company, ctx.client)
+    {_, session_id} = initialize_session(tokens.access_token)
+    session = Operately.Repo.get!(Mcp.Session, session_id)
+
+    {:ok, _} = Operately.AccountRestrictions.record(ctx.account, :high_volume, Ecto.UUID.generate(), 301)
+    {request, _} = initialize_session(tokens.access_token)
+    assert request.status == 429
+    assert [_] = get_resp_header(request, "retry-after")
+
+    refresh = %{
+      "grant_type" => "refresh_token",
+      "client_id" => ctx.client.client_id,
+      "resource" => Mcp.canonical_resource_uri(),
+      "refresh_token" => tokens.refresh_token
+    }
+
+    response = post(build_conn(), "/oauth/token", refresh)
+    assert response.status == 429
+    assert [_] = get_resp_header(response, "retry-after")
+    refute Operately.Repo.reload!(session).closed_at
+
+    {:ok, _} = Operately.AccountRestrictions.record(ctx.account, :internal_network_blocked, Ecto.UUID.generate(), 2)
+    assert Operately.Repo.reload!(session).closed_at
+    assert {%{status: 401}, _} = initialize_session(tokens.access_token)
+    assert %{"error" => "invalid_grant"} = post(build_conn(), "/oauth/token", refresh) |> json_response(400)
+  end
+
   test "returns a 401 challenge when authentication is missing" do
     conn =
       build_conn()

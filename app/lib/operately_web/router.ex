@@ -10,6 +10,7 @@ defmodule OperatelyWeb.Router do
     plug(:protect_from_forgery)
     plug(:put_secure_browser_headers)
     plug(:fetch_current_account)
+    plug OperatelyWeb.Plugs.AccountAccess
     plug(:fetch_current_company)
     plug(:fetch_current_person)
     plug OperatelyWeb.Plugs.SetLocale
@@ -20,6 +21,7 @@ defmodule OperatelyWeb.Router do
     plug(:accepts, ["json"])
     plug(:fetch_session)
     plug(:fetch_current_account)
+    plug OperatelyWeb.Plugs.AccountAccess
     plug(:fetch_current_company)
     plug(:fetch_current_person)
     plug OperatelyWeb.Plugs.SetLocale
@@ -37,6 +39,7 @@ defmodule OperatelyWeb.Router do
     plug OperatelyWeb.Mcp.Plugs.Cors
     plug OperatelyWeb.Mcp.Plugs.ValidateOrigin
     plug OperatelyWeb.Mcp.Plugs.RequireMcpAuth
+    plug OperatelyWeb.Plugs.AccountAccess
     plug OperatelyWeb.Mcp.Plugs.ResolveCompany
     plug OperatelyWeb.Plugs.SetLocale
   end
