@@ -3732,7 +3732,6 @@
   "Unknown input field: {{field_name}}": "Champ d’entrée inconnu : {{field_name}}",
   "Unknown input type: {{type}}": "Type d’entrée inconnu : {{type}}",
   "Unknown plan": "Forfait inconnu",
-  "Unknown resourse type: {{type}}": "Type de ressource inconnu : {{type}}",
   "Unknown search maintenance kind": "Type de maintenance de recherche inconnu",
   "Unknown search source type": "Type de source de recherche inconnu",
   "Unknown status": "Statut inconnu",

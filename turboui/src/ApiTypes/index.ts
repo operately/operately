@@ -3415,6 +3415,8 @@ export type ResourceAccessTypes = "space" | "goal" | "project";
 export type ResourceHubLinkType =
   "airtable" | "dropbox" | "figma" | "google" | "google_doc" | "google_sheet" | "google_slides" | "notion" | "other";
 
+export type ResourceHubNodeType = "document" | "folder" | "file" | "link";
+
 export type ReviewAssignmentDueStatus = "overdue" | "due_today" | "due_soon" | "upcoming" | "none";
 
 export type ReviewAssignmentOriginTypes = "project" | "goal" | "space";

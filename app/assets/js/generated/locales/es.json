@@ -3732,7 +3732,6 @@
   "Unknown input field: {{field_name}}": "Campo de entrada desconocido: {{field_name}}",
   "Unknown input type: {{type}}": "Tipo de entrada desconocido: {{type}}",
   "Unknown plan": "Plan desconocido",
-  "Unknown resourse type: {{type}}": "Tipo de recurso desconocido: {{type}}",
   "Unknown search maintenance kind": "Tipo de mantenimiento de búsqueda desconocido",
   "Unknown search source type": "Tipo de fuente de búsqueda desconocido",
   "Unknown status": "Estado desconocido",

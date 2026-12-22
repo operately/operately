@@ -6,6 +6,13 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.MoveResourceHubItemTest do
   alias OperatelyWeb.Mcp.ToolConnHelper
   alias OperatelyWeb.Paths
 
+  test "rejects unsupported resource types before attempting a move" do
+    ctx = Factory.setup(%{})
+    arguments = %{"resource_type" => "unknown", "resource_id" => Operately.ShortUuid.generate()}
+
+    assert {:error, :invalid_arguments} = MoveResourceHubItem.call(ToolConnHelper.conn(ctx), arguments)
+  end
+
   test "rejects a foreign destination" do
     ctx = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.fetch_default_resource_hub(:hub, :space) |> Factory.add_document(:document, :hub)
     foreign = %{} |> Factory.setup() |> Factory.add_space(:space) |> Factory.fetch_default_resource_hub(:hub, :space) |> Factory.add_folder(:folder, :hub)

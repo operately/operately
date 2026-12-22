@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.MoveResourceHubItem do
   alias OperatelyWeb.Api.ResourceHubs.UpdateParentFolder, as: ResourceHubMove
   alias OperatelyWeb.Mcp.Helpers
 
-  @resource_types ["document", "file", "link", "folder"]
+  @resource_types Enum.map(Ecto.Enum.values(Operately.ResourceHubs.Node, :type), &Atom.to_string/1)
 
   @impl true
   def definition do
@@ -39,12 +39,13 @@ defmodule OperatelyWeb.Mcp.Tools.DocsAndFiles.MoveResourceHubItem do
 
   @impl true
   def call(conn, arguments) do
-    with {:ok, resource_id} <- Helpers.decode_id(arguments["resource_id"]),
+    with {:ok, resource_type} <- Helpers.decode_enum(arguments["resource_type"], @resource_types),
+         {:ok, resource_id} <- Helpers.decode_id(arguments["resource_id"]),
          {:ok, folder_id} <- Helpers.decode_optional_id(arguments["folder_id"]),
          {:ok, _result} <-
            ResourceHubMove.call(conn, %{
              resource_id: resource_id,
-             resource_type: arguments["resource_type"],
+             resource_type: resource_type,
              new_folder_id: folder_id
            }) do
       {:ok, %{success: true}}
