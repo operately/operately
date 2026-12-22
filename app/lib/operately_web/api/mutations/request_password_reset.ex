@@ -5,28 +5,36 @@ defmodule OperatelyWeb.Api.Mutations.RequestPasswordReset do
   require Logger
 
   inputs do
-    field? :email, :string, null: true
+    field :email, :string, null: false
   end
 
-  def call(_conn, inputs) do
+  def call(_conn, %{email: email}) do
+    if String.trim(email) == "" do
+      {:error, :bad_request}
+    else
+      request_reset(email)
+    end
+  end
+
+  defp request_reset(email) do
     with(
-      {:ok, account} <- find_account(inputs.email),
+      {:ok, account} <- find_account(email),
       {:ok, token} <- create_token(account),
       {:ok, _} <- send_email(account, token)
     ) do
       {:ok, %{}}
     else
       {:error, :account_not_found} ->
-        Logger.info("Password reset requested for non-existent account with email: #{inputs.email}")
+        Logger.info("Password reset requested for non-existent account with email: #{email}")
         # don't expose that an account with this email doesn't exist
         {:ok, %{}}
-        
+
       {:error, :failed_to_create_token} ->
-        Logger.error("Failed to create token for password reset for account with email: #{inputs.email}")
+        Logger.error("Failed to create token for password reset for account with email: #{email}")
         {:error, :internal_server_error}
 
       {:error, _} ->
-        Logger.error("Failed to send email for password reset for account with email: #{inputs.email}")
+        Logger.error("Failed to send email for password reset for account with email: #{email}")
         {:error, :internal_server_error}
     end
   end

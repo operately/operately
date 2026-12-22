@@ -1,26 +1,33 @@
-import * as Api from "@/api";
+import * as Accounts from "@/models/accounts";
 import * as React from "react";
 import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
 import { useTranslation } from "react-i18next";
 
-import { Forms } from "turboui";
-import classNames from "classnames";
+import { Forms, PrimaryButton } from "turboui";
 import { OperatelyLogo } from "@/components/OperatelyLogo";
-import { useNavigate } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 
 import { validateEmail } from "@/features/auth/validateEmail";
 import { validatePassword } from "@/features/auth/validatePassword";
 import { PasswordStrength } from "@/features/auth/PasswordStrength";
 import { translationText } from "@/i18n";
+import { Paths } from "@/routes/paths";
 import { PageModule } from "@/routes/types";
 
 export default { name: "ResetPasswordPage", loader: Pages.emptyLoader, Page } as PageModule;
 
 function Page() {
+  const [params] = useSearchParams();
+  const token = params.get("token");
+  if (!token?.trim()) return <Navigate to={Paths.forgotPasswordPath()} replace />;
+
+  return <ResetPasswordForm token={token} />;
+}
+
+function ResetPasswordForm({ token }: { token: string }) {
   const { t } = useTranslation();
-  const [reset] = Api.useResetPassword();
-  const token = new URLSearchParams(window.location.search).get("token");
+  const resetPassword = Accounts.useResetPassword();
   const navigate = useNavigate();
 
   const form = Forms.useForm({
@@ -35,7 +42,7 @@ function Page() {
       }
     },
     submit: async () => {
-      await reset({
+      await resetPassword.mutateAsync({
         email: form.values.email.trim(),
         password: form.values.password,
         passwordConfirmation: form.values.confirmPassword,
@@ -88,30 +95,19 @@ function Page() {
                 <PasswordStrength password={form.values.password} />
               </Forms.FieldGroup>
 
-              <SubmitButton onClick={form.actions.submit} disabled={!okForm} />
+              <PrimaryButton
+                type="submit"
+                testId="submit"
+                className="w-full mt-6"
+                disabled={!okForm}
+                loading={form.state === "submitting"}
+              >
+                {okForm ? t("Reset Password") : t("Please fill in all fields")}
+              </PrimaryButton>
             </Forms.Form>
           </div>
         </Paper.Body>
       </Paper.Root>
     </Pages.Page>
-  );
-}
-
-function SubmitButton({ onClick, disabled }) {
-  const { t } = useTranslation();
-  const className = classNames(
-    "w-full flex justify-center py-2 px-4 mt-6",
-    "border border-transparent",
-    "rounded-md shadow-sm font-medium text-white-1",
-    {
-      "bg-blue-400 cursor-not-allowed": disabled,
-      "bg-blue-600 hover:bg-blue-700": !disabled,
-    },
-  );
-
-  return (
-    <button className={className} onClick={onClick} type="submit" data-test-id="submit" disabled={disabled}>
-      {disabled ? t("Please fill in all fields") : t("Reset Password")}
-    </button>
   );
 }
