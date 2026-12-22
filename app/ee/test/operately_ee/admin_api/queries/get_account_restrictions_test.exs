@@ -3,10 +3,24 @@ defmodule OperatelyEE.AdminApi.Queries.GetAccountRestrictionsTest do
 
   alias Operately.AccountRestrictions
   alias Operately.People.Account
+  alias Operately.Support.QueryCounter
+  alias OperatelyEE.AdminApi.Queries.GetAccountRestrictions
 
   test "incident history is private to site administrators", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_account(:account)
     assert {401, _} = admin_query(ctx.conn, :get_account_restrictions, %{account_id: ctx.account.id})
+  end
+
+  test "reads current access and history in one snapshot even before the first incident", ctx do
+    ctx = Factory.setup(ctx)
+
+    {result, reads} =
+      QueryCounter.count_selects(["account_restriction_incidents"], fn ->
+        GetAccountRestrictions.call(ctx.conn, %{account_id: ctx.account.id})
+      end)
+
+    assert {:ok, %{current_incident_id: nil, incidents: [], version: 0}} = result
+    assert reads == %{"account_restriction_incidents" => 1}
   end
 
   test "returns the current incident and a chronological audit trail for each incident", ctx do

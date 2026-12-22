@@ -40,6 +40,10 @@ interface Review {
   version: number;
 }
 
+interface ReviewDraft extends Review {
+  reason: string;
+}
+
 interface Props {
   account: { fullName: string; email: string };
   canReview: boolean;
@@ -49,7 +53,7 @@ interface Props {
   reviewError?: string;
   onRetry: () => void;
   onClose: () => void;
-  onReview: (input: Review & { reason: string }) => Promise<unknown>;
+  onReview: (input: ReviewDraft) => Promise<unknown>;
 }
 
 export function AccountRestrictionBadge({ action }: { action: Action }) {
@@ -69,19 +73,28 @@ export function AccountRestrictionBadge({ action }: { action: Action }) {
 export function AccountAccessDialog(props: Props) {
   const { t } = useTranslation();
   const { data, account, canReview, formattedTimePreferences: preferences } = props;
-  const [pending, setPending] = React.useState<Review | null>(null);
+  const [pending, setPending] = React.useState<ReviewDraft | null>(null);
   const [saving, setSaving] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
-  async function submit(reason: string) {
-    if (!pending || saving) return;
+  const historyChanged = pending && data && !saving && pending.version !== data.version;
+
+  function startReview(review: Review) {
+    const sameDecision = pending && pending.action === review.action && pending.incidentId === review.incidentId;
+    setPending({ ...review, reason: sameDecision ? pending.reason : "" });
+    setFailed(false);
+  }
+
+  async function submit() {
+    if (!pending || saving || historyChanged) return;
     setSaving(true);
+    setFailed(false);
     try {
-      await props.onReview({ ...pending, reason });
+      await props.onReview({ ...pending, reason: pending.reason.trim() });
+      setPending(null);
     } catch {
       setFailed(true);
     } finally {
       setSaving(false);
-      setPending(null);
     }
   }
 
@@ -99,7 +112,27 @@ export function AccountAccessDialog(props: Props) {
           <div className="font-semibold text-base">{account.fullName}</div>
           <div className="text-content-dimmed">{account.email}</div>
         </div>
-        {props.loadFailed ? (
+        {historyChanged ? (
+          <WarningCallout message={t("Account access changed. Review the latest history and try again.")} />
+        ) : pending && failed ? (
+          <WarningCallout
+            testId="review-error"
+            message={t("Could not update account access.")}
+            description={props.reviewError}
+          />
+        ) : null}
+        {pending && data && !historyChanged ? (
+          <ReviewForm
+            incident={data.incidents.find((incident) => incident.id === pending.incidentId)}
+            preferences={preferences}
+            review={pending}
+            label={decisionLabel(t, pending.action, data.incidents)}
+            saving={saving}
+            onReasonChange={(reason) => setPending({ ...pending, reason })}
+            onCancel={() => setPending(null)}
+            onSubmit={submit}
+          />
+        ) : props.loadFailed ? (
           <div className="space-y-3">
             <WarningCallout message={t("Could not load account access.")} />
             <SecondaryButton onClick={props.onRetry} size="sm">
@@ -108,31 +141,8 @@ export function AccountAccessDialog(props: Props) {
           </div>
         ) : !data ? (
           <div>{t("Loading…")}</div>
-        ) : pending ? (
-          <ReviewForm
-            incident={data.incidents.find((incident) => incident.id === pending.incidentId)}
-            preferences={preferences}
-            review={pending}
-            label={decisionLabel(t, pending.action, data.incidents)}
-            saving={saving}
-            onCancel={() => setPending(null)}
-            onSubmit={submit}
-          />
         ) : (
-          <>
-            {failed && (
-              <WarningCallout message={t("Could not update account access.")} description={props.reviewError} />
-            )}
-            <AccessOverview
-              data={data}
-              canReview={canReview}
-              preferences={preferences}
-              onStart={(review) => {
-                setFailed(false);
-                setPending(review);
-              }}
-            />
-          </>
+          <AccessOverview data={data} canReview={canReview} preferences={preferences} onStart={startReview} />
         )}
       </div>
     </Modal>
@@ -282,19 +292,20 @@ function ReviewForm({
   preferences,
   label,
   saving,
+  onReasonChange,
   onCancel,
   onSubmit,
 }: {
   incident?: Incident;
   preferences: FormattedTimePreferences;
-  review: Review;
+  review: ReviewDraft;
   label: string;
   saving: boolean;
+  onReasonChange: (reason: string) => void;
   onCancel: () => void;
-  onSubmit: (reason: string) => void;
+  onSubmit: () => void;
 }) {
   const { t } = useTranslation();
-  const [reason, setReason] = React.useState("");
   const message = {
     suspend: t(
       "This signs the user out of all companies and revokes their tokens. Access stays blocked until you restore it.",
@@ -318,8 +329,8 @@ function ReviewForm({
         variant="form-field"
         testId="review-reason"
         label={t("Reason")}
-        text={reason}
-        onChange={setReason}
+        text={review.reason}
+        onChange={onReasonChange}
         onChangeOnType
         autofocus
         readonly={saving}
@@ -328,13 +339,7 @@ function ReviewForm({
         <SecondaryButton size="sm" disabled={saving} onClick={onCancel}>
           {t("Cancel")}
         </SecondaryButton>
-        <Submit
-          size="sm"
-          testId="submit-review"
-          loading={saving}
-          disabled={!reason.trim()}
-          onClick={() => onSubmit(reason.trim())}
-        >
+        <Submit size="sm" testId="submit-review" loading={saving} disabled={!review.reason.trim()} onClick={onSubmit}>
           {label}
         </Submit>
       </div>

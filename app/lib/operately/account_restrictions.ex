@@ -16,10 +16,13 @@ defmodule Operately.AccountRestrictions do
   @durations [throttled: 300, restricted: 3_600, suspended: 86_400]
 
   @doc "Returns the strongest active restriction, or nil. Expiry needs no background job."
-  def current(%Account{id: account_id}, now \\ DateTime.utc_now()) do
+  def current(account, now \\ DateTime.utc_now()) do
+    Repo.one(current_query(account, now))
+  end
+
+  def current_query(%Account{id: account_id}, now \\ DateTime.utc_now()) do
     active(account_id, now)
     |> limit(1)
-    |> Repo.one()
   end
 
   def check_access(account) do

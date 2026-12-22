@@ -20,26 +20,32 @@ defmodule OperatelyEE.AdminApi.Queries.GetAccountRestrictions do
 
   def call(_conn, inputs) do
     with {:ok, account} <- Account.get(:system, id: inputs.account_id) do
-      incidents = history(account)
-      current = AccountRestrictions.current(account)
+      {incidents, current_id} = history(account)
 
       {:ok,
        %{
          version: Enum.sum_by(incidents, &length(&1.events)),
-         current_incident_id: current && current.id,
+         current_incident_id: current_id,
          incidents: Serializer.serialize(incidents)
        }}
     end
   end
 
   defp history(account) do
-    Repo.all(
+    # Read both in one statement so a concurrent review cannot change the current ID between reads.
+    current = from i in AccountRestrictions.current_query(account), select: i.id
+
+    query =
       from i in Incident,
         where: i.account_id == ^account.id,
         join: e in assoc(i, :events),
         left_join: a in assoc(e, :actor),
         order_by: [desc: i.opened_at, asc: i.id, asc: e.occurred_at, asc: e.id],
-        preload: [events: {e, actor: a}]
-    )
+        preload: [events: {e, actor: a}],
+        select: {i, i.id in subquery(current)}
+
+    rows = Repo.all(query)
+    current_id = Enum.find_value(rows, fn {incident, current?} -> current? && incident.id end)
+    {Enum.map(rows, &elem(&1, 0)), current_id}
   end
 end
