@@ -23,6 +23,19 @@ defmodule OperatelyWeb.Api.People.GetBindedTest do
     })
   end
 
+  test "returns bad request for an unsupported resource type", ctx do
+    ctx = log_in_account(ctx, ctx.mike)
+    type = "unsupported-resource"
+
+    assert {400, %{error: "Bad request", message: message}} =
+             query(ctx.conn, [:people, :get_binded], %{
+               resourse_type: type,
+               resourse_id: Paths.project_id(ctx.hello)
+             })
+
+    assert message =~ type
+  end
+
   test "loading binded people for a project", ctx do
     ctx = log_in_account(ctx, ctx.mike)
 

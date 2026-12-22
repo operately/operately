@@ -38,7 +38,7 @@ defmodule OperatelyWeb.Api.People.GetBinded do
   end
 
   def load_access_context(type, _) do
-    {:error, :bad_request, gettext("Unknown resourse type: %{type}", type: type)}
+    {:error, {:bad_request, gettext("Unknown resourse type: %{type}", type: type)}}
   end
 
   def respond(ctx) do
@@ -46,6 +46,7 @@ defmodule OperatelyWeb.Api.People.GetBinded do
       {:ok, ctx} -> {:ok, ctx.serialized}
       {:error, :inputs, _} -> {:error, :bad_request}
       {:error, :not_found, _} -> {:error, :not_found}
+      {:error, :access_context, %{error: {:bad_request, message}}} -> {:error, :bad_request, message}
       {:error, :check_permissions, _} -> {:error, :not_found}
       _ -> {:error, :internal_server_error}
     end
