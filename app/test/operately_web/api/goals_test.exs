@@ -280,6 +280,41 @@ defmodule OperatelyWeb.Api.GoalsTest do
 
       assert {200, res} = mutation(ctx.conn, [:goals, :update_access_levels], inputs)
       assert res.success == true
+      assert goal_binding(ctx.goal, company_id: ctx.company.id).access_level == Binding.no_access()
+      assert goal_binding(ctx.goal, group_id: ctx.marketing.id).access_level == Binding.full_access()
+    end
+
+    for kind <- [:company, :space] do
+      @kind kind
+
+      test "a missing #{@kind} binding returns 404 without changing any grants", ctx do
+        ctx = Factory.log_in_person(ctx, :creator)
+        groups = %{company: [company_id: ctx.company.id], space: [group_id: ctx.marketing.id]}
+        Repo.delete!(goal_binding(ctx.goal, groups[@kind]))
+        before = goal_access_snapshot(ctx.goal)
+
+        inputs = %{goal_id: ctx.goal.id, access_levels: %{company: Binding.edit_access(), space: Binding.full_access()}}
+
+        log =
+          ExUnit.CaptureLog.capture_log(fn ->
+            assert mutation(ctx.conn, [:goals, :update_access_levels], inputs) == not_found_response()
+          end)
+
+        assert log =~ "Missing #{@kind} binding for goal #{ctx.goal.id}"
+        assert goal_access_snapshot(ctx.goal) == before
+      end
+    end
+
+    test "requires full access before checking for missing bindings", ctx do
+      ctx = ctx |> Factory.add_company_member(:editor) |> Factory.log_in_person(:editor)
+      context = Access.get_context!(goal_id: ctx.goal.id)
+      {:ok, _} = Access.bind_person(context, ctx.editor.id, Binding.edit_access())
+      Repo.delete!(goal_binding(ctx.goal, group_id: ctx.marketing.id))
+      before = goal_access_snapshot(ctx.goal)
+
+      inputs = %{goal_id: ctx.goal.id, access_levels: %{company: Binding.edit_access(), space: Binding.full_access()}}
+      assert {403, _} = mutation(ctx.conn, [:goals, :update_access_levels], inputs)
+      assert goal_access_snapshot(ctx.goal) == before
     end
   end
 
@@ -688,9 +723,11 @@ defmodule OperatelyWeb.Api.GoalsTest do
       assert res.success == true
     end
 
-    test "it updates the space", ctx do
+    test "moving preserves space member and manager access and allows subsequent access changes", ctx do
       ctx = Factory.add_space(ctx, :product)
       ctx = Factory.log_in_person(ctx, :creator)
+      members = goal_binding(ctx.goal, group_id: ctx.marketing.id)
+      managers = goal_binding(ctx.goal, group_id: ctx.marketing.id, tag: :full_access)
 
       inputs = %{
         goal_id: Paths.goal_id(ctx.goal),
@@ -702,6 +739,24 @@ defmodule OperatelyWeb.Api.GoalsTest do
 
       ctx = Factory.reload(ctx, :goal)
       assert ctx.goal.group_id == ctx.product.id
+      refute goal_binding(ctx.goal, group_id: ctx.marketing.id)
+      refute goal_binding(ctx.goal, group_id: ctx.marketing.id, tag: :full_access)
+      assert goal_binding(ctx.goal, group_id: ctx.product.id).access_level == members.access_level
+      assert goal_binding(ctx.goal, group_id: ctx.product.id, tag: :full_access).access_level == managers.access_level
+
+      levels = %{company: Binding.no_access(), space: Binding.edit_access()}
+      assert {200, %{success: true}} = mutation(ctx.conn, [:goals, :update_access_levels], %{goal_id: ctx.goal.id, access_levels: levels})
+      assert goal_binding(ctx.goal, company_id: ctx.company.id).access_level == levels.company
+      assert goal_binding(ctx.goal, group_id: ctx.product.id).access_level == levels.space
+    end
+
+    test "a missing space manager binding rolls back the move and records no activity", ctx do
+      ctx = ctx |> Factory.add_space(:product) |> Factory.log_in_person(:creator)
+      Repo.delete!(goal_binding(ctx.goal, group_id: ctx.marketing.id, tag: :full_access))
+      before = goal_access_snapshot(ctx.goal)
+
+      assert mutation(ctx.conn, [:goals, :update_space], %{goal_id: ctx.goal.id, space_id: ctx.product.id}) == not_found_response()
+      assert goal_access_snapshot(ctx.goal) == before
     end
   end
 
@@ -1898,6 +1953,12 @@ defmodule OperatelyWeb.Api.GoalsTest do
 
     assert returned_person != nil
     assert returned_person.access_level == Binding.from_atom(access_level)
+  end
+
+  defp goal_binding(goal, group_attrs) do
+    context = Access.get_context!(goal_id: goal.id)
+    group = Access.get_group!(Keyword.put_new(group_attrs, :tag, :standard))
+    Access.get_binding(context_id: context.id, group_id: group.id)
   end
 
   defp direct_binding(goal, person) do

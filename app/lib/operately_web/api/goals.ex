@@ -238,7 +238,7 @@ defmodule OperatelyWeb.Api.Goals do
     def call(conn, inputs) do
       conn
       |> Steps.start_transaction()
-      |> Steps.find_goal(inputs.goal_id)
+      |> Steps.find_goal_for_access_change(inputs.goal_id)
       |> Steps.check_permissions(:has_full_access)
       |> Steps.check_idempotency(fn %{goal: goal} -> goal.group_id == inputs.space_id end)
       |> Steps.update_space(inputs.space_id)
@@ -534,7 +534,7 @@ defmodule OperatelyWeb.Api.Goals do
     def call(conn, inputs) do
       conn
       |> Steps.start_transaction()
-      |> Steps.find_goal(inputs.goal_id)
+      |> Steps.find_goal_for_access_change(inputs.goal_id)
       |> Steps.check_permissions(:has_full_access)
       |> Steps.update_access_levels(inputs.access_levels)
       # |> Steps.save_activity(:goal_access_levels_updated, fn changes ->
@@ -724,6 +724,22 @@ defmodule OperatelyWeb.Api.Goals do
       end)
     end
 
+    def find_goal_for_access_change(multi, goal_id) do
+      # Lock the goal before checking access. If another request is moving the goal
+      # or changing permissions, wait for it to finish so we use the current space
+      # and don't rely on permissions the caller may have lost.
+      multi
+      |> Ecto.Multi.run(:locked_goal_id, fn repo, %{me: me} ->
+        query = from g in Goal, where: g.id == ^goal_id and g.company_id == ^me.company_id, select: g.id, lock: "FOR UPDATE"
+
+        case repo.one(query) do
+          nil -> {:error, {:not_found, gettext("Goal not found")}}
+          id -> {:ok, id}
+        end
+      end)
+      |> find_goal(goal_id)
+    end
+
     def validate_selected_company_members(multi, person_ids) do
       Ecto.Multi.run(multi, :company_members, fn _repo, %{me: me, goal: goal} ->
         if goal.company_id != me.company_id do
@@ -832,19 +848,22 @@ defmodule OperatelyWeb.Api.Goals do
     def update_access_levels(multi, access_levels) do
       multi
       |> Ecto.Multi.run(:updated_company_binding, fn _repo, %{goal: goal} ->
-        context = Access.get_context(goal_id: goal.id)
-        company_members = Access.get_group!(company_id: goal.company_id, tag: :standard)
-        company_binding = Access.get_binding(context_id: context.id, group_id: company_members.id)
-
-        Access.update_binding(company_binding, %{access_level: access_levels.company})
+        update_goal_binding(goal, :company, [company_id: goal.company_id, tag: :standard], %{access_level: access_levels.company})
       end)
-      |> Ecto.Multi.run(:update_space_binding, fn _repo, %{goal: goal} ->
-        context = Access.get_context(goal_id: goal.id)
-        space_members = Access.get_group!(group_id: goal.group_id, tag: :standard)
-        space_binding = Access.get_binding(context_id: context.id, group_id: space_members.id)
-
-        Access.update_binding(space_binding, %{access_level: access_levels.space})
+      |> Ecto.Multi.run(:updated_space_binding, fn _repo, %{goal: goal} ->
+        update_goal_binding(goal, :space, [group_id: goal.group_id, tag: :standard], %{access_level: access_levels.space})
       end)
+    end
+
+    defp update_goal_binding(goal, kind, group_attrs, changes) do
+      with %Access.Group{} = group <- Access.get_group(group_attrs),
+           %Binding{} = binding <- Access.get_binding(context_id: goal.access_context.id, group_id: group.id) do
+        Access.update_binding(binding, changes)
+      else
+        nil ->
+          Logger.warning("Missing #{kind} binding for goal #{goal.id}")
+          {:error, :not_found}
+      end
     end
 
     def update_goal_due_date(multi, new_due_date) do
@@ -921,8 +940,23 @@ defmodule OperatelyWeb.Api.Goals do
       |> Ecto.Multi.update(:updated_goal, fn %{goal: goal} ->
         Operately.Goals.Goal.changeset(goal, %{group_id: space_id})
       end)
+      |> move_space_binding(space_id, :space, :standard)
+      |> move_space_binding(space_id, :space_managers, :full_access)
       |> Operately.Search.IndexUpdates.enqueue(:search_goal, "goal", fn changes -> changes.updated_goal.id end)
       |> Operately.Search.CoreWorkIndexUpdates.enqueue_goal(fn changes -> changes.updated_goal.id end)
+    end
+
+    defp move_space_binding(multi, space_id, kind, tag) do
+      Ecto.Multi.run(multi, {:move_binding, tag}, fn _repo, %{goal: goal} ->
+        case Access.get_group(group_id: space_id, tag: tag) do
+          nil ->
+            Logger.warning("Missing #{kind} access group for destination space #{space_id} when moving goal #{goal.id}")
+            {:error, :not_found}
+
+          destination ->
+            update_goal_binding(goal, kind, [group_id: goal.group_id, tag: tag], %{group_id: destination.id})
+        end
+      end)
     end
 
     def update_goal_champion(multi, champion_id) do
