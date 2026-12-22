@@ -41615,7 +41615,7 @@
             "name": "json",
             "kind": "named"
           },
-          "optional": true,
+          "optional": false,
           "nullable": false,
           "has_default": false
         },
