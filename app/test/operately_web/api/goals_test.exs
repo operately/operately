@@ -281,6 +281,58 @@ defmodule OperatelyWeb.Api.GoalsTest do
       assert {200, res} = mutation(ctx.conn, [:goals, :update_access_levels], inputs)
       assert res.success == true
     end
+
+    test "it creates the current space binding after a move and reuses both bindings on retry", ctx do
+      ctx = ctx |> Factory.add_space(:destination) |> Factory.log_in_person(:creator)
+      goal_id = Paths.goal_id(ctx.goal)
+      destination_id = ctx.destination.id
+
+      assert {200, %{success: true}} = mutation(ctx.conn, [:goals, :update_space], %{goal_id: goal_id, space_id: Paths.space_id(ctx.destination)})
+      assert Repo.reload(ctx.goal).group_id == destination_id
+
+      context = Access.get_context!(goal_id: ctx.goal.id)
+      company_members = Access.get_group!(company_id: ctx.company.id, tag: :standard)
+      source_members = Access.get_group!(group_id: ctx.marketing.id, tag: :standard)
+      destination_members = Access.get_group!(group_id: destination_id, tag: :standard)
+      company_binding = [context_id: context.id, group_id: company_members.id]
+      source_binding = [context_id: context.id, group_id: source_members.id]
+      destination_binding = [context_id: context.id, group_id: destination_members.id]
+      source_access = Access.get_binding!(source_binding)
+
+      assert Access.get_binding(destination_binding) == nil
+
+      full_access = Binding.full_access()
+      inputs = %{goal_id: goal_id, access_levels: %{company: full_access, space: full_access, public: Binding.no_access()}}
+
+      assert {200, %{success: true}} = mutation(ctx.conn, [:goals, :update_access_levels], inputs)
+      assert %Binding{id: company_binding_id, access_level: ^full_access} = Access.get_binding!(company_binding)
+      assert %Binding{id: destination_binding_id, access_level: ^full_access} = Access.get_binding!(destination_binding)
+      assert Access.get_binding!(source_binding) == source_access
+
+      assert {200, %{success: true}} = mutation(ctx.conn, [:goals, :update_access_levels], inputs)
+      assert %Binding{id: ^company_binding_id, access_level: ^full_access} = Access.get_binding!(company_binding)
+      assert %Binding{id: ^destination_binding_id, access_level: ^full_access} = Access.get_binding!(destination_binding)
+    end
+
+    test "it creates a missing company binding and updates the existing space binding", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+      context = Access.get_context!(goal_id: ctx.goal.id)
+      company_members = Access.get_group!(company_id: ctx.company.id, tag: :standard)
+      space_members = Access.get_group!(group_id: ctx.marketing.id, tag: :standard)
+      company_binding = [context_id: context.id, group_id: company_members.id]
+      space_binding = [context_id: context.id, group_id: space_members.id]
+      original_space_binding_id = Access.get_binding!(space_binding).id
+      {:ok, _} = company_binding |> Access.get_binding!() |> Access.delete_binding()
+      assert Access.get_binding(company_binding) == nil
+
+      company_access = Binding.comment_access()
+      space_access = Binding.edit_access()
+      inputs = %{goal_id: Paths.goal_id(ctx.goal), access_levels: %{company: company_access, space: space_access}}
+
+      assert {200, %{success: true}} = mutation(ctx.conn, [:goals, :update_access_levels], inputs)
+      assert %Binding{access_level: ^company_access} = Access.get_binding!(company_binding)
+      assert %Binding{id: ^original_space_binding_id, access_level: ^space_access} = Access.get_binding!(space_binding)
+    end
   end
 
   describe "update access levels - permissions" do

@@ -534,17 +534,10 @@ defmodule OperatelyWeb.Api.Goals do
     def call(conn, inputs) do
       conn
       |> Steps.start_transaction()
+      |> Steps.lock_goal(inputs.goal_id)
       |> Steps.find_goal(inputs.goal_id)
       |> Steps.check_permissions(:has_full_access)
       |> Steps.update_access_levels(inputs.access_levels)
-      # |> Steps.save_activity(:goal_access_levels_updated, fn changes ->
-      #   %{
-      #     company_id: changes.goal.company_id,
-      #     space_id: changes.goal.group_id,
-      #     goal_id: changes.goal.id,
-      #     access_levels: inputs.access_levels
-      #   }
-      # end)
       |> Steps.commit()
       |> Steps.respond(fn _ -> %{success: true} end)
     end
@@ -715,6 +708,17 @@ defmodule OperatelyWeb.Api.Goals do
       end)
     end
 
+    def lock_goal(multi, goal_id) do
+      Ecto.Multi.run(multi, :locked_goal, fn repo, %{me: me} ->
+        query = from g in Goal, where: g.id == ^goal_id and g.company_id == ^me.company_id, select: g.id, lock: "FOR NO KEY UPDATE"
+
+        case repo.one(query) do
+          nil -> {:error, {:not_found, gettext("Goal not found")}}
+          id -> {:ok, id}
+        end
+      end)
+    end
+
     def find_goal(multi, goal_id) do
       Ecto.Multi.run(multi, :goal, fn _repo, %{me: me} ->
         case Operately.Goals.Goal.get(me, id: goal_id, company_id: me.company_id, opts: [preload: [:access_context]]) do
@@ -830,21 +834,21 @@ defmodule OperatelyWeb.Api.Goals do
     end
 
     def update_access_levels(multi, access_levels) do
-      multi
-      |> Ecto.Multi.run(:updated_company_binding, fn _repo, %{goal: goal} ->
-        context = Access.get_context(goal_id: goal.id)
+      Ecto.Multi.run(multi, :updated_access_levels, fn _repo, %{goal: goal} ->
         company_members = Access.get_group!(company_id: goal.company_id, tag: :standard)
-        company_binding = Access.get_binding(context_id: context.id, group_id: company_members.id)
-
-        Access.update_binding(company_binding, %{access_level: access_levels.company})
-      end)
-      |> Ecto.Multi.run(:update_space_binding, fn _repo, %{goal: goal} ->
-        context = Access.get_context(goal_id: goal.id)
         space_members = Access.get_group!(group_id: goal.group_id, tag: :standard)
-        space_binding = Access.get_binding(context_id: context.id, group_id: space_members.id)
 
-        Access.update_binding(space_binding, %{access_level: access_levels.space})
+        with {:ok, _} <- save_access_binding(goal.access_context, company_members, access_levels.company) do
+          save_access_binding(goal.access_context, space_members, access_levels.space)
+        end
       end)
+    end
+
+    defp save_access_binding(context, group, access_level) do
+      case Access.get_binding(context_id: context.id, group_id: group.id) do
+        nil -> Access.create_binding(%{context_id: context.id, group_id: group.id, access_level: access_level})
+        binding -> Access.update_binding(binding, %{access_level: access_level})
+      end
     end
 
     def update_goal_due_date(multi, new_due_date) do
