@@ -1,4 +1,5 @@
 defmodule OperatelyWeb.Api.GoalsTest do
+  alias Ecto.Adapters.SQL.Sandbox
   alias Operately.Support.RichText
   alias Operately.ContextualDates.Timeframe
   alias Operately.Access
@@ -748,6 +749,38 @@ defmodule OperatelyWeb.Api.GoalsTest do
       assert {200, %{success: true}} = mutation(ctx.conn, [:goals, :update_access_levels], %{goal_id: ctx.goal.id, access_levels: levels})
       assert goal_binding(ctx.goal, company_id: ctx.company.id).access_level == levels.company
       assert goal_binding(ctx.goal, group_id: ctx.product.id).access_level == levels.space
+    end
+
+    test "a permission change waiting on a move cannot use the old space manager's access", %{conn: conn} do
+      # Both connections need to see the goal before the move starts.
+      Sandbox.unboxed_run(Repo, fn ->
+        ctx =
+          Factory.setup(%{conn: conn})
+          |> Factory.add_space(:source)
+          |> Factory.add_space(:destination)
+          |> Factory.add_space_member(:manager, :source, permissions: :full_access)
+          |> Factory.add_goal(:goal, :source, company_access: Binding.view_access(), space_access: Binding.comment_access())
+
+        try do
+          mover = Factory.log_in_person(ctx, :creator)
+          manager = Factory.log_in_person(ctx, :manager)
+          assert Operately.Goals.Goal.get!(ctx.manager, id: ctx.goal.id).request_info.access_level == Binding.full_access()
+
+          {:ok, pending} =
+            Repo.transaction(fn ->
+              assert {200, _} = mutation(mover.conn, [:goals, :update_space], %{goal_id: ctx.goal.id, space_id: ctx.destination.id})
+              start_waiting_access_change(manager.conn, ctx.goal.id)
+            end)
+
+          assert {403, _} = Task.await(pending)
+          assert goal_binding(ctx.goal, company_id: ctx.company.id).access_level == Binding.view_access()
+          assert goal_binding(ctx.goal, group_id: ctx.destination.id).access_level == Binding.comment_access()
+        after
+          Repo.delete!(ctx.company)
+          Repo.delete!(ctx.account)
+          Repo.delete!(Repo.get!(Operately.People.Account, ctx.manager.account_id))
+        end
+      end)
     end
 
     test "a missing space manager binding rolls back the move and records no activity", ctx do
@@ -1953,6 +1986,34 @@ defmodule OperatelyWeb.Api.GoalsTest do
 
     assert returned_person != nil
     assert returned_person.access_level == Binding.from_atom(access_level)
+  end
+
+  defp start_waiting_access_change(conn, goal_id) do
+    parent = self()
+
+    task =
+      Task.async(fn ->
+        Sandbox.unboxed_run(Repo, fn ->
+          [[pid]] = Repo.query!("SELECT pg_backend_pid()").rows
+          send(parent, {:access_change_started, pid})
+          levels = %{company: Binding.edit_access(), space: Binding.full_access()}
+          mutation(conn, [:goals, :update_access_levels], %{goal_id: goal_id, access_levels: levels})
+        end)
+      end)
+
+    assert_receive {:access_change_started, pid}, 5_000
+    assert_waiting_on_move(pid, 200)
+    task
+  end
+
+  defp assert_waiting_on_move(pid, attempts) do
+    [[blocked]] = Repo.query!("SELECT pg_backend_pid() = ANY(pg_blocking_pids($1))", [pid]).rows
+
+    unless blocked do
+      assert attempts > 0, "the access change did not wait for the goal move"
+      Process.sleep(10)
+      assert_waiting_on_move(pid, attempts - 1)
+    end
   end
 
   defp goal_binding(goal, group_attrs) do
