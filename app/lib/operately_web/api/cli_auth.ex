@@ -25,9 +25,13 @@ defmodule OperatelyWeb.Api.CliAuth do
     def call(_conn, inputs) do
       with {:ok, :allowed} <- Steps.check_email_login_allowed(),
            {:ok, account} <- authenticate_account(inputs),
+           :ok <- Operately.AccountRestrictions.check_access(account),
            {:ok, account} <- Steps.maybe_join_via_invite(account, inputs[:invite_token]) do
         Steps.respond_with_authenticated_account(account, :password)
       else
+        {:error, {:rate_limited, _}} = error ->
+          error
+
         {:error, :forbidden} ->
           {:error, :forbidden}
 
@@ -66,10 +70,13 @@ defmodule OperatelyWeb.Api.CliAuth do
       email = Account.normalize_email(inputs.email)
 
       with {:ok, :allowed} <- Steps.check_email_login_allowed(),
-           {:ok, _account} <- Steps.fetch_account(email),
-           {:ok, _activation} <- EmailActivationCode.create(email) do
+           {:ok, account} <- Steps.fetch_account(email),
+           {:ok, _activation} <- Operately.AccountRestrictions.with_access(account, fn -> EmailActivationCode.create(email) end) do
         {:ok, %{}}
       else
+        {:error, {:rate_limited, _}} = error ->
+          error
+
         {:error, :forbidden} ->
           {:error, :forbidden}
 
@@ -115,11 +122,15 @@ defmodule OperatelyWeb.Api.CliAuth do
     def call(_conn, inputs) do
       with {:ok, :allowed} <- Steps.check_email_login_allowed(),
            {:ok, account} <- Steps.fetch_account(inputs.email),
+           :ok <- Operately.AccountRestrictions.check_access(account),
            {:ok, _account} <- Steps.validate_email_code_request(account, inputs[:invite_token]),
            {:ok, _activation} <- EmailActivationCodeConsuming.run(inputs.email, inputs.code),
            {:ok, account} <- Steps.maybe_join_via_invite(account, inputs[:invite_token]) do
         Steps.respond_with_authenticated_account(account, :email_code)
       else
+        {:error, {:rate_limited, _}} = error ->
+          error
+
         {:error, :forbidden} ->
           {:error, :forbidden}
 
@@ -861,8 +872,8 @@ defmodule OperatelyWeb.Api.CliAuth do
              message: CliAuthSession.no_companies_message()
            }}
 
-        {:error, _changeset} ->
-          {:error, :internal_server_error}
+        {:error, %Ecto.Changeset{}} -> {:error, :internal_server_error}
+        {:error, reason} -> {:error, reason}
       end
     end
 
@@ -876,8 +887,8 @@ defmodule OperatelyWeb.Api.CliAuth do
              bootstrap_token: raw_token
            }}
 
-        {:error, _changeset} ->
-          {:error, :internal_server_error}
+        {:error, %Ecto.Changeset{}} -> {:error, :internal_server_error}
+        {:error, reason} -> {:error, reason}
       end
     end
 

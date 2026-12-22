@@ -1,6 +1,4 @@
 defmodule Operately.Operations.PasswordFirstTimeChanging do
-  import Ecto.Query, only: [from: 2]
-
   alias Ecto.Multi
   alias Operately.Repo
   alias Operately.Activities.Activity
@@ -41,7 +39,7 @@ defmodule Operately.Operations.PasswordFirstTimeChanging do
       with true <- is_binary(token),
            person_id when is_binary(person_id) <- invite_link.person_id,
            %Person{account_id: account_id} when is_binary(account_id) <- repo.get(Person, person_id),
-           %Account{} = account <- repo.one(from a in Account, where: a.id == ^account_id, lock: "FOR UPDATE"),
+           {:ok, account} <- Operately.AccountRestrictions.lock_access(account_id),
            {:ok, current_link} <- InviteLinks.get_personal_invite_link_for_update(invite_link.id, token),
            current_link <- repo.preload(current_link, [:author, :person]),
            %Person{} = member <- current_link.person,

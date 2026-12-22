@@ -42,6 +42,9 @@ defmodule TurboConnect.Plugs.Dispatch do
       {:error, :bad_request, message, details} ->
         bad_request(conn, message, details)
 
+      {:error, {:rate_limited, _} = reason} ->
+        OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
       {:error, :forbidden} ->
         forbidden(conn, gettext("You don't have permission to perform this action"))
 

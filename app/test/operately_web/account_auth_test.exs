@@ -28,11 +28,11 @@ defmodule OperatelyWeb.AccountAuthTest do
       assert Operately.Repo.reload!(invites.account).hashed_password == invites.account.hashed_password
     end
 
-    test "rejects browser and desktop sessions when the first-login transaction fails", %{conn: conn, account: account} do
+    test "rejects browser and desktop sessions for a deleted account", %{conn: conn, account: account} do
       Operately.Repo.soft_delete!(account)
       session_count = Operately.Repo.aggregate(People.AccountToken, :count)
-      assert_raise MatchError, fn -> AccountAuth.log_in_account(conn, account) end
-      assert_raise MatchError, fn -> AccountAuth.log_in_desktop_account(conn, account) end
+      assert %{status: 403, halted: true} = AccountAuth.log_in_account(conn, account)
+      assert %{status: 403, halted: true} = AccountAuth.log_in_desktop_account(build_conn() |> init_test_session(%{}), account)
       assert Operately.Repo.aggregate(People.AccountToken, :count) == session_count
     end
 

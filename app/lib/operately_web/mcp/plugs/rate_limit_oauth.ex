@@ -22,11 +22,15 @@ defmodule OperatelyWeb.Mcp.Plugs.RateLimitOAuth do
           client_id: conn.params["client_id"]
         })
 
-        conn
-        |> put_resp_header("retry-after", Integer.to_string(retry_after))
-        |> render_rate_limited(action, retry_after)
-        |> halt()
+        deny(conn, action, retry_after)
     end
+  end
+
+  def deny(conn, action, retry_after) do
+    conn
+    |> put_resp_header("retry-after", Integer.to_string(retry_after))
+    |> render_rate_limited(action, retry_after)
+    |> halt()
   end
 
   defp rate_limit_keys(conn, action) when action in [:oauth_authorize, :oauth_register] do

@@ -69,6 +69,10 @@ defmodule Operately.Mcp.Operations.Grant do
   Creates or updates a grant for the account, company, and authorized client.
   """
   def upsert_grant(account, company, auth_request) do
+    Operately.AccountRestrictions.with_access(account, fn -> save_grant(account, company, auth_request) end)
+  end
+
+  defp save_grant(account, company, auth_request) do
     now = Token.now()
 
     Repo.get_by(Grant, account_id: account.id, company_id: company.id, client_id: auth_request.client_id)
@@ -89,24 +93,18 @@ defmodule Operately.Mcp.Operations.Grant do
         |> Repo.insert()
 
       %Grant{} = grant ->
-        Repo.transaction(fn ->
-          revoke_grant_lineage(grant, now, false)
+        revoke_grant_lineage(grant, now, false)
 
-          grant
-          |> Grant.changeset(%{
-            client_name: auth_request.client.client_name,
-            client_uri: auth_request.client.client_uri,
-            redirect_uri: auth_request.redirect_uri,
-            resource: auth_request.resource,
-            scopes: auth_request.scopes,
-            revoked_at: nil
-          })
-          |> Repo.update!()
-        end)
-        |> case do
-          {:ok, grant} -> {:ok, grant}
-          {:error, _step, reason, _changes} -> {:error, reason}
-        end
+        grant
+        |> Grant.changeset(%{
+          client_name: auth_request.client.client_name,
+          client_uri: auth_request.client.client_uri,
+          redirect_uri: auth_request.redirect_uri,
+          resource: auth_request.resource,
+          scopes: auth_request.scopes,
+          revoked_at: nil
+        })
+        |> Repo.update()
     end
   end
 
@@ -116,6 +114,20 @@ defmodule Operately.Mcp.Operations.Grant do
   def issue_authorization_code(%Grant{} = grant, auth_request) do
     raw_code = Token.generate(@authorization_code_prefix)
 
+    Operately.AccountRestrictions.with_access(grant.account_id, fn ->
+      if Repo.exists?(from g in Grant, where: g.id == ^grant.id and is_nil(g.revoked_at)) do
+        insert_code(grant, auth_request, raw_code)
+      else
+        {:error, :invalid_grant}
+      end
+    end)
+    |> case do
+      {:ok, code} -> {:ok, code, raw_code}
+      error -> error
+    end
+  end
+
+  defp insert_code(grant, auth_request, raw_code) do
     %AuthorizationCode{}
     |> AuthorizationCode.changeset(%{
       grant_id: grant.id,
@@ -128,10 +140,6 @@ defmodule Operately.Mcp.Operations.Grant do
       expires_at: Token.expires_in(@authorization_code_ttl_seconds, :second)
     })
     |> Repo.insert()
-    |> case do
-      {:ok, code} -> {:ok, code, raw_code}
-      {:error, changeset} -> {:error, changeset}
-    end
   end
 
   @doc """

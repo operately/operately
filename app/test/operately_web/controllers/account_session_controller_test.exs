@@ -25,6 +25,32 @@ defmodule OperatelyWeb.AccountSessionControllerTest do
       refute conn.resp_cookies["_operately_web_account_remember_me"]
     end
 
+    test "web and CLI sign-in return the remaining restriction time", %{account: account} do
+      Application.put_env(:operately, :allow_login_with_email, true)
+      {:ok, _} = Operately.AccountRestrictions.record(account, :distinct_failures, Ecto.UUID.generate(), 50)
+
+      for path <- ["/accounts/log_in", "/api/v2/cli_auth/auth_password"] do
+        conn = post(build_conn(), path, %{email: account.email, password: valid_account_password()})
+        assert conn.status == 429
+        assert [retry_after] = get_resp_header(conn, "retry-after")
+        assert String.to_integer(retry_after) in 1..3600
+      end
+    end
+
+    test "suspended accounts must sign in again after restoration", %{conn: conn, account: account} do
+      Application.put_env(:operately, :allow_login_with_email, true)
+      {:ok, _} = Operately.AccountRestrictions.record(account, :internal_network_blocked, Ecto.UUID.generate(), 2)
+      conn = post(conn, "/accounts/log_in", %{email: account.email, password: valid_account_password()})
+      assert conn.status == 403
+      refute get_session(conn, :account_token)
+
+      {:ok, admin} = Operately.People.Account.promote_to_admin(account_fixture())
+      snapshot = Operately.AccountRestrictions.restore_snapshot(account)
+      {:ok, _} = Operately.AccountRestrictions.review(account, {:restore, snapshot}, admin, "Resolved")
+      fresh = post(build_conn(), "/accounts/log_in", %{email: account.email, password: valid_account_password()})
+      assert Operately.People.get_account_by_session_token(get_session(fresh, :account_token)).id == account.id
+    end
+
     test "starts a session when email login is enabled", %{conn: conn, account: account} do
       Application.put_env(:operately, :allow_login_with_email, true)
 

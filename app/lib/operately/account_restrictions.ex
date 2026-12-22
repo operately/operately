@@ -11,6 +11,7 @@ defmodule Operately.AccountRestrictions do
   alias Operately.People.Account
   alias Operately.Repo
 
+  @blocking_actions [:suspended, :pending_review, :banned]
   @signals Event.signals()
   @durations [throttled: 300, restricted: 3_600, suspended: 86_400]
 
@@ -20,6 +21,45 @@ defmodule Operately.AccountRestrictions do
     |> limit(1)
     |> Repo.one()
   end
+
+  def check_access(account) do
+    now = DateTime.utc_now()
+
+    case current(account, now) do
+      nil -> :ok
+      %Incident{action: action} when action in @blocking_actions -> {:error, :forbidden}
+      %Incident{expires_at: deadline} -> {:error, {:rate_limited, retry_after(deadline, now)}}
+    end
+  end
+
+  defp retry_after(deadline, now) do
+    ceil(DateTime.diff(deadline, now, :microsecond) / 1_000_000)
+  end
+
+  # Lock the account before any credential rows so issuance and suspension
+  # serialize in the same order. A stale sign-in cannot outlive a restore.
+  def lock_access(%Account{} = account) do
+    with {:ok, fresh} <- lock_access(account.id) do
+      if fresh.credential_version == account.credential_version, do: {:ok, fresh}, else: {:error, :forbidden}
+    end
+  end
+
+  def lock_access(nil), do: {:error, :forbidden}
+
+  def lock_access(id) when is_binary(id) do
+    case lock_account(id) do
+      nil -> {:error, :forbidden}
+      account -> with :ok <- check_access(account), do: {:ok, account}
+    end
+  end
+
+  def with_access(account, fun) do
+    Repo.transact(fn ->
+      with {:ok, _} <- lock_access(account), do: fun.()
+    end)
+  end
+
+  defp lock_account(id), do: Repo.one(from a in Account, where: a.id == ^id, lock: "FOR UPDATE")
 
   @doc "Returns all decisions an account-wide restore would release, strongest first."
   def restore_snapshot(%Account{id: account_id}, now \\ DateTime.utc_now()) do

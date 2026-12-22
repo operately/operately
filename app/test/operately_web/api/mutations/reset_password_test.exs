@@ -35,6 +35,22 @@ defmodule OperatelyWeb.Api.Mutations.ResetPasswordTest do
     assert Operately.People.get_account_by_session_token(ctx.session_token).id == account.id
   end
 
+  test "a valid reset link cannot change a throttled account or consume its tokens", ctx do
+    account = Operately.People.get_account!(ctx.member.account_id)
+    {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+
+    assert {429, _} =
+             mutation(ctx.conn, :reset_password, %{
+               email: account.email,
+               password: "new-password-123",
+               password_confirmation: "new-password-123",
+               reset_password_token: ctx.reset_password_token
+             })
+
+    assert Operately.People.get_account_by_reset_password_token(ctx.reset_password_token)
+    assert Operately.People.get_account_by_session_token(ctx.session_token)
+  end
+
   test "password reset preserves spaces in the password and revokes reset and session tokens", ctx do
     assert Operately.People.get_account_by_reset_password_token(ctx.reset_password_token).id == ctx.member.account_id
     assert Operately.People.get_account_by_session_token(ctx.session_token).id == ctx.member.account_id
