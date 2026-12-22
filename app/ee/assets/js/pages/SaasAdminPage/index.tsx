@@ -11,7 +11,10 @@ import * as React from "react";
 
 import { AccountActionsMenu, PendingAccountAction, useAccountActions } from "./AccountActionsMenu";
 import classNames from "classnames";
+import { isAxiosError } from "axios";
 import {
+  AccountAccessDialog,
+  AccountRestrictionBadge,
   AvatarList,
   ConfirmDialog,
   DivLink,
@@ -299,6 +302,7 @@ function CompanyTable({ companies }: { companies: AdminApi.Company[] }) {
 function AccountTable({ accounts }: { accounts: AdminApi.Account[] }) {
   const { t } = useTranslation();
   const formattedTimePreferences = useFormattedTimePreferences();
+  const [selected, setSelected] = React.useState<AdminApi.Account | null>(null);
   const [pendingAction, setPendingAction] = React.useState<PendingAccountAction | null>(null);
 
   const closeDialog = () => setPendingAction(null);
@@ -320,7 +324,14 @@ function AccountTable({ accounts }: { accounts: AdminApi.Account[] }) {
       {accounts.map((account, index) => (
         <TableRow key={account.id} gridTemplateColumns="0.5fr 2fr 2.5fr 1fr 1fr 1fr 1.5fr 0.75fr">
           <div>{index + 1}</div>
-          <div className="font-medium">{account.fullName}</div>
+          <div className="min-w-0 font-medium">
+            {account.fullName}
+            {account.restriction && (
+              <div>
+                <AccountRestrictionBadge action={account.restriction} />
+              </div>
+            )}
+          </div>
           <div className="text-content-accent">{account.email}</div>
           <div className="text-center">{account.companiesCount}</div>
           <div className="text-center">{account.ownedCompaniesCount}</div>
@@ -334,6 +345,7 @@ function AccountTable({ accounts }: { accounts: AdminApi.Account[] }) {
           <div className="flex justify-end">
             <AccountActionsMenu
               account={account}
+              onAccess={() => setSelected(account)}
               onPromote={() => setPendingAction({ type: "promote", account })}
               onDemote={() => setPendingAction({ type: "demote", account })}
               onDelete={() => setPendingAction({ type: "delete", account })}
@@ -344,6 +356,7 @@ function AccountTable({ accounts }: { accounts: AdminApi.Account[] }) {
 
       <VersionBadge />
 
+      {selected && <AccountAccess account={selected} onClose={() => setSelected(null)} />}
       <ConfirmDialog
         isOpen={pendingAction !== null}
         onCancel={closeDialog}
@@ -356,6 +369,25 @@ function AccountTable({ accounts }: { accounts: AdminApi.Account[] }) {
         testId={dialogContent?.testId || "account-action-confirmation"}
       />
     </div>
+  );
+}
+
+function AccountAccess({ account, onClose }: { account: AdminApi.Account; onClose: () => void }) {
+  const query = SaasAdmin.useAccountRestrictions(account.id);
+  const review = SaasAdmin.useReviewAccountRestriction();
+
+  return (
+    <AccountAccessDialog
+      account={account}
+      canReview={account.id !== window.appConfig.account?.id}
+      formattedTimePreferences={useFormattedTimePreferences()}
+      data={query.data}
+      loadFailed={query.isError}
+      reviewError={isAxiosError(review.error) ? review.error.response?.data?.message : undefined}
+      onRetry={() => query.refetch()}
+      onClose={onClose}
+      onReview={(input) => review.mutateAsync({ accountId: account.id, ...input })}
+    />
   );
 }
 

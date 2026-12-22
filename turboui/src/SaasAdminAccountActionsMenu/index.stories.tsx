@@ -7,6 +7,7 @@ const meta = {
   parameters: { layout: "centered" },
   args: {
     account: { id: "account-123", siteAdmin: false },
+    onAccess: () => console.log("Account access"),
     onCopyId: () => console.log("Copy account ID"),
     onPromote: () => console.log("Promote account"),
     onDemote: () => console.log("Demote account"),

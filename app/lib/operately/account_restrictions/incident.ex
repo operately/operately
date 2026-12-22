@@ -1,4 +1,6 @@
 defmodule Operately.AccountRestrictions.Incident do
+  def __api_typename__, do: "restriction_incident"
+
   use Operately.Schema
 
   # Larger stored values take precedence when several incidents are active.

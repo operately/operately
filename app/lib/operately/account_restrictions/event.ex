@@ -1,4 +1,6 @@
 defmodule Operately.AccountRestrictions.Event do
+  def __api_typename__, do: "restriction_event"
+
   use Operately.Schema
 
   alias Operately.AccountRestrictions.Incident

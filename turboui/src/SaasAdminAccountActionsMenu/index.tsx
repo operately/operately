@@ -1,10 +1,11 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { IconCopy, IconShieldLock, IconTrash } from "../icons";
+import { IconCopy, IconHistory, IconShieldLock, IconTrash } from "../icons";
 import { Menu, MenuActionItem } from "../Menu";
 
 interface SaasAdminAccountActionsMenuProps {
   account: { id: string; siteAdmin: boolean };
+  onAccess: () => void;
   onCopyId: () => void;
   onPromote: () => void;
   onDemote: () => void;
@@ -13,6 +14,7 @@ interface SaasAdminAccountActionsMenuProps {
 
 export function SaasAdminAccountActionsMenu({
   account,
+  onAccess,
   onCopyId,
   onPromote,
   onDemote,
@@ -23,6 +25,9 @@ export function SaasAdminAccountActionsMenu({
     <Menu align="end" testId={`account-actions-${account.id}`}>
       <MenuActionItem icon={IconCopy} onClick={onCopyId} testId={`copy-account-id-${account.id}`}>
         {t("Copy account ID")}
+      </MenuActionItem>
+      <MenuActionItem icon={IconHistory} onClick={onAccess} testId={`account-access-${account.id}`}>
+        {t("Account access")}
       </MenuActionItem>
       {!account.siteAdmin && (
         <MenuActionItem icon={IconShieldLock} onClick={onPromote} testId={`promote-account-${account.id}`}>

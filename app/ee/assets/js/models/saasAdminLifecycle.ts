@@ -10,7 +10,40 @@ export function useGetCompanies() {
 }
 
 export function useGetAccounts() {
-  return useQuery(AdminApi.getAccountsQueryOptions({}));
+  return useQuery({
+    ...AdminApi.getAccountsQueryOptions({}),
+    refetchInterval: ({ state }) => {
+      const timed = state.data?.accounts.some(
+        ({ restriction }) => restriction === "throttled" || restriction === "restricted" || restriction === "suspended",
+      );
+      return timed ? 60_000 : false;
+    },
+  });
+}
+
+export function useAccountRestrictions(accountId: string) {
+  return useQuery({
+    ...AdminApi.getAccountRestrictionsQueryOptions({ accountId }),
+    gcTime: 0,
+    refetchInterval: ({ state: { data } }) => {
+      const expiresAt = data?.incidents.find((incident) => incident.id === data.currentIncidentId)?.expiresAt;
+      return expiresAt ? Math.max(1000, Date.parse(expiresAt) - Date.now()) : false;
+    },
+  });
+}
+
+export function useReviewAccountRestriction() {
+  const client = useQueryClient();
+  return useMutation({
+    ...AdminApi.reviewAccountRestrictionMutationOptions(),
+    // A rejected review can mean another admin has already changed access.
+    onSettled: async (_, __, { accountId }) => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: AdminApi.getAccountsQueryKeyPrefix() }),
+        client.invalidateQueries({ queryKey: AdminApi.getAccountRestrictionsQueryKey({ accountId }) }),
+      ]);
+    },
+  });
 }
 
 export function useGetActiveCompanies() {

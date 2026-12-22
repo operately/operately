@@ -50,9 +50,37 @@ defmodule OperatelyEE.AdminApi.Types do
     field :full_name, :string
     field :email, :string
     field :site_admin, :boolean
+    field? :restriction, :restriction_action, null: true
     field :companies_count, :integer
     field :owned_companies_count, :integer
     field :inserted_at, :datetime
+  end
+
+  enum(:restriction_action, values: Keyword.keys(Operately.AccountRestrictions.Incident.actions()))
+  enum(:restriction_review, values: [:suspend, :restore, :confirm, :dismiss])
+  enum(:restriction_event_kind, values: Ecto.Enum.values(Operately.AccountRestrictions.Event, :kind))
+  enum(:restriction_status, values: Ecto.Enum.values(Operately.AccountRestrictions.Incident, :status))
+
+  object :restriction_incident, for: Operately.AccountRestrictions.Incident do
+    field :id, :string
+    field :status, :restriction_status
+    field :action, :restriction_action
+    field :manual, :boolean
+    field :opened_at, :datetime
+    field? :expires_at, :datetime, null: true
+    field? :released_at, :datetime, null: true
+    field :events, list_of(:restriction_event)
+  end
+
+  object :restriction_event, for: Operately.AccountRestrictions.Event do
+    field :id, :string
+    field :kind, :restriction_event_kind
+    field :occurred_at, :datetime
+    field :action, :restriction_action
+    field? :expires_at, :datetime, null: true
+    field? :count, :integer, null: true
+    field? :actor_email, :string, null: true
+    field? :reason, :string, null: true
   end
 
   object :activity do
