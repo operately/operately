@@ -539,6 +539,21 @@ end
     end
   end
 
+  test "throttled CLI requests preserve the bootstrap session and return a retry time", ctx do
+    {:ok, session, token} = CliAuthSession.create_authenticated_session(ctx.account)
+    {:ok, _} = Operately.AccountRestrictions.record(ctx.account, :high_volume, Ecto.UUID.generate(), 301)
+
+    for {action, inputs} <- [{"create_token", %{company_id: Paths.company_id(ctx.company)}}, {"create_company", %{company_name: "New Company"}}] do
+      conn = Plug.Conn.put_req_header(ctx.conn, "authorization", "Bearer #{token}")
+      response = Phoenix.ConnTest.dispatch(conn, OperatelyWeb.Endpoint, :post, "/api/v2/cli_auth/#{action}", inputs)
+      assert response.status == 429
+      assert [seconds] = Plug.Conn.get_resp_header(response, "retry-after")
+      assert String.to_integer(seconds) in 1..300
+    end
+
+    assert Repo.reload!(session).status == :authenticated
+  end
+
   describe "create_token" do
     test "creates a token for the selected company and consumes the bootstrap session", ctx do
       assert {200, auth_res} =

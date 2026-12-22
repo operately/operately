@@ -289,13 +289,13 @@ defmodule OperatelyWeb.Api.CliAuth do
            {:ok, %{member_account: account}} <- Operately.Operations.PasswordFirstTimeChanging.run(inputs, invite_link, %{channel: "cli"}) do
         companies = CliAuthSession.eligible_companies(account)
 
-        case create_authenticated_response(account, companies) do
-          {:ok, response} -> {:ok, response}
-          {:error, _changeset} -> {:error, :internal_server_error}
-        end
+        create_authenticated_response(account, companies)
       else
         {:error, reason} when is_binary(reason) ->
           {:error, :bad_request, reason}
+
+        {:error, :provisioning, {:rate_limited, _} = reason, _changes} ->
+          {:error, reason}
 
         {:error, :provisioning, :invalid_invitation, _changes} ->
           {:error, :bad_request, gettext("Invalid token")}
@@ -336,8 +336,8 @@ defmodule OperatelyWeb.Api.CliAuth do
              bootstrap_token: raw_token
            }}
 
-        {:error, changeset} ->
-          {:error, changeset}
+        {:error, %Ecto.Changeset{}} -> {:error, :internal_server_error}
+        {:error, reason} -> {:error, reason}
       end
     end
 
@@ -470,17 +470,8 @@ defmodule OperatelyWeb.Api.CliAuth do
                token: raw_token
              }}
 
-          {:error, :forbidden} ->
-            {:error, :forbidden}
-
-          {:error, :not_found} ->
-            {:error, :not_found}
-
-          {:error, :unauthorized} ->
-            {:error, :unauthorized}
-
-          {:error, _changeset} ->
-            {:error, :internal_server_error}
+          {:error, %Ecto.Changeset{}} -> {:error, :internal_server_error}
+          {:error, reason} -> {:error, reason}
         end
       else
         {:error, :unauthorized} ->
@@ -634,8 +625,7 @@ defmodule OperatelyWeb.Api.CliAuth do
           {:error, :internal_server_error}
         end
       else
-        {:error, _reason} ->
-          {:error, :internal_server_error}
+        {:error, reason} -> Steps.company_creation_error(reason)
       end
     end
   end
@@ -680,8 +670,7 @@ defmodule OperatelyWeb.Api.CliAuth do
             {:error, :internal_server_error}
           end
         else
-          {:error, _reason} ->
-            {:error, :internal_server_error}
+          {:error, reason} -> Steps.company_creation_error(reason)
         end
       else
         {:error, :unauthorized} ->
@@ -762,6 +751,10 @@ defmodule OperatelyWeb.Api.CliAuth do
     alias Operately.InviteLinks
     alias Operately.People.{Account, CliAuthSession}
     alias Operately.Repo
+
+    def company_creation_error({:rate_limited, _} = reason), do: {:error, reason}
+    def company_creation_error(:forbidden), do: {:error, :forbidden}
+    def company_creation_error(_), do: {:error, :internal_server_error}
 
     def check_email_login_allowed do
       if Application.get_env(:operately, :allow_login_with_email) do

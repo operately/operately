@@ -47,6 +47,7 @@ defmodule Operately.Operations.PasswordFirstTimeChanging do
            true <- is_nil(account.first_login_at) do
         {:ok, %{account: account, invite_link: current_link, member: member}}
       else
+        {:error, {:rate_limited, _}} = error -> error
         _ -> {:error, :invalid_invitation}
       end
     end)

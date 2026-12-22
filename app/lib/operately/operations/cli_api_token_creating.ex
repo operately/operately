@@ -20,23 +20,11 @@ defmodule Operately.Operations.CliApiTokenCreating do
       {:ok, %{company_and_person: {company, _person}, api_token: {api_token, raw_token}}} ->
         {:ok, company, api_token, raw_token}
 
-      {:error, :access, _, _changes} ->
-        {:error, :forbidden}
-
-      {:error, :session, error, _changes} ->
-        {:error, error}
-
-      {:error, :validation, error, _changes} ->
-        {:error, error}
-
-      {:error, :company_and_person, :not_found, _changes} ->
-        {:error, :not_found}
-
-      {:error, :api_token, changeset, _changes} ->
-        {:error, changeset}
-
       {:error, :consume_session, _changeset, _changes} ->
         {:error, :unauthorized}
+
+      {:error, _step, reason, _changes} ->
+        {:error, reason}
     end
   end
 

@@ -10,7 +10,7 @@ defmodule Operately.Demo do
 
     resources = Resources.init()
 
-    {:ok, context} =
+    result =
       Operately.Activities.without_notification_dispatch(fn ->
         Operately.Repo.transaction(fn ->
           resources
@@ -27,7 +27,7 @@ defmodule Operately.Demo do
         end)
       end)
 
-    {:ok, context.company}
+    with {:ok, context} <- result, do: {:ok, context.company}
   end
 
   defp verify_if_demo_can_be_run do

@@ -13,6 +13,19 @@ defmodule OperatelyWeb.Api.Mutations.ChangePasswordTest do
     |> Factory.add_company_member(:member, email: "hello@local.test", password: @current_password)
   end
 
+  test "a throttled password change keeps the session and returns the retry time", ctx do
+    account = People.get_account!(ctx.member.account_id)
+    browser = browser_session(account, false)
+    {:ok, _} = Operately.AccountRestrictions.record(account, :high_volume, Ecto.UUID.generate(), 301)
+
+    response = change_password(ConnTest.recycle(browser), password_inputs())
+
+    assert response.status == 429
+    assert [seconds] = Plug.Conn.get_resp_header(response, "retry-after")
+    assert String.to_integer(seconds) in 1..300
+    assert People.get_account_by_session_token(get_session(browser, :account_token))
+  end
+
   test "revokes old credentials and renews the requesting browser", ctx do
     credentials = create_credentials(ctx, false)
     %{account: account, browser: browser, other_browser: other_browser, reset_token: reset_token} = credentials

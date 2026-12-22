@@ -17,6 +17,7 @@ defmodule OperatelyWeb.Api.Mutations.ChangePassword do
     ) do
       {:ok, %{}}
     else
+      {:error, {:rate_limited, _}} = error -> error
       _ -> {:error, :forbidden}
     end
   end
