@@ -18,6 +18,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: markoa/guidekeeper@6a175fa95e4f56b5cabdc6b5eb9732703518eea1 # v0.1.0
+      - uses: markoa/guidekeeper@c3e42096a699c6776e7b8baf9f1a2d982cade8d5 # v0.1.1
         with:
           diff: ${{ github.event.pull_request.base.sha }}
