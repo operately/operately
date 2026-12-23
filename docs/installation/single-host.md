@@ -6,13 +6,13 @@ Pre-requisites:
 
 - [Pick a server](#pick-a-server)
 - [Point a domain to your server](#point-a-domain-to-your-server)
-- [Set up mail server](#set-up-mail-server)
+- [Set up email delivery (optional)](#set-up-email-delivery-optional)
 
 Installation steps:
 
 - [Install Docker and Docker Compose](#install-docker-and-docker-compose)
 - [Download the latest release of Operately](#download-the-latest-release-of-operately)
-- [Configure Operately](#configure-operately)
+- [Run the installation script](#run-the-installation-script)
 - [Start Operately](#start-operately)
 
 ## Pre-requisites

@@ -353,7 +353,7 @@ make turboui.storybook  # Start Storybook at http://localhost:4020
 ### Key Development Patterns
 - Pages are in `app/assets/js/pages/` with both `Page` component and `loader` function
 - Business logic lives in `app/lib/operately/` context modules
-- GraphQL schemas are in `app/lib/operately_web/graphql/`
+- Operately declares API endpoints in [`app/lib/operately_web/api.ex`](../app/lib/operately_web/api.ex) and implements them in [`app/lib/operately_web/api/`](../app/lib/operately_web/api/).
 - All data mutations must go through Operations for consistency
 - UI components should be reusable and not contain business logic
 
