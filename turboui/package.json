@@ -86,6 +86,9 @@
     "@storybook/test-runner": {
       "nyc": "^18.0.0"
     },
+    "htmlparser2@3.10.1": {
+      "domutils": "4.1.2"
+    },
     "test-exclude": "8.0.0"
   },
   "jest-junit": {
