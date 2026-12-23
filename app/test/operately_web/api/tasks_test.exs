@@ -1766,6 +1766,17 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       assert first_assignee.inserted_at == old_inserted_at
       assert second_assignee.inserted_at != old_inserted_at
 
+      {_, queries} =
+        update_assignee_and_capture_queries(ctx.conn, %{
+          task_id: Paths.task_id(ctx.task),
+          assignee_ids: [Paths.person_id(ctx.first_assignee), Paths.person_id(ctx.second_assignee)],
+          type: "project"
+        })
+
+      assert_assignee_delete(queries, 0)
+      assert Repo.reload!(first_assignee) == first_assignee
+      assert Repo.reload!(second_assignee) == second_assignee
+
       assert {200, _} = mutation(ctx.conn, [:tasks, :update_assignee], %{
         task_id: Paths.task_id(ctx.task),
         assignee_ids: [Paths.person_id(ctx.second_assignee)],
@@ -1802,11 +1813,14 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       assert length(task.assigned_people) == 1
 
       # Then remove assignee
-      assert {200, res} = mutation(ctx.conn, [:tasks, :update_assignee], %{
-        task_id: Paths.task_id(ctx.task),
-        assignee_id: nil,
-        type: "project"
-      })
+      {res, queries} =
+        update_assignee_and_capture_queries(ctx.conn, %{
+          task_id: Paths.task_id(ctx.task),
+          assignee_id: nil,
+          type: "project"
+        })
+
+      assert_assignee_delete(queries, 1)
 
       # Verify response
       assert res.task.assignees == []
@@ -1815,6 +1829,52 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
       updated_task = Operately.Repo.reload(ctx.task)
       updated_task = Operately.Repo.preload(updated_task, :assigned_people)
       assert updated_task.assigned_people == []
+    end
+
+    test "it removes obsolete assignments in one delete and preserves retained rows", ctx do
+      ctx =
+        ctx
+        |> Factory.add_space_member(:another_assignee, :engineering)
+        |> Factory.add_project_task(:other_task, :milestone)
+        |> Factory.add_task_assignee(:retained_assignment, :task, :creator)
+        |> Factory.add_task_assignee(:removed_assignment, :task, :new_champion)
+        |> Factory.add_task_assignee(:another_removed_assignment, :task, :another_assignee)
+        |> Factory.add_task_assignee(:other_assignment, :other_task, :new_champion)
+        |> Factory.log_in_person(:creator)
+
+      Repo.insert!(%Operately.Tasks.Assignee{task_id: ctx.task.id, person_id: nil})
+
+      {res, queries} =
+        update_assignee_and_capture_queries(ctx.conn, %{
+          task_id: Paths.task_id(ctx.task),
+          assignee_ids: [Paths.person_id(ctx.creator)],
+          type: "project"
+        })
+
+      assert Enum.map(res.task.assignees, & &1.id) == [Paths.person_id(ctx.creator)]
+      assert Enum.map(Operately.Tasks.list_task_assignees(ctx.task), & &1.id) == [ctx.retained_assignment.id]
+      assert Repo.reload!(ctx.other_assignment) == ctx.other_assignment
+      assert_assignee_delete(queries, 3)
+    end
+
+    test "it clears all assignments from a space task in one delete", ctx do
+      ctx =
+        ctx
+        |> Factory.create_space_task(:space_task, :engineering)
+        |> Factory.add_task_assignee(:first_assignment, :space_task, :creator)
+        |> Factory.add_task_assignee(:second_assignment, :space_task, :new_champion)
+        |> Factory.log_in_person(:creator)
+
+      {res, queries} =
+        update_assignee_and_capture_queries(ctx.conn, %{
+          task_id: Paths.task_id(ctx.space_task),
+          assignee_ids: [],
+          type: "space"
+        })
+
+      assert res.task.assignees == []
+      assert Operately.Tasks.list_task_assignees(ctx.space_task) == []
+      assert_assignee_delete(queries, 2)
     end
 
     test "it creates an activity when assignee is updated", ctx do
@@ -3057,6 +3117,51 @@ defmodule OperatelyWeb.Api.ProjectTasksTest do
   #
 
   import Ecto.Query, only: [from: 2]
+
+  defp update_assignee_and_capture_queries(conn, inputs) do
+    handler_id = {__MODULE__, make_ref()}
+
+    :ok = :telemetry.attach(handler_id, [:operately, :repo, :query], &__MODULE__.capture_assignee_query/4, {self(), handler_id})
+
+    try do
+      assert {200, res} = mutation(conn, [:tasks, :update_assignee], inputs)
+      {res, collect_assignee_queries(handler_id)}
+    after
+      :telemetry.detach(handler_id)
+    end
+  end
+
+  def capture_assignee_query(_event, _measurements, metadata, {caller, handler_id}) when self() == caller do
+    case metadata do
+      %{query: ~s(DELETE FROM "task_assignees") <> _, result: {:ok, %{num_rows: removed_count}}} ->
+        send(caller, {handler_id, {:assignee_delete, removed_count}})
+
+      %{query: "SELECT" <> _ = query} ->
+        cond do
+          String.contains?(query, ~s("task_assignees")) -> send(caller, {handler_id, :assignee_select})
+          metadata.source == "tasks" and String.ends_with?(query, "FOR UPDATE") -> send(caller, {handler_id, :task_lock})
+          true -> :ok
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  def capture_assignee_query(_event, _measurements, _metadata, _config), do: :ok
+
+  defp collect_assignee_queries(handler_id) do
+    receive do
+      {^handler_id, query} -> [query | collect_assignee_queries(handler_id)]
+    after
+      0 -> []
+    end
+  end
+
+  defp assert_assignee_delete(queries, removed_count) do
+    assert [{:assignee_delete, ^removed_count}] = Enum.filter(queries, &match?({:assignee_delete, _}, &1))
+    assert [:task_lock, {:assignee_delete, ^removed_count} | _] = Enum.drop_while(queries, &(&1 != :task_lock))
+  end
 
   defp count_activities(project_id, action) do
     from(a in Operately.Activities.Activity,

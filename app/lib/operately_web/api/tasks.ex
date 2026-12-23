@@ -873,18 +873,16 @@ defmodule OperatelyWeb.Api.Tasks do
       new_assignee_ids = new_assignee_ids |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
       multi
-      |> Ecto.Multi.run(:clear_existing_assignees, fn _repo, %{locked_task: task} ->
-        current_assignees = Operately.Tasks.list_task_assignees(task)
-        new_assignee_set = MapSet.new(new_assignee_ids)
+      |> Ecto.Multi.run(:clear_existing_assignees, fn repo, %{locked_task: task} ->
+        assignments = from(a in Operately.Tasks.Assignee, where: a.task_id == ^task.id)
 
-        Enum.each(current_assignees, fn assignee ->
-          if MapSet.member?(new_assignee_set, assignee.person_id) do
-            :ok
-          else
-            Operately.Repo.delete!(assignee)
+        obsolete_assignments =
+          case new_assignee_ids do
+            [] -> assignments
+            ids -> from(a in assignments, where: is_nil(a.person_id) or a.person_id not in ^ids)
           end
-        end)
 
+        repo.delete_all(obsolete_assignments)
         {:ok, :cleared}
       end)
       |> Ecto.Multi.run(:updated_task, fn _repo, %{locked_task: task} ->
