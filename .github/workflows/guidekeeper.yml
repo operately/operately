@@ -1,0 +1,23 @@
+name: Documentation checks
+
+on: pull_request
+
+concurrency:
+  group: guidekeeper-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guidekeeper:
+    name: Guidekeeper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: markoa/guidekeeper@c3e42096a699c6776e7b8baf9f1a2d982cade8d5 # v0.1.1
+        with:
+          diff: ${{ github.event.pull_request.base.sha }}
