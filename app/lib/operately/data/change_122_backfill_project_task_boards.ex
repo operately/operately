@@ -7,6 +7,8 @@ defmodule Operately.Data.Change122BackfillProjectTaskBoards do
   import Ecto.Query
   alias Operately.Repo
 
+  @batch_size 250
+
   defmodule Project do
     use Operately.Schema
 
@@ -46,8 +48,8 @@ defmodule Operately.Data.Change122BackfillProjectTaskBoards do
   def run do
     {:ok, :ok} =
       Repo.transaction(fn ->
-        Repo.all(from p in Project, select: p.id, order_by: p.id)
-        |> Enum.each(&backfill_project/1)
+        from(p in Project, order_by: p.id, limit: ^@batch_size, lock: "FOR UPDATE")
+        |> backfill_projects(nil)
 
         validate!()
       end)
@@ -73,38 +75,54 @@ defmodule Operately.Data.Change122BackfillProjectTaskBoards do
     :ok
   end
 
-  defp backfill_project(project_id) do
-    project = Repo.one!(from p in Project, where: p.id == ^project_id, lock: "FOR UPDATE")
-    board_id = ensure_board(project)
+  defp backfill_projects(query, cursor) do
+    page = if cursor, do: where(query, [p], p.id > ^cursor), else: query
 
-    from(t in Task, where: t.project_id == ^project.id and is_nil(t.board_id))
-    |> Repo.update_all(set: [board_id: board_id])
-  end
+    case Repo.all(page) do
+      [] ->
+        :ok
 
-  defp ensure_board(project) do
-    case Repo.get_by(Board, project_id: project.id) do
-      nil -> insert_board(project)
-      board -> board.id
+      projects ->
+        project_ids = Enum.map(projects, & &1.id)
+        insert_missing_boards(projects, project_ids)
+        assign_tasks_to_boards(project_ids)
+
+        if length(projects) == @batch_size, do: backfill_projects(query, List.last(projects).id)
     end
   end
 
-  defp insert_board(project) do
-    board_id = Ecto.UUID.generate()
+  defp insert_missing_boards(projects, project_ids) do
+    existing_project_ids =
+      from(b in Board, where: b.project_id in ^project_ids, select: b.project_id)
+      |> Repo.all()
+      |> MapSet.new()
 
+    boards = for project <- projects, not MapSet.member?(existing_project_ids, project.id), do: board_attrs(project)
+
+    if boards != [], do: Repo.insert_all(Board, boards, [])
+  end
+
+  defp board_attrs(project) do
     # Copy raw payloads and explicit NULLs without applying current schema defaults.
-    Repo.insert_all(Board, [
-      %{
-        id: board_id,
-        project_id: project.id,
-        name: "Tasks",
-        task_statuses: project.task_statuses,
-        tasks_kanban_state: project.tasks_kanban_state,
-        position: 0,
-        inserted_at: project.inserted_at,
-        updated_at: project.updated_at
-      }
-    ])
+    %{
+      id: Ecto.UUID.generate(),
+      project_id: project.id,
+      name: "Tasks",
+      task_statuses: project.task_statuses,
+      tasks_kanban_state: project.tasks_kanban_state,
+      position: 0,
+      inserted_at: project.inserted_at,
+      updated_at: project.updated_at
+    }
+  end
 
-    board_id
+  defp assign_tasks_to_boards(project_ids) do
+    from(t in Task,
+      join: b in Board,
+      on: b.project_id == t.project_id,
+      where: t.project_id in ^project_ids and is_nil(t.board_id),
+      update: [set: [board_id: b.id]]
+    )
+    |> Repo.update_all([])
   end
 end
