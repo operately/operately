@@ -56,6 +56,9 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
 
       :no_assignments ->
         Logger.info("No assignments for #{person.full_name}")
+
+      {:error, _} = error ->
+        error
     end
   end
 
@@ -71,11 +74,7 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
   defp load_assignments_payload(_person, nil, _opts), do: :no_assignments
 
   defp load_assignments_payload(person, company, opts) do
-    assignments = Loader.load(person, company)
-
-    if assignments == [] do
-      :no_assignments
-    else
+    with {:ok, assignments} <- load_assignments(person, company) do
       categorized = categorize_assignments(assignments, Keyword.get(opts, :mode, :baseline_and_reminders))
 
       if Enum.empty?(categorized.urgent_groups) do
@@ -90,6 +89,15 @@ defmodule OperatelyEmail.Emails.AssignmentsEmail do
          }}
       end
     end
+  end
+
+  defp load_assignments(person, company) do
+    case Loader.load(person, company) do
+      [] -> :no_assignments
+      assignments -> {:ok, assignments}
+    end
+  catch
+    :exit, :timeout -> {:error, :assignment_load_timeout}
   end
 
   defp categorize_assignments(assignments, mode) do

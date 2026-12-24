@@ -179,6 +179,33 @@ defmodule OperatelyEmail.Cron.AssignmentsTest do
       assert_email_sent(to: second_email)
       refute_email_sent()
     end
+
+    test "logs a recipient's assignment load timeout and sends the next recipient's digest" do
+      Factory.setup(%{}) |> Factory.add_company_member(:second)
+      assignment = review_assignment()
+      send(self(), :timeout_next_recipient)
+
+      log =
+        with_mock Loader,
+          load: fn person, _ ->
+            send(self(), {:attempted_recipient, person.id, person.email})
+
+            receive do
+              :timeout_next_recipient -> exit(:timeout)
+            after
+              0 -> [assignment]
+            end
+          end do
+          capture_log([level: :error], fn -> assert :ok = Assignments.send_assignments() end)
+        end
+
+      assert_received {:attempted_recipient, first_id, first_email}
+      assert_received {:attempted_recipient, _second_id, second_email}
+      assert first_email != second_email
+      assert log =~ "#{first_id}: :assignment_load_timeout"
+      assert_email_sent(to: second_email)
+      refute_email_sent()
+    end
   end
 
   describe "people_who_want_assignment_emails/0" do
