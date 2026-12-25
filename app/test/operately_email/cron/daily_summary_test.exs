@@ -10,8 +10,10 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
   import Operately.NotificationsFixtures
 
   alias Operately.Notifications.Notification
+  alias Operately.Operations.ReactionAdding
   alias Operately.People.{Account, Person}
   alias OperatelyEmail.Cron.DailySummary
+  alias OperatelyWeb.Paths
 
   setup ctx do
     ctx =
@@ -282,6 +284,33 @@ defmodule OperatelyEmail.Cron.DailySummaryTest do
       ]) do
         assert :ok = DailySummary.deliver_daily_summary(person.id, ~U[2026-04-08 18:00:00Z])
       end
+    end
+
+    test "includes the reaction emoji and target link in both formats", ctx do
+      ctx =
+        ctx
+        |> Factory.add_messages_board(:board, :space)
+        |> Factory.add_message(:message, :board)
+        |> Factory.add_space_member(:reactor, :space)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert {:ok, _} = ReactionAdding.run(ctx.reactor, ctx.message.id, :message, "🚀")
+      end)
+
+      flush_emails()
+      assert :ok = DailySummary.deliver_daily_summary(ctx.creator.id)
+      url = Paths.message_path(ctx.company, ctx.message) |> Paths.to_url()
+
+      assert_email_sent(fn email ->
+        assert email.to == [{"", ctx.creator.email}]
+
+        for body <- [email.html_body, email.text_body] do
+          assert body =~ "🚀"
+          assert body =~ url
+        end
+
+        true
+      end)
     end
 
     test "sends grouped summary payload using non-bypassed updates from the last 24 hours", ctx do
