@@ -30,10 +30,12 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmail do
   end
 
   def buffered_item(person, activity) do
-    activity = Operately.Activities.cast_content(activity)
+    buffered_item(person, Operately.Activities.cast_content(activity), nil)
+  end
 
+  def buffered_item(person, activity, reactions) do
     with {:ok, target} <- ReactionTarget.destination(person, activity.content),
-         emoji when emoji != "" <- reaction_emoji(activity.content) do
+         emoji when emoji != "" <- reaction_emoji(activity.content, reactions) do
       author = Repo.preload(activity, :author).author
 
       %{
@@ -53,10 +55,16 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmail do
     end
   end
 
-  defp reaction_emoji(%{target_id: id, target_type: type, reactor_ids: reactor_ids}) do
+  defp reaction_emoji(content, reactions \\ nil)
+
+  defp reaction_emoji(content, nil) do
+    reaction_emoji(content, Updates.list_reactions(content.target_id, content.target_type))
+  end
+
+  defp reaction_emoji(%{reactor_ids: reactor_ids}, reactions) do
     reactor_ids = MapSet.new(reactor_ids)
 
-    Updates.list_reactions(id, type)
+    reactions
     |> Enum.filter(&MapSet.member?(reactor_ids, &1.person_id))
     |> Enum.map(& &1.emoji)
     |> Enum.reject(&(is_nil(&1) or String.trim(&1) == ""))

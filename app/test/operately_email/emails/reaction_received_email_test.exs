@@ -5,6 +5,7 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
 
   alias Operately.Notifications.{BufferedEmailWorker, Notification}
   alias Operately.Operations.ReactionAdding
+  alias Operately.Support.QueryCounter
   alias Operately.Updates
   alias OperatelyWeb.Paths
 
@@ -59,7 +60,7 @@ defmodule OperatelyEmail.Emails.ReactionReceivedEmailTest do
     enqueue_reaction(ctx, :resource_hub_document, ctx.document, "🎉")
 
     flush_fixture_emails()
-    assert :ok = deliver_reaction_batch(ctx.creator)
+    assert {:ok, %{"reactions" => 1}} = QueryCounter.count_selects(["reactions"], fn -> deliver_reaction_batch(ctx.creator) end)
 
     assert_email_sent(fn email ->
       assert email.to == [{"", ctx.creator.email}]
