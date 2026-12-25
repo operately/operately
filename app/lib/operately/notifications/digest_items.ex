@@ -4,8 +4,8 @@ defmodule Operately.Notifications.DigestItems do
   alias Operately.Goals.Goal
   alias Operately.Projects.{CheckIn, Project}
   alias Operately.Repo
-  alias Operately.Updates.Comment
-  alias OperatelyEmail.Emails.{GoalCheckInCommentedEmail, ProjectCheckInCommentedEmail, ProjectCheckInSubmittedEmail}
+  alias Operately.Updates.{Comment, Reaction}
+  alias OperatelyEmail.Emails.{GoalCheckInCommentedEmail, ProjectCheckInCommentedEmail, ProjectCheckInSubmittedEmail, ReactionReceivedEmail}
 
   require Logger
 
@@ -13,6 +13,7 @@ defmodule Operately.Notifications.DigestItems do
     activities = Enum.map(notifications, & &1.activity)
 
     resources = %{
+      reactions: load_reaction_resources(activities),
       project_check_ins: load_project_check_in_resources(activities),
       project_check_in_comments: load_project_check_in_comment_resources(activities),
       goal_check_in_comments: load_goal_check_in_comment_resources(activities)
@@ -32,6 +33,33 @@ defmodule Operately.Notifications.DigestItems do
       end)
 
     {Enum.reverse(digest_items), Enum.reverse(included_notifications)}
+  end
+
+  defp load_reaction_resources(activities) do
+    activities =
+      activities
+      |> Enum.filter(&(&1.action == "reaction_received"))
+      |> Enum.map(&Operately.Activities.cast_content/1)
+
+    target_ids = activities |> Enum.map(& &1.content.target_id) |> Enum.uniq()
+    reactor_ids = activities |> Enum.flat_map(& &1.content.reactor_ids) |> Enum.uniq()
+
+    %{
+      activities: Repo.preload(activities, :author) |> Map.new(&{&1.id, &1}),
+      by_target: load_reactions(target_ids, reactor_ids)
+    }
+  end
+
+  defp load_reactions([], _reactor_ids), do: %{}
+
+  defp load_reactions(target_ids, reactor_ids) do
+    from(r in Reaction,
+      where: r.entity_id in ^target_ids and r.person_id in ^reactor_ids,
+      order_by: r.inserted_at,
+      select: map(r, [:entity_type, :entity_id, :person_id, :emoji])
+    )
+    |> Repo.all()
+    |> Enum.group_by(&{&1.entity_type, &1.entity_id})
   end
 
   defp load_project_check_in_resources(activities) do
@@ -89,6 +117,17 @@ defmodule Operately.Notifications.DigestItems do
 
   defp load_resources_by_id(schema, ids) do
     Repo.all(from(resource in schema, where: resource.id in ^ids)) |> Map.new(&{&1.id, &1})
+  end
+
+  defp buffered_item(person, %{action: "reaction_received"} = activity, %{reactions: resources}) do
+    activity = Map.fetch!(resources.activities, activity.id)
+    target = {activity.content.target_type, activity.content.target_id}
+    reactions = Map.get(resources.by_target, target, [])
+
+    case ReactionReceivedEmail.buffered_item(person, activity, reactions) do
+      :skip -> :skip
+      item -> {:ok, item}
+    end
   end
 
   defp buffered_item(person, %{action: "project_check_in_submitted", content: %{"project_id" => project_id, "check_in_id" => check_in_id}} = activity, %{
