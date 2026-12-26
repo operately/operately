@@ -12,7 +12,7 @@ defmodule Operately.Support.Factory.Accounts do
 
   def log_in_account(ctx, account_name) do
     account = Map.fetch!(ctx, account_name)
-    conn = OperatelyWeb.TurboCase.log_in_account(ctx.conn, account)
+    conn = OperatelyWeb.TurboCase.Helpers.log_in_account(ctx.conn, account)
 
     Map.put(ctx, :conn, conn)
   end
@@ -36,7 +36,7 @@ defmodule Operately.Support.Factory.Accounts do
       Operately.Support.Features.UI.login_as(ctx, person)
     else
       # we are running an API test, log in via the API
-      OperatelyWeb.TurboCase.log_in_account(ctx, person)
+      OperatelyWeb.TurboCase.Helpers.log_in_account(ctx, person)
     end
   end
 end
