@@ -77,7 +77,9 @@ defmodule Operately.Support.Features.CompanyBillingRecoverySteps do
   end
 
   step :assert_invite_people_button_hidden, ctx do
-    ctx |> UI.refute_has(testid: "add-person")
+    ctx
+    |> UI.assert_has(testid: "manage-people-page")
+    |> UI.refute_has(testid: "add-person")
   end
 
   step :assert_read_only_actions_for_company_member, ctx do

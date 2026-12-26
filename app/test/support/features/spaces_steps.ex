@@ -519,7 +519,9 @@ defmodule Operately.Support.Features.SpacesSteps do
   #
 
   step :visit_page, ctx do
-    UI.visit(ctx, Paths.space_path(ctx.company, ctx.space))
+    ctx
+    |> UI.visit(Paths.space_path(ctx.company, ctx.space))
+    |> UI.assert_has(testid: "space-page")
   end
 
   step :given_user_has_full_access, ctx do
@@ -650,6 +652,7 @@ defmodule Operately.Support.Features.SpacesSteps do
   step :refute_user_can_post_discussion, ctx do
     ctx
     |> UI.visit(Paths.space_discussions_path(ctx.company, ctx.space))
+    |> UI.assert_has(testid: "discussions-page")
     |> UI.refute_has(testid: "new-discussion")
   end
 
