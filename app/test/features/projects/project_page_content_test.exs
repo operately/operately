@@ -111,6 +111,7 @@ defmodule Operately.Features.Projects.ProjectPageContentTest do
     ctx
     |> Steps.visit_project_docs_and_files()
     |> Steps.upload_project_file("app/test/fixtures/local_media/preview.webm")
+    |> UI.assert_text("preview.webm")
     |> Steps.visit_project_docs_and_files()
     |> Steps.assert_uploaded_video_thumbnail("preview.webm")
   end
