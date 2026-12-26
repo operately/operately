@@ -212,11 +212,11 @@ defmodule Operately.Repo.Getter do
       import Operately.Repo.RequestInfo, only: [request_info: 0]
 
       def get(requester, args) do
-        Operately.Repo.Getter.get(__MODULE__, requester, args)
+        Operately.Repo.Getter.Get.get(__MODULE__, requester, args)
       end
 
       def get!(requester, args) do
-        case Operately.Repo.Getter.get(__MODULE__, requester, args) do
+        case Operately.Repo.Getter.Get.get(__MODULE__, requester, args) do
           {:ok, resource} -> resource
           {:error, :not_found} -> raise Ecto.NoResultsError, queryable: __MODULE__
           {:error, reason} -> raise "Failed to get #{__MODULE__}: #{inspect(reason)}"
@@ -224,7 +224,7 @@ defmodule Operately.Repo.Getter do
       end
 
       def list(requester, args \\ []) do
-        Operately.Repo.Getter.list(__MODULE__, requester, args)
+        Operately.Repo.Getter.List.list(__MODULE__, requester, args)
       end
 
       @doc """
@@ -232,30 +232,8 @@ defmodule Operately.Repo.Getter do
       resource under its default Getter profile, in the order supplied.
       """
       def authorized_person_ids(candidate_ids, id: id) do
-        Operately.Repo.Getter.authorized_person_ids(__MODULE__, candidate_ids, id)
+        Operately.Repo.Getter.Get.authorized_person_ids(__MODULE__, candidate_ids, id)
       end
     end
-  end
-
-  alias Operately.Repo
-  alias Operately.Repo.Getter.{AccessQuery, Args, BaseQuery, Get, List}
-
-  def get(module, requester, args), do: Get.get(module, requester, args)
-  def list(module, requester, args), do: List.list(module, requester, args)
-
-  def authorized_person_ids(_module, [], _id), do: []
-
-  def authorized_person_ids(module, candidate_ids, id) do
-    args = Args.parse(id: id)
-    {query, profile} = BaseQuery.build(module, args)
-    candidate_ids = Enum.uniq(candidate_ids)
-
-    authorized_ids =
-      query
-      |> AccessQuery.select_authorized_person_ids(candidate_ids, args.required_access_level, profile.access_contexts)
-      |> Repo.all(with_deleted: args.with_deleted)
-      |> MapSet.new()
-
-    Enum.filter(candidate_ids, &MapSet.member?(authorized_ids, &1))
   end
 end
