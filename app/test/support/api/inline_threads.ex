@@ -28,7 +28,7 @@ defmodule Operately.Support.Api.InlineThreads do
   end
 
   def create(ctx) do
-    {200, %{thread: thread}} = OperatelyWeb.TurboCase.mutation(ctx.conn, [:inline_threads, :create], inputs(ctx))
+    {200, %{thread: thread}} = OperatelyWeb.TurboCase.Helpers.mutation(ctx.conn, [:inline_threads, :create], inputs(ctx))
     Map.put(ctx, :thread, thread)
   end
 

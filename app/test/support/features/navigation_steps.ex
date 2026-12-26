@@ -58,7 +58,9 @@ defmodule Operately.Support.Features.NavigationSteps do
   end
 
   step :assert_new_dropdown_is_hidden, ctx do
-    ctx |> UI.refute_has(testid: "new-dropdown")
+    ctx
+    |> UI.assert_has(testid: "company-home")
+    |> UI.refute_has(testid: "new-dropdown")
   end
 
   step :assert_new_goal_is_visible, ctx do

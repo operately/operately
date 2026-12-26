@@ -182,7 +182,9 @@ defmodule Operately.Support.Features.OutsideCollaboratorAccessSteps do
   end
 
   step :assert_add_space_button_not_visible, ctx do
-    ctx |> UI.refute_has(testid: "add-space")
+    ctx
+    |> UI.assert_has(testid: "company-home")
+    |> UI.refute_has(testid: "add-space")
   end
 
   step :fill_space_form, ctx, %{name: name, mission: mission} do

@@ -63,9 +63,9 @@ defmodule Operately.Support.Features.EditorSteps do
   step :assert_highlight_removed_from_feed_summary, ctx do
     ctx
     |> UI.visit(Paths.space_path(ctx.company, ctx.marketing_space))
+    |> UI.assert_text("YellowOrange")
     |> UI.refute_has(Query.css("mark[data-highlight='textYellow']", text: "Yellow"))
     |> UI.refute_has(Query.css("mark[data-highlight='bgOrange']", text: "Orange"))
-    |> UI.assert_text("YellowOrange")
   end
 
   step :assert_highlight_is_visible_in_email, _ctx do
@@ -106,6 +106,7 @@ defmodule Operately.Support.Features.EditorSteps do
   step :assert_divider_removed_from_feed_summary, ctx do
     ctx
     |> UI.visit(Paths.space_path(ctx.company, ctx.marketing_space))
+    |> UI.assert_text("This is a discussion with a divider")
     |> UI.refute_has(Query.css("hr"))
   end
 

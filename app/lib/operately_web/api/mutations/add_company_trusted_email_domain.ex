@@ -17,7 +17,7 @@ defmodule OperatelyWeb.Api.Mutations.AddCompanyTrustedEmailDomain do
   def call(conn, inputs) do
     Action.new()
     |> run(:me, fn -> find_me(conn) end)
-    |> run(:id, fn -> decode_company_id(inputs.company_id) end)
+    |> run(:id, fn -> OperatelyWeb.Api.Types.CompanyId.decode(inputs.company_id) end)
     |> run(:company, fn ctx -> Companies.get_company_with_access_level(ctx.me.id, short_id: ctx.id) end)
     |> run(:check_permissions, fn ctx -> Permissions.check(ctx.company.requester_access_level, :can_edit_trusted_email_domains, company_read_only: company_read_only(conn)) end)
     |> run(:operation, fn ctx -> Companies.add_trusted_email_domain(ctx.company, inputs.domain) end)
