@@ -28,7 +28,7 @@ defmodule OperatelyEE.AdminApi.Queries.GetAccountsTest do
       {:ok, _} = AccountDeleting.run(ctx.deleted_account)
 
       account = Repo.get!(Account, ctx.account.id)
-      conn = OperatelyWeb.TurboCase.log_in_account(ctx.conn, account, ctx.company)
+      conn = OperatelyWeb.TurboCase.Helpers.log_in_account(ctx.conn, account, ctx.company)
 
       ctx
       |> Map.put(:account, account)

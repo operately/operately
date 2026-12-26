@@ -18,7 +18,7 @@ defmodule OperatelyWeb.Api.TypeNames do
   end
 
   def registered?(mod) when is_atom(mod) do
-    Map.has_key?(registered_modules(), mod)
+    Enum.any?(@type_modules, & &1.__registered_module__?(mod))
   end
 
   def registered_modules do

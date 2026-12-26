@@ -18,10 +18,6 @@ function on_error() {
 
 bundle install
 
-echo "CHECKING LICENSES FOR BACKEND"
-bundle exec license_finder --project-path app/ --decisions-file scripts/license_finder.yml
-if [ $? -ne 0 ]; then on_error; fi
-
-echo "CHECKING LICENSES FOR FRONTEND"
+echo "CHECKING LICENSES FOR BACKEND AND FRONTEND"
 bundle exec license_finder --project-path app/ --decisions-file scripts/license_finder.yml
 if [ $? -ne 0 ]; then on_error; fi

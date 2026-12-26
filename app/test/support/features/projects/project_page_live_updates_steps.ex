@@ -2,7 +2,7 @@ defmodule Operately.Support.Features.Projects.ProjectPageLiveUpdatesSteps do
   use Operately.FeatureCase
 
   alias Operately.Support.RichText
-  alias OperatelyWeb.TurboCase
+  alias OperatelyWeb.TurboCase.Helpers, as: ApiClient
 
   def setup(ctx) do
     ctx
@@ -96,7 +96,7 @@ defmodule Operately.Support.Features.Projects.ProjectPageLiveUpdatesSteps do
   end
 
   defp external_write(ctx, endpoint, inputs) do
-    assert {200, result} = TurboCase.external_mutation(Phoenix.ConnTest.build_conn(), ctx.token, endpoint, inputs)
+    assert {200, result} = ApiClient.external_mutation(Phoenix.ConnTest.build_conn(), ctx.token, endpoint, inputs)
     result
   end
 end

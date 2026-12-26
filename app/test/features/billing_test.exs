@@ -296,6 +296,7 @@ defmodule Operately.Features.BillingTest do
 
     ctx
     |> Steps.visit_billing_overview_page()
+    |> Steps.assert_billing_overview_page_is_open()
     |> CompanyAdminSteps.refute_company_billing_banner_visible()
   end
 

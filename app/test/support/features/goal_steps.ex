@@ -981,7 +981,9 @@ defmodule Operately.Support.Features.GoalSteps do
   end
 
   step :assert_start_discussion_button_not_visible, ctx do
-    ctx |> UI.refute_has(testid: "start-discussion")
+    ctx
+    |> UI.assert_has(testid: "goal-page")
+    |> UI.refute_has(testid: "start-discussion")
   end
 
   step :assert_start_discussion_button_visible, ctx do
@@ -1134,8 +1136,10 @@ defmodule Operately.Support.Features.GoalSteps do
 
   step :refute_check_in_button_visible, ctx do
     ctx
+    |> UI.assert_has(testid: "goal-page")
     |> UI.refute_has(testid: "sidebar-check-in-button")
     |> UI.click(testid: "tab-check-ins")
+    |> UI.assert_has(css: "[data-test-id='tab-check-ins'][aria-current='page']")
     |> UI.refute_has(testid: "check-in-button")
   end
 
@@ -1148,6 +1152,7 @@ defmodule Operately.Support.Features.GoalSteps do
   step :refute_discussion_button_visible, ctx do
     ctx
     |> UI.click(testid: "tab-discussions")
+    |> UI.assert_has(css: "[data-test-id='tab-discussions'][aria-current='page']")
     |> UI.refute_has(testid: "start-discussion")
   end
 
@@ -1160,6 +1165,7 @@ defmodule Operately.Support.Features.GoalSteps do
   step :refute_add_checklist_button_visible, ctx do
     ctx
     |> UI.click(testid: "tab-overview")
+    |> UI.assert_has(css: "[data-test-id='tab-overview'][aria-current='page']")
     |> UI.refute_has(testid: "add-checklist-item")
   end
 end

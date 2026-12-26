@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Api.Queries.GetLanguage do
   alias Operately.Companies.Company
   alias Operately.I18n.{AccountLanguage, EffectiveLanguage, Languages}
   alias Operately.People.Person
-  alias OperatelyWeb.Api.Helpers
+  alias OperatelyWeb.Api.Types.CompanyId
 
   inputs do
     field? :company_id, :string, null: true
@@ -27,7 +27,7 @@ defmodule OperatelyWeb.Api.Queries.GetLanguage do
   defp resolve(account, nil), do: AccountLanguage.resolve(account)
 
   defp resolve(account, company_id) do
-    with {:ok, short_id} <- Helpers.decode_company_id(company_id),
+    with {:ok, short_id} <- CompanyId.decode(company_id),
          {:ok, company} <- Company.get(:system, short_id: short_id),
          {:ok, person} <- Person.get(:system, account_id: account.id, company_id: company.id, suspended: false),
          nil <- person.suspended_at do

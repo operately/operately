@@ -46,6 +46,7 @@ defmodule Operately.Features.HomeTest do
     |> UI.refute_text("Feed Menu Project")
     |> UI.visit(Paths.profile_path(ctx.company, ctx.creator))
     |> UI.visit(Paths.home_path(ctx.company))
+    |> UI.assert_has(testid: "company-feed")
     |> UI.refute_has(css: "[data-activity-id='#{Paths.activity_id(ctx.activity)}']")
   end
 

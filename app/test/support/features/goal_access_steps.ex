@@ -45,6 +45,7 @@ defmodule Operately.Support.Features.GoalAccessSteps do
 
   step :assert_manage_access_button_not_visible, ctx do
     ctx
+    |> UI.assert_has(testid: "goal-page")
     |> UI.refute_has(testid: "manage-goal-access-button")
   end
 

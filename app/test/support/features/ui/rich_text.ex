@@ -106,8 +106,9 @@ defmodule Operately.Support.Features.UI.RichText do
 
   defp wait_until_editor_contains_selected_mention(session, editor_query, search_text, editor_text) do
     case Wallaby.Browser.retry(fn ->
-           has_mention_text = Browser.has_text?(session, editor_query, editor_text)
-           still_has_search_text = Browser.has_text?(session, editor_query, "@#{search_text}")
+           text = Browser.text(session, editor_query)
+           has_mention_text = String.contains?(text, editor_text)
+           still_has_search_text = String.contains?(text, "@#{search_text}")
 
            if has_mention_text and not still_has_search_text, do: {:ok, session}, else: {:error, :not_yet}
          end) do

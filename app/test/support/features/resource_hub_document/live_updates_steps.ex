@@ -16,7 +16,7 @@ defmodule Operately.Support.Features.ResourceHubDocument.LiveUpdatesSteps do
     conn = Phoenix.ConnTest.build_conn() |> Plug.Conn.put_req_header("content-type", "application/json")
 
     assert {200, _} =
-             OperatelyWeb.TurboCase.external_mutation(conn, ctx.api_token, "documents/update", %{
+             OperatelyWeb.TurboCase.Helpers.external_mutation(conn, ctx.api_token, "documents/update", %{
                document_id: Paths.document_id(ctx.document),
                name: "Updated document title",
                content: Operately.Support.RichText.rich_text("Updated document body", :as_string)

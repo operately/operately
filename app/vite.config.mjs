@@ -57,7 +57,7 @@ export default defineConfig({
     outDir: "priv/static",
     emptyOutDir: true,
     minify: isProd,
-    sourcemap: isProd ? "inline" : isDev,
+    sourcemap: isProd && process.env.MIX_ENV !== "test" ? "inline" : isDev,
     target: "es2020",
     manifest: true,
     rolldownOptions: {

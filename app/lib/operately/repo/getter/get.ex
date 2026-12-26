@@ -18,6 +18,22 @@ defmodule Operately.Repo.Getter.Get do
     end
   end
 
+  def authorized_person_ids(_module, [], _id), do: []
+
+  def authorized_person_ids(module, candidate_ids, id) do
+    args = Args.parse(id: id)
+    {query, profile} = BaseQuery.build(module, args)
+    candidate_ids = Enum.uniq(candidate_ids)
+
+    authorized_ids =
+      query
+      |> AccessQuery.select_authorized_person_ids(candidate_ids, args.required_access_level, profile.access_contexts)
+      |> Repo.all(with_deleted: args.with_deleted)
+      |> MapSet.new()
+
+    Enum.filter(candidate_ids, &MapSet.member?(authorized_ids, &1))
+  end
+
   defp get_for_system(query, args) do
     case Repo.one(query, with_deleted: args.with_deleted) do
       nil -> {:error, :not_found}

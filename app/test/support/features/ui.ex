@@ -171,31 +171,18 @@ defmodule Operately.Support.Features.UI do
     click_with_retry(state, Query.text(text))
   end
 
-  defp click_with_retry(state, query) do
-    click_with_retry(state, query, attempts: [50, 150, 250, 400, 1000])
-  end
-
-  defp click_with_retry(state, query, attempts: []) do
-    execute("click_with_retry", state, fn session ->
-      session |> Browser.click(query)
-    end)
-  end
-
-  defp click_with_retry(state, query, attempts: [delay | remaining_attempts]) do
-    :timer.sleep(delay)
-
-    try do
-      execute("click_with_retry", state, fn session ->
-        session |> Browser.click(query)
-      end)
-    rescue
-      e in [Wallaby.QueryError, Wallaby.ExpectationNotMetError, Wallaby.StaleReferenceError] ->
-        if remaining_attempts != [] do
-          click_with_retry(state, query, attempts: remaining_attempts)
-        else
+  defp click_with_retry(state, query, delays \\ [150, 250, 400, 1000]) do
+    execute("click_with_retry", state, fn session -> Browser.click(session, query) end)
+  rescue
+    e in [Wallaby.QueryError, Wallaby.ExpectationNotMetError, Wallaby.StaleReferenceError] ->
+      case delays do
+        [] ->
           reraise e, __STACKTRACE__
-        end
-    end
+
+        [delay | rest] ->
+          Process.sleep(delay)
+          click_with_retry(state, query, rest)
+      end
   end
 
   def fill(ctx, query, with: value) do
@@ -360,35 +347,14 @@ defmodule Operately.Support.Features.UI do
     end)
   end
 
+  # Wait for zero matches. A positive query would spend the entire Wallaby
+  # timeout looking for the missing element and accept duplicate matches.
   def refute_has(state, %Wallaby.Query{} = query) do
-    execute("refute_has", state, fn session ->
-      case Browser.execute_query(session, query) do
-        {:error, :invalid_selector} -> raise Wallaby.QueryError, Query.ErrorMessage.message(query, :invalid_selector)
-        {:error, _not_found} -> session
-        {:ok, query} -> raise Wallaby.ExpectationNotMetError, Query.ErrorMessage.message(query, :found)
-      end
-    end)
+    assert_has(state, Query.count(query, 0))
   end
 
   def refute_has(state, opts) do
-    {_, opts} = Keyword.pop(opts, :in)
-    css_query = compose_css_query(opts)
-
-    refute_has(state, Query.css(css_query), attempts: [1, 50, 150, 250, 400, 1000])
-  end
-
-  defp refute_has(state, query, attempts: [delay | attempts]) do
-    execute("refute_has", state, fn session ->
-      :timer.sleep(delay)
-
-      has_element = session |> Browser.has?(query)
-
-      cond do
-        not has_element -> session
-        attempts == [] -> raise "Element matching '#{inspect(query)}' was found on the page"
-        true -> refute_has(state, query, attempts: attempts).session
-      end
-    end)
+    refute_has(state, Query.css(compose_css_query(Keyword.delete(opts, :in))))
   end
 
   def refute_text(state, text) do
