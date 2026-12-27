@@ -147,7 +147,7 @@ defmodule OperatelyWeb.ApiSocket do
 
     defp assign_company_and_person(socket, payload) do
       with id when is_binary(id) <- payload["x-company-id"],
-           {:ok, short_id} <- OperatelyWeb.Api.Helpers.decode_company_id(id),
+           {:ok, short_id} <- OperatelyWeb.Api.Types.CompanyId.decode(id),
            company when not is_nil(company) <- Operately.Repo.get_by(Operately.Companies.Company, short_id: short_id),
            account when not is_nil(account) <- socket.assigns[:account],
            person when not is_nil(person) <- get_person(socket, company) do

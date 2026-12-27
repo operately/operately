@@ -106,9 +106,11 @@ turboui.test.package:
 	$(MAKE) turboui.node_modules
 	./devenv bash -c "cd turboui && CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium-browser npm run test:package"
 
+STORYBOOK_SUITE ?= all
+
 turboui.test.storybook:
 	$(MAKE) turboui.node_modules
-	./devenv bash -c "cd turboui && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm run test-storybook:ci"
+	./devenv bash -c "cd turboui && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 STORYBOOK_SUITE=$(STORYBOOK_SUITE) npm run test-storybook:ci"
 
 cli.build:
 	$(MAKE) cli.node_modules
@@ -227,11 +229,12 @@ test.setup.js:
 	$(MAKE) test.app.node_modules
 	$(MAKE) test.turboui.node_modules
 
+# Vite resolves TurboUI from source. Its standalone build is tested separately.
 test.setup.features:
-	$(MAKE) test.build
+	$(MAKE) test.setup.unit
 
 test.setup.cli_e2e:
-	$(MAKE) test.build
+	$(MAKE) test.setup.unit
 	$(MAKE) cli.build
 
 test.setup.mcp_e2e:
@@ -282,7 +285,7 @@ test.app.node_modules:
 test.app.js.build:
 	$(MAKE) test.app.node_modules
 	$(MAKE) test.turboui.node_modules
-	./devenv bash -c "cd app && MIX_ENV=test npm run build"
+	./devenv bash -c "cd app && MIX_ENV=test npm run build:prod"
 	./devenv bash -c "cd app && MIX_ENV=test mix assets.deploy"
 
 test: test.init

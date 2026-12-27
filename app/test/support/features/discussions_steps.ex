@@ -60,7 +60,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :assert_new_discussion_button_not_visible, ctx do
-    ctx |> UI.refute_has(testid: "new-discussion")
+    ctx |> UI.assert_has(testid: "discussions-page") |> UI.refute_has(testid: "new-discussion")
   end
 
   step :assert_new_discussion_redirects_to_discussion_board, ctx do

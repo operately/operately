@@ -124,6 +124,11 @@ defmodule TurboConnect.Types do
       def __enums__(), do: Enum.reverse(@enums) |> Enum.into(%{})
       def __int_enums__(), do: Enum.reverse(@int_enums) |> Enum.into(%{})
 
+      # Serialization only needs membership. Resolve names lazily so model
+      # overrides don't become compile-time dependencies of the API schema.
+      @registered_modules Map.new(@object_modules)
+      def __registered_module__?(mod), do: Map.has_key?(@registered_modules, mod)
+
       def __object_modules__() do
         Enum.reduce(Enum.reverse(@object_modules), %{}, fn {mod, object_name}, acc ->
           typename = TurboConnect.TypeNames.resolve(mod)

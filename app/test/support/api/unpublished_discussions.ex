@@ -1,6 +1,6 @@
 defmodule Operately.Support.Api.UnpublishedDiscussions do
   import ExUnit.Assertions
-  import OperatelyWeb.TurboCase, only: [query: 3, external_query: 4, mutation: 3, external_mutation: 4]
+  import OperatelyWeb.TurboCase.Helpers, only: [query: 3, external_query: 4, mutation: 3, external_mutation: 4]
 
   alias Operately.{Access, MessagesFixtures}
   alias Operately.Access.Binding

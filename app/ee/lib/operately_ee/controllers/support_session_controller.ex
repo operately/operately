@@ -54,7 +54,7 @@ defmodule OperatelyEE.Controllers.SupportSessionController do
   end
 
   defp load_company(company_id) do
-    case OperatelyWeb.Api.Helpers.decode_company_id(company_id) do
+    case OperatelyWeb.Api.Types.CompanyId.decode(company_id) do
       {:ok, id} ->
         case Operately.Companies.get_company!(id) do
           nil -> {:error, :not_found}

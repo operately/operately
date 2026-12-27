@@ -125,7 +125,9 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
   end
 
   step :visit_space_page, ctx do
-    UI.visit(ctx, Paths.space_path(ctx.company, ctx.space))
+    ctx
+    |> UI.visit(Paths.space_path(ctx.company, ctx.space))
+    |> UI.assert_has(testid: "space-page")
   end
 
   step :visit_template_page, ctx do
@@ -431,6 +433,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
 
   step :refute_overview_editable, ctx do
     ctx
+    |> UI.assert_has(testid: "project-template-page")
     |> UI.refute_has(testid: "edit-description")
     |> UI.refute_has(testid: "add-template-milestone-overview")
   end
@@ -547,6 +550,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
     |> UI.refute_has(testid: comment_test_id)
     |> UI.click_link("Discussions")
     |> UI.click_link("Updated notes")
+    |> UI.assert_has(testid: "template-discussion-page")
     |> UI.refute_has(testid: comment_test_id)
   end
 
@@ -681,7 +685,9 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
   end
 
   step :refute_comment_composer_visible, ctx do
-    UI.refute_has(ctx, testid: "add-comment")
+    ctx
+    |> UI.assert_has(testid: "template-discussion-page")
+    |> UI.refute_has(testid: "add-comment")
   end
 
   step :assert_copied_comment_visible, ctx do
@@ -854,6 +860,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
   step :refute_template_field_on_new_project, ctx do
     ctx
     |> UI.visit(Paths.new_project_path(ctx.company))
+    |> UI.assert_has(testid: "name")
     |> UI.refute_has(testid: "template")
   end
 

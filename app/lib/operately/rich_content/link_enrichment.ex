@@ -5,7 +5,7 @@ defmodule Operately.RichContent.LinkEnrichment do
   """
 
   alias Operately.RichContent.{ResourceLinks, ResourceLinkResolver}
-  alias OperatelyWeb.Api.Helpers
+  alias OperatelyWeb.Api.Types.CompanyId
   require Logger
 
   @metadata "operatelyResourceLink"
@@ -152,7 +152,7 @@ defmodule Operately.RichContent.LinkEnrichment do
 
   defp url_ref(url, company_id, origin) do
     with {:ok, ref} <- ResourceLinks.parse(url, origin),
-         {:ok, ^company_id} <- Helpers.decode_company_id(ref.company_id) do
+         {:ok, ^company_id} <- CompanyId.decode(ref.company_id) do
       Map.delete(ref, :company_id)
     else
       _ -> nil

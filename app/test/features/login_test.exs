@@ -21,6 +21,7 @@ defmodule Operately.Features.LoginTest do
     ctx
     |> UI.visit("/")
     |> UI.assert_page("/log_in")
+    |> UI.assert_has(testid: "login-page")
     |> UI.refute_has(@google_sign_in_query)
   end
 

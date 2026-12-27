@@ -19,7 +19,7 @@ blocks:
         commands:
           - checkout
           - cache restore app-deps-v2-$(checksum app/mix.lock)-$(checksum app/mix.exs)
-          - cache restore app-build-v2-$SEMAPHORE_AGENT_MACHINE_OS_IMAGE-$(checksum app/mix.lock)-$(checksum app/mix.exs)
+          - source scripts/restore-build.sh
           - cache restore app-node-modules-v2-$(checksum app/package-lock.json)
           - cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json)
           - cache restore turboui-dist-v2-$(git rev-parse HEAD:turboui)
@@ -43,10 +43,11 @@ blocks:
           - cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json)
 
       jobs:
-        - name: Turbo Lint
+        - name: Turbo Build and Browser Tests
           commands:
             - make test.setup.turboui
             - make turboui.build
+            - make turboui.test.storybook STORYBOOK_SUITE=browser
 
         - name: Turbo Package
           commands:
@@ -61,7 +62,7 @@ blocks:
         - name: Turbo Storybook Test
           commands:
             - make test.setup.turboui
-            - make turboui.test.storybook
+            - make turboui.test.storybook STORYBOOK_SUITE=stories
 
       epilogue:
         always:
@@ -72,7 +73,7 @@ blocks:
 
   - name: App Tests
     run:
-      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore/semaphore.yml', {default_branch: 'main'})"
+      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/scripts/restore-build.sh', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore', {default_branch: 'main'})"
     dependencies: []
     task:
       secrets:
@@ -81,7 +82,7 @@ blocks:
         commands:
           - checkout
           - cache restore app-deps-v2-$(checksum app/mix.lock)-$(checksum app/mix.exs)
-          - cache restore app-build-v2-$SEMAPHORE_AGENT_MACHINE_OS_IMAGE-$(checksum app/mix.lock)-$(checksum app/mix.exs)
+          - source scripts/restore-build.sh
           - cache restore app-node-modules-v2-$(checksum app/package-lock.json)
           - cache restore cli-node-modules-v2-$(checksum cli/package-lock.json)
           - cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json)
@@ -106,16 +107,15 @@ blocks:
         - name: Dialyzer
           commands:
             - make test.setup.dialyzer
+            - export PLT_KEY=app-plt-v1-$(docker image inspect --format '{{.Id}}' operately/operately-dev:latest | cut -d ':' -f 2)-$(checksum app/mix.lock)-$(checksum app/mix.exs)
+            - cache restore "$PLT_KEY"
             - make test.dialyzer
+            - 'if [[ "$SEMAPHORE_GIT_BRANCH" = "main" && "$SEMAPHORE_GIT_REF_TYPE" = "branch" ]]; then cache store "$PLT_KEY" app/priv/plts; fi'
 
-        - name: EE Tests
+        - name: EE and JS Tests
           commands:
             - make test.setup.ee
             - make test.ee
-
-        - name: JS Tests
-          commands:
-            - make test.setup.js
             - make test.npm
 
       epilogue:
@@ -127,7 +127,7 @@ blocks:
 
   - name: Prepare Test Manifests
     run:
-      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore/semaphore.yml', {default_branch: 'main'})"
+      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/scripts/restore-build.sh', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore', {default_branch: 'main'})"
     dependencies: []
     task:
       prologue:
@@ -142,7 +142,7 @@ blocks:
 
   - name: Sharded App Tests
     run:
-      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore/semaphore.yml', {default_branch: 'main'})"
+      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/scripts/restore-build.sh', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore', {default_branch: 'main'})"
     dependencies:
       - Prepare Test Manifests
     task:
@@ -152,16 +152,14 @@ blocks:
         commands:
           - checkout
           - cache restore app-deps-v2-$(checksum app/mix.lock)-$(checksum app/mix.exs)
-          - cache restore app-build-v2-$SEMAPHORE_AGENT_MACHINE_OS_IMAGE-$(checksum app/mix.lock)-$(checksum app/mix.exs)
+          - source scripts/restore-build.sh
           - cache restore app-node-modules-v2-$(checksum app/package-lock.json)
-          - cache restore cli-node-modules-v2-$(checksum cli/package-lock.json)
           - cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json)
-          - cache restore turboui-dist-v2-$(git rev-parse HEAD:turboui)
           - ./scripts/cache-fix-for-erlang
 
       jobs:
         - name: Unit Tests
-          parallelism: 3
+          parallelism: 4
           commands:
             - artifact pull workflow test-manifests --force
             - make test.setup.unit
@@ -187,7 +185,7 @@ blocks:
 
   - name: CLI and MCP E2E
     run:
-      when: "change_in('/cli', {default_branch: 'main'}) or change_in('/app', {default_branch: 'main'})"
+      when: "change_in('/cli', {default_branch: 'main'}) or change_in('/scripts/restore-build.sh', {default_branch: 'main'}) or change_in('/app', {default_branch: 'main'})"
     dependencies: []
     task:
       secrets:
@@ -196,7 +194,7 @@ blocks:
         commands:
           - checkout
           - cache restore app-deps-v2-$(checksum app/mix.lock)-$(checksum app/mix.exs)
-          - cache restore app-build-v2-$SEMAPHORE_AGENT_MACHINE_OS_IMAGE-$(checksum app/mix.lock)-$(checksum app/mix.exs)
+          - source scripts/restore-build.sh
           - cache restore app-node-modules-v2-$(checksum app/package-lock.json)
           - cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json)
           - cache restore turboui-dist-v2-$(git rev-parse HEAD:turboui)
@@ -204,17 +202,14 @@ blocks:
           - ./scripts/cache-fix-for-erlang
 
       jobs:
-        - name: CLI Unit Tests
-          commands:
-            - make cli.test.unit
-
         - name: CLI E2E Tests
           commands:
             - make test.setup.cli_e2e
             - make cli.test.e2e
 
-        - name: MCP E2E Tests
+        - name: CLI Unit and MCP E2E Tests
           commands:
+            - make cli.test.unit
             - make test.setup.mcp_e2e
             - make mcp.test.e2e
 
@@ -250,7 +245,7 @@ blocks:
       - CLI and MCP E2E
       - Docker Build
     run:
-      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore/semaphore.yml', {default_branch: 'main'})"
+      when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/scripts/restore-build.sh', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore', {default_branch: 'main'})"
     task:
       prologue:
         commands:

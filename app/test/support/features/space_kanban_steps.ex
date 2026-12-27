@@ -113,7 +113,7 @@ defmodule Operately.Support.Features.SpaceKanbanSteps do
         :error -> inputs
       end
 
-    assert {200, res} = OperatelyWeb.TurboCase.external_mutation(conn, ctx.api_token, "tasks/create", inputs)
+    assert {200, res} = OperatelyWeb.TurboCase.Helpers.external_mutation(conn, ctx.api_token, "tasks/create", inputs)
 
     Map.put(ctx, :external_api_task_id, res.task.id)
   end
@@ -121,7 +121,7 @@ defmodule Operately.Support.Features.SpaceKanbanSteps do
   step :update_task_description_through_external_api, ctx, description: description do
     conn = api_conn()
 
-    assert {200, _res} = OperatelyWeb.TurboCase.external_mutation(conn, ctx.api_token, "tasks/update_description", %{
+    assert {200, _res} = OperatelyWeb.TurboCase.Helpers.external_mutation(conn, ctx.api_token, "tasks/update_description", %{
       task_id: ctx.external_api_task_id,
       description: description,
       type: "space"
