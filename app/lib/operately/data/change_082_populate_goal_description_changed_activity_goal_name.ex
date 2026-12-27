@@ -6,32 +6,46 @@ defmodule Operately.Data.Change082PopulateGoalDescriptionChangedActivityGoalName
   alias __MODULE__.{Goal, Activity}
 
   def run do
-    from(a in Activity, where: a.action == "goal_description_changed")
-    |> Repo.all()
-    |> Enum.each(&maybe_update_activity/1)
+    activities =
+      from(a in Activity, where: a.action == "goal_description_changed")
+      |> Repo.all()
+      |> Enum.reject(&has_goal_name?/1)
+
+    goal_names =
+      activities
+      |> Enum.map(&goal_id/1)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
+      |> fetch_goal_names()
+
+    Enum.each(activities, &update_activity(&1, goal_names))
   end
 
-  defp maybe_update_activity(activity) do
-    cond do
-      Map.has_key?(activity.content, "goal_name") -> :ok
-      Map.has_key?(activity.content, :goal_name) -> :ok
-      true ->
-        goal_id = activity.content["goal_id"] || activity.content[:goal_id]
-        goal_name = fetch_goal_name(goal_id)
-
-        activity.content
-        |> Map.put("goal_name", goal_name)
-        |> persist(activity)
-    end
+  defp has_goal_name?(%{content: content}) do
+    Map.has_key?(content, "goal_name") or Map.has_key?(content, :goal_name)
   end
 
-  defp fetch_goal_name(nil), do: nil
-
-  defp fetch_goal_name(goal_id) do
-    case Repo.get(Goal, goal_id) do
+  defp goal_id(%{content: content}) do
+    case content["goal_id"] || content[:goal_id] do
       nil -> nil
-      goal -> goal.name
+      id -> Ecto.UUID.cast!(id)
     end
+  end
+
+  defp fetch_goal_names([]), do: %{}
+
+  defp fetch_goal_names(ids) do
+    from(g in Goal, where: g.id in ^ids, select: {g.id, g.name})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  defp update_activity(activity, goal_names) do
+    goal_name = Map.get(goal_names, goal_id(activity))
+
+    activity.content
+    |> Map.put("goal_name", goal_name)
+    |> persist(activity)
   end
 
   defp persist(new_content, activity) do
