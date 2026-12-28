@@ -3809,6 +3809,7 @@
   "Too many authorization requests. Try again in {{count}} seconds._one": "Слишком много запросов на авторизацию. Повторите попытку через {{count}} секунду.",
   "Too many authorization requests. Try again in {{count}} seconds._other": "Слишком много запросов на авторизацию. Повторите попытку через {{count}} секунды.",
   "Too many incorrect attempts. Request a new code to continue.": "Слишком много неверных попыток. Запросите новый код, чтобы продолжить.",
+  "Too many requests. Try again in a minute.": "Слишком много запросов. Повторите попытку через минуту.",
   "Total project duration by {{percentage}}% ({{old}} days -> {{now}} days).": "Общая длительность проекта изменилась на {{percentage}}% (дней: {{old}} → {{now}}).",
   "Total project duration decreased by {{percentage}}% ({{old}} days -> {{now}} days).": "Общая длительность проекта сократилась на {{percentage}}% (дней: {{old}} → {{now}}).",
   "Total project duration increased by {{percentage}}% ({{old}} days -> {{now}} days).": "Общая длительность проекта увеличилась на {{percentage}}% (дней: {{old}} → {{now}}).",

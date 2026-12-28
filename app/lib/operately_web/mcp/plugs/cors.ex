@@ -54,7 +54,7 @@ defmodule OperatelyWeb.Mcp.Plugs.Cors do
   defp allowed_methods(path) when path in @oauth_paths, do: "POST, OPTIONS"
   defp allowed_methods(_discovery_path), do: "GET, OPTIONS"
 
-  defp put_cors_origin(conn) do
+  def put_cors_origin(conn) do
     put_resp_header(conn, "access-control-allow-origin", allow_origin(conn))
   end
 

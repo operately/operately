@@ -54,6 +54,13 @@ describe("authentication cache isolation", () => {
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
   });
 
+  it("distinguishes throttled logins from invalid credentials", async () => {
+    jest.mocked(global.fetch).mockResolvedValue({ status: 429 } as Response);
+
+    await expect(logIn("user@example.com", "password")).resolves.toBe("rate_limited");
+    expect(queryClient.clear).not.toHaveBeenCalled();
+  });
+
   it("preserves cached queries when authentication fails", async () => {
     jest.mocked(global.fetch).mockResolvedValue({ status: 401 } as Response);
 

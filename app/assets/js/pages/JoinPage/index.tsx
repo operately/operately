@@ -3,7 +3,6 @@ import { loader, useLoadedData } from "./loader";
 import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
 import * as Invitations from "@/models/invitations";
-import * as People from "@/models/people";
 import { PageModule } from "@/routes/types";
 import * as React from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -11,7 +10,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { OperatelyLogo } from "@/components/OperatelyLogo";
 import { SignInWithGoogleButton } from "@/features/auth/Buttons";
 import { translationText } from "@/i18n";
-import { logIn } from "@/routes/auth";
+import { useLogInAfterSignup } from "@/features/auth/useLogInAfterSignup";
 
 import { Forms } from "turboui";
 
@@ -82,6 +81,7 @@ function WhatHappensNext({ inviteLink }: Pick<LoadedData, "inviteLink">) {
 function Form({ inviteLink, token, member }: LoadedData) {
   const { t } = useTranslation();
   const { mutateAsync: join } = Invitations.useJoinCompany();
+  const logInAfterSignup = useLogInAfterSignup();
 
   const form = Forms.useForm({
     fields: {
@@ -100,7 +100,8 @@ function Form({ inviteLink, token, member }: LoadedData) {
         passwordConfirmation: form.values.passwordConfirmation.trim(),
       });
 
-      await logInAndGotoCompany(inviteLink, member, form.values.password.trim());
+      const redirectTo = inviteLink.company ? `/${inviteLink.company.id}` : "/";
+      await logInAfterSignup(member.email, form.values.password.trim(), redirectTo);
     },
   });
 
@@ -130,10 +131,6 @@ function Form({ inviteLink, token, member }: LoadedData) {
       {window.appConfig.allowLoginWithGoogle && <GoogleLogin member={member} />}
     </Forms.Form>
   );
-}
-
-async function logInAndGotoCompany(inviteLink: People.InviteLink, member: People.Person, password: string) {
-  await logIn(member.email, password, { redirectTo: `/${inviteLink.company?.id}` });
 }
 
 function GoogleLogin({ member }: Pick<LoadedData, "member">) {

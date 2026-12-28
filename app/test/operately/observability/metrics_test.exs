@@ -103,7 +103,7 @@ defmodule Operately.Observability.MetricsTest do
 
   describe "setup/0" do
     @handler_id "operately-opentelemetry-metrics"
-    @events [[:phoenix, :endpoint, :stop], [:operately, :repo, :query], [:oban, :job, :stop], [:oban, :job, :exception]]
+    @events [[:phoenix, :endpoint, :stop], [:operately, :endpoint, :ip_rate_limited], [:operately, :repo, :query], [:oban, :job, :stop], [:oban, :job, :exception]]
 
     setup do
       on_exit(fn -> :telemetry.detach(@handler_id) end)
@@ -141,6 +141,7 @@ defmodule Operately.Observability.MetricsTest do
       native = System.convert_time_unit(25, :millisecond, :native)
 
       :telemetry.execute([:phoenix, :endpoint, :stop], %{duration: native}, %{conn: conn})
+      :telemetry.execute([:operately, :endpoint, :ip_rate_limited], %{count: 1}, %{route: :api})
 
       :telemetry.execute(
         [:operately, :repo, :query],

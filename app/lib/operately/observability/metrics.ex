@@ -7,6 +7,7 @@ defmodule Operately.Observability.Metrics do
   HTTP (from Phoenix):
 
   - `http.server.request.duration` (histogram, seconds): method, route and status
+  - `operately.endpoint.ip_rate_limited` (counter): requests rejected before dispatch, by route category
 
   Database (from Ecto):
 
@@ -28,18 +29,21 @@ defmodule Operately.Observability.Metrics do
   The metrics SDK is experimental in OpenTelemetry for Erlang/Elixir.
   """
 
+  require OpenTelemetryAPIExperimental.Counter, as: Counter
   require OpenTelemetryAPIExperimental.Histogram, as: Histogram
   require OpenTelemetryAPIExperimental.ObservableGauge, as: ObservableGauge
 
   @handler_id "operately-opentelemetry-metrics"
 
   @http_duration :"http.server.request.duration"
+  @ip_rate_limited :"operately.endpoint.ip_rate_limited"
   @db_duration :"db.client.operation.duration"
   @db_wait_time :"db.client.connection.wait_time"
   @oban_duration :"oban.job.duration"
 
   @events [
     [:phoenix, :endpoint, :stop],
+    [:operately, :endpoint, :ip_rate_limited],
     [:operately, :repo, :query],
     [:oban, :job, :stop],
     [:oban, :job, :exception]
@@ -78,6 +82,7 @@ defmodule Operately.Observability.Metrics do
   end
 
   defp create_instruments do
+    Counter.create(@ip_rate_limited, %{description: "Requests rejected by the endpoint IP limit", unit: :"{request}"})
     Histogram.create(@http_duration, %{description: "Duration of HTTP server requests", unit: :s})
     Histogram.create(@db_duration, %{description: "Duration of database client operations", unit: :s})
     Histogram.create(@db_wait_time, %{description: "Time spent waiting for a database connection from the pool", unit: :s})
@@ -103,6 +108,10 @@ defmodule Operately.Observability.Metrics do
 
   defp do_handle_event([:phoenix, :endpoint, :stop], %{duration: duration}, %{conn: conn}, _config) do
     Histogram.record(@http_duration, to_seconds(duration), http_attributes(conn))
+  end
+
+  defp do_handle_event([:operately, :endpoint, :ip_rate_limited], %{count: count}, %{route: route}, _config) do
+    Counter.add(@ip_rate_limited, count, %{"operately.route_category" => Atom.to_string(route)})
   end
 
   defp do_handle_event([:operately, :repo, :query], measurements, metadata, _config) do
