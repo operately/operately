@@ -1,6 +1,8 @@
 defmodule OperatelyWeb.Mcp.Tools.Search do
   use OperatelyWeb.Mcp.Tool
 
+  require Logger
+
   alias OperatelyWeb.Api.Wrappers.Companies.GlobalSearch
 
   @impl true
@@ -45,5 +47,11 @@ defmodule OperatelyWeb.Mcp.Tools.Search do
   end
 
   @impl true
-  def call(conn, %{"query" => query}), do: GlobalSearch.call(conn, %{query: query})
+  def call(conn, %{"query" => query}) do
+    GlobalSearch.call(conn, %{query: query})
+  catch
+    :exit, :timeout ->
+      Logger.warning("MCP search timed out")
+      {:error, :internal_server_error}
+  end
 end
