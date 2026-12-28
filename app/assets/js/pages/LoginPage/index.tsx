@@ -37,8 +37,10 @@ function Page() {
         skipRedirect: Boolean(inviteToken),
       });
 
-      if (res === "failure") {
-        setError(t("Invalid email or password"));
+      if (res !== "success") {
+        setError(
+          res === "rate_limited" ? t("Too many requests. Try again in a minute.") : t("Invalid email or password"),
+        );
         return;
       }
 

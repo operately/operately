@@ -24256,6 +24256,11 @@ msgid "Too many incorrect attempts. Request a new code to continue."
 msgstr "Слишком много неверных попыток. Запросите новый код, чтобы продолжить."
 
 #.frontend
+#: assets/js/pages/LoginPage/index.tsx:42
+msgid "Too many requests. Try again in a minute."
+msgstr "Слишком много запросов. Повторите попытку через минуту."
+
+#.frontend
 #: assets/js/features/activities/ProjectTimelineEdited/index.tsx:155
 msgid "Total project duration by %{percentage}% (%{old} days -> %{now} days)."
 msgstr "Общая длительность проекта изменилась на %{percentage}% (дней: %{old} → %{now})."

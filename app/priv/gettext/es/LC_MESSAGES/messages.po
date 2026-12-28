@@ -23976,6 +23976,11 @@ msgid "Too many incorrect attempts. Request a new code to continue."
 msgstr "Demasiados intentos incorrectos. Solicita un nuevo código para continuar."
 
 #.frontend
+#: assets/js/pages/LoginPage/index.tsx:42
+msgid "Too many requests. Try again in a minute."
+msgstr "Demasiadas solicitudes. Vuelve a intentarlo en un minuto."
+
+#.frontend
 #: assets/js/features/activities/ProjectTimelineEdited/index.tsx:155
 msgid "Total project duration by %{percentage}% (%{old} days -> %{now} days)."
 msgstr "Cambio del %{percentage}% en la duración total del proyecto (%{old} días -> %{now} días)."

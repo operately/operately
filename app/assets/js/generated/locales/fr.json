@@ -3713,6 +3713,7 @@
   "Too many authorization requests. Try again in {{count}} seconds._one": "Trop de demandes d’autorisation. Réessayez dans {{count}} seconde.",
   "Too many authorization requests. Try again in {{count}} seconds._other": "Trop de demandes d’autorisation. Réessayez dans {{count}} secondes.",
   "Too many incorrect attempts. Request a new code to continue.": "Trop de tentatives incorrectes. Demandez un nouveau code pour continuer.",
+  "Too many requests. Try again in a minute.": "Trop de requêtes. Réessayez dans une minute.",
   "Total project duration by {{percentage}}% ({{old}} days -> {{now}} days).": "Variation de {{percentage}} % de la durée totale du projet ({{old}} jours → {{now}} jours).",
   "Total project duration decreased by {{percentage}}% ({{old}} days -> {{now}} days).": "La durée totale du projet a diminué de {{percentage}} % ({{old}} jours → {{now}} jours).",
   "Total project duration increased by {{percentage}}% ({{old}} days -> {{now}} days).": "La durée totale du projet a augmenté de {{percentage}} % ({{old}} jours → {{now}} jours).",
