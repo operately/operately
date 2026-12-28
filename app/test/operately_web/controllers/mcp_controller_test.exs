@@ -828,6 +828,20 @@ defmodule OperatelyWeb.McpControllerTest do
     refute OperatelyWeb.Paths.project_id(other_project) in project_ids
   end
 
+  test "search timeout returns a tool error with the request ID", %{account: account, company: company, client: client} do
+    %{access_token: access_token} = authorize_and_issue_tokens(account, company, client, "mcp:read")
+    {_initialize_conn, session_id} = initialize_session(access_token)
+
+    with_mock Operately.Parallel, [:passthrough], run: fn _functions -> exit(:timeout) end do
+      conn = call_tool(access_token, session_id, "search", %{"query" => "Roadmap"})
+
+      assert %{"jsonrpc" => "2.0", "id" => "tool-call", "result" => result} = json_response(conn, 200)
+      assert %{"isError" => true, "content" => [%{"type" => "text", "text" => message}]} = result
+      assert is_binary(message) and message != ""
+      refute Map.has_key?(result, "structuredContent")
+    end
+  end
+
   test "protocol rejections include the reason, HTTP status, and supplied version", %{account: account, company: company, client: client} do
     %{access_token: access_token} = authorize_and_issue_tokens(account, company, client)
     session = create_session(access_token)
