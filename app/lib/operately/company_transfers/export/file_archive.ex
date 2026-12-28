@@ -29,7 +29,7 @@ defmodule Operately.CompanyTransfers.Export.FileArchive do
         [%{path: "data.json", source_path: json_path}] ++
           Enum.flat_map(files, fn %{"blob_id" => blob_id, "path" => relative_path} ->
             blob = fetch_blob!(blobs_by_id, blob_id)
-            source_path = Path.join(staging_root, relative_path)
+            source_path = Path.join(staging_root, blob.id)
             File.mkdir_p!(Path.dirname(source_path))
 
             case BlobIO.download_to_path(blob, source_path) do
