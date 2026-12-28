@@ -814,9 +814,9 @@ defmodule Operately.Support.Features.GoalSteps do
   end
 
   step :assert_goal_deleted, ctx do
-    attempts(ctx, 3, fn ->
-      assert Operately.Repo.reload(ctx.goal) == nil
-    end)
+    ctx = UI.assert_location(ctx, Paths.space_work_map_path(ctx.company, ctx.product) <> "?tab=goals")
+    assert Operately.Repo.reload(ctx.goal) == nil
+    ctx
   end
 
   #
