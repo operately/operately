@@ -62,6 +62,14 @@ defmodule Operately.AccountRestrictions do
     end
   end
 
+  def count_admin_denial(account) do
+    config = Application.fetch_env!(:operately, :admin_denial_limit)
+
+    RateLimit.signal_once(:admin_denied, config, account.id, fn id ->
+      record(account, :admin_denied, id, config.limit)
+    end)
+  end
+
   @doc "Counts a normalized API path after an authenticated request returns 400 or 404."
   def count_failed_path(account, path) do
     count_failed_path(account, path, Application.fetch_env!(:operately, :distinct_failure_limit), nil)

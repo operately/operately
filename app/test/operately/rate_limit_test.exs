@@ -3,6 +3,15 @@ defmodule Operately.RateLimitTest do
 
   alias Operately.RateLimit
 
+  test "a flag retries with the same signal until recorded, then stays quiet for the window" do
+    account = Ecto.UUID.generate()
+    config = %{limit: 1, period_seconds: 300}
+
+    assert {:error, signal} = RateLimit.signal_once(:denials, config, account, fn id -> {:error, id} end)
+    assert {:ok, ^signal} = RateLimit.signal_once(:denials, config, account, fn id -> {:ok, id} end)
+    assert :ok = RateLimit.signal_once(:denials, config, account, fn _ -> flunk("already recorded") end)
+  end
+
   test "distinct values expire with their window" do
     config = %{limit: 2, period_seconds: 1}
     account = Ecto.UUID.generate()
