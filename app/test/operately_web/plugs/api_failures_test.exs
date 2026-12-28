@@ -1,6 +1,8 @@
 defmodule OperatelyWeb.Plugs.ApiFailuresTest do
   use OperatelyWeb.ConnCase
 
+  import Mock
+
   alias Operately.{AccountRestrictions, People, Repo}
   alias Operately.Support.Factory
 
@@ -40,15 +42,34 @@ defmodule OperatelyWeb.Plugs.ApiFailuresTest do
     set_limit(2)
 
     short_id = Operately.ShortUuid.encode!("e29990a5-c8d3-4cc8-9a42-47683bea7cb6")
+    shorter_id = Operately.ShortUuid.encode!("00010000-0000-4000-8000-000000000000")
 
-    for id <- ["123", "456", Ecto.UUID.generate(), short_id, "project-#{short_id}", "0abc", "%31%32%33"] do
+    for id <- ["123", "456", Ecto.UUID.generate(), short_id, "project-#{shorter_id}", "0abc", "%31%32%33"] do
       assert get(ctx.browser, "/api/v2/projects/#{id}?page=#{id}").status == 404
     end
 
     assert get(ctx.browser, "/api/v2/projects/123?different=true").status == 404
     refute AccountRestrictions.current(ctx.account)
-    assert get(ctx.browser, "/api/v2/projects/other_operation").status == 404
+    assert get(ctx.browser, "/api/v2/projects/unknownoperationnumber").status == 404
     assert AccountRestrictions.current(ctx.account).action == :restricted
+  end
+
+  test "embedded images cannot cause a viewer to be restricted", ctx do
+    set_limit(1)
+    image = put_req_header(ctx.browser, "sec-fetch-dest", "image")
+    assert get(image, "/api/v2/unknown/blobs/#{ctx.creator.id}").status == 400
+    refute AccountRestrictions.current(ctx.account)
+
+    fetch = put_req_header(ctx.browser, "sec-fetch-dest", "empty")
+    assert get(fetch, "/api/v2/unknown").status == 404
+    assert AccountRestrictions.current(ctx.account).action == :restricted
+  end
+
+  @tag capture_log: true
+  test "a database outage while recording preserves the API failure", ctx do
+    with_mock AccountRestrictions, [:passthrough], count_failed_path: fn _, _ -> raise DBConnection.ConnectionError, message: "unavailable" end do
+      assert get(ctx.browser, "/api/v2/missing").status == 404
+    end
   end
 
   test "ignores unrelated responses and starts a new window after an admin restores access", ctx do
