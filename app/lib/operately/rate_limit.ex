@@ -59,6 +59,15 @@ defmodule Operately.RateLimit do
     GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit, period, released_signal})
   end
 
+  @doc """
+  Returns a stable signal on the Nth distinct value in a fixed window.
+  Only fixed-size digests are retained, and the signal replaces the full set.
+  """
+  def check_distinct(rule, %{limit: limit, period_seconds: period}, subject, value, released_signal \\ nil) do
+    digest = :crypto.hash(:sha256, value)
+    GenServer.call(__MODULE__, {:distinct, {rule, subject}, limit, period, digest, released_signal})
+  end
+
   def clear do
     GenServer.call(__MODULE__, :clear)
   end
@@ -105,6 +114,24 @@ defmodule Operately.RateLimit do
     {:reply, result, state}
   end
 
+  def handle_call({:distinct, bucket, limit, period, digest, released_signal}, _from, state) do
+    now = now()
+
+    result =
+      case current_bucket(bucket, period, now) do
+        {:current, _, {:reached, id}} when id != released_signal ->
+          {:reached, id}
+
+        {:current, start, %MapSet{} = values} ->
+          add_distinct(bucket, start, period, limit, values, digest)
+
+        _ ->
+          add_distinct(bucket, now, period, limit, MapSet.new(), digest)
+      end
+
+    {:reply, result, state}
+  end
+
   def handle_call(:clear, _from, state) do
     :ets.delete_all_objects(@table)
 
@@ -117,6 +144,19 @@ defmodule Operately.RateLimit do
     schedule_prune()
 
     {:noreply, state}
+  end
+
+  defp add_distinct(bucket, start, period, limit, values, digest) do
+    values = MapSet.put(values, digest)
+
+    if MapSet.size(values) >= limit do
+      signal = {:reached, Ecto.UUID.generate()}
+      insert_bucket(bucket, start, signal, period)
+      signal
+    else
+      insert_bucket(bucket, start, values, period)
+      :ok
+    end
   end
 
   defp rejected_bucket(bucket_keys, limit, period_seconds, now) do
