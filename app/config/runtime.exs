@@ -27,6 +27,7 @@ default_ip_limit = if config_env() == :test, do: 100_000, else: 1_200
 config :operately, :trusted_proxies, Env.ip_list!("OPERATELY_TRUSTED_PROXIES")
 config :operately, :endpoint_ip_rate_limit, Env.rate_limit!("OPERATELY_IP_RATE_LIMIT_PER_MINUTE", default_ip_limit, keys: [:ip])
 config :operately, :account_rate_limit, Env.rate_limit!("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", 300)
+config :operately, :distinct_failure_limit, Env.rate_limit!("OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE", 50)
 
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")
