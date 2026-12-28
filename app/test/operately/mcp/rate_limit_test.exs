@@ -99,6 +99,7 @@ defmodule Operately.Mcp.RateLimitTest do
 
     assert :ok = RateLimit.check(:oauth_token, ip: @ip, client_id: "")
     assert {:error, _} = RateLimit.check(:oauth_token, ip: @ip, client_id: "")
+    assert :ok = RateLimit.check(:oauth_token, ip: "203.0.113.11", client_id: "")
   end
 
   test "resets the counter after the window expires" do
@@ -112,12 +113,16 @@ defmodule Operately.Mcp.RateLimitTest do
     assert :ok = RateLimit.check(:oauth_authorize, ip: @ip)
   end
 
-  test "returns :ok when rate limiting is disabled" do
+  test "disabling MCP limits does not disable other rules" do
     put_limits(oauth_authorize: %{limit: 1, period_seconds: 60, keys: [:ip]})
     Application.put_env(:operately, :mcp_rate_limits_enabled, false)
 
     assert :ok = RateLimit.check(:oauth_authorize, ip: @ip)
     assert :ok = RateLimit.check(:oauth_authorize, ip: @ip)
+
+    config = %{limit: 1, period_seconds: 60, keys: [:ip]}
+    assert :ok = Operately.RateLimit.check(:requests, config, ip: @ip)
+    assert {:error, _} = Operately.RateLimit.check(:requests, config, ip: @ip)
   end
 
   test "format_ip/1 stringifies tuple addresses" do
