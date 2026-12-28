@@ -5,6 +5,7 @@ import * as Pages from "@/components/Pages";
 import * as Paper from "@/components/PaperContainer";
 import * as React from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import { OperatelyLogo } from "@/components/OperatelyLogo";
 
@@ -20,7 +21,9 @@ export default { name: "LoginPage", loader: Pages.emptyLoader, Page } as PageMod
 function Page() {
   const { t } = useTranslation();
   const { mutateAsync: joinCompanyViaInviteLink } = Invitations.useJoinCompanyViaInviteLink();
-  const [error, setError] = React.useState<string | null>(null);
+  const { state } = useLocation();
+  const rateLimitMessage = t("Too many requests. Try again in a minute.");
+  const [error, setError] = React.useState<string | null>(state?.rateLimited ? rateLimitMessage : null);
   const inviteToken = React.useMemo(() => new URLSearchParams(window.location.search).get("invite_token"), []);
   const redirectTo = React.useMemo(() => getRedirectTo(), []);
 
@@ -38,9 +41,7 @@ function Page() {
       });
 
       if (res !== "success") {
-        setError(
-          res === "rate_limited" ? t("Too many requests. Try again in a minute.") : t("Invalid email or password"),
-        );
+        setError(res === "rate_limited" ? rateLimitMessage : t("Invalid email or password"));
         return;
       }
 

@@ -19,7 +19,7 @@ import {
 } from "@/features/auth/signupValidation";
 
 import { translationText } from "@/i18n";
-import { logIn } from "@/routes/auth";
+import { useLogInAfterSignup } from "@/features/auth/useLogInAfterSignup";
 import { navigateTo } from "@/utils/navigateTo";
 import { PageModule } from "@/routes/types";
 import { match } from "ts-pattern";
@@ -60,6 +60,7 @@ function Page() {
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const createEmailActivationCode = Accounts.useCreateEmailActivationCode();
   const createAccount = Accounts.useCreateAccount();
+  const logInAfterSignup = useLogInAfterSignup();
   const requestPending = React.useRef(false);
   const [resendState, setResendState] = React.useState<SignupCodeResend.Props["state"]>("idle");
   const [codeInputVersion, setCodeInputVersion] = React.useState(0);
@@ -200,7 +201,7 @@ function Page() {
           }
 
           if (window.appConfig.allowLoginWithEmail) {
-            await logIn(normalizeSignupEmail(form.values.email), form.values.password, { redirectTo });
+            await logInAfterSignup(normalizeSignupEmail(form.values.email), form.values.password, redirectTo);
           } else {
             navigateTo(`/log_in?redirect_to=${encodeURIComponent(redirectTo)}`);
           }

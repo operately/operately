@@ -23336,7 +23336,7 @@ msgid "Too many incorrect attempts. Request a new code to continue."
 msgstr ""
 
 #.frontend
-#: assets/js/pages/LoginPage/index.tsx:42
+#: assets/js/pages/LoginPage/index.tsx:25
 msgid "Too many requests. Try again in a minute."
 msgstr ""
 

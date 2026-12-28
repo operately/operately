@@ -39,6 +39,18 @@ defmodule OperatelyWeb.Plugs.IpRateLimitTest do
     assert %Plug.Conn.Unfetched{} = conn.body_params
   end
 
+  test "emits one rejection per blocked request with only the route category" do
+    event = [:operately, :endpoint, :ip_rate_limited]
+    ref = :telemetry_test.attach_event_handlers(self(), [event])
+    on_exit(fn -> :telemetry.detach(ref) end)
+
+    assert get(build_conn(), "/mcp").status == 401
+    assert get(build_conn(), "/cli-login/private-id/approve?token=secret").status == 429
+    assert_received {^event, ^ref, %{count: 1}, metadata}
+    assert metadata == %{route: :login}
+    refute_received {^event, ^ref, _, _}
+  end
+
   test "covers API, sign-in and admin routes, including encoded segments" do
     assert get(build_conn(), "/mcp").status == 401
 

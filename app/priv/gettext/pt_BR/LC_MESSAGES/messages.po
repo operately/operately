@@ -24510,7 +24510,7 @@ msgid "Too many incorrect attempts. Request a new code to continue."
 msgstr "Muitas tentativas incorretas. Solicite um novo código para continuar."
 
 #.frontend
-#: assets/js/pages/LoginPage/index.tsx:42
+#: assets/js/pages/LoginPage/index.tsx:25
 msgid "Too many requests. Try again in a minute."
 msgstr "Muitas solicitações. Tente novamente em um minuto."
 

@@ -71,6 +71,9 @@ defmodule OperatelyWeb.Plugs.IpRateLimit do
   defp normalize_ip(ip), do: ip
 
   defp deny(conn, route, seconds) do
+    # Early rejections never reach Plug.Telemetry. Keep the labels independent of user input.
+    :telemetry.execute([:operately, :endpoint, :ip_rate_limited], %{count: 1}, %{route: route})
+
     conn =
       cond do
         route in [:mcp, :discovery, :oauth_token, :oauth_register] ->
