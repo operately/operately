@@ -44,6 +44,21 @@ defmodule OperatelyWeb.Plugs.AccountAccessTest do
       assert Repo.get_by!(AccountRestrictions.Event, account_id: ctx.account.id, kind: :high_volume).count == 2
     end
 
+    @tag limit: 1
+    test "restoring access clears a concurrent threshold crossing on another instance", ctx do
+      assert :ok = AccountRestrictions.count_request(ctx.account)
+      assert :ok = AccountRestrictions.check_access(ctx.account)
+
+      # Another instance commits its own signal before the local request takes the lock.
+      {:ok, first} = AccountRestrictions.record(ctx.account, :high_volume, Ecto.UUID.generate(), 2)
+      assert {:error, {:rate_limited, _}} = AccountRestrictions.count_request(ctx.account)
+      assert AccountRestrictions.current(ctx.account).expires_at == first.expires_at
+
+      restore(ctx)
+      assert :ok = AccountRestrictions.count_request(ctx.account)
+      assert {:error, {:rate_limited, _}} = AccountRestrictions.count_request(ctx.account)
+    end
+
     @tag limit: 2
     test "valid tokens count even when route matching or input validation fails", ctx do
       {:ok, _, api_token} = People.create_api_token(ctx.creator)

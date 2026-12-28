@@ -48,11 +48,11 @@ defmodule Operately.AccountRestrictions do
   end
 
   defp throttle(account, config, id) do
-    # Requests can cross the limit concurrently, including on different instances.
-    # Keep the bucket saturated until the decision commits or the window expires.
+    # Each instance has its own signal ID. Remember every crossing on the active
+    # incident so a restore releases all those windows without extending the deadline.
     result =
       with_account_lock(account, [], fn now, restriction ->
-        restriction || record_signal(account, :high_volume, id, config.limit + 1, now)
+        record_signal(account, :high_volume, id, config.limit + 1, now, restriction)
       end)
 
     case result do
@@ -137,12 +137,12 @@ defmodule Operately.AccountRestrictions do
     end)
   end
 
-  defp record_signal(account, kind, id, count, now) do
+  defp record_signal(account, kind, id, count, now, active_restriction \\ nil) do
     if Repo.exists?(from e in Event, where: e.account_id == ^account.id and e.signal_id == ^id) do
-      :duplicate
+      active_restriction || :duplicate
     else
-      incident = automatic_incident(account, now)
-      escalate(incident, signal_action(incident, kind), now)
+      incident = active_restriction || automatic_incident(account, now)
+      unless active_restriction, do: escalate(incident, signal_action(incident, kind), now)
       log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
     end
   end
