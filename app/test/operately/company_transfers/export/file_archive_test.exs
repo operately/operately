@@ -49,6 +49,19 @@ defmodule Operately.CompanyTransfers.Export.FileArchiveTest do
     end
   end
 
+  @tag :tmp_dir
+  test "create!/3 leaves the manifest intact when an entry path is rejected", ctx do
+    ctx = Factory.add_blob(ctx, :blob)
+    json_path = Path.join(ctx.tmp_dir, "data.json")
+    zip_path = Path.join(ctx.tmp_dir, "export.zip")
+    File.write!(json_path, "{}")
+
+    files = [%{"blob_id" => ctx.blob.id, "path" => "../data.json"}]
+    assert_raise ArgumentError, fn -> FileArchive.create!(zip_path, json_path, files) end
+
+    assert File.read!(json_path) == "{}"
+  end
+
   test "create!/3 skips blobs whose storage file is missing", ctx do
     present_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id, size: byte_size("present content")})
     missing_blob = blob_fixture(%{company_id: ctx.company.id, author_id: ctx.creator.id})
