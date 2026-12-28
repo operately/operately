@@ -150,6 +150,12 @@ defmodule Operately.Support.Features.Projects.ProjectPageContentSteps do
     |> UI.refute_has(testid: "submit")
   end
 
+  step :wait_for_uploaded_file, ctx, filename do
+    attempts(ctx, 50, fn ->
+      assert Repo.get_by(Operately.ResourceHubs.File, author_id: ctx.creator.id, name: filename)
+    end)
+  end
+
   step :assert_uploaded_project_file, ctx do
     ctx = UI.assert_text(ctx, "README.md")
 
