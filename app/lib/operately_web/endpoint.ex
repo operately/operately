@@ -74,12 +74,13 @@ defmodule OperatelyWeb.Endpoint do
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
   plug OperatelyWeb.Plugs.HttpsRedirect
 
+  # Local uploads stream to disk. S3 uploads bypass this endpoint.
   plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart, :json],
+    parsers: [:urlencoded, {:multipart, length: 1_000_000, file_length: 256_000_000}, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library(),
     body_reader: {OperatelyWeb.RawBodyReader, :read_body, []},
-    length: 256_000_000 # 256MB limit for file uploads (only affects local storage; S3 uploads bypass the server)
+    length: 256_000_000
 
   plug Plug.MethodOverride
   plug Plug.Head
