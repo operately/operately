@@ -29,7 +29,10 @@ defmodule Operately.Env do
   end
 
   def rate_limit!(name, default, opts \\ []) do
-    Map.merge(Map.new(opts), %{limit: positive_integer!(name, default), period_seconds: 60})
+    opts
+    |> Map.new()
+    |> Map.put_new(:period_seconds, 60)
+    |> Map.put(:limit, positive_integer!(name, default))
   end
 
   def ip_list!(name) do

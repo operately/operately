@@ -56,7 +56,22 @@ defmodule Operately.RateLimit do
   access, without clearing a newer window.
   """
   def check_with_signal(rule, %{limit: limit, period_seconds: period}, subject, released_signal \\ nil) do
-    GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit, period, released_signal})
+    GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit + 1, period, released_signal})
+  end
+
+  @doc """
+  Records a signal on the Nth occurrence without blocking later requests.
+  Concurrent callers can get the same ID until persistence succeeds, so the
+  callback must be idempotent. It runs in the caller, outside the limiter.
+  """
+  def signal_once(rule, %{limit: limit, period_seconds: period}, subject, record) do
+    bucket = {rule, subject}
+
+    with {:exceeded, id} <- GenServer.call(__MODULE__, {:check_with_signal, bucket, limit, period, nil}),
+         {:ok, _} = result <- record.(id) do
+      GenServer.cast(__MODULE__, {:recorded, bucket, id})
+      result
+    end
   end
 
   @doc """
@@ -89,26 +104,22 @@ defmodule Operately.RateLimit do
     {:reply, result, state}
   end
 
-  def handle_call({:check_with_signal, bucket, limit, period, released_signal}, _from, state) do
+  def handle_call({:check_with_signal, bucket, threshold, period, released_signal}, _from, state) do
     now = now()
 
     result =
       case current_bucket(bucket, period, now) do
+        {:current, _, :recorded} ->
+          :ok
+
         {:current, _, {:exceeded, id}} when id != released_signal ->
           {:exceeded, id}
 
-        {:current, start, count} when is_integer(count) and count >= limit ->
-          signal = {:exceeded, Ecto.UUID.generate()}
-          insert_bucket(bucket, start, signal, period)
-          signal
-
         {:current, start, count} when is_integer(count) ->
-          insert_bucket(bucket, start, count + 1, period)
-          :ok
+          count_for_signal(bucket, start, period, threshold, count + 1)
 
         _ ->
-          insert_bucket(bucket, now, 1, period)
-          :ok
+          count_for_signal(bucket, now, period, threshold, 1)
       end
 
     {:reply, result, state}
@@ -139,11 +150,33 @@ defmodule Operately.RateLimit do
   end
 
   @impl GenServer
+  def handle_cast({:recorded, bucket, id}, state) do
+    # A delayed acknowledgement must not silence a newer window.
+    case :ets.lookup(@table, bucket) do
+      [{^bucket, _, {:exceeded, ^id}, _}] -> :ets.update_element(@table, bucket, {3, :recorded})
+      _ -> :ok
+    end
+
+    {:noreply, state}
+  end
+
+  @impl GenServer
   def handle_info(:prune_expired, state) do
     prune_expired()
     schedule_prune()
 
     {:noreply, state}
+  end
+
+  defp count_for_signal(bucket, start, period, threshold, count) do
+    if count >= threshold do
+      signal = {:exceeded, Ecto.UUID.generate()}
+      insert_bucket(bucket, start, signal, period)
+      signal
+    else
+      insert_bucket(bucket, start, count, period)
+      :ok
+    end
   end
 
   defp add_distinct(bucket, start, period, limit, values, digest) do

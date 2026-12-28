@@ -9,12 +9,28 @@ defmodule OperatelyWeb.Plugs.ApiFailures do
   def track(conn, account_id) do
     register_before_send(conn, fn
       %{status: status, assigns: %{current_account: %{id: ^account_id} = account}} = conn when status in [400, 404] ->
-        if attributable?(conn), do: count_failure(account, conn.request_path)
+        record_failure(conn, fn -> count_failure(account, conn.request_path) end)
         conn
 
       conn ->
         conn
     end)
+  end
+
+  def admin_denied(%{assigns: %{current_account: %{} = account}} = conn) do
+    record_failure(conn, fn -> AccountRestrictions.count_admin_denial(account) end)
+  end
+
+  def admin_denied(_conn), do: :ok
+
+  defp record_failure(conn, record) do
+    if attributable?(conn), do: record.()
+  rescue
+    error in [DBConnection.ConnectionError, Postgrex.Error] ->
+      Logger.warning("Could not record API failure (#{inspect(error.__struct__)})")
+  catch
+    :exit, {_, {GenServer, :call, _}} ->
+      Logger.warning("Could not record API failure because the limiter is unavailable")
   end
 
   # A rendered image or frame can send the viewer's cookies without the viewer
@@ -37,12 +53,6 @@ defmodule OperatelyWeb.Plugs.ApiFailures do
       ["admin", "api" | _] -> AccountRestrictions.count_failed_path(account, normalize(segments))
       _ -> :ok
     end
-  rescue
-    error in [DBConnection.ConnectionError, Postgrex.Error] ->
-      Logger.warning("Could not record API failure (#{inspect(error.__struct__)})")
-  catch
-    :exit, {_, {GenServer, :call, _}} ->
-      Logger.warning("Could not record API failure because the limiter is unavailable")
   end
 
   defp normalize(segments), do: Enum.map_join(segments, "/", &normalize_segment/1)

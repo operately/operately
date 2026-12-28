@@ -6,7 +6,7 @@ defmodule Operately.RuntimeConfigTest do
     OPERATELY_ANALYTICS_COOKIE_DOMAIN OPERATELY_HOST OPERATELY_URL_SCHEME OPERATELY_URL_PORT
     PORT DATABASE_URL SECRET_KEY_BASE CERT_AUTO_RENEW DB_TIMEOUT
     OPERATELY_IP_RATE_LIMIT_PER_MINUTE OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE
-    OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE OPERATELY_TRUSTED_PROXIES
+    OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES OPERATELY_TRUSTED_PROXIES
   )
 
   setup do
@@ -27,6 +27,7 @@ defmodule Operately.RuntimeConfigTest do
     assert runtime_config(:dev)[:endpoint_ip_rate_limit].limit == 1_200
     assert config[:account_rate_limit] == %{limit: 300, period_seconds: 60}
     assert config[:distinct_failure_limit] == %{limit: 50, period_seconds: 60}
+    assert config[:admin_denial_limit] == %{limit: 3, period_seconds: 300}
     assert config[:trusted_proxies] == []
   end
 
@@ -35,6 +36,7 @@ defmodule Operately.RuntimeConfigTest do
       "OPERATELY_IP_RATE_LIMIT_PER_MINUTE" => "500",
       "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE" => "100",
       "OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE" => "25",
+      "OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES" => "1",
       "OPERATELY_TRUSTED_PROXIES" => "::ffff:10.0.0.1, ::1"
     })
 
@@ -42,6 +44,7 @@ defmodule Operately.RuntimeConfigTest do
     assert config[:endpoint_ip_rate_limit] == %{limit: 500, period_seconds: 60, keys: [:ip]}
     assert config[:account_rate_limit] == %{limit: 100, period_seconds: 60}
     assert config[:distinct_failure_limit] == %{limit: 25, period_seconds: 60}
+    assert config[:admin_denial_limit] == %{limit: 1, period_seconds: 300}
     assert config[:trusted_proxies] == [{10, 0, 0, 1}, {0, 0, 0, 0, 0, 0, 0, 1}]
   end
 
@@ -50,6 +53,7 @@ defmodule Operately.RuntimeConfigTest do
       "OPERATELY_IP_RATE_LIMIT_PER_MINUTE" => "0",
       "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE" => "10s",
       "OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE" => "-1",
+      "OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES" => "0",
       "OPERATELY_TRUSTED_PROXIES" => "10.0.0.1,invalid"
     }
 
