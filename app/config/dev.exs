@@ -28,7 +28,7 @@ config :operately, OperatelyWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "NG6Cid5T5WyqaUYvwzHzGFvW60jJkZcqybaP3O0p8H8cj42PsBULkelzFZFhY7oj",
   watchers: [
-    npm: ["run", "dev", cd: Path.expand("../assets", __DIR__)],
+    node: ["node_modules/.bin/vite", cd: Path.expand("..", __DIR__)],
     tailwind: {Tailwind, :install_and_run, [:default, ~w(--watch)]}
   ]
 
@@ -55,9 +55,13 @@ config :operately, OperatelyWeb.Endpoint,
 # configured to run both http and https servers on
 # different ports.
 
-# Watch static and templates for browser reloading.
+# Watch the source trees, including the parent of priv/static so a clean
+# build can recreate it. Don't recursively watch dependencies or _build.
+config :phoenix_live_reload, dirs: ["lib", "ee/lib", "config", "priv", "mix.exs", "mix.lock"]
+
 config :operately, OperatelyWeb.Endpoint,
   live_reload: [
+    debounce: 100,
     patterns: [
       ~r"priv/static/.*(js|css|png|jpeg|jpg|gif|svg)$",
       ~r"priv/gettext/.*(po)$",

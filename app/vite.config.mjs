@@ -87,7 +87,10 @@ export default defineConfig({
   server: {
     watch: {
       usePolling: false,
-      ignored: ["**/node_modules/**", "**/.git/**", "!../turboui/src/**"],
+      // Scope exclusions to this root. Imported TurboUI sources live outside it.
+      ignored: ["_build", "deps", "lib", "priv", "test", "testreports", "tmp", "ee/lib", "ee/test"].map((dir) =>
+        path.resolve(__dirname, dir),
+      ),
     },
     ...remoteDevServer,
     port: 4005,

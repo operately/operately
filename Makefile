@@ -74,7 +74,8 @@ dev.build:
 	./devenv bash -c "cd app && mix deps.get"
 	./devenv bash -c "cd app && mix compile"
 	$(MAKE) app.node_modules
-	$(MAKE) turboui.build
+	# Vite, Jest and TypeScript use TurboUI source directly.
+	$(MAKE) turboui.node_modules
 	$(MAKE) dev.db.create
 	$(MAKE) test.db.create
 	$(MAKE) dev.db.migrate
@@ -83,7 +84,8 @@ dev.build:
 dev.server:
 	./devenv bash -c "scripts/kill_vite_servers.sh" # prevent multiple vite servers running
 	./devenv bash -c "cd app && mix local.hex --force --if-missing && mix local.rebar --force --if-missing"
-	./devenv bash -c "cd app && iex -S mix phx.server"
+	# Let idle schedulers sleep between requests in each worktree.
+	./devenv bash -c 'cd app && iex --erl "+sbwt none +sbwtdcpu none +sbwtdio none" -S mix phx.server'
 
 turboui.storybook:
 	$(MAKE) turboui.node_modules

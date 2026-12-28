@@ -37,8 +37,28 @@ defmodule OperatelyWeb.Endpoint do
   if code_reloading? do
     socket "/phoenix/live_reload/socket", Phoenix.LiveReloader.Socket
     plug Phoenix.LiveReloader
-    plug Phoenix.CodeReloader
-    plug Phoenix.Ecto.CheckRepoStatus, otp_app: :operately
+    plug :dev_checks
+
+    defp dev_checks(conn, _) do
+      OperatelyWeb.DevChecks.run(conn, &reload_and_check_repo/1)
+    rescue
+      # A socket can trigger a reload while the checks module itself is being compiled.
+      error in UndefinedFunctionError ->
+        case error do
+          %{module: OperatelyWeb.DevChecks, function: :run, arity: 2} -> reload_and_check_repo(conn)
+          _ -> reraise error, __STACKTRACE__
+        end
+    end
+
+    defp reload_and_check_repo(conn) do
+      conn = Phoenix.CodeReloader.call(conn, Phoenix.CodeReloader.init([]))
+
+      if conn.halted do
+        conn
+      else
+        Phoenix.Ecto.CheckRepoStatus.call(conn, Phoenix.Ecto.CheckRepoStatus.init(otp_app: :operately))
+      end
+    end
   end
 
   plug Plug.RequestId
