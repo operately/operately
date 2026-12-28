@@ -10,7 +10,7 @@ defmodule Operately.Application do
     children = [
       OperatelyWeb.Telemetry,
       Operately.Repo,
-      Operately.Mcp.RateLimit,
+      Operately.RateLimit,
       Operately.ProductReleases.Cache,
       {Oban, Application.fetch_env!(:operately, Oban)},
       {Finch, name: Operately.Finch},
