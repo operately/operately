@@ -39,6 +39,31 @@ defmodule OperatelyWeb.McpControllerTest do
     %{account: account, company: company, client: client}
   end
 
+  test "OAuth, MCP and web requests share the account limit and a denied refresh can be retried", ctx do
+    previous = Application.fetch_env!(:operately, :account_rate_limit)
+    Application.put_env(:operately, :account_rate_limit, %{previous | limit: 5})
+    on_exit(fn -> Application.put_env(:operately, :account_rate_limit, previous) end)
+
+    # Consent GET, consent POST and code exchange use the first three requests.
+    tokens = authorize_and_issue_tokens(ctx.account, ctx.company, ctx.client)
+    assert {%{status: 200}, _} = initialize_session(tokens.access_token)
+    assert get(log_in_account(build_conn(), ctx.account), "/api/v2/companies/list").status == 200
+
+    refresh = %{
+      "grant_type" => "refresh_token",
+      "client_id" => ctx.client.client_id,
+      "resource" => Mcp.canonical_resource_uri(),
+      "refresh_token" => tokens.refresh_token
+    }
+
+    assert post(build_conn(), "/oauth/token", refresh).status == 429
+    assert {%{status: 429}, _} = initialize_session(tokens.access_token)
+
+    incident = Operately.AccountRestrictions.current(ctx.account)
+    incident |> Ecto.Changeset.change(expires_at: DateTime.utc_now()) |> Operately.Repo.update!()
+    assert post(build_conn(), "/oauth/token", refresh).status == 200
+  end
+
   test "throttling preserves MCP credentials and suspension closes the session", ctx do
     tokens = authorize_and_issue_tokens(ctx.account, ctx.company, ctx.client)
     {_, session_id} = initialize_session(tokens.access_token)

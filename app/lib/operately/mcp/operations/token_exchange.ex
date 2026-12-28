@@ -1,6 +1,7 @@
 defmodule Operately.Mcp.Operations.TokenExchange do
   import Ecto.Query, warn: false
 
+  alias Operately.AccountRestrictions
   alias Operately.Mcp.Operations.Grant, as: GrantOps
   alias Operately.Mcp.{AccessToken, AuthorizationCode, Grant, RefreshToken, Resources, Token}
   alias Operately.Repo
@@ -76,7 +77,7 @@ defmodule Operately.Mcp.Operations.TokenExchange do
   defp verify_pkce(_, _), do: {:error, :invalid_grant}
 
   defp lock_account!(grant) do
-    case Operately.AccountRestrictions.lock_access(grant.account) do
+    case AccountRestrictions.lock_access(grant.account) do
       {:ok, _} -> :ok
       {:error, :forbidden} -> Repo.rollback(:invalid_grant)
       {:error, reason} -> Repo.rollback(reason)
@@ -100,17 +101,15 @@ defmodule Operately.Mcp.Operations.TokenExchange do
         Repo.rollback(:invalid_grant)
       end
 
-      code
-      |> AuthorizationCode.changeset(%{consumed_at: Token.now()})
-      |> Repo.update!()
+      with :ok <- AccountRestrictions.count_request(code.grant.account) do
+        code
+        |> AuthorizationCode.changeset(%{consumed_at: Token.now()})
+        |> Repo.update!()
 
-      issue_tokens!(code.grant, code.scopes, code.resource, nil)
+        issue_tokens!(code.grant, code.scopes, code.resource, nil)
+      end
     end)
-    |> case do
-      {:ok, tokens} -> {:ok, tokens}
-      {:error, reason} -> {:error, reason}
-      {:error, _step, reason, _changes} -> {:error, reason}
-    end
+    |> exchange_result()
   end
 
   # Reuse of a rotated refresh token revokes the grant family (RFC 9700).
@@ -135,22 +134,19 @@ defmodule Operately.Mcp.Operations.TokenExchange do
 
           refresh_token.used_at ->
             GrantOps.revoke_grant_lineage(refresh_token.grant, Token.now(), true)
-            {:replay, :invalid_grant}
+            {:error, :invalid_grant}
 
           Token.expired?(refresh_token.expires_at) ->
             Repo.rollback(:invalid_grant)
 
           true ->
-            rotate_unused_refresh_token!(refresh_token)
+            with :ok <- AccountRestrictions.count_request(refresh_token.grant.account) do
+              rotate_unused_refresh_token!(refresh_token)
+            end
         end
       end)
 
-    case result do
-      {:ok, {:replay, :invalid_grant}} -> {:error, :invalid_grant}
-      {:ok, tokens} -> {:ok, tokens}
-      {:error, reason} -> {:error, reason}
-      {:error, _step, reason, _changes} -> {:error, reason}
-    end
+    exchange_result(result)
   rescue
     error in Ecto.ConstraintError ->
       if error.constraint == "mcp_refresh_tokens_previous_token_id_index" do
@@ -159,6 +155,10 @@ defmodule Operately.Mcp.Operations.TokenExchange do
         reraise error, __STACKTRACE__
       end
   end
+
+  # Replay revocations and volume throttles must commit even though issuance failed.
+  defp exchange_result({:ok, {:error, reason}}), do: {:error, reason}
+  defp exchange_result(result), do: result
 
   defp rotate_unused_refresh_token!(%RefreshToken{} = refresh_token) do
     now = Token.now()

@@ -52,10 +52,14 @@ defmodule OperatelyWeb.Api.Plugs.RequireCliAuthSession do
     end
   end
 
-  defp maybe_assign_account(conn, %{account: %{} = account}) do
+  defp maybe_assign_account(conn, %{account: %{} = account} = session) do
+    # The API pipeline already counted the browser session, if present.
+    already_counted = conn.assigns[:current_account] && conn.assigns.current_account.id == account.id
+    active = session.status == :authenticated and not CliAuthSession.expired?(session)
+
     conn
     |> assign(:current_account, account)
-    |> OperatelyWeb.Plugs.AccountAccess.call([])
+    |> OperatelyWeb.Plugs.AccountAccess.call(count_request: active && !already_counted)
   end
 
   defp maybe_assign_account(conn, _session), do: conn
