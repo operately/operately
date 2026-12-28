@@ -14,6 +14,7 @@ defmodule OperatelyEE.AdminApi.Plugs.RequireSiteAdmin do
         assign(conn, :locale, language)
 
       true ->
+        OperatelyWeb.Plugs.ApiFailures.admin_denied(conn)
         conn |> send_resp(401, "Unauthorized") |> halt()
     end
   end

@@ -49,6 +49,7 @@ defmodule OperatelyEE.Controllers.SupportSessionController do
     if Operately.People.Account.is_site_admin?(conn.assigns.current_account) do
       conn
     else
+      OperatelyWeb.Plugs.ApiFailures.admin_denied(conn)
       conn |> put_status(:forbidden) |> json(%{error: "Admin access required"}) |> halt()
     end
   end
