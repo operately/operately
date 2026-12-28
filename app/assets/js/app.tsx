@@ -24,6 +24,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import Api from "@/api";
 import { startAnalytics } from "@/analytics";
 import AdminApi from "@/ee/admin_api";
+import { ADMIN_API_BASE_PATH } from "@/ee/admin_api/queryClient";
 import "./i18n";
 
 import "@/api/socket";
@@ -42,7 +43,7 @@ import { DesktopLinkLandingPage, trackDesktopLinkLandingPage } from "@/features/
 if (window.appConfig.environment === "dev") teardownApplication();
 
 Api.default.setBasePath("/api/v2");
-AdminApi.default.setBasePath("/admin/api/v1");
+AdminApi.default.setBasePath(ADMIN_API_BASE_PATH);
 
 Signals.init();
 
