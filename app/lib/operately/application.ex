@@ -23,6 +23,8 @@ defmodule Operately.Application do
       OperatelyWeb.Endpoint
     ]
 
+    children = dev_children() ++ children
+
     :ok = Oban.Telemetry.attach_default_logger()
     :ok = Operately.Observability.setup()
 
@@ -35,6 +37,21 @@ defmodule Operately.Application do
     # for other strategies and supported options
     opts = [strategy: :one_for_one, name: Operately.Supervisor]
     Supervisor.start_link(children, opts)
+  end
+
+  if Application.compile_env(:operately, [OperatelyWeb.Endpoint, :code_reloader], false) do
+    defp dev_children do
+      [{OperatelyWeb.DevChecks, &subscribe_to_edits/0}]
+    end
+
+    defp subscribe_to_edits do
+      if monitor = Process.whereis(:phoenix_live_reload_file_monitor) do
+        :ok = FileSystem.subscribe(monitor)
+        monitor
+      end
+    end
+  else
+    defp dev_children, do: []
   end
 
   # Tell Phoenix to update the endpoint configuration

@@ -58,14 +58,13 @@ docker compose version  # Should show Docker Compose v2.0+
 make --version     # Should show GNU Make 4.0+
 
 # Full development environment setup
-make dev.build     # NEVER CANCEL: Takes 15-25 minutes, includes Docker pulls, Elixir deps, npm install, turboui build, database setup. Set timeout to 40+ minutes.
+make dev.build     # NEVER CANCEL: Includes Docker pulls, Elixir deps, app and TurboUI npm dependencies, database setup. Set timeout to 40+ minutes.
 ```
 
 **CRITICAL TIMING**: The `make dev.build` command performs the following steps in sequence:
 - Docker container setup and pulls: 2-5 minutes
 - Elixir dependencies (mix deps.get): 3-8 minutes  
-- Node.js dependencies (npm install): 5-10 minutes
-- TurboUI component library build: 2-5 minutes
+- App and TurboUI dependencies (npm ci): 5-10 minutes
 - Database creation and migrations: 1-3 minutes
 
 ### Run the Application
@@ -159,7 +158,7 @@ make test.pr.name           # Pull request naming validation
   
 Makefile                # Build automation (60+ targets)
 ./devenv                # Docker development wrapper script
-docker-compose.yml      # Development services (app, database, s3mock)
+docker-compose.yml      # Development services (app, database, optional s3mock)
 .env                    # Environment variables (auto-generated)
 ```
 
@@ -327,7 +326,7 @@ make turboui.storybook  # Start Storybook at http://localhost:4020
 
 ### Docker Environment Management
 ```bash
-./devenv up             # Start all containers (database, app, s3mock)
+./devenv up             # Start services, including s3mock for S3 worktrees and CI
 ./devenv down           # Stop and remove all containers  
 ./devenv shell          # Open bash shell in app container
 ./devenv bash -c "command"  # Run command in app container
