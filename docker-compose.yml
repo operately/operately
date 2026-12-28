@@ -1,6 +1,7 @@
 services:
   app:
     image: operately/operately-dev:latest
+    init: true
     user: ${USER_ID}:${GROUP_ID}
     shm_size: 1g
     working_dir: /home/dev/app
@@ -18,7 +19,6 @@ services:
       - "127.0.0.1:${PORT_ACME_TEST}:${PORT_ACME_TEST}"                                   # acme server for test environment
     depends_on:
       - db
-      - s3mock
       - mailhog
     environment:
       - DB_HOST=db
@@ -78,6 +78,7 @@ services:
 
   s3mock:
     image: adobe/s3mock:3.9.1
+    profiles: [s3, ci]
     environment:
       - debug=true
       - retainFilesOnExit=true

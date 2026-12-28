@@ -63,14 +63,17 @@ FIRST_ARG=$1
 # Profile:
 # 
 # Determine if we are running in CI or locally and set the docker compose profile
-# accordingly. In CI, we want to run the "ci" profile which does not include services
-# like pgweb and mailhog. Locally, we want to run the "dev"
+# accordingly. Local file storage doesn't need a Java S3 emulator. Keep it
+# available for S3 worktrees and include it during cleanup after config changes.
 #
 
 if [ "$CI" = "true" ]; then
-  PROFILE="ci"
+  profiles=(--profile ci)
 else
-  PROFILE="dev"
+  profiles=(--profile dev)
+  if grep -Eq "^[[:space:]]*(export[[:space:]]+)?OPERATELY_STORAGE_(S3_HOST[[:space:]]*=|TYPE[[:space:]]*=[[:space:]]*['\"]?s3)" .env 2>/dev/null; then
+    profiles+=(--profile s3)
+  fi
 fi
 
 #
@@ -136,20 +139,20 @@ export DEV_BIND_HOST=${DEV_BIND_HOST:-127.0.0.1}
 if [ "$FIRST_ARG" = "shell" ]; then
   docker compose exec app bash
 elif [ "$FIRST_ARG" = "up" ]; then
-  docker compose --profile ${PROFILE} up -d
+  docker compose "${profiles[@]}" up -d
   docker compose exec -u root app sh -c "addgroup -g $GROUP_ID usergroup 2>/dev/null || true"
   docker compose exec -u root app sh -c "adduser -D -u $USER_ID -G usergroup -s /bin/bash dev 2>/dev/null || true"
   docker compose exec -u dev app sh -c "echo \"export PS1='\w $ '\" >> /home/dev/.bashrc"
   docker compose exec -u dev app sh -c "echo \"export PS1='\w $ '\" >> /home/dev/.bash_profile"
 elif [ "$FIRST_ARG" = "stop" ]; then
-  docker compose --profile ${PROFILE} stop
+  docker compose "${profiles[@]}" --profile s3 stop
 elif [ "$FIRST_ARG" = "down" ]; then
-  docker compose --profile ${PROFILE} down
+  docker compose "${profiles[@]}" --profile s3 down
 elif [ "$FIRST_ARG" = "restart" ]; then
-  docker compose --profile ${PROFILE} down && docker compose --profile ${PROFILE} up -d --force-recreate
+  docker compose "${profiles[@]}" --profile s3 down && docker compose "${profiles[@]}" up -d --force-recreate
 elif [ "$FIRST_ARG" = "teardown" ]; then
   echo "Stopping containers and removing volumes..."
-  docker compose --profile ${PROFILE} down --volumes --remove-orphans
+  docker compose "${profiles[@]}" --profile s3 down --volumes --remove-orphans
 
   echo "Removing generated directories..."
   CLEANUP_PATHS=("locals3root" "media" "screenshots" "tmp")

@@ -50,7 +50,7 @@ This will tell docker-compose to run the services on the following ports:
 | Screenshot server    | 4004      | 4104                                  |
 | Vite dev server      | 4005      | 4105                                  |
 | pgweb                | 4006      | 4106                                  |
-| S3 mock              | 4007      | 4107                                  |
+| S3 mock (optional)   | 4007      | 4107                                  |
 | Mailhog UI           | 4008      | 4108                                  |
 | ACME (dev)           | 4009      | 4109                                  |
 | ACME (test)          | 4010      | 4110                                  |
@@ -59,7 +59,7 @@ If you add more worktrees, continue incrementing the offset (e.g. `PORT_OFFSET=4
 
 Warning: Port 5000 will not work on MacOS, used by AirPlay.
 
-## 3. Build and Run
+## 4. Build and run
 
 With the offset configured, run the server in the worktree:
 
@@ -68,9 +68,29 @@ make dev.build
 make dev.server
 ```
 
-These commands build Docker images, install dependencies, and start server bound to the
-adjusted ports.
+Vite, TypeScript and Jest use TurboUI source directly. Run `make turboui.build`
+separately if you need the distributable package.
 
-## 4. Start a dedicated VS Code Instance
+## 5. Keep worktrees lightweight
+
+Local uploads use the filesystem by default. The S3 emulator starts when
+`.env` sets `OPERATELY_STORAGE_TYPE=s3` or defines `OPERATELY_STORAGE_S3_HOST`.
+To apply changes to an existing stack, run `./devenv down`, `./devenv up`
+and `make dev.server` in that worktree. This preserves its database and uploads.
+
+Phoenix checks for recompilation and pending migrations on the first request
+after an edit. It reuses successful checks for up to five seconds to reduce
+filesystem traffic. If Docker misses an edit, refresh after five seconds.
+If Phoenix detects that the file monitor stopped, it checks every request
+until you restart the dev server. If edits repeatedly take five seconds to
+appear, restart the dev server to restore file notifications.
+
+When running several builds or test suites at once, you can limit the number
+of Erlang schedulers per worktree by setting `ERL_AFLAGS=+S 4:4` in its `.env`
+and recreating the containers. This can slow down individual builds.
+Use `./devenv stop` to free memory in unused worktrees and `./devenv up`
+followed by `make dev.server` to resume.
+
+## 6. Start a dedicated VS Code Instance
 
 Start a dedicated VS Code instance for every worktree, and use the LLM in that directory.
