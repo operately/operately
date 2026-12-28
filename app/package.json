@@ -21,7 +21,7 @@
     "turboui": "file:../turboui"
   },
   "devDependencies": {
-    "@swc/core": "^1.15.43",
+    "@swc/core": "^1.16.32",
     "@swc/jest": "^0.2.39",
     "@types/jest": "30.0.0",
     "@types/nprogress": "^0.2.0",
