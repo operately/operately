@@ -9,6 +9,7 @@ defmodule Operately.AccountRestrictions do
 
   alias Operately.AccountRestrictions.{Event, Incident}
   alias Operately.People.Account
+  alias Operately.RateLimit
   alias Operately.Repo
 
   @blocking_actions [:suspended, :pending_review, :banned]
@@ -27,11 +28,39 @@ defmodule Operately.AccountRestrictions do
 
   def check_access(account) do
     now = DateTime.utc_now()
+    access_result(current(account, now), now)
+  end
 
-    case current(account, now) do
-      nil -> :ok
-      %Incident{action: action} when action in @blocking_actions -> {:error, :forbidden}
-      %Incident{expires_at: deadline} -> {:error, {:rate_limited, retry_after(deadline, now)}}
+  defp access_result(nil, _now), do: :ok
+  defp access_result(%{action: action}, _now) when action in @blocking_actions, do: {:error, :forbidden}
+  defp access_result(%{expires_at: deadline}, now), do: {:error, {:rate_limited, retry_after(deadline, now)}}
+
+  @doc "Counts one authenticated request after check_access/1 or lock_access/1 succeeds."
+  def count_request(account) do
+    config = Application.fetch_env!(:operately, :account_rate_limit)
+
+    case RateLimit.check(:account_requests, config, account_id: account.id) do
+      :ok -> :ok
+      {:error, _seconds} -> throttle(account, config.limit + 1)
+    end
+  end
+
+  defp throttle(account, count) do
+    # Concurrent requests can cross the limit before the first decision commits.
+    # Check again under the account lock so only one records the incident.
+    result =
+      with_account_lock(account, [], fn now, restriction ->
+        restriction || record_signal(account, :high_volume, Ecto.UUID.generate(), count, now)
+      end)
+
+    case result do
+      {:ok, restriction} ->
+        # A manual restore must not immediately trigger the same window again.
+        RateLimit.reset(:account_requests, :account_id, account.id)
+        access_result(restriction, DateTime.utc_now())
+
+      {:error, :not_found} ->
+        {:error, :forbidden}
     end
   end
 
@@ -99,7 +128,7 @@ defmodule Operately.AccountRestrictions do
   UUID on retries, including after expiry or administrative release.
   """
   def record(%Account{} = account, kind, signal_id, count, opts \\ []) when kind in @signals and is_integer(count) and count > 0 do
-    with_account_lock(account, opts, fn now ->
+    with_account_lock(account, opts, fn now, _restriction ->
       id =
         case Ecto.UUID.cast(signal_id) do
           {:ok, id} -> id
@@ -109,11 +138,15 @@ defmodule Operately.AccountRestrictions do
       if Repo.exists?(from e in Event, where: e.account_id == ^account.id and e.signal_id == ^id) do
         :duplicate
       else
-        incident = automatic_incident(account, now)
-        escalate(incident, signal_action(incident, kind), now)
-        log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
+        record_signal(account, kind, id, count, now)
       end
     end)
+  end
+
+  defp record_signal(account, kind, id, count, now) do
+    incident = automatic_incident(account, now)
+    escalate(incident, signal_action(incident, kind), now)
+    log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
   end
 
   @doc """
@@ -122,7 +155,7 @@ defmodule Operately.AccountRestrictions do
   administrator reviewed so a newer decision cannot be released by mistake.
   """
   def review(%Account{} = account, command, %Account{} = actor, reason, opts \\ []) do
-    with_account_lock(account, opts, fn now ->
+    with_account_lock(account, opts, fn now, _restriction ->
       unless Repo.exists?(from a in Account, where: a.id == ^actor.id and a.site_admin), do: Repo.rollback(:forbidden)
       unless is_binary(reason) and String.trim(reason) != "", do: Repo.rollback(:reason_required)
 
@@ -144,8 +177,9 @@ defmodule Operately.AccountRestrictions do
       Repo.transaction(fn ->
         target = lock_account(account.id) || Repo.rollback(:not_found)
         now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
-        was_blocked = match?(%Incident{action: action} when action in @blocking_actions, current(target, now))
-        event = fun.(now)
+        restriction = current(target, now)
+        was_blocked = match?(%Incident{action: action} when action in @blocking_actions, restriction)
+        event = fun.(now, restriction)
 
         if not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event) do
           {:ok, _} = Operately.People.Credentials.revoke(target)

@@ -42,6 +42,14 @@ if limit = System.get_env("OPERATELY_IP_RATE_LIMIT_PER_MINUTE") do
   end
 end
 
+case Integer.parse(System.get_env("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", "300")) do
+  {requests, ""} when requests > 0 ->
+    config :operately, :account_rate_limit, %{limit: requests, period_seconds: 60, keys: [:account_id]}
+
+  _ ->
+    raise "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE must be a positive integer"
+end
+
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")
 config :operately, :js_sentry_enabled, System.get_env("OPERATELY_JS_SENTRY_ENABLED") == "true"

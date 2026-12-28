@@ -50,6 +50,10 @@ defmodule Operately.RateLimit do
     |> to_string()
   end
 
+  def reset(rule, key, value) do
+    GenServer.call(__MODULE__, {:reset, {rule, key, value}})
+  end
+
   def clear do
     GenServer.call(__MODULE__, :clear)
   end
@@ -69,6 +73,11 @@ defmodule Operately.RateLimit do
       end
 
     {:reply, result, state}
+  end
+
+  def handle_call({:reset, bucket}, _from, state) do
+    :ets.delete(@table, bucket)
+    {:reply, :ok, state}
   end
 
   def handle_call(:clear, _from, state) do
