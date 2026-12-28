@@ -24,13 +24,23 @@ trusted_proxies =
   System.get_env("OPERATELY_TRUSTED_PROXIES", "")
   |> String.split(",", trim: true)
   |> Enum.map(fn address ->
-    case :inet.parse_strict_address(String.to_charlist(String.trim(address))) do
+    case OperatelyWeb.Plugs.IpRateLimit.parse_ip(address) do
       {:ok, ip} -> ip
       _ -> raise "OPERATELY_TRUSTED_PROXIES must be a comma-separated list of IP addresses"
     end
   end)
 
 config :operately, :trusted_proxies, trusted_proxies
+
+if limit = System.get_env("OPERATELY_IP_RATE_LIMIT_PER_MINUTE") do
+  case Integer.parse(limit) do
+    {requests, ""} when requests > 0 ->
+      config :operately, :endpoint_ip_rate_limit, %{limit: requests, period_seconds: 60, keys: [:ip]}
+
+    _ ->
+      raise "OPERATELY_IP_RATE_LIMIT_PER_MINUTE must be a positive integer"
+  end
+end
 
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")

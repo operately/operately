@@ -49,6 +49,22 @@ defmodule OperatelyWeb.Plugs.IpRateLimitTest do
     end
   end
 
+  test "rejects subscription handshakes before socket authentication" do
+    assert get(build_conn(), "/mcp").status == 401
+    conn = get(build_conn(), "/api/v2/subscriptions/websocket")
+    assert conn.status == 429
+    assert [_] = get_resp_header(conn, "retry-after")
+  end
+
+  test "public template clients can read the retry delay across origins" do
+    assert get(build_conn(), "/mcp").status == 401
+    conn = get(build_conn(), "/api/v2/curated_templates/list")
+    assert conn.status == 429
+    assert get_resp_header(conn, "access-control-allow-origin") == ["*"]
+    assert get_resp_header(conn, "access-control-expose-headers") == ["Retry-After"]
+    assert get_resp_header(conn, "cache-control") == ["no-store"]
+  end
+
   test "preserves MCP and OAuth error formats and exposes the retry delay to browser clients" do
     assert get(build_conn(), "/mcp").status == 401
 
@@ -89,6 +105,13 @@ defmodule OperatelyWeb.Plugs.IpRateLimitTest do
     assert request(@proxy, "203.0.113.1, 2001:db8::1, 10.0.0.2").status == 401
     assert request(@proxy, "203.0.113.2, 2001:db8::1, 10.0.0.2").status == 429
     assert request(@proxy, "2001:db8::2").status == 401
+  end
+
+  test "treats IPv4-mapped peers and forwarded addresses like their IPv4 equivalents" do
+    mapped_proxy = :inet.ipv4_mapped_ipv6_address(@proxy)
+    assert request(mapped_proxy, "::ffff:192.0.2.1, ::ffff:10.0.0.2").status == 401
+    assert request(@proxy, "192.0.2.1").status == 429
+    assert request(mapped_proxy, "192.0.2.2").status == 401
   end
 
   test "falls back to the peer when the proxy supplies no usable address" do

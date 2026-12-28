@@ -4,6 +4,7 @@ defmodule OperatelyWeb.Plugs.IpRateLimit do
   import Plug.Conn
 
   alias Operately.RateLimit
+  alias OperatelyWeb.Api.Plugs.PublicCuratedTemplateHeaders
   alias OperatelyWeb.Mcp.Plugs.{Cors, RateLimitOAuth, RateLimitToolsCall}
   alias OperatelyWeb.Plugs.AccountAccess
 
@@ -39,31 +40,50 @@ defmodule OperatelyWeb.Plugs.IpRateLimit do
 
   defp client_ip(conn) do
     trusted = Application.fetch_env!(:operately, :trusted_proxies)
+    peer = normalize_ip(conn.remote_ip)
 
-    with true <- conn.remote_ip in trusted,
+    with true <- peer in trusted,
          [forwarded] <- get_req_header(conn, "x-forwarded-for") do
       # Each proxy appends its peer. Anything before the first untrusted hop
       # could have been supplied by the client.
       forwarded
       |> String.split(",")
       |> Enum.reverse()
-      |> Enum.reduce_while(conn.remote_ip, fn address, _peer ->
-        case :inet.parse_strict_address(:binary.bin_to_list(String.trim(address))) do
+      |> Enum.reduce_while(peer, fn address, _peer ->
+        case parse_ip(address) do
           {:ok, ip} -> if ip in trusted, do: {:cont, ip}, else: {:halt, ip}
-          _ -> {:halt, conn.remote_ip}
+          _ -> {:halt, peer}
         end
       end)
     else
-      _ -> conn.remote_ip
+      _ -> peer
     end
   end
 
+  def parse_ip(address) do
+    with {:ok, ip} <- :inet.parse_strict_address(:binary.bin_to_list(String.trim(address))) do
+      {:ok, normalize_ip(ip)}
+    end
+  end
+
+  # The dual-stack production listener can report IPv4 peers as ::ffff:a.b.c.d.
+  defp normalize_ip({0, 0, 0, 0, 0, 0xFFFF, _, _} = ip), do: :inet.ipv4_mapped_ipv6_address(ip)
+  defp normalize_ip(ip), do: ip
+
   defp deny(conn, route, seconds) do
     conn =
-      if route in [:mcp, :discovery, :oauth_token, :oauth_register] do
-        conn |> Cors.put_cors_origin() |> put_resp_header("access-control-expose-headers", "Retry-After")
-      else
-        conn
+      cond do
+        route in [:mcp, :discovery, :oauth_token, :oauth_register] ->
+          conn |> Cors.put_cors_origin() |> put_resp_header("access-control-expose-headers", "Retry-After")
+
+        PublicCuratedTemplateHeaders.cors_request?(conn) ->
+          conn
+          |> put_resp_header("access-control-allow-origin", "*")
+          |> put_resp_header("access-control-expose-headers", "Retry-After")
+          |> put_resp_header("cache-control", "no-store")
+
+        true ->
+          conn
       end
 
     case route do
