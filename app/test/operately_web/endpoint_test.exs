@@ -10,6 +10,13 @@ defmodule OperatelyWeb.EndpointTest do
     Map.put(ctx, :conn, log_in_account(ctx.conn, ctx.account, ctx.company))
   end
 
+  test "multipart form fields cannot use the larger file upload allowance" do
+    conn = put_req_header(build_conn(), "content-type", "multipart/form-data; boundary=upload")
+    body = "--upload\r\nContent-Disposition: form-data; name=\"description\"\r\n\r\n" <> String.duplicate("a", 1_000_001) <> "\r\n--upload--\r\n"
+
+    assert_error_sent(413, fn -> put(conn, "/media/example", body) end)
+  end
+
   test "missing static assets return an empty, uncached 404" do
     conn = get(build_conn(), "/assets/missing-chunk.js")
 
