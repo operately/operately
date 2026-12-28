@@ -37,30 +37,28 @@ defmodule Operately.AccountRestrictions do
 
   @doc "Counts one authenticated request after check_access/1 or lock_access/1 succeeds."
   def count_request(account) do
-    config = Application.fetch_env!(:operately, :account_rate_limit)
+    count_request(account, Application.fetch_env!(:operately, :account_rate_limit), nil)
+  end
 
-    case RateLimit.check(:account_requests, config, account_id: account.id) do
+  defp count_request(account, config, released_signal) do
+    case RateLimit.check_with_signal(:account_requests, config, account.id, released_signal) do
       :ok -> :ok
-      {:error, _seconds} -> throttle(account, config.limit + 1)
+      {:exceeded, id} -> throttle(account, config, id)
     end
   end
 
-  defp throttle(account, count) do
-    # Concurrent requests can cross the limit before the first decision commits.
-    # Check again under the account lock so only one records the incident.
+  defp throttle(account, config, id) do
+    # Requests can cross the limit concurrently, including on different instances.
+    # Keep the bucket saturated until the decision commits or the window expires.
     result =
       with_account_lock(account, [], fn now, restriction ->
-        restriction || record_signal(account, :high_volume, Ecto.UUID.generate(), count, now)
+        restriction || record_signal(account, :high_volume, id, config.limit + 1, now)
       end)
 
     case result do
-      {:ok, restriction} ->
-        # A manual restore must not immediately trigger the same window again.
-        RateLimit.reset(:account_requests, :account_id, account.id)
-        access_result(restriction, DateTime.utc_now())
-
-      {:error, :not_found} ->
-        {:error, :forbidden}
+      {:ok, :duplicate} -> count_request(account, config, id)
+      {:ok, restriction} -> access_result(restriction, DateTime.utc_now())
+      {:error, :not_found} -> {:error, :forbidden}
     end
   end
 
@@ -135,18 +133,18 @@ defmodule Operately.AccountRestrictions do
           :error -> Repo.rollback(:invalid_signal_id)
         end
 
-      if Repo.exists?(from e in Event, where: e.account_id == ^account.id and e.signal_id == ^id) do
-        :duplicate
-      else
-        record_signal(account, kind, id, count, now)
-      end
+      record_signal(account, kind, id, count, now)
     end)
   end
 
   defp record_signal(account, kind, id, count, now) do
-    incident = automatic_incident(account, now)
-    escalate(incident, signal_action(incident, kind), now)
-    log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
+    if Repo.exists?(from e in Event, where: e.account_id == ^account.id and e.signal_id == ^id) do
+      :duplicate
+    else
+      incident = automatic_incident(account, now)
+      escalate(incident, signal_action(incident, kind), now)
+      log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
+    end
   end
 
   @doc """

@@ -50,8 +50,13 @@ defmodule Operately.RateLimit do
     |> to_string()
   end
 
-  def reset(rule, key, value) do
-    GenServer.call(__MODULE__, {:reset, {rule, key, value}})
+  @doc """
+  Counts one subject and returns the same signal UUID for all rejections in a
+  window. Pass the released signal to start fresh after an administrator restores
+  access, without clearing a newer window.
+  """
+  def check_with_signal(rule, %{limit: limit, period_seconds: period}, subject, released_signal \\ nil) do
+    GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit, period, released_signal})
   end
 
   def clear do
@@ -75,9 +80,29 @@ defmodule Operately.RateLimit do
     {:reply, result, state}
   end
 
-  def handle_call({:reset, bucket}, _from, state) do
-    :ets.delete(@table, bucket)
-    {:reply, :ok, state}
+  def handle_call({:check_with_signal, bucket, limit, period, released_signal}, _from, state) do
+    now = now()
+
+    result =
+      case current_bucket(bucket, period, now) do
+        {:current, _, {:exceeded, id}} when id != released_signal ->
+          {:exceeded, id}
+
+        {:current, start, count} when is_integer(count) and count >= limit ->
+          signal = {:exceeded, Ecto.UUID.generate()}
+          insert_bucket(bucket, start, signal, period)
+          signal
+
+        {:current, start, count} when is_integer(count) ->
+          insert_bucket(bucket, start, count + 1, period)
+          :ok
+
+        _ ->
+          insert_bucket(bucket, now, 1, period)
+          :ok
+      end
+
+    {:reply, result, state}
   end
 
   def handle_call(:clear, _from, state) do

@@ -19,8 +19,12 @@ defmodule TurboConnect.Api do
       use Plug.Builder
 
       plug Plug.Parsers, parsers: [:urlencoded, :json], json_decoder: Jason
-      plug TurboConnect.Plugs.Match, __MODULE__
-      plug TurboConnect.Plugs.ParseInputs
+
+      # APIs with token authentication can place these plugs after authentication.
+      unless unquote(Keyword.get(opts, :custom_request_pipeline, false)) do
+        plug TurboConnect.Plugs.Match, __MODULE__
+        plug TurboConnect.Plugs.ParseInputs
+      end
 
       def __default_source__, do: @turbo_connect_default_source
 

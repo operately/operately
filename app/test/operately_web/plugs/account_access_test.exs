@@ -33,6 +33,27 @@ defmodule OperatelyWeb.Plugs.AccountAccessTest do
       on_exit(fn -> Application.put_env(:operately, :account_rate_limit, previous) end)
     end
 
+    @tag limit: 1
+    test "requests that passed access checks together cannot slip past a concurrent throttle", ctx do
+      assert :ok = AccountRestrictions.count_request(ctx.account)
+      assert :ok = AccountRestrictions.check_access(ctx.account)
+      assert :ok = AccountRestrictions.check_access(ctx.account)
+
+      assert {:error, {:rate_limited, _}} = AccountRestrictions.count_request(ctx.account)
+      assert {:error, {:rate_limited, _}} = AccountRestrictions.count_request(ctx.account)
+      assert Repo.get_by!(AccountRestrictions.Event, account_id: ctx.account.id, kind: :high_volume).count == 2
+    end
+
+    @tag limit: 2
+    test "valid tokens count even when route matching or input validation fails", ctx do
+      {:ok, _, api_token} = People.create_api_token(ctx.creator)
+      {:ok, _, cli_token} = CliAuthSession.create_authenticated_session(ctx.account)
+
+      assert get(bearer(api_token), "/api/external/v1/people/unknown").status == 404
+      assert get(bearer(cli_token), "/api/v2/cli_auth/status", %{unknown: true}).status == 400
+      assert get(bearer(api_token), "/api/external/v1/people/another").status == 429
+    end
+
     @tag limit: 4
     test "shares one budget across web, CLI and another company's API token", ctx do
       ctx = Factory.add_company(ctx, :second, ctx.account)
@@ -79,6 +100,7 @@ defmodule OperatelyWeb.Plugs.AccountAccessTest do
       assert get(browser, "/api/v2/companies/list").status == 429
       restore(ctx)
       assert get(browser, "/api/v2/companies/list").status == 200
+      assert get(browser, "/api/v2/companies/list").status == 429
     end
   end
 

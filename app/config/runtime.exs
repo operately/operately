@@ -44,7 +44,7 @@ end
 
 case Integer.parse(System.get_env("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", "300")) do
   {requests, ""} when requests > 0 ->
-    config :operately, :account_rate_limit, %{limit: requests, period_seconds: 60, keys: [:account_id]}
+    config :operately, :account_rate_limit, %{limit: requests, period_seconds: 60}
 
   _ ->
     raise "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE must be a positive integer"
