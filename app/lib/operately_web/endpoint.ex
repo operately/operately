@@ -2,6 +2,15 @@ defmodule OperatelyWeb.Endpoint do
   use Sentry.PlugCapture
   use SiteEncrypt.Phoenix.Endpoint, otp_app: :operately
 
+  # Phoenix dispatches subscription WebSocket handshakes before ordinary
+  # endpoint plugs. Check the IP once, before either dispatch or body parsing.
+  def call(conn, opts) do
+    case OperatelyWeb.Plugs.IpRateLimit.call(conn, []) do
+      %{halted: true} = conn -> conn
+      conn -> super(conn, opts)
+    end
+  end
+
   # Allow running wallaby tests in parallel
   if sandbox = Application.compile_env(:operately, :sandbox) do
     IO.puts("Using sandbox: #{inspect(sandbox)}")

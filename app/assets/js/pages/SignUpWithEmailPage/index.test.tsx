@@ -4,7 +4,7 @@ import { TextEncoder } from "util";
 global.TextEncoder = TextEncoder;
 import { createRoot, Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router";
+import { MemoryRouter, useLocation } from "react-router";
 import Api from "@/api";
 import { waitFor } from "@/__tests__/renderHook";
 import { logIn } from "@/routes/auth";
@@ -26,6 +26,11 @@ let container: HTMLDivElement;
 let root: Root;
 let client: QueryClient;
 
+function CurrentLocation() {
+  const { pathname, search, state } = useLocation();
+  return <output data-rate-limited={state?.rateLimited}>{pathname + search}</output>;
+}
+
 beforeEach(async () => {
   window.appConfig = { ...window.appConfig, allowLoginWithEmail: true };
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -40,6 +45,7 @@ beforeEach(async () => {
     root.render(
       <QueryClientProvider client={client}>
         <MemoryRouter>
+          <CurrentLocation />
           <PageModule.Page />
         </MemoryRouter>
       </QueryClientProvider>,
@@ -99,6 +105,20 @@ test("after signup, disabled password login sends the user to sign in with the c
 
   expect(logIn).not.toHaveBeenCalled();
   expect(navigateTo).toHaveBeenCalledWith("/log_in?redirect_to=%2Fwelcome");
+});
+
+test("a throttled login after account creation goes to sign-in with the original destination", async () => {
+  jest.spyOn(Api.default, "createEmailActivationCode").mockResolvedValue({});
+  const create = jest.spyOn(Api.default, "createAccount").mockResolvedValue({});
+  jest.mocked(logIn).mockResolvedValueOnce("rate_limited");
+
+  await fillDetails();
+  await submit();
+  await edit("code", "ABC123");
+  await submit();
+
+  expect(create).toHaveBeenCalledTimes(1);
+  expect(container.querySelector("output[data-rate-limited=true]")?.textContent).toBe("/log_in?redirect_to=%2Fwelcome");
 });
 
 test("server email rejection appears at the email field and correction keeps signup details", async () => {

@@ -8,7 +8,7 @@ import { resetAnalytics } from "@/analytics/session";
 import { teardownApplication } from "@/applicationTeardown";
 
 type LogOutResult = "success" | "failure";
-type LogInResult = "success" | "failure";
+type LogInResult = "success" | "failure" | "rate_limited";
 
 export async function logOut(): Promise<LogOutResult> {
   const res = await fetch("/accounts/log_out", { method: "DELETE", headers: autheaders() });
@@ -43,6 +43,8 @@ export async function logIn(email: string, password: string, options: LogInOptio
   const data = { email, password };
 
   const res = await fetch("/accounts/log_in", { method: "POST", headers: autheaders(), body: JSON.stringify(data) });
+
+  if (res.status === 429) return "rate_limited";
 
   if (res.status === 200) {
     disablePreloading();
