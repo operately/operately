@@ -28,6 +28,14 @@ config :operately, :trusted_proxies, Env.ip_list!("OPERATELY_TRUSTED_PROXIES")
 config :operately, :endpoint_ip_rate_limit, Env.rate_limit!("OPERATELY_IP_RATE_LIMIT_PER_MINUTE", default_ip_limit, keys: [:ip])
 config :operately, :account_rate_limit, Env.rate_limit!("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", 300)
 
+case Integer.parse(System.get_env("OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE", "50")) do
+  {paths, ""} when paths > 0 ->
+    config :operately, :distinct_failure_limit, %{limit: paths, period_seconds: 60}
+
+  _ ->
+    raise "OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE must be a positive integer"
+end
+
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")
 config :operately, :js_sentry_enabled, System.get_env("OPERATELY_JS_SENTRY_ENABLED") == "true"

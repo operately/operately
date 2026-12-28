@@ -62,6 +62,20 @@ defmodule Operately.AccountRestrictions do
     end
   end
 
+  @doc "Counts a normalized API path after an authenticated request returns 400 or 404."
+  def count_failed_path(account, path) do
+    count_failed_path(account, path, Application.fetch_env!(:operately, :distinct_failure_limit), nil)
+  end
+
+  defp count_failed_path(account, path, config, released_signal) do
+    with {:reached, id} <- RateLimit.check_distinct(:distinct_failures, config, account.id, path, released_signal),
+         {:ok, :duplicate} <- record(account, :distinct_failures, id, config.limit),
+         :ok <- check_access(account) do
+      # A restore released the decision before this local window expired.
+      count_failed_path(account, path, config, id)
+    end
+  end
+
   defp retry_after(deadline, now) do
     ceil(DateTime.diff(deadline, now, :microsecond) / 1_000_000)
   end
