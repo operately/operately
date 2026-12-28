@@ -15,7 +15,6 @@ config :operately,
   mcp_cimd_max_response_bytes: 32_768,
   mcp_cimd_cache_ttl_seconds: 86_400,
   mcp_cimd_cache_max_age_cap_seconds: 604_800,
-  endpoint_ip_rate_limit: %{limit: 1_200, period_seconds: 60, keys: [:ip]},
   mcp_rate_limits_enabled: true,
   mcp_rate_limits: %{
     oauth_authorize: %{limit: 30, period_seconds: 60, keys: [:ip]},
