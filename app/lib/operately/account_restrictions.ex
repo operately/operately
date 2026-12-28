@@ -9,6 +9,7 @@ defmodule Operately.AccountRestrictions do
 
   alias Operately.AccountRestrictions.{Event, Incident}
   alias Operately.People.Account
+  alias Operately.RateLimit
   alias Operately.Repo
 
   @blocking_actions [:suspended, :pending_review, :banned]
@@ -27,11 +28,37 @@ defmodule Operately.AccountRestrictions do
 
   def check_access(account) do
     now = DateTime.utc_now()
+    access_result(current(account, now), now)
+  end
 
-    case current(account, now) do
-      nil -> :ok
-      %Incident{action: action} when action in @blocking_actions -> {:error, :forbidden}
-      %Incident{expires_at: deadline} -> {:error, {:rate_limited, retry_after(deadline, now)}}
+  defp access_result(nil, _now), do: :ok
+  defp access_result(%{action: action}, _now) when action in @blocking_actions, do: {:error, :forbidden}
+  defp access_result(%{expires_at: deadline}, now), do: {:error, {:rate_limited, retry_after(deadline, now)}}
+
+  @doc "Counts one authenticated request after check_access/1 or lock_access/1 succeeds."
+  def count_request(account) do
+    count_request(account, Application.fetch_env!(:operately, :account_rate_limit), nil)
+  end
+
+  defp count_request(account, config, released_signal) do
+    case RateLimit.check_with_signal(:account_requests, config, account.id, released_signal) do
+      :ok -> :ok
+      {:exceeded, id} -> throttle(account, config, id)
+    end
+  end
+
+  defp throttle(account, config, id) do
+    # Each instance has its own signal ID. Remember every crossing on the active
+    # incident so a restore releases all those windows without extending the deadline.
+    result =
+      with_account_lock(account, [], fn now, restriction ->
+        record_signal(account, :high_volume, id, config.limit + 1, now, restriction)
+      end)
+
+    case result do
+      {:ok, :duplicate} -> count_request(account, config, id)
+      {:ok, restriction} -> access_result(restriction, DateTime.utc_now())
+      {:error, :not_found} -> {:error, :forbidden}
     end
   end
 
@@ -99,21 +126,25 @@ defmodule Operately.AccountRestrictions do
   UUID on retries, including after expiry or administrative release.
   """
   def record(%Account{} = account, kind, signal_id, count, opts \\ []) when kind in @signals and is_integer(count) and count > 0 do
-    with_account_lock(account, opts, fn now ->
+    with_account_lock(account, opts, fn now, _restriction ->
       id =
         case Ecto.UUID.cast(signal_id) do
           {:ok, id} -> id
           :error -> Repo.rollback(:invalid_signal_id)
         end
 
-      if Repo.exists?(from e in Event, where: e.account_id == ^account.id and e.signal_id == ^id) do
-        :duplicate
-      else
-        incident = automatic_incident(account, now)
-        escalate(incident, signal_action(incident, kind), now)
-        log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
-      end
+      record_signal(account, kind, id, count, now)
     end)
+  end
+
+  defp record_signal(account, kind, id, count, now, active_restriction \\ nil) do
+    if Repo.exists?(from e in Event, where: e.account_id == ^account.id and e.signal_id == ^id) do
+      active_restriction || :duplicate
+    else
+      incident = active_restriction || automatic_incident(account, now)
+      unless active_restriction, do: escalate(incident, signal_action(incident, kind), now)
+      log_event(account, incident, now, %Event{kind: kind, signal_id: id, count: count})
+    end
   end
 
   @doc """
@@ -122,7 +153,7 @@ defmodule Operately.AccountRestrictions do
   administrator reviewed so a newer decision cannot be released by mistake.
   """
   def review(%Account{} = account, command, %Account{} = actor, reason, opts \\ []) do
-    with_account_lock(account, opts, fn now ->
+    with_account_lock(account, opts, fn now, _restriction ->
       unless Repo.exists?(from a in Account, where: a.id == ^actor.id and a.site_admin), do: Repo.rollback(:forbidden)
       unless is_binary(reason) and String.trim(reason) != "", do: Repo.rollback(:reason_required)
 
@@ -144,8 +175,9 @@ defmodule Operately.AccountRestrictions do
       Repo.transaction(fn ->
         target = lock_account(account.id) || Repo.rollback(:not_found)
         now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
-        was_blocked = match?(%Incident{action: action} when action in @blocking_actions, current(target, now))
-        event = fun.(now)
+        restriction = current(target, now)
+        was_blocked = match?(%Incident{action: action} when action in @blocking_actions, restriction)
+        event = fun.(now, restriction)
 
         if not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event) do
           {:ok, _} = Operately.People.Credentials.revoke(target)

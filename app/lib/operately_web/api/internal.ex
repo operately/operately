@@ -1,9 +1,22 @@
 defmodule OperatelyWeb.Api.Internal do
-  use TurboConnect.Api
+  use TurboConnect.Api, custom_request_pipeline: true
 
   defdelegate prepare_inputs(conn, inputs), to: OperatelyWeb.Api.RichContent.Preparation
   defdelegate prepare_response(conn, response), to: OperatelyWeb.Api.RichContent.Preparation
 
+  plug TurboConnect.Plugs.Match, __MODULE__
+
+  plug(OperatelyWeb.Api.Plugs.RequireCliAuthSession,
+    only: [
+      {:query, "cli_auth/status"},
+      {:mutation, "cli_auth/setup_company"},
+      {:mutation, "cli_auth/create_token"},
+      {:mutation, "cli_auth/create_company"},
+      {:mutation, "cli_auth/join_with_invite"}
+    ]
+  )
+
+  plug TurboConnect.Plugs.ParseInputs
   plug OperatelyWeb.Api.Plugs.PublicDocumentHeaders
 
   plug OperatelyWeb.Api.Plugs.PrivateResponse,
@@ -81,16 +94,6 @@ defmodule OperatelyWeb.Api.Internal do
 
   plug OperatelyWeb.Api.Plugs.RequireAuthenticatedAccount, except: @public_endpoints
   plug OperatelyWeb.Api.Plugs.RequireCompanyContext, except: @public_endpoints ++ @account_endpoints
-
-  plug(OperatelyWeb.Api.Plugs.RequireCliAuthSession,
-    only: [
-      {:query, "cli_auth/status"},
-      {:mutation, "cli_auth/setup_company"},
-      {:mutation, "cli_auth/create_token"},
-      {:mutation, "cli_auth/create_company"},
-      {:mutation, "cli_auth/join_with_invite"}
-    ]
-  )
 
   plug OperatelyWeb.Api.Plugs.RenewPasswordChangeSession
 
