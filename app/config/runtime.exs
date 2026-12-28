@@ -50,6 +50,14 @@ case Integer.parse(System.get_env("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", "30
     raise "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE must be a positive integer"
 end
 
+case Integer.parse(System.get_env("OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE", "50")) do
+  {paths, ""} when paths > 0 ->
+    config :operately, :distinct_failure_limit, %{limit: paths, period_seconds: 60}
+
+  _ ->
+    raise "OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE must be a positive integer"
+end
+
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")
 config :operately, :js_sentry_enabled, System.get_env("OPERATELY_JS_SENTRY_ENABLED") == "true"
