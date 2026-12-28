@@ -3,29 +3,47 @@ defmodule Operately.Data.Change073PopulateTasksOrderingState do
   alias Operately.Repo
   alias __MODULE__.{Milestone, Task}
 
+  @batch_size 250
+
   def run do
     Repo.transaction(fn ->
       from(m in Milestone,
-        where: is_nil(m.tasks_ordering_state) or m.tasks_ordering_state == []
+        left_join: t in Task,
+        on: t.milestone_id == m.id,
+        where: is_nil(m.tasks_ordering_state) or m.tasks_ordering_state == [],
+        order_by: [asc: m.id, asc: t.inserted_at],
+        select: {m.id, struct(t, [:id, :name])}
       )
       |> Repo.all()
-      |> Enum.each(&populate_milestone_ordering/1)
+      |> Enum.chunk_by(fn {milestone_id, _task} -> milestone_id end)
+      |> Enum.map(&milestone_ordering/1)
+      |> Enum.chunk_every(@batch_size)
+      |> Enum.each(&update_orderings/1)
     end)
   end
 
-  defp populate_milestone_ordering(milestone) do
-    tasks = from(t in Task,
-      where: t.milestone_id == ^milestone.id,
-      order_by: [asc: t.inserted_at]
-    )
-    |> Repo.all()
+  defp milestone_ordering([{milestone_id, _task} | _rest] = rows) do
+    task_ids = for {_, task} <- rows, not is_nil(task), do: OperatelyWeb.Paths.task_id(task)
+    {milestone_id, task_ids}
+  end
 
-    # Convert tasks to short IDs using the same logic as OrderingState
-    task_short_ids = Enum.map(tasks, &OperatelyWeb.Paths.task_id/1)
+  defp update_orderings(batch) do
+    values =
+      batch
+      |> Enum.with_index(1)
+      |> Enum.map_join(", ", fn {_, index} -> "($#{2 * index - 1}::uuid, $#{2 * index}::text[])" end)
 
-    Repo.update_all(
-      from(m in Milestone, where: m.id == ^milestone.id),
-      set: [tasks_ordering_state: task_short_ids]
+    params = Enum.flat_map(batch, fn {milestone_id, task_ids} -> [Ecto.UUID.dump!(milestone_id), task_ids] end)
+
+    Repo.query!(
+      """
+      UPDATE project_milestones AS milestone
+      SET tasks_ordering_state = batch.task_ids
+      FROM (VALUES #{values}) AS batch(milestone_id, task_ids)
+      WHERE milestone.id = batch.milestone_id
+        AND (milestone.tasks_ordering_state IS NULL OR milestone.tasks_ordering_state = ARRAY[]::text[])
+      """,
+      params
     )
   end
 
@@ -33,16 +51,7 @@ defmodule Operately.Data.Change073PopulateTasksOrderingState do
     use Operately.Schema
 
     schema "project_milestones" do
-      field :tasks_ordering_state, {:array, :string}, default: Operately.Tasks.OrderingState.initialize()
-    end
-
-    def changeset(attrs) do
-      changeset(%__MODULE__{}, attrs)
-    end
-
-    def changeset(milestone, attrs) do
-      milestone
-      |> cast(attrs, [:tasks_ordering_state])
+      field :tasks_ordering_state, {:array, :string}
     end
   end
 
@@ -50,19 +59,9 @@ defmodule Operately.Data.Change073PopulateTasksOrderingState do
     use Operately.Schema
 
     schema "tasks" do
-      belongs_to :milestone, Operately.Projects.Milestone
+      field :milestone_id, :binary_id
       field :name, :string
-
-      timestamps()
-    end
-
-    def changeset(attrs) do
-      changeset(%__MODULE__{}, attrs)
-    end
-
-    def changeset(task, attrs) do
-      task
-      |> cast(attrs, [:milestone_id])
+      field :inserted_at, :naive_datetime
     end
   end
 end

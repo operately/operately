@@ -5,6 +5,7 @@ defmodule Operately.Data.Change073PopulateTasksOrderingStateTest do
   alias Operately.Tasks.Task
   alias Operately.Repo
   alias Operately.Data.Change073PopulateTasksOrderingState
+  alias OperatelyWeb.Paths
 
   setup ctx do
     # This migration predates required task boards.
@@ -67,40 +68,58 @@ defmodule Operately.Data.Change073PopulateTasksOrderingStateTest do
     assert updated_milestone.tasks_ordering_state == custom_ordering
   end
 
-  test "handles multiple milestones with different task counts", ctx do
-    ctx = Factory.add_space(ctx, :space)
-    ctx = Factory.add_project(ctx, :project, :space)
-    ctx = Factory.add_project_milestone(ctx, :milestone1, :project)
-    ctx = Factory.add_project_milestone(ctx, :milestone2, :project)
-    ctx = Factory.add_project_milestone(ctx, :milestone3, :project)
+  test "uses one select and one update for one or several eligible milestones in a batch", ctx do
+    ctx =
+      ctx
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space)
+      |> Factory.add_project_milestone(:missing_ordering, :project)
 
-    task1_1 = create_test_task(ctx.creator, ctx.milestone1, "M1 Task 1")
-    :timer.sleep(10)
-    task1_2 = create_test_task(ctx.creator, ctx.milestone1, "M1 Task 2")
-    :timer.sleep(10)
-    task1_3 = create_test_task(ctx.creator, ctx.milestone1, "M1 Task 3")
+    later_task = create_test_task(ctx.creator, ctx.missing_ordering, "Later Task", ~N[2025-08-14 09:00:02.000000])
+    earlier_task = create_test_task(ctx.creator, ctx.missing_ordering, "Earlier Task", ~N[2025-08-14 09:00:01.000000])
+    expected_ordering = [Paths.task_id(earlier_task), Paths.task_id(later_task)]
+    reset_milestone_ordering_state(ctx.missing_ordering)
 
-    :timer.sleep(10)
-    task2_1 = create_test_task(ctx.creator, ctx.milestone2, "M2 Task 1")
+    single_milestone_queries = count_backfill_queries()
+    assert Repo.reload!(ctx.missing_ordering).tasks_ordering_state == expected_ordering
 
-    # Clear all ordering states
-    Repo.update_all(
-      from(m in Milestone, where: m.id in [^ctx.milestone1.id, ^ctx.milestone2.id, ^ctx.milestone3.id]),
-      set: [tasks_ordering_state: nil]
-    )
+    ctx =
+      ctx
+      |> Factory.add_project_milestone(:empty_ordering, :project)
+      |> Factory.add_project_milestone(:no_tasks, :project)
+      |> Factory.add_project_milestone(:existing_ordering, :project)
 
-    Change073PopulateTasksOrderingState.run()
+    unordered_task = create_test_task(ctx.creator, ctx.empty_ordering, "Unordered Task")
+    existing_task = create_test_task(ctx.creator, ctx.existing_ordering, "Existing Task")
+    existing_ordering = ["custom-task-id", Paths.task_id(existing_task)]
 
-    updated_milestone1 = Repo.get!(Milestone, ctx.milestone1.id)
-    updated_milestone2 = Repo.get!(Milestone, ctx.milestone2.id)
-    updated_milestone3 = Repo.get!(Milestone, ctx.milestone3.id)
+    reset_milestone_ordering_state(ctx.missing_ordering)
+    set_milestone_ordering_state(ctx.empty_ordering, [])
+    reset_milestone_ordering_state(ctx.no_tasks)
+    set_milestone_ordering_state(ctx.existing_ordering, existing_ordering)
 
-    expected_m1_ids = [OperatelyWeb.Paths.task_id(task1_1), OperatelyWeb.Paths.task_id(task1_2), OperatelyWeb.Paths.task_id(task1_3)]
-    expected_m2_ids = [OperatelyWeb.Paths.task_id(task2_1)]
+    assert count_backfill_queries() == single_milestone_queries
+    assert single_milestone_queries == %{select: 1, update: 1}
+    assert Repo.reload!(ctx.missing_ordering).tasks_ordering_state == expected_ordering
+    assert Repo.reload!(ctx.empty_ordering).tasks_ordering_state == [Paths.task_id(unordered_task)]
+    assert Repo.reload!(ctx.no_tasks).tasks_ordering_state == []
+    assert Repo.reload!(ctx.existing_ordering).tasks_ordering_state == existing_ordering
+  end
 
-    assert updated_milestone1.tasks_ordering_state == expected_m1_ids
-    assert updated_milestone2.tasks_ordering_state == expected_m2_ids
-    assert updated_milestone3.tasks_ordering_state == []
+  test "updates all 251 eligible milestones in two batches", ctx do
+    ctx = ctx |> Factory.add_space(:space) |> Factory.add_project(:project, :space)
+
+    milestone_ids =
+      for index <- 1..251 do
+        ctx = Factory.add_project_milestone(ctx, :milestone, :project, title: "Milestone #{index}")
+        ctx.milestone.id
+      end
+
+    milestones = from(m in Milestone, where: m.id in ^milestone_ids)
+    Repo.update_all(milestones, set: [tasks_ordering_state: nil])
+
+    assert count_backfill_queries() == %{select: 1, update: 2}
+    assert Repo.all(from(m in milestones, select: m.tasks_ordering_state)) == List.duplicate([], 251)
   end
 
   test "processes all milestones in a single transaction", ctx do
@@ -134,23 +153,63 @@ defmodule Operately.Data.Change073PopulateTasksOrderingStateTest do
     end)
   end
 
-  defp create_test_task(creator, milestone, name) do
-    {:ok, task} = Repo.insert(%Task{
+  defp create_test_task(creator, milestone, name, inserted_at \\ nil) do
+    Repo.insert!(%Task{
       name: name,
       description: %{"message" => "Test task description"},
       creator_id: creator.id,
       milestone_id: milestone.id,
       project_id: milestone.project_id,
-      status: "todo"
+      status: "todo",
+      inserted_at: inserted_at
     })
-
-    task
   end
 
   defp reset_milestone_ordering_state(milestone) do
+    set_milestone_ordering_state(milestone, nil)
+  end
+
+  defp set_milestone_ordering_state(milestone, ordering) do
     Repo.update_all(
       from(m in Milestone, where: m.id == ^milestone.id),
-      set: [tasks_ordering_state: nil]
+      set: [tasks_ordering_state: ordering]
     )
+  end
+
+  defp count_backfill_queries do
+    handler_id = {__MODULE__, make_ref()}
+    caller = self()
+
+    :ok =
+      :telemetry.attach(
+        handler_id,
+        [:operately, :repo, :query],
+        fn _, _, metadata, _ ->
+          if self() == caller do
+            case String.trim_leading(metadata.query) do
+              "SELECT " <> _ -> send(caller, {handler_id, :select})
+              "UPDATE " <> _ -> send(caller, {handler_id, :update})
+              _ -> :ok
+            end
+          end
+        end,
+        nil
+      )
+
+    try do
+      Change073PopulateTasksOrderingState.run()
+    after
+      :telemetry.detach(handler_id)
+    end
+
+    handler_id |> collect_queries() |> Enum.frequencies()
+  end
+
+  defp collect_queries(handler_id) do
+    receive do
+      {^handler_id, statement} -> [statement | collect_queries(handler_id)]
+    after
+      0 -> []
+    end
   end
 end
