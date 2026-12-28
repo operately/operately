@@ -8,7 +8,12 @@ defmodule Operately.Operations.PasswordFirstTimeChangingTest do
   alias Operately.People.Account
   alias Operately.Activities.Activity
 
-  setup do
+  setup :setup_invitation
+
+  # A sandboxed company can hold the same unique short ID as an unboxed insert.
+  defp setup_invitation(%{unboxed: true}), do: :ok
+
+  defp setup_invitation(_ctx) do
     company = company_fixture()
     inviter = person_fixture_with_account(%{company_id: company.id})
     member = person_fixture_with_account(%{company_id: company.id, has_open_invitation: true})
@@ -147,12 +152,13 @@ defmodule Operately.Operations.PasswordFirstTimeChangingTest do
     assert Repo.get(Operately.People.Person, other.member.id)
   end
 
+  @tag :unboxed
   test "competing invitations wait on the account and only one completion commits" do
     alias Ecto.Adapters.SQL.Sandbox
     alias Operately.Operations.PasswordFirstTimeChanging
 
     Sandbox.unboxed_run(Repo, fn ->
-      invites = personal_invites_across_companies_fixture()
+      {:ok, invites} = Repo.transaction(&personal_invites_across_companies_fixture/0)
       parent = self()
 
       try do
