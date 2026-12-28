@@ -1,55 +1,53 @@
 defmodule Operately.Data.Change031AddRetrospectiveToProjectClosedActivityTest do
   use Operately.DataCase
 
+  alias Operately.Activities.Activity
+  alias Operately.Data.Change031AddRetrospectiveToProjectClosedActivity, as: Backfill
   alias Operately.Repo
-
-  import Ecto.Query, only: [from: 2]
-  import Operately.ProjectsFixtures
+  alias Operately.Support.QueryCounter
 
   setup ctx do
     ctx
     |> Factory.setup()
-    |> Factory.add_space(:space)
+    |> Factory.add_space(:engineering)
+    |> Factory.add_space(:marketing)
+    |> Factory.add_project(:website, :engineering)
+    |> Factory.add_project(:campaign, :marketing)
+    |> Factory.add_project(:open_project, :engineering)
+    |> Factory.add_project_retrospective(:website_retrospective, :website, :creator)
+    |> Factory.add_project_retrospective(:campaign_retrospective, :campaign, :creator)
   end
 
-  test "migration doesn't delete current data in activity content", ctx do
-    projects = Enum.map(1..3, fn _ ->
-      project_fixture(%{company_id: ctx.company.id, creator_id: ctx.creator.id, group_id: ctx.space.id})
-    end)
+  test "backfills one or many activities in two SELECTs and preserves their content", ctx do
+    website_closure = insert_legacy_activity(ctx, ctx.website.id)
+    {{:ok, :ok}, single_selects} = QueryCounter.count_selects(:all, &Backfill.run/0)
+    assert_backfilled(website_closure, ctx.engineering, ctx.website_retrospective)
 
-    projects = Enum.map(projects, fn p ->
-      attrs = %{
-        content: %{},
-        success_status: "achieved",
-        send_to_everyone: false,
-        subscription_parent_type: :project_retrospective,
-        subscriber_ids: [],
-      }
-      {:ok, _} = Operately.Operations.ProjectClosed.run(ctx.creator, p, attrs)
+    repeated_closure = insert_legacy_activity(ctx, ctx.website.id)
+    campaign_closure = insert_legacy_activity(ctx, ctx.campaign.id)
+    missing_project = insert_legacy_activity(ctx, Ecto.UUID.generate())
+    missing_retrospective = insert_legacy_activity(ctx, ctx.open_project.id)
+    {{:ok, :ok}, many_selects} = QueryCounter.count_selects(:all, &Backfill.run/0)
 
-      Repo.preload(p, :retrospective)
-    end)
+    assert {Enum.sum(Map.values(single_selects)), Enum.sum(Map.values(many_selects))} == {2, 2}
 
-    Operately.Data.Change031AddRetrospectiveToProjectClosedActivity.run()
-
-    fetch_activities()
-    |> Enum.each(fn activity ->
-      project = Enum.find(projects, &(&1.id == activity.content["project_id"]))
-
-      assert activity.content["company_id"] == ctx.company.id
-      assert activity.content["space_id"] == ctx.space.id
-      assert activity.content["retrospective_id"] == project.retrospective.id
-    end)
+    assert_backfilled(website_closure, ctx.engineering, ctx.website_retrospective)
+    assert_backfilled(repeated_closure, ctx.engineering, ctx.website_retrospective)
+    assert_backfilled(campaign_closure, ctx.marketing, ctx.campaign_retrospective)
+    assert Repo.reload!(missing_project).content == missing_project.content
+    assert Repo.reload!(missing_retrospective).content == missing_retrospective.content
   end
 
-  #
-  # Helpers
-  #
+  defp insert_legacy_activity(ctx, project_id) do
+    Repo.insert!(%Activity{
+      action: "project_closed",
+      author_id: ctx.creator.id,
+      content: %{"company_id" => ctx.company.id, "project_id" => project_id}
+    })
+  end
 
-  defp fetch_activities() do
-    from(a in Operately.Activities.Activity,
-      where: a.action == "project_closed"
-    )
-    |> Repo.all()
+  defp assert_backfilled(activity, space, retrospective) do
+    expected_content = Map.merge(activity.content, %{"space_id" => space.id, "retrospective_id" => retrospective.id})
+    assert Repo.reload!(activity).content == expected_content
   end
 end
