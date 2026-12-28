@@ -1,5 +1,7 @@
 import Config
 
+alias Operately.Env
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration
@@ -20,35 +22,11 @@ if System.get_env("PHX_SERVER") do
   config :operately, OperatelyWeb.Endpoint, server: true
 end
 
-trusted_proxies =
-  System.get_env("OPERATELY_TRUSTED_PROXIES", "")
-  |> String.split(",", trim: true)
-  |> Enum.map(fn address ->
-    case OperatelyWeb.Plugs.IpRateLimit.parse_ip(address) do
-      {:ok, ip} -> ip
-      _ -> raise "OPERATELY_TRUSTED_PROXIES must be a comma-separated list of IP addresses"
-    end
-  end)
+default_ip_limit = if config_env() == :test, do: 100_000, else: 1_200
 
-config :operately, :trusted_proxies, trusted_proxies
-
-if limit = System.get_env("OPERATELY_IP_RATE_LIMIT_PER_MINUTE") do
-  case Integer.parse(limit) do
-    {requests, ""} when requests > 0 ->
-      config :operately, :endpoint_ip_rate_limit, %{limit: requests, period_seconds: 60, keys: [:ip]}
-
-    _ ->
-      raise "OPERATELY_IP_RATE_LIMIT_PER_MINUTE must be a positive integer"
-  end
-end
-
-case Integer.parse(System.get_env("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", "300")) do
-  {requests, ""} when requests > 0 ->
-    config :operately, :account_rate_limit, %{limit: requests, period_seconds: 60}
-
-  _ ->
-    raise "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE must be a positive integer"
-end
+config :operately, :trusted_proxies, Env.ip_list!("OPERATELY_TRUSTED_PROXIES")
+config :operately, :endpoint_ip_rate_limit, Env.rate_limit!("OPERATELY_IP_RATE_LIMIT_PER_MINUTE", default_ip_limit, keys: [:ip])
+config :operately, :account_rate_limit, Env.rate_limit!("OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE", 300)
 
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")
@@ -88,7 +66,7 @@ if otel_enabled do
       %{
         module: :otel_metric_reader,
         config: %{
-          export_interval_ms: String.to_integer(System.get_env("OTEL_METRIC_EXPORT_INTERVAL", "60000")),
+          export_interval_ms: Env.integer!("OTEL_METRIC_EXPORT_INTERVAL", 60_000),
           exporter: {:otel_exporter_metrics_otlp, %{}}
         }
       }
@@ -139,15 +117,15 @@ config :operately, :send_company_creation_notifications, System.get_env("SEND_CO
 config :operately, :company_creation_notification_webhook_url, System.get_env("COMPANY_CREATION_NOTIFICATION_WEBHOOK_URL")
 
 config :operately, Operately.CompanyTransfers.Package.Limits,
-  max_json_size_bytes: String.to_integer(System.get_env("OPERATELY_MAX_JSON_SIZE_BYTES") || "#{50 * 1024 * 1024}"),
-  max_zip_size_bytes: String.to_integer(System.get_env("OPERATELY_MAX_ZIP_SIZE_BYTES") || "#{1024 * 1024 * 1024}"),
-  max_extracted_file_size_bytes: String.to_integer(System.get_env("OPERATELY_MAX_EXTRACTED_FILE_SIZE_BYTES") || "#{100 * 1024 * 1024}"),
-  max_files_count: String.to_integer(System.get_env("OPERATELY_MAX_FILES_COUNT") || "10000"),
-  max_rows_count: String.to_integer(System.get_env("OPERATELY_MAX_ROWS_COUNT") || "1000000"),
-  max_tables_count: String.to_integer(System.get_env("OPERATELY_MAX_TABLES_COUNT") || "200")
+  max_json_size_bytes: Env.integer!("OPERATELY_MAX_JSON_SIZE_BYTES", 50 * 1024 * 1024),
+  max_zip_size_bytes: Env.integer!("OPERATELY_MAX_ZIP_SIZE_BYTES", 1024 * 1024 * 1024),
+  max_extracted_file_size_bytes: Env.integer!("OPERATELY_MAX_EXTRACTED_FILE_SIZE_BYTES", 100 * 1024 * 1024),
+  max_files_count: Env.integer!("OPERATELY_MAX_FILES_COUNT", 10_000),
+  max_rows_count: Env.integer!("OPERATELY_MAX_ROWS_COUNT", 1_000_000),
+  max_tables_count: Env.integer!("OPERATELY_MAX_TABLES_COUNT", 200)
 
 if config_env() == :dev do
-  public_port = String.to_integer(System.get_env("PORT_OFFSET") || "4000")
+  public_port = Env.integer!("PORT_OFFSET", 4000)
   public_host = System.get_env("OPERATELY_DEV_HOST") || "localhost"
 
   config :operately, OperatelyWeb.Endpoint,
@@ -157,10 +135,10 @@ end
 # Use the public origin for Google sign-in even when a proxy forwards requests over HTTP.
 public_url =
   if config_env() == :prod do
-    host = System.get_env("OPERATELY_HOST") || raise "environment variable OPERATELY_HOST is missing."
+    host = Env.required!("OPERATELY_HOST")
     scheme = System.get_env("OPERATELY_URL_SCHEME") || "https"
-    default_port = if scheme == "https", do: "443", else: "80"
-    port = String.to_integer(System.get_env("OPERATELY_URL_PORT", default_port))
+    default_port = if scheme == "https", do: 443, else: 80
+    port = Env.integer!("OPERATELY_URL_PORT", default_port)
 
     %URI{host: host, port: port, scheme: scheme}
   end
@@ -174,43 +152,22 @@ config :ueberauth, Ueberauth,
   ]
 
 if config_env() == :prod do
-  database_url =
-    System.get_env("DATABASE_URL") ||
-      raise """
-      environment variable DATABASE_URL is missing.
-      For example: ecto://USER:PASS@HOST/DATABASE
-      """
+  config :operately, Operately.Repo,
+    url: Env.required!("DATABASE_URL", "For example: ecto://USER:PASS@HOST/DATABASE"),
+    pool_size: Env.integer!("POOL_SIZE", 20),
+    socket_options: if(System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: [])
 
-  maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
-
-  repo_config = [
-    # ssl: true,
-    url: database_url,
-    pool_size: String.to_integer(System.get_env("POOL_SIZE") || "20"),
-    socket_options: maybe_ipv6
-  ]
-
-  repo_config =
-    case System.get_env("DB_TIMEOUT") do
-      nil -> repo_config
-      timeout -> Keyword.put(repo_config, :timeout, String.to_integer(timeout))
-    end
-
-  config :operately, Operately.Repo, repo_config
+  if timeout = Env.integer!("DB_TIMEOUT", nil) do
+    config :operately, Operately.Repo, timeout: timeout
+  end
 
   # The secret key base is used to sign/encrypt cookies and other secrets.
   # A default value is used in config/dev.exs and config/test.exs but you
   # want to use a different value for prod and you most likely don't want
   # to check this value into version control, so we use an environment
   # variable instead.
-  secret_key_base =
-    System.get_env("SECRET_KEY_BASE") ||
-      raise """
-      environment variable SECRET_KEY_BASE is missing.
-      You can generate one by calling: mix phx.gen.secret
-      """
-
-  port = String.to_integer(System.get_env("PORT") || "4000")
+  secret_key_base = Env.required!("SECRET_KEY_BASE", "You can generate one by calling: mix phx.gen.secret")
+  port = Env.integer!("PORT", 4000)
 
   config :operately, OperatelyWeb.Endpoint,
     url: [host: public_url.host, port: public_url.port, scheme: public_url.scheme],

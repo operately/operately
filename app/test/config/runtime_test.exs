@@ -4,7 +4,8 @@ defmodule Operately.RuntimeConfigTest do
   @variables ~w(
     POSTHOG_API_KEY OPERATELY_ANALYTICS_ENABLED OPERATELY_ANALYTICS_TOKEN OPERATELY_ANALYTICS_HOST
     OPERATELY_ANALYTICS_COOKIE_DOMAIN OPERATELY_HOST OPERATELY_URL_SCHEME OPERATELY_URL_PORT
-    PORT DATABASE_URL SECRET_KEY_BASE CERT_AUTO_RENEW
+    PORT DATABASE_URL SECRET_KEY_BASE CERT_AUTO_RENEW DB_TIMEOUT
+    OPERATELY_IP_RATE_LIMIT_PER_MINUTE OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE OPERATELY_TRUSTED_PROXIES
   )
 
   setup do
@@ -17,6 +18,41 @@ defmodule Operately.RuntimeConfigTest do
         {key, value} -> System.put_env(key, value)
       end)
     end)
+  end
+
+  test "rate limits keep the higher IP allowance for tests" do
+    config = runtime_config()
+    assert config[:endpoint_ip_rate_limit] == %{limit: 100_000, period_seconds: 60, keys: [:ip]}
+    assert runtime_config(:dev)[:endpoint_ip_rate_limit].limit == 1_200
+    assert config[:account_rate_limit] == %{limit: 300, period_seconds: 60}
+    assert config[:trusted_proxies] == []
+  end
+
+  test "rate limit overrides preserve the IP key and normalize trusted proxies" do
+    System.put_env(%{
+      "OPERATELY_IP_RATE_LIMIT_PER_MINUTE" => "500",
+      "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE" => "100",
+      "OPERATELY_TRUSTED_PROXIES" => "::ffff:10.0.0.1, ::1"
+    })
+
+    config = runtime_config()
+    assert config[:endpoint_ip_rate_limit] == %{limit: 500, period_seconds: 60, keys: [:ip]}
+    assert config[:account_rate_limit] == %{limit: 100, period_seconds: 60}
+    assert config[:trusted_proxies] == [{10, 0, 0, 1}, {0, 0, 0, 0, 0, 0, 0, 1}]
+  end
+
+  test "invalid rate limits and proxy addresses identify the setting at startup" do
+    invalid_settings = %{
+      "OPERATELY_IP_RATE_LIMIT_PER_MINUTE" => "0",
+      "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE" => "10s",
+      "OPERATELY_TRUSTED_PROXIES" => "10.0.0.1,invalid"
+    }
+
+    for {key, value} <- invalid_settings do
+      System.put_env(key, value)
+      assert_raise RuntimeError, ~r/#{key}/, fn -> runtime_config() end
+      System.delete_env(key)
+    end
   end
 
   test "installations without a PostHog key stay disabled" do
@@ -83,13 +119,33 @@ defmodule Operately.RuntimeConfigTest do
     assert analytics_config()[:cookie_domain] == ""
   end
 
-  describe "production public URL" do
+  describe "production configuration" do
     setup do
       System.put_env(%{
         "DATABASE_URL" => "ecto://postgres:postgres@localhost/operately_test",
         "SECRET_KEY_BASE" => String.duplicate("a", 64),
         "OPERATELY_HOST" => "operately.example.com"
       })
+    end
+
+    test "the database timeout is only set when supplied" do
+      refute Keyword.has_key?(runtime_config(:prod)[Operately.Repo], :timeout)
+
+      System.put_env("DB_TIMEOUT", "0")
+      repo = runtime_config(:prod)[Operately.Repo]
+      assert repo[:timeout] == 0
+      assert repo[:url] == System.fetch_env!("DATABASE_URL")
+
+      System.put_env("DB_TIMEOUT", "5s")
+      assert_raise ArgumentError, ~r/DB_TIMEOUT/, fn -> runtime_config(:prod) end
+    end
+
+    test "missing production secrets retain setup instructions" do
+      System.delete_env("SECRET_KEY_BASE")
+      assert_raise RuntimeError, ~r/SECRET_KEY_BASE.*mix phx.gen.secret/s, fn -> runtime_config(:prod) end
+
+      System.delete_env("DATABASE_URL")
+      assert_raise RuntimeError, ~r{DATABASE_URL.*ecto://}s, fn -> runtime_config(:prod) end
     end
 
     test "defaults to HTTPS on port 443" do

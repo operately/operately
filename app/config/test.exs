@@ -59,8 +59,6 @@ config :junit_formatter,
 config :operately, notification_email: "test@localhost"
 config :operately, :sandbox, Ecto.Adapters.SQL.Sandbox
 
-config :operately, :endpoint_ip_rate_limit, %{limit: 100_000, period_seconds: 60, keys: [:ip]}
-
 config :operately, :mcp_rate_limits, %{
   oauth_authorize: %{limit: 10_000, period_seconds: 60, keys: [:ip]},
   oauth_token: %{limit: 10_000, period_seconds: 60, keys: [:ip, :client_id]},
