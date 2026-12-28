@@ -113,11 +113,19 @@ defmodule Operately.CompanyTransfers.Export.FileDiscovery do
   end
 
   defp build_file_entry(blob_row) do
-    filename = blob_row["filename"] || blob_row["id"]
+    filename = archive_filename(blob_row["filename"], blob_row["id"])
 
     %{
       "blob_id" => blob_row["id"],
       "path" => Path.join(["blobs", blob_row["id"], filename])
     }
+  end
+
+  defp archive_filename(name, blob_id) do
+    if name in [nil, "", ".", ".."] or byte_size(name) > 255 or String.contains?(name, ["/", "\\", <<0>>]) do
+      blob_id
+    else
+      name
+    end
   end
 end

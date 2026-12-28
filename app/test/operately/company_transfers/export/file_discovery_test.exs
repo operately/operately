@@ -16,6 +16,17 @@ defmodule Operately.CompanyTransfers.Export.FileDiscoveryTest do
     {:ok, Factory.setup(%{})}
   end
 
+  test "discover/1 falls back to the blob ID for unusable archive filenames", ctx do
+    id = Ecto.UUID.generate()
+    people = %{"name" => "people", "rows" => [%{"id" => ctx.creator.id, "avatar_blob_id" => id}]}
+
+    for filename <- [nil, "", ".", "..", "folder/file.txt", "folder\\file.txt", "file\0.txt", String.duplicate("é", 128)] do
+      blobs = %{"name" => "blobs", "rows" => [%{"id" => id, "filename" => filename}]}
+
+      assert FileDiscovery.discover([people, blobs]).files == [%{"blob_id" => id, "path" => "blobs/#{id}/#{id}"}]
+    end
+  end
+
   test "discover/1 finds referenced blob payloads and blob references in exported rows", ctx do
     ctx =
       ctx
