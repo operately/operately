@@ -1,9 +1,9 @@
 defmodule Operately.Data.Change031AddRetrospectiveToProjectClosedActivity do
   import Ecto.Query, only: [from: 2]
 
+  alias Ecto.Changeset
   alias Operately.Repo
-  alias Operately.Activities.Activity
-  alias __MODULE__.{Project, Retrospective}
+  alias __MODULE__.{Activity, Project, Retrospective}
 
   def run do
     Repo.transaction(fn ->
@@ -13,36 +13,52 @@ defmodule Operately.Data.Change031AddRetrospectiveToProjectClosedActivity do
     end)
   end
 
-  defp update_activities(activities) when is_list(activities) do
-    Enum.each(activities, fn a ->
-      update_activities(a)
+  defp update_activities([]), do: :ok
+
+  defp update_activities(activities) do
+    project_ids = activities |> Enum.map(& &1.content["project_id"]) |> Enum.uniq()
+    project_details = fetch_project_details(project_ids)
+
+    Enum.each(activities, &update_activity(&1, project_details))
+  end
+
+  defp fetch_project_details(project_ids) do
+    from(p in Project,
+      join: r in Retrospective,
+      on: r.project_id == p.id,
+      where: p.id in ^project_ids,
+      select: {p.id, p.group_id, r.id}
+    )
+    |> Repo.all()
+    |> Enum.reduce(%{}, fn {project_id, space_id, retrospective_id}, details ->
+      Map.update(details, project_id, {space_id, retrospective_id}, fn _ ->
+        raise "Multiple retrospectives found for project #{project_id}"
+      end)
     end)
   end
 
-  defp update_activities(activity) do
-    project_id = activity.content["project_id"]
-
-    project =
-      from(p in Project, where: p.id == ^project_id)
-      |> Repo.one()
-
-    retrospective =
-      from(r in Retrospective, where: r.project_id == ^project_id)
-      |> Repo.one()
-
-    case {project, retrospective} do
-      {%{group_id: group_id}, %{id: id}} ->
-        content =
-          activity.content
-          |> Map.put(:retrospective_id, id)
-          |> Map.put(:space_id, group_id)
+  defp update_activity(activity, project_details) do
+    case Map.fetch(project_details, activity.content["project_id"]) do
+      {:ok, {space_id, retrospective_id}} ->
+        content = Map.merge(activity.content, %{"space_id" => space_id, "retrospective_id" => retrospective_id})
 
         activity
-        |> Activity.changeset(%{content: content})
-        |> Repo.update()
+        |> Changeset.change(content: content)
+        |> Repo.update!()
 
-      _ ->
+      :error ->
         :ok
+    end
+  end
+
+  defmodule Activity do
+    use Operately.Schema
+
+    schema "activities" do
+      field :action, :string
+      field :content, :map
+
+      timestamps(inserted_at: false)
     end
   end
 
