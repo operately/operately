@@ -20,6 +20,18 @@ if System.get_env("PHX_SERVER") do
   config :operately, OperatelyWeb.Endpoint, server: true
 end
 
+trusted_proxies =
+  System.get_env("OPERATELY_TRUSTED_PROXIES", "")
+  |> String.split(",", trim: true)
+  |> Enum.map(fn address ->
+    case :inet.parse_strict_address(String.to_charlist(String.trim(address))) do
+      {:ok, ip} -> ip
+      _ -> raise "OPERATELY_TRUSTED_PROXIES must be a comma-separated list of IP addresses"
+    end
+  end)
+
+config :operately, :trusted_proxies, trusted_proxies
+
 config :operately, :demo_builder_allowed, System.get_env("OPERATELY_DEMO_BUILDER_ALLOWED") == "true"
 config :operately, :blob_token_secret_key, System.get_env("OPERATELY_BLOB_TOKEN_SECRET_KEY")
 config :operately, :js_sentry_enabled, System.get_env("OPERATELY_JS_SENTRY_ENABLED") == "true"

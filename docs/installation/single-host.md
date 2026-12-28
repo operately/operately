@@ -119,6 +119,15 @@ host, replace Operately's entire `ports` list in `docker-compose.yml` with an av
 HTTP mapping, such as `127.0.0.1:8080:4000`, and point the proxy there. Remove any
 `443:4001` mapping so the proxy can bind port 443.
 
+By default, all clients behind a reverse proxy share its limit of 1,200 requests
+per minute per app instance. To count clients separately, set
+`OPERATELY_TRUSTED_PROXIES` in `operately.env` to the exact proxy IP addresses
+as seen by the app, for example `OPERATELY_TRUSTED_PROXIES=10.0.0.1,10.0.0.2`.
+Only list proxies you control. Configure the outer proxy to replace incoming
+`X-Forwarded-For` with the client IP and each subsequent proxy to append its
+peer to the same header. Operately reads the chain from right to left and
+stops at the first address outside the list.
+
 After editing existing settings, remove duplicate entries and recreate the app:
 
 ```bash
