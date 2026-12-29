@@ -216,19 +216,38 @@ defmodule Operately.AccountRestrictions do
         disconnect? = not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event)
         if disconnect?, do: {:ok, _} = Operately.People.Credentials.revoke(target)
 
-        {event, restriction, disconnect?}
+        {event, alert?(event, restriction), disconnect?}
       end)
 
     case result do
-      {:ok, {event, previous, disconnect?}} ->
+      {:ok, {event, alert?, disconnect?}} ->
         if disconnect?, do: OperatelyWeb.ApiSocket.disconnect(account)
-        if match?(%Event{}, event), do: AlertEmailWorker.enqueue(event, previous)
+        if alert?, do: AlertEmailWorker.enqueue(event)
         {:ok, event}
 
       other ->
         other
     end
   end
+
+  defp alert?(%Event{kind: kind}, _) when kind in [:restore, :dismiss], do: false
+
+  defp alert?(%Event{} = event, previous) do
+    cond do
+      Event.admin_flag?(event) ->
+        # Decide under the account lock. Two instances can record the same
+        # flag with different signal IDs and out-of-order timestamps.
+        not Repo.exists?(from e in Event, where: e.incident_id == ^event.incident_id and e.kind == :admin_denied and e.id != ^event.id)
+
+      is_nil(previous) ->
+        event.action in @blocking_actions
+
+      true ->
+        Incident.severity(event.action) > Incident.severity(previous.action)
+    end
+  end
+
+  defp alert?(_, _), do: false
 
   defp automatic_incident(account, now) do
     window_start = DateTime.add(now, -3600, :second)

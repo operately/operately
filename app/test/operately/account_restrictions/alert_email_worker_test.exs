@@ -29,12 +29,31 @@ defmodule Operately.AccountRestrictions.AlertEmailWorkerTest do
     Oban.Testing.with_testing_mode(:manual, fn ->
       {:ok, flag} = record(account, :admin_denied, 3)
       {:ok, :duplicate} = AccountRestrictions.record(account, :admin_denied, flag.signal_id, 3)
-      {:ok, _} = record(account, :admin_denied, 3)
+      # Another instance may have a slightly earlier clock.
+      {:ok, _} = AccountRestrictions.record(account, :admin_denied, Ecto.UUID.generate(), 3, now: DateTime.add(flag.occurred_at, -1, :millisecond))
       {:ok, review} = record(account, :distinct_failures, 50)
       {:ok, _} = record(account, :internal_network_blocked, 2)
 
       expected = for id <- [flag.id, review.id], email <- ["admin@example.org", "team@example.org"], do: %{"event_id" => id, "recipient" => email}
       assert Enum.sort(jobs()) == Enum.sort(expected)
+    end)
+  end
+
+  test "a denial recorded during a throttle sends one flag without the throttle deadline", %{account: account} do
+    enable(["admin@example.org"])
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      {:ok, throttle} = record(account, :high_volume, 301)
+      {:ok, flag} = record(account, :admin_denied, 3)
+      assert flag.action == :throttled
+      {:ok, _} = AccountRestrictions.record(account, :admin_denied, Ecto.UUID.generate(), 3, now: DateTime.add(throttle.expires_at, 1))
+
+      assert [args] = jobs()
+      assert args["event_id"] == flag.id
+      assert :ok = perform_job(AlertEmailWorker, args)
+      assert_received {:email, email}
+      assert email.subject =~ "Flagged for review"
+      refute email.text_body =~ "Expires"
     end)
   end
 
