@@ -5,7 +5,7 @@ import * as Pages from "@/components/Pages";
 
 export async function loader() {
   const queryInput = {};
-  await AdminApi.getSecurityAlertSettingsQuery(queryInput);
+  await Promise.all([AdminApi.getSecurityAlertSettingsQuery(queryInput), AdminApi.getSecurityLimitsQuery(queryInput)]);
 
   return { queryInput };
 }
@@ -13,7 +13,9 @@ export async function loader() {
 export function useLoadedData() {
   const { queryInput } = Pages.useLoadedData<Awaited<ReturnType<typeof loader>>>();
   const { data: securityAlerts } = useLoadedQuery(AdminApi.getSecurityAlertSettingsQueryOptions(queryInput));
+  const { data: securityLimits } = useLoadedQuery(AdminApi.getSecurityLimitsQueryOptions(queryInput));
+  assertPresent(securityLimits, "Security limits are unavailable");
   assertPresent(securityAlerts, "Security alert settings are unavailable");
 
-  return { securityAlerts };
+  return { securityAlerts, limits: securityLimits.limits };
 }
