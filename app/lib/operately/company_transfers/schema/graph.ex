@@ -1,6 +1,6 @@
 defmodule Operately.CompanyTransfers.Schema.Graph do
   @moduledoc """
-  PostgreSQL schema introspection via `information_schema`.
+  PostgreSQL schema introspection for company transfers.
 
   Queries the database to discover:
   - All tables in the `public` schema
@@ -14,9 +14,7 @@ defmodule Operately.CompanyTransfers.Schema.Graph do
   - `get_foreign_keys/1` - Get FK relationships for a table
   - `build_dependency_graph/0` - Build table dependency graph from FKs
 
-  ## Why information_schema?
-
-  Using PostgreSQL's `information_schema` instead of Ecto reflection provides:
+  Reading PostgreSQL metadata instead of Ecto reflection provides:
   - **Completeness**: Captures all tables, even without Ecto schemas
   - **Accuracy**: Reflects actual DB state, not code definitions
   - **Flexibility**: Works with future schema changes automatically
@@ -26,10 +24,12 @@ defmodule Operately.CompanyTransfers.Schema.Graph do
   alias Operately.Repo
 
   def load_schema do
+    tables = get_tables()
+
     %{
-      tables: get_tables(),
-      columns: get_all_columns(),
-      foreign_keys: get_all_foreign_keys()
+      tables: tables,
+      columns: columns_by_table(tables),
+      foreign_keys: foreign_keys_by_table(tables)
     }
   end
 
@@ -42,93 +42,80 @@ defmodule Operately.CompanyTransfers.Schema.Graph do
     ORDER BY table_name
     """
 
-    case Ecto.Adapters.SQL.query(Repo, query, []) do
-      {:ok, %{rows: rows}} -> Enum.map(rows, fn [table_name] -> table_name end)
-      {:error, _} -> []
-    end
+    Enum.map(Repo.query!(query).rows, &hd/1)
   end
 
   def get_columns(table_name) when is_binary(table_name) do
+    [table_name] |> columns_by_table() |> Map.fetch!(table_name)
+  end
+
+  def get_all_columns, do: columns_by_table(get_tables())
+
+  defp columns_by_table(tables) do
     query = """
     SELECT
+      table_name,
       column_name,
       CASE WHEN udt_name = '_uuid' THEN 'uuid[]' ELSE data_type END,
       is_nullable,
       column_default
     FROM information_schema.columns
-    WHERE table_schema = 'public'
-      AND table_name = $1
-    ORDER BY ordinal_position
+    WHERE table_schema = 'public' AND table_name = ANY($1::text[])
+    ORDER BY table_name, ordinal_position
     """
 
-    case Ecto.Adapters.SQL.query(Repo, query, [table_name]) do
-      {:ok, %{rows: rows}} ->
-        Enum.map(rows, fn [col_name, data_type, is_nullable, col_default] ->
-          %{
-            name: col_name,
-            type: data_type,
-            nullable: is_nullable == "YES",
-            default: col_default
-          }
-        end)
+    columns =
+      Repo.query!(query, [tables]).rows
+      |> Enum.group_by(&hd/1, fn [_, name, type, nullable, default] ->
+        %{name: name, type: type, nullable: nullable == "YES", default: default}
+      end)
 
-      {:error, _} ->
-        []
-    end
-  end
-
-  def get_all_columns do
-    tables = get_tables()
-
-    Enum.reduce(tables, %{}, fn table, acc ->
-      Map.put(acc, table, get_columns(table))
-    end)
+    Map.new(tables, &{&1, Map.get(columns, &1, [])})
   end
 
   def get_foreign_keys(table_name) when is_binary(table_name) do
-    query = """
-    SELECT
-      kcu.column_name,
-      ccu.table_name AS foreign_table_name,
-      ccu.column_name AS foreign_column_name,
-      rc.delete_rule
-    FROM information_schema.table_constraints AS tc
-    JOIN information_schema.key_column_usage AS kcu
-      ON tc.constraint_name = kcu.constraint_name
-      AND tc.table_schema = kcu.table_schema
-    JOIN information_schema.constraint_column_usage AS ccu
-      ON ccu.constraint_name = tc.constraint_name
-      AND ccu.table_schema = tc.table_schema
-    JOIN information_schema.referential_constraints AS rc
-      ON rc.constraint_name = tc.constraint_name
-      AND rc.constraint_schema = tc.table_schema
-    WHERE tc.constraint_type = 'FOREIGN KEY'
-      AND tc.table_schema = 'public'
-      AND tc.table_name = $1
-    """
-
-    case Ecto.Adapters.SQL.query(Repo, query, [table_name]) do
-      {:ok, %{rows: rows}} ->
-        Enum.map(rows, fn [col_name, foreign_table, foreign_col, delete_rule] ->
-          %{
-            column: col_name,
-            references_table: foreign_table,
-            references_column: foreign_col,
-            on_delete: delete_rule
-          }
-        end)
-
-      {:error, _} ->
-        []
-    end
+    [table_name] |> foreign_keys_by_table() |> Map.get(table_name, [])
   end
 
-  def get_all_foreign_keys do
-    tables = get_tables()
+  def get_all_foreign_keys, do: foreign_keys_by_table(get_tables())
 
-    Enum.reduce(tables, %{}, fn table, acc ->
-      fks = get_foreign_keys(table)
-      if fks == [], do: acc, else: Map.put(acc, table, fks)
+  # Match columns by position within each constraint, even when tables reuse a
+  # constraint name. Keep the visibility rules of the information_schema views.
+  defp foreign_keys_by_table(tables) do
+    query = """
+    SELECT child.relname, source.attname, parent.relname, target.attname,
+      CASE fk.confdeltype
+        WHEN 'a' THEN 'NO ACTION'
+        WHEN 'r' THEN 'RESTRICT'
+        WHEN 'c' THEN 'CASCADE'
+        WHEN 'n' THEN 'SET NULL'
+        WHEN 'd' THEN 'SET DEFAULT'
+      END
+    FROM pg_constraint fk
+    JOIN pg_class child ON child.oid = fk.conrelid
+    JOIN pg_class parent ON parent.oid = fk.confrelid
+    CROSS JOIN LATERAL unnest(fk.conkey, fk.confkey) WITH ORDINALITY AS pair(src, dst, position)
+    JOIN pg_attribute source ON source.attrelid = child.oid AND source.attnum = pair.src
+    JOIN pg_attribute target ON target.attrelid = parent.oid AND target.attnum = pair.dst
+    WHERE fk.contype = 'f'
+      AND child.relnamespace = 'public'::regnamespace
+      AND parent.relnamespace = 'public'::regnamespace
+      AND child.relname = ANY($1::text[])
+      AND pg_has_role(parent.relowner, 'USAGE')
+      AND (
+        pg_has_role(child.relowner, 'USAGE')
+        OR (
+          has_column_privilege(child.oid, source.attnum, 'SELECT, INSERT, UPDATE, REFERENCES')
+          AND (has_table_privilege(child.oid, 'INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')
+            OR has_any_column_privilege(child.oid, 'INSERT, UPDATE, REFERENCES'))
+        )
+      )
+    ORDER BY child.relname, fk.conname, pair.position
+    """
+
+    Repo.query!(query, [tables]).rows
+    |> Enum.group_by(&hd/1, fn [_, column, table, target, rule] ->
+      %{column: column, references_table: table, references_column: target, on_delete: rule}
     end)
   end
 

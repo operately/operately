@@ -1,8 +1,7 @@
 defmodule OperatelyWeb.Api.Types do
+  # Keep model-dependent enums and decoders in Types.Scalars so edits to those
+  # modules don't recompile every object in the API.
   use TurboConnect.Types
-  alias Operately.Access.Binding
-
-  enum :curated_template_type, values: Operately.CuratedTemplates.Template.types()
 
   object :curated_template, for: Operately.CuratedTemplates.Template do
     field :id, :id
@@ -22,13 +21,6 @@ defmodule OperatelyWeb.Api.Types do
     field :resource_id, :id, null: false
     field :space_id, :id, null: false
   end
-
-  enum :rich_text_resource_type, values: OperatelyWeb.Api.RichContent.Resources.types()
-  enum :rich_text_field, values: OperatelyWeb.Api.RichContent.Resources.fields()
-
-  enum :email_change_outcome, values: Operately.People.EmailChange.outcomes()
-
-  enum :email_change_stage, values: Ecto.Enum.values(Operately.People.EmailChangeRequest, :stage)
 
   object :resolved_resource_link do
     field :url, :string
@@ -51,24 +43,6 @@ defmodule OperatelyWeb.Api.Types do
     field :retry_after, :integer, null: false
   end
 
-  primitive(:id,
-    encoded_type: :string,
-    decoded_type: :string,
-    decode_with: &OperatelyWeb.Api.Types.Id.decode/1
-  )
-
-  primitive(:company_id,
-    encoded_type: :string,
-    decoded_type: :number,
-    decode_with: &OperatelyWeb.Api.Types.CompanyId.decode/1
-  )
-
-  primitive(:json,
-    encoded_type: :string,
-    decoded_type: :map,
-    decode_with: &OperatelyWeb.Api.Types.Json.decode/1
-  )
-
   object :api_token, for: Operately.People.ApiToken do
     field :id, :id
     field :read_only, :boolean, null: false
@@ -86,15 +60,6 @@ defmodule OperatelyWeb.Api.Types do
     field :inserted_at, :datetime, null: false
     field? :last_used_at, :datetime, null: true
   end
-
-  enum(:cli_auth_status, values: [:pending, :authenticated, :failed, :no_companies, :expired])
-
-  enum(:account_theme, values: Operately.People.Account.valid_themes())
-
-  enum(:billing_interval, values: Operately.Billing.CompanyBillingAccount.valid_billing_intervals())
-  enum(:billing_status, values: Operately.Billing.CompanyBillingAccount.valid_statuses())
-  enum(:billing_access_state, values: Operately.Billing.CompanyBillingAccount.valid_access_states())
-  enum(:billing_access_state_reason, values: Operately.Billing.CompanyBillingAccount.valid_access_state_reasons())
 
   object :billing_account, for: Operately.Billing.CompanyBillingAccount do
     field :provider, :string, null: false
@@ -243,22 +208,6 @@ defmodule OperatelyWeb.Api.Types do
     field :full_name, :string, null: false
     field :site_admin, :boolean, null: false
   end
-
-  enum(:access_options, values: Binding.valid_access_levels(:as_atom))
-
-  int_enum(:access_options_int,
-    values: [
-      Binding.no_access(),
-      Binding.view_access(),
-      Binding.comment_access(),
-      Binding.edit_access(),
-      Binding.full_access()
-    ]
-  )
-
-  enum(:search_scope_options, values: [:company, :project, :space, :goal, :resource_hub, :none])
-
-  enum(:resource_access_types, values: [:space, :goal, :project])
 
   object :resource_access_input do
     field :resource_type, :resource_access_types
@@ -602,23 +551,6 @@ defmodule OperatelyWeb.Api.Types do
     field :members, list_of(:activity_content_company_members_permissions_edited_member), null: false
   end
 
-  enum(:review_assignment_types,
-    values: [
-      :check_in,
-      :goal_update,
-      :space_task,
-      :project_task,
-      :milestone,
-      :kpi_update,
-      :project_retrospective,
-      :goal_retrospective
-    ]
-  )
-
-  enum(:review_assignment_roles, values: [:owner, :reviewer])
-
-  enum(:review_assignment_origin_types, values: [:project, :goal, :space])
-
   object :review_assignment_origin, for: Operately.Assignments.Assignment.Origin do
     field :id, :string, null: false
     field :name, :string, null: false
@@ -627,8 +559,6 @@ defmodule OperatelyWeb.Api.Types do
     field :space_name, :string, null: true
     field :due_date, :date, null: true
   end
-
-  enum(:review_assignment_due_status, values: Operately.Assignments.Assignment.due_status_values())
 
   object :review_assignment, for: Operately.Assignments.Assignment do
     field :resource_id, :string, null: false
@@ -713,41 +643,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :milestone, :milestone, null: true
   end
 
-  enum(:reaction_entity_type,
-    values: [
-      :project_check_in,
-      :project_retrospective,
-      :project_discussion,
-      :comment_thread,
-      :goal_update,
-      :goal_discussion,
-      :message,
-      :comment,
-      :resource_hub_document,
-      :resource_hub_file,
-      :resource_hub_link
-    ]
-  )
-
-  enum(:reaction_parent_type,
-    values: [
-      :project_check_in,
-      :project_retrospective,
-      :project_discussion,
-      :comment_thread,
-      :goal_update,
-      :goal_discussion,
-      :message,
-      :milestone,
-      :project_task,
-      :space_task,
-      :resource_hub_document,
-      :resource_hub_file,
-      :resource_hub_link,
-      :kpi_entry
-    ]
-  )
-
   object :reaction, for: Operately.Updates.Reaction do
     field :id, :string, null: false
     field :emoji, :string, null: false
@@ -826,18 +721,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :new_name, :string, null: true
   end
 
-  enum :project_template_archive_status, values: Operately.ProjectTemplates.archive_statuses()
-  enum :project_template_person_role, values: Operately.ProjectTemplates.Person.roles()
-
-  enum :project_template_schedule_resource_type,
-    values: Operately.Operations.ProjectTemplateCreationFromProject.ScheduleValidator.resource_types()
-
-  enum :project_template_schedule_field,
-    values: Operately.Operations.ProjectTemplateCreationFromProject.ScheduleValidator.fields()
-
-  enum :project_template_schedule_reason,
-    values: Operately.Operations.ProjectTemplateCreationFromProject.ScheduleValidator.reasons()
-
   object :project_template_schedule_issue do
     field :resource_type, :project_template_schedule_resource_type, null: false
     field :resource_id, :string, null: false
@@ -872,9 +755,6 @@ defmodule OperatelyWeb.Api.Types do
     field :inactive_discussion_count, :integer, null: false
     field? :permissions, :project_template_permissions, null: true
   end
-
-  enum(:project_template_resource_type, values: [:folder, :document, :file, :link])
-  enum(:project_template_resource_link_type, values: Operately.ProjectTemplates.ResourceLink.valid_types())
 
   object :project_template_resource_folder, for: Operately.ProjectTemplates.ResourceFolder do
     field :id, :string, null: false
@@ -949,8 +829,6 @@ defmodule OperatelyWeb.Api.Types do
     field :inserted_at, :datetime, null: false
     field :updated_at, :datetime, null: false
   end
-
-  enum :project_template_comment_parent_type, values: Operately.ProjectTemplates.Comment.parent_types()
 
   object :project_template_comment, for: Operately.ProjectTemplates.Comment do
     field :id, :string, null: false
@@ -1099,9 +977,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :updated_at, :datetime, null: true
   end
 
-  enum(:discussion_state, values: Operately.Messages.Message.valid_states())
-  enum(:document_state, values: Operately.ResourceHubs.Document.valid_states())
-
   object :discussion, for: Operately.Messages.Message do
     field? :goal, :goal, null: true
     field :id, :string, null: false
@@ -1140,8 +1015,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :notifications, list_of(:notification), null: true
     field? :permissions, :activity_permissions, null: true
   end
-
-  enum(:activity_scope_type, values: [:person, :company, :space, :project, :milestone, :task, :goal])
 
   object :activity_permissions, for: Operately.Activities.Permissions do
     field? :can_comment_on_thread, :boolean, null: true
@@ -1229,9 +1102,6 @@ defmodule OperatelyWeb.Api.Types do
     field :milestone_id, :id, null: false
     field :ordering_state, list_of(:string), null: false
   end
-
-  enum(:milestone_comment_action, values: Operately.Comments.MilestoneComment.valid_actions())
-  enum :milestone_open_tasks_resolution_action, values: Operately.Projects.Milestone.valid_open_tasks_resolution_actions()
 
   object :milestone_open_tasks_resolution_input do
     field :action, :milestone_open_tasks_resolution_action, null: false
@@ -1872,8 +1742,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :upload_strategy, :string, null: true
   end
 
-  enum(:blob_storage_type, values: Ecto.Enum.values(Operately.Blobs.Blob, :storage_type))
-
   object :blob, for: Operately.Blobs.Blob do
     field? :storage_type, :blob_storage_type, null: true
     field? :id, :string, null: true
@@ -1929,9 +1797,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :can_rename_hub, :boolean, null: true
     field? :can_view, :boolean, null: true
   end
-
-  enum :inline_thread_resource_type, values: Operately.Comments.InlineThread.resource_types()
-  enum :inline_anchor_status, values: Operately.Comments.InlineAnchor.statuses()
 
   object :inline_anchor, for: Operately.Comments.InlineAnchor do
     field :source_version, :integer, null: false
@@ -2061,8 +1926,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :description, :string, null: true
   end
 
-  enum(:resource_hub_link_type, values: Operately.ResourceHubs.Link.valid_types())
-
   object :resource_hub_link, for: Operately.ResourceHubs.Link do
     field :id, :string, null: false
     field? :author, :person, null: true
@@ -2087,8 +1950,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :notifications, list_of(:notification), null: true
     field? :comments_count, :integer, null: true
   end
-
-  enum(:resource_hub_node_type, values: Ecto.Enum.values(Operately.ResourceHubs.Node, :type))
 
   object :resource_hub_node, for: Operately.ResourceHubs.Node do
     field? :path_to_node, list_of(:resource_hub_folder), null: true
@@ -2118,28 +1979,6 @@ defmodule OperatelyWeb.Api.Types do
     field :context, :string, null: false
     field? :url, :string
   end
-
-  enum :search_result_type,
-    values: [
-      :resource_hub_folder,
-      :resource_hub_document,
-      :resource_hub_file,
-      :resource_hub_link,
-      :project,
-      :goal,
-      :milestone,
-      :task,
-      :person,
-      :discussion,
-      :project_check_in,
-      :goal_check_in,
-      :project_retrospective
-    ]
-
-  enum :search_matched_field, values: [:title, :name, :content, :description, :message]
-  enum :search_result_state, values: [:closed, :completed, :archived, :paused]
-  enum :search_time_range, values: Operately.Search.CompanyQuery.Filters.time_ranges()
-  enum :search_sort, values: Operately.Search.CompanyQuery.Filters.sorts()
 
   object :search_navigation_target do
     field? :board_id, :id, null: true
@@ -2210,16 +2049,11 @@ defmodule OperatelyWeb.Api.Types do
     field? :person, :person, null: true
   end
 
-  enum(:task_type, values: [:space, :project])
-  enum(:task_reminder_type, values: [:before_due, :due_day, :overdue, :on_date])
-
   object :task_reminder, for: Operately.Tasks.Reminder do
     field :type, :task_reminder_type
     field? :days, :integer, null: true
     field? :date, :date, null: true
   end
-
-  enum :task_board_archive_status, values: [:active, :archived, :all]
 
   object :task_board, for: Operately.Tasks.TaskBoard do
     field? :space_id, :id, null: true
@@ -2398,28 +2232,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :project, :project, null: true
   end
 
-  enum(:goal_privacy_values,
-    values: [
-      :public,
-      :internal,
-      :confidential,
-      :secret
-    ]
-  )
-
-  enum(:goal_status,
-    values: [
-      :on_track,
-      :achieved,
-      :missed,
-      :paused,
-      :caution,
-      :off_track,
-      :pending,
-      :outdated
-    ]
-  )
-
   object :goal, for: Operately.Goals.Goal do
     field :id, :string, null: false
     field? :url, :string
@@ -2489,8 +2301,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :task_id, :string, null: true
   end
 
-  enum(:reaction_notification_target_type, values: Ecto.Enum.values(Operately.Activities.Content.ReactionReceived, :target_type))
-
   object :activity_content_reaction_received, for: Operately.Activities.Content.ReactionReceived do
     field :target_type, :reaction_notification_target_type, null: false
     field :reactor_count, :integer, null: false
@@ -2532,14 +2342,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :project, :project, null: true
     field? :goal, :goal, null: true
   end
-
-  enum(:email_preference_values, values: Operately.People.Preferences.Notifications.email_preference_values())
-
-  int_enum(:email_window_minutes, values: Operately.People.Preferences.Notifications.email_window_minutes())
-
-  enum(:time_format, values: Operately.People.Preferences.time_format_values())
-
-  enum :language, values: Operately.I18n.Languages.api_values()
 
   object :person, for: Operately.People.Person do
     field? :title_setup_pending, :boolean, null: false
@@ -2667,8 +2469,6 @@ defmodule OperatelyWeb.Api.Types do
     field :goal, :goal, null: false
   end
 
-  enum(:milestone_status, values: Operately.Projects.Milestone.valid_status())
-
   object :milestone, for: Operately.Projects.Milestone do
     field :id, :string, null: false
     field? :url, :string
@@ -2755,8 +2555,6 @@ defmodule OperatelyWeb.Api.Types do
     field :contextual_end_date, :contextual_date, null: true
   end
 
-  enum(:contextual_date_type, values: Operately.ContextualDates.ContextualDate.valid_types())
-
   object :contextual_date, for: Operately.ContextualDates.ContextualDate do
     field :date_type, :contextual_date_type
     field :value, :string
@@ -2790,9 +2588,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :acknowledged_at, :datetime, null: true
     field? :acknowledged_by, :person, null: true
   end
-
-  enum(:comment_parent_type, values: Operately.Updates.Comment.parent_types())
-  enum(:comment_list_entity_type, values: Operately.Updates.Comment.list_entity_types())
 
   object :comment, for: Operately.Updates.Comment do
     field? :id, :string, null: true
@@ -2873,9 +2668,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :project, :project, null: true
   end
 
-  enum(:project_check_in_status, values: Operately.Projects.CheckIn.valid_status())
-  enum(:check_in_state, values: Operately.Projects.CheckIn.valid_states())
-
   object :project_check_in, for: Operately.Projects.CheckIn do
     field :id, :string
     field :status, :project_check_in_status
@@ -2919,8 +2711,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :new_start_time, :string, null: true
   end
 
-  enum(:project_contributor_role, values: Operately.Projects.Contributor.allowed_roles())
-
   object :project_contributor, for: Operately.Projects.Contributor do
     field :id, :string
     field :responsibility, :string, null: true
@@ -2947,10 +2737,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :unit, :string, null: true
     field? :index, :integer, null: true
   end
-
-  enum(:project_task_status_color, values: Operately.Tasks.Status.valid_colors())
-
-  enum(:task_status_display_color, values: Operately.Tasks.Status.display_colors())
 
   object :task_status, for: Operately.Tasks.Status do
     field :id, :string, null: false
@@ -2994,8 +2780,6 @@ defmodule OperatelyWeb.Api.Types do
     field :description, :string, null: true
     field :due_date, :contextual_date
   end
-
-  enum(:goal_check_in_status, values: Operately.Goals.Update.valid_statuses())
 
   object :goal_progress_update, for: Operately.Goals.Update do
     field :id, :string, null: false
@@ -3044,24 +2828,6 @@ defmodule OperatelyWeb.Api.Types do
     field :index, :integer
   end
 
-  enum(:subscription_parent_type,
-    values: [
-      :project_check_in,
-      :project_retrospective,
-      :goal_update,
-      :message,
-      :resource_hub_document,
-      :resource_hub_file,
-      :resource_hub_link,
-      :comment_thread,
-      :project,
-      :milestone,
-      :project_task,
-      :space_task,
-      :kpi
-    ]
-  )
-
   object :subscription_list, for: Operately.Notifications.SubscriptionList do
     field :id, :string, null: false
     field :parent_type, :subscription_parent_type, null: false
@@ -3082,13 +2848,6 @@ defmodule OperatelyWeb.Api.Types do
     field :access_level, :access_options, null: false
   end
 
-  enum(:work_map_view, values: [:table, :timeline])
-  enum(:work_map_sort, values: [:map_order, :name, :due_date, :status, :progress])
-  enum(:work_map_column, values: [:name, :status, :progress, :due_date, :space, :champion, :reviewer, :next_step, :last_check_in_date])
-  enum(:work_map_filter_field, values: [:work_type, :lifecycle, :name, :goal_status, :project_status, :space, :champion, :due_date, :created_date, :completed_date])
-  enum(:work_map_filter_operator, values: [:is, :is_not, :is_any_of, :contains, :does_not_contain, :before, :after])
-  enum(:work_map_timeline_scale, values: [:weeks, :months, :quarters])
-
   object :work_map_filter do
     field :field, :work_map_filter_field, null: false
     field :operator, :work_map_filter_operator, null: false
@@ -3104,8 +2863,6 @@ defmodule OperatelyWeb.Api.Types do
     field? :filters, list_of(:work_map_filter), null: false
     field? :timeline_scale, :work_map_timeline_scale, null: false
   end
-
-  enum(:kpi_cadence, values: Ecto.Enum.values(Operately.Kpis.Kpi, :cadence))
 
   object :work_map_parent_change do
     field :type, :work_map_item_type, null: false
@@ -3136,24 +2893,6 @@ defmodule OperatelyWeb.Api.Types do
     field :value, :float, null: true
     field :period, :date, null: true
   end
-
-  enum(:work_map_item_type, values: [:project, :goal])
-
-  enum(:work_map_item_status,
-    values: [
-      :on_track,
-      :achieved,
-      :missed,
-      :paused,
-      :caution,
-      :off_track,
-      :pending,
-      :outdated
-    ]
-  )
-
-  enum(:work_map_item_privacy, values: [:public, :internal, :confidential, :secret])
-  enum(:work_map_item_state, values: [:active, :paused, :closed])
 
   object :work_map_milestone, for: Operately.WorkMaps.WorkMapMilestone do
     field :id, :string, null: false
@@ -3204,9 +2943,6 @@ defmodule OperatelyWeb.Api.Types do
 
     field? :assignees, list_of(:person), null: true
   end
-
-  enum(:success_status, values: [:achieved, :missed])
-  enum(:project_tasks_view, values: Operately.Projects.Project.valid_tasks_views())
 
   object :company_export_run, for: Operately.CompanyTransfers.ExportRun do
     field :id, :id, null: false
