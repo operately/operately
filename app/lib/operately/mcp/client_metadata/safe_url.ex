@@ -11,9 +11,9 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
   def validate(client_id) when is_binary(client_id) do
     with true <- Document.cimd_client_id?(client_id) or {:error, :unsafe_url},
          %URI{} = uri <- URI.parse(client_id),
-         :ok <- validate_port(uri),
          :ok <- validate_hostname(uri.host),
          :ok <- validate_host_address(uri.host),
+         :ok <- validate_port(uri),
          :ok <- validate_resolved_addresses(uri.host) do
       :ok
     else
@@ -27,15 +27,13 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
   defp validate_port(%URI{port: 443}), do: :ok
   defp validate_port(_), do: {:error, :unsafe_url}
 
-  defp validate_hostname(host) when host in @blocked_hostnames, do: {:error, :unsafe_url}
-  defp validate_hostname("127.0.0.1"), do: {:error, :unsafe_url}
-  defp validate_hostname("::1"), do: {:error, :unsafe_url}
+  defp validate_hostname(host) when host in @blocked_hostnames, do: {:error, :internal_network_blocked}
   defp validate_hostname(_), do: :ok
 
   defp validate_host_address(host) do
     case :inet.parse_address(String.to_charlist(host)) do
       {:ok, address} ->
-        if private_ip?(address), do: {:error, :unsafe_url}, else: :ok
+        if private_ip?(address), do: {:error, :internal_network_blocked}, else: :ok
 
       {:error, :einval} ->
         :ok
@@ -46,7 +44,7 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
     case dns_lookup(host) do
       {:ok, {:hostent, _name, _aliases, _addrtype, _length, addresses}} ->
         if Enum.any?(addresses, &private_ip?/1) do
-          {:error, :unsafe_url}
+          {:error, :internal_network_blocked}
         else
           :ok
         end
@@ -76,8 +74,7 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
   end
 
   defp private_ip?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
-  defp private_ip?({254, 128, _, _, _, _, _, _}), do: true
-  defp private_ip?({252, _, _, _, _, _, _, _}), do: true
-  defp private_ip?({253, _, _, _, _, _, _, _}), do: true
+  defp private_ip?({0, 0, 0, 0, 0, 0xFFFF, _, _} = address), do: private_ip?(:inet.ipv4_mapped_ipv6_address(address))
+  defp private_ip?({first, _, _, _, _, _, _, _}), do: first in 0xFC00..0xFDFF or first in 0xFE80..0xFEBF
   defp private_ip?(_), do: false
 end

@@ -59,17 +59,20 @@ defmodule Operately.RateLimit do
     GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit + 1, period, released_signal})
   end
 
+  @doc "Returns a stable signal starting on the Nth occurrence, until the window expires or the signal is released."
+  def signal_at_limit(rule, %{limit: limit, period_seconds: period}, subject, released_signal) do
+    GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit, period, released_signal})
+  end
+
   @doc """
   Records a signal on the Nth occurrence without blocking later requests.
   Concurrent callers can get the same ID until persistence succeeds, so the
   callback must be idempotent. It runs in the caller, outside the limiter.
   """
-  def signal_once(rule, %{limit: limit, period_seconds: period}, subject, record) do
-    bucket = {rule, subject}
-
-    with {:exceeded, id} <- GenServer.call(__MODULE__, {:check_with_signal, bucket, limit, period, nil}),
+  def signal_once(rule, config, subject, record) do
+    with {:exceeded, id} <- signal_at_limit(rule, config, subject, nil),
          {:ok, _} = result <- record.(id) do
-      GenServer.cast(__MODULE__, {:recorded, bucket, id})
+      GenServer.cast(__MODULE__, {:recorded, {rule, subject}, id})
       result
     end
   end

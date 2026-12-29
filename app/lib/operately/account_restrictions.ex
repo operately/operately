@@ -70,6 +70,18 @@ defmodule Operately.AccountRestrictions do
     end)
   end
 
+  def count_internal_network_block(account) do
+    count_internal_network_block(account, Application.fetch_env!(:operately, :internal_network_block_limit), nil)
+  end
+
+  defp count_internal_network_block(account, config, released_signal) do
+    with {:exceeded, id} <- RateLimit.signal_at_limit(:internal_network_blocked, config, account.id, released_signal),
+         {:ok, :duplicate} <- record(account, :internal_network_blocked, id, config.limit),
+         :ok <- check_access(account) do
+      count_internal_network_block(account, config, id)
+    end
+  end
+
   @doc "Counts a normalized API path after an authenticated request returns 400 or 404."
   def count_failed_path(account, path) do
     count_failed_path(account, path, Application.fetch_env!(:operately, :distinct_failure_limit), nil)

@@ -23,8 +23,17 @@ defmodule OperatelyWeb.Plugs.ApiFailures do
 
   def admin_denied(_conn), do: :ok
 
+  # OAuth form submissions have already passed browser CSRF protection.
+  def internal_network_blocked(account) do
+    record_failure(fn -> AccountRestrictions.count_internal_network_block(account) end)
+  end
+
   defp record_failure(conn, record) do
-    if attributable?(conn), do: record.()
+    if attributable?(conn), do: record_failure(record)
+  end
+
+  defp record_failure(record) do
+    record.()
   rescue
     error in [DBConnection.ConnectionError, Postgrex.Error] ->
       Logger.warning("Could not record API failure (#{inspect(error.__struct__)})")
