@@ -16,27 +16,31 @@ jest.mock("react-router", () => ({ redirect: (location: string) => ({ location }
 const wrapper = ({ children }: React.PropsWithChildren) => (
   <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 );
+const securityAlerts = { enabled: false, recipients: ["team@example.org"] };
+
 beforeEach(() => {
   queryClient.clear();
-  jest.clearAllMocks();
+  jest.resetAllMocks();
+  jest
+    .mocked(axios.get)
+    .mockResolvedValueOnce({ data: { emailSettings: null } })
+    .mockResolvedValueOnce({ data: securityAlerts });
   AdminApi.default.default.setBasePath("/admin/api");
   window.appConfig = { billingEnabled: true } as typeof window.appConfig;
 });
 afterEach(() => queryClient.clear());
 
 it("prefetches query inputs and reuses cached data on mount and reentry", async () => {
-  jest.mocked(axios.get).mockResolvedValue({ data: { emailSettings: null } });
   const inputs = await loader();
   expect(inputs).toEqual({ queryInput: {} });
   jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
   const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
-  expect(result.current).toEqual({ emailSettings: null });
+  expect(result.current).toEqual({ emailSettings: null, securityAlerts });
   await loader();
-  expect(axios.get).toHaveBeenCalledTimes(1);
+  expect(axios.get).toHaveBeenCalledTimes(2);
 });
 
 it("observes refreshed query data", async () => {
-  jest.mocked(axios.get).mockResolvedValue({ data: { emailSettings: null } });
   jest.mocked(Pages.useLoadedData).mockReturnValue(await loader());
   const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
   const updated = { emailSettings: { provider: "smtp" } };

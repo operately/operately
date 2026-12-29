@@ -18,3 +18,20 @@ export function useUpdateEmailSettings() {
 export function useSendTestEmail() {
   return useMutation(AdminApi.sendTestEmailMutationOptions());
 }
+
+export function useUpdateSecurityAlertSettings() {
+  const client = useQueryClient();
+  const key = AdminApi.getSecurityAlertSettingsQueryKey({});
+
+  return useMutation({
+    ...AdminApi.updateSecurityAlertSettingsMutationOptions(),
+    onSuccess: async (settings) => {
+      await client.cancelQueries({ queryKey: key, exact: true });
+      client.setQueryData(key, settings);
+    },
+  });
+}
+
+export function useSendTestSecurityAlert() {
+  return useMutation(AdminApi.sendTestSecurityAlertMutationOptions());
+}

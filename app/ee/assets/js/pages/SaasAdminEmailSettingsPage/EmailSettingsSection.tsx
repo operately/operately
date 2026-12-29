@@ -245,7 +245,7 @@ function SmtpPasswordInput({ isSet }: { isSet: boolean }) {
   );
 }
 
-function StatusMessage({ tone, children }: { tone: "success" | "error"; children: React.ReactNode }) {
+export function StatusMessage({ tone, children }: { tone: "success" | "error"; children: React.ReactNode }) {
   const className = classNames("mt-4 text-sm", {
     "text-green-600": tone === "success",
     "text-red-500": tone === "error",

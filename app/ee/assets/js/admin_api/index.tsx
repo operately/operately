@@ -398,6 +398,13 @@ export interface GetSearchIndexStatusResult {
   sources: SearchIndexSourceStatus[];
 }
 
+export interface GetSecurityAlertSettingsInput {}
+
+export interface GetSecurityAlertSettingsResult {
+  enabled: boolean;
+  recipients: string[];
+}
+
 export interface GetUpdateBadgeSettingsInput {}
 
 export interface GetUpdateBadgeSettingsResult {
@@ -635,6 +642,12 @@ export interface SendTestEmailResult {
   error?: string;
 }
 
+export interface SendTestSecurityAlertInput {}
+
+export interface SendTestSecurityAlertResult {
+  success: boolean;
+}
+
 export interface SetActiveBillingProductInput {
   id: string;
 }
@@ -709,6 +722,16 @@ export interface UpdateEmailSettingsResult {
   success: boolean;
   error?: string;
   emailSettings?: EmailSettings;
+}
+
+export interface UpdateSecurityAlertSettingsInput {
+  enabled: boolean;
+  recipients: string[];
+}
+
+export interface UpdateSecurityAlertSettingsResult {
+  enabled: boolean;
+  recipients: string[];
 }
 
 export interface UpdateSiteMessageInput {
@@ -821,6 +844,10 @@ class ApiNamespaceRoot {
     return this.client.post("/send_test_email", input);
   }
 
+  async sendTestSecurityAlert(input: SendTestSecurityAlertInput): Promise<SendTestSecurityAlertResult> {
+    return this.client.post("/send_test_security_alert", input);
+  }
+
   async setActiveBillingProduct(input: SetActiveBillingProductInput): Promise<SetActiveBillingProductResult> {
     return this.client.post("/set_active_billing_product", input);
   }
@@ -855,6 +882,12 @@ class ApiNamespaceRoot {
 
   async updateEmailSettings(input: UpdateEmailSettingsInput): Promise<UpdateEmailSettingsResult> {
     return this.client.post("/update_email_settings", input);
+  }
+
+  async updateSecurityAlertSettings(
+    input: UpdateSecurityAlertSettingsInput,
+  ): Promise<UpdateSecurityAlertSettingsResult> {
+    return this.client.post("/update_security_alert_settings", input);
   }
 
   async updateSiteMessage(input: UpdateSiteMessageInput): Promise<UpdateSiteMessageResult> {
@@ -973,6 +1006,10 @@ export class ApiClient {
     return this.apiNamespaceRoot.sendTestEmail(input);
   }
 
+  sendTestSecurityAlert(input: SendTestSecurityAlertInput): Promise<SendTestSecurityAlertResult> {
+    return this.apiNamespaceRoot.sendTestSecurityAlert(input);
+  }
+
   setActiveBillingProduct(input: SetActiveBillingProductInput): Promise<SetActiveBillingProductResult> {
     return this.apiNamespaceRoot.setActiveBillingProduct(input);
   }
@@ -1001,6 +1038,10 @@ export class ApiClient {
 
   updateEmailSettings(input: UpdateEmailSettingsInput): Promise<UpdateEmailSettingsResult> {
     return this.apiNamespaceRoot.updateEmailSettings(input);
+  }
+
+  updateSecurityAlertSettings(input: UpdateSecurityAlertSettingsInput): Promise<UpdateSecurityAlertSettingsResult> {
+    return this.apiNamespaceRoot.updateSecurityAlertSettings(input);
   }
 
   updateSiteMessage(input: UpdateSiteMessageInput): Promise<UpdateSiteMessageResult> {
@@ -1080,6 +1121,9 @@ export async function reviewAccountRestriction(
 export async function sendTestEmail(input: SendTestEmailInput): Promise<SendTestEmailResult> {
   return defaultApiClient.sendTestEmail(input);
 }
+export async function sendTestSecurityAlert(input: SendTestSecurityAlertInput): Promise<SendTestSecurityAlertResult> {
+  return defaultApiClient.sendTestSecurityAlert(input);
+}
 export async function setActiveBillingProduct(
   input: SetActiveBillingProductInput,
 ): Promise<SetActiveBillingProductResult> {
@@ -1110,6 +1154,11 @@ export async function updateBillingProduct(input: UpdateBillingProductInput): Pr
 }
 export async function updateEmailSettings(input: UpdateEmailSettingsInput): Promise<UpdateEmailSettingsResult> {
   return defaultApiClient.updateEmailSettings(input);
+}
+export async function updateSecurityAlertSettings(
+  input: UpdateSecurityAlertSettingsInput,
+): Promise<UpdateSecurityAlertSettingsResult> {
+  return defaultApiClient.updateSecurityAlertSettings(input);
 }
 export async function updateSiteMessage(input: UpdateSiteMessageInput): Promise<UpdateSiteMessageResult> {
   return defaultApiClient.updateSiteMessage(input);
@@ -1288,6 +1337,29 @@ export function getSearchIndexStatusQuery(input: GetSearchIndexStatusInput) {
   });
 }
 
+export function getSecurityAlertSettingsQueryKeyPrefix() {
+  return buildApiQueryKeyPrefix(defaultApiClient, "/get_security_alert_settings");
+}
+
+export function getSecurityAlertSettingsQueryKey(input: GetSecurityAlertSettingsInput) {
+  return buildApiQueryKey(defaultApiClient, "/get_security_alert_settings", input);
+}
+
+export function getSecurityAlertSettingsQueryOptions(input: GetSecurityAlertSettingsInput) {
+  return buildApiQueryOptions<GetSecurityAlertSettingsInput, GetSecurityAlertSettingsResult>(
+    defaultApiClient,
+    "/get_security_alert_settings",
+    input,
+  );
+}
+
+export function getSecurityAlertSettingsQuery(input: GetSecurityAlertSettingsInput) {
+  return queryClient.query({
+    ...getSecurityAlertSettingsQueryOptions(input),
+    staleTime: Infinity,
+  });
+}
+
 export function getUpdateBadgeSettingsQueryKeyPrefix() {
   return buildApiQueryKeyPrefix(defaultApiClient, "/get_update_badge_settings");
 }
@@ -1458,6 +1530,12 @@ export function sendTestEmailMutationOptions() {
   });
 }
 
+export function sendTestSecurityAlertMutationOptions() {
+  return mutationOptions({
+    mutationFn: (input: SendTestSecurityAlertInput) => defaultApiClient.sendTestSecurityAlert(input),
+  });
+}
+
 export function setActiveBillingProductMutationOptions() {
   return mutationOptions({
     mutationFn: (input: SetActiveBillingProductInput) => defaultApiClient.setActiveBillingProduct(input),
@@ -1497,6 +1575,12 @@ export function updateBillingProductMutationOptions() {
 export function updateEmailSettingsMutationOptions() {
   return mutationOptions({
     mutationFn: (input: UpdateEmailSettingsInput) => defaultApiClient.updateEmailSettings(input),
+  });
+}
+
+export function updateSecurityAlertSettingsMutationOptions() {
+  return mutationOptions({
+    mutationFn: (input: UpdateSecurityAlertSettingsInput) => defaultApiClient.updateSecurityAlertSettings(input),
   });
 }
 
@@ -1603,6 +1687,15 @@ export function useSendTestEmail(): UseMutationHookResult<SendTestEmailInput, Se
   return useMutation<SendTestEmailInput, SendTestEmailResult>((input) => defaultApiClient.sendTestEmail(input));
 }
 
+export function useSendTestSecurityAlert(): UseMutationHookResult<
+  SendTestSecurityAlertInput,
+  SendTestSecurityAlertResult
+> {
+  return useMutation<SendTestSecurityAlertInput, SendTestSecurityAlertResult>((input) =>
+    defaultApiClient.sendTestSecurityAlert(input),
+  );
+}
+
 export function useSetActiveBillingProduct(): UseMutationHookResult<
   SetActiveBillingProductInput,
   SetActiveBillingProductResult
@@ -1663,6 +1756,15 @@ export function useUpdateEmailSettings(): UseMutationHookResult<UpdateEmailSetti
   );
 }
 
+export function useUpdateSecurityAlertSettings(): UseMutationHookResult<
+  UpdateSecurityAlertSettingsInput,
+  UpdateSecurityAlertSettingsResult
+> {
+  return useMutation<UpdateSecurityAlertSettingsInput, UpdateSecurityAlertSettingsResult>((input) =>
+    defaultApiClient.updateSecurityAlertSettings(input),
+  );
+}
+
 export function useUpdateSiteMessage(): UseMutationHookResult<UpdateSiteMessageInput, UpdateSiteMessageResult> {
   return useMutation<UpdateSiteMessageInput, UpdateSiteMessageResult>((input) =>
     defaultApiClient.updateSiteMessage(input),
@@ -1713,6 +1815,10 @@ export default {
   getSearchIndexStatusQueryKey,
   getSearchIndexStatusQueryOptions,
   getSearchIndexStatusQuery,
+  getSecurityAlertSettingsQueryKeyPrefix,
+  getSecurityAlertSettingsQueryKey,
+  getSecurityAlertSettingsQueryOptions,
+  getSecurityAlertSettingsQuery,
   getUpdateBadgeSettingsQueryKeyPrefix,
   getUpdateBadgeSettingsQueryKey,
   getUpdateBadgeSettingsQueryOptions,
@@ -1768,6 +1874,9 @@ export default {
   sendTestEmail,
   useSendTestEmail,
   sendTestEmailMutationOptions,
+  sendTestSecurityAlert,
+  useSendTestSecurityAlert,
+  sendTestSecurityAlertMutationOptions,
   setActiveBillingProduct,
   useSetActiveBillingProduct,
   setActiveBillingProductMutationOptions,
@@ -1789,6 +1898,9 @@ export default {
   updateEmailSettings,
   useUpdateEmailSettings,
   updateEmailSettingsMutationOptions,
+  updateSecurityAlertSettings,
+  useUpdateSecurityAlertSettings,
+  updateSecurityAlertSettingsMutationOptions,
   updateSiteMessage,
   useUpdateSiteMessage,
   updateSiteMessageMutationOptions,

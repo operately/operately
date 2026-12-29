@@ -26,6 +26,11 @@ defmodule Operately.SystemSettings do
     end
   end
 
+  def security_alert_settings do
+    query = from s in Settings, where: s.key == @global_key, select: %{enabled: s.security_alerts_enabled, recipients: s.security_alert_recipients}
+    Repo.one(query) || %{enabled: false, recipients: []}
+  end
+
   # A queued alert must respect changes made on another instance.
   def security_alert_recipients do
     Repo.one(from s in Settings, where: s.key == @global_key and s.security_alerts_enabled, select: s.security_alert_recipients) || []
