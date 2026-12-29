@@ -23,6 +23,7 @@
 - For component workflow, see `turboui/AGENTS.md`.
 - CLI: `make cli.build` (compile `cli/`), `make cli.test` (unit tests, alias for `make cli.test.unit`), `make cli.test.e2e` (end-to-end against the app). Keep the CLI command catalog in sync with the API using `make gen.cli.catalog`; `make test.cli.catalog.sync` verifies it.
 - Docker image: `make docker.build` (see `Dockerfile.prod`).
+- When a production Sentry stack trace points to minified JavaScript, follow [Trace a production JavaScript error](docs/dev-env.md#trace-a-production-javascript-error) to verify the deployed script matches the local build before mapping the frame to the original source.
 
 ## Cross-Surface API Changes
 
