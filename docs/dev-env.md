@@ -9,6 +9,7 @@ This document describes how to set up a development environment for the Operatel
 - [Build the development environment](#2-build-the-development-environment)
 - [Start the Phoenix server](#3-start-the-phoenix-server)
 - [Remote development from another machine](#remote-development-from-another-machine)
+- [Trace a production JavaScript error](#trace-a-production-javascript-error)
 - [Advanced Topics: Multiple Local LLM Agents](#advanced-topics-multiple-local-llm-agents)
 
 ## 0. Pre-requisites
@@ -111,6 +112,37 @@ services stay on `127.0.0.1`, including pgweb, the S3 mock, the test server, and
 the ACME dev servers. Only enable remote access on networks you trust (for
 example a private VPN), and leave `DEV_BIND_HOST` unset (or at the default
 `127.0.0.1`) when you do not need it.
+
+## Trace a production JavaScript error
+
+Production serves minified JavaScript. To trace a Sentry frame, use a clean
+checkout of the commit at the end of the Sentry release name. Install that
+revision's dependencies, then open `./devenv shell` and build private source maps.
+Keep them outside `priv/static` because they contain source code.
+
+```bash
+cd app
+out=$(mktemp -d)
+npm run build:prod -- --sourcemap hidden --outDir "$out"
+```
+
+In the same shell, use the deployed script URL without query parameters and
+the frame's one-based line and column. Only use a map if the script matches
+the deployed bytes. Some generated runtime and vendor files have no map.
+
+```bash
+url=https://operately.example/assets/app-CvnG72Wd.js
+file="$out/assets/${url##*/}"
+curl -fsS --compressed "$url" -o "$out/deployed.js" &&
+  cmp "$out/deployed.js" "$file" &&
+  node - "$file.map" 175 1463 <<'NODE'
+const { SourceMap } = require("node:module");
+const { readFileSync } = require("node:fs");
+const [, , path, line, column] = process.argv;
+const map = new SourceMap(JSON.parse(readFileSync(path, "utf8")));
+console.log(map.findOrigin(Number(line), Number(column)));
+NODE
+```
 
 ## Advanced Topics: Multiple Local LLM Agents
 

@@ -96,7 +96,7 @@ RUN mix deps.compile
 
 # compile app assets
 RUN npm install
-RUN npm run build
+RUN npm run build:prod
 RUN mix assets.deploy
 
 # Compile the release
