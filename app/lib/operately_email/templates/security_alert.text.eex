@@ -1,0 +1,14 @@
+<%= @subject %>
+
+<%= gettext("Account ID") %>  <%= @account_id %>
+<%= gettext("Reason") %>  <%= @rule %>
+<%= if @count do %>
+<%= gettext("Count") %>  <%= @count %>
+<%= gettext("Time window") %>  <%= @window %>
+<% end %>
+<%= if @expires_at do %>
+<%= gettext("Expires") %>  <%= @expires_at %>
+<% end %>
+
+<%= gettext("Review restrictions") %>
+<%= @url %>
