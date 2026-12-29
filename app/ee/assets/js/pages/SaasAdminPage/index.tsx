@@ -12,6 +12,7 @@ import * as React from "react";
 import { AccountActionsMenu, PendingAccountAction, useAccountActions } from "./AccountActionsMenu";
 import classNames from "classnames";
 import { isAxiosError } from "axios";
+import { useSearchParams } from "react-router";
 import {
   AccountAccessDialog,
   AccountRestrictionBadge,
@@ -302,7 +303,16 @@ function CompanyTable({ companies }: { companies: AdminApi.Company[] }) {
 function AccountTable({ accounts }: { accounts: AdminApi.Account[] }) {
   const { t } = useTranslation();
   const formattedTimePreferences = useFormattedTimePreferences();
-  const [selected, setSelected] = React.useState<AdminApi.Account | null>(null);
+  const [params, setParams] = useSearchParams();
+  const selected = accounts.find((account) => account.id === params.get("review"));
+
+  function setSelected(account: AdminApi.Account | null) {
+    const next = new URLSearchParams(params);
+    if (account) next.set("review", account.id);
+    else next.delete("review");
+    setParams(next, { replace: true });
+  }
+
   const [pendingAction, setPendingAction] = React.useState<PendingAccountAction | null>(null);
 
   const closeDialog = () => setPendingAction(null);

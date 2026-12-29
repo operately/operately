@@ -7,7 +7,7 @@ defmodule Operately.AccountRestrictions do
 
   import Ecto.Query
 
-  alias Operately.AccountRestrictions.{Event, Incident}
+  alias Operately.AccountRestrictions.{AlertEmailWorker, Event, Incident}
   alias Operately.People.Account
   alias Operately.RateLimit
   alias Operately.Repo
@@ -213,17 +213,16 @@ defmodule Operately.AccountRestrictions do
         was_blocked = match?(%Incident{action: action} when action in @blocking_actions, restriction)
         event = fun.(now, restriction)
 
-        if not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event) do
-          {:ok, _} = Operately.People.Credentials.revoke(target)
-          {:disconnect, event}
-        else
-          event
-        end
+        disconnect? = not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event)
+        if disconnect?, do: {:ok, _} = Operately.People.Credentials.revoke(target)
+
+        {event, restriction, disconnect?}
       end)
 
     case result do
-      {:ok, {:disconnect, event}} ->
-        OperatelyWeb.ApiSocket.disconnect(account)
+      {:ok, {event, previous, disconnect?}} ->
+        if disconnect?, do: OperatelyWeb.ApiSocket.disconnect(account)
+        if match?(%Event{}, event), do: AlertEmailWorker.enqueue(event, previous)
         {:ok, event}
 
       other ->

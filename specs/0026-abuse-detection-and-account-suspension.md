@@ -1,6 +1,6 @@
 # Abuse detection and account suspension
 
-Detect automated abuse across Operately, restrict the account responsible, and alert site administrators. A single account must have the same restrictions across all companies, sessions, and API tokens.
+Detect automated abuse across Operately, restrict the account responsible, and optionally notify recipients by email. A single account must have the same restrictions across all companies, sessions, and API tokens.
 
 In the December 21 incident, one account made 343 requests in a minute. Of those, 305 returned 400 or 404 across 305 distinct paths. The account also attempted to start an administrator support session and triggered the internal network protection on OAuth client metadata requests. The rules below should interrupt a similar incident during the first burst.
 
@@ -23,7 +23,7 @@ Use configurable thresholds. Apply the strongest matching action. A weaker rule 
 | --- | --- | --- |
 | High request volume | More than 300 requests in 60 seconds | Throttle for 5 minutes |
 | Many distinct failed requests | 400 or 404 responses on 50 distinct API paths in 60 seconds | Restrict for 1 hour |
-| Denied administrator access | 3 authorization denials on site-admin operations in 5 minutes, including support session creation | Flag for investigation and alert administrators |
+| Denied administrator access | 3 authorization denials on site-admin operations in 5 minutes, including support session creation | Flag for investigation |
 | Blocked internal network access | 2 confirmed internal network blocks during OAuth client metadata fetches in 5 minutes | Suspend for 24 hours |
 | Multiple independent signals | Any 2 of distinct API failures, denied administrator access, and blocked internal network access within 1 hour | Suspend until a site administrator reviews the incident |
 | Repeated confirmed abuse | A site administrator confirms a second distinct incident for the same account | Automatically ban the account permanently |
@@ -43,23 +43,34 @@ Volume alone never contributes to a review suspension. Group signals for one acc
 
 Extend the site admin Accounts screen with the current action, expiry, reason, and incident history. Let site administrators suspend an account, confirm abuse, dismiss an incident, or restore access. Require a reason for manual actions. Record the actor, time, evidence, and outcome. Dismissing an incident lifts only the restrictions it caused.
 
-Send one Discord alert per flag, suspension, ban, or escalation through the existing Oban notification pattern. Include the account ID, action, rule, counts, time window, expiry, and a link to the admin record. Keep credentials, request bodies, and raw URLs out of alerts. A delivery failure must never delay enforcement.
+## Security alerts by email
+
+Add a **Security alerts** section under **Site Admin → Email Configuration**. Only site administrators can view or change these site-wide settings or send a test email.
+
+- **Enable security alerts** is off by default, including on existing installations. Disabling alerts keeps the recipient list and leaves account enforcement unchanged.
+- **Recipients** accepts one or more email addresses, including external addresses and distribution lists. Validate addresses, remove duplicates, and require at least one valid address before enabling alerts. Keep this list separate from the sender address.
+- **Send test email** sends a sample to the configured recipients even when alerts are off. Use sample data without creating an incident. Tell the administrator if email delivery is not configured.
+
+When enabled, send each configured recipient one email per recorded flag, suspension, ban, or escalation. A flag followed by a suspension produces two alerts. Repeated requests that leave the decision unchanged must not produce additional alerts.
+
+Include the account ID, action, triggering rule, count, time window, expiry when applicable, and a link to review the account in Site Admin. The link still requires site administrator access. Keep credentials, request bodies, and raw request URLs out of emails.
+
+Use the existing email provider and Oban mailer queue. Retry failed deliveries without resending to recipients who already received the alert. Skip queued incident alerts if alerts have since been disabled or the recipient has been removed. Missing email configuration, queue failures, and delivery failures must never delay or roll back enforcement.
 
 ## PR checklist
 
 Check off each item as soon as implementation is complete and its acceptance checks pass, even before committing. Add the PR link when available.
-
-PRs 6a and 6b reuse the shared rate limiter and account restriction logic. Discord alerts remain deferred to PR 4, which will verify delivery for both signals and escalations.
 
 - [x] **PR 1 — Account restrictions and incident history.** [#6207](https://github.com/operately/operately/pull/6207) Add durable account state, incident records, and an audit trail. Implement transitions, expiry, and severity ordering in one shared operation. Test concurrent decisions, repeated events, expiry, and preservation of company memberships and ownership.
 - [x] **PR 2a — Credential versioning and revocation utilities.** [#6208](https://github.com/operately/operately/pull/6208) Share session cleanup with account deletion and reuse MCP grant revocation. Test credential rotation and cleanup across two companies while preserving another account’s access.
 - [x] **PR 2b — Authentication and credential issuance.** [#6208](https://github.com/operately/operately/pull/6208) Check account state at sign-in, company creation, credential issuance, and refresh. Check credential versions for signed approvals and sockets. Test temporary restrictions and fresh sign-in after restoration.
 - [x] **PR 2c — Request enforcement and automatic revocation.** [#6208](https://github.com/operately/operately/pull/6208) Enforce restrictions on authenticated requests. Revoke credentials and disconnect sockets when suspension or a ban takes effect. Test active sockets, pending approvals, concurrent token refresh, and restoration.
 - [x] **PR 3 — Site administrator controls.** [#6209](https://github.com/operately/operately/pull/6209) Extend the admin API and Accounts screen. Test administrator permissions, manual suspension, dismissal, restoration, and confirmation of two distinct incidents. Confirming the same incident twice must never trigger a ban.
-- [ ] **PR 4 — Discord alerts.** Enqueue notifications with the recorded decision. Test retries, duplicate signals, redaction, and enforcement when Discord is unavailable or unconfigured.
+- [x] **PR 4a — Email alert infrastructure.** Store the site-wide alert setting and recipient list. Keep alerts off by default on new and existing installations. Connect recorded decisions to a translated email template and an Oban worker. Verify each recipient gets one email per flag, suspension, ban, or escalation. Test retries, duplicate prevention, redaction, and skipping queued alerts after disabling alerts or removing a recipient. Verify enforcement still works if the queue or email provider is unavailable.
+- [ ] **PR 4b — Site admin configuration.** Add the admin API and translated **Security alerts** section under **Site Admin → Email Configuration**. Let site administrators enable alerts, manage recipients, and send a test email through the mailer from PR 4a. Test permissions, address validation, duplicate removal, and preserving recipients when alerts are off. Verify a test email works with alerts off, creates no incident, and reports missing email configuration.
 - [x] **PR 5a — Shared ETS rate limiter.** [#6221](https://github.com/operately/operately/pull/6221) Extract the fixed-window counters and cleanup from MCP. Preserve MCP settings, limits and response formats. Test window expiry, concurrent requests, independent rules and existing MCP behavior. Add no new enforcement.
 - [x] **PR 5b — Endpoint IP limit.** [#6222](https://github.com/operately/operately/pull/6222) Before parsing request bodies, allow 1,200 requests per IP per minute per instance on covered routes. Test trusted proxies, shared IPs, route exclusions, HTTP 429 and `Retry-After`. Never create an account incident for an IP limit.
 - [x] **PR 5c — Account request volume.** [#6234](https://github.com/operately/operately/pull/6234) Count each eligible authenticated request once across companies, sessions and tokens. Throttle for five minutes on request 301 in a minute. Set `OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE` to override the default of 300 per instance. Test mixed web, CLI and MCP traffic, support sessions and exclusions. Verify a restart clears counters while recorded restrictions persist.
 - [x] **PR 5d — Distinct failed API paths.** [#6238](https://github.com/operately/operately/pull/6238) Count normalized paths returning 400 or 404 after dispatch, with bounded storage and expiry cleanup. Set `OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE` to override the default of 50 per instance. Test repeated paths, resource IDs and query strings. Replay a synthetic 343-request burst with 305 distinct failing paths and verify the one-hour restriction takes effect after the 50th distinct failure.
 - [x] **PR 6a — Denied administrator access.** [#6240](https://github.com/operately/operately/pull/6240) Flag the acting account on its third authorization denial in five minutes across site-admin operations, including support session creation. Set `OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES` to override the default of 3 per instance. Test that this signal alone leaves access unchanged, repeated denials produce one flag per window, and anonymous requests and ordinary company permission errors do not count.
-- [x] **PR 6b — Blocked internal network access and escalation.** Suspend the account for 24 hours on the second confirmed internal network block in five minutes during OAuth client metadata fetches. Set `OPERATELY_INTERNAL_NETWORK_BLOCK_LIMIT_PER_5_MINUTES` to override the default of 2 per instance. Count only authenticated, CSRF-protected submissions of a blocked client ID. Exclude link visits, ordinary fetch failures, and client IDs that Operately supplied in a signed form, since DNS can change after the page loads. Test that two independent qualifying signals within one hour produce one suspension pending review and revoke access. Verify that high request volume and signals outside that hour do not trigger escalation.
+- [x] **PR 6b — Blocked internal network access and escalation.** [#6243](https://github.com/operately/operately/pull/6243) Suspend the account for 24 hours on the second confirmed internal network block in five minutes during OAuth client metadata fetches. Set `OPERATELY_INTERNAL_NETWORK_BLOCK_LIMIT_PER_5_MINUTES` to override the default of 2 per instance. Count only authenticated, CSRF-protected submissions of a blocked client ID. Exclude link visits, ordinary fetch failures, and client IDs that Operately supplied in a signed form, since DNS can change after the page loads. Test that two independent qualifying signals within one hour produce one suspension pending review and revoke access. Verify that high request volume and signals outside that hour do not trigger escalation.

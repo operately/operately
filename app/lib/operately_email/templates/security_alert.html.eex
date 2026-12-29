@@ -1,0 +1,17 @@
+<%= title(@subject) %>
+<%= spacer() %>
+<%= row do %>
+  <strong><%= gettext("Account ID") %></strong> <%= @account_id %><br>
+  <strong><%= gettext("Reason") %></strong> <%= @rule %><br>
+  <%= if @count do %>
+    <strong><%= gettext("Count") %></strong> <%= @count %><br>
+    <strong><%= gettext("Time window") %></strong> <%= @window %><br>
+  <% end %>
+  <%= if @expires_at do %>
+    <strong><%= gettext("Expires") %></strong> <%= @expires_at %>
+  <% end %>
+<% end %>
+<%= spacer() %>
+<%= row do %>
+  <%= cta_button(@url, gettext("Review restrictions")) %>
+<% end %>
