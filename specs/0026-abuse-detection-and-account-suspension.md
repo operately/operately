@@ -49,7 +49,7 @@ Add **Security** to the Site Admin menu. Only site administrators can open the p
 
 ### Rate limits and abuse detection
 
-Let administrators edit five site-wide thresholds. Show the time window, default, and consequence beside each field.
+Let administrators edit five site-wide thresholds. Show the time window and consequence beside each field.
 
 | Setting | Default per instance | Action at the default setting |
 | --- | --- | --- |
@@ -104,4 +104,4 @@ Check off each item as soon as implementation is complete and its acceptance che
 - [x] **PR 6b — Blocked internal network access and escalation.** [#6243](https://github.com/operately/operately/pull/6243) Suspend the account for 24 hours on the second confirmed internal network block in five minutes during OAuth client metadata fetches. Count only authenticated, CSRF-protected submissions of a blocked client ID. Exclude link visits, ordinary fetch failures, and client IDs that Operately supplied in a signed form, since DNS can change after the page loads. Test that two independent qualifying signals within one hour produce one suspension pending review and revoke access. Verify that high request volume and signals outside that hour do not trigger escalation.
 - [x] **PR 7a — Dedicated Security page.** Add **Site Admin → Security** and move the translated security alert controls there. Verify menu navigation, site administrator permissions, saved recipients, and test delivery. Confirm email provider settings remain under **Email Configuration**.
 - [x] **PR 7b — Store and reload limits.** Replace the five environment overrides with validated database settings and an in-memory snapshot on each instance. Test defaults, bounds, persistence across restarts, and request checks without settings queries. Verify automatic reload across instances, recovery from missed notifications, and preservation of active counters and restrictions. Failed saves must leave the cached limits unchanged.
-- [ ] **PR 7c — Edit limits in Site Admin.** Add site-admin-only read and update APIs and a translated **Rate limits and abuse detection** form on **Security**. Show each rule’s window and consequence. Test permissions, validation, stale edits, saving, and restoring defaults. Verify saved limits take effect without restarting or changing alert settings.
+- [x] **PR 7c — Edit limits in Site Admin.** Add site-admin-only read and update APIs and a translated **Rate limits and abuse detection** form on **Security**. Show each rule’s window and consequence. Test permissions, validation, stale edits, saving, and restoring defaults. Verify saved limits take effect without restarting or changing alert settings.

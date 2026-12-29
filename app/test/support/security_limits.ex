@@ -3,9 +3,13 @@ defmodule Operately.Support.SecurityLimits do
 
   # Only for synchronous tests. Exercise a threshold with a handful of requests.
   def override(attrs) do
+    preserve_snapshot()
+    :persistent_term.put(Cache, struct!(Cache.get(), attrs))
+  end
+
+  def preserve_snapshot do
     previous = Cache.get()
     ExUnit.Callbacks.on_exit(fn -> :persistent_term.put(Cache, previous) end)
-    :persistent_term.put(Cache, struct!(previous, attrs))
   end
 
   # Runs in a separate BEAM with its own PubSub listener and persistent terms.
