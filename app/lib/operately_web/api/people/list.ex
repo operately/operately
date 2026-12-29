@@ -6,10 +6,9 @@ defmodule OperatelyWeb.Api.People.List do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
-  import Operately.Access.Filters, only: [filter_by_view_access: 2]
-
+  alias Operately.Access.Fetch
+  alias Operately.Companies.{Company, Permissions}
   alias Operately.People.Person
-  alias Operately.Companies.Company
 
   inputs do
     field? :only_suspended, :boolean, null: false
@@ -26,23 +25,26 @@ defmodule OperatelyWeb.Api.People.List do
   end
 
   def call(conn, inputs) do
-    people = load(me(conn), inputs)
+    person = me(conn)
+    permissions = company_permissions(person, company_read_only(conn))
+
+    people =
+      if permissions.can_view do
+        load_people(person.company_id, inputs, permissions)
+      else
+        []
+      end
 
     {:ok, %{people: Serializer.serialize(people, level: :full)}}
   end
 
-  defp load(person, inputs) do
-    from(c in Company,
-      where: c.id == ^person.company_id,
-      select: c.id
-    )
-    |> filter_by_view_access(person.id)
-    |> Repo.one()
-    |> load_people(inputs)
+  defp company_permissions(person, read_only) do
+    from(c in Company, as: :resource, where: c.id == ^person.company_id)
+    |> Fetch.get_access_level(person.id)
+    |> Permissions.calculate(company_read_only: read_only)
   end
 
-  defp load_people(nil, _), do: []
-  defp load_people(company_id, inputs) do
+  defp load_people(company_id, inputs, permissions) do
     from(p in Person,
       where: p.company_id == ^company_id,
       order_by: [asc: p.full_name]
@@ -50,7 +52,7 @@ defmodule OperatelyWeb.Api.People.List do
     |> filter_by_suspended_status(!!inputs[:include_suspended], !!inputs[:only_suspended])
     |> include_account(inputs[:include_account])
     |> include_manager(inputs[:include_manager])
-    |> include_invite_link(inputs[:include_invite_link])
+    |> include_invite_link(permissions.can_invite_members and inputs[:include_invite_link])
     |> Repo.all()
     |> include_company_access_levels(company_id, inputs[:include_company_access_levels])
   end
