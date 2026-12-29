@@ -450,6 +450,7 @@ function Options() {
   return (
     <PageOptions.Root testId="options-button">
       <PageOptions.Link icon={IconMail} title={t("Email Configuration")} to="/admin/email-settings" />
+      <PageOptions.Link icon={IconShieldLock} title={t("Security")} to="/admin/security" testId="security-settings" />
       <PageOptions.Link icon={IconSparkles} title={t("Update Badge")} to="/admin/update-badge" />
       <PageOptions.Link icon={IconInfoCircle} title={t("Curated templates")} to="/admin/curated-templates" />
       <PageOptions.Link icon={IconInfoCircle} title={t("Site Messages")} to="/admin/site-messages" />

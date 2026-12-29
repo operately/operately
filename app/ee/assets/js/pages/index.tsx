@@ -4,6 +4,7 @@ import * as SaasAdminCuratedTemplatePage from "./SaasAdminCuratedTemplatePage";
 import * as SaasAdminBillingCatalogPage from "./SaasAdminBillingCatalogPage";
 import * as SaasAdminCompanyPage from "./SaasAdminCompanyPage";
 import * as SaasAdminEmailSettingsPage from "./SaasAdminEmailSettingsPage";
+import * as SaasAdminSecurityPage from "./SaasAdminSecurityPage";
 import * as SaasAdminPage from "./SaasAdminPage";
 import * as SaasAdminSiteMessagesPage from "./SaasAdminSiteMessagesPage";
 import * as SaasAdminSearchIndexPage from "./SaasAdminSearchIndexPage";
@@ -42,6 +43,12 @@ export default {
     name: "SaasAdminEmailSettingsPage",
     loader: SaasAdminEmailSettingsPage.loader,
     Page: SaasAdminEmailSettingsPage.Page,
+  },
+
+  SaasAdminSecurityPage: {
+    name: "SaasAdminSecurityPage",
+    loader: SaasAdminSecurityPage.loader,
+    Page: SaasAdminSecurityPage.Page,
   },
 
   SaasAdminBillingCatalogPage: {

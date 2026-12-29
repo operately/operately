@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useUpdateEmailSettings } from "@/ee/models/emailSettingsLifecycle";
 import * as React from "react";
-
+import { StatusMessage } from "@/ee/components/StatusMessage";
 import * as AdminApi from "@/ee/admin_api";
 import classNames from "classnames";
 import { Forms, IconInfoCircle, PageSection, Spacer, Tooltip } from "turboui";
@@ -243,15 +243,6 @@ function SmtpPasswordInput({ isSet }: { isSet: boolean }) {
       </div>
     </Forms.InputField>
   );
-}
-
-export function StatusMessage({ tone, children }: { tone: "success" | "error"; children: React.ReactNode }) {
-  const className = classNames("mt-4 text-sm", {
-    "text-green-600": tone === "success",
-    "text-red-500": tone === "error",
-  });
-
-  return <div className={className}>{children}</div>;
 }
 
 function BooleanCheckbox({ field, label }: { field: string; label: string }) {

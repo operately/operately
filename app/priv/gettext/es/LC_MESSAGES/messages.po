@@ -7,7 +7,19 @@ msgstr "Language: es\n"
 "X-Generator: Operately I18n\n"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:74
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
+msgid "Failed to save security alerts."
+msgstr "No se pudieron guardar las alertas de seguridad."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:453
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:16
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:20
+msgid "Security"
+msgstr "Seguridad"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:74
 msgid "Enable security alerts"
 msgstr "Activar alertas de seguridad"
 
@@ -17,12 +29,12 @@ msgid "Enter valid email addresses for security alerts."
 msgstr "Introduce direcciones de correo electrónico válidas para las alertas de seguridad."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:57
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:57
 msgid "Notify recipients when an account is flagged, suspended, or banned, or when restrictions increase."
 msgstr "Notifica a los destinatarios cuando se marque, suspenda o bloquee permanentemente una cuenta o se apliquen restricciones más estrictas."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:80
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:80
 msgid "Recipients"
 msgstr "Destinatarios"
 
@@ -32,32 +44,32 @@ msgid "Save at least one recipient before sending a test alert."
 msgstr "Guarda al menos un destinatario antes de enviar una alerta de prueba."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:92
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:92
 msgid "Save recipients before sending a test alert. Tests work even when alerts are off."
 msgstr "Guarda los destinatarios antes de enviar una alerta de prueba. Las pruebas funcionan aunque las alertas estén desactivadas."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:95
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:95
 msgid "Security alert settings saved."
 msgstr "Se guardó la configuración de las alertas de seguridad."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:56
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:56
 msgid "Security alerts"
 msgstr "Alertas de seguridad"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:68
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:68
 msgid "Send test alert"
 msgstr "Enviar alerta de prueba"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:86
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:86
 msgid "Separate email addresses with commas"
 msgstr "Separa las direcciones de correo electrónico con comas"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:96
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:96
 msgid "Test alert queued."
 msgstr "Alerta de prueba en cola."
 
@@ -6959,6 +6971,7 @@ msgstr "Administración"
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:34
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/index.tsx:18
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:62
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:18
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:55
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:52
 msgid "Administration"
@@ -7819,7 +7832,7 @@ msgstr "Facturación"
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:133
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:179
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:458
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:459
 msgid "Billing Catalog"
 msgstr "Catálogo de facturación"
 
@@ -8856,7 +8869,7 @@ msgstr "Quitar proyecto"
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:169
 #: ../turboui/src/ResourceHub/Search.tsx:40
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:491
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:492
 msgid "Clear search"
 msgstr "Borrar búsqueda"
 
@@ -10378,7 +10391,7 @@ msgstr "Ctrl"
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:39
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:44
 #: ee/assets/js/pages/SaasAdminCuratedTemplatesPage/index.tsx:25
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:454
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:455
 msgid "Curated templates"
 msgstr "Plantillas seleccionadas"
 
@@ -12750,7 +12763,6 @@ msgstr "No se pudo restaurar la tarea."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:87
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save email settings."
 msgstr "No se pudo guardar la configuración del correo electrónico."
 
@@ -12760,8 +12772,8 @@ msgid "Failed to save reaction."
 msgstr "No se pudo guardar la reacción."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:103
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:66
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:103
 msgid "Failed to send test email."
 msgstr "No se pudo enviar el correo electrónico de prueba."
 
@@ -16160,7 +16172,7 @@ msgid "No accounts found"
 msgstr "No se encontraron cuentas"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:510
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:511
 msgid "No accounts matched <query>“%{searchQuery}”</query>."
 msgstr "Ninguna cuenta coincide con <query>«%{searchQuery}»</query>."
 
@@ -16255,7 +16267,7 @@ msgid "No companies match your search."
 msgstr "Ninguna empresa coincide con tu búsqueda."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:516
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:517
 msgid "No companies matched <query>“%{searchQuery}”</query>."
 msgstr "Ninguna empresa coincide con <query>«%{searchQuery}»</query>."
 
@@ -16416,12 +16428,12 @@ msgid "No matching KPIs"
 msgstr "Ningún KPI coincide"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:506
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:507
 msgid "No matching accounts found"
 msgstr "No se encontraron cuentas coincidentes"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:506
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:507
 msgid "No matching companies found"
 msgstr "No se encontraron empresas coincidentes"
 
@@ -20213,7 +20225,7 @@ msgstr "Guardar como plantilla"
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:111
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:114
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:114
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr "Guardar cambios"
@@ -20336,7 +20348,7 @@ msgid "Search %{name} templates…"
 msgstr "Buscar plantillas de %{name}…"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:456
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:457
 msgid "Search Index"
 msgstr "Índice de búsqueda"
 
@@ -20352,7 +20364,7 @@ msgid "Search KPIs"
 msgstr "Buscar KPI"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:529
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:530
 msgid "Search accounts by name or email"
 msgstr "Buscar cuentas por nombre o correo electrónico"
 
@@ -20372,7 +20384,7 @@ msgid "Search companies"
 msgstr "Buscar empresas"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:532
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:533
 msgid "Search companies by name"
 msgstr "Buscar empresas por nombre"
 
@@ -21240,7 +21252,7 @@ msgid "Site Admin"
 msgstr "Administrador de la instancia"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:455
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:456
 msgid "Site Messages"
 msgstr "Mensajes del sistema"
 
@@ -24574,7 +24586,7 @@ msgid "Update %{name}"
 msgstr "Actualizar %{name}"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:453
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:454
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:50
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:54
 msgid "Update Badge"
