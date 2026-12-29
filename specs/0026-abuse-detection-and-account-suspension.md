@@ -49,7 +49,7 @@ Add **Security** to the Site Admin menu. Only site administrators can open the p
 
 ### Rate limits and abuse detection
 
-Let administrators edit five site-wide thresholds. Show the time window, default, and consequence beside each field.
+Let administrators edit five site-wide thresholds. Show the time window and consequence beside each field.
 
 | Setting | Default per instance | Action at the default setting |
 | --- | --- | --- |

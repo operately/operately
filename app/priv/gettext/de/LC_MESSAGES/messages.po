@@ -13,11 +13,6 @@ msgid "Blocked internal network attempts per account in 5 minutes"
 msgstr "Blockierte Zugriffsversuche auf das interne Netzwerk pro Konto in 5 Minuten"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:200
-msgid "Default: %{value}"
-msgstr "Standard: %{value}"
-
-#.frontend
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:63
 msgid "Denied admin operations per account in 5 minutes"
 msgstr "Abgelehnte Admin-Aktionen pro Konto in 5 Minuten"

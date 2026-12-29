@@ -1166,7 +1166,6 @@
   "Deactivate Account": "Desativar conta",
   "Decrease by": "Diminuir em",
   "Default": "Padrão",
-  "Default: {{value}}": "Padrão: {{value}}",
   "Delete": "Excluir",
   "Delete <tokenName>{{tokenName}}</tokenName>? This cannot be undone.": "Excluir <tokenName>{{tokenName}}</tokenName>? Esta ação não pode ser desfeita.",
   "Delete Company": "Excluir empresa",

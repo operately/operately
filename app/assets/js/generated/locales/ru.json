@@ -1166,7 +1166,6 @@
   "Deactivate Account": "Деактивировать учётную запись",
   "Decrease by": "Уменьшить на",
   "Default": "По умолчанию",
-  "Default: {{value}}": "По умолчанию: {{value}}",
   "Delete": "Удалить",
   "Delete <tokenName>{{tokenName}}</tokenName>? This cannot be undone.": "Удалить <tokenName>{{tokenName}}</tokenName>? Это действие нельзя отменить.",
   "Delete Company": "Удалить компанию",

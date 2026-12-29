@@ -180,25 +180,20 @@ function LimitRow({ field, label, consequence, rule, value, disabled, onChange }
           />
         )}
       </div>
-      <div className="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1">
-        <div className="w-32">
-          <Forms.Input
-            id={id}
-            field={id}
-            testId={id}
-            type="number"
-            min={rule.minimum}
-            max={rule.maximum}
-            value={value}
-            disabled={disabled}
-            error={error}
-            aria-describedby={`${id}-description ${id}-default`}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </div>
-        <span className="text-sm text-content-dimmed whitespace-nowrap" id={`${id}-default`}>
-          {t("Default: {{value}}", { value: formatNumber(rule.default, i18n.language) })}
-        </span>
+      <div className="w-32 shrink-0">
+        <Forms.Input
+          id={id}
+          field={id}
+          testId={id}
+          type="number"
+          min={rule.minimum}
+          max={rule.maximum}
+          value={value}
+          disabled={disabled}
+          error={error}
+          aria-describedby={`${id}-description`}
+          onChange={(event) => onChange(event.target.value)}
+        />
       </div>
     </div>
   );

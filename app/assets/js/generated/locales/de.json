@@ -1040,7 +1040,6 @@
   "Deactivate Account": "Konto deaktivieren",
   "Decrease by": "Verringern um",
   "Default": "Standard",
-  "Default: {{value}}": "Standard: {{value}}",
   "Delete": "Löschen",
   "Delete <tokenName>{{tokenName}}</tokenName>? This cannot be undone.": "<tokenName>{{tokenName}}</tokenName> löschen? Dies kann nicht rückgängig gemacht werden.",
   "Delete Company": "Unternehmen löschen",

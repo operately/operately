@@ -1040,7 +1040,6 @@
   "Deactivate Account": "Deactivate Account",
   "Decrease by": "Decrease by",
   "Default": "Default",
-  "Default: {{value}}": "Default: {{value}}",
   "Delete": "Delete",
   "Delete <tokenName>{{tokenName}}</tokenName>? This cannot be undone.": "Delete <tokenName>{{tokenName}}</tokenName>? This cannot be undone.",
   "Delete Company": "Delete Company",

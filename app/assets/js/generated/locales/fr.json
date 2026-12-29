@@ -1103,7 +1103,6 @@
   "Deactivate Account": "Désactiver le compte",
   "Decrease by": "Diminuer de",
   "Default": "Par défaut",
-  "Default: {{value}}": "Par défaut : {{value}}",
   "Delete": "Supprimer",
   "Delete <tokenName>{{tokenName}}</tokenName>? This cannot be undone.": "Supprimer <tokenName>{{tokenName}}</tokenName> ? Cette action est irréversible.",
   "Delete Company": "Supprimer l’entreprise",
