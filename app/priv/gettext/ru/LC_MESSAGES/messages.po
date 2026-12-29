@@ -7,8 +7,43 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Operately I18n\n"
 
+#.elixir
+#: lib/operately_email/emails/security_alert_email.ex:38
+msgid "%{date} at %{time} UTC"
+msgstr "%{date} в %{time} UTC"
+
+#.elixir
+#: lib/operately_email/templates/security_alert.html.eex:4
+#: lib/operately_email/templates/security_alert.text.eex:3
+msgid "Account ID"
+msgstr "Идентификатор учётной записи"
+
+#.elixir
+#: lib/operately_email/templates/security_alert.html.eex:7
+#: lib/operately_email/templates/security_alert.text.eex:6
+msgid "Count"
+msgstr "Количество"
+
+#.elixir
+#: lib/operately_email/emails/security_alert_email.ex:41
+msgid "Flagged for review"
+msgstr "Требуется проверка"
+
+#.elixir
+#: lib/operately_email/emails/security_alert_email.ex:14
+msgid "Operately security alert — %{action}"
+msgstr "Оповещение системы безопасности Operately — %{action}"
+
+#.elixir
+#: lib/operately_email/templates/security_alert.html.eex:8
+#: lib/operately_email/templates/security_alert.text.eex:7
+msgid "Time window"
+msgstr "Период"
+
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:363
+#: ../turboui/src/AccountAccessDialog/index.tsx:368
+#: lib/operately_email/emails/security_alert_email.ex:51
 msgid "Abuse confirmed"
 msgstr "Нарушение подтверждено"
 
@@ -17,9 +52,12 @@ msgstr "Нарушение подтверждено"
 msgid "Access restored"
 msgstr "Доступ восстановлен"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:92
+#: ../turboui/src/AccountAccessDialog/index.tsx:105
 #: ../turboui/src/SaasAdminAccountActionsMenu/index.tsx:32
+#: lib/operately_email/templates/security_alert.html.eex:16
+#: lib/operately_email/templates/security_alert.text.eex:13
 msgid "Review restrictions"
 msgstr "Проверить ограничения"
 
@@ -28,8 +66,10 @@ msgstr "Проверить ограничения"
 msgid "Account access changed. Review the latest history and try again."
 msgstr "Права доступа изменились. Проверьте историю и повторите попытку."
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:352
+#: ../turboui/src/AccountAccessDialog/index.tsx:357
+#: lib/operately_email/emails/security_alert_email.ex:45
 msgid "Banned"
 msgstr "Бессрочная блокировка"
 
@@ -69,8 +109,10 @@ msgstr "Текущий доступ"
 msgid "Dismiss incident"
 msgstr "Отклонить инцидент"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:359
+#: ../turboui/src/AccountAccessDialog/index.tsx:364
+#: lib/operately_email/emails/security_alert_email.ex:49
 msgid "Distinct failed requests"
 msgstr "Разные запросы с ошибками"
 
@@ -94,13 +136,17 @@ msgstr "Инцидент отклонён"
 msgid "Incident history"
 msgstr "История инцидентов"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:361
+#: ../turboui/src/AccountAccessDialog/index.tsx:366
+#: lib/operately_email/emails/security_alert_email.ex:48
 msgid "Internal network access blocked"
 msgstr "Доступ к внутренней сети заблокирован"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:362
+#: ../turboui/src/AccountAccessDialog/index.tsx:367
+#: lib/operately_email/emails/security_alert_email.ex:50
 msgid "Manual suspension"
 msgstr "Доступ приостановлен вручную"
 
@@ -114,8 +160,11 @@ msgstr "Инцидентов нет."
 msgid "No restrictions"
 msgstr "Нет ограничений"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:320
+#: ../turboui/src/AccountAccessDialog/index.tsx:331
+#: lib/operately_email/templates/security_alert.html.eex:5
+#: lib/operately_email/templates/security_alert.text.eex:4
 msgid "Reason"
 msgstr "Причина"
 
@@ -125,13 +174,17 @@ msgstr "Причина"
 msgid "Restore access"
 msgstr "Восстановить доступ"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:349
+#: ../turboui/src/AccountAccessDialog/index.tsx:354
+#: lib/operately_email/emails/security_alert_email.ex:42
 msgid "Restricted"
 msgstr "Доступ ограничен"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:360
+#: ../turboui/src/AccountAccessDialog/index.tsx:365
+#: lib/operately_email/emails/security_alert_email.ex:47
 msgid "Site admin access denied"
 msgstr "Отказ в доступе к управлению системой"
 
@@ -141,13 +194,17 @@ msgstr "Отказ в доступе к управлению системой"
 msgid "Suspend account"
 msgstr "Приостановить доступ"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:350
+#: ../turboui/src/AccountAccessDialog/index.tsx:355
+#: lib/operately_email/emails/security_alert_email.ex:43
 msgid "Suspended"
 msgstr "Доступ приостановлен"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:351
+#: ../turboui/src/AccountAccessDialog/index.tsx:356
+#: lib/operately_email/emails/security_alert_email.ex:44
 msgid "Suspended pending review"
 msgstr "Доступ приостановлен до проверки"
 
@@ -5318,8 +5375,10 @@ msgstr[1] "%{count} вехи"
 msgstr[2] "%{count} вех"
 msgstr[3] "%{count} вехи"
 
+#.elixir
 #.frontend
-#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:128
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:132
+#: lib/operately_email/emails/security_alert_email.ex:53
 msgid "1 minute"
 msgid_plural "%{count} minutes"
 msgstr[0] "%{count} минута"
@@ -5760,8 +5819,10 @@ msgstr "3 месяца назад"
 msgid "30 minutes"
 msgstr "30 минут"
 
+#.elixir
 #.frontend
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:55
+#: lib/operately_email/emails/security_alert_email.ex:54
 msgid "5 minutes"
 msgstr "5 минут"
 
@@ -6234,7 +6295,7 @@ msgstr "Режим доступа для нового токена"
 #.frontend
 #: ../turboui/src/CompanyNavigation/User.tsx:42
 #: ../turboui/src/CompanyNavigation/index.tsx:144
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:315
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:325
 #: lib/operately_web/controllers/cli_login_html/page.html.heex:84
 msgid "Account"
 msgstr "Учётная запись"
@@ -6332,10 +6393,10 @@ msgstr "Во всех пространствах"
 #: ../turboui/src/SpaceKpisPage/KpiDetail.tsx:441
 #: ../turboui/src/TaskPage/Sidebar.tsx:478
 #: ../turboui/src/TemplateProjectPage/Overview.tsx:118
-#: ../turboui/src/WorkMapV2/Toolbar.tsx:99
+#: ../turboui/src/WorkMapV2/Toolbar.tsx:101
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:258
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:289
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:321
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:331
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:127
 msgid "Actions"
 msgstr "Действия"
@@ -6368,13 +6429,13 @@ msgid "Active"
 msgstr "Активный"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:48
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:110
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:49
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:111
 msgid "Active Companies"
 msgstr "Активные компании"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:98
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:99
 msgid "Active Company Criteria"
 msgstr "Критерии активной компании"
 
@@ -7053,10 +7114,10 @@ msgid "Admininstration"
 msgstr "Администрирование"
 
 #.frontend
-#: ../turboui/src/CompanyAdminPage/index.tsx:57
+#: ../turboui/src/CompanyAdminPage/index.tsx:59
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:34
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/index.tsx:18
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:61
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:62
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:55
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:52
 msgid "Administration"
@@ -7106,15 +7167,15 @@ msgid "After that, the company will move to the Free plan."
 msgstr "После этого компания перейдёт на бесплатный тариф."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:50
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:88
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:51
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:89
 msgid "All Accounts"
 msgstr "Все учётные записи"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:25
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:49
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:91
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:50
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:92
 msgid "All Companies"
 msgstr "Все компании"
 
@@ -7917,7 +7978,7 @@ msgstr "Оплата"
 #.frontend
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:133
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:179
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:448
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:458
 msgid "Billing Catalog"
 msgstr "Каталог тарифов"
 
@@ -8174,7 +8235,7 @@ msgid "Can't be the same as the champion"
 msgstr "Куратор и ответственный не могут быть одним человеком"
 
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:329
+#: ../turboui/src/AccountAccessDialog/index.tsx:340
 #: ../turboui/src/AccountApiTokensPage/index.tsx:474
 #: ../turboui/src/AccountApiTokensPage/index.tsx:520
 #: ../turboui/src/AccountChangeEmailPage/FormElements.tsx:48
@@ -8193,7 +8254,7 @@ msgstr "Куратор и ответственный не могут быть о
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:114
 #: ../turboui/src/DateField/components/ActionButtons.tsx:23
 #: ../turboui/src/DiscardDiscussionDraftModal/index.tsx:36
-#: ../turboui/src/DocumentEditPage/index.tsx:121
+#: ../turboui/src/DocumentEditPage/index.tsx:120
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:143
 #: ../turboui/src/DocumentVersionHistoryPage/index.tsx:155
 #: ../turboui/src/Forms/Submit.tsx:24
@@ -8260,7 +8321,7 @@ msgstr "Куратор и ответственный не могут быть о
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:82
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:367
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:377
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:99
 msgid "Cancel"
@@ -8956,7 +9017,7 @@ msgstr "Убрать проект"
 #.frontend
 #: ../turboui/src/ProjectTemplatesPage/index.tsx:169
 #: ../turboui/src/ResourceHub/Search.tsx:40
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:481
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:491
 msgid "Clear search"
 msgstr "Очистить поиск"
 
@@ -9270,19 +9331,19 @@ msgid "Comments could not be loaded."
 msgstr "Не удалось загрузить комментарии."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:317
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:327
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:141
 msgid "Companies"
 msgstr "Компании"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:236
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:237
 msgid "Companies need to meet all activity criteria to appear here"
 msgstr "Компании должны соответствовать всем критериям деятельности, чтобы появиться здесь."
 
 #.elixir
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:258
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:259
 #: lib/operately/md/space.ex:23
 #: lib/operately_web/controllers/mcp_oauth_html/consent.html.heex:150
 msgid "Company"
@@ -9592,7 +9653,7 @@ msgstr "Настроить инструменты пространства"
 #: ../turboui/src/SchedulePosting/useScheduleFlowState.ts:46
 #: ../turboui/src/SlideIn/ActionConfirmation.tsx:50
 #: assets/js/hooks/useScheduleFlow.ts:64
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:366
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:376
 msgid "Confirm"
 msgstr "Подтвердить"
 
@@ -10383,8 +10444,8 @@ msgid "Created"
 msgstr "Создано"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:266
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:320
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:267
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:330
 msgid "Created At"
 msgstr "Дата создания"
 
@@ -10480,7 +10541,7 @@ msgstr "Ctrl"
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:39
 #: ../turboui/src/CuratedTemplates/DetailPage/index.tsx:44
 #: ee/assets/js/pages/SaasAdminCuratedTemplatesPage/index.tsx:25
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:444
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:454
 msgid "Curated templates"
 msgstr "Подобранные шаблоны"
 
@@ -11874,18 +11935,18 @@ msgstr "Вступает в силу: %{date}."
 #.frontend
 #: ../turboui/src/InviteMemberForm/index.tsx:66
 #: ../turboui/src/ProfileContactDetails/useContactMethodNames.ts:10
-#: assets/js/pages/ForgotPasswordPage/index.tsx:57
-#: assets/js/pages/LoginPage/index.tsx:110
-#: assets/js/pages/ResetPasswordPage/index.tsx:66
-#: assets/js/pages/SetupPage/page.tsx:140
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:316
+#: assets/js/pages/ForgotPasswordPage/index.tsx:54
+#: assets/js/pages/LoginPage/index.tsx:113
+#: assets/js/pages/ResetPasswordPage/index.tsx:73
+#: assets/js/pages/SetupPage/page.tsx:132
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:326
 msgid "Email"
 msgstr "Электронная почта"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/index.tsx:16
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/index.tsx:20
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:442
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:452
 msgid "Email Configuration"
 msgstr "Конфигурация электронной почты"
 
@@ -12271,17 +12332,17 @@ msgid "Error Stack Trace"
 msgstr "Стек вызовов ошибки"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:184
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:185
 msgid "Error loading accounts: %{message}"
 msgstr "Ошибка загрузки учётных записей: %{message}"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:223
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:224
 msgid "Error loading active companies: %{message}"
 msgstr "Ошибка загрузки активных компаний: %{message}"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:145
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:146
 msgid "Error loading companies: %{message}"
 msgstr "Ошибка загрузки компаний: %{message}"
 
@@ -12552,10 +12613,13 @@ msgstr[3] "Показать для %{name}: %{count} прямого подчин
 msgid "Expected a list"
 msgstr "Ожидается список"
 
+#.elixir
 #.frontend
-#: ../turboui/src/AccountAccessDialog/index.tsx:170
-#: ../turboui/src/AccountAccessDialog/index.tsx:262
+#: ../turboui/src/AccountAccessDialog/index.tsx:180
+#: ../turboui/src/AccountAccessDialog/index.tsx:272
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:125
+#: lib/operately_email/templates/security_alert.html.eex:11
+#: lib/operately_email/templates/security_alert.text.eex:10
 msgid "Expires"
 msgstr "Истекает"
 
@@ -13629,7 +13693,7 @@ msgstr "Изменение периода цели"
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:69
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:95
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:261
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:262
 msgid "Goals"
 msgstr "Цели"
 
@@ -14731,7 +14795,7 @@ msgid "Last 90 days"
 msgstr "Последние 90 дней"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:265
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:266
 msgid "Last Activity"
 msgstr "Последняя активность"
 
@@ -15038,12 +15102,12 @@ msgid "Loading Package"
 msgstr "Загрузка пакета данных"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:176
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:177
 msgid "Loading accounts..."
 msgstr "Загрузка учётных записей..."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:215
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:216
 msgid "Loading active companies..."
 msgstr "Загрузка активных компаний..."
 
@@ -15058,7 +15122,7 @@ msgid "Loading comments..."
 msgstr "Загрузка комментариев..."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:137
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:138
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:174
 msgid "Loading companies..."
 msgstr "Загрузка компаний..."
@@ -16190,7 +16254,7 @@ msgstr "Следующий шаг"
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:117
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:123
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:334
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:340
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:350
 msgid "No"
 msgstr "Нет"
 
@@ -16258,17 +16322,17 @@ msgid "No account exists for this email. Use `operately auth signup` or `operate
 msgstr "Учётная запись с этим адресом электронной почты не найдена. Используйте `operately auth signup` или `operately auth join`."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:195
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:196
 msgid "No accounts found"
 msgstr "Учётные записи не найдены"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:500
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:510
 msgid "No accounts matched <query>“%{searchQuery}”</query>."
 msgstr "По запросу <query>«%{searchQuery}»</query> учётные записи не найдены."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:234
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:235
 msgid "No active companies found"
 msgstr "Активных компаний не найдено"
 
@@ -16348,7 +16412,7 @@ msgid "No checklist items."
 msgstr "Нет пунктов чек-листа."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:156
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:157
 msgid "No companies found"
 msgstr "Компании не найдены"
 
@@ -16358,7 +16422,7 @@ msgid "No companies match your search."
 msgstr "Ни одна компания не соответствует вашему поиску."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:506
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:516
 msgid "No companies matched <query>“%{searchQuery}”</query>."
 msgstr "По запросу <query>«%{searchQuery}»</query> компании не найдены."
 
@@ -16516,12 +16580,12 @@ msgid "No matching KPIs"
 msgstr "Подходящих KPI нет"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:496
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:506
 msgid "No matching accounts found"
 msgstr "Подходящие учётные записи не найдены"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:496
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:506
 msgid "No matching companies found"
 msgstr "Не найдено ни одной подходящей компании"
 
@@ -17567,13 +17631,13 @@ msgid "Overview"
 msgstr "Обзор"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:318
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:328
 msgid "Owned Companies"
 msgstr "Компании во владении"
 
 #.frontend
 #: assets/js/pages/CompanyPermissionsPage/index.tsx:50
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:264
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:265
 msgid "Owners"
 msgstr "Владельцы"
 
@@ -17830,7 +17894,7 @@ msgstr "В ожидании"
 #: ../turboui/src/SearchIndexAdminPage/index.tsx:262
 #: ../turboui/src/SearchPage/filterOptions.ts:14
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:93
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:259
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:260
 #: lib/operately/md/task.ex:56
 msgid "People"
 msgstr "Люди"
@@ -18693,7 +18757,7 @@ msgstr "Проект: %{projectName}"
 #: ../turboui/src/WorkMap/hooks/useWorkMapTab.ts:76
 #: ../turboui/src/WorkMapV2/FilterMenu.tsx:67
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:96
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:262
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:263
 msgid "Projects"
 msgstr "Проекты"
 
@@ -20438,7 +20502,7 @@ msgid "Search %{name} templates…"
 msgstr "Искать шаблоны в %{name}…"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:446
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:456
 msgid "Search Index"
 msgstr "Поисковый индекс"
 
@@ -20454,7 +20518,7 @@ msgid "Search KPIs"
 msgstr "Поиск KPI"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:519
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:529
 msgid "Search accounts by name or email"
 msgstr "Поиск учётных записей по имени или адресу электронной почты"
 
@@ -20474,7 +20538,7 @@ msgid "Search companies"
 msgstr "Поиск компаний"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:522
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:532
 msgid "Search companies by name"
 msgstr "Поиск компаний по названию"
 
@@ -21350,12 +21414,12 @@ msgid "Signing in after the change"
 msgstr "Вход после изменения"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:319
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:329
 msgid "Site Admin"
 msgstr "Администратор системы"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:445
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:455
 msgid "Site Messages"
 msgstr "Системные сообщения"
 
@@ -21653,7 +21717,7 @@ msgstr "Пространство: %{space_name}"
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:94
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:260
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:261
 msgid "Spaces"
 msgstr "Пространства"
 
@@ -21946,7 +22010,7 @@ msgstr "Остановить уведомления для участников 
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminCompanyPage/index.tsx:97
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:263
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:264
 msgid "Storage"
 msgstr "Хранилище"
 
@@ -24724,7 +24788,7 @@ msgid "Update %{name}"
 msgstr "Обновить «%{name}»"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:443
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:453
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:50
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:54
 msgid "Update Badge"
@@ -25219,7 +25283,7 @@ msgid "Version unavailable"
 msgstr "Версия недоступна"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:432
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:442
 msgid "Version: %{version}"
 msgstr "Версия: %{version}"
 
@@ -26102,7 +26166,7 @@ msgstr "Жёлтый"
 #: assets/js/pages/NewCompanyPage/index.tsx:78
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:124
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/index.tsx:334
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:340
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:350
 msgid "Yes"
 msgstr "Да"
 
@@ -27710,17 +27774,17 @@ msgid "· %{title}"
 msgstr "· %{title}"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:101
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:102
 msgid "• Have multiple goals and projects (2 or more)"
 msgstr "• Несколько целей и проектов (2 или более)"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:100
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:101
 msgid "• Have multiple team members (2 or more)"
 msgstr "• Несколько участников команды (2 или более)"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminPage/index.tsx:102
+#: ee/assets/js/pages/SaasAdminPage/index.tsx:103
 msgid "• Show recent activity within the last 14 days"
 msgstr "• Есть действия за последние 14 дней"
 

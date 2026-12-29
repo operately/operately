@@ -7,7 +7,7 @@ defmodule Operately.AccountRestrictions do
 
   import Ecto.Query
 
-  alias Operately.AccountRestrictions.{Event, Incident}
+  alias Operately.AccountRestrictions.{AlertEmailWorker, Event, Incident}
   alias Operately.People.Account
   alias Operately.RateLimit
   alias Operately.Repo
@@ -213,23 +213,41 @@ defmodule Operately.AccountRestrictions do
         was_blocked = match?(%Incident{action: action} when action in @blocking_actions, restriction)
         event = fun.(now, restriction)
 
-        if not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event) do
-          {:ok, _} = Operately.People.Credentials.revoke(target)
-          {:disconnect, event}
-        else
-          event
-        end
+        disconnect? = not was_blocked and match?(%Event{action: action} when action in @blocking_actions, event)
+        if disconnect?, do: {:ok, _} = Operately.People.Credentials.revoke(target)
+
+        {event, alert?(event, restriction), disconnect?}
       end)
 
     case result do
-      {:ok, {:disconnect, event}} ->
-        OperatelyWeb.ApiSocket.disconnect(account)
+      {:ok, {event, alert?, disconnect?}} ->
+        if disconnect?, do: OperatelyWeb.ApiSocket.disconnect(account)
+        if alert?, do: AlertEmailWorker.enqueue(event)
         {:ok, event}
 
       other ->
         other
     end
   end
+
+  defp alert?(%Event{kind: kind}, _) when kind in [:restore, :dismiss], do: false
+
+  defp alert?(%Event{} = event, previous) do
+    cond do
+      Event.admin_flag?(event) ->
+        # Decide under the account lock. Two instances can record the same
+        # flag with different signal IDs and out-of-order timestamps.
+        not Repo.exists?(from e in Event, where: e.incident_id == ^event.incident_id and e.kind == :admin_denied and e.id != ^event.id)
+
+      is_nil(previous) ->
+        event.action in @blocking_actions
+
+      true ->
+        Incident.severity(event.action) > Incident.severity(previous.action)
+    end
+  end
+
+  defp alert?(_, _), do: false
 
   defp automatic_incident(account, now) do
     window_start = DateTime.add(now, -3600, :second)
