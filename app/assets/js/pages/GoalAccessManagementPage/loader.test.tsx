@@ -182,8 +182,20 @@ it("automatically loads inherited access, keeps cached people during refresh and
   await waitFor(() => expect(result.current.people).toEqual([]));
   expect(result.current.empty).toBe(true);
 
+  jest.mocked(axios.get).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
   act(() => {
-    queryClient.setQueryData(Api.goals.listAccessMembersQueryKey(inputs.accessMembersInput), { people: [] });
+    refreshing = queryClient.invalidateQueries({
+      queryKey: Api.goals.listAccessMembersQueryKey(inputs.accessMembersInput),
+    });
+  });
+  await waitFor(() => expect(result.current.empty).toBe(false));
+  await act(async () => {
+    finish({ data: { people: [] } });
+    await refreshing;
   });
   await waitFor(() => expect(result.current.people?.map((p) => p.id)).toEqual(["person1", "person2"]));
 });

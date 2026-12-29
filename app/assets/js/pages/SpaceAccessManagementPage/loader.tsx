@@ -20,7 +20,7 @@ export async function loader({ params }) {
 
 export function useLoadedData() {
   const { queryInput } = Pages.useLoadedData<Awaited<ReturnType<typeof loader>>>();
-  const { data } = useLoadedQuery(Api.spaces.getQueryOptions(queryInput));
+  const { data, isSuccess, isFetching } = useLoadedQuery(Api.spaces.getQueryOptions(queryInput));
   const space = data?.space;
 
   if (!space?.id) throw new Error(`Space data is unavailable for space "${queryInput.id}"`);
@@ -29,12 +29,13 @@ export function useLoadedData() {
   if (!space.members) throw new Error("Space members are unavailable");
 
   return {
+    membersReady: isSuccess && !isFetching,
     space: { ...space, permissions: space.permissions, accessLevels: space.accessLevels, members: space.members },
   };
 }
 
 export function useBindedPeopleList() {
-  const { space } = useLoadedData();
+  const { space, membersReady } = useLoadedData();
   const { data, isLoading, isFetching, isSuccess } = People.useGetBinded({
     resourseType: "space",
     resourseId: space.id,
@@ -46,6 +47,6 @@ export function useBindedPeopleList() {
     (person) => !space.members.some((member) => compareIds(member.id, person.id)),
   );
 
-  const empty = isSuccess && !isFetching && !!data.people && people.length === 0;
+  const empty = membersReady && isSuccess && !isFetching && !!data.people && people.length === 0;
   return { people, loading: false, empty };
 }
