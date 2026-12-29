@@ -50,7 +50,7 @@ defmodule OperatelyEmail.Emails.SecurityAlertEmail do
   defp rule(:suspend), do: gettext("Manual suspension")
   defp rule(:confirm), do: gettext("Abuse confirmed")
 
-  defp window(:distinct_failures), do: gettext("1 minute")
+  defp window(:distinct_failures), do: ngettext("1 minute", "%{count} minutes", 1)
   defp window(kind) when kind in [:admin_denied, :internal_network_blocked], do: gettext("5 minutes")
   defp window(_), do: nil
 end

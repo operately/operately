@@ -57,15 +57,21 @@ defmodule Operately.AccountRestrictions.AlertEmailWorkerTest do
     end)
   end
 
-  test "throttling and restriction alone are quiet but an escalation sends an alert", %{account: account} do
-    enable(["admin@example.org"])
+  test "escalating a throttle for distinct failures sends the localized one-minute window", %{account: account} do
+    recipient = Factory.setup(%{}).creator
+    {:ok, _} = Operately.People.update_person(recipient, %{language: "es"})
+    enable([recipient.email])
 
     Oban.Testing.with_testing_mode(:manual, fn ->
       {:ok, _} = record(account, :high_volume, 301)
       refute_enqueued(worker: AlertEmailWorker)
       {:ok, stronger} = record(account, :distinct_failures, 50)
-      assert [%{"event_id" => id}] = jobs()
-      assert id == stronger.id
+      assert [args] = jobs()
+      assert args["event_id"] == stronger.id
+      assert :ok = perform_job(AlertEmailWorker, args)
+      assert_received {:email, email}
+      assert email.html_body =~ "1 minuto"
+      assert email.text_body =~ "1 minuto"
     end)
   end
 
