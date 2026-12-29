@@ -6,6 +6,7 @@ defmodule Operately.Features.AccountSettingsTest do
 
   feature "changing operately's theme", ctx do
     ctx
+    |> Steps.open_preferences()
     |> Steps.change_theme("light")
     |> Steps.assert_person_has_theme(:light)
     |> Steps.change_theme("dark")
