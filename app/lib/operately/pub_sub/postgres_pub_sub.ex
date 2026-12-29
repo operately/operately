@@ -25,11 +25,18 @@ defmodule Operately.PubSub.PostgresPubSub do
     publish(:only, node_name, topic, message, dispatcher)
   end
 
+  # PostgreSQL only delivers NOTIFY after commit. Exclude no instance here
+  # because Phoenix hasn't dispatched this message locally.
+  def broadcast_on_commit(topic, event, payload) do
+    message = %Phoenix.Socket.Broadcast{topic: topic, event: event, payload: payload}
+    publish(:except, nil, topic, message, Phoenix.Channel.Server)
+  end
+
   #
   # Publish a message to the Postgres channel.
   #
   #  mode       - :except or :only, indicating whether the message should be sent to all nodes except the current one, or only to the current node.
-  #  node_name  - the name of the current node.
+  #  node_name  - the instance to include or exclude, or nil to exclude none.
   #  topic      - the topic to publish the message to.
   #  message    - the message to publish.
   #  dispatcher - the name (module) of the dispatcher that sent the message.

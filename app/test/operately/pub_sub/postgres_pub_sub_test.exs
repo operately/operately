@@ -28,6 +28,17 @@ defmodule Operately.PubSub.PostgresPubSubTest do
     refute_received ^local
   end
 
+  test "API broadcasts wait for the surrounding transaction to commit", %{topic: topic} do
+    Ecto.Adapters.SQL.Sandbox.unboxed_run(Repo, fn ->
+      Repo.transaction(fn ->
+        OperatelyWeb.ApiSocket.broadcast!(topic)
+        refute_received %Broadcast{topic: ^topic}
+      end)
+
+      assert_receive %Broadcast{topic: ^topic, event: "event", payload: %{}}, 2_000
+    end)
+  end
+
   test "direct broadcasts reach only the addressed instance", %{topic: topic} do
     here = Phoenix.PubSub.node_name(Operately.PubSub)
     elsewhere = PostgresPubSub.node_name(:RemoteAdapter)

@@ -170,6 +170,10 @@ defmodule OperatelyWeb.ApiSocket do
   end
 
   def broadcast!(topic) do
-    OperatelyWeb.Endpoint.broadcast!(topic, "event", %{})
+    if Operately.Repo.in_transaction?() do
+      Operately.PubSub.PostgresPubSub.broadcast_on_commit(topic, "event", %{})
+    else
+      OperatelyWeb.Endpoint.broadcast!(topic, "event", %{})
+    end
   end
 end
