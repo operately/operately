@@ -3,6 +3,7 @@ import { initReactI18next, setI18n } from "react-i18next";
 import type { TOptions } from "i18next";
 import { i18nOptions } from "turboui";
 
+import { handleDynamicImportError } from "./api/staleClient";
 import en from "./generated/locales/en.json";
 import { DEFAULT_LANGUAGE, resolveEffectiveLanguage, SUPPORTED_LANGUAGES } from "./i18n/languages";
 
@@ -46,26 +47,39 @@ if (!i18n.isInitialized) {
 
 setI18n(i18n);
 
-let latestRequest = 0;
+let pending: { language: string; promise: Promise<void> } | undefined;
 
-export async function applyLanguage(language: string) {
+export function applyLanguage(language: string): Promise<void> {
+  const next = resolveEffectiveLanguage(language);
+  if (pending?.language === next) return pending.promise;
+
   // Even choosing the current language supersedes any import still in flight.
-  const request = ++latestRequest;
-  let next = resolveEffectiveLanguage(language);
-
-  if (next !== DEFAULT_LANGUAGE && !i18n.hasResourceBundle(next, "translation")) {
-    const catalog = await loadCatalog[next]().catch(() => null);
-    if (request !== latestRequest) return;
-
-    if (catalog) {
-      i18n.addResourceBundle(next, "translation", { ...catalog.default, ...FORMAT_MESSAGES });
-    } else {
-      // Leave the missing bundle unregistered so a later selection can retry.
-      next = DEFAULT_LANGUAGE;
-    }
+  pending = undefined;
+  if (next === DEFAULT_LANGUAGE || i18n.hasResourceBundle(next, "translation")) {
+    return switchLanguage(next);
   }
 
-  if (i18n.language !== next) await i18n.changeLanguage(next);
+  const promise: Promise<void> = loadCatalog[next]().then(
+    (catalog) => {
+      if (pending?.promise !== promise) return;
+      pending = undefined;
+      i18n.addResourceBundle(next, "translation", { ...catalog.default, ...FORMAT_MESSAGES });
+      return switchLanguage(next);
+    },
+    (error: unknown) => {
+      if (pending?.promise !== promise) return;
+      pending = undefined;
+      console.warn("Could not load language catalog", next, error);
+      void handleDynamicImportError(error);
+      return switchLanguage(DEFAULT_LANGUAGE);
+    },
+  );
+  pending = { language: next, promise };
+  return promise;
+}
+
+async function switchLanguage(language: string) {
+  if (i18n.language !== language) await i18n.changeLanguage(language);
 }
 
 export function tn(singular: string, plural: string, count: number, options: TOptions = {}) {

@@ -5,6 +5,7 @@ import {
   resetStaleClientReloadForTest,
 } from "./staleClient";
 import { showErrorToast } from "turboui";
+import i18n, { applyLanguage } from "@/i18n";
 
 jest.mock("turboui", () => ({
   showErrorToast: jest.fn(),
@@ -125,6 +126,23 @@ describe("client reload recovery", () => {
     function versionResponse(version?: string, status = 200) {
       return new Response(null, { status, headers: version ? { "x-operately-version": version } : {} });
     }
+
+    it("recovers when a newer release no longer serves the selected language catalog", async () => {
+      const error = new TypeError("Missing language chunk");
+      recordDynamicImportError(Object.assign(new Event("vite:preloadError"), { payload: error }));
+      fetch.mockResolvedValue(versionResponse("v2"));
+      jest.doMock("../generated/locales/de.json", () => {
+        throw error;
+      });
+      try {
+        await applyLanguage("de");
+        expect(i18n.language).toBe("en");
+        await jest.runOnlyPendingTimersAsync();
+        expect(reload).toHaveBeenCalledTimes(1);
+      } finally {
+        jest.dontMock("../generated/locales/de.json");
+      }
+    });
 
     it("reloads the current address once after a Vite import failure on an older release", async () => {
       fetch.mockResolvedValue(versionResponse("v2"));

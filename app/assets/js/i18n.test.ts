@@ -393,6 +393,16 @@ describe.each([true, false])("initialization with TurboUI first: %s", (turboFirs
   });
 });
 
+it("shares the pending language change between the settings page and the profile refresh", async () => {
+  i18n.removeResourceBundle("de", "translation");
+  const save = applyLanguage("de");
+  const refresh = applyLanguage("de");
+  expect(refresh).toBe(save);
+  await save;
+  expect(i18n.t("My Account")).toBe("Mein Konto");
+  await applyLanguage("en");
+});
+
 it("ignores a late catalog when the user switches back to English", async () => {
   i18n.removeResourceBundle("fr", "translation");
   const french = applyLanguage("fr");
