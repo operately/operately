@@ -19,6 +19,22 @@ defmodule OperatelyEE.AdminApi.Types do
     decode_with: &OperatelyWeb.Api.Types.Json.decode/1
   )
 
+  object :security_limit do
+    field :value, :integer
+    field :default, :integer
+    field :minimum, :integer
+    field :maximum, :integer
+  end
+
+  object :security_limits, for: Operately.SecurityLimits do
+    field :version, :integer
+    field :requests_per_ip, :security_limit
+    field :requests_per_account, :security_limit
+    field :distinct_failures, :security_limit
+    field :admin_denials, :security_limit
+    field :internal_network_blocks, :security_limit
+  end
+
   object :company do
     field? :id, :string
     field? :name, :string

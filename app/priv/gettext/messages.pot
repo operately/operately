@@ -7,14 +7,94 @@ msgstr "Language: \n"
 "X-Generator: Operately I18n\n"
 
 #.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:68
+msgid "Blocked internal network attempts per account in 5 minutes"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:63
+msgid "Denied admin operations per account in 5 minutes"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:58
+msgid "Distinct failed API paths per account per minute"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:109
+msgid "Each server counts requests separately. Saved limits apply across all servers without a restart."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:176
+msgid "Enter a whole number between %{minimum} and %{maximum}."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:54
+msgid "Exceeding this limit throttles the account for 5 minutes."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:128
+msgid "Failed to save security limits."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:49
+msgid "Further requests from this IP address are blocked until the minute ends."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:108
+msgid "Rate limits and abuse detection"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:64
+msgid "Reaching this limit flags the account for review without blocking access."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:59
+msgid "Reaching this limit restricts the account for 1 hour."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:69
+msgid "Reaching this limit suspends the account for 24 hours."
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:48
+msgid "Requests per IP address per minute"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:53
+msgid "Requests per account per minute"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:147
+msgid "Restore defaults"
+msgstr ""
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:126
+msgid "Security limits saved."
+msgstr ""
+
+#.frontend
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save security alerts."
 msgstr ""
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:453
-#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:16
-#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:20
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:17
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:21
 msgid "Security"
 msgstr ""
 
@@ -6799,7 +6879,7 @@ msgstr ""
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:34
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/index.tsx:18
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:62
-#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:18
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:19
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:55
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:52
 msgid "Administration"
@@ -13737,6 +13817,7 @@ msgstr ""
 
 #.elixir
 #: ee/lib/admin_api/mutations/update_email_settings.ex:109
+#: ee/lib/admin_api/mutations/update_security_limits.ex:25
 msgid "Invalid settings"
 msgstr ""
 
@@ -19672,6 +19753,7 @@ msgstr ""
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:114
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:139
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr ""
@@ -22051,6 +22133,7 @@ msgstr ""
 
 #.elixir
 #: ee/lib/admin_api/mutations/update_security_alert_settings.ex:28
+#: ee/lib/admin_api/mutations/update_security_limits.ex:24
 #: lib/operately_web/api/rich_content/set_task_item_checked.ex:58
 msgid "The content has changed. Refresh and try again."
 msgstr ""
