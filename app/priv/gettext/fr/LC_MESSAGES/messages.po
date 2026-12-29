@@ -7,14 +7,99 @@ msgstr "Language: fr\n"
 "X-Generator: Operately I18n\n"
 
 #.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:68
+msgid "Blocked internal network attempts per account in 5 minutes"
+msgstr "Tentatives bloquées d’accès au réseau interne par compte en 5 minutes"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:200
+msgid "Default: %{value}"
+msgstr "Par défaut : %{value}"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:63
+msgid "Denied admin operations per account in 5 minutes"
+msgstr "Opérations d’administration refusées par compte en 5 minutes"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:58
+msgid "Distinct failed API paths per account per minute"
+msgstr "Chemins d’API distincts avec des requêtes en échec par compte et par minute"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:109
+msgid "Each server counts requests separately. Saved limits apply across all servers without a restart."
+msgstr "Chaque serveur compte les requêtes séparément. Les limites enregistrées s’appliquent à tous les serveurs sans redémarrage."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:176
+msgid "Enter a whole number between %{minimum} and %{maximum}."
+msgstr "Saisissez un nombre entier entre %{minimum} et %{maximum}."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:54
+msgid "Exceeding this limit throttles the account for 5 minutes."
+msgstr "Si cette limite est dépassée, le débit des requêtes du compte est réduit pendant 5 minutes."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:128
+msgid "Failed to save security limits."
+msgstr "Impossible d’enregistrer les limites de sécurité."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:49
+msgid "Further requests from this IP address are blocked until the minute ends."
+msgstr "Les requêtes suivantes de cette adresse IP sont bloquées jusqu’à la fin de la minute."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:108
+msgid "Rate limits and abuse detection"
+msgstr "Limites de requêtes et détection des abus"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:64
+msgid "Reaching this limit flags the account for review without blocking access."
+msgstr "Lorsque cette limite est atteinte, le compte est signalé pour examen sans bloquer l’accès."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:59
+msgid "Reaching this limit restricts the account for 1 hour."
+msgstr "Lorsque cette limite est atteinte, le compte est restreint pendant 1 heure."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:69
+msgid "Reaching this limit suspends the account for 24 hours."
+msgstr "Lorsque cette limite est atteinte, le compte est suspendu pendant 24 heures."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:48
+msgid "Requests per IP address per minute"
+msgstr "Requêtes par adresse IP et par minute"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:53
+msgid "Requests per account per minute"
+msgstr "Requêtes par compte et par minute"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:147
+msgid "Restore defaults"
+msgstr "Rétablir les valeurs par défaut"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:126
+msgid "Security limits saved."
+msgstr "Limites de sécurité enregistrées."
+
+#.frontend
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save security alerts."
 msgstr "Impossible d’enregistrer les alertes de sécurité."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:453
-#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:16
-#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:20
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:17
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:21
 msgid "Security"
 msgstr "Sécurité"
 
@@ -6971,7 +7056,7 @@ msgstr "Administration"
 #: ../turboui/src/CuratedTemplates/CatalogPage/index.tsx:34
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/index.tsx:18
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:62
-#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:18
+#: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:19
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/index.tsx:55
 #: ee/assets/js/pages/SaasAdminUpdateBadgePage/index.tsx:52
 msgid "Administration"
@@ -14125,6 +14210,7 @@ msgstr "Rappels invalides"
 
 #.elixir
 #: ee/lib/admin_api/mutations/update_email_settings.ex:109
+#: ee/lib/admin_api/mutations/update_security_limits.ex:25
 msgid "Invalid settings"
 msgstr "Paramètres invalides"
 
@@ -20226,6 +20312,7 @@ msgstr "Enregistrer comme modèle"
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:114
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:139
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
@@ -22656,6 +22743,7 @@ msgstr "L’entreprise est en cours d’import en arrière-plan."
 
 #.elixir
 #: ee/lib/admin_api/mutations/update_security_alert_settings.ex:28
+#: ee/lib/admin_api/mutations/update_security_limits.ex:24
 #: lib/operately_web/api/rich_content/set_task_item_checked.ex:58
 msgid "The content has changed. Refresh and try again."
 msgstr "Le contenu a changé. Actualisez la page et réessayez."

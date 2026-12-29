@@ -253,6 +253,23 @@ export interface SearchIndexSourceStatus {
   latestRun?: SearchIndexRun;
 }
 
+export interface SecurityLimit {
+  value: number;
+  default: number;
+  minimum: number;
+  maximum: number;
+}
+
+export interface SecurityLimits {
+  __typename: "security_limits";
+  version: number;
+  requestsPerIp: SecurityLimit;
+  requestsPerAccount: SecurityLimit;
+  distinctFailures: SecurityLimit;
+  adminDenials: SecurityLimit;
+  internalNetworkBlocks: SecurityLimit;
+}
+
 export interface SiteMessage {
   id: string;
   title: string;
@@ -403,6 +420,12 @@ export interface GetSecurityAlertSettingsInput {}
 export interface GetSecurityAlertSettingsResult {
   enabled: boolean;
   recipients: string[];
+}
+
+export interface GetSecurityLimitsInput {}
+
+export interface GetSecurityLimitsResult {
+  limits: SecurityLimits;
 }
 
 export interface GetUpdateBadgeSettingsInput {}
@@ -736,6 +759,19 @@ export interface UpdateSecurityAlertSettingsResult {
   recipients: string[];
 }
 
+export interface UpdateSecurityLimitsInput {
+  expectedVersion: number;
+  requestsPerIp: number;
+  requestsPerAccount: number;
+  distinctFailures: number;
+  adminDenials: number;
+  internalNetworkBlocks: number;
+}
+
+export interface UpdateSecurityLimitsResult {
+  limits: SecurityLimits;
+}
+
 export interface UpdateSiteMessageInput {
   id: string;
   title?: string;
@@ -892,6 +928,10 @@ class ApiNamespaceRoot {
     return this.client.post("/update_security_alert_settings", input);
   }
 
+  async updateSecurityLimits(input: UpdateSecurityLimitsInput): Promise<UpdateSecurityLimitsResult> {
+    return this.client.post("/update_security_limits", input);
+  }
+
   async updateSiteMessage(input: UpdateSiteMessageInput): Promise<UpdateSiteMessageResult> {
     return this.client.post("/update_site_message", input);
   }
@@ -1046,6 +1086,10 @@ export class ApiClient {
     return this.apiNamespaceRoot.updateSecurityAlertSettings(input);
   }
 
+  updateSecurityLimits(input: UpdateSecurityLimitsInput): Promise<UpdateSecurityLimitsResult> {
+    return this.apiNamespaceRoot.updateSecurityLimits(input);
+  }
+
   updateSiteMessage(input: UpdateSiteMessageInput): Promise<UpdateSiteMessageResult> {
     return this.apiNamespaceRoot.updateSiteMessage(input);
   }
@@ -1161,6 +1205,9 @@ export async function updateSecurityAlertSettings(
   input: UpdateSecurityAlertSettingsInput,
 ): Promise<UpdateSecurityAlertSettingsResult> {
   return defaultApiClient.updateSecurityAlertSettings(input);
+}
+export async function updateSecurityLimits(input: UpdateSecurityLimitsInput): Promise<UpdateSecurityLimitsResult> {
+  return defaultApiClient.updateSecurityLimits(input);
 }
 export async function updateSiteMessage(input: UpdateSiteMessageInput): Promise<UpdateSiteMessageResult> {
   return defaultApiClient.updateSiteMessage(input);
@@ -1358,6 +1405,29 @@ export function getSecurityAlertSettingsQueryOptions(input: GetSecurityAlertSett
 export function getSecurityAlertSettingsQuery(input: GetSecurityAlertSettingsInput) {
   return queryClient.query({
     ...getSecurityAlertSettingsQueryOptions(input),
+    staleTime: Infinity,
+  });
+}
+
+export function getSecurityLimitsQueryKeyPrefix() {
+  return buildApiQueryKeyPrefix(defaultApiClient, "/get_security_limits");
+}
+
+export function getSecurityLimitsQueryKey(input: GetSecurityLimitsInput) {
+  return buildApiQueryKey(defaultApiClient, "/get_security_limits", input);
+}
+
+export function getSecurityLimitsQueryOptions(input: GetSecurityLimitsInput) {
+  return buildApiQueryOptions<GetSecurityLimitsInput, GetSecurityLimitsResult>(
+    defaultApiClient,
+    "/get_security_limits",
+    input,
+  );
+}
+
+export function getSecurityLimitsQuery(input: GetSecurityLimitsInput) {
+  return queryClient.query({
+    ...getSecurityLimitsQueryOptions(input),
     staleTime: Infinity,
   });
 }
@@ -1586,6 +1656,12 @@ export function updateSecurityAlertSettingsMutationOptions() {
   });
 }
 
+export function updateSecurityLimitsMutationOptions() {
+  return mutationOptions({
+    mutationFn: (input: UpdateSecurityLimitsInput) => defaultApiClient.updateSecurityLimits(input),
+  });
+}
+
 export function updateSiteMessageMutationOptions() {
   return mutationOptions({
     mutationFn: (input: UpdateSiteMessageInput) => defaultApiClient.updateSiteMessage(input),
@@ -1767,6 +1843,15 @@ export function useUpdateSecurityAlertSettings(): UseMutationHookResult<
   );
 }
 
+export function useUpdateSecurityLimits(): UseMutationHookResult<
+  UpdateSecurityLimitsInput,
+  UpdateSecurityLimitsResult
+> {
+  return useMutation<UpdateSecurityLimitsInput, UpdateSecurityLimitsResult>((input) =>
+    defaultApiClient.updateSecurityLimits(input),
+  );
+}
+
 export function useUpdateSiteMessage(): UseMutationHookResult<UpdateSiteMessageInput, UpdateSiteMessageResult> {
   return useMutation<UpdateSiteMessageInput, UpdateSiteMessageResult>((input) =>
     defaultApiClient.updateSiteMessage(input),
@@ -1821,6 +1906,10 @@ export default {
   getSecurityAlertSettingsQueryKey,
   getSecurityAlertSettingsQueryOptions,
   getSecurityAlertSettingsQuery,
+  getSecurityLimitsQueryKeyPrefix,
+  getSecurityLimitsQueryKey,
+  getSecurityLimitsQueryOptions,
+  getSecurityLimitsQuery,
   getUpdateBadgeSettingsQueryKeyPrefix,
   getUpdateBadgeSettingsQueryKey,
   getUpdateBadgeSettingsQueryOptions,
@@ -1903,6 +1992,9 @@ export default {
   updateSecurityAlertSettings,
   useUpdateSecurityAlertSettings,
   updateSecurityAlertSettingsMutationOptions,
+  updateSecurityLimits,
+  useUpdateSecurityLimits,
+  updateSecurityLimitsMutationOptions,
   updateSiteMessage,
   useUpdateSiteMessage,
   updateSiteMessageMutationOptions,
