@@ -6,10 +6,8 @@ defmodule OperatelyWeb.Api.People.List do
   use TurboConnect.Query
   use OperatelyWeb.Api.Helpers
 
-  import Operately.Access.Filters, only: [filter_by_view_access: 2]
-
-  alias Operately.People.Person
   alias Operately.Companies.Company
+  alias Operately.People.Person
 
   inputs do
     field? :only_suspended, :boolean, null: false
@@ -26,33 +24,29 @@ defmodule OperatelyWeb.Api.People.List do
   end
 
   def call(conn, inputs) do
-    people = load(me(conn), inputs)
+    person = me(conn)
+    opts = [after_load: [&Company.load_permissions(&1, company_read_only(conn))]]
+
+    people =
+      case Company.get(person, id: person.company_id, opts: opts) do
+        {:ok, company} -> load_people(company, inputs)
+        {:error, :not_found} -> []
+      end
 
     {:ok, %{people: Serializer.serialize(people, level: :full)}}
   end
 
-  defp load(person, inputs) do
-    from(c in Company,
-      where: c.id == ^person.company_id,
-      select: c.id
-    )
-    |> filter_by_view_access(person.id)
-    |> Repo.one()
-    |> load_people(inputs)
-  end
-
-  defp load_people(nil, _), do: []
-  defp load_people(company_id, inputs) do
+  defp load_people(company, inputs) do
     from(p in Person,
-      where: p.company_id == ^company_id,
+      where: p.company_id == ^company.id,
       order_by: [asc: p.full_name]
     )
     |> filter_by_suspended_status(!!inputs[:include_suspended], !!inputs[:only_suspended])
     |> include_account(inputs[:include_account])
     |> include_manager(inputs[:include_manager])
-    |> include_invite_link(inputs[:include_invite_link])
+    |> include_invite_link(company.permissions.can_invite_members and inputs[:include_invite_link])
     |> Repo.all()
-    |> include_company_access_levels(company_id, inputs[:include_company_access_levels])
+    |> include_company_access_levels(company.id, inputs[:include_company_access_levels])
   end
 
   defp filter_by_suspended_status(query, include_suspended, only_suspended) do

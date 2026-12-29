@@ -2,9 +2,10 @@ defmodule OperatelyWeb.Api.People.ListTest do
   use OperatelyWeb.TurboCase
 
   import Operately.CompaniesFixtures
+  import Operately.InviteLinksFixtures
   import Operately.PeopleFixtures
 
-  alias Operately.{Repo, People, InviteLinks}
+  alias Operately.{Repo, People}
 
   describe "security" do
     test "it requires authentication", ctx do
@@ -116,20 +117,25 @@ defmodule OperatelyWeb.Api.People.ListTest do
       assert find_person_in_response(res.people, person3).manager == Serializer.serialize(person1, level: :essential)
     end
 
-    test "include_invite_link", ctx do
-      person = person_fixture(company_id: ctx.company.id, full_name: "Invited Person")
-
-      assert {:ok, invite_link} =
-               InviteLinks.create_personal_invite_link(%{
-                 company_id: ctx.company.id,
-                 author_id: ctx.person.id,
-                 person_id: person.id
-               })
+    test "members with edit access can list people but cannot see invitation links", ctx do
+      ctx = Factory.set_company_access_level(ctx, :person, Operately.Access.Binding.edit_access())
+      invited = person_fixture_with_account(%{company_id: ctx.company.id, has_open_invitation: true})
+      personal_invite_link_fixture(company_id: ctx.company.id, author_id: ctx.person.id, person_id: invited.id)
 
       assert {200, res} = query(ctx.conn, [:people, :list], %{include_invite_link: true})
+      assert is_nil(find_person_in_response(res.people, invited).invite_link)
+    end
 
-      assert find_person_in_response(res.people, person).invite_link ==
-               Serializer.serialize(invite_link, level: :essential)
+    test "admins can see invitation links only when requested", ctx do
+      ctx = ctx |> Factory.add_company_admin(:admin) |> Factory.log_in_person(:admin)
+      invited = person_fixture_with_account(%{company_id: ctx.company.id, has_open_invitation: true})
+      link = personal_invite_link_fixture(company_id: ctx.company.id, author_id: ctx.company_creator.id, person_id: invited.id)
+
+      assert {200, res} = query(ctx.conn, [:people, :list], %{})
+      assert is_nil(find_person_in_response(res.people, invited).invite_link)
+
+      assert {200, res} = query(ctx.conn, [:people, :list], %{include_invite_link: true})
+      assert find_person_in_response(res.people, invited).invite_link == Serializer.serialize(link, level: :essential)
     end
 
     test "include_account populates has_open_invitation based on first_login_at", ctx do
