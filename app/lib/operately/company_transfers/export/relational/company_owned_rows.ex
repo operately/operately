@@ -27,10 +27,7 @@ defmodule Operately.CompanyTransfers.Export.Relational.CompanyOwnedRows do
         :skip
 
       paths ->
-        query =
-          paths
-          |> Enum.map(&Sql.ownership_path_query(table, &1))
-          |> Enum.join(" UNION ")
+        query = Sql.ownership_query(table, paths)
 
         rows =
           Repo.query!(query, [dump_company_id!(company_id)])
