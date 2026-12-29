@@ -10,13 +10,16 @@ defmodule Operately.I18n.BackendCatalogTest do
       File.cp!(source, Path.join([dir, "lib", Path.basename(source)]))
     end
 
-    File.write!(Path.join(dir, "mix.exs"), """
+    project = Path.join(dir, "mix.exs")
+
+    File.write!(project, """
     defmodule CatalogProject do
       use Mix.Project
       def project, do: [app: :operately, version: "0.1.0", prune_code_paths: false]
     end
     """)
 
+    File.touch!(project, System.os_time(:second) - 60)
     source = Path.join(dir, "priv/gettext/es/LC_MESSAGES/messages.po")
     File.mkdir_p!(Path.dirname(source))
     assert_catalog(dir, "Save", "Cancel", false)
@@ -32,6 +35,12 @@ defmodule Operately.I18n.BackendCatalogTest do
     """)
 
     assert_catalog(dir, "Guardar", "Cancelar", true)
+
+    # A fresh CI checkout gives mix.exs a newer timestamp than the cached build.
+    File.touch!(project)
+    output = assert_catalog(dir, "Guardar", "Cancelar", true)
+    refute output =~ "Compiling", output
+
     File.rm!(source)
     assert_catalog(dir, "Save", "Cancel", false)
   end
@@ -50,5 +59,6 @@ defmodule Operately.I18n.BackendCatalogTest do
 
     assert status == 0, output
     assert output =~ inspect({save, cancel, generated?}), output
+    output
   end
 end

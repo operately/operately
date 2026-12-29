@@ -12,7 +12,8 @@ defmodule OperatelyWeb.Gettext do
     @external_resource source
   end
 
-  @catalog_dir Path.join(Mix.Project.manifest_path(), "gettext") |> Path.relative_to_cwd()
+  # Calling Mix.Project here would recompile the backend on every fresh checkout.
+  @catalog_dir Application.app_dir(:operately, ".mix/gettext") |> Path.relative_to_cwd()
   @frontend BackendCatalog.prepare!(@catalog_dir)
 
   use Gettext.Backend, otp_app: :operately, priv: @catalog_dir, default_domain: "messages", split_module_by: [:locale, :domain]
