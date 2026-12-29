@@ -122,6 +122,8 @@ msgid "Review restrictions"
 msgstr "Einschränkungen prüfen"
 
 #.elixir
+#.frontend
+#: ../turboui/src/AccountAccessDialog/index.tsx:116
 #: ee/lib/admin_api/mutations/review_account_restriction.ex:31
 msgid "Account access changed. Review the latest history and try again."
 msgstr "Der Kontozugriff hat sich geändert. Prüfe den aktuellen Verlauf und versuche es erneut."
@@ -9652,6 +9654,7 @@ msgid "Content must be a string or nil"
 msgstr "Inhalt muss eine Zeichenfolge oder nil sein"
 
 #.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
@@ -9674,7 +9677,7 @@ msgstr "Weiter bearbeiten"
 msgid "Continue to checkout"
 msgstr "Weiter zur Zahlung"
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:14
 msgid "Continue with Operately Cloud"
 msgstr "Mit Operately Cloud fortfahren"
@@ -9812,7 +9815,6 @@ msgstr "Konfiguration kopieren"
 msgid "Copy failed"
 msgstr "Kopieren fehlgeschlagen"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/copy-link.txt.eex:1
 #: ../turboui/src/CommentSection/CommentItem.tsx:260
@@ -14062,7 +14064,6 @@ msgstr "Ungültige ganze Zahl: %{value}"
 msgid "Invalid invite link"
 msgstr "Ungültiger Einladungslink"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
@@ -16317,7 +16318,9 @@ msgid "No description"
 msgstr "Keine Beschreibung"
 
 #.elixir
-#: lib/operately/md/goal.ex:69
+#.frontend
+#: ../turboui/src/PeoplePage/index.tsx:223
+#: lib/operately/md/goal.ex:70
 #: lib/operately/md/milestone.ex:44
 #: lib/operately/md/task.ex:43
 msgid "No description provided."
@@ -16342,9 +16345,10 @@ msgid "No discussions yet."
 msgstr "Noch keine Diskussionen."
 
 #.elixir
-#: ../turboui/src/TaskCalendar/Calendar.tsx:137
-#: ../turboui/src/TaskCalendar/Calendar.tsx:152
-#: lib/operately_email/emails/assignments_email.ex:209
+#.frontend
+#: ../turboui/src/TaskCalendar/Calendar.tsx:186
+#: ../turboui/src/TaskCalendar/Calendar.tsx:202
+#: lib/operately_email/emails/assignments_email.ex:223
 msgid "No due date"
 msgstr "Kein Fälligkeitsdatum"
 
@@ -21352,7 +21356,6 @@ msgstr "Beim Beitreten ist etwas schiefgelaufen. Versuche es erneut."
 msgid "Something went wrong while using this invite link."
 msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/DiscussionForm/index.tsx:45
@@ -21997,7 +22000,7 @@ msgstr "Unternehmen wechseln"
 msgid "Switch account"
 msgstr "Konto wechseln"
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/switch-server.txt.eex:1
 msgid "Switch server…"
 msgstr "Server wechseln…"
@@ -24255,7 +24258,6 @@ msgstr "Tippe, um die Liste einzugrenzen."
 msgid "Type:"
 msgstr "Typ:"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
@@ -24928,7 +24930,7 @@ msgstr "SSL verwenden"
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr "Verwende die Pfeiltasten nach oben und unten, um Optionen anzusteuern. Drücke die Eingabetaste zum Auswählen der fokussierten Option und Escape zum Verlassen des Menüs."
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:16
 msgid "Use a custom URL"
 msgstr "Eigene URL verwenden"

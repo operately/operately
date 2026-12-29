@@ -94,7 +94,11 @@ defmodule Operately.I18n.CheckTest do
     assert Enum.any?(errors, &(&1 =~ ~s|fr "Save"|))
   end
 
-  test "generated English fallback cannot disguise an empty original translation", %{opts: opts, po: po} do
+  test "generated English fallback cannot disguise an empty original translation", %{opts: opts, po: po, source: source} do
+    frontend = source <> ".ts"
+    File.write!(frontend, ~s|import i18n from "@/i18n"; i18n.t("Save");|)
+    opts = Keyword.put(opts, :frontend_files, [frontend])
+
     File.write!(po, String.replace(File.read!(po), "Salvar", ""))
     Catalog.extract_and_convert(opts)
 
