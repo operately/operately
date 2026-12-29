@@ -5,7 +5,9 @@ import * as Pages from "@/components/Pages";
 
 export async function loader() {
   const queryInput = {};
-  await Promise.all([AdminApi.getSecurityAlertSettingsQuery(queryInput), AdminApi.getSecurityLimitsQuery(queryInput)]);
+  // A denied page visit must not count as two denied admin operations.
+  await AdminApi.getSecurityAlertSettingsQuery(queryInput);
+  await AdminApi.getSecurityLimitsQuery(queryInput);
 
   return { queryInput };
 }

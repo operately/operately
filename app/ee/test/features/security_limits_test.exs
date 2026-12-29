@@ -10,6 +10,7 @@ defmodule Operately.EE.Features.SecurityLimitsTest do
     ctx
     |> UI.visit("/accounts/auth/test_login?id=#{admin.id}")
     |> UI.visit("/admin/security")
+    |> UI.assert_has(css: "[data-test-id='restore-security-limits']:disabled")
     |> UI.fill(testid: "alert-recipients", with: "draft@example.org")
     |> UI.fill(testid: "limit-requestsPerAccount", with: "59")
     |> UI.assert_has(css: "[data-test-id='limit-requestsPerAccount'][aria-invalid='true']")

@@ -12,7 +12,7 @@ msgid "Blocked internal network attempts per account in 5 minutes"
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:195
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:200
 msgid "Default: %{value}"
 msgstr ""
 
@@ -27,12 +27,12 @@ msgid "Distinct failed API paths per account per minute"
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:104
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:109
 msgid "Each server counts requests separately. Saved limits apply across all servers without a restart."
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:171
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:176
 msgid "Enter a whole number between %{minimum} and %{maximum}."
 msgstr ""
 
@@ -42,7 +42,7 @@ msgid "Exceeding this limit throttles the account for 5 minutes."
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:123
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:128
 msgid "Failed to save security limits."
 msgstr ""
 
@@ -52,7 +52,7 @@ msgid "Further requests from this IP address are blocked until the minute ends."
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:103
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:108
 msgid "Rate limits and abuse detection"
 msgstr ""
 
@@ -82,12 +82,12 @@ msgid "Requests per account per minute"
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:142
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:147
 msgid "Restore defaults"
 msgstr ""
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:121
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:126
 msgid "Security limits saved."
 msgstr ""
 
@@ -19758,7 +19758,7 @@ msgstr ""
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:114
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:134
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:139
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr ""

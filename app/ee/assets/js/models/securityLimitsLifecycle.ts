@@ -7,6 +7,8 @@ export function useUpdateSecurityLimits() {
 
   return useMutation({
     ...AdminApi.updateSecurityLimitsMutationOptions(),
+    // Keep the draft visible, but fetch the current version on the next visit.
+    onError: () => client.invalidateQueries({ queryKey: key, exact: true, refetchType: "none" }),
     onSuccess: async (result) => {
       await client.cancelQueries({ queryKey: key, exact: true });
       client.setQueryData(key, result);

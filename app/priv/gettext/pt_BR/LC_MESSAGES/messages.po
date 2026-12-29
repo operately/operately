@@ -13,7 +13,7 @@ msgid "Blocked internal network attempts per account in 5 minutes"
 msgstr "Tentativas bloqueadas de acesso à rede interna por conta em 5 minutos"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:195
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:200
 msgid "Default: %{value}"
 msgstr "Padrão: %{value}"
 
@@ -28,12 +28,12 @@ msgid "Distinct failed API paths per account per minute"
 msgstr "Caminhos distintos da API com falha por conta por minuto"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:104
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:109
 msgid "Each server counts requests separately. Saved limits apply across all servers without a restart."
 msgstr "Cada servidor conta as solicitações separadamente. Os limites salvos se aplicam a todos os servidores sem precisar reiniciá-los."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:171
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:176
 msgid "Enter a whole number between %{minimum} and %{maximum}."
 msgstr "Insira um número inteiro entre %{minimum} e %{maximum}."
 
@@ -43,7 +43,7 @@ msgid "Exceeding this limit throttles the account for 5 minutes."
 msgstr "Ao exceder esse limite, a conta tem suas solicitações limitadas por 5 minutos."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:123
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:128
 msgid "Failed to save security limits."
 msgstr "Não foi possível salvar os limites de segurança."
 
@@ -53,7 +53,7 @@ msgid "Further requests from this IP address are blocked until the minute ends."
 msgstr "Novas solicitações desse endereço IP são bloqueadas até o fim do minuto."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:103
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:108
 msgid "Rate limits and abuse detection"
 msgstr "Limites de solicitações e detecção de abuso"
 
@@ -83,12 +83,12 @@ msgid "Requests per account per minute"
 msgstr "Solicitações por conta por minuto"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:142
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:147
 msgid "Restore defaults"
 msgstr "Restaurar padrões"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:121
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:126
 msgid "Security limits saved."
 msgstr "Limites de segurança salvos."
 
@@ -20768,7 +20768,7 @@ msgstr "Salvar como Template"
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:114
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:134
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:139
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr "Salvar alterações"

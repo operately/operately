@@ -70,12 +70,17 @@ export function SecurityLimitsSection({ limits }: { limits: SecurityLimits }) {
     },
   ];
 
-  const changed = rules.some(({ field }) => Number(values[field]) !== limits[field].value);
+  const changed = hasChanges(values);
+  const atDefaults = rules.every(({ field }) => Number(values[field]) === limits[field].default);
   const invalid = rules.some(({ field }) => !isValid(values[field], limits[field]));
+
+  function hasChanges(next: Values) {
+    return rules.some(({ field }) => Number(next[field]) !== limits[field].value);
+  }
 
   function edit(next: Values) {
     update.reset();
-    setDraft({ version: draft?.version ?? limits.version, values: next });
+    setDraft(hasChanges(next) ? { version: draft?.version ?? limits.version, values: next } : null);
   }
 
   function save() {
@@ -136,7 +141,7 @@ export function SecurityLimitsSection({ limits }: { limits: SecurityLimits }) {
         <SecondaryButton
           size="sm"
           testId="restore-security-limits"
-          disabled={update.isPending}
+          disabled={atDefaults || update.isPending}
           onClick={() => edit(valuesFor(limits, "default"))}
         >
           {t("Restore defaults")}
