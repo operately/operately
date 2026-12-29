@@ -13,7 +13,7 @@ defmodule Operately.PubSub.PostgresPubSub do
   end
 
   @impl Phoenix.PubSub.Adapter
-  def node_name(adapter_name), do: "#{:erlang.node()}-#{adapter_name}"
+  def node_name(adapter_name), do: "#{:persistent_term.get(__MODULE__)}-#{adapter_name}"
 
   @impl Phoenix.PubSub.Adapter
   def broadcast(adapter_name, topic, message, dispatcher) do
@@ -25,11 +25,18 @@ defmodule Operately.PubSub.PostgresPubSub do
     publish(:only, node_name, topic, message, dispatcher)
   end
 
+  # PostgreSQL only delivers NOTIFY after commit. Exclude no instance here
+  # because Phoenix hasn't dispatched this message locally.
+  def broadcast_on_commit(topic, event, payload) do
+    message = %Phoenix.Socket.Broadcast{topic: topic, event: event, payload: payload}
+    publish(:except, nil, topic, message, Phoenix.Channel.Server)
+  end
+
   #
   # Publish a message to the Postgres channel.
   #
   #  mode       - :except or :only, indicating whether the message should be sent to all nodes except the current one, or only to the current node.
-  #  node_name  - the name of the current node.
+  #  node_name  - the instance to include or exclude, or nil to exclude none.
   #  topic      - the topic to publish the message to.
   #  message    - the message to publish.
   #  dispatcher - the name (module) of the dispatcher that sent the message.
@@ -51,6 +58,12 @@ defmodule Operately.PubSub.PostgresPubSub do
 
   @impl GenServer
   def init(opts) do
+    # Separate instances can share an Erlang node name. Keep one ID per VM
+    # so restarting the Postgres listener doesn't change its address.
+    unless :persistent_term.get(__MODULE__, nil) do
+      :persistent_term.put(__MODULE__, Ecto.UUID.generate())
+    end
+
     {:ok, pid} = Postgrex.Notifications.start_link(Operately.Repo.config())
     {:ok, _ref} = Postgrex.Notifications.listen(pid, @name)
 
@@ -86,8 +99,8 @@ defmodule Operately.PubSub.PostgresPubSub do
 
   defp for_this_node?(mode, target_node, this_node) do
     case mode do
-      :except -> target_node != node_name(this_node)
-      :only -> target_node == node_name(this_node)
+      :except -> target_node != this_node
+      :only -> target_node == this_node
       _ -> raise "invalid mode: #{mode}"
     end
   end
