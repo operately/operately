@@ -128,9 +128,8 @@ Only list proxies you control. Configure the outer proxy to replace incoming
 peer to the same header. Operately reads the chain from right to left and
 stops at the first address outside the list.
 
-Check these settings before upgrading a proxied installation. If many users
-share one IP, set `OPERATELY_IP_RATE_LIMIT_PER_MINUTE` to a higher positive
-integer. This changes only the endpoint limit. MCP keeps its own limits.
+Check these settings before upgrading a proxied installation. The endpoint
+limit applies per client IP. MCP keeps its own limits.
 
 After editing existing settings, remove duplicate entries and recreate the app:
 

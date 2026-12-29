@@ -11,4 +11,8 @@ if report_file = System.get_env("JUNIT_REPORT_FILE") do
 end
 
 ExUnit.configure(formatters: [JUnitFormatter, CustomFormatter])
+# Requests from the whole test suite share one local IP.
+alias Operately.SecurityLimits.Cache
+:persistent_term.put(Cache, %{Cache.get() | requests_per_ip: 100_000})
+
 ExUnit.start([])
