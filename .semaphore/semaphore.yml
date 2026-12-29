@@ -138,13 +138,14 @@ blocks:
           commands:
             - artifact pull project ci/test-timings-v1.json -d /tmp/test-timings-v1.json --force
             - make test.manifests.prepare TEST_TIMINGS_INPUT=/tmp/test-timings-v1.json
-            - artifact push workflow test-manifests --force
+            # Publish the validated split in one upload so shards cannot pull a partial directory.
+            - tar -czf test-manifests.tar.gz test-manifests
+            - artifact push workflow test-manifests.tar.gz
 
   - name: Sharded App Tests
     run:
       when: "change_in('/app', {default_branch: 'main'}) or change_in('/turboui', {default_branch: 'main'}) or change_in('/scripts/test_timings', {default_branch: 'main'}) or change_in('/scripts/test_splitting', {default_branch: 'main'}) or change_in('/scripts/run_unit_tests.js', {default_branch: 'main'}) or change_in('/scripts/run_feature_tests.js', {default_branch: 'main'}) or change_in('/scripts/restore-build.sh', {default_branch: 'main'}) or change_in('/Makefile', {default_branch: 'main'}) or change_in('/.semaphore', {default_branch: 'main'})"
-    dependencies:
-      - Prepare Test Manifests
+    dependencies: []
     task:
       secrets:
         - name: ci-cache-credentials
@@ -161,8 +162,8 @@ blocks:
         - name: Unit Tests
           parallelism: 4
           commands:
-            - artifact pull workflow test-manifests --force
             - make test.setup.unit
+            - ./scripts/test_splitting/pull_manifests.sh
             - make test.mix.unit MANIFEST=test-manifests/unit-$SEMAPHORE_JOB_INDEX.txt
             - make test.timings.extract TEST_TIMINGS_SUITE=unit TEST_TIMINGS_SHARD=$SEMAPHORE_JOB_INDEX
             - artifact push workflow -d test-timing-fragments/unit-$SEMAPHORE_JOB_INDEX.json /tmp/test-timing-unit-$SEMAPHORE_JOB_INDEX.json --force
@@ -170,8 +171,8 @@ blocks:
         - name: Features
           parallelism: 20
           commands:
-            - artifact pull workflow test-manifests --force
             - make test.setup.features
+            - ./scripts/test_splitting/pull_manifests.sh
             - make test.mix.features MANIFEST=test-manifests/feature-$SEMAPHORE_JOB_INDEX.txt
             - make test.timings.extract TEST_TIMINGS_SUITE=feature TEST_TIMINGS_SHARD=$SEMAPHORE_JOB_INDEX
             - artifact push workflow -d test-timing-fragments/feature-$SEMAPHORE_JOB_INDEX.json /tmp/test-timing-feature-$SEMAPHORE_JOB_INDEX.json --force
@@ -241,6 +242,7 @@ blocks:
       - License Check
       - Turboui
       - App Tests
+      - Prepare Test Manifests
       - Sharded App Tests
       - CLI and MCP E2E
       - Docker Build
