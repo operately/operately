@@ -202,10 +202,21 @@ defmodule Operately.Support.Features.ProfileSteps do
   end
 
   step :add_contact_method, ctx, type: type, value: value do
+    option = "type-option-#{type}"
+
+    ctx =
+      ctx
+      |> UI.click(testid: "add-contact-method")
+      |> UI.click(testid: "type")
+      |> UI.assert_has(testid: option)
+      |> UI.scroll_to(testid: option)
+
+    label = Wallaby.Browser.text(ctx.session, UI.query(testid: option))
+
     ctx
-    |> UI.click(testid: "add-contact-method")
-    |> UI.click(testid: "type")
-    |> UI.click(testid: "type-option-#{type}")
+    |> UI.click(testid: option)
+    |> UI.refute_has(testid: option)
+    |> UI.assert_text(label, testid: "type")
     |> UI.fill(testid: "value", with: value)
     |> UI.click(css: "[data-test-id='contact-method-form'] [data-test-id='submit']")
     |> UI.refute_has(testid: "contact-method-form")

@@ -10,7 +10,6 @@ defmodule Operately.Support.Features.AccountSettingsSteps do
 
   step :change_theme, ctx, theme do
     ctx
-    |> open_preferences()
     |> UI.click(testid: "theme-#{theme}")
     |> save_preferences()
   end
@@ -23,15 +22,28 @@ defmodule Operately.Support.Features.AccountSettingsSteps do
   end
 
   step :save_preferences, ctx do
-    ctx
-    |> UI.click(testid: "submit")
-    |> UI.assert_has(css: "[role='status'] .text-callout-success-content")
-    |> UI.assert_has(css: "button[data-test-id='submit']:not([disabled])")
+    previous = success_toast_ids(ctx)
+    ctx = UI.click(ctx, testid: "submit")
+
+    attempts(ctx, 15, fn ->
+      assert success_toast_ids(ctx) -- previous != [], "Expected a new success notification after saving preferences"
+    end)
+
+    UI.assert_has(ctx, css: "button[data-test-id='submit']:not([disabled])")
+  end
+
+  defp success_toast_ids(ctx) do
+    ctx.session
+    |> Wallaby.Browser.all(Query.css("[role='status'] .text-callout-success-content"))
+    |> Enum.map(& &1.id)
   end
 
   step :assert_person_has_theme, ctx, theme do
-    assert Operately.People.get_account_by_email(ctx.person.email).theme == theme
-    ctx
+    attempts(ctx, 5, fn ->
+      assert Operately.People.get_account_by_email(ctx.person.email).theme == theme
+    end)
+
+    if theme == :system, do: ctx, else: UI.assert_has(ctx, css: "html.#{theme}")
   end
 
   step :open_account_settings, ctx do
