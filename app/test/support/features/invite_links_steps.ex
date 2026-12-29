@@ -239,7 +239,9 @@ defmodule Operately.Support.Features.InviteLinksSteps do
   end
 
   step :log_in_to_invite_team_page, ctx do
-    UI.login_as(ctx, ctx.creator, redirect_to: Paths.company_invite_team_path(ctx.company), ready: "invite-team-page")
+    ctx
+    |> UI.login_as(ctx.creator, redirect_to: Paths.company_invite_team_path(ctx.company))
+    |> UI.assert_has(testid: "invite-team-page")
   end
 
   step :open_invite_team_page, ctx do
@@ -281,6 +283,7 @@ defmodule Operately.Support.Features.InviteLinksSteps do
     |> UI.assert_has(testid: "invite-people-reset-confirm")
     |> UI.click_button("Generate new link")
     |> UI.refute_has(testid: "invite-people-reset-confirm")
+    |> UI.refute_has(css: "[data-test-id='invite-people-invite-link'][value='#{ctx.original_url}']")
   end
 
   step :assert_invite_link_token_changed, ctx do

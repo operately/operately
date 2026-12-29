@@ -2,11 +2,11 @@ defmodule Operately.Support.Features.UI.UserSession do
   alias Operately.Support.Features.UI
 
   def login_as(state, person) do
-    login_as(state, person, %{}, "company-home", default_login_attempts())
+    login_as(state, person, %{}, default_login_attempts())
   end
 
-  def login_as(state, person, redirect_to: path, ready: testid) do
-    login_as(state, person, %{redirect_to: path}, testid, default_login_attempts())
+  def login_as(state, person, redirect_to: path) do
+    login_as(state, person, %{redirect_to: path}, default_login_attempts())
   end
 
   #
@@ -17,23 +17,26 @@ defmodule Operately.Support.Features.UI.UserSession do
   # To mitigate this, we retry the login process a few times before giving up.
   # This avoids unnecessary flakiness in the tests.
   #
-  defp login_as(_state, person, _params, _testid, 0) do
+  defp login_as(_state, person, _params, 0) do
     raise "Failed to login as #{person.email}"
   end
 
-  defp login_as(state, person, params, testid, attempts) do
+  defp login_as(state, person, params, attempts) do
     state
     |> logout()
     |> UI.visit(login_url(person, params))
-    |> UI.assert_has(testid: testid)
+    |> assert_login_redirect(params)
     |> Map.put(:current_user, person)
   rescue
     e ->
       IO.inspect(e)
       IO.puts("\nFailed to login as #{person.email}, retrying in 1000ms...")
       :timer.sleep(1000)
-      login_as(state, person, params, testid, attempts - 1)
+      login_as(state, person, params, attempts - 1)
   end
+
+  defp assert_login_redirect(state, %{redirect_to: path}), do: UI.assert_page(state, path)
+  defp assert_login_redirect(state, _params), do: UI.assert_has(state, testid: "company-home")
 
   def logout(state) do
     session = state.session
