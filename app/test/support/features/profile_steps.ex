@@ -205,7 +205,10 @@ defmodule Operately.Support.Features.ProfileSteps do
     ctx
     |> UI.click(testid: "add-contact-method")
     |> UI.click(testid: "type")
+    |> UI.assert_has(testid: "type-option-#{type}")
+    |> UI.scroll_to(testid: "type-option-#{type}")
     |> UI.click(testid: "type-option-#{type}")
+    |> UI.refute_has(testid: "type-option-#{type}")
     |> UI.fill(testid: "value", with: value)
     |> UI.click(css: "[data-test-id='contact-method-form'] [data-test-id='submit']")
     |> UI.refute_has(testid: "contact-method-form")
