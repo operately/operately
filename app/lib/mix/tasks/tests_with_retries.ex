@@ -33,14 +33,22 @@ defmodule Mix.Tasks.TestsWithRetries do
   end
 
   defp run_test(mix_args, run_index) do
-    env = Map.put(System.get_env(), "JUNIT_REPORT_FILE", report_file(run_index))
+    report = report_file(run_index)
+    path = Path.join(@report_dir, report)
+    if File.exists?(path), do: File.rm!(path)
+
+    env = Map.put(System.get_env(), "JUNIT_REPORT_FILE", report)
 
     case System.cmd("mix", mix_args, env: env, into: IO.stream(:stdio, :line)) do
       {_output, 0} ->
         :ok
 
-      {output, _} ->
-        IO.inspect(output)
+      {_output, status} ->
+        # If setup failed before ExUnit ran, --failed could select zero tests and pass.
+        unless File.regular?(path) do
+          IO.puts(:stderr, "No test report was produced. Cannot retry only failed tests.")
+          exit({:shutdown, status})
+        end
 
         if run_index == 0 do
           IO.puts("Rerunning failed tests...")
