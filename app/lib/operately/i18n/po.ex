@@ -2,7 +2,7 @@ defmodule Operately.I18n.Po do
   @moduledoc false
 
   alias Expo.Message.{Plural, Singular}
-  alias Operately.I18n.Message
+  alias Operately.I18n.{GeneratedFile, Message}
 
   @headers [
     "Language: \n",
@@ -42,7 +42,7 @@ defmodule Operately.I18n.Po do
 
   def write!(path, messages, opts \\ []) do
     File.mkdir_p!(Path.dirname(path))
-    File.write!(path, compose(messages, opts))
+    GeneratedFile.write!(path, compose(messages, opts))
   end
 
   def merge_file!(path, messages) do
@@ -59,7 +59,7 @@ defmodule Operately.I18n.Po do
 
     merged = Enum.sort_by(active ++ obsolete, &Expo.Message.key/1)
     content = Expo.PO.compose(%{catalog | messages: merged})
-    File.write!(path, content)
+    GeneratedFile.write!(path, content)
   end
 
   defp merge_translation(message, existing_by_key) do

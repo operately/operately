@@ -66,6 +66,8 @@ Extraction scans Elixir, HEEx, and EEx under `app/lib` and `app/ee/lib`, and Jav
 
 Both runtimes contribute to the same catalog. Extraction preserves compatible translations, locale headers, and translator metadata. Removed messages become obsolete (`#~`); restored messages recover compatible saved translations. Changing a message between singular and plural, or changing its plural source text, clears incompatible translations for review.
 
+The extractor marks each message with `#.elixir`, `#.frontend`, or both. Browser resources omit Elixir-only messages. During compilation, the backend builds a smaller Gettext catalog under the Mix build directory and stores simple frontend-only translations in a lookup map for dynamic calls. Gettext still handles shared messages, context, interpolation, and plurals. Keep the source markers accurate by running `make gen.i18n` when moving copy between runtimes.
+
 ## Marking copy
 
 ### Elixir and templates

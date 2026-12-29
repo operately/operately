@@ -122,6 +122,8 @@ msgid "Review restrictions"
 msgstr "Проверить ограничения"
 
 #.elixir
+#.frontend
+#: ../turboui/src/AccountAccessDialog/index.tsx:116
 #: ee/lib/admin_api/mutations/review_account_restriction.ex:31
 msgid "Account access changed. Review the latest history and try again."
 msgstr "Права доступа изменились. Проверьте историю и повторите попытку."
@@ -16547,7 +16549,9 @@ msgid "No description"
 msgstr "Нет описания"
 
 #.elixir
-#: lib/operately/md/goal.ex:69
+#.frontend
+#: ../turboui/src/PeoplePage/index.tsx:223
+#: lib/operately/md/goal.ex:70
 #: lib/operately/md/milestone.ex:44
 #: lib/operately/md/task.ex:43
 msgid "No description provided."
@@ -16572,9 +16576,10 @@ msgid "No discussions yet."
 msgstr "Никаких обсуждений."
 
 #.elixir
-#: ../turboui/src/TaskCalendar/Calendar.tsx:137
-#: ../turboui/src/TaskCalendar/Calendar.tsx:152
-#: lib/operately_email/emails/assignments_email.ex:209
+#.frontend
+#: ../turboui/src/TaskCalendar/Calendar.tsx:186
+#: ../turboui/src/TaskCalendar/Calendar.tsx:202
+#: lib/operately_email/emails/assignments_email.ex:223
 msgid "No due date"
 msgstr "Без срока выполнения"
 

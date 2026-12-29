@@ -38,19 +38,19 @@ defmodule Operately.I18n.CatalogTest do
     assert Enum.sort(save.extracted_comments) == ["elixir", "frontend"]
   end
 
-  test "generation is deterministic", %{pot_path: pot_path, json_dir: json_dir, po_root: po_root} do
+  test "repeated generation leaves unchanged catalogs untouched", %{pot_path: pot_path, json_dir: json_dir, po_root: po_root, po_path: po_path} do
     opts = extract_opts(pot_path, po_root) ++ [json_dir: json_dir]
 
     Catalog.extract_and_convert(opts)
-    first_pot = File.read!(pot_path)
-    first_en = File.read!(Path.join(json_dir, "en.json"))
-    first_pt = File.read!(Path.join(json_dir, "pt-BR.json"))
+    files = [pot_path, po_path, Path.join(json_dir, "en.json"), Path.join(json_dir, "pt-BR.json")]
+    timestamp = ~N[2020-01-01 00:00:00] |> NaiveDateTime.to_erl()
+    Enum.each(files, &File.touch!(&1, timestamp))
 
     Catalog.extract_and_convert(opts)
 
-    assert File.read!(pot_path) == first_pot
-    assert File.read!(Path.join(json_dir, "en.json")) == first_en
-    assert File.read!(Path.join(json_dir, "pt-BR.json")) == first_pt
+    for path <- files do
+      assert File.stat!(path).mtime == timestamp
+    end
   end
 
   test "convert preserves context, placeholders, rich text, plurals, fallback, and locale mapping", %{
@@ -62,6 +62,10 @@ defmodule Operately.I18n.CatalogTest do
 
     en = json(json_dir, "en.json")
     pt = json(json_dir, "pt-BR.json")
+
+    # The contextual file count is only used by Elixir in these fixtures.
+    refute Map.has_key?(en, "1 file|inbox_one")
+    refute Map.has_key?(pt, "1 file|inbox_other")
 
     assert en["Hello {{name}}"] == "Hello {{name}}"
     assert en["Close|button"] == "Close"
