@@ -53,8 +53,8 @@ defmodule OperatelyWeb.Api.CompanyTransfers.ListExportRunsTest do
     test "returns list of export runs for the company", ctx do
       Operately.Companies.add_owner(ctx.creator, ctx.owner.id)
 
-      {:ok, run1} = Operately.CompanyTransfers.create_export_run(ctx.company, ctx.owner.account)
-      {:ok, run2} = Operately.CompanyTransfers.create_export_run(ctx.company, ctx.owner.account)
+      {:ok, run1} = Operately.CompanyTransfers.create_export_run(ctx.company, ctx.owner.account, %{}, dispatch: false)
+      {:ok, run2} = Operately.CompanyTransfers.create_export_run(ctx.company, ctx.owner.account, %{}, dispatch: false)
 
       assert {200, res} = query(ctx.conn, [:company_transfers, :list_export_runs], %{})
 
@@ -67,18 +67,18 @@ defmodule OperatelyWeb.Api.CompanyTransfers.ListExportRunsTest do
     test "does not return export runs from other companies", ctx do
       Operately.Companies.add_owner(ctx.creator, ctx.owner.id)
 
-      {:ok, _run1} = Operately.CompanyTransfers.create_export_run(ctx.company, ctx.owner.account)
+      {:ok, run} = Operately.CompanyTransfers.create_export_run(ctx.company, ctx.owner.account, %{}, dispatch: false)
 
       other_ctx =
         Factory.setup(%{})
         |> Factory.add_company_member(:owner)
         |> Factory.preload(:owner, :account)
 
-      {:ok, _run2} = Operately.CompanyTransfers.create_export_run(other_ctx.company, other_ctx.owner.account)
+      {:ok, _} = Operately.CompanyTransfers.create_export_run(other_ctx.company, other_ctx.owner.account, %{}, dispatch: false)
 
       assert {200, res} = query(ctx.conn, [:company_transfers, :list_export_runs], %{})
 
-      assert length(res.export_runs) == 1
+      assert Enum.map(res.export_runs, & &1.id) == [run.id]
     end
 
     test "sanitizes failed export error messages", ctx do
