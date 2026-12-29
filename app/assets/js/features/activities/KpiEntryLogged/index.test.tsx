@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import i18n from "@/i18n";
+import { applyLanguage } from "@/i18n";
 import type { Activity } from "@/models/activities";
 import type { Paths } from "@/routes/paths";
 import ActivityHandler, { DISPLAYED_IN_FEED } from "..";
@@ -52,11 +52,11 @@ function notificationTitle(currentActivity = activity) {
 
 describe("logged KPI activity presentation", () => {
   beforeEach(async () => {
-    await i18n.changeLanguage("en");
+    await applyLanguage("en");
   });
 
   afterEach(async () => {
-    await i18n.changeLanguage("en");
+    await applyLanguage("en");
   });
 
   it("registers the handler and renders the notification and feed", () => {
@@ -100,7 +100,7 @@ describe("logged KPI activity presentation", () => {
   it.each(["pt-BR", "de", "ru", "fr", "es"])(
     "uses translated interpolation and localized values in %s",
     async (language) => {
-      await i18n.changeLanguage(language);
+      await applyLanguage(language);
       const title = notificationTitle();
       expect(title).toContain("42,5%");
       expect(title).toContain("Customer satisfaction");

@@ -1,6 +1,6 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import type { Activity } from "@/models/activities";
 import type { ActivityContentTaskAssigneeUpdating, Person } from "@/api";
 import { usePaths } from "@/routes/paths";
@@ -13,7 +13,7 @@ jest.mock("@/routes/paths", () => ({
   usePaths: () => ({ projectPath: (id: string) => `/projects/${id}`, taskPath: (id: string) => `/tasks/${id}` }),
 }));
 
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 
 function person(id: string, fullName: string): Person {
   return {
@@ -59,12 +59,6 @@ function title(count: number, page = "project") {
   return renderToStaticMarkup(<>{Handler.FeedItemTitle({ activity: activity(count), page, paths: usePaths() })}</>);
 }
 
-afterEach(async () => {
-  i18n.removeResourceBundle("pt-BR", "translation");
-  i18n.addResourceBundle("pt-BR", "translation", portuguese);
-  await applyLanguage("en");
-});
-
 const cases = [
   [0, "Alex updated assignees on the task", 'Task "Write copy" was unassigned'],
   [1, "Alex assigned to Person 1 the task", 'Task "Write copy" was assigned to Person 1'],
@@ -73,8 +67,8 @@ const cases = [
 
 describe.each(["en", "pt-BR"])("selected language: %s", (language) => {
   it.each(cases)("preserves zero/single/multiple-assignee wording (%i)", async (count, prefix, notification) => {
-    i18n.removeResourceBundle("pt-BR", "translation");
     await applyLanguage(language);
+    i18n.removeResourceBundle("pt-BR", "translation");
     expect(title(count)).toBe(`${prefix} <a href="/tasks/task">Write copy</a>`);
     expect(title(count, "feed")).toBe(
       `${prefix} <a href="/tasks/task">Write copy</a> in <a href="/projects/project">Website</a>`,

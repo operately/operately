@@ -1,7 +1,7 @@
 import { usePaths } from "@/routes/paths";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 
 import ActivityHandler, { DISPLAYED_IN_FEED } from "..";
 
@@ -24,12 +24,7 @@ const paths: any = {
 };
 
 describe("kpi_created activities", () => {
-  const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
-  afterEach(async () => {
-    i18n.removeResourceBundle("pt-BR", "translation");
-    i18n.addResourceBundle("pt-BR", "translation", portuguese);
-    await applyLanguage("en");
-  });
+  setupTestCatalog();
   const activity: any = {
     action: "kpi_created",
     author: { fullName: "Jo Smith" },
@@ -73,8 +68,8 @@ describe("kpi_created activities", () => {
   });
 
   it.each(["en", "pt-BR"])("keeps English body and notification fallback (language: %s)", async (language) => {
-    i18n.removeResourceBundle("pt-BR", "translation");
     await applyLanguage(language);
+    i18n.removeResourceBundle("pt-BR", "translation");
     const body = renderToStaticMarkup(
       <>{ActivityHandler.FeedItemContent({ paths: usePaths(), activity, page: "feed" })}</>,
     );

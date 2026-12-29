@@ -1,13 +1,12 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import { toImportPageRun } from ".";
 
 jest.mock("@/routes/paths", () => ({ Paths: {} }));
 jest.mock("./transferQueries", () => ({}));
 jest.mock("./transferLifecycle", () => ({}));
 
-const english = { ...i18n.getResourceBundle("en", "translation") };
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 const originalConfig = window.appConfig;
 const message =
   "This package was exported from Operately {{manifestVersion}}, but this instance is running {{currentVersion}}. The import failure may be related to version differences.";
@@ -23,16 +22,8 @@ beforeEach(() => {
   window.appConfig = { ...originalConfig, version: "2.0" };
 });
 
-afterEach(async () => {
+afterEach(() => {
   window.appConfig = originalConfig;
-  for (const [language, resources] of [
-    ["en", english],
-    ["pt-BR", portuguese],
-  ] as const) {
-    i18n.removeResourceBundle(language, "translation");
-    i18n.addResourceBundle(language, "translation", resources);
-  }
-  await applyLanguage("en");
 });
 
 const englishWarning =
@@ -62,8 +53,8 @@ it.each([
 });
 
 it("falls back to English when the Portuguese import version warning is missing", async () => {
-  i18n.removeResourceBundle("pt-BR", "translation");
   await applyLanguage("pt-BR");
+  i18n.removeResourceBundle("pt-BR", "translation");
   expect(toImportPageRun(run).versionWarning).toBe(englishWarning);
 });
 

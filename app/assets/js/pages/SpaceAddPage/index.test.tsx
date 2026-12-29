@@ -1,6 +1,6 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import { renderHook } from "@/__tests__/renderHook";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import { Forms } from "turboui";
 import page from ".";
 
@@ -29,17 +29,8 @@ jest.mock("turboui", () => ({
   AccessLevelSummary: () => null,
 }));
 
-const english = { ...i18n.getResourceBundle("en", "translation") };
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
-afterEach(async () => {
-  for (const [language, resources] of [
-    ["en", english],
-    ["pt-BR", portuguese],
-  ] as const) {
-    i18n.removeResourceBundle(language, "translation");
-    i18n.addResourceBundle(language, "translation", resources);
-  }
-  await applyLanguage("en");
+setupTestCatalog();
+afterEach(() => {
   jest.clearAllMocks();
 });
 
@@ -73,8 +64,8 @@ it("uses Portuguese catalog copy for create-space examples", async () => {
 });
 
 it("falls back to English when Portuguese create-space examples are missing", async () => {
-  i18n.removeResourceBundle("pt-BR", "translation");
   await applyLanguage("pt-BR");
+  i18n.removeResourceBundle("pt-BR", "translation");
   renderHook(() => null, { initialProps: undefined, wrapper: page.Page });
   expectCreateSpacePlaceholders(nameKey, purposeKey);
 });

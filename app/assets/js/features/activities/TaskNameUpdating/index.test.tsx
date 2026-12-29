@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { aggregateConsecutiveFeedActivities, type Activity } from "@/models/activities";
 import type { ActivityContentTaskNameUpdating } from "@/api";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import Handler from ".";
 import { usePaths } from "@/routes/paths";
 import { MemoryRouter } from "react-router";
@@ -181,12 +181,7 @@ for (const inProject of [true, false]) {
 }
 
 describe("catalog presentation", () => {
-  const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
-  afterEach(async () => {
-    i18n.removeResourceBundle("pt-BR", "translation");
-    i18n.addResourceBundle("pt-BR", "translation", portuguese, true, true);
-    await applyLanguage("en");
-  });
+  setupTestCatalog();
 
   function renamedActivity() {
     const item = activity("task-1", true);

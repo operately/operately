@@ -33,6 +33,8 @@ Keep terminology in these files rather than duplicating it in guides or skills. 
 
 ## Language resolution
 
+The web app and TurboUI share the English catalog at startup. Use `await applyLanguage(language)` to load and activate another language before rendering translated content. Loaded catalogs stay available for the session. If a download fails, the page opens in English and the saved preference stays unchanged.
+
 All supported languages are available to every user and company. A person selects a language explicitly in My Account → Settings. English is the default for absent or unsupported preferences; browser language never selects or persists a preference. Language is stored separately from timezone and time-format preferences.
 
 Web requests and emails use the same effective-language rules. Background workers must scope the locale while constructing and rendering each recipient's content, including buffered notifications and digests, and restore the previous locale afterward. Never rely on request state in a worker. Billing emails group recipients by effective language within the billing company.
@@ -62,9 +64,11 @@ mix operately.i18n.extract   # Extract messages and merge PO files
 mix operately.i18n.convert   # Generate i18next JSON
 ```
 
-Extraction scans Elixir, HEEx, and EEx under `app/lib` and `app/ee/lib`, and JavaScript/TypeScript under `app/assets/js`, `app/ee/assets/js`, and `turboui/src`. It excludes tests, generated files, and dependencies. Frontend extraction needs Node and the installed TypeScript parser. Invalid source syntax stops extraction; configuration and scripts outside these roots are not scanned.
+Extraction scans Elixir, HEEx, and EEx under `app/lib` and `app/ee/lib`, and JavaScript/TypeScript under `app/assets/js`, `app/ee/assets/js`, and `turboui/src`. It also scans EEx templates in `desktop/launcher` and marks their messages as frontend copy because the launcher reads the English JSON catalog. It excludes tests, generated files, and dependencies. Frontend extraction needs Node and the installed TypeScript parser. Invalid source syntax stops extraction. Configuration and scripts outside these roots are not scanned.
 
 Both runtimes contribute to the same catalog. Extraction preserves compatible translations, locale headers, and translator metadata. Removed messages become obsolete (`#~`); restored messages recover compatible saved translations. Changing a message between singular and plural, or changing its plural source text, clears incompatible translations for review.
+
+The extractor marks each message with `#.elixir`, `#.frontend`, or both. Browser resources omit Elixir-only messages. During compilation, the backend builds a smaller Gettext catalog under the Mix build directory and stores simple frontend-only translations in a lookup map for dynamic calls. Gettext still handles shared messages, context, interpolation, and plurals. Keep the source markers accurate by running `make gen.i18n` when moving copy between runtimes.
 
 ## Marking copy
 
