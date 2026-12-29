@@ -9800,6 +9800,7 @@ msgid "Content must be a string or nil"
 msgstr "O conteúdo deve ser uma string ou nil"
 
 #.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
@@ -9822,7 +9823,7 @@ msgstr "Continuar editando"
 msgid "Continue to checkout"
 msgstr "Continuar para o pagamento"
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:14
 msgid "Continue with Operately Cloud"
 msgstr "Continuar com o Operately Cloud"
@@ -9960,7 +9961,6 @@ msgstr "Copiar configuração"
 msgid "Copy failed"
 msgstr "Não foi possível copiar"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/copy-link.txt.eex:1
 #: ../turboui/src/CommentSection/CommentItem.tsx:260
@@ -14367,7 +14367,6 @@ msgstr "Número inteiro inválido: %{value}"
 msgid "Invalid invite link"
 msgstr "Link de convite inválido"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
@@ -21817,7 +21816,6 @@ msgstr "Ocorreu um erro ao participar. Tente novamente."
 msgid "Something went wrong while using this invite link."
 msgstr "Algo deu errado ao usar este link de convite."
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/DiscussionForm/index.tsx:45
@@ -22467,7 +22465,7 @@ msgstr "Trocar de empresa"
 msgid "Switch account"
 msgstr "Trocar de conta"
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/switch-server.txt.eex:1
 msgid "Switch server…"
 msgstr "Trocar de servidor…"
@@ -24782,7 +24780,6 @@ msgstr "Digite para filtrar a lista."
 msgid "Type:"
 msgstr "Tipo:"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
@@ -25485,7 +25482,7 @@ msgstr "Usar SSL"
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr "Use as setas para cima e para baixo para escolher opções, pressione Enter para selecionar a opção em foco e Escape para sair do menu."
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:16
 msgid "Use a custom URL"
 msgstr "Usar uma URL personalizada"

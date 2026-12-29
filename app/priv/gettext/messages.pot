@@ -9360,6 +9360,7 @@ msgid "Content must be a string or nil"
 msgstr ""
 
 #.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
@@ -9382,7 +9383,7 @@ msgstr ""
 msgid "Continue to checkout"
 msgstr ""
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:14
 msgid "Continue with Operately Cloud"
 msgstr ""
@@ -9520,7 +9521,6 @@ msgstr ""
 msgid "Copy failed"
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/copy-link.txt.eex:1
 #: ../turboui/src/CommentSection/CommentItem.tsx:260
@@ -13675,7 +13675,6 @@ msgstr ""
 msgid "Invalid invite link"
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
@@ -20756,7 +20755,6 @@ msgstr ""
 msgid "Something went wrong while using this invite link."
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/DiscussionForm/index.tsx:45
@@ -21396,7 +21394,7 @@ msgstr ""
 msgid "Switch account"
 msgstr ""
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/switch-server.txt.eex:1
 msgid "Switch server…"
 msgstr ""
@@ -23603,7 +23601,6 @@ msgstr ""
 msgid "Type:"
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
@@ -24261,7 +24258,7 @@ msgstr ""
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr ""
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:16
 msgid "Use a custom URL"
 msgstr ""

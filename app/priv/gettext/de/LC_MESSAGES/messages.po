@@ -9654,6 +9654,7 @@ msgid "Content must be a string or nil"
 msgstr "Inhalt muss eine Zeichenfolge oder nil sein"
 
 #.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
@@ -9676,7 +9677,7 @@ msgstr "Weiter bearbeiten"
 msgid "Continue to checkout"
 msgstr "Weiter zur Zahlung"
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:14
 msgid "Continue with Operately Cloud"
 msgstr "Mit Operately Cloud fortfahren"
@@ -9814,7 +9815,6 @@ msgstr "Konfiguration kopieren"
 msgid "Copy failed"
 msgstr "Kopieren fehlgeschlagen"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/copy-link.txt.eex:1
 #: ../turboui/src/CommentSection/CommentItem.tsx:260
@@ -14064,7 +14064,6 @@ msgstr "Ungültige ganze Zahl: %{value}"
 msgid "Invalid invite link"
 msgstr "Ungültiger Einladungslink"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
@@ -21357,7 +21356,6 @@ msgstr "Beim Beitreten ist etwas schiefgelaufen. Versuche es erneut."
 msgid "Something went wrong while using this invite link."
 msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/DiscussionForm/index.tsx:45
@@ -22002,7 +22000,7 @@ msgstr "Unternehmen wechseln"
 msgid "Switch account"
 msgstr "Konto wechseln"
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/switch-server.txt.eex:1
 msgid "Switch server…"
 msgstr "Server wechseln…"
@@ -24260,7 +24258,6 @@ msgstr "Tippe, um die Liste einzugrenzen."
 msgid "Type:"
 msgstr "Typ:"
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
@@ -24933,7 +24930,7 @@ msgstr "SSL verwenden"
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr "Verwende die Pfeiltasten nach oben und unten, um Optionen anzusteuern. Drücke die Eingabetaste zum Auswählen der fokussierten Option und Escape zum Verlassen des Menüs."
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:16
 msgid "Use a custom URL"
 msgstr "Eigene URL verwenden"

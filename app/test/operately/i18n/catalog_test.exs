@@ -106,6 +106,16 @@ defmodule Operately.I18n.CatalogTest do
     assert json(ctx.json_dir, "pt-BR.json")["Save"] == "Salvar"
   end
 
+  test "desktop launcher templates use the English JSON catalog", ctx do
+    files = Path.wildcard("../desktop/launcher/*.eex")
+    opts = [elixir_files: files, frontend_files: [], pot_path: ctx.pot_path, po_root: ctx.po_root, json_dir: ctx.json_dir]
+    messages = Catalog.extract_and_convert(opts)
+    en = json(ctx.json_dir, "en.json")
+
+    assert messages != []
+    for message <- messages, do: assert(en[message.msgid] == message.msgid)
+  end
+
   test "maps gettext directory names to BCP 47 locale codes" do
     assert Locale.to_bcp47("pt_BR") == "pt-BR"
     assert Locale.to_gettext("pt-BR") == "pt_BR"
