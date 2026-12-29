@@ -98,6 +98,7 @@ defmodule OperatelyWeb.Api.Internal do
   plug OperatelyWeb.Api.Plugs.RenewPasswordChangeSession
 
   use_types(OperatelyWeb.Api.Types)
+  use_types(OperatelyWeb.Api.Types.Scalars)
   use_types(OperatelyWeb.Api.Types.ProfileContacts)
 
   import OperatelyWeb.Api
