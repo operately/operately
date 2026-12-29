@@ -17,7 +17,7 @@
 # Usage:
 #
 #   devenv build       - Build the app container
-#   devenv up          - Start the app container
+#   devenv up [app]    - Start the full profile or just the app and its dependencies
 #   devenv stop        - Stop the app container
 #   devenv down        - Stop and remove the app container
 #   devenv teardown    - Fully reset the local development environment
@@ -139,7 +139,7 @@ export DEV_BIND_HOST=${DEV_BIND_HOST:-127.0.0.1}
 if [ "$FIRST_ARG" = "shell" ]; then
   docker compose exec app bash
 elif [ "$FIRST_ARG" = "up" ]; then
-  docker compose "${profiles[@]}" up -d
+  docker compose "${profiles[@]}" up -d "${@:2}" || exit 1
   docker compose exec -u root app sh -c "addgroup -g $GROUP_ID usergroup 2>/dev/null || true"
   docker compose exec -u root app sh -c "adduser -D -u $USER_ID -G usergroup -s /bin/bash dev 2>/dev/null || true"
   docker compose exec -u dev app sh -c "echo \"export PS1='\w $ '\" >> /home/dev/.bashrc"
