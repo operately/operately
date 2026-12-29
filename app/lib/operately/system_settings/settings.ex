@@ -40,9 +40,17 @@ defmodule Operately.SystemSettings.Settings do
     end
   end
 
-  defp valid_recipient?(email) do
-    is_binary(email) and byte_size(email) <= 255 and Regex.match?(~r/\A[^\s@,;<>]+@[^\s@.,;<>]+(?:\.[^\s@.,;<>]+)+\z/u, email)
+  defp valid_recipient?(email) when is_binary(email) and byte_size(email) <= 255 do
+    with [local, domain] <- String.split(email, "@"),
+         [_first, _second | _] = labels <- String.split(domain, ".") do
+      Enum.all?(String.split(local, "."), &Regex.match?(~r/\A[^\s@,;:<>()\[\]"\\]+\z/u, &1)) and
+        Enum.all?(labels, &Regex.match?(~r/\A[\p{L}\p{N}](?:[\p{L}\p{N}-]{0,61}[\p{L}\p{N}])?\z/u, &1))
+    else
+      _ -> false
+    end
   end
+
+  defp valid_recipient?(_), do: false
 
   defp put_default_email_secrets(changeset) do
     case {get_change(changeset, :email_secrets), get_field(changeset, :email_secrets)} do

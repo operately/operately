@@ -16,6 +16,7 @@ defmodule OperatelyEE.AdminApi do
   query :get_company, Q.GetCompany
   query :get_activities, Q.GetActivities
   query :get_email_settings, Q.GetEmailSettings
+  query :get_security_alert_settings, Q.GetSecurityAlertSettings
   query :get_update_badge_settings, Q.GetUpdateBadgeSettings
   query :list_billing_plan_definitions, Q.ListBillingPlanDefinitions
   query :list_billing_products, Q.ListBillingProducts
@@ -30,6 +31,8 @@ defmodule OperatelyEE.AdminApi do
   mutation :disable_features, M.DisableFeatures
   mutation :update_email_settings, M.UpdateEmailSettings
   mutation :update_update_badge_settings, M.UpdateUpdateBadgeSettings
+  mutation :update_security_alert_settings, M.UpdateSecurityAlertSettings
+  mutation :send_test_security_alert, M.SendTestSecurityAlert
   mutation :send_test_email, M.SendTestEmail
   mutation :create_billing_plan_definition, M.CreateBillingPlanDefinition
   mutation :archive_billing_plan_definition, M.ArchiveBillingPlanDefinition
