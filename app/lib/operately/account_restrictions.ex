@@ -63,19 +63,23 @@ defmodule Operately.AccountRestrictions do
   end
 
   def count_admin_denial(account) do
-    count_signal(account, :admin_denied, :admin_denial_limit)
+    config = Application.fetch_env!(:operately, :admin_denial_limit)
+
+    RateLimit.signal_once(:admin_denied, config, account.id, fn id ->
+      record(account, :admin_denied, id, config.limit)
+    end)
   end
 
   def count_internal_network_block(account) do
-    count_signal(account, :internal_network_blocked, :internal_network_block_limit)
+    count_internal_network_block(account, Application.fetch_env!(:operately, :internal_network_block_limit), nil)
   end
 
-  defp count_signal(account, kind, setting) do
-    config = Application.fetch_env!(:operately, setting)
-
-    RateLimit.signal_once(kind, config, account.id, fn id ->
-      record(account, kind, id, config.limit)
-    end)
+  defp count_internal_network_block(account, config, released_signal) do
+    with {:exceeded, id} <- RateLimit.signal_at_limit(:internal_network_blocked, config, account.id, released_signal),
+         {:ok, :duplicate} <- record(account, :internal_network_blocked, id, config.limit),
+         :ok <- check_access(account) do
+      count_internal_network_block(account, config, id)
+    end
   end
 
   @doc "Counts a normalized API path after an authenticated request returns 400 or 404."

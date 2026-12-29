@@ -11,9 +11,9 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
   def validate(client_id) when is_binary(client_id) do
     with true <- Document.cimd_client_id?(client_id) or {:error, :unsafe_url},
          %URI{} = uri <- URI.parse(client_id),
-         :ok <- validate_port(uri),
          :ok <- validate_hostname(uri.host),
          :ok <- validate_host_address(uri.host),
+         :ok <- validate_port(uri),
          :ok <- validate_resolved_addresses(uri.host) do
       :ok
     else
@@ -74,8 +74,7 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
   end
 
   defp private_ip?({0, 0, 0, 0, 0, 0, 0, 1}), do: true
-  defp private_ip?({254, 128, _, _, _, _, _, _}), do: true
-  defp private_ip?({252, _, _, _, _, _, _, _}), do: true
-  defp private_ip?({253, _, _, _, _, _, _, _}), do: true
+  defp private_ip?({0, 0, 0, 0, 0, 0xFFFF, _, _} = address), do: private_ip?(:inet.ipv4_mapped_ipv6_address(address))
+  defp private_ip?({first, _, _, _, _, _, _, _}), do: first in 0xFC00..0xFDFF or first in 0xFE80..0xFEBF
   defp private_ip?(_), do: false
 end

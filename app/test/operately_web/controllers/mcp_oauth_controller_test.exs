@@ -92,22 +92,25 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
       assert consent.status == 200
       Cache.clear()
 
-      for _ <- 1..2 do
-        assert submit_client(%{ctx | consent: consent}, client_id).status == 400
-      end
+      # A signed-in user may resume the form after Phoenix.Token's default one-day expiry.
+      older_proof = Phoenix.Token.sign(consent, "mcp-validated-client", {ctx.account.id, client_id}, signed_at: System.system_time(:second) - 90_000)
+      assert submit_client(%{ctx | consent: consent}, client_id).status == 400
+      assert submit_client(%{ctx | consent: consent}, client_id, %{"validated_client" => older_proof}).status == 400
+      assert submit_client(ctx, "https://localhost/client.json").status == 400
 
       refute Repo.get_by(Event, account_id: ctx.account.id)
     end
   end
 
-  defp submit_client(ctx, client_id) do
+  defp submit_client(ctx, client_id, overrides \\ %{}) do
     fields =
       ctx.consent.resp_body
       |> Floki.parse_document!()
       |> Floki.find("input[type=hidden]")
       |> Map.new(fn input -> {hd(Floki.attribute(input, "name")), hd(Floki.attribute(input, "value"))} end)
 
-    post(recycle(ctx.consent), "/oauth/authorize", Map.merge(fields, %{"decision" => "approve", "client_id" => client_id}))
+    params = Map.merge(fields, %{"decision" => "approve", "client_id" => client_id})
+    post(recycle(ctx.consent), "/oauth/authorize", Map.merge(params, overrides))
   end
 
   test "consent uses the selected company's language and preserves protocol fields", %{conn: conn, client: client} do

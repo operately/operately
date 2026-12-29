@@ -56,6 +56,25 @@ defmodule Operately.AccountRestrictionsTest do
       assert AccountRestrictions.current(account, at(100_000)).action == :pending_review
     end
 
+    test "an early restore starts a fresh internal network block count", ctx do
+      ctx = Factory.add_account(ctx, :admin)
+      {:ok, admin} = Account.promote_to_admin(ctx.admin)
+      account = ctx.account
+
+      assert :ok = AccountRestrictions.count_internal_network_block(account)
+      assert {:ok, first} = AccountRestrictions.count_internal_network_block(account)
+      assert first.action == :suspended
+
+      snapshot = AccountRestrictions.restore_snapshot(account)
+      assert {:ok, _} = AccountRestrictions.review(account, {:restore, snapshot}, admin, "Resolved")
+
+      assert :ok = AccountRestrictions.count_internal_network_block(account)
+      refute AccountRestrictions.current(account)
+      assert {:ok, second} = AccountRestrictions.count_internal_network_block(account)
+      assert second.action == :suspended
+      refute second.incident_id == first.incident_id
+    end
+
     test "overlapping suspensions from separate incidents expire independently", %{account: account} do
       {:ok, first} = record(account, :internal_network_blocked, 0)
       {:ok, second} = record(account, :internal_network_blocked, 3600)

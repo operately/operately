@@ -274,11 +274,12 @@ defmodule OperatelyWeb.McpOAuthController do
   end
 
   # DNS can change between rendering the form and revalidating its client.
-  # This proof only affects attribution. The network request is still blocked.
+  # The form can outlive the default token expiry. This proof only affects
+  # attribution and never authorizes a fetch or grants access.
   defp validated_client?(conn) do
     token = conn.params["validated_client"]
     client = {conn.assigns.current_account.id, conn.params["client_id"]}
-    is_binary(token) and Phoenix.Token.verify(conn, @validated_client_salt, token) == {:ok, client}
+    is_binary(token) and Phoenix.Token.verify(conn, @validated_client_salt, token, max_age: :infinity) == {:ok, client}
   end
 
   defp hidden_fields(conn, request) do
