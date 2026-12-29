@@ -2,8 +2,10 @@ require "json"
 require "fileutils"
 require "minitest/autorun"
 require "tmpdir"
+require "yaml"
 
 require_relative "collector"
+require_relative "plan"
 
 class TestTimingsCollectorTest < Minitest::Test
   def setup
@@ -12,6 +14,19 @@ class TestTimingsCollectorTest < Minitest::Test
 
   def teardown
     FileUtils.remove_entry(@tmp_dir)
+  end
+
+  def test_prs_that_schedule_the_collector_produce_timing_fragments
+    pipeline = YAML.safe_load(File.read(File.expand_path("../../.semaphore/semaphore.yml", __dir__)))
+    collector = pipeline.fetch("blocks").find { |block| block["name"] == "Collect Test Timings" }
+    paths = collector.fetch("run").fetch("when").scan(%r{'/([^']+)'}).flatten - %w[app turboui]
+
+    assert_includes paths, "app/mix.lock"
+    paths.each do |prefix|
+      assert TestTimings.collect_for_changes?([prefix, "app/lib/example.ex"]), prefix
+    end
+    assert TestTimings.collect_for_changes?(["Makefile.ci"])
+    refute TestTimings.collect_for_changes?(["app/lib/example.ex", "turboui/src/example.tsx"])
   end
 
   def test_extracts_and_sums_timings_by_normalized_file
