@@ -13,6 +13,15 @@ defmodule Operately.I18n.TranslationCheckTest do
     assert check(source, translation) == []
   end
 
+  test "flags a backend-only translation when the UI starts using it" do
+    source = "#.elixir\n#.frontend\nmsgid \"Save\"\nmsgstr \"\"\n"
+    translation = "#.elixir\nmsgid \"Save\"\nmsgstr \"Salvar\"\n"
+
+    assert [error] = check(source, translation)
+    assert error =~ "frontend"
+    assert error =~ "make gen.i18n"
+  end
+
   test "requires every message and context, including whitespace-only translations" do
     source = "msgctxt \"button\"\nmsgid \"Save\"\nmsgstr \"\"\n"
     assert [missing] = check(source, "msgid \"Save\"\nmsgstr \"Salvar\"\n")

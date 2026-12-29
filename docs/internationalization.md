@@ -62,9 +62,11 @@ mix operately.i18n.extract   # Extract messages and merge PO files
 mix operately.i18n.convert   # Generate i18next JSON
 ```
 
-Extraction scans Elixir, HEEx, and EEx under `app/lib` and `app/ee/lib`, and JavaScript/TypeScript under `app/assets/js`, `app/ee/assets/js`, and `turboui/src`. It excludes tests, generated files, and dependencies. Frontend extraction needs Node and the installed TypeScript parser. Invalid source syntax stops extraction; configuration and scripts outside these roots are not scanned.
+Extraction scans Elixir, HEEx, and EEx under `app/lib` and `app/ee/lib`, and JavaScript/TypeScript under `app/assets/js`, `app/ee/assets/js`, and `turboui/src`. It also scans EEx templates in `desktop/launcher` and marks their messages as frontend copy because the launcher reads the English JSON catalog. It excludes tests, generated files, and dependencies. Frontend extraction needs Node and the installed TypeScript parser. Invalid source syntax stops extraction. Configuration and scripts outside these roots are not scanned.
 
 Both runtimes contribute to the same catalog. Extraction preserves compatible translations, locale headers, and translator metadata. Removed messages become obsolete (`#~`); restored messages recover compatible saved translations. Changing a message between singular and plural, or changing its plural source text, clears incompatible translations for review.
+
+The extractor marks each message with `#.elixir`, `#.frontend`, or both. Browser resources omit Elixir-only messages. During compilation, the backend builds a smaller Gettext catalog under the Mix build directory and stores simple frontend-only translations in a lookup map for dynamic calls. Gettext still handles shared messages, context, interpolation, and plurals. Keep the source markers accurate by running `make gen.i18n` when moving copy between runtimes.
 
 ## Marking copy
 

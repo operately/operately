@@ -121,6 +121,8 @@ msgid "Review restrictions"
 msgstr ""
 
 #.elixir
+#.frontend
+#: ../turboui/src/AccountAccessDialog/index.tsx:116
 #: ee/lib/admin_api/mutations/review_account_restriction.ex:31
 msgid "Account access changed. Review the latest history and try again."
 msgstr ""
@@ -9358,6 +9360,7 @@ msgid "Content must be a string or nil"
 msgstr ""
 
 #.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:20
 #: lib/operately_web/controllers/mcp_oauth_html/company_picker.html.heex:105
 msgid "Continue"
@@ -9380,7 +9383,7 @@ msgstr ""
 msgid "Continue to checkout"
 msgstr ""
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:14
 msgid "Continue with Operately Cloud"
 msgstr ""
@@ -9518,7 +9521,6 @@ msgstr ""
 msgid "Copy failed"
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/copy-link.txt.eex:1
 #: ../turboui/src/CommentSection/CommentItem.tsx:260
@@ -13673,7 +13675,6 @@ msgstr ""
 msgid "Invalid invite link"
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/LinkEditPage/index.tsx:30
@@ -15848,7 +15849,9 @@ msgid "No description"
 msgstr ""
 
 #.elixir
-#: lib/operately/md/goal.ex:69
+#.frontend
+#: ../turboui/src/PeoplePage/index.tsx:223
+#: lib/operately/md/goal.ex:70
 #: lib/operately/md/milestone.ex:44
 #: lib/operately/md/task.ex:43
 msgid "No description provided."
@@ -15873,9 +15876,10 @@ msgid "No discussions yet."
 msgstr ""
 
 #.elixir
-#: ../turboui/src/TaskCalendar/Calendar.tsx:137
-#: ../turboui/src/TaskCalendar/Calendar.tsx:152
-#: lib/operately_email/emails/assignments_email.ex:209
+#.frontend
+#: ../turboui/src/TaskCalendar/Calendar.tsx:186
+#: ../turboui/src/TaskCalendar/Calendar.tsx:202
+#: lib/operately_email/emails/assignments_email.ex:223
 msgid "No due date"
 msgstr ""
 
@@ -20751,7 +20755,6 @@ msgstr ""
 msgid "Something went wrong while using this invite link."
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:23
 #: ../turboui/src/DiscussionForm/index.tsx:45
@@ -21391,7 +21394,7 @@ msgstr ""
 msgid "Switch account"
 msgstr ""
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/switch-server.txt.eex:1
 msgid "Switch server…"
 msgstr ""
@@ -23598,7 +23601,6 @@ msgstr ""
 msgid "Type:"
 msgstr ""
 
-#.elixir
 #.frontend
 #: ../desktop/launcher/index.html.eex:18
 #: ../turboui/src/LinkNewPage/index.tsx:58
@@ -24256,7 +24258,7 @@ msgstr ""
 msgid "Use Up and Down to choose options, press Enter to select the focused option, and press Escape to exit the menu."
 msgstr ""
 
-#.elixir
+#.frontend
 #: ../desktop/launcher/index.html.eex:16
 msgid "Use a custom URL"
 msgstr ""

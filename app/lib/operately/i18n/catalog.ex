@@ -12,7 +12,7 @@ defmodule Operately.I18n.Catalog do
   by hand. `extract_messages/1` reads source messages without writing any files.
   """
 
-  alias Operately.I18n.{Converter, ElixirExtractor, FrontendExtractor, Locale, Message, Po}
+  alias Operately.I18n.{Converter, ElixirExtractor, FrontendExtractor, GeneratedFile, Locale, Message, Po}
 
   @pot_path "priv/gettext/messages.pot"
   @po_root "priv/gettext"
@@ -135,7 +135,7 @@ defmodule Operately.I18n.Catalog do
   end
 
   defp write_json!(json_dir, locale, translations) do
-    File.write!(Path.join(json_dir, "#{locale}.json"), encode_json(translations))
+    GeneratedFile.write!(Path.join(json_dir, "#{locale}.json"), encode_json(translations))
   end
 
   defp encode_json(translations) do
