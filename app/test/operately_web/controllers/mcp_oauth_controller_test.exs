@@ -6,7 +6,10 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
   import OperatelyWeb.Mcp.ToolConnHelper, except: [authorize_params: 2, authorize_params: 3]
   import Ecto.Query
 
+  alias Operately.AccountRestrictions
+  alias Operately.AccountRestrictions.Event
   alias Operately.Mcp
+  alias Operately.Mcp.ClientMetadata.Cache
   alias Operately.Mcp.{AccessToken, Grant, OAuthClient, RefreshToken, Session, Token}
   alias Operately.Repo
   alias OperatelyWeb.Mcp.ToolConnHelper
@@ -30,6 +33,81 @@ defmodule OperatelyWeb.McpOAuthControllerTest do
     end)
 
     %{client: client}
+  end
+
+  describe "blocked metadata requests" do
+    setup %{conn: conn, client: client} do
+      %{account: account} = Operately.Support.Factory.setup(%{})
+      previous = Application.get_env(:operately, :mcp_cimd_dns_lookup)
+      on_exit(fn -> Application.put_env(:operately, :mcp_cimd_dns_lookup, previous) end)
+
+      Application.put_env(:operately, :mcp_cimd_dns_lookup, fn
+        "private.example.com" -> {:ok, {:hostent, ~c"private.example.com", [], :inet, 4, [{10, 0, 0, 1}]}}
+        _ -> {:error, :nxdomain}
+      end)
+
+      params = authorize_params(client, hd(client.redirect_uris))
+      consent = conn |> log_in_account(account) |> get("/oauth/authorize", params)
+      %{account: account, consent: consent, params: params}
+    end
+
+    test "only confirmed blocks on submitted requests count toward the 24-hour suspension", ctx do
+      params = Map.put(ctx.params, "client_id", "https://localhost/client.json")
+
+      for _ <- 1..2 do
+        assert get(recycle(ctx.consent), "/oauth/authorize", params).status == 400
+      end
+
+      assert submit_client(ctx, "https://missing.example.com/client.json").status == 400
+      assert submit_client(ctx, "https://example.com:8443/client.json").status == 400
+      assert submit_client(ctx, params["client_id"]).status == 400
+      refute AccountRestrictions.current(ctx.account)
+
+      assert submit_client(ctx, "https://private.example.com/client.json").status == 400
+      event = Repo.get_by!(Event, account_id: ctx.account.id)
+      assert {event.kind, event.count, event.action} == {:internal_network_blocked, 2, :suspended}
+      assert DateTime.diff(event.expires_at, event.occurred_at) == 86_400
+      refute Operately.People.get_account_by_session_token(get_session(ctx.consent, :account_token))
+    end
+
+    test "a prior admin flag escalates the suspension to review and revokes access", ctx do
+      {:ok, flag} = AccountRestrictions.record(ctx.account, :admin_denied, Ecto.UUID.generate(), 3)
+
+      for _ <- 1..2 do
+        assert submit_client(ctx, "https://127.0.0.1/client.json").status == 400
+      end
+
+      incident = AccountRestrictions.current(ctx.account)
+      assert incident.id == flag.incident_id
+      assert incident.action == :pending_review
+      assert is_nil(incident.expires_at)
+      refute Operately.People.get_account_by_session_token(get_session(ctx.consent, :account_token))
+    end
+
+    test "a client changing its DNS after consent was rendered cannot get the viewer suspended", ctx do
+      client_id = "https://private.example.com/client.json"
+      document = %{"client_id" => client_id, "client_name" => "Example", "redirect_uris" => [ctx.params["redirect_uri"]]}
+      Cache.put(client_id, document, 60)
+      consent = get(recycle(ctx.consent), "/oauth/authorize", Map.put(ctx.params, "client_id", client_id))
+      assert consent.status == 200
+      Cache.clear()
+
+      for _ <- 1..2 do
+        assert submit_client(%{ctx | consent: consent}, client_id).status == 400
+      end
+
+      refute Repo.get_by(Event, account_id: ctx.account.id)
+    end
+  end
+
+  defp submit_client(ctx, client_id) do
+    fields =
+      ctx.consent.resp_body
+      |> Floki.parse_document!()
+      |> Floki.find("input[type=hidden]")
+      |> Map.new(fn input -> {hd(Floki.attribute(input, "name")), hd(Floki.attribute(input, "value"))} end)
+
+    post(recycle(ctx.consent), "/oauth/authorize", Map.merge(fields, %{"decision" => "approve", "client_id" => client_id}))
   end
 
   test "consent uses the selected company's language and preserves protocol fields", %{conn: conn, client: client} do

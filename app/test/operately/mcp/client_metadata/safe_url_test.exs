@@ -28,13 +28,13 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrlTest do
   end
 
   test "rejects localhost hostnames" do
-    assert {:error, :unsafe_url} = SafeUrl.validate("https://localhost/oauth/client.json")
+    assert {:error, :internal_network_blocked} = SafeUrl.validate("https://localhost/oauth/client.json")
   end
 
   test "rejects literal private ip hosts" do
-    assert {:error, :unsafe_url} = SafeUrl.validate("https://127.0.0.1/oauth/client.json")
-    assert {:error, :unsafe_url} = SafeUrl.validate("https://10.0.0.1/oauth/client.json")
-    assert {:error, :unsafe_url} = SafeUrl.validate("https://192.168.1.1/oauth/client.json")
+    assert {:error, :internal_network_blocked} = SafeUrl.validate("https://127.0.0.1/oauth/client.json")
+    assert {:error, :internal_network_blocked} = SafeUrl.validate("https://10.0.0.1/oauth/client.json")
+    assert {:error, :internal_network_blocked} = SafeUrl.validate("https://192.168.1.1/oauth/client.json")
   end
 
   test "rejects non-default https ports" do
@@ -46,6 +46,6 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrlTest do
       {:ok, {:hostent, ~c"client.example.com", [], :inet, 4, [{127, 0, 0, 1}]}}
     end)
 
-    assert {:error, :unsafe_url} = SafeUrl.validate(@client_id)
+    assert {:error, :internal_network_blocked} = SafeUrl.validate(@client_id)
   end
 end

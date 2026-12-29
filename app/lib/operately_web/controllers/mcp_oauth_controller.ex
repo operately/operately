@@ -6,6 +6,8 @@ defmodule OperatelyWeb.McpOAuthController do
   alias Operately.Mcp.Observability
   alias OperatelyWeb.Paths
 
+  @validated_client_salt "mcp-validated-client"
+
   plug OperatelyWeb.Mcp.Plugs.RateLimitOAuth, :oauth_authorize when action in [:authorize, :submit_authorization]
   plug OperatelyWeb.Mcp.Plugs.RateLimitOAuth, :oauth_token when action in [:token]
   plug OperatelyWeb.Mcp.Plugs.RateLimitOAuth, :oauth_register when action in [:register]
@@ -166,7 +168,7 @@ defmodule OperatelyWeb.McpOAuthController do
       title: gettext("Choose a Company"),
       request: request,
       companies: companies,
-      hidden_fields: hidden_fields(request)
+      hidden_fields: hidden_fields(conn, request)
     )
   end
 
@@ -180,13 +182,23 @@ defmodule OperatelyWeb.McpOAuthController do
       title: gettext("Authorize MCP Client"),
       request: request,
       company: company,
-      hidden_fields: Map.put(hidden_fields(request), "selected_company_id", company.id),
+      hidden_fields: Map.put(hidden_fields(conn, request), "selected_company_id", company.id),
       client_host: client_host(request),
       redirect_host: redirect_host(request.redirect_uri)
     )
   end
 
   defp render_authorization_error(conn, {:rate_limited, _} = reason), do: OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
+  # Anyone can send a signed-in user an authorization link. Only a CSRF-protected
+  # submission with a client ID we did not put in the form is attributable.
+  defp render_authorization_error(conn, :internal_network_blocked) do
+    if conn.method == "POST" and not validated_client?(conn) do
+      OperatelyWeb.Plugs.ApiFailures.internal_network_blocked(conn.assigns.current_account)
+    end
+
+    render_authorization_error(conn, :invalid_client)
+  end
 
   defp render_authorization_error(conn, reason) do
     Observability.oauth_authorize(%{
@@ -261,8 +273,17 @@ defmodule OperatelyWeb.McpOAuthController do
     |> json(%{error: error, error_description: description})
   end
 
-  defp hidden_fields(request) do
+  # DNS can change between rendering the form and revalidating its client.
+  # This proof only affects attribution. The network request is still blocked.
+  defp validated_client?(conn) do
+    token = conn.params["validated_client"]
+    client = {conn.assigns.current_account.id, conn.params["client_id"]}
+    is_binary(token) and Phoenix.Token.verify(conn, @validated_client_salt, token) == {:ok, client}
+  end
+
+  defp hidden_fields(conn, request) do
     %{
+      "validated_client" => Phoenix.Token.sign(conn, @validated_client_salt, {conn.assigns.current_account.id, request.client_id}),
       "client_id" => request.client_id,
       "redirect_uri" => request.redirect_uri,
       "resource" => request.resource,

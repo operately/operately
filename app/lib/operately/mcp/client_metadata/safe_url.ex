@@ -27,15 +27,13 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
   defp validate_port(%URI{port: 443}), do: :ok
   defp validate_port(_), do: {:error, :unsafe_url}
 
-  defp validate_hostname(host) when host in @blocked_hostnames, do: {:error, :unsafe_url}
-  defp validate_hostname("127.0.0.1"), do: {:error, :unsafe_url}
-  defp validate_hostname("::1"), do: {:error, :unsafe_url}
+  defp validate_hostname(host) when host in @blocked_hostnames, do: {:error, :internal_network_blocked}
   defp validate_hostname(_), do: :ok
 
   defp validate_host_address(host) do
     case :inet.parse_address(String.to_charlist(host)) do
       {:ok, address} ->
-        if private_ip?(address), do: {:error, :unsafe_url}, else: :ok
+        if private_ip?(address), do: {:error, :internal_network_blocked}, else: :ok
 
       {:error, :einval} ->
         :ok
@@ -46,7 +44,7 @@ defmodule Operately.Mcp.ClientMetadata.SafeUrl do
     case dns_lookup(host) do
       {:ok, {:hostent, _name, _aliases, _addrtype, _length, addresses}} ->
         if Enum.any?(addresses, &private_ip?/1) do
-          {:error, :unsafe_url}
+          {:error, :internal_network_blocked}
         else
           :ok
         end

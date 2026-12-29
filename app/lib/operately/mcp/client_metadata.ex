@@ -110,7 +110,7 @@ defmodule Operately.Mcp.ClientMetadata do
            {:ok, metadata} <- Document.parse(client_id, document) do
         validate_auth_method(metadata)
       else
-        {:error, :unsupported_client_authentication} = error ->
+        {:error, reason} = error when reason in [:unsupported_client_authentication, :internal_network_blocked] ->
           error
 
         {:error, reason} ->

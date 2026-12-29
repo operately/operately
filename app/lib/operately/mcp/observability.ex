@@ -103,6 +103,7 @@ defmodule Operately.Mcp.Observability do
   Maps CIMD fetch error atoms to observability result strings.
   """
   def cimd_result(:ok), do: "ok"
+  def cimd_result(:internal_network_blocked), do: "ssrf_blocked"
   def cimd_result(:unsafe_url), do: "ssrf_blocked"
   def cimd_result(:fetch_failed), do: "fetch_failed"
   def cimd_result(:invalid_response), do: "invalid_response"

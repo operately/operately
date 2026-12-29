@@ -63,10 +63,18 @@ defmodule Operately.AccountRestrictions do
   end
 
   def count_admin_denial(account) do
-    config = Application.fetch_env!(:operately, :admin_denial_limit)
+    count_signal(account, :admin_denied, :admin_denial_limit)
+  end
 
-    RateLimit.signal_once(:admin_denied, config, account.id, fn id ->
-      record(account, :admin_denied, id, config.limit)
+  def count_internal_network_block(account) do
+    count_signal(account, :internal_network_blocked, :internal_network_block_limit)
+  end
+
+  defp count_signal(account, kind, setting) do
+    config = Application.fetch_env!(:operately, setting)
+
+    RateLimit.signal_once(kind, config, account.id, fn id ->
+      record(account, kind, id, config.limit)
     end)
   end
 
