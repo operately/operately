@@ -1668,6 +1668,7 @@
   "Failed to restore task.": "No se pudo restaurar la tarea.",
   "Failed to save email settings.": "No se pudo guardar la configuración del correo electrónico.",
   "Failed to save reaction.": "No se pudo guardar la reacción.",
+  "Failed to save security alerts.": "No se pudieron guardar las alertas de seguridad.",
   "Failed to send test email.": "No se pudo enviar el correo electrónico de prueba.",
   "Failed to start checkout": "No se pudo iniciar el pago",
   "Failed to start export": "No se pudo iniciar la exportación",

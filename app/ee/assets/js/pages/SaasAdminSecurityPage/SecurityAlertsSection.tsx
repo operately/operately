@@ -96,7 +96,7 @@ export function SecurityAlertsSection({ settings }: { settings: GetSecurityAlert
           {test.isSuccess && <StatusMessage tone="success">{t("Test alert queued.")}</StatusMessage>}
           {update.isError && (
             <StatusMessage tone="error">
-              {errorMessage(update.error, t("Failed to save email settings."))}
+              {errorMessage(update.error, t("Failed to save security alerts."))}
             </StatusMessage>
           )}
           {test.isError && (

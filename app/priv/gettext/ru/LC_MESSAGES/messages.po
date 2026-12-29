@@ -8,6 +8,11 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
+msgid "Failed to save security alerts."
+msgstr "Не удалось сохранить оповещения системы безопасности."
+
+#.frontend
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:453
 #: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:16
 #: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:20
@@ -12987,7 +12992,6 @@ msgstr "Не удалось восстановить задачу."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:87
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save email settings."
 msgstr "Не удалось сохранить настройки электронной почты."
 

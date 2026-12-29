@@ -1742,6 +1742,7 @@
   "Failed to restore task.": "Não foi possível restaurar a tarefa.",
   "Failed to save email settings.": "Falha ao salvar as configurações de e-mail.",
   "Failed to save reaction.": "Não foi possível salvar a reação.",
+  "Failed to save security alerts.": "Falha ao salvar os alertas de segurança.",
   "Failed to send test email.": "Falha ao enviar o e-mail de teste.",
   "Failed to start checkout": "Não foi possível iniciar o pagamento",
   "Failed to start export": "Não foi possível iniciar a exportação",

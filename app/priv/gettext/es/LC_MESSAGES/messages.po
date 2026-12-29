@@ -7,6 +7,11 @@ msgstr "Language: es\n"
 "X-Generator: Operately I18n\n"
 
 #.frontend
+#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
+msgid "Failed to save security alerts."
+msgstr "No se pudieron guardar las alertas de seguridad."
+
+#.frontend
 #: ee/assets/js/pages/SaasAdminPage/index.tsx:453
 #: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:16
 #: ee/assets/js/pages/SaasAdminSecurityPage/index.tsx:20
@@ -12756,7 +12761,6 @@ msgstr "No se pudo restaurar la tarea."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:87
-#: ee/assets/js/pages/SaasAdminSecurityPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save email settings."
 msgstr "No se pudo guardar la configuración del correo electrónico."
 

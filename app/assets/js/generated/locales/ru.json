@@ -1742,6 +1742,7 @@
   "Failed to restore task.": "Не удалось восстановить задачу.",
   "Failed to save email settings.": "Не удалось сохранить настройки электронной почты.",
   "Failed to save reaction.": "Не удалось сохранить реакцию.",
+  "Failed to save security alerts.": "Не удалось сохранить оповещения системы безопасности.",
   "Failed to send test email.": "Не удалось отправить тестовое письмо.",
   "Failed to start checkout": "Не удалось начать оформление оплаты",
   "Failed to start export": "Не удалось начать экспорт",
