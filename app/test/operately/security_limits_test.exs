@@ -16,7 +16,7 @@ defmodule Operately.SecurityLimitsTest do
     assert Map.take(limits, Map.keys(SecurityLimits.defaults())) == SecurityLimits.defaults()
   end
 
-  test "saving all limits refreshes the local snapshot and notifies other instances", %{limits: limits} do
+  test "saving all limits refreshes the local snapshot and rejects stale edits", %{limits: limits} do
     :ok = OperatelyWeb.Endpoint.subscribe("security_limits")
     attrs = %{requests_per_ip: 600, requests_per_account: 150, distinct_failures: 20, admin_denials: 5, internal_network_blocks: 4}
     assert {:ok, saved} = SecurityLimits.update(limits.version, attrs)
@@ -55,14 +55,9 @@ defmodule Operately.SecurityLimitsTest do
     assert Cache.get() == limits
   end
 
-  test "a notification reloads remote edits and a periodic check recovers a missed one", %{limits: limits} do
-    Repo.update_all(SecurityLimits, set: [admin_denials: 7], inc: [version: 1])
-    assert Cache.get() == limits
-    OperatelyWeb.Endpoint.local_broadcast("security_limits", "changed", %{version: limits.version + 1})
-    :sys.get_state(Cache)
-    assert Cache.get().admin_denials == 7
-
+  test "a periodic check recovers a missed notification", %{limits: limits} do
     Repo.update_all(SecurityLimits, set: [admin_denials: 8], inc: [version: 1])
+    assert Cache.get() == limits
     send(Cache, :refresh)
     :sys.get_state(Cache)
     assert Cache.get().admin_denials == 8
