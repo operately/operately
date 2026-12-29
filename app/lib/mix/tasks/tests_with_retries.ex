@@ -7,58 +7,35 @@ defmodule Mix.Tasks.TestsWithRetries do
   @final_report "junit.xml"
   @retry_summary "retries.md"
 
-  def run(args) do
-    report_files = [report_file(0)]
+  def run(args), do: run(args, 0, [])
 
-    case run_test(["test"] ++ args, 0) do
-      :ok -> finalize_reports(report_files)
-      :retry -> retry(args, 1, report_files)
-    end
-  end
-
-  defp retry(args, count, report_files) when count <= @limit do
-    report_files = report_files ++ [report_file(count)]
-
-    case run_test(["test", "--failed"] ++ args, count) do
-      :ok ->
-        finalize_reports(report_files)
-
-      :retry ->
-        retry(args, count + 1, report_files)
-
-      :failed ->
-        finalize_reports(report_files)
-        exit({:shutdown, 1})
-    end
-  end
-
-  defp run_test(mix_args, run_index) do
+  defp run(args, run_index, previous_reports) do
     report = report_file(run_index)
+    reports = previous_reports ++ [report]
     path = Path.join(@report_dir, report)
     if File.exists?(path), do: File.rm!(path)
 
+    mix_args = if run_index == 0, do: ["test" | args], else: ["test", "--failed" | args]
     env = Map.put(System.get_env(), "JUNIT_REPORT_FILE", report)
+    {_output, status} = System.cmd("mix", mix_args, env: env, into: IO.stream(:stdio, :line))
 
-    case System.cmd("mix", mix_args, env: env, into: IO.stream(:stdio, :line)) do
-      {_output, 0} ->
-        :ok
+    cond do
+      status == 0 ->
+        finalize_reports(reports)
 
-      {_output, status} ->
+      not File.regular?(path) ->
         # If setup failed before ExUnit ran, --failed could select zero tests and pass.
-        unless File.regular?(path) do
-          IO.puts(:stderr, "No test report was produced. Cannot retry only failed tests.")
-          exit({:shutdown, status})
-        end
+        IO.puts(:stderr, "No test report was produced. Cannot retry only failed tests.")
+        if previous_reports != [], do: finalize_reports(previous_reports)
+        exit({:shutdown, status})
 
-        if run_index == 0 do
-          IO.puts("Rerunning failed tests...")
-        end
+      run_index >= @limit ->
+        finalize_reports(reports)
+        exit({:shutdown, 1})
 
-        if run_index >= @limit do
-          :failed
-        else
-          :retry
-        end
+      true ->
+        if run_index == 0, do: IO.puts("Rerunning failed tests...")
+        run(args, run_index + 1, reports)
     end
   end
 
