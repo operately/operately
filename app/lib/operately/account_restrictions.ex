@@ -44,16 +44,16 @@ defmodule Operately.AccountRestrictions do
   defp count_request(account, config, released_signal) do
     case RateLimit.check_with_signal(:account_requests, config, account.id, released_signal) do
       :ok -> :ok
-      {:exceeded, id} -> throttle(account, config, id)
+      {:exceeded, id, count} -> throttle(account, config, id, count)
     end
   end
 
-  defp throttle(account, config, id) do
+  defp throttle(account, config, id, count) do
     # Each instance has its own signal ID. Remember every crossing on the active
     # incident so a restore releases all those windows without extending the deadline.
     result =
       with_account_lock(account, [], fn now, restriction ->
-        record_signal(account, :high_volume, id, config.limit + 1, now, restriction)
+        record_signal(account, :high_volume, id, count, now, restriction)
       end)
 
     case result do
@@ -66,8 +66,8 @@ defmodule Operately.AccountRestrictions do
   def count_admin_denial(account) do
     config = SecurityLimits.admin_denials()
 
-    RateLimit.signal_once(:admin_denied, config, account.id, fn id ->
-      record(account, :admin_denied, id, config.limit)
+    RateLimit.signal_once(:admin_denied, config, account.id, fn id, count ->
+      record(account, :admin_denied, id, count)
     end)
   end
 
@@ -76,8 +76,8 @@ defmodule Operately.AccountRestrictions do
   end
 
   defp count_internal_network_block(account, config, released_signal) do
-    with {:exceeded, id} <- RateLimit.signal_at_limit(:internal_network_blocked, config, account.id, released_signal),
-         {:ok, :duplicate} <- record(account, :internal_network_blocked, id, config.limit),
+    with {:exceeded, id, count} <- RateLimit.signal_at_limit(:internal_network_blocked, config, account.id, released_signal),
+         {:ok, :duplicate} <- record(account, :internal_network_blocked, id, count),
          :ok <- check_access(account) do
       count_internal_network_block(account, config, id)
     end
@@ -89,8 +89,8 @@ defmodule Operately.AccountRestrictions do
   end
 
   defp count_failed_path(account, path, config, released_signal) do
-    with {:reached, id} <- RateLimit.check_distinct(:distinct_failures, config, account.id, path, released_signal),
-         {:ok, :duplicate} <- record(account, :distinct_failures, id, config.limit),
+    with {:reached, id, count} <- RateLimit.check_distinct(:distinct_failures, config, account.id, path, released_signal),
+         {:ok, :duplicate} <- record(account, :distinct_failures, id, count),
          :ok <- check_access(account) do
       # A restore released the decision before this local window expired.
       count_failed_path(account, path, config, id)

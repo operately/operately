@@ -80,7 +80,7 @@ defmodule Operately.SecurityLimitsTest do
 
     {_, queries} =
       Operately.Support.QueryCounter.count_selects(fn ->
-        for _ <- 1..60, do: assert(:ok = AccountRestrictions.count_request(account))
+        for _ <- 1..80, do: assert(:ok = AccountRestrictions.count_request(account))
       end)
 
     assert queries == %{}
@@ -88,6 +88,7 @@ defmodule Operately.SecurityLimitsTest do
     assert {:ok, saved} = SecurityLimits.update(limits.version, %{SecurityLimits.defaults() | requests_per_account: 60})
     refute AccountRestrictions.current(account)
     assert {:error, {:rate_limited, _}} = AccountRestrictions.count_request(account)
+    assert Repo.get_by!(AccountRestrictions.Event, account_id: account.id).count == 81
     restriction = AccountRestrictions.current(account)
     assert {:ok, _} = SecurityLimits.update(saved.version, SecurityLimits.defaults())
     assert AccountRestrictions.current(account) == restriction
