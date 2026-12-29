@@ -10,15 +10,13 @@ defmodule OperatelyWeb.Plugs.IpRateLimitTest do
   @proxy {10, 0, 0, 1}
 
   setup do
-    previous_limit = Application.fetch_env!(:operately, :endpoint_ip_rate_limit)
     previous_proxies = Application.fetch_env!(:operately, :trusted_proxies)
 
-    Application.put_env(:operately, :endpoint_ip_rate_limit, %{limit: 1, period_seconds: 60, keys: [:ip]})
+    Operately.Support.SecurityLimits.override(requests_per_ip: 1)
     Application.put_env(:operately, :trusted_proxies, [@proxy, {10, 0, 0, 2}])
     Operately.RateLimit.clear()
 
     on_exit(fn ->
-      Application.put_env(:operately, :endpoint_ip_rate_limit, previous_limit)
       Application.put_env(:operately, :trusted_proxies, previous_proxies)
       Operately.RateLimit.clear()
     end)

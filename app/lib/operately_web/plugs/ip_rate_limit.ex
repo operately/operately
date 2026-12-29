@@ -4,6 +4,7 @@ defmodule OperatelyWeb.Plugs.IpRateLimit do
   import Plug.Conn
 
   alias Operately.RateLimit
+  alias Operately.SecurityLimits
   alias OperatelyWeb.Api.Plugs.PublicCuratedTemplateHeaders
   alias OperatelyWeb.Mcp.Plugs.{Cors, RateLimitOAuth, RateLimitToolsCall}
   alias OperatelyWeb.Plugs.AccountAccess
@@ -29,7 +30,7 @@ defmodule OperatelyWeb.Plugs.IpRateLimit do
   end
 
   defp check(conn, route) do
-    config = Application.fetch_env!(:operately, :endpoint_ip_rate_limit)
+    config = SecurityLimits.ip_requests()
     ip = client_ip(conn)
 
     case RateLimit.check(:endpoint, config, ip: RateLimit.format_ip(ip)) do

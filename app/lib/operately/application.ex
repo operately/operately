@@ -19,6 +19,7 @@ defmodule Operately.Application do
          name: Operately.PubSub,
          adapter: Operately.PubSub.PostgresPubSub
        ]},
+      Operately.SecurityLimits.Cache,
       # Accept requests only after their dependencies start; stop serving first on shutdown.
       OperatelyWeb.Endpoint
     ]

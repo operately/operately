@@ -11,6 +11,7 @@ defmodule Operately.AccountRestrictions do
   alias Operately.People.Account
   alias Operately.RateLimit
   alias Operately.Repo
+  alias Operately.SecurityLimits
 
   @blocking_actions [:suspended, :pending_review, :banned]
   @signals Event.signals()
@@ -37,22 +38,22 @@ defmodule Operately.AccountRestrictions do
 
   @doc "Counts one authenticated request after check_access/1 or lock_access/1 succeeds."
   def count_request(account) do
-    count_request(account, Application.fetch_env!(:operately, :account_rate_limit), nil)
+    count_request(account, SecurityLimits.account_requests(), nil)
   end
 
   defp count_request(account, config, released_signal) do
     case RateLimit.check_with_signal(:account_requests, config, account.id, released_signal) do
       :ok -> :ok
-      {:exceeded, id} -> throttle(account, config, id)
+      {:exceeded, id, count} -> throttle(account, config, id, count)
     end
   end
 
-  defp throttle(account, config, id) do
+  defp throttle(account, config, id, count) do
     # Each instance has its own signal ID. Remember every crossing on the active
     # incident so a restore releases all those windows without extending the deadline.
     result =
       with_account_lock(account, [], fn now, restriction ->
-        record_signal(account, :high_volume, id, config.limit + 1, now, restriction)
+        record_signal(account, :high_volume, id, count, now, restriction)
       end)
 
     case result do
@@ -63,20 +64,20 @@ defmodule Operately.AccountRestrictions do
   end
 
   def count_admin_denial(account) do
-    config = Application.fetch_env!(:operately, :admin_denial_limit)
+    config = SecurityLimits.admin_denials()
 
-    RateLimit.signal_once(:admin_denied, config, account.id, fn id ->
-      record(account, :admin_denied, id, config.limit)
+    RateLimit.signal_once(:admin_denied, config, account.id, fn id, count ->
+      record(account, :admin_denied, id, count)
     end)
   end
 
   def count_internal_network_block(account) do
-    count_internal_network_block(account, Application.fetch_env!(:operately, :internal_network_block_limit), nil)
+    count_internal_network_block(account, SecurityLimits.internal_network_blocks(), nil)
   end
 
   defp count_internal_network_block(account, config, released_signal) do
-    with {:exceeded, id} <- RateLimit.signal_at_limit(:internal_network_blocked, config, account.id, released_signal),
-         {:ok, :duplicate} <- record(account, :internal_network_blocked, id, config.limit),
+    with {:exceeded, id, count} <- RateLimit.signal_at_limit(:internal_network_blocked, config, account.id, released_signal),
+         {:ok, :duplicate} <- record(account, :internal_network_blocked, id, count),
          :ok <- check_access(account) do
       count_internal_network_block(account, config, id)
     end
@@ -84,12 +85,12 @@ defmodule Operately.AccountRestrictions do
 
   @doc "Counts a normalized API path after an authenticated request returns 400 or 404."
   def count_failed_path(account, path) do
-    count_failed_path(account, path, Application.fetch_env!(:operately, :distinct_failure_limit), nil)
+    count_failed_path(account, path, SecurityLimits.distinct_failures(), nil)
   end
 
   defp count_failed_path(account, path, config, released_signal) do
-    with {:reached, id} <- RateLimit.check_distinct(:distinct_failures, config, account.id, path, released_signal),
-         {:ok, :duplicate} <- record(account, :distinct_failures, id, config.limit),
+    with {:reached, id, count} <- RateLimit.check_distinct(:distinct_failures, config, account.id, path, released_signal),
+         {:ok, :duplicate} <- record(account, :distinct_failures, id, count),
          :ok <- check_access(account) do
       # A restore released the decision before this local window expired.
       count_failed_path(account, path, config, id)

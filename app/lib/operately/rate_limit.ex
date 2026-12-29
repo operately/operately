@@ -51,9 +51,9 @@ defmodule Operately.RateLimit do
   end
 
   @doc """
-  Counts one subject and returns the same signal UUID for all rejections in a
-  window. Pass the released signal to start fresh after an administrator restores
-  access, without clearing a newer window.
+  Keep the signal UUID and observed count stable across retries. A live limit
+  change can put an existing counter above the new threshold. Pass the released
+  signal to start fresh after a restore without clearing a newer window.
   """
   def check_with_signal(rule, %{limit: limit, period_seconds: period}, subject, released_signal \\ nil) do
     GenServer.call(__MODULE__, {:check_with_signal, {rule, subject}, limit + 1, period, released_signal})
@@ -70,8 +70,8 @@ defmodule Operately.RateLimit do
   callback must be idempotent. It runs in the caller, outside the limiter.
   """
   def signal_once(rule, config, subject, record) do
-    with {:exceeded, id} <- signal_at_limit(rule, config, subject, nil),
-         {:ok, _} = result <- record.(id) do
+    with {:exceeded, id, count} <- signal_at_limit(rule, config, subject, nil),
+         {:ok, _} = result <- record.(id, count) do
       GenServer.cast(__MODULE__, {:recorded, {rule, subject}, id})
       result
     end
@@ -115,8 +115,8 @@ defmodule Operately.RateLimit do
         {:current, _, :recorded} ->
           :ok
 
-        {:current, _, {:exceeded, id}} when id != released_signal ->
-          {:exceeded, id}
+        {:current, _, {:exceeded, id, _} = signal} when id != released_signal ->
+          signal
 
         {:current, start, count} when is_integer(count) ->
           count_for_signal(bucket, start, period, threshold, count + 1)
@@ -133,8 +133,8 @@ defmodule Operately.RateLimit do
 
     result =
       case current_bucket(bucket, period, now) do
-        {:current, _, {:reached, id}} when id != released_signal ->
-          {:reached, id}
+        {:current, _, {:reached, id, _} = signal} when id != released_signal ->
+          signal
 
         {:current, start, %MapSet{} = values} ->
           add_distinct(bucket, start, period, limit, values, digest)
@@ -156,7 +156,7 @@ defmodule Operately.RateLimit do
   def handle_cast({:recorded, bucket, id}, state) do
     # A delayed acknowledgement must not silence a newer window.
     case :ets.lookup(@table, bucket) do
-      [{^bucket, _, {:exceeded, ^id}, _}] -> :ets.update_element(@table, bucket, {3, :recorded})
+      [{^bucket, _, {:exceeded, ^id, _}, _}] -> :ets.update_element(@table, bucket, {3, :recorded})
       _ -> :ok
     end
 
@@ -173,7 +173,7 @@ defmodule Operately.RateLimit do
 
   defp count_for_signal(bucket, start, period, threshold, count) do
     if count >= threshold do
-      signal = {:exceeded, Ecto.UUID.generate()}
+      signal = {:exceeded, Ecto.UUID.generate(), count}
       insert_bucket(bucket, start, signal, period)
       signal
     else
@@ -185,8 +185,10 @@ defmodule Operately.RateLimit do
   defp add_distinct(bucket, start, period, limit, values, digest) do
     values = MapSet.put(values, digest)
 
-    if MapSet.size(values) >= limit do
-      signal = {:reached, Ecto.UUID.generate()}
+    count = MapSet.size(values)
+
+    if count >= limit do
+      signal = {:reached, Ecto.UUID.generate(), count}
       insert_bucket(bucket, start, signal, period)
       signal
     else

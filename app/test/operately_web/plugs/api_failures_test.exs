@@ -93,8 +93,6 @@ defmodule OperatelyWeb.Plugs.ApiFailuresTest do
   end
 
   defp set_limit(limit) do
-    previous = Application.fetch_env!(:operately, :distinct_failure_limit)
-    Application.put_env(:operately, :distinct_failure_limit, %{limit: limit, period_seconds: 60})
-    on_exit(fn -> Application.put_env(:operately, :distinct_failure_limit, previous) end)
+    Operately.Support.SecurityLimits.override(distinct_failures: limit)
   end
 end

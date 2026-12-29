@@ -28,9 +28,7 @@ defmodule OperatelyWeb.Plugs.AccountAccessTest do
 
   describe "account request volume" do
     setup %{limit: limit} do
-      previous = Application.fetch_env!(:operately, :account_rate_limit)
-      Application.put_env(:operately, :account_rate_limit, %{previous | limit: limit})
-      on_exit(fn -> Application.put_env(:operately, :account_rate_limit, previous) end)
+      Operately.Support.SecurityLimits.override(requests_per_account: limit)
     end
 
     @tag limit: 1
