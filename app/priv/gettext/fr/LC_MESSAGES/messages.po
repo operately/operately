@@ -7,22 +7,22 @@ msgstr "Language: fr\n"
 "X-Generator: Operately I18n\n"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:65
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:74
 msgid "Enable security alerts"
 msgstr "Activer les alertes de sécurité"
 
 #.elixir
-#: ee/lib/admin_api/mutations/update_security_alert_settings.ex:21
+#: ee/lib/admin_api/mutations/update_security_alert_settings.ex:31
 msgid "Enter valid email addresses for security alerts."
 msgstr "Saisissez des adresses e-mail valides pour les alertes de sécurité."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:48
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:57
 msgid "Notify recipients when an account is flagged, suspended, or banned, or when restrictions increase."
 msgstr "Prévenir les destinataires lorsqu’un compte est signalé, suspendu ou banni, ou lorsque les restrictions sont renforcées."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:71
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:80
 msgid "Recipients"
 msgstr "Destinataires"
 
@@ -32,32 +32,32 @@ msgid "Save at least one recipient before sending a test alert."
 msgstr "Enregistrez au moins un destinataire avant d’envoyer une alerte de test."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:83
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:92
 msgid "Save recipients before sending a test alert. Tests work even when alerts are off."
 msgstr "Enregistrez les destinataires avant d’envoyer une alerte de test. Les tests fonctionnent même si les alertes sont désactivées."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:86
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:95
 msgid "Security alert settings saved."
 msgstr "Paramètres des alertes de sécurité enregistrés."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:47
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:56
 msgid "Security alerts"
 msgstr "Alertes de sécurité"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:59
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:68
 msgid "Send test alert"
 msgstr "Envoyer une alerte de test"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:77
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:86
 msgid "Separate email addresses with commas"
 msgstr "Séparez les adresses e-mail par des virgules"
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:87
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:96
 msgid "Test alert queued."
 msgstr "Alerte de test en attente d’envoi."
 
@@ -12748,7 +12748,7 @@ msgstr "Impossible de rétablir la tâche."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:87
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:90
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save email settings."
 msgstr "Impossible d’enregistrer les paramètres des e-mails."
 
@@ -12758,7 +12758,7 @@ msgid "Failed to save reaction."
 msgstr "Impossible d’enregistrer la réaction."
 
 #.frontend
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:94
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:103
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:66
 msgid "Failed to send test email."
 msgstr "Impossible d’envoyer l’e-mail de test."
@@ -20209,7 +20209,7 @@ msgstr "Enregistrer comme modèle"
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:111
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
-#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:105
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:114
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
@@ -22640,6 +22640,7 @@ msgid "The company is being imported in the background."
 msgstr "L’entreprise est en cours d’import en arrière-plan."
 
 #.elixir
+#: ee/lib/admin_api/mutations/update_security_alert_settings.ex:28
 #: lib/operately_web/api/rich_content/set_task_item_checked.ex:58
 msgid "The content has changed. Refresh and try again."
 msgstr "Le contenu a changé. Actualisez la page et réessayez."

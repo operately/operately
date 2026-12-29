@@ -25,19 +25,28 @@ defmodule Operately.AccountRestrictions.AlertEmailWorker do
     :exit, _ -> Logger.warning("Could not queue security alert for event #{event.id}")
   end
 
+  # The test request and job may run on different instances. Load the saved
+  # provider and sender into the local mailer cache before checking delivery.
+  def test_recipients do
+    case SystemSettings.Cache.refresh() do
+      nil -> []
+      settings -> settings.security_alert_recipients
+    end
+  end
+
   def enqueue_test(recipients) do
     recipients
-    |> Enum.map(&new(%{test: true, recipient: &1}))
+    |> Enum.map(&new(%{test: true, recipient: &1}, max_attempts: 3))
     |> Oban.insert_all()
   end
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"test" => true, "recipient" => recipient}}) do
     # Explicit tests can run with live alerts off, but still honor removals.
-    if recipient in SystemSettings.security_alert_settings().recipients and BaseMailer.email_delivery_configured?() do
-      deliver(recipient, :test)
-    else
-      :ok
+    cond do
+      recipient not in test_recipients() -> :ok
+      not BaseMailer.email_delivery_configured?() -> {:error, :not_configured}
+      true -> deliver(recipient, :test)
     end
   end
 

@@ -725,6 +725,8 @@ export interface UpdateEmailSettingsResult {
 }
 
 export interface UpdateSecurityAlertSettingsInput {
+  expectedEnabled: boolean;
+  expectedRecipients: string[];
   enabled: boolean;
   recipients: string[];
 }

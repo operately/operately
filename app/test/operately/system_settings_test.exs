@@ -11,7 +11,16 @@ defmodule Operately.SystemSettingsTest do
   end
 
   test "enabling security alerts requires a nonempty list of valid addresses" do
-    for recipients <- [[], ["invalid"], ["a@example.org,b@example.org"], ["a@example.org\nBcc: b@example.org"]] do
+    for recipients <- [
+          [],
+          ["invalid"],
+          ["mailto:team@example.org"],
+          ["team@example.org/"],
+          ["team@example.org:587"],
+          ["team@-example.org"],
+          ["a@example.org,b@example.org"],
+          ["a@example.org\nBcc: b@example.org"]
+        ] do
       assert {:error, changeset} = SystemSettings.upsert(%{security_alerts_enabled: true, security_alert_recipients: recipients})
       assert Keyword.has_key?(changeset.errors, :security_alert_recipients)
     end

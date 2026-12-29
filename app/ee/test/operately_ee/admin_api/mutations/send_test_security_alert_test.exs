@@ -10,6 +10,7 @@ defmodule OperatelyEE.AdminApi.Mutations.SendTestSecurityAlertTest do
   alias OperatelyEmail.Mailers.BaseMailer
 
   setup ctx do
+    on_exit(&SystemSettings.Cache.clear/0)
     ctx = Factory.add_account(ctx, :account)
     {:ok, _} = Operately.People.Account.promote_to_admin(ctx.account)
     ctx |> Factory.reload(:account) |> Factory.log_in_account(:account)
@@ -29,6 +30,19 @@ defmodule OperatelyEE.AdminApi.Mutations.SendTestSecurityAlertTest do
     end
 
     refute_enqueued(worker: AlertEmailWorker)
+  end
+
+  test "a test uses the latest sender even if another instance changed the provider", ctx do
+    {:ok, _} = SystemSettings.upsert(%{security_alert_recipients: ["team@example.org"], email_config: %{notification_email: "first@example.org"}})
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      assert {200, %{success: true}} = admin_mutation(ctx.conn, :send_test_security_alert, %{})
+      [job] = all_enqueued(worker: AlertEmailWorker)
+      assert OperatelyEmail.notification_email_address() == "first@example.org"
+      {:ok, _} = SystemSettings.upsert(%{email_config: %{notification_email: "latest@example.org"}})
+      assert :ok = perform_job(AlertEmailWorker, job.args)
+      assert_email_sent(from: {"Operately", "latest@example.org"})
+    end)
   end
 
   test "sends samples while alerts are off and skips removed recipients without recording incidents", ctx do

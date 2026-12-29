@@ -8,6 +8,7 @@ import { useSendTestSecurityAlert, useUpdateSecurityAlertSettings } from "@/ee/m
 import { StatusMessage } from "./EmailSettingsSection";
 
 interface Draft {
+  original: GetSecurityAlertSettingsResult;
   enabled: boolean;
   recipients: string;
 }
@@ -17,7 +18,7 @@ export function SecurityAlertsSection({ settings }: { settings: GetSecurityAlert
   const update = useUpdateSecurityAlertSettings();
   const test = useSendTestSecurityAlert();
   const [draft, setDraft] = React.useState<Draft | null>(null);
-  const saved = { enabled: settings.enabled, recipients: settings.recipients.join(", ") };
+  const saved = { original: settings, enabled: settings.enabled, recipients: settings.recipients.join(", ") };
   const values = draft ?? saved;
   const changed = values.enabled !== saved.enabled || values.recipients !== saved.recipients;
   const busy = update.isPending || test.isPending;
@@ -33,7 +34,15 @@ export function SecurityAlertsSection({ settings }: { settings: GetSecurityAlert
       .split(",")
       .map((address) => address.trim())
       .filter(Boolean);
-    update.mutate({ enabled: values.enabled, recipients }, { onSuccess: () => setDraft(null) });
+    update.mutate(
+      {
+        enabled: values.enabled,
+        recipients,
+        expectedEnabled: values.original.enabled,
+        expectedRecipients: values.original.recipients,
+      },
+      { onSuccess: () => setDraft(null) },
+    );
   }
 
   function sendTest() {

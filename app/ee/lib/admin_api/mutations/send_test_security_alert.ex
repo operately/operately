@@ -10,7 +10,7 @@ defmodule OperatelyEE.AdminApi.Mutations.SendTestSecurityAlert do
   end
 
   def call(_conn, _inputs) do
-    recipients = Operately.SystemSettings.security_alert_settings().recipients
+    recipients = AlertEmailWorker.test_recipients()
 
     cond do
       recipients == [] ->
