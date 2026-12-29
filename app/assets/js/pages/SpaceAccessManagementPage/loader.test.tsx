@@ -126,6 +126,7 @@ it("loads inherited people and updates member filtering without hiding cached pe
     queryClient.setQueryData(key, { space: { ...cachedSpace, members: people } });
   });
   await waitFor(() => expect(result.current.people).toEqual([]));
+  expect(result.current.empty).toBe(true);
   act(() => {
     queryClient.setQueryData(key, { space: { ...cachedSpace, members: [] } });
   });
@@ -139,4 +140,5 @@ it.each(["missing", "failed"])("handles a %s bound-people response safely", asyn
   const { result } = renderHook(useBindedPeopleList, { initialProps: undefined, wrapper });
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.people).toEqual([]);
+  expect(result.current.empty).toBe(false);
 });

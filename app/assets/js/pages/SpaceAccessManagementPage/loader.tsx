@@ -33,15 +33,19 @@ export function useLoadedData() {
   };
 }
 
-export function useBindedPeopleList(): { people: People.Person[] | undefined; loading: boolean } {
+export function useBindedPeopleList() {
   const { space } = useLoadedData();
-  const { data, isLoading } = People.useGetBinded({ resourseType: "space", resourseId: space.id });
+  const { data, isLoading, isFetching, isSuccess } = People.useGetBinded({
+    resourseType: "space",
+    resourseId: space.id,
+  });
 
-  if (isLoading) return { people: undefined, loading: true };
+  if (isLoading) return { people: undefined, loading: true, empty: false };
 
   const people = (data?.people ?? []).filter(
     (person) => !space.members.some((member) => compareIds(member.id, person.id)),
   );
 
-  return { people, loading: false };
+  const empty = isSuccess && !isFetching && !!data.people && people.length === 0;
+  return { people, loading: false, empty };
 }

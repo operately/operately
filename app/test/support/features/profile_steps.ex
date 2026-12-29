@@ -63,7 +63,7 @@ defmodule Operately.Support.Features.ProfileSteps do
 
   step :submit_preferences, ctx do
     ctx =
-      if Wallaby.Browser.has?(ctx.session, UI.query(testid: "product-release-toast-dismiss")) do
+      if Wallaby.Browser.all(ctx.session, UI.query(testid: "product-release-toast-dismiss")) != [] do
         ctx
         |> UI.click(testid: "product-release-toast-dismiss")
         |> UI.refute_has(testid: "product-release-toast")

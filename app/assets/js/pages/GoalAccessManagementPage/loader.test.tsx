@@ -180,6 +180,7 @@ it("automatically loads inherited access, keeps cached people during refresh and
   });
   await act(() => invalidateGoalAccessQueries(queryClient, "goal1"));
   await waitFor(() => expect(result.current.people).toEqual([]));
+  expect(result.current.empty).toBe(true);
 
   act(() => {
     queryClient.setQueryData(Api.goals.listAccessMembersQueryKey(inputs.accessMembersInput), { people: [] });

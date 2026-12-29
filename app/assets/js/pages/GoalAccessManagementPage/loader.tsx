@@ -49,14 +49,15 @@ export function useLoadedData(): LoaderResult {
   return { goal: goalData.goal, accessMembers: People.sortByName(membersData?.people ?? []) };
 }
 
-export function useBindedPeopleList(): { people: People.Person[] | undefined; loading: boolean } {
+export function useBindedPeopleList() {
   const { goal, accessMembers } = useLoadedData();
-  const { data, isLoading } = People.useGetBinded({ resourseType: "goal", resourseId: goal.id });
+  const { data, isLoading, isFetching, isSuccess } = People.useGetBinded({ resourseType: "goal", resourseId: goal.id });
 
-  if (isLoading) return { people: undefined, loading: true };
+  if (isLoading) return { people: undefined, loading: true, empty: false };
 
   const assignedIds = accessMembers.flatMap((member) => (member.id ? [member.id] : []));
   const people = (data?.people || []).filter((person) => !assignedIds.some((id) => compareIds(id, person.id)));
 
-  return { people, loading: false };
+  const empty = isSuccess && !isFetching && !!data.people && people.length === 0;
+  return { people, loading: false, empty };
 }
