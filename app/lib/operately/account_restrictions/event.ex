@@ -23,4 +23,9 @@ defmodule Operately.AccountRestrictions.Event do
   end
 
   def signals, do: @signals
+
+  # Events store effective access. An in-flight denial can flag the account
+  # while a separate rate limit is already in force.
+  def admin_flag?(%__MODULE__{kind: :admin_denied, action: action}) when action in [:none, :throttled, :restricted], do: true
+  def admin_flag?(_), do: false
 end

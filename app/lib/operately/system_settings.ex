@@ -1,4 +1,6 @@
 defmodule Operately.SystemSettings do
+  import Ecto.Query
+
   alias Operately.Repo
   alias Operately.SystemSettings.Cache
   alias Operately.SystemSettings.Settings
@@ -22,6 +24,11 @@ defmodule Operately.SystemSettings do
       nil -> %Settings{} |> Settings.changeset(attrs) |> Repo.insert()
       settings -> settings |> Settings.changeset(attrs) |> Repo.update()
     end
+  end
+
+  # A queued alert must respect changes made on another instance.
+  def security_alert_recipients do
+    Repo.one(from s in Settings, where: s.key == @global_key and s.security_alerts_enabled, select: s.security_alert_recipients) || []
   end
 
   def update_badge_enabled? do

@@ -2,6 +2,7 @@
 import { setupTestCatalog } from "@/__tests__/i18n";
 import React from "react";
 import { createRoot, Root } from "react-dom/client";
+import { MemoryRouter } from "react-router";
 import { Simulate } from "react-dom/test-utils";
 import axios from "axios";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -27,6 +28,9 @@ jest.mock("@/components/PaperContainer/PageOptions", () => ({ Root: () => null, 
 jest.mock("turboui", () => {
   const React = jest.requireActual("react");
   return {
+    AccountAccessDialog: ({ account, onClose }: { account: AdminApi.Account; onClose: () => void }) => (
+      <button data-test-id={`review-${account.id}`} onClick={onClose} />
+    ),
     SaasAdminAccountActionsMenu: jest.requireActual("../../../../../../turboui/src/SaasAdminAccountActionsMenu")
       .SaasAdminAccountActionsMenu,
     i18nOptions: jest.requireActual("../../../../../../turboui/src/i18nOptions").i18nOptions,
@@ -52,7 +56,8 @@ jest.mock("turboui", () => {
     DivLink: ({ children, to }: React.PropsWithChildren<{ to: string }>) => <a href={to}>{children}</a>,
     formatStorageBytes: () => "0 B",
     useTabs: (initial: string) => {
-      const [active, setActive] = React.useState(initial);
+      const [params] = jest.requireActual("react-router").useSearchParams();
+      const [active, setActive] = React.useState(params.get("tab") ?? initial);
       return { active, setActive };
     },
     Tabs: ({ tabs }: { tabs: { setActive: (tab: string) => void } }) => (
@@ -141,11 +146,13 @@ afterEach(() => {
   client.clear();
 });
 
-function mount() {
+function mount(path = "/admin") {
   act(() =>
     root.render(
       <QueryClientProvider client={client}>
-        <Page />
+        <MemoryRouter initialEntries={[path]}>
+          <Page />
+        </MemoryRouter>
       </QueryClientProvider>,
     ),
   );
@@ -194,6 +201,13 @@ it("shows all three lists and preserves each tab's debounced filter", async () =
   click("tab-active");
   expect(container.querySelector("input")?.value).toBe("missing");
   expect(companyLinks()).toEqual([]);
+});
+
+it("opens the account linked in a security alert and lets the admin close it", async () => {
+  mount("/admin?tab=accounts&review=bob");
+  await waitFor(() => expect(control("review-bob")).not.toBeNull());
+  click("review-bob");
+  await waitFor(() => expect(control("review-bob")).toBeNull());
 });
 
 it("hides promotion for restricted accounts while keeping account access available", async () => {
