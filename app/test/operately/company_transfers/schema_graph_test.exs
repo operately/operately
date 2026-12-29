@@ -99,6 +99,38 @@ defmodule Operately.CompanyTransfers.SchemaGraphTest do
     end
   end
 
+  describe "SchemaGraph.get_all_foreign_keys/0" do
+    test "pairs composite key columns by position when tables reuse a constraint name" do
+      Repo.query!("CREATE TABLE transfer_test_projects (id int, company_id int, PRIMARY KEY (id, company_id))")
+
+      Repo.query!("""
+      CREATE TABLE transfer_test_tasks (
+        id int PRIMARY KEY, company_id int, project_id int,
+        CONSTRAINT parent_fk FOREIGN KEY (company_id, project_id)
+          REFERENCES transfer_test_projects (company_id, id) ON DELETE CASCADE
+      )
+      """)
+
+      Repo.query!("""
+      CREATE TABLE transfer_test_comments (
+        task_id int,
+        CONSTRAINT parent_fk FOREIGN KEY (task_id) REFERENCES transfer_test_tasks (id) ON DELETE RESTRICT
+      )
+      """)
+
+      keys = Graph.get_all_foreign_keys()
+
+      assert keys["transfer_test_tasks"] == [
+               %{column: "company_id", references_table: "transfer_test_projects", references_column: "company_id", on_delete: "CASCADE"},
+               %{column: "project_id", references_table: "transfer_test_projects", references_column: "id", on_delete: "CASCADE"}
+             ]
+
+      assert keys["transfer_test_comments"] == [
+               %{column: "task_id", references_table: "transfer_test_tasks", references_column: "id", on_delete: "RESTRICT"}
+             ]
+    end
+  end
+
   describe "SchemaGraph.build_dependency_graph/0" do
     test "builds graph with table dependencies" do
       graph = Graph.build_dependency_graph()
