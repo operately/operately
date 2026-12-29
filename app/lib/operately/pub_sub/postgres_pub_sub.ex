@@ -13,7 +13,7 @@ defmodule Operately.PubSub.PostgresPubSub do
   end
 
   @impl Phoenix.PubSub.Adapter
-  def node_name(adapter_name), do: "#{:erlang.node()}-#{adapter_name}"
+  def node_name(adapter_name), do: "#{:persistent_term.get(__MODULE__)}-#{adapter_name}"
 
   @impl Phoenix.PubSub.Adapter
   def broadcast(adapter_name, topic, message, dispatcher) do
@@ -51,6 +51,12 @@ defmodule Operately.PubSub.PostgresPubSub do
 
   @impl GenServer
   def init(opts) do
+    # Separate instances can share an Erlang node name. Keep one ID per VM
+    # so restarting the Postgres listener doesn't change its address.
+    unless :persistent_term.get(__MODULE__, nil) do
+      :persistent_term.put(__MODULE__, Ecto.UUID.generate())
+    end
+
     {:ok, pid} = Postgrex.Notifications.start_link(Operately.Repo.config())
     {:ok, _ref} = Postgrex.Notifications.listen(pid, @name)
 
@@ -86,8 +92,8 @@ defmodule Operately.PubSub.PostgresPubSub do
 
   defp for_this_node?(mode, target_node, this_node) do
     case mode do
-      :except -> target_node != node_name(this_node)
-      :only -> target_node == node_name(this_node)
+      :except -> target_node != this_node
+      :only -> target_node == this_node
       _ -> raise "invalid mode: #{mode}"
     end
   end
