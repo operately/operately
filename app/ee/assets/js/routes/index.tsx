@@ -28,6 +28,7 @@ export function saasAdminRoutes() {
         children: [
           pageRoute("", adminpages.SaasAdminPage),
           pageRoute("email-settings", adminpages.SaasAdminEmailSettingsPage),
+          pageRoute("security", adminpages.SaasAdminSecurityPage),
           pageRoute("update-badge", adminpages.SaasAdminUpdateBadgePage),
           pageRoute("billing-catalog", adminpages.SaasAdminBillingCatalogPage),
           pageRoute("curated-templates", adminpages.SaasAdminCuratedTemplatesPage),

@@ -5,7 +5,7 @@ import { Forms, PageSection, PrimaryButton, SecondaryButton, SwitchToggle } from
 
 import type { GetSecurityAlertSettingsResult } from "@/ee/admin_api";
 import { useSendTestSecurityAlert, useUpdateSecurityAlertSettings } from "@/ee/models/emailSettingsLifecycle";
-import { StatusMessage } from "./EmailSettingsSection";
+import { StatusMessage } from "@/ee/components/StatusMessage";
 
 interface Draft {
   original: GetSecurityAlertSettingsResult;
@@ -96,7 +96,7 @@ export function SecurityAlertsSection({ settings }: { settings: GetSecurityAlert
           {test.isSuccess && <StatusMessage tone="success">{t("Test alert queued.")}</StatusMessage>}
           {update.isError && (
             <StatusMessage tone="error">
-              {errorMessage(update.error, t("Failed to save email settings."))}
+              {errorMessage(update.error, t("Failed to save security alerts."))}
             </StatusMessage>
           )}
           {test.isError && (
