@@ -160,17 +160,27 @@ blocks:
       prologue:
         commands:
           - checkout
-          - cache restore app-deps-v2-$(checksum app/mix.lock)-$(checksum app/mix.exs)
-          - source scripts/restore-build.sh
-          - cache restore app-node-modules-v2-$(checksum app/package-lock.json)
-          - cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json)
-          - ./scripts/cache-fix-for-erlang
+          # Restore caches in order while Compose pulls and starts app, db and MailHog.
+          - |
+            (
+              cache restore app-deps-v2-$(checksum app/mix.lock)-$(checksum app/mix.exs) &&
+              source scripts/restore-build.sh &&
+              cache restore app-node-modules-v2-$(checksum app/package-lock.json) &&
+              cache restore turboui-node-modules-v2-$(checksum turboui/package-lock.json) &&
+              ./scripts/cache-fix-for-erlang
+            ) &
+            cache_pid=$!
+            setup_status=0
+            make test.up TEST_SERVICES=app || setup_status=$?
+            wait "$cache_pid" || setup_status=$?
+            [ "$setup_status" -eq 0 ]
+          # Both shard runners call mix test, which creates and migrates the database.
+          - make test.app.build
 
       jobs:
         - name: Unit Tests
           parallelism: 4
           commands:
-            - make test.setup.unit
             - ./scripts/test_splitting/pull_manifests.sh
             - make test.mix.unit MANIFEST=test-manifests/unit-$SEMAPHORE_JOB_INDEX.txt
             - ./scripts/test_timings/publish.sh unit
@@ -178,7 +188,6 @@ blocks:
         - name: Features
           parallelism: 20
           commands:
-            - make test.setup.features
             - ./scripts/test_splitting/pull_manifests.sh
             - make test.mix.features MANIFEST=test-manifests/feature-$SEMAPHORE_JOB_INDEX.txt
             - ./scripts/test_timings/publish.sh feature
