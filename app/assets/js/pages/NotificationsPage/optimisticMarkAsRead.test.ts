@@ -1,4 +1,4 @@
-import i18n from "@/i18n";
+import { applyLanguage } from "@/i18n";
 import type { Notification } from "@/api";
 import { showErrorToast } from "turboui";
 import { optimisticallyMarkNotificationAsRead, type SetNotifications } from "./optimisticMarkAsRead";
@@ -103,7 +103,7 @@ describe("optimisticallyMarkNotificationAsRead", () => {
 });
 
 it("localizes the failure toast and rolls back the notification", async () => {
-  await i18n.changeLanguage("pt-BR");
+  await applyLanguage("pt-BR");
   try {
     const unread = notification("localized");
     const store = notificationStore([unread]);
@@ -116,6 +116,6 @@ it("localizes the failure toast and rolls back the notification", async () => {
     );
     expect(store.notifications[0]?.read).toBe(false);
   } finally {
-    await i18n.changeLanguage("en");
+    await applyLanguage("en");
   }
 });

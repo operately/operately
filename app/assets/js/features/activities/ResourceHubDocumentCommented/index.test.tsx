@@ -1,7 +1,7 @@
 import { usePaths } from "@/routes/paths";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import type { Activity } from "@/models/activities";
 
 import ResourceHubDocumentCommented from ".";
@@ -21,7 +21,7 @@ jest.mock("@/routes/paths", () => ({
 }));
 
 describe("ResourceHubDocumentCommented", () => {
-  const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+  setupTestCatalog();
   const activity = {
     author: { fullName: "Jo Smith" },
     content: {
@@ -72,15 +72,9 @@ describe("ResourceHubDocumentCommented", () => {
     expect(ResourceHubDocumentCommented.pagePath(usePaths(), inlineActivity)).toBe("/spaces/space-1");
   });
 
-  afterEach(async () => {
-    i18n.removeResourceBundle("pt-BR", "translation");
-    i18n.addResourceBundle("pt-BR", "translation", portuguese);
-    await applyLanguage("en");
-  });
-
   it.each(["en", "pt-BR"])("preserves English and names with a selected language: %s", async (language) => {
-    i18n.removeResourceBundle("pt-BR", "translation");
     await applyLanguage(language);
+    i18n.removeResourceBundle("pt-BR", "translation");
     const local =
       'Jo <a href="/documents/doc-1#comment-1">commented</a> on <a href="/documents/doc-1">Research &amp; &lt;planning&gt;</a>';
     expect(title("space")).toBe(local);

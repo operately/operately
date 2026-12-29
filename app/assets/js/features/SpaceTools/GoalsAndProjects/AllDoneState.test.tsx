@@ -28,8 +28,8 @@ it.each([
 ])(
   "keeps English completion counts with missing Portuguese: %i goals, %i projects",
   async (goalsCount, projectsCount, expected) => {
-    i18n.removeResourceBundle("pt-BR", "translation");
     await applyLanguage("pt-BR");
+    i18n.removeResourceBundle("pt-BR", "translation");
     const goals: Goal[] = Array.from({ length: goalsCount }, (_, id) => ({
       __typename: "goal",
       id: String(id),

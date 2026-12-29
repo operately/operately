@@ -66,7 +66,6 @@ afterEach(() => act(() => root.unmount()));
 it.each(["english", "missing-portuguese", "substituted"])(
   "renders the draft empty state from the catalog: %s",
   async (mode) => {
-    if (mode === "missing-portuguese") i18n.removeResourceBundle("pt-BR", "translation");
     if (mode === "substituted")
       i18n.addResourceBundle(
         "en",
@@ -80,6 +79,7 @@ it.each(["english", "missing-portuguese", "substituted"])(
         true,
       );
     await applyLanguage(mode === "missing-portuguese" ? "pt-BR" : "en");
+    if (mode === "missing-portuguese") i18n.removeResourceBundle("pt-BR", "translation");
     act(() => root.render(<page.Page />));
     expect(container.querySelector("h1")?.textContent).toBe(
       mode === "substituted" ? "Expanded translated discussion drafts heading" : "Your Drafts",

@@ -1,6 +1,6 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import { act, renderHook } from "@/__tests__/renderHook";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import page from "./index";
 import { CompanyAdminManagePeoplePage } from "turboui";
 
@@ -32,21 +32,10 @@ const mockLoadedData = {
   guests: [],
 };
 
-const english = { ...i18n.getResourceBundle("en", "translation") };
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 
-afterEach(async () => {
+afterEach(() => {
   jest.useRealTimers();
-  for (const [language, resources] of [
-    ["en", english],
-    ["pt-BR", portuguese],
-  ] as const) {
-    i18n.removeResourceBundle(language, "translation");
-    i18n.addResourceBundle(language, "translation", resources);
-  }
-  await act(async () => {
-    await applyLanguage("en");
-  });
 });
 
 it.each([
@@ -61,8 +50,6 @@ it.each([
   async (language, substituted, minutes, expected) => {
     jest.useFakeTimers().setSystemTime(new Date("2026-09-25T12:00:00Z"));
     mockInviteLink.expiresAt = new Date(Date.now() + minutes * 60_000).toISOString();
-    // Simulate missing Portuguese forms without changing the reviewed catalog.
-    i18n.removeResourceBundle("pt-BR", "translation");
     if (substituted) {
       i18n.addResourceBundle(
         "en",
@@ -76,6 +63,8 @@ it.each([
       );
     }
     await applyLanguage(language);
+    // Simulate missing Portuguese forms without changing the reviewed catalog.
+    i18n.removeResourceBundle("pt-BR", "translation");
     renderHook(() => null, { initialProps: undefined, wrapper: page.Page });
     const props = jest.mocked(CompanyAdminManagePeoplePage).mock.calls.at(-1)?.[0];
     expect(props?.invitedPeople[0]?.expiresIn).toBe(expected);

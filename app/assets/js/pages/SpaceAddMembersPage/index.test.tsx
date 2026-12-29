@@ -1,7 +1,7 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import page from ".";
 
 jest.mock("@/api/queryClient", () => ({
@@ -50,29 +50,14 @@ jest.mock("turboui", () => ({
   SpaceMemberFields: ({ labels }) => <button aria-label={labels.addAnother} />,
 }));
 
-const english = { ...i18n.getResourceBundle("en", "translation") };
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 const addAnotherMember = "Add another member";
-
-afterEach(async () => {
-  for (const [language, resources] of [
-    ["en", english],
-    ["pt-BR", portuguese],
-  ] as const) {
-    i18n.removeResourceBundle(language, "translation");
-    i18n.addResourceBundle(language, "translation", resources);
-  }
-  await applyLanguage("en");
-});
 
 it.each([
   ["en", "Add another member"],
   ["pt-BR", "Adicionar outro membro"],
   ["substituted", "Translated add another member"],
 ])("names the add-member button from the catalog: %s", async (language, expected) => {
-  if (language !== "pt-BR") {
-    i18n.removeResourceBundle("pt-BR", "translation");
-  }
   if (language === "substituted") {
     i18n.addResourceBundle("en", "translation", { [addAnotherMember]: expected }, true, true);
   }

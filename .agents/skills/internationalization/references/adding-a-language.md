@@ -18,10 +18,10 @@ Update these locations together; adding a PO directory alone does not enable a l
 | [Gettext configuration](../../../../app/config/config.exs) | Add the Gettext code to `OperatelyWeb.Gettext`'s `allowed_locales`. |
 | [Locale mapping](../../../../app/lib/operately/i18n/locale.ex) | Verify both code conversions and add an explicit i18next-category → Gettext-index plural mapping. |
 | [Frontend registry](../../../../app/assets/js/i18n/languages.ts) | Update both `SUPPORTED_LANGUAGES` and `isSupportedLanguage`; the guard currently lists languages explicitly. |
-| [Frontend resources](../../../../app/assets/js/i18n.ts) | Import the generated JSON, include `FORMAT_MESSAGES`, and register the bundle in both initialization and the already-initialized branch. Generate the file in step 3. |
+| [Frontend resources](../../../../app/assets/js/i18n.ts) | Add a dynamic import to `loadCatalog` for the new locale. Generate the file in step 3. `applyLanguage` adds `FORMAT_MESSAGES` and registers the bundle when selected. |
 | [Profile selector](../../../../turboui/src/ProfileEditPage/index.tsx) | Extend `ProfileEditPage.Language` and `LANGUAGE_OPTIONS`, using the language's own name and a stable test ID. |
 | [API types](../../../../app/lib/operately_web/api/types/scalars.ex) | The `:language` enum uses `Languages.api_values()`. Regenerate app and TurboUI types; do not hand-edit generated unions. |
-| [Test catalog helper](../../../../app/assets/js/__tests__/i18n.ts) | Include the new bundle when saving/restoring resources between tests that substitute translations. |
+| [Test catalog helper](../../../../app/assets/js/__tests__/i18n.ts) | Use `setupTestCatalog()` for tests that substitute translations. It resets every supported locale after each test. |
 
 Search for assumptions tied to existing languages, including tests and third-party widgets. The current locale helper handles language and optional region tags; script/variant tags may need an explicit extension and tests. Do not assume all tags or plural systems work merely because a registry entry exists.
 

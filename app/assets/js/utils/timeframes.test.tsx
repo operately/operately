@@ -1,4 +1,4 @@
-import i18n from "@/i18n";
+import { applyLanguage } from "@/i18n";
 import * as Timeframes from "./timeframes";
 import { Timeframe, ContextualDate, ContextualDateType } from "@/api";
 
@@ -183,11 +183,11 @@ it("localizes month and quarter presentation without changing canonical values",
     contextualEndDate: { __typename: "contextual_date", dateType: "quarter", value: "Q4 2026", date: "2026-12-31" },
   };
   try {
-    await i18n.changeLanguage("pt-BR");
+    await applyLanguage("pt-BR");
     expect(Timeframes.getTimeframeRange(timeframe)).toBe("jul. de 2026 - T4 2026");
     expect(timeframe.contextualStartDate?.value).toBe("Jul 2026");
     expect(timeframe.contextualEndDate?.value).toBe("Q4 2026");
   } finally {
-    await i18n.changeLanguage("en");
+    await applyLanguage("en");
   }
 });

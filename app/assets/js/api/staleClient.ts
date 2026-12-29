@@ -1,4 +1,4 @@
-import i18n from "@/i18n";
+import i18n from "i18next";
 import axios, { type AxiosError } from "axios";
 import { showErrorToast } from "turboui";
 
@@ -50,7 +50,7 @@ export function recordDynamicImportError({ payload }: VitePreloadErrorEvent) {
 }
 
 export async function handleDynamicImportError(error: unknown) {
-  // Recover only when the Vite failure reaches the route error boundary.
+  // Only recover Vite failures reported by an active route or language selection.
   if (!(error instanceof Error) || !dynamicImportErrors.has(error)) return;
   if (checkingVersion || pendingReload) return;
 
@@ -70,7 +70,7 @@ export async function handleDynamicImportError(error: unknown) {
     sessionStorage.setItem(reloadKey, serverVersion);
     scheduleReload();
   } catch {
-    // Keep the route error page when the version check or session storage is unavailable.
+    // Keep the fallback when the version check or session storage is unavailable.
   } finally {
     checkingVersion = false;
   }

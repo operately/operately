@@ -1,11 +1,11 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import type { Activity } from "@/api";
 import type { Paths } from "@/routes/paths";
 import Handler from ".";
 
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 
 function activityWithMembers(count: number): Activity {
   return {
@@ -32,12 +32,6 @@ const translated = {
   "Updated your company access level to {{accessLevel}}": "ACCESS {{accessLevel}}",
 };
 
-afterEach(async () => {
-  i18n.removeResourceBundle("pt-BR", "translation");
-  i18n.addResourceBundle("pt-BR", "translation", portuguese);
-  await applyLanguage("en");
-});
-
 it.each([0, 1, 3])("preserves English when English is selected (%i members)", async (count) => {
   i18n.addResourceBundle("pt-BR", "translation", translated, true, true);
   await applyLanguage("pt-BR");
@@ -51,8 +45,8 @@ it.each([0, 1, 3])("preserves English when English is selected (%i members)", as
 });
 
 it.each([0, 1, 3])("falls back to English with missing Portuguese plurals (%i members)", async (count) => {
-  i18n.removeResourceBundle("pt-BR", "translation");
   await applyLanguage("pt-BR");
+  i18n.removeResourceBundle("pt-BR", "translation");
   expect(title(count)).toBe(
     `Alex has updated ${count} ${count === 1 ? "member&#x27;s" : "members&#x27;"} access level`,
   );
