@@ -11,6 +11,7 @@ defmodule Operately.AccountRestrictions do
   alias Operately.People.Account
   alias Operately.RateLimit
   alias Operately.Repo
+  alias Operately.SecurityLimits
 
   @blocking_actions [:suspended, :pending_review, :banned]
   @signals Event.signals()
@@ -37,7 +38,7 @@ defmodule Operately.AccountRestrictions do
 
   @doc "Counts one authenticated request after check_access/1 or lock_access/1 succeeds."
   def count_request(account) do
-    count_request(account, Application.fetch_env!(:operately, :account_rate_limit), nil)
+    count_request(account, SecurityLimits.account_requests(), nil)
   end
 
   defp count_request(account, config, released_signal) do
@@ -63,7 +64,7 @@ defmodule Operately.AccountRestrictions do
   end
 
   def count_admin_denial(account) do
-    config = Application.fetch_env!(:operately, :admin_denial_limit)
+    config = SecurityLimits.admin_denials()
 
     RateLimit.signal_once(:admin_denied, config, account.id, fn id ->
       record(account, :admin_denied, id, config.limit)
@@ -71,7 +72,7 @@ defmodule Operately.AccountRestrictions do
   end
 
   def count_internal_network_block(account) do
-    count_internal_network_block(account, Application.fetch_env!(:operately, :internal_network_block_limit), nil)
+    count_internal_network_block(account, SecurityLimits.internal_network_blocks(), nil)
   end
 
   defp count_internal_network_block(account, config, released_signal) do
@@ -84,7 +85,7 @@ defmodule Operately.AccountRestrictions do
 
   @doc "Counts a normalized API path after an authenticated request returns 400 or 404."
   def count_failed_path(account, path) do
-    count_failed_path(account, path, Application.fetch_env!(:operately, :distinct_failure_limit), nil)
+    count_failed_path(account, path, SecurityLimits.distinct_failures(), nil)
   end
 
   defp count_failed_path(account, path, config, released_signal) do

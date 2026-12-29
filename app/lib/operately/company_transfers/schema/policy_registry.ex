@@ -16,7 +16,8 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
      - `accounts_tokens`, `api_tokens`, `cli_auth_sessions`, `email_activation_codes`, `invite_links` - Authentication/invitation tokens
      - `email_change_requests` - Account-level email verification requests
      - `mcp_*` - OAuth grants, tokens, and transport sessions for remote MCP clients
-     - `notification_email_batches`, `system_settings` - Transient
+     - `notification_email_batches` - Transient
+     - `security_limits`, `system_settings` - Site-wide configuration
 
   2. **Polymorphic tables** - Tables whose own rows are discovered through a type/id
      reference to already-exported parent rows:
@@ -102,6 +103,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
     "notification_email_batches",
     "search_entries",
     "search_index_runs",
+    "security_limits",
     "site_message_companies",
     "site_messages",
     "system_settings"
