@@ -1,6 +1,7 @@
 import Config
 
 config :operately, :app_env, :test
+config :operately, :security_limits_refresh_interval, :infinity
 
 # Only in tests, remove the complexity from the password hashing algorithm
 config :bcrypt_elixir, :log_rounds, 1
