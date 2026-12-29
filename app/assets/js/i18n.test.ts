@@ -364,8 +364,8 @@ describe.each([true, false])("initialization with TurboUI first: %s", (turboFirs
     jest.dontMock("../../../turboui/node_modules/i18next");
   });
 
-  it("uses catalog context keys in either import order", () => {
-    jest.isolateModules(() => {
+  it("shares English and loads only the selected language in either import order", async () => {
+    await jest.isolateModulesAsync(async () => {
       // Match Vite's deduplication of the shared runtime across both packages.
       const runtime = jest.requireActual<typeof i18n>("i18next");
       jest.doMock("../../../turboui/node_modules/i18next", () => runtime);
@@ -378,11 +378,44 @@ describe.each([true, false])("initialization with TurboUI first: %s", (turboFirs
       runtime.addResourceBundle("en", "translation", { "Close|button": "Close dialog" }, true, true);
       expect(runtime.t("Close", { context: "button" })).toBe("Close dialog");
       expect(runtime.language).toBe("en");
-      expect(runtime.t("My Account", { lng: "de" })).toBe("Mein Konto");
-      expect(runtime.t("My Account", { lng: "ru" })).toBe("Моя учётная запись");
-      expect(runtime.t("My Account", { lng: "fr" })).toBe("Mon compte");
-      expect(runtime.t("My Account", { lng: "es" })).toBe("Mi cuenta");
+      expect(Object.keys(runtime.store.data)).toEqual(["en"]);
+
+      await app.applyLanguage("de");
+      expect(turbo.i18n.t("My Account")).toBe("Mein Konto");
+      expect(Object.keys(runtime.store.data).sort()).toEqual(["de", "en"]);
+
+      const german = runtime.getResourceBundle("de", "translation");
+      await app.applyLanguage("en");
+      await app.applyLanguage("de");
+      expect(runtime.getResourceBundle("de", "translation")).toBe(german);
       expect(runtime.t("intlDateTime", { val: new Date("2026-01-01T12:00:00Z") })).not.toBe("intlDateTime");
     });
   });
+});
+
+it("ignores a late catalog when the user switches back to English", async () => {
+  i18n.removeResourceBundle("fr", "translation");
+  const french = applyLanguage("fr");
+  await applyLanguage("en");
+  await french;
+  expect(i18n.language).toBe("en");
+});
+
+it("falls back to English if a catalog fails to load and allows another attempt", async () => {
+  i18n.removeResourceBundle("es", "translation");
+  await applyLanguage("de");
+  jest.doMock("./generated/locales/es.json", () => {
+    throw new Error("Offline");
+  });
+  try {
+    await applyLanguage("es");
+    expect(i18n.language).toBe("en");
+    expect(i18n.hasResourceBundle("es", "translation")).toBe(false);
+  } finally {
+    jest.dontMock("./generated/locales/es.json");
+  }
+
+  await applyLanguage("es");
+  expect(i18n.t("My Account")).toBe("Mi cuenta");
+  await applyLanguage("en");
 });

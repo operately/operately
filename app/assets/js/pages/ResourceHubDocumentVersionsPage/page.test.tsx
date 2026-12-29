@@ -46,7 +46,6 @@ afterEach(() => {
 it.each(["english", "missing-portuguese", "substituted"])(
   "looks up document history and restore feedback: %s",
   async (mode) => {
-    if (mode === "missing-portuguese") i18n.removeResourceBundle("pt-BR", "translation");
     if (mode === "substituted")
       i18n.addResourceBundle(
         "en",
@@ -62,6 +61,7 @@ it.each(["english", "missing-portuguese", "substituted"])(
         true,
       );
     await applyLanguage(mode === "missing-portuguese" ? "pt-BR" : "en");
+    if (mode === "missing-portuguese") i18n.removeResourceBundle("pt-BR", "translation");
     act(() => root.render(<Page />));
     const props = jest.mocked(DocumentVersionHistoryPage).mock.calls.at(-1)?.[0];
     if (!props?.onRestore) throw new Error("History page did not expose restore");

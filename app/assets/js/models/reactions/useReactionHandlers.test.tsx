@@ -1,7 +1,7 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import i18n from "@/i18n";
+import { applyLanguage } from "@/i18n";
 import { showErrorToast } from "turboui";
 import { useReactionHandlers } from "./useReactionHandlers";
 
@@ -32,7 +32,7 @@ function Harness() {
 it("uses reaction mutations, rolls back failed writes, and translates their feedback", async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   const root = createRoot(document.createElement("div"));
-  await i18n.changeLanguage("pt-BR");
+  await applyLanguage("pt-BR");
   try {
     await act(async () => root.render(<Harness />));
     create.mockRejectedValueOnce(new Error("write failed"));
@@ -78,6 +78,6 @@ it("uses reaction mutations, rolls back failed writes, and translates their feed
     expect(refresh).toHaveBeenCalledTimes(1);
   } finally {
     await act(async () => root.unmount());
-    await i18n.changeLanguage("en");
+    await applyLanguage("en");
   }
 });

@@ -1,7 +1,7 @@
 /** @jest-environment <rootDir>/../turboui/node_modules/jest-environment-jsdom */
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import { OtherPeople } from "./OtherPeople";
 
 let mockPeople: { id: string; fullName: string; accessLevel: number }[] = [];
@@ -13,20 +13,8 @@ jest.mock("turboui", () => ({
   PageSection: ({ children, testId }) => <section data-test-id={testId}>{children}</section>,
 }));
 
-const english = { ...i18n.getResourceBundle("en", "translation") };
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 const singular = "1 other person has access to this space";
-
-afterEach(async () => {
-  for (const [language, resources] of [
-    ["en", english],
-    ["pt-BR", portuguese],
-  ] as const) {
-    i18n.removeResourceBundle(language, "translation");
-    i18n.addResourceBundle(language, "translation", resources);
-  }
-  await applyLanguage("en");
-});
 
 it.each([
   ["en", 1, "1 other person has access to this space"],
@@ -36,7 +24,6 @@ it.each([
   ["substituted", 1, "Translated person with access"],
   ["substituted", 2, "Translated 2 people with access"],
 ])("renders catalog plurals and expands the access list: %s / %s", async (language, count, expected) => {
-  i18n.removeResourceBundle("pt-BR", "translation");
   if (language === "substituted") {
     i18n.addResourceBundle(
       "en",
@@ -51,6 +38,7 @@ it.each([
     );
   }
   await applyLanguage(language === "substituted" ? "en" : language);
+  i18n.removeResourceBundle("pt-BR", "translation");
   mockPeople = Array.from({ length: count }, (_, index) => ({
     id: `person-${index}`,
     fullName: `Original person name ${index}`,

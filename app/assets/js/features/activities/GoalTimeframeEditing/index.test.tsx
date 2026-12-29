@@ -1,13 +1,13 @@
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import i18n, { applyLanguage } from "@/i18n";
+import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import type { Activity } from "@/models/activities";
 import Handler from ".";
 
 jest.mock("turboui", () => ({}));
 jest.mock("@/hooks/useRichEditorHandlers", () => ({ useRichEditorHandlers: () => ({}) }));
 
-const portuguese = { ...i18n.getResourceBundle("pt-BR", "translation") };
+setupTestCatalog();
 
 function title(change: number) {
   const timeframe = (end: number) => ({
@@ -18,20 +18,14 @@ function title(change: number) {
   return renderToStaticMarkup(<Handler.PageTitle activity={activity} />);
 }
 
-afterEach(async () => {
-  i18n.removeResourceBundle("pt-BR", "translation");
-  i18n.addResourceBundle("pt-BR", "translation", portuguese);
-  await applyLanguage("en");
-});
-
 it.each([0, 1, 3, -1, -3])("preserves existing English detail-page count wording (%i days)", async (change) => {
   await applyLanguage("en");
   expect(title(change)).toBe(`Timeframe ${change > 0 ? "extended" : "shortened"} by ${Math.abs(change)} days`);
 });
 
 it.each([0, 1, 3, -1, -3])("falls back with missing Portuguese count translations (%i days)", async (change) => {
-  i18n.removeResourceBundle("pt-BR", "translation");
   await applyLanguage("pt-BR");
+  i18n.removeResourceBundle("pt-BR", "translation");
   expect(title(change)).toBe(`Timeframe ${change > 0 ? "extended" : "shortened"} by ${Math.abs(change)} days`);
 });
 
