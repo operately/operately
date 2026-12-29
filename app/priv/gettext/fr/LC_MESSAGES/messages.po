@@ -6,8 +6,68 @@ msgstr "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:74
+msgid "Enable security alerts"
+msgstr "Activer les alertes de sécurité"
+
 #.elixir
-#: lib/operately_email/emails/security_alert_email.ex:38
+#: ee/lib/admin_api/mutations/update_security_alert_settings.ex:31
+msgid "Enter valid email addresses for security alerts."
+msgstr "Saisissez des adresses e-mail valides pour les alertes de sécurité."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:57
+msgid "Notify recipients when an account is flagged, suspended, or banned, or when restrictions increase."
+msgstr "Prévenir les destinataires lorsqu’un compte est signalé, suspendu ou banni, ou lorsque les restrictions sont renforcées."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:80
+msgid "Recipients"
+msgstr "Destinataires"
+
+#.elixir
+#: ee/lib/admin_api/mutations/send_test_security_alert.ex:17
+msgid "Save at least one recipient before sending a test alert."
+msgstr "Enregistrez au moins un destinataire avant d’envoyer une alerte de test."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:92
+msgid "Save recipients before sending a test alert. Tests work even when alerts are off."
+msgstr "Enregistrez les destinataires avant d’envoyer une alerte de test. Les tests fonctionnent même si les alertes sont désactivées."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:95
+msgid "Security alert settings saved."
+msgstr "Paramètres des alertes de sécurité enregistrés."
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:56
+msgid "Security alerts"
+msgstr "Alertes de sécurité"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:68
+msgid "Send test alert"
+msgstr "Envoyer une alerte de test"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:86
+msgid "Separate email addresses with commas"
+msgstr "Séparez les adresses e-mail par des virgules"
+
+#.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:96
+msgid "Test alert queued."
+msgstr "Alerte de test en attente d’envoi."
+
+#.elixir
+#: lib/operately_email/emails/security_alert_email.ex:27
+msgid "Test security alert from Operately"
+msgstr "Alerte de sécurité de test d’Operately"
+
+#.elixir
+#: lib/operately_email/emails/security_alert_email.ex:54
 msgid "%{date} at %{time} UTC"
 msgstr "%{date} à %{time} UTC"
 
@@ -24,12 +84,12 @@ msgid "Count"
 msgstr "Nombre"
 
 #.elixir
-#: lib/operately_email/emails/security_alert_email.ex:41
+#: lib/operately_email/emails/security_alert_email.ex:57
 msgid "Flagged for review"
 msgstr "Compte signalé pour examen"
 
 #.elixir
-#: lib/operately_email/emails/security_alert_email.ex:14
+#: lib/operately_email/emails/security_alert_email.ex:39
 msgid "Operately security alert — %{action}"
 msgstr "Alerte de sécurité Operately — %{action}"
 
@@ -42,7 +102,7 @@ msgstr "Intervalle de temps"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:368
-#: lib/operately_email/emails/security_alert_email.ex:51
+#: lib/operately_email/emails/security_alert_email.ex:67
 msgid "Abuse confirmed"
 msgstr "Abus confirmé"
 
@@ -68,7 +128,7 @@ msgstr "L’accès au compte a changé. Consultez l’historique à jour et rée
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:357
-#: lib/operately_email/emails/security_alert_email.ex:45
+#: lib/operately_email/emails/security_alert_email.ex:61
 msgid "Banned"
 msgstr "Compte banni"
 
@@ -111,7 +171,7 @@ msgstr "Classer l’incident sans suite"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:364
-#: lib/operately_email/emails/security_alert_email.ex:49
+#: lib/operately_email/emails/security_alert_email.ex:65
 msgid "Distinct failed requests"
 msgstr "Requêtes distinctes en échec"
 
@@ -138,14 +198,14 @@ msgstr "Historique des incidents"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:366
-#: lib/operately_email/emails/security_alert_email.ex:48
+#: lib/operately_email/emails/security_alert_email.ex:64
 msgid "Internal network access blocked"
 msgstr "Accès au réseau interne bloqué"
 
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:367
-#: lib/operately_email/emails/security_alert_email.ex:50
+#: lib/operately_email/emails/security_alert_email.ex:66
 msgid "Manual suspension"
 msgstr "Suspension manuelle"
 
@@ -176,14 +236,14 @@ msgstr "Rétablir l’accès"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:354
-#: lib/operately_email/emails/security_alert_email.ex:42
+#: lib/operately_email/emails/security_alert_email.ex:58
 msgid "Restricted"
 msgstr "Accès restreint"
 
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:365
-#: lib/operately_email/emails/security_alert_email.ex:47
+#: lib/operately_email/emails/security_alert_email.ex:63
 msgid "Site admin access denied"
 msgstr "Accès à l’administration de l’instance refusé"
 
@@ -196,14 +256,14 @@ msgstr "Suspendre le compte"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:355
-#: lib/operately_email/emails/security_alert_email.ex:43
+#: lib/operately_email/emails/security_alert_email.ex:59
 msgid "Suspended"
 msgstr "Compte suspendu"
 
 #.elixir
 #.frontend
 #: ../turboui/src/AccountAccessDialog/index.tsx:356
-#: lib/operately_email/emails/security_alert_email.ex:44
+#: lib/operately_email/emails/security_alert_email.ex:60
 msgid "Suspended pending review"
 msgstr "Compte suspendu en attente de vérification"
 
@@ -5239,7 +5299,7 @@ msgstr[1] "%{count} jalons"
 #.elixir
 #.frontend
 #: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:132
-#: lib/operately_email/emails/security_alert_email.ex:53
+#: lib/operately_email/emails/security_alert_email.ex:69
 msgid "1 minute"
 msgid_plural "%{count} minutes"
 msgstr[0] "%{count} minute"
@@ -5603,7 +5663,7 @@ msgstr "30 minutes"
 #.elixir
 #.frontend
 #: ../turboui/src/AccountNotificationSettingsPage/index.tsx:55
-#: lib/operately_email/emails/security_alert_email.ex:54
+#: lib/operately_email/emails/security_alert_email.ex:70
 msgid "5 minutes"
 msgstr "5 minutes"
 
@@ -11802,6 +11862,7 @@ msgstr "L’adresse e-mail doit contenir le signe @ et aucun espace"
 
 #.elixir
 #: ee/lib/admin_api/mutations/send_test_email.ex:21
+#: ee/lib/admin_api/mutations/send_test_security_alert.ex:20
 msgid "Email settings are not configured"
 msgstr "Les paramètres des e-mails ne sont pas configurés"
 
@@ -12687,6 +12748,7 @@ msgstr "Impossible de rétablir la tâche."
 
 #.frontend
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/EmailSettingsSection.tsx:87
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:99
 msgid "Failed to save email settings."
 msgstr "Impossible d’enregistrer les paramètres des e-mails."
 
@@ -12696,6 +12758,7 @@ msgid "Failed to save reaction."
 msgstr "Impossible d’enregistrer la réaction."
 
 #.frontend
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:103
 #: ee/assets/js/pages/SaasAdminEmailSettingsPage/TestEmailModal.tsx:66
 msgid "Failed to send test email."
 msgstr "Impossible d’envoyer l’e-mail de test."
@@ -16837,6 +16900,7 @@ msgstr "Paramètres des notifications"
 
 #.elixir
 #: ee/lib/admin_api/mutations/send_test_email.ex:31
+#: ee/lib/admin_api/mutations/send_test_security_alert.ex:23
 msgid "Notification email address is not configured"
 msgstr "L’adresse e-mail de notification n’est pas configurée"
 
@@ -20145,6 +20209,7 @@ msgstr "Enregistrer comme modèle"
 #: ../turboui/src/TaskBoard/KanbanView/AddStatusModal.tsx:111
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/PlanDefinitionModal.tsx:157
 #: ee/assets/js/pages/SaasAdminBillingCatalogPage/ProductModal.tsx:112
+#: ee/assets/js/pages/SaasAdminEmailSettingsPage/SecurityAlertsSection.tsx:114
 #: ee/assets/js/pages/SaasAdminSiteMessagesPage/SiteMessageModal.tsx:108
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
@@ -22575,6 +22640,7 @@ msgid "The company is being imported in the background."
 msgstr "L’entreprise est en cours d’import en arrière-plan."
 
 #.elixir
+#: ee/lib/admin_api/mutations/update_security_alert_settings.ex:28
 #: lib/operately_web/api/rich_content/set_task_item_checked.ex:58
 msgid "The content has changed. Refresh and try again."
 msgstr "Le contenu a changé. Actualisez la page et réessayez."

@@ -10,15 +10,7 @@ defmodule OperatelyEmail.Emails.SecurityAlertEmail do
 
   def send(recipient, event) do
     AccountLanguage.with_locale(recipient, fn ->
-      assigns = %{
-        subject: gettext("Operately security alert — %{action}", action: action(event.action)),
-        account_id: event.account_id,
-        rule: rule(event.kind),
-        count: event.count,
-        window: window(event.kind),
-        expires_at: expiry(event.expires_at),
-        url: Paths.to_url("/admin?tab=accounts&review=#{event.account_id}")
-      }
+      assigns = assigns(event)
 
       new()
       |> to(recipient)
@@ -28,6 +20,30 @@ defmodule OperatelyEmail.Emails.SecurityAlertEmail do
       |> text_body(text("security_alert", assigns))
       |> BaseMailer.deliver_now()
     end)
+  end
+
+  defp assigns(:test) do
+    %{
+      subject: gettext("Test security alert from Operately"),
+      account_id: "00000000-0000-0000-0000-000000000000",
+      rule: rule(:admin_denied),
+      count: 3,
+      window: window(:admin_denied),
+      expires_at: nil,
+      url: Paths.to_url("/admin?tab=accounts")
+    }
+  end
+
+  defp assigns(event) do
+    %{
+      subject: gettext("Operately security alert — %{action}", action: action(event.action)),
+      account_id: event.account_id,
+      rule: rule(event.kind),
+      count: event.count,
+      window: window(event.kind),
+      expires_at: expiry(event.expires_at),
+      url: Paths.to_url("/admin?tab=accounts&review=#{event.account_id}")
+    }
   end
 
   defp expiry(nil), do: nil
