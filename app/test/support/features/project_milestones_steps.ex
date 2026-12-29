@@ -500,17 +500,8 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
     end)
   end
 
-  step :refute_milestone_visible_in_completed_tasks_board, ctx, name: name do
-    try do
-      ctx
-      |> UI.find(UI.query(testid: "completed-milestones-compact-section"), fn el ->
-        el
-        |> UI.click(testid: "completed-milestones-toggle")
-        |> UI.refute_text(name)
-      end)
-    rescue
-      QueryError -> UI.refute_has(ctx, testid: "completed-milestones-compact-section")
-    end
+  step :assert_no_completed_milestones, ctx do
+    UI.refute_has(ctx, testid: "completed-milestones-compact-section")
   end
 
   step :assert_milestone_updated, ctx, name: name, due_date: due_date do

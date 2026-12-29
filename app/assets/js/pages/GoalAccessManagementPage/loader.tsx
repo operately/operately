@@ -9,6 +9,7 @@ import { compareIds } from "@/routes/paths";
 interface LoaderResult {
   goal: Goals.Goal;
   accessMembers: People.Person[];
+  membersReady: boolean;
 }
 
 export async function loader({ params }) {
@@ -40,23 +41,28 @@ type LoaderInputs = Awaited<ReturnType<typeof loader>>;
 export function useLoadedData(): LoaderResult {
   const { queryInput, accessMembersInput } = Pages.useLoadedData<LoaderInputs>();
   const { data: goalData } = useLoadedQuery(Api.goals.getQueryOptions(queryInput));
-  const { data: membersData } = useLoadedQuery(Api.goals.listAccessMembersQueryOptions(accessMembersInput));
+  const membersQuery = useLoadedQuery(Api.goals.listAccessMembersQueryOptions(accessMembersInput));
 
   if (!goalData?.goal) {
     throw new Error(`Goal data is unavailable for goal "${queryInput.id}"`);
   }
 
-  return { goal: goalData.goal, accessMembers: People.sortByName(membersData?.people ?? []) };
+  return {
+    goal: goalData.goal,
+    accessMembers: People.sortByName(membersQuery.data?.people ?? []),
+    membersReady: membersQuery.isSuccess && !membersQuery.isFetching,
+  };
 }
 
-export function useBindedPeopleList(): { people: People.Person[] | undefined; loading: boolean } {
-  const { goal, accessMembers } = useLoadedData();
-  const { data, isLoading } = People.useGetBinded({ resourseType: "goal", resourseId: goal.id });
+export function useBindedPeopleList() {
+  const { goal, accessMembers, membersReady } = useLoadedData();
+  const { data, isLoading, isFetching, isSuccess } = People.useGetBinded({ resourseType: "goal", resourseId: goal.id });
 
-  if (isLoading) return { people: undefined, loading: true };
+  if (isLoading) return { people: undefined, loading: true, empty: false };
 
   const assignedIds = accessMembers.flatMap((member) => (member.id ? [member.id] : []));
   const people = (data?.people || []).filter((person) => !assignedIds.some((id) => compareIds(id, person.id)));
 
-  return { people, loading: false };
+  const empty = membersReady && isSuccess && !isFetching && !!data.people && people.length === 0;
+  return { people, loading: false, empty };
 }

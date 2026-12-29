@@ -143,14 +143,9 @@ defmodule Operately.Support.Features.GoalAccessSteps do
   end
 
   step :assert_company_member_lost_inherited_access, ctx do
-    ctx =
-      if Wallaby.Browser.has?(ctx.session, UI.query(testid: "show-all-other-people")) do
-        UI.click(ctx, testid: "show-all-other-people")
-      else
-        ctx
-      end
-
-    ctx = UI.refute_text(ctx, ctx.member.full_name)
+    ctx
+    |> UI.assert_has(Query.css("[data-test-id='no-other-people-with-access']", visible: false))
+    |> UI.refute_text(ctx.member.full_name)
 
     attempts(ctx, 3, fn ->
       context = Access.get_context!(goal_id: ctx.goal.id)

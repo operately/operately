@@ -80,7 +80,6 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   step :assert_check_in_feed_item, ctx, %{message: message} do
     ctx
     |> UI.visit(Paths.goal_path(ctx.company, ctx.goal, tab: "activity"))
-    |> UI.sleep(1000)
     |> FeedSteps.assert_goal_checked_in(author: ctx.champion, texts: [message])
     |> UI.visit(Paths.space_path(ctx.company, ctx.space))
     |> FeedSteps.assert_goal_checked_in(
@@ -99,8 +98,6 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   step :assert_check_in_notifications, ctx do
     ctx
     |> UI.login_as(ctx.reviewer)
-    |> UI.sleep(1000)
-    |> NotificationsSteps.visit_notifications_page()
     |> NotificationsSteps.assert_activity_notification(%{
       author: ctx.champion,
       action: "Submitted a check-in for #{ctx.goal.name}"
@@ -151,7 +148,6 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   step :assert_check_in_acknowledged_in_notifications, ctx do
     ctx
     |> UI.login_as(ctx.champion)
-    |> NotificationsSteps.visit_notifications_page()
     |> NotificationsSteps.assert_activity_notification(%{
       author: ctx.reviewer,
       action: "Acknowledged check-in"
@@ -191,7 +187,6 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   step :assert_check_in_commented_in_notifications, ctx do
     ctx
     |> UI.login_as(ctx.champion)
-    |> NotificationsSteps.visit_notifications_page()
     |> NotificationsSteps.assert_activity_notification(%{
       author: ctx.reviewer,
       action: "Re: goal check-in"

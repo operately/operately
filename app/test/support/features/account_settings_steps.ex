@@ -47,15 +47,9 @@ defmodule Operately.Support.Features.AccountSettingsSteps do
   end
 
   step :open_account_settings, ctx do
-    if Wallaby.Browser.has?(ctx.session, UI.query(testid: "my-account-page")) do
-      UI.find(ctx, UI.query(testid: "my-account-page"), fn el ->
-        UI.click(el, testid: "profile-link")
-      end)
-    else
-      ctx
-      |> UI.click(testid: "account-menu")
-      |> UI.click(testid: "profile-link")
-    end
+    ctx
+    |> UI.click(testid: "account-menu")
+    |> UI.click(testid: "profile-link")
   end
 
   step :change_name, ctx, name do

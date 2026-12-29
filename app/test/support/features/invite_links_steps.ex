@@ -238,11 +238,16 @@ defmodule Operately.Support.Features.InviteLinksSteps do
     UI.visit(ctx, Paths.company_invite_team_path(ctx.company))
   end
 
+  step :log_in_to_invite_team_page, ctx do
+    ctx
+    |> UI.login_as(ctx.creator, redirect_to: Paths.company_invite_team_path(ctx.company))
+    |> UI.assert_has(testid: "invite-team-page")
+  end
+
   step :open_invite_team_page, ctx do
     ctx
     |> UI.visit(Paths.company_invite_team_path(ctx.company))
     |> UI.assert_has(testid: "invite-team-page")
-    |> UI.sleep(500)
   end
 
   step :assert_invite_link_visible, ctx do
@@ -273,12 +278,12 @@ defmodule Operately.Support.Features.InviteLinksSteps do
 
   step :reset_invite_link, ctx do
     ctx
-    |> UI.sleep(500)
     |> UI.assert_has(testid: "invite-people-reset-link")
     |> UI.click(testid: "invite-people-reset-link")
     |> UI.assert_has(testid: "invite-people-reset-confirm")
     |> UI.click_button("Generate new link")
-    |> UI.sleep(500)
+    |> UI.refute_has(testid: "invite-people-reset-confirm")
+    |> UI.refute_has(css: "[data-test-id='invite-people-invite-link'][value='#{ctx.original_url}']")
   end
 
   step :assert_invite_link_token_changed, ctx do

@@ -22,8 +22,9 @@ defmodule Operately.Support.Features.Spaces.MembersAndAccessSteps do
   end
 
   step :assert_inherited_access, ctx do
-    ctx = expand_other_people(ctx)
-    UI.assert_text(ctx, ctx.member.full_name, testid: "other-people-list")
+    ctx
+    |> UI.click(testid: "show-all-other-people")
+    |> UI.assert_text(ctx.member.full_name, testid: "other-people-list")
   end
 
   step :add_member, ctx do
@@ -128,9 +129,7 @@ defmodule Operately.Support.Features.Spaces.MembersAndAccessSteps do
   end
 
   step :assert_no_inherited_access, ctx do
-    ctx = expand_other_people(ctx)
-
-    UI.assert_has(ctx, Query.css("[data-test-id='other-people-list']", text: ctx.member.full_name, count: 0))
+    UI.assert_has(ctx, Query.css("[data-test-id='no-other-people-with-access']", visible: false))
   end
 
   step :remove_member, ctx do
@@ -155,13 +154,5 @@ defmodule Operately.Support.Features.Spaces.MembersAndAccessSteps do
         assert marker_present
       end)
     end)
-  end
-
-  defp expand_other_people(ctx) do
-    if Wallaby.Browser.has?(ctx.session, UI.query(testid: "show-all-other-people")) do
-      UI.click(ctx, testid: "show-all-other-people")
-    else
-      ctx
-    end
   end
 end

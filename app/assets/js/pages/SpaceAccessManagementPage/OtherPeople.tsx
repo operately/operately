@@ -12,8 +12,9 @@ import { useBindedPeopleList } from "./loader";
 export function OtherPeople() {
   const [show, setShow] = React.useState(false);
 
-  const { people, loading } = useBindedPeopleList();
+  const { people, loading, empty } = useBindedPeopleList();
 
+  if (empty) return <span hidden data-test-id="no-other-people-with-access" />;
   if (loading) return null;
   if (!people || people.length === 0) return null;
 
@@ -43,12 +44,16 @@ function Expanded({ people }: { people: People.Person[] }) {
 
 function Condensed({ people, onShowAllClick }: { people: People.Person[]; onShowAllClick: () => void }) {
   const { t } = useTranslation();
-  const message = tn("1 other person has access to this space", "{{count}} other people have access to this space", people.length);
+  const message = tn(
+    "1 other person has access to this space",
+    "{{count}} other people have access to this space",
+    people.length,
+  );
 
   const testId = "show-all-other-people";
   const showAll = (
     <ActionLink onClick={onShowAllClick} testId={testId}>
-        {t("show all")}
+      {t("show all")}
     </ActionLink>
   );
 
