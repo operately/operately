@@ -22,10 +22,20 @@ defmodule Operately.Support.Features.AccountSettingsSteps do
   end
 
   step :save_preferences, ctx do
-    ctx
-    |> UI.click(testid: "submit")
-    |> UI.assert_has(Wallaby.Query.css("[role='status'] .text-callout-success-content", minimum: 1))
-    |> UI.assert_has(css: "button[data-test-id='submit']:not([disabled])")
+    previous = success_toast_ids(ctx)
+    ctx = UI.click(ctx, testid: "submit")
+
+    attempts(ctx, 15, fn ->
+      assert success_toast_ids(ctx) -- previous != [], "Expected a new success notification after saving preferences"
+    end)
+
+    UI.assert_has(ctx, css: "button[data-test-id='submit']:not([disabled])")
+  end
+
+  defp success_toast_ids(ctx) do
+    ctx.session
+    |> Wallaby.Browser.all(Query.css("[role='status'] .text-callout-success-content"))
+    |> Enum.map(& &1.id)
   end
 
   step :assert_person_has_theme, ctx, theme do
