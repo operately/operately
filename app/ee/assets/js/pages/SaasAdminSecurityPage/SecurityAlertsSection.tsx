@@ -5,7 +5,7 @@ import { Forms, PageSection, PrimaryButton, SecondaryButton, SwitchToggle } from
 
 import type { GetSecurityAlertSettingsResult } from "@/ee/admin_api";
 import { useSendTestSecurityAlert, useUpdateSecurityAlertSettings } from "@/ee/models/emailSettingsLifecycle";
-import { StatusMessage } from "./EmailSettingsSection";
+import { StatusMessage } from "@/ee/components/StatusMessage";
 
 interface Draft {
   original: GetSecurityAlertSettingsResult;
