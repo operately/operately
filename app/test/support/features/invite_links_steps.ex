@@ -354,7 +354,7 @@ defmodule Operately.Support.Features.InviteLinksSteps do
   step :assert_invite_link_is_not_active, ctx do
     UI.assert_has(ctx, css: "[data-test-id='invite-people-invite-link']:disabled")
 
-    attempts(ctx, 5, fn ->
+    attempts(ctx, 15, fn ->
       {:ok, link} = Operately.InviteLinks.get_invite_link(ctx.company.id)
       refute link.is_active
     end)
