@@ -126,8 +126,19 @@ it("loads inherited people and updates member filtering without hiding cached pe
     queryClient.setQueryData(key, { space: { ...cachedSpace, members: people } });
   });
   await waitFor(() => expect(result.current.people).toEqual([]));
+  expect(result.current.empty).toBe(true);
+  jest.mocked(axios.get).mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    }),
+  );
   act(() => {
-    queryClient.setQueryData(key, { space: { ...cachedSpace, members: [] } });
+    refreshing = queryClient.invalidateQueries({ queryKey: key });
+  });
+  await waitFor(() => expect(result.current.empty).toBe(false));
+  await act(async () => {
+    finish({ data: { space: { ...space, members: [] } } });
+    await refreshing;
   });
   await waitFor(() => expect(result.current.people?.map((p) => p.id)).toEqual(["person1", "person2"]));
 });
@@ -139,4 +150,5 @@ it.each(["missing", "failed"])("handles a %s bound-people response safely", asyn
   const { result } = renderHook(useBindedPeopleList, { initialProps: undefined, wrapper });
   await waitFor(() => expect(result.current.loading).toBe(false));
   expect(result.current.people).toEqual([]);
+  expect(result.current.empty).toBe(false);
 });

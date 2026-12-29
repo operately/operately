@@ -11,8 +11,9 @@ import { useBindedPeopleList } from "./loader";
 export function OtherPeople() {
   const [show, setShow] = React.useState(false);
 
-  const { people, loading } = useBindedPeopleList();
+  const { people, loading, empty } = useBindedPeopleList();
 
+  if (empty) return <span hidden data-test-id="no-other-people-with-access" />;
   if (loading) return null;
   if (!people || people.length === 0) return null;
 

@@ -7,19 +7,15 @@ defmodule Operately.Features.InviteLinksTest do
   setup ctx, do: Steps.setup(ctx)
 
   describe "managing invite links" do
-    setup ctx do
-      UI.login_as(ctx, ctx.creator)
-    end
-
     feature "copy invite link from the invite page", ctx do
       ctx
-      |> Steps.open_invite_team_page()
+      |> Steps.log_in_to_invite_team_page()
       |> Steps.assert_invite_link_visible()
     end
 
     feature "disable the invite link", ctx do
       ctx
-      |> Steps.open_invite_team_page()
+      |> Steps.log_in_to_invite_team_page()
       |> Steps.assert_invite_link_is_active()
       |> Steps.disable_invite_link()
       |> Steps.assert_invite_link_is_not_active()
@@ -27,7 +23,7 @@ defmodule Operately.Features.InviteLinksTest do
 
     feature "generating a new invite link", ctx do
       ctx
-      |> Steps.open_invite_team_page()
+      |> Steps.log_in_to_invite_team_page()
       |> Steps.assert_invite_link_is_active()
       |> Steps.capture_current_invite_token()
       |> Steps.assert_invite_link_on_page()
@@ -38,7 +34,7 @@ defmodule Operately.Features.InviteLinksTest do
 
     feature "limiting which email domains can use the invite link", ctx do
       ctx
-      |> Steps.open_invite_team_page()
+      |> Steps.log_in_to_invite_team_page()
       |> Steps.enable_domain_restrictions()
       |> Steps.set_allowed_domains("operately.com, example.org")
       |> Steps.assert_allowed_domains(["operately.com", "example.org"])
@@ -49,7 +45,7 @@ defmodule Operately.Features.InviteLinksTest do
 
       ctx
       |> Steps.given_restricted_invite_link(["existing.example"])
-      |> Steps.open_invite_team_page()
+      |> Steps.log_in_to_invite_team_page()
       |> Steps.set_allowed_domains_on_blur(address)
       |> Steps.assert_domain_error()
       |> Steps.assert_domain_input(address)
@@ -63,7 +59,7 @@ defmodule Operately.Features.InviteLinksTest do
     feature "switching to anyone with the link discards a rejected domain edit", ctx do
       ctx
       |> Steps.given_restricted_invite_link(["existing.example"])
-      |> Steps.open_invite_team_page()
+      |> Steps.log_in_to_invite_team_page()
       |> Steps.set_allowed_domains("invite-manager@example.com")
       |> Steps.assert_domain_error()
       |> Steps.disable_domain_restrictions()

@@ -48,6 +48,7 @@ defmodule Operately.Support.Features.UI do
 
   defdelegate logout(state), to: Operately.Support.Features.UI.UserSession
   defdelegate login_as(state, person), to: Operately.Support.Features.UI.UserSession
+  defdelegate login_as(state, person, opts), to: Operately.Support.Features.UI.UserSession
 
   def get_account() do
     Operately.People.Account
