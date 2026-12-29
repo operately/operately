@@ -247,7 +247,7 @@ test.up:
 	$(MAKE) test.seed.env
 	@for i in 1 2 3; do \
 		echo "Attempt $$i: Starting devenv..."; \
-		if ./devenv up; then \
+		if ./devenv up $(TEST_SERVICES); then \
 			echo "devenv up succeeded on attempt $$i"; \
 			break; \
 		else \
