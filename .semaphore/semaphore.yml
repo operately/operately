@@ -135,12 +135,19 @@ blocks:
           - checkout
       jobs:
         - name: Prepare Test Manifests
+          # Schedule the planner ahead of its shards when runners are scarce.
+          priority:
+            - value: 61
+              when: "branch = 'main'"
+            - value: 51
+              when: true
           commands:
             - artifact pull project ci/test-timings-v1.json -d /tmp/test-timings-v1.json --force
             - make test.manifests.prepare TEST_TIMINGS_INPUT=/tmp/test-timings-v1.json
             # Publish the validated split in one upload so shards cannot pull a partial directory.
             - tar -czf test-manifests.tar.gz test-manifests
-            - artifact push workflow test-manifests.tar.gz
+            # On a rerun, reuse the original split if shards could already have read it.
+            - artifact push workflow test-manifests.tar.gz || artifact pull workflow test-manifests.tar.gz --force
 
   - name: Sharded App Tests
     run:
