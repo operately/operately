@@ -12,6 +12,7 @@ defmodule OperatelyWeb.Api.External do
   plug(OperatelyWeb.Api.Plugs.EnforceTokenAccessMode)
 
   use_types(OperatelyWeb.Api.Types)
+  use_types(OperatelyWeb.Api.Types.Scalars)
 
   import OperatelyWeb.Api
 

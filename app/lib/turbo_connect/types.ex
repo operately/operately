@@ -212,7 +212,13 @@ defmodule TurboConnect.Types do
   end
 
   defp expand_module(mod, env) do
-    expanded = Macro.expand(mod, env)
+    # Object aliases are stored as names. Their modules are only consulted at
+    # runtime by __objects__/0, so expanding them should not add a compile edge.
+    expanded =
+      case mod do
+        {:__aliases__, _, _} -> Macro.expand(mod, %{env | function: {:__objects__, 0}})
+        _ -> Macro.expand(mod, env)
+      end
 
     unless is_atom(expanded) and not is_nil(expanded) do
       raise ArgumentError, "object for: expected a module, got: #{Macro.to_string(mod)}"

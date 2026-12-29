@@ -23,13 +23,13 @@ defmodule Operately.CompanyTransfers.Export.Relational.SchemaSnapshot do
         }
 
   def load do
-    tables = Graph.get_tables()
+    %{tables: tables, columns: columns, foreign_keys: foreign_keys} = Graph.load_schema()
 
     %__MODULE__{
       tables: tables,
-      columns: Map.new(tables, &{&1, Graph.get_columns(&1)}),
-      foreign_keys: Map.new(tables, &{&1, Graph.get_foreign_keys(&1)}),
-      reverse_foreign_keys: build_reverse_foreign_keys(tables),
+      columns: columns,
+      foreign_keys: Map.new(tables, &{&1, Map.get(foreign_keys, &1, [])}),
+      reverse_foreign_keys: build_reverse_foreign_keys(tables, foreign_keys),
       classifications: Map.new(tables, &{&1, Discovery.classify_table(&1)})
     }
   end
@@ -40,9 +40,9 @@ defmodule Operately.CompanyTransfers.Export.Relational.SchemaSnapshot do
     |> Enum.map(&elem(&1, 0))
   end
 
-  defp build_reverse_foreign_keys(tables) do
+  defp build_reverse_foreign_keys(tables, foreign_keys) do
     Enum.reduce(tables, %{}, fn table, acc ->
-      Enum.reduce(Graph.get_foreign_keys(table), acc, fn fk, fk_acc ->
+      Enum.reduce(Map.get(foreign_keys, table, []), acc, fn fk, fk_acc ->
         reverse_fk = %{
           table: table,
           column: fk.column,
