@@ -20,7 +20,7 @@ Update these locations together; adding a PO directory alone does not enable a l
 | [Frontend registry](../../../../app/assets/js/i18n/languages.ts) | Update both `SUPPORTED_LANGUAGES` and `isSupportedLanguage`; the guard currently lists languages explicitly. |
 | [Frontend resources](../../../../app/assets/js/i18n.ts) | Import the generated JSON, include `FORMAT_MESSAGES`, and register the bundle in both initialization and the already-initialized branch. Generate the file in step 3. |
 | [Profile selector](../../../../turboui/src/ProfileEditPage/index.tsx) | Extend `ProfileEditPage.Language` and `LANGUAGE_OPTIONS`, using the language's own name and a stable test ID. |
-| [API types](../../../../app/lib/operately_web/api/types.ex) | The `:language` enum uses `Languages.api_values()`. Regenerate app and TurboUI types; do not hand-edit generated unions. |
+| [API types](../../../../app/lib/operately_web/api/types/scalars.ex) | The `:language` enum uses `Languages.api_values()`. Regenerate app and TurboUI types; do not hand-edit generated unions. |
 | [Test catalog helper](../../../../app/assets/js/__tests__/i18n.ts) | Include the new bundle when saving/restoring resources between tests that substitute translations. |
 
 Search for assumptions tied to existing languages, including tests and third-party widgets. The current locale helper handles language and optional region tags; script/variant tags may need an explicit extension and tests. Do not assume all tags or plural systems work merely because a registry entry exists.
