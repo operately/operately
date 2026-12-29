@@ -22,6 +22,7 @@ defmodule Operately.I18n.Converter do
     locale = Locale.to_bcp47(locale)
 
     messages
+    |> Enum.reject(&(&1.extracted_comments == ["elixir"]))
     |> Enum.flat_map(&entries(&1, locale))
     |> Map.new()
   end

@@ -33,17 +33,22 @@ defmodule Operately.I18n.TranslationCheck do
 
       message
       |> missing_forms(translation, plural_indexes)
-      |> Enum.map(&"#{language} #{describe(message)}: #{&1}; fill the PO entry and run make gen.i18n")
+      |> Enum.map(&"#{language} #{describe(message)}: #{&1}; update the PO entry and run make gen.i18n")
     end)
   end
 
   defp missing_forms(_message, nil, _indexes), do: ["missing translation"]
 
   defp missing_forms(message, translation, indexes) do
-    if "fuzzy" in List.flatten(translation.flags) do
-      ["fuzzy translation; resolve it and remove the fuzzy flag"]
-    else
-      check_forms(message, translation, indexes)
+    cond do
+      "frontend" in message.extracted_comments and translation.extracted_comments == ["elixir"] ->
+        ["frontend message is marked as Elixir-only"]
+
+      "fuzzy" in List.flatten(translation.flags) ->
+        ["fuzzy translation; resolve it and remove the fuzzy flag"]
+
+      true ->
+        check_forms(message, translation, indexes)
     end
   end
 

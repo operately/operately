@@ -109,7 +109,7 @@ defmodule Operately.I18n.ElixirExtractor do
       msgid: msgid,
       msgctxt: msgctxt,
       references: [reference(path, meta)],
-      extracted_comments: ["elixir"]
+      extracted_comments: [runtime(path)]
     }
   end
 
@@ -119,9 +119,13 @@ defmodule Operately.I18n.ElixirExtractor do
       msgid_plural: msgid_plural,
       msgctxt: msgctxt,
       references: [reference(path, meta)],
-      extracted_comments: ["elixir"]
+      extracted_comments: [runtime(path)]
     }
   end
+
+  # The desktop launcher uses EEx syntax but renders from the English JSON catalog.
+  defp runtime("../desktop/launcher/" <> _), do: "frontend"
+  defp runtime(_), do: "elixir"
 
   defp reference(path, meta) do
     {path, Keyword.get(meta, :line, 1)}
