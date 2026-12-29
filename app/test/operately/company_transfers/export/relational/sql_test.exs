@@ -31,6 +31,34 @@ defmodule Operately.CompanyTransfers.Export.Relational.SqlTest do
       rows = Repo.query!(query, [Ecto.UUID.dump!(ctx.company.id)]).rows
 
       assert Enum.sort(Enum.map(rows, &hd/1)) == [1, 2, 3]
+
+      # A single join to the shared parent must not duplicate its children.
+      Repo.query!("CREATE TEMP TABLE export_children (id int, link_id int) ON COMMIT DROP")
+      Repo.query!("INSERT INTO export_children VALUES (1, 3)")
+      link = %{to_table: "export_links", column: "link_id", references_column: "id"}
+      children = Sql.ownership_query("export_children", Enum.map(paths, &[link | &1]))
+      assert Repo.query!(children, [Ecto.UUID.dump!(ctx.company.id)]).rows == [[1, 3]]
+    end
+
+    test "only follows the space's default hub when the path has not already visited hubs", ctx do
+      company_id = Ecto.UUID.dump!(ctx.company.id)
+      Repo.query!("CREATE TEMP TABLE export_spaces (id int, company_id uuid, default_hub_id int) ON COMMIT DROP")
+      Repo.query!("CREATE TEMP TABLE export_hubs (id int, company_id uuid, space_id int) ON COMMIT DROP")
+      Repo.query!("CREATE TEMP TABLE export_links (id int, space_id int, hub_id int) ON COMMIT DROP")
+      Repo.query!("INSERT INTO export_spaces VALUES (1, NULL, 1)")
+      Repo.query!("INSERT INTO export_hubs VALUES (1, $1, NULL), (2, NULL, 1)", [company_id])
+      Repo.query!("INSERT INTO export_links VALUES (1, 1, NULL), (2, NULL, 2)")
+
+      space = %{to_table: "export_spaces", column: "space_id", references_column: "id"}
+      hub = %{to_table: "export_hubs", column: "hub_id", references_column: "id"}
+      company = %{to_table: "companies", column: "company_id", references_column: "id"}
+
+      # Only the direct space path can visit its default hub. Going through
+      # hub 2 first would repeat the hubs table, which OwnershipPaths excludes.
+      paths = [[space, company], [space, %{hub | column: "default_hub_id"}, company], [hub, company], [hub, space, company]]
+      query = Sql.ownership_query("export_links", paths)
+
+      assert Repo.query!(query, [company_id]).rows == [[1, 1, nil]]
     end
 
     test "raises when the table identifier is unsafe" do
