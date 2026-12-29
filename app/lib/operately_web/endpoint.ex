@@ -31,14 +31,11 @@ defmodule OperatelyWeb.Endpoint do
 
   socket "/api/v2/subscriptions", OperatelyWeb.ApiSocket, websocket: true, longpoll: false
 
-  # Serve at "/" the static files from "priv/static" directory.
-  #
-  # You should set gzip to true if you are running phx.digest
-  # when deploying your static files in production.
+  # Release builds run phx.digest to precompress static assets.
   plug Plug.Static,
     at: "/",
     from: :operately,
-    gzip: false,
+    gzip: Application.compile_env(:operately, :app_env) == :prod,
     only: OperatelyWeb.static_paths()
 
   # Code reloading can be explicitly enabled under the
