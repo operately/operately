@@ -21,20 +21,6 @@ defmodule Operately.Env do
     ArgumentError -> raise ArgumentError, "#{name} must be an integer"
   end
 
-  def positive_integer!(name, default) do
-    case Integer.parse(System.get_env(name, to_string(default))) do
-      {value, ""} when value > 0 -> value
-      _ -> raise "#{name} must be a positive integer"
-    end
-  end
-
-  def rate_limit!(name, default, opts \\ []) do
-    opts
-    |> Map.new()
-    |> Map.put_new(:period_seconds, 60)
-    |> Map.put(:limit, positive_integer!(name, default))
-  end
-
   def ip_list!(name) do
     System.get_env(name, "")
     |> String.split(",", trim: true)

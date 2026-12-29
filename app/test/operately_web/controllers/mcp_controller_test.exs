@@ -40,9 +40,7 @@ defmodule OperatelyWeb.McpControllerTest do
   end
 
   test "OAuth, MCP and web requests share the account limit and a denied refresh can be retried", ctx do
-    previous = Application.fetch_env!(:operately, :account_rate_limit)
-    Application.put_env(:operately, :account_rate_limit, %{previous | limit: 5})
-    on_exit(fn -> Application.put_env(:operately, :account_rate_limit, previous) end)
+    Operately.Support.SecurityLimits.override(requests_per_account: 5)
 
     # Consent GET, consent POST and code exchange use the first three requests.
     tokens = authorize_and_issue_tokens(ctx.account, ctx.company, ctx.client)

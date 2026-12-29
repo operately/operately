@@ -5,9 +5,7 @@ defmodule Operately.RuntimeConfigTest do
     POSTHOG_API_KEY OPERATELY_ANALYTICS_ENABLED OPERATELY_ANALYTICS_TOKEN OPERATELY_ANALYTICS_HOST
     OPERATELY_ANALYTICS_COOKIE_DOMAIN OPERATELY_HOST OPERATELY_URL_SCHEME OPERATELY_URL_PORT
     PORT DATABASE_URL SECRET_KEY_BASE CERT_AUTO_RENEW DB_TIMEOUT
-    OPERATELY_IP_RATE_LIMIT_PER_MINUTE OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE
-    OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES
-    OPERATELY_INTERNAL_NETWORK_BLOCK_LIMIT_PER_5_MINUTES OPERATELY_TRUSTED_PROXIES
+    OPERATELY_TRUSTED_PROXIES
   )
 
   setup do
@@ -22,51 +20,15 @@ defmodule Operately.RuntimeConfigTest do
     end)
   end
 
-  test "rate limits keep the higher IP allowance for tests" do
-    config = runtime_config()
-    assert config[:endpoint_ip_rate_limit] == %{limit: 100_000, period_seconds: 60, keys: [:ip]}
-    assert runtime_config(:dev)[:endpoint_ip_rate_limit].limit == 1_200
-    assert config[:account_rate_limit] == %{limit: 300, period_seconds: 60}
-    assert config[:distinct_failure_limit] == %{limit: 50, period_seconds: 60}
-    assert config[:admin_denial_limit] == %{limit: 3, period_seconds: 300}
-    assert config[:internal_network_block_limit] == %{limit: 2, period_seconds: 300}
-    assert config[:trusted_proxies] == []
+  test "trusted proxy addresses are normalized" do
+    assert runtime_config()[:trusted_proxies] == []
+    System.put_env("OPERATELY_TRUSTED_PROXIES", "::ffff:10.0.0.1, ::1")
+    assert runtime_config()[:trusted_proxies] == [{10, 0, 0, 1}, {0, 0, 0, 0, 0, 0, 0, 1}]
   end
 
-  test "rate limit overrides preserve the IP key and normalize trusted proxies" do
-    System.put_env(%{
-      "OPERATELY_IP_RATE_LIMIT_PER_MINUTE" => "500",
-      "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE" => "100",
-      "OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE" => "25",
-      "OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES" => "1",
-      "OPERATELY_INTERNAL_NETWORK_BLOCK_LIMIT_PER_5_MINUTES" => "4",
-      "OPERATELY_TRUSTED_PROXIES" => "::ffff:10.0.0.1, ::1"
-    })
-
-    config = runtime_config()
-    assert config[:endpoint_ip_rate_limit] == %{limit: 500, period_seconds: 60, keys: [:ip]}
-    assert config[:account_rate_limit] == %{limit: 100, period_seconds: 60}
-    assert config[:distinct_failure_limit] == %{limit: 25, period_seconds: 60}
-    assert config[:admin_denial_limit] == %{limit: 1, period_seconds: 300}
-    assert config[:internal_network_block_limit] == %{limit: 4, period_seconds: 300}
-    assert config[:trusted_proxies] == [{10, 0, 0, 1}, {0, 0, 0, 0, 0, 0, 0, 1}]
-  end
-
-  test "invalid rate limits and proxy addresses identify the setting at startup" do
-    invalid_settings = %{
-      "OPERATELY_IP_RATE_LIMIT_PER_MINUTE" => "0",
-      "OPERATELY_ACCOUNT_RATE_LIMIT_PER_MINUTE" => "10s",
-      "OPERATELY_DISTINCT_FAILURE_LIMIT_PER_MINUTE" => "-1",
-      "OPERATELY_ADMIN_DENIAL_LIMIT_PER_5_MINUTES" => "0",
-      "OPERATELY_INTERNAL_NETWORK_BLOCK_LIMIT_PER_5_MINUTES" => "0",
-      "OPERATELY_TRUSTED_PROXIES" => "10.0.0.1,invalid"
-    }
-
-    for {key, value} <- invalid_settings do
-      System.put_env(key, value)
-      assert_raise RuntimeError, ~r/#{key}/, fn -> runtime_config() end
-      System.delete_env(key)
-    end
+  test "invalid proxy addresses identify the setting at startup" do
+    System.put_env("OPERATELY_TRUSTED_PROXIES", "10.0.0.1,invalid")
+    assert_raise RuntimeError, ~r/OPERATELY_TRUSTED_PROXIES/, fn -> runtime_config() end
   end
 
   test "installations without a PostHog key stay disabled" do
