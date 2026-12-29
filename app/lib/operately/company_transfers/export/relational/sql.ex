@@ -3,7 +3,7 @@ defmodule Operately.CompanyTransfers.Export.Relational.Sql do
   Low-level SQL helpers used by relational export.
 
   Public functions:
-  - `ownership_path_query/2` builds the company-ownership query for a table/path pair
+  - `ownership_query/2` selects rows reachable through any company ownership path
   - `fetch_rows_by_column!/4` fetches rows by a specific column and preserves stable ordering
   - `fetch_rows_by_type_and_ids!/6` fetches rows by a type/id pair and preserves stable ordering
   - `fetch_rows_by_json_text_field!/5` fetches rows by a JSON text field and preserves stable ordering
@@ -15,48 +15,54 @@ defmodule Operately.CompanyTransfers.Export.Relational.Sql do
   @identifier_regex ~r/^[a-z_][a-z0-9_]*$/i
 
   @doc """
-  Builds the SQL query used to prove that a row belongs to a company.
-
-  `path` is an ordered list of FK edges from the starting table back toward
-  `companies`, for example:
-
-      [
-        %{from_table: "tasks", to_table: "projects", column: "project_id", references_column: "id"},
-        %{from_table: "projects", to_table: "companies", column: "company_id", references_column: "id"}
-      ]
+  Selects each row once if any of its foreign-key paths leads to company $1.
+  Paths come from OwnershipPaths.find_paths_to_company/2.
   """
-  def ownership_path_query(table, []) do
+  def ownership_query(table, [_ | _] = paths) do
     validate_identifier!(table, "table")
-    "SELECT t0.* FROM #{quote_identifier(table)} t0 WHERE t0.\"id\" = $1"
+    {query, ctes} = select_owned(table, "*", paths, %{names: %{}, definitions: []})
+
+    case ctes.definitions do
+      [] -> query
+      definitions -> "WITH #{Enum.join(Enum.reverse(definitions), ", ")} #{query}"
+    end
   end
 
-  def ownership_path_query(table, path) do
-    validate_identifier!(table, "table")
-    path = Enum.map(path, &normalize_path_edge!/1)
+  # An empty path ends at the companies table.
+  defp select_owned(table, projection, [[]], ctes) do
+    {~s(SELECT t.#{projection} FROM #{quote_identifier(table)} t WHERE t."id" = $1), ctes}
+  end
 
-    # `t0` is always the exported table. Each edge in `path` adds one parent join.
-    {joins, final_alias} =
-      Enum.with_index(path, 1)
-      |> Enum.reduce({[], "t0"}, fn {edge, index}, {join_acc, current_alias} ->
-        next_alias = "t#{index}"
-
-        # Join from the current table alias to the next parent table in the ownership path.
-        join =
-          "JOIN #{quote_identifier(edge.to_table)} #{next_alias} ON " <>
-            "#{current_alias}.#{quote_identifier(edge.column)} = #{next_alias}.#{quote_identifier(edge.references_column)}"
-
-        {join_acc ++ [join], next_alias}
+  defp select_owned(table, projection, paths, ctes) do
+    # Follow each outgoing foreign key once, even when it starts many paths.
+    # UNION keeps a row reached through multiple keys only once.
+    {queries, ctes} =
+      paths
+      |> Enum.group_by(&hd/1, &tl/1)
+      |> Enum.map_reduce(ctes, fn {edge, remaining_paths}, ctes ->
+        edge = normalize_path_edge!(edge)
+        {parent, ctes} = owned_keys(edge, remaining_paths, ctes)
+        {"SELECT t.#{projection} FROM #{quote_identifier(table)} t JOIN #{parent} p ON t.#{quote_identifier(edge.column)} = p.key", ctes}
       end)
 
-    [
-      "SELECT t0.*",
-      "FROM #{quote_identifier(table)} t0",
-      Enum.join(joins, " "),
-      # The last joined alias must be the owning company row we are exporting.
-      "WHERE #{final_alias}.\"id\" = $1"
-    ]
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.join(" ")
+    {Enum.join(queries, " UNION "), ctes}
+  end
+
+  # Cycle prevention can leave different paths to the company for the same
+  # parent. Only share a key set when the remaining paths also match.
+  defp owned_keys(edge, paths, ctes) do
+    key = {edge.to_table, edge.references_column, paths}
+
+    case Map.fetch(ctes.names, key) do
+      {:ok, name} ->
+        {name, ctes}
+
+      :error ->
+        {query, ctes} = select_owned(edge.to_table, quote_identifier(edge.references_column), paths, ctes)
+        name = "owned_keys_#{map_size(ctes.names)}"
+        definition = "#{name}(key) AS (#{query})"
+        {name, %{names: Map.put(ctes.names, key, name), definitions: [definition | ctes.definitions]}}
+    end
   end
 
   @doc """
