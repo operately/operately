@@ -5,7 +5,12 @@ defmodule Operately.Blobs.AttachmentsTest do
   alias Operately.Blobs.Attachment
   alias Operately.Operations.ProjectDescriptionUpdating
 
-  setup do
+  setup :setup_project
+
+  # A sandboxed company can block the unboxed insert if both pick the same short ID.
+  defp setup_project(%{unboxed: true}), do: :ok
+
+  defp setup_project(_ctx) do
     Factory.setup(%{})
     |> Factory.add_space(:space)
     |> Factory.add_project(:project, :space)
@@ -77,52 +82,70 @@ defmodule Operately.Blobs.AttachmentsTest do
     refute Repo.get_by(Attachment, blob_id: blob.id)
   end
 
+  @tag :unboxed
   test "only one writer can claim the same upload" do
     Sandbox.unboxed_run(Repo, fn ->
-      ctx = Factory.setup(%{}) |> Factory.add_space(:space) |> Factory.add_project(:first, :space) |> Factory.add_project(:second, :space) |> Factory.add_blob(:upload)
+      ctx = committed_projects()
+      {:ok, blob} = Operately.Blobs.finalize_upload(ctx.upload)
+      parent = self()
 
-      try do
-        {:ok, blob} = Operately.Blobs.finalize_upload(ctx.upload)
-        parent = self()
+      first =
+        Task.async(fn ->
+          Sandbox.unboxed_run(Repo, fn ->
+            Repo.transaction(fn ->
+              assert {:ok, _} = edit(ctx.creator, ctx.first, [blob])
+              send(parent, :claimed)
 
-        first =
-          Task.async(fn ->
-            Sandbox.unboxed_run(Repo, fn ->
-              Repo.transaction(fn ->
-                assert {:ok, _} = edit(ctx.creator, ctx.first, [blob])
-                send(parent, :claimed)
-
-                receive do
-                  :commit -> :done
-                after
-                  5_000 -> Repo.rollback(:timeout)
-                end
-              end)
+              receive do
+                :commit -> :done
+              after
+                5_000 -> Repo.rollback(:timeout)
+              end
             end)
           end)
+        end)
 
-        assert_receive :claimed, 2_000
+      assert_receive :claimed, 2_000
 
-        second =
-          Task.async(fn ->
-            Sandbox.unboxed_run(Repo, fn ->
-              send(parent, :claiming)
-              edit(ctx.creator, ctx.second, [blob])
-            end)
+      second =
+        Task.async(fn ->
+          Sandbox.unboxed_run(Repo, fn ->
+            send(parent, :claiming)
+            edit(ctx.creator, ctx.second, [blob])
           end)
+        end)
 
-        assert_receive :claiming, 2_000
-        assert Task.yield(second, 100) == nil
-        send(first.pid, :commit)
-        assert {:ok, :done} = Task.await(first)
-        assert {:error, _} = Task.await(second)
-        assert Repo.get_by!(Attachment, blob_id: blob.id).resource_id == ctx.first.id
-      after
+      assert_receive :claiming, 2_000
+      assert Task.yield(second, 100) == nil
+      send(first.pid, :commit)
+      assert {:ok, :done} = Task.await(first)
+      assert {:error, _} = Task.await(second)
+      assert Repo.get_by!(Attachment, blob_id: blob.id).resource_id == ctx.first.id
+    end)
+  end
+
+  defp committed_projects do
+    {:ok, ctx} =
+      Repo.transaction(fn ->
+        Factory.setup(%{})
+        |> Factory.add_space(:space)
+        |> Factory.add_project(:first, :space)
+        |> Factory.add_project(:second, :space)
+        |> Factory.add_blob(:upload)
+      end)
+
+    on_exit(fn ->
+      Sandbox.unboxed_run(Repo, fn ->
         Repo.delete!(ctx.upload)
         Repo.delete!(ctx.company)
         Repo.delete!(ctx.account)
-      end
+
+        list_ids = [ctx.first.subscription_list_id, ctx.second.subscription_list_id]
+        Repo.delete_all(from s in Operately.Notifications.SubscriptionList, where: s.id in ^list_ids)
+      end)
     end)
+
+    ctx
   end
 
   defp edit(person, project, blobs) do
