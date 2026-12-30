@@ -3,10 +3,8 @@ defmodule Operately.People.EmailChange.Shared do
 
   import Ecto.Query
 
-  alias Operately.People.{Account, EmailChangeRequest}
+  alias Operately.People.{Account, EmailChangeRequest, VerificationCode}
   alias Operately.Repo
-
-  @max_sends_per_hour 10
 
   def with_account_lock(account, action) do
     Repo.transaction(fn ->
@@ -41,14 +39,7 @@ defmodule Operately.People.EmailChange.Shared do
   def retry_after(account, now, opts \\ []) do
     sends = Repo.all(from r in EmailChangeRequest, where: r.account_id == ^account.id and r.sent_at > ^DateTime.add(now, -3600), order_by: [desc: r.sent_at], select: r.sent_at)
 
-    cooldown =
-      case sends do
-        [] -> 0
-        [latest | _] -> 60 - DateTime.diff(now, latest)
-      end
-
-    hourly = if length(sends) >= @max_sends_per_hour, do: 3600 - DateTime.diff(now, Enum.at(sends, @max_sends_per_hour - 1)), else: 0
-    if Keyword.get(opts, :skip_cooldown, false), do: max(0, hourly), else: Enum.max([0, cooldown, hourly])
+    VerificationCode.retry_after(sends, now, opts)
   end
 
   def pending_query(account) do
@@ -83,27 +74,8 @@ defmodule Operately.People.EmailChange.Shared do
     if retry_after(account, now(), opts) > 0, do: {:error, :rate_limited}, else: :ok
   end
 
-  def check_validity(request) do
-    cond do
-      request.attempts >= 5 -> {:error, :too_many_attempts}
-      DateTime.compare(request.expires_at, now()) != :gt -> {:error, :code_expired}
-      true -> :ok
-    end
-  end
-
-  def verify_code(request, code) do
-    normalized = if is_binary(code), do: code |> String.trim() |> String.upcase() |> String.replace(~r/[\s-]/u, ""), else: ""
-    valid = Regex.match?(~r/^[A-Z0-9]{6}$/, normalized) and Plug.Crypto.secure_compare(request.code_hash, :crypto.hash(:sha256, normalized))
-
-    if valid do
-      :ok
-    else
-      attempts = request.attempts + 1
-      request |> Ecto.Changeset.change(attempts: attempts) |> Repo.update!()
-      # Return the error normally so this attempt is committed, not rolled back.
-      {:error, if(attempts >= 5, do: :too_many_attempts, else: :invalid_code)}
-    end
-  end
+  defdelegate check_validity(request), to: VerificationCode
+  defdelegate verify_code(request, code), to: VerificationCode
 
   def now, do: DateTime.utc_now() |> DateTime.truncate(:second)
 end
