@@ -104,8 +104,8 @@ defmodule Operately.InviteLinks.PersonalInvitation do
         lock: "FOR UPDATE"
 
     case Repo.one(query, log: false) do
-      nil -> {:error, :not_pending}
-      {current, person} -> {:ok, current, person}
+      {current, person} when current.invited_email == link.invited_email -> {:ok, current, person}
+      _ -> {:error, :not_pending}
     end
   end
 

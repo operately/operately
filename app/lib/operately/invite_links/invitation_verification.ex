@@ -38,12 +38,17 @@ defmodule Operately.InviteLinks.InvitationVerification do
     end)
   end
 
+  defp with_recipient(%{invited_email: nil}, _action), do: {:error, :not_pending}
+
   defp with_recipient(link, action) do
     Repo.transaction(fn ->
-      with {:ok, link, person} <- PersonalInvitation.lock_pending(link),
-           {:ok, _} <- InviteLinks.validate_personal_invite_link(link),
-           {:ok, account} <- lock_recipient(link, person) do
-        action.(link, person, account)
+      # Match the account-first lock order of personal invite joins and password setup.
+      account = Repo.one(from(a in Account, where: a.email == ^link.invited_email, lock: "FOR UPDATE"), with_deleted: true)
+
+      with {:ok, current, person} <- PersonalInvitation.lock_pending(link),
+           {:ok, _} <- InviteLinks.validate_personal_invite_link(current),
+           :ok <- validate_recipient(current, person, account) do
+        action.(current, person, account)
       end
     end)
     |> case do
@@ -52,9 +57,7 @@ defmodule Operately.InviteLinks.InvitationVerification do
     end
   end
 
-  defp lock_recipient(link, person) do
-    account = Repo.one(from(a in Account, where: a.email == ^link.invited_email, lock: "FOR UPDATE"), with_deleted: true)
-
+  defp validate_recipient(link, person, account) do
     cond do
       not Person.active?(person) or Account.normalize_email(person.email) != link.invited_email ->
         {:error, :recipient_changed}
@@ -63,13 +66,14 @@ defmodule Operately.InviteLinks.InvitationVerification do
         {:error, :recipient_changed}
 
       is_nil(account) ->
-        {:ok, nil}
+        # An account may have been created while we waited for the invitation.
+        if Repo.exists?(from(a in Account, where: a.email == ^link.invited_email), with_deleted: true), do: {:error, :sign_in_required}, else: :ok
 
       Account.deleted?(account) ->
         {:error, :forbidden}
 
       true ->
-        with :ok <- AccountRestrictions.check_access(account), do: {:ok, account}
+        AccountRestrictions.check_access(account)
     end
   end
 

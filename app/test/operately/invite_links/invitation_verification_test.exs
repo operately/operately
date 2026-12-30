@@ -10,7 +10,11 @@ defmodule Operately.InviteLinks.InvitationVerificationTest do
   @email "alice@example.com"
   @password "StrongPassword123!"
 
-  setup ctx do
+  setup :setup_invitation
+
+  defp setup_invitation(%{unboxed: true}), do: :ok
+
+  defp setup_invitation(ctx) do
     on_exit(fn -> SystemSettings.Cache.clear() end)
     ctx = Factory.setup(ctx)
     Map.put(ctx, :link, invite(ctx))
@@ -144,6 +148,11 @@ defmodule Operately.InviteLinks.InvitationVerificationTest do
     assert existing.confirmed_at == account.confirmed_at
   end
 
+  test "the account lookup must match the address on the locked invitation", ctx do
+    stale = %{ctx.link | invited_email: ctx.account.email}
+    assert {:error, :not_pending} = verify(stale, {:signed_in, ctx.account})
+  end
+
   test "a revoked session cannot authorize a join", ctx do
     account = Operately.PeopleFixtures.account_fixture(%{email: @email})
     Repo.update!(change(account, credential_version: Ecto.UUID.generate()))
@@ -186,6 +195,57 @@ defmodule Operately.InviteLinks.InvitationVerificationTest do
     assert {:ok, account} = verify(link, {:google, google_auth("ALICE@example.com", true)})
     assert account.confirmed_at
     assert account.email == @email
+  end
+
+  @tag :unboxed
+  test "a code request waits for the account without holding the invitation and rechecks the token" do
+    alias Ecto.Adapters.SQL.Sandbox
+
+    Sandbox.unboxed_run(Repo, fn ->
+      ctx = Factory.setup(%{}) |> Factory.add_account(:recipient)
+      parent = self()
+
+      try do
+        link = invite(ctx, ctx.recipient.email)
+
+        {:ok, request} =
+          Repo.transact(fn ->
+            {:ok, _} = Repo.Locking.lock_for_update(Repo, ctx.recipient)
+
+            request =
+              Task.async(fn ->
+                Sandbox.unboxed_run(Repo, fn ->
+                  %{rows: [[pid]]} = Repo.query!("SELECT pg_backend_pid()")
+                  send(parent, {:requesting, pid})
+                  InvitationVerification.send_code(link)
+                end)
+              end)
+
+            assert_receive {:requesting, pid}, 5_000
+            assert_waiting_on_account(pid, 100)
+            # The account holder must still be able to acquire the invitation lock.
+            Repo.query!("SET LOCAL lock_timeout = '500ms'")
+            assert {:ok, _} = PersonalInvitation.resend(link)
+            {:ok, request}
+          end)
+
+        assert {:error, :not_pending} = Task.await(request)
+      after
+        Repo.delete!(ctx.company)
+        Repo.delete!(ctx.recipient)
+        Repo.delete!(ctx.account)
+      end
+    end)
+  end
+
+  defp assert_waiting_on_account(pid, attempts) do
+    %{rows: [[blocked]]} = Repo.query!("SELECT pg_backend_pid() = ANY(pg_blocking_pids($1))", [pid])
+
+    unless blocked do
+      assert attempts > 0, "code request did not wait for the account"
+      Process.sleep(10)
+      assert_waiting_on_account(pid, attempts - 1)
+    end
   end
 
   defp invite(ctx, email \\ @email) do
