@@ -8,7 +8,8 @@ blocks:
   - name: Trigger Production Deployment
     dependencies: []
     run:
-      when: "branch = 'main'"
+      # Deploy only from main if changes include files outside the listed docs.
+      when: "branch = 'main' and change_in('/', {default_branch: 'main', exclude: ['/docs', '/specs', '/README.md', '/CONTRIBUTING.md', '/AGENTS.md']})"
     task:
       secrets:
         - name: prod-deployment-vars

@@ -60,8 +60,16 @@ WORKDIR /src
 # to be re-compiled.
 COPY app/config/config.exs app/config/${MIX_ENV}.exs app/config/
 
-# copy turboui files
-COPY turboui/package.json turboui/package-lock.json turboui/tsconfig.json turboui/tsconfig.build.json turboui/
+RUN cd app && mix deps.compile
+
+# Install both dependency trees before source changes invalidate the build.
+# The app links to the local TurboUI package.
+COPY turboui/package.json turboui/package-lock.json turboui/
+RUN --mount=type=cache,target=/root/.npm cd turboui && npm ci --no-audit --no-fund
+COPY app/package.json app/package-lock.json app/
+RUN --mount=type=cache,target=/root/.npm cd app && npm ci --no-audit --no-fund
+
+COPY turboui/tsconfig.json turboui/tsconfig.build.json turboui/
 COPY turboui/src turboui/src
 COPY turboui/styles turboui/styles
 COPY turboui/scripts turboui/scripts
@@ -69,18 +77,21 @@ COPY turboui/tailwind.config.js turboui/
 
 # build turboui assets
 WORKDIR /src/turboui
-RUN npm install
 RUN npm run build
 WORKDIR /src
 
 # copy app files
 COPY app/priv app/priv
 COPY app/assets app/assets
-COPY app/lib app/lib
-COPY app/ee app/ee
-COPY app/package.json app/package-lock.json app/
+COPY app/ee/assets app/ee/assets
 COPY app/tsconfig.json app/
 COPY app/vite.config.mjs app/
+RUN cd app && npm run build:prod
+
+# The injected version changes app/lib on every commit. Tailwind needs this
+# directory, but the Vite build above does not.
+COPY app/lib app/lib
+COPY app/ee/lib app/ee/lib
 COPY app/rel app/rel
 COPY app/config/runtime.exs app/config/
 
@@ -91,12 +102,6 @@ RUN mkdir -p priv/rel/single-host/templates/operately_cmds && \
     cp rel/single-host/templates/operately.eex priv/rel/single-host/templates/ && \
     cp rel/single-host/templates/operately_cmds/*.eex priv/rel/single-host/templates/operately_cmds/
 
-# compile dependencies
-RUN mix deps.compile
-
-# compile app assets
-RUN npm install
-RUN npm run build:prod
 RUN mix assets.deploy
 
 # Compile the release
@@ -107,7 +112,7 @@ RUN mix release
 
 # start a new build stage so that the final image will only contain
 # the compiled release and other runtime necessities
-FROM ${RUNNER_IMAGE}
+FROM ${RUNNER_IMAGE} AS runner
 
 RUN apt-get update -y && apt-get install -y libstdc++6 openssl libncurses5 locales curl ca-certificates \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
