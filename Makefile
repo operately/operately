@@ -77,9 +77,7 @@ dev.build:
 	# Vite, Jest and TypeScript use TurboUI source directly.
 	$(MAKE) turboui.node_modules
 	$(MAKE) dev.db.create
-	$(MAKE) test.db.create
 	$(MAKE) dev.db.migrate
-	$(MAKE) test.db.migrate
 
 dev.server:
 	./devenv bash -c "scripts/kill_vite_servers.sh" # prevent multiple vite servers running
@@ -201,7 +199,6 @@ test.build:
 	$(MAKE) test.app.node_modules
 	$(MAKE) test.turboui.build
 	$(MAKE) test.app.build
-	$(MAKE) test.db.create
 	$(MAKE) test.db.migrate
 
 test.setup.turboui:
@@ -225,7 +222,6 @@ test.setup.unit:
 	$(MAKE) test.up
 	$(MAKE) test.app.elixir.build
 	$(MAKE) test.app.js.build
-	$(MAKE) test.db.create
 	$(MAKE) test.db.migrate
 
 test.setup.ee:
@@ -336,7 +332,7 @@ test.mix.features: test.init
 test.npm: test.init
 	./devenv bash -c "cd app && npx jest $(shell echo $(FILE) | cut -d':' -f1)"
 
-test.db.migrate:
+test.db.migrate: test.db.create
 	./devenv bash -c "cd app && MIX_ENV=test mix ecto.migrate"
 
 test.watch: test.init
@@ -370,7 +366,11 @@ test.tsc.lint.turboui:
 	./devenv bash -c "cd turboui && npx tsc --noEmit -p tsconfig.json"
 
 test.cli.catalog.sync:
+ifeq ($(CI),true)
 	./devenv bash -c 'cd app && MIX_ENV=test mix run --no-compile --no-start -e "Mix.Tasks.Operately.Gen.Api.Catalog.run([])"'
+else
+	$(MAKE) gen.api.catalog
+endif
 	$(MAKE) cli.node_modules
 	./devenv bash -c "cd cli && npm run check:catalog"
 

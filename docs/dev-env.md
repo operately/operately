@@ -68,9 +68,10 @@ To set up the development environment:
 make dev.build
 ```
 
-This command will build the Docker images, install the Elixir and Node
-dependencies, and compile the project, create the databases, and run the
-migrations.
+This command starts the development containers, installs the Elixir and Node
+dependencies, compiles the app, and sets up the development database.
+The first Elixir test run compiles the app for testing and sets up the test
+database, including migrations.
 
 ## 3. Start the Phoenix server
 
