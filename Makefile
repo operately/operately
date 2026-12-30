@@ -112,7 +112,7 @@ STORYBOOK_SUITE ?= all
 
 turboui.test.storybook:
 	$(MAKE) turboui.node_modules
-	./devenv bash -c "cd turboui && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 STORYBOOK_SUITE=$(STORYBOOK_SUITE) npm run test-storybook:ci"
+	./devenv bash -c "cd turboui && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 STORYBOOK_SUITE=$(STORYBOOK_SUITE) STORYBOOK_SHARD=$(STORYBOOK_SHARD) npm run test-storybook:ci"
 
 cli.build:
 	$(MAKE) cli.node_modules
@@ -439,11 +439,21 @@ docker.buildx.setup:
 	docker buildx use $(DOCKER_BUILDX_BUILDER)
 	docker buildx inspect --bootstrap
 
-# Native-arch image for main CI (Blastoff) and local work. Pull :latest first in
-# CI so this reuses cached layers.
+# Native-arch image for local work.
 docker.build:
 	$(MAKE) inject.rel.version
 	docker build -f Dockerfile.prod -t operately/operately:latest -t operately/operately:$(DOCKER_IMAGE_TAG) .
+
+# The release image omits the builder layers. Keep those in a separate registry cache.
+DOCKER_CI_CACHE = type=registry,ref=operately/operately:buildcache-amd64
+ifeq ($(SEMAPHORE_GIT_REF_TYPE):$(SEMAPHORE_GIT_BRANCH),branch:main)
+docker.build.ci: CACHE_EXPORT = --cache-to $(DOCKER_CI_CACHE),mode=max,ignore-error=true
+endif
+
+docker.build.ci: docker.buildx.setup
+	$(MAKE) inject.rel.version
+	docker buildx build --load -f Dockerfile.prod $(DOCKER_IMAGE_TAGS) \
+		--cache-from $(DOCKER_CI_CACHE) $(CACHE_EXPORT) .
 
 docker.push:
 	docker push operately/operately:$(DOCKER_IMAGE_TAG)

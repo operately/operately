@@ -44,10 +44,11 @@ blocks:
 
       jobs:
         - name: Turbo Build and Browser Tests
+          parallelism: 2
           commands:
             - make test.setup.turboui
-            - make turboui.build
-            - make turboui.test.storybook STORYBOOK_SUITE=browser
+            - if [ "$SEMAPHORE_JOB_INDEX" = "1" ]; then make turboui.build; fi
+            - make turboui.test.storybook STORYBOOK_SUITE=browser STORYBOOK_SHARD=$SEMAPHORE_JOB_INDEX/$SEMAPHORE_JOB_COUNT
 
         - name: Turbo Package
           commands:
@@ -60,9 +61,10 @@ blocks:
             - make turboui.test
 
         - name: Turbo Storybook Test
+          parallelism: 2
           commands:
             - make test.setup.turboui
-            - make turboui.test.storybook STORYBOOK_SUITE=stories
+            - make turboui.test.storybook STORYBOOK_SUITE=stories STORYBOOK_SHARD=$SEMAPHORE_JOB_INDEX/$SEMAPHORE_JOB_COUNT
 
       epilogue:
         always:
@@ -236,7 +238,10 @@ blocks:
             - "[ -f cli/testreports/junit.xml ] && test-results publish cli/testreports/junit.xml"
             - ./scripts/publish_retries_report.sh app/testreports/retries.md
 
+  # Keep the same exclusions on the production promotion. Deploy needs the commit's image.
   - name: Docker Build
+    run:
+      when: "change_in('/', {default_branch: 'main', exclude: ['/docs', '/specs', '/README.md', '/CONTRIBUTING.md', '/AGENTS.md']})"
     dependencies: []
     task:
       secrets:
@@ -244,12 +249,10 @@ blocks:
       prologue:
         commands:
           - checkout
-          - cache restore
       jobs:
         - name: "Docker Release"
           commands:
-            - docker pull operately/operately:latest
-            - make docker.build
+            - make docker.build.ci
             - 'if [[ "$SEMAPHORE_GIT_BRANCH" = "main" && "$SEMAPHORE_GIT_REF_TYPE" = "branch" ]]; then make docker.push; else echo "Skipping Docker push"; fi'
 
   - name: Collect Test Timings
@@ -305,7 +308,7 @@ promotions:
   - name: Production Deployment
     pipeline_file: deploy.yml
     auto_promote:
-      when: "result = 'passed' and branch = 'main'"
+      when: "result = 'passed' and branch = 'main' and change_in('/', {default_branch: 'main', exclude: ['/docs', '/specs', '/README.md', '/CONTRIBUTING.md', '/AGENTS.md']})"
 
   - name: Sync API Docs
     pipeline_file: sync_docs.yaml
