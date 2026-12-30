@@ -44,15 +44,25 @@ defmodule Operately.Activities.Preloader do
   def preload(activities, schema) do
     references = Enum.flat_map(activities, fn a -> references(a.id, a.content, schema) end)
 
-    ids = (Enum.map(references, &elem(&1, 3)) ++ changed_assignee_ids(activities, schema)) |> Enum.uniq()
+    ids =
+      references
+      |> Enum.map(&elem(&1, 3))
+      |> Enum.concat(changed_assignee_ids(activities, schema))
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
 
-    query = from r in schema, where: r.id in ^ids
-    opts = [with_deleted: true]
-    records = Repo.all(query, opts) |> Enum.map(fn r -> {r.id, r} end) |> Map.new()
+    case ids do
+      [] ->
+        inject_changed_assignees(activities, schema, %{})
 
-    activities
-    |> inject(references, records)
-    |> inject_changed_assignees(schema, records)
+      ids ->
+        query = from r in schema, where: r.id in ^ids
+        records = Repo.all(query, with_deleted: true) |> Map.new(&{&1.id, &1})
+
+        activities
+        |> inject(references, records)
+        |> inject_changed_assignees(schema, records)
+    end
   end
 
   defp changed_assignee_ids(activities, Person) do
