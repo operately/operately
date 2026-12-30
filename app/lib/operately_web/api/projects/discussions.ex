@@ -11,7 +11,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
     use Gettext, backend: OperatelyWeb.Gettext
 
     inputs do
@@ -75,7 +75,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :project_id, :id
@@ -101,7 +101,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :project_id, :id
@@ -139,7 +139,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :id, :id
@@ -179,7 +179,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Messages
     alias Operately.Messages.Permissions
@@ -213,7 +213,7 @@ defmodule OperatelyWeb.Api.Projects.Discussions do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Messages
     alias Operately.Messages.Permissions

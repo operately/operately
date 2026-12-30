@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.People.GetTaskOrdering do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   outputs do
     field :task_ids, list_of(:string), null: false

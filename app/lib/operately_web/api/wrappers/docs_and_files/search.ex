@@ -8,7 +8,7 @@ defmodule OperatelyWeb.Api.Wrappers.DocsAndFiles.Search do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.ResourceHubs.Search, as: ResourceHubSearch
   alias OperatelyWeb.Api.Wrappers.DocsAndFiles.HubScope

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Notifications.MarkAllAsRead do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   def call(conn, _inputs) do
     Operately.Notifications.mark_all_as_read(me(conn))

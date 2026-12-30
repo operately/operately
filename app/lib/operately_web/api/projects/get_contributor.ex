@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.GetContributor do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.Contributor
   alias OperatelyWeb.Api.Serializer

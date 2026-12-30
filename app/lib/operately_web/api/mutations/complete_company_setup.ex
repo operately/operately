@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Mutations.CompleteCompanySetup do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.Company
   alias Operately.Companies.Permissions

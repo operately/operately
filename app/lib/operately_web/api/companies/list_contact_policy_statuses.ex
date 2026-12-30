@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Companies.ListContactPolicyStatuses do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.{Company, ContactPolicy, Permissions}
   alias OperatelyWeb.Paths

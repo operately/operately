@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.List do
   @moduledoc "Lists tasks for a project, a space, or a board. Space-only requests include direct tasks across all space boards. Optional owner and board selectors must match."
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Tasks.Task
   alias OperatelyWeb.Api.Tasks.BoardScope

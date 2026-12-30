@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Documents.Update do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Document, Permissions}
   alias Operately.Operations.ResourceHubDocumentEditing

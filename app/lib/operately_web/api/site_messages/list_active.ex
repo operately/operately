@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.SiteMessages.ListActive do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Access.Binding
   alias Operately.Companies.Company

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.CreateAdmins do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.{Company, Permissions}
   alias Operately.Operations.CompanyAdminAdding

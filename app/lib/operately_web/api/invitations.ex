@@ -6,7 +6,7 @@ defmodule OperatelyWeb.Api.Invitations do
 
   defmodule GetInviteLinkByToken do
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field(:token, :string)
@@ -26,7 +26,7 @@ defmodule OperatelyWeb.Api.Invitations do
 
   defmodule GetInviteLinkAvailability do
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :token, :string
@@ -141,7 +141,7 @@ defmodule OperatelyWeb.Api.Invitations do
   defmodule JoinCompanyViaInviteLink do
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Billing.EnforceLimits
     alias Operately.Billing.EnforceLimits.LimitError
@@ -196,7 +196,7 @@ defmodule OperatelyWeb.Api.Invitations do
 
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Companies.{Company, Permissions}
 
@@ -275,7 +275,7 @@ defmodule OperatelyWeb.Api.Invitations do
     require Logger
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Companies.{Company, Permissions}
 

@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.CompanyTransfers.CreateImportArtifactBlobs do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field? :files, list_of(:blob_creation_input), null: true

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.GetActivity do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Activities
   alias Operately.Activities.{Activity, Preloader, Permissions}

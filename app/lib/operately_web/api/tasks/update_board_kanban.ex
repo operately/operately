@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.Tasks.UpdateBoardKanban do
   @moduledoc "Updates task status and ordering on a project or space board. Milestone-specific ordering remains separate."
   use TurboConnect.Mutation
   use Gettext, backend: OperatelyWeb.Gettext
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   alias Ecto.Multi
   alias OperatelyWeb.Api.Tasks.BoardMultiSteps, as: Steps
   alias OperatelyWeb.Api.Tasks.SharedMultiSteps, as: TaskSteps

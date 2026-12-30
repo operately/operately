@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.ReorderBoards do
   @moduledoc "Orders the active task boards in a space. Supply every active task board ID exactly once. Requires space edit access."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

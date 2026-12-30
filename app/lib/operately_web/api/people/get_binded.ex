@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.GetBinded do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field :resourse_type, :resource_access_types, null: false

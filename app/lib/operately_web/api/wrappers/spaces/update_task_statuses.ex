@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Wrappers.Spaces.UpdateTaskStatuses do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.Group, as: Space
 

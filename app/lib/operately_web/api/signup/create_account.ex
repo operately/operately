@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Signup.CreateAccount do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.AccountSigningUp
   alias OperatelyWeb.Api.Serializer

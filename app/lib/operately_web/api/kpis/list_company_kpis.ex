@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.Kpis.ListCompanyKpis do
   @moduledoc "Lists visible company KPIs by space and name, with recent readings, active measured goals and explicit company Work Map pins. Counts cover all matching KPIs before pagination."
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Kpis.CompanyIndex
 

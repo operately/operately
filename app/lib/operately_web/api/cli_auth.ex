@@ -3,7 +3,7 @@ defmodule OperatelyWeb.Api.CliAuth do
   defmodule AuthPassword do
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     require Logger
 
@@ -58,7 +58,7 @@ defmodule OperatelyWeb.Api.CliAuth do
   defmodule RequestEmailCode do
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.People.{Account, EmailActivationCode}
 
@@ -101,7 +101,7 @@ defmodule OperatelyWeb.Api.CliAuth do
   defmodule AuthEmailCode do
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Operations.EmailActivationCodeConsuming
     alias Operately.People.EmailActivationCode
@@ -160,7 +160,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule StartGoogle do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.People.CliAuthSession
     alias OperatelyWeb.Paths
@@ -217,7 +217,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule StartGoogleSignup do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.People.CliAuthSession
     alias OperatelyWeb.Paths
@@ -265,7 +265,7 @@ defmodule OperatelyWeb.Api.CliAuth do
   defmodule JoinCompany do
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.People.{Account, CliAuthSession}
 
@@ -351,7 +351,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule Status do
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.People.CliAuthSession
 
@@ -438,7 +438,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule CreateToken do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Operations.CliApiTokenCreating
     alias Operately.People.CliAuthSession
@@ -485,7 +485,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule CheckAccount do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.People.Account
 
@@ -514,7 +514,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule Signup do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Operations.AccountSigningUp
     alias Operately.People.CliAuthSession
@@ -557,7 +557,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule CompanyCreationStatus do
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     outputs do
       field :configured, :boolean, null: false
@@ -570,7 +570,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule SetupCompany do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Operations.CompanyAdding
     alias Operately.People.Account
@@ -632,7 +632,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
   defmodule CreateCompany do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Operations.CompanyAdding
 
@@ -685,7 +685,7 @@ defmodule OperatelyWeb.Api.CliAuth do
   defmodule JoinWithInvite do
     use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Billing.EnforceLimits
     alias Operately.Billing.EnforceLimits.LimitError

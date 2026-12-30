@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.Close do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{Project, Permissions}
   alias Operately.Operations.ProjectClosed

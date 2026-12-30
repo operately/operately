@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.GetWorkMap do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.WorkMaps.GetWorkMapQuery
 

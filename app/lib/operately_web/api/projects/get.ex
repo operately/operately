@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Projects.Get do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.Project
   alias Operately.ResourceHubs.ResourceHub

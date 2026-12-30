@@ -42,7 +42,7 @@ defmodule OperatelyWeb.Api.Projects do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Projects.Project
 
@@ -427,7 +427,7 @@ defmodule OperatelyWeb.Api.Projects do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :project_id, :id, null: false

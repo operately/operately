@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Subscriptions.ReloadComments do
   use TurboConnect.Subscription
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   def join(_name, payload, socket) do
     {:ok, resource_id} = decode_id(payload["resourceId"])

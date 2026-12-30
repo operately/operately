@@ -9,7 +9,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -78,7 +78,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Activities.Notifications.MentionedPeople
 
@@ -146,7 +146,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -205,7 +205,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -265,7 +265,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -298,7 +298,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -374,7 +374,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -411,7 +411,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -454,7 +454,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :type, :task_type, null: false
@@ -549,7 +549,7 @@ defmodule OperatelyWeb.Api.Tasks do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :task_id, :id, null: false
@@ -608,7 +608,7 @@ defmodule OperatelyWeb.Api.Tasks do
   defmodule SharedMultiSteps do
     use Gettext, backend: OperatelyWeb.Gettext
     require Logger
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
     alias Operately.Operations.Notifications
     alias Operately.Notifications.Subscription
     alias Operately.Operations.Notifications.Subscription, as: SubscriptionOps

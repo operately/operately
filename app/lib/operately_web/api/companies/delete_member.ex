@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.DeleteMember do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.{Company, Permissions}
   alias Operately.Operations.CompanyMemberRemoving

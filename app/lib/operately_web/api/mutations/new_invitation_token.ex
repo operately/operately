@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Mutations.NewInvitationToken do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies
   alias Operately.Companies.Permissions

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Documents.Publish do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.Document
   alias Operately.Operations.ResourceHubDocumentPublishing
