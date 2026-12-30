@@ -606,6 +606,8 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
     assert {:ok, task} = Wallaby.Browser.retry(fn -> Task.get(:system, name: title) end)
     UI.assert_has(ctx, Wallaby.Query.css(~s([data-task-row-id="#{Paths.task_id(task)}"]), text: title))
 
+    UI.assert_has(ctx, Wallaby.Query.css("[data-task-row-id]", text: title))
+
     Map.put(ctx, :task, task)
   end
 

@@ -1,6 +1,7 @@
 defmodule Operately.Support.Features.GoalDiscussionsSteps do
   use Operately.FeatureCase
 
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.UI
   alias Operately.Support.Features.FeedSteps
   alias Operately.Support.Features.EmailSteps
@@ -434,16 +435,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
   end
 
   step :leave_comment, ctx, message do
-    ctx
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text(message)
-    |> UI.click(testid: "post-comment")
-    |> UI.sleep(300)
-    |> UI.refute_has(testid: "post-comment")
-    |> then(fn ctx ->
-      comment = last_comment()
-      Map.put(ctx, :comment, comment)
-    end)
+    CommentSteps.post_first(ctx, :message, last_discussion().id, message)
   end
 
   step :delete_comment, ctx, message do
@@ -451,12 +443,10 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.assert_text(message)
     |> UI.click(testid: "comment-options")
     |> UI.click(testid: "delete-comment")
-    |> UI.sleep(300)
   end
 
   step :assert_comment_deleted, ctx do
-    ctx
-    |> UI.refute_has(testid: "comment-#{ctx.comment.id}")
+    CommentSteps.assert_deleted(ctx)
   end
 
   step :assert_comment_feed_posted_after_deletion, ctx do

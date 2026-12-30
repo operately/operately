@@ -1,6 +1,7 @@
 defmodule Operately.Support.Features.DiscussionsSteps do
   use Operately.FeatureCase
 
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.UI
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.EmailSteps
@@ -320,15 +321,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     ctx
     |> UI.login_as(ctx.reader)
     |> UI.visit(Paths.message_path(ctx.company, message))
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text("This is a comment.")
-    |> UI.click(testid: "post-comment")
-    |> UI.sleep(300)
-    |> UI.refute_has(testid: "post-comment")
-    |> then(fn ctx ->
-      comment = last_comment(ctx)
-      Map.put(ctx, :comment, comment)
-    end)
+    |> CommentSteps.post_first(:message, message.id, "This is a comment.")
   end
 
   step :assert_comment_notification_and_email_sent, ctx do
@@ -633,12 +626,10 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.assert_text("This is a comment.")
     |> UI.click(testid: "comment-options")
     |> UI.click(testid: "delete-comment")
-    |> UI.sleep(300)
   end
 
   step :assert_comment_deleted, ctx do
-    ctx
-    |> UI.refute_has(testid: "comment-#{ctx.comment.id}")
+    CommentSteps.assert_deleted(ctx)
   end
 
   step :set_page_reload_marker, ctx do
@@ -682,12 +673,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
   end
 
   step :comment_as_author, ctx do
-    ctx
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text("This is a comment.")
-    |> UI.click(testid: "post-comment")
-    |> UI.refute_has(testid: "post-comment")
-    |> UI.assert_has(css: "div[id][data-test-id^='comment-']")
+    CommentSteps.post_first(ctx, :message, last_message(ctx).id, "This is a comment.")
   end
 
   step :assert_comment_count_on_cached_board, ctx, count do
@@ -775,10 +761,5 @@ defmodule Operately.Support.Features.DiscussionsSteps do
         :timer.sleep(300)
         last_message(ctx, attempts - 1)
     end
-  end
-
-  defp last_comment(ctx) do
-    message = last_message(ctx)
-    Operately.Updates.list_comments(message.id, :message) |> List.last()
   end
 end

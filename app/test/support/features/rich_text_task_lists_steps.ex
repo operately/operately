@@ -78,26 +78,30 @@ defmodule Operately.Support.Features.RichTextTaskListsSteps do
     UI.assert_has(ctx, css: checkbox(label) <> "[disabled][aria-checked='false']")
   end
 
+  step :visit_synced_document, ctx do
+    ref = make_ref()
+    config = {self(), ref, Paths.document_id(ctx.document)}
+    :ok = :telemetry.attach(ref, [:phoenix, :router_dispatch, :stop], &__MODULE__.document_loaded/4, config)
+
+    try do
+      ctx = visit_document(ctx)
+      # Wait for both the initial load and the refresh when live updates join.
+      # Otherwise that refresh can replace the stale checkbox before we toggle it.
+      assert_receive {:document_loaded, ^ref}, 3_000
+      assert_receive {:document_loaded, ^ref}, 3_000
+      ctx
+    after
+      :telemetry.detach(ref)
+    end
+  end
+
+  def document_loaded(_, _, %{conn: conn}, {pid, ref, id}) do
+    if conn.request_path == "/api/v2/documents/get" and conn.status == 200 and conn.query_params["id"] == id do
+      send(pid, {:document_loaded, ref})
+    end
+  end
+
   step :change_document_concurrently, ctx do
-    # The live subscription refreshes the document on join. A write before that
-    # refresh would replace the stale checkbox before the user can toggle it.
-    script = """
-    return performance.getEntriesByType("resource").filter(entry => {
-      const url = new URL(entry.name);
-      return url.pathname === "/api/v2/documents/get" && url.searchParams.get("id") === arguments[0];
-    }).length;
-    """
-
-    assert {:ok, _} =
-             Wallaby.Browser.retry(fn ->
-               Wallaby.Browser.execute_script(ctx.session, script, [Paths.document_id(ctx.document)], fn count -> send(self(), {:document_loads, count}) end)
-
-               receive do
-                 {:document_loads, count} when count >= 2 -> {:ok, count}
-                 {:document_loads, count} -> {:error, count}
-               end
-             end)
-
     ctx.document |> Ecto.Changeset.change(content: content("Updated document item")) |> Repo.update!()
     ctx
   end

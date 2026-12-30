@@ -2,6 +2,7 @@ defmodule Operately.Support.Features.ProjectCheckInsSteps do
   use Operately.FeatureCase
 
   alias Operately.Access.Binding
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.UI
   alias Operately.Support.Features.UI.DateField, as: UIDateField
   alias Operately.Support.Features.FeedSteps
@@ -550,16 +551,7 @@ defmodule Operately.Support.Features.ProjectCheckInsSteps do
   end
 
   step :leave_comment_on_check_in, ctx do
-    ctx
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text("This is a comment.")
-    |> UI.click(testid: "post-comment")
-    |> UI.refute_has(testid: "post-comment")
-    |> UI.sleep(300)
-    |> then(fn ctx ->
-      comment = last_comment(ctx)
-      Map.put(ctx, :comment, comment)
-    end)
+    CommentSteps.post_first(ctx, :project_check_in, ctx.check_in.id, "This is a comment.")
   end
 
   step :assert_comment_on_check_in_received_in_notifications, ctx do
@@ -610,12 +602,10 @@ defmodule Operately.Support.Features.ProjectCheckInsSteps do
     |> UI.assert_text("This is a comment.")
     |> UI.click(testid: "comment-options")
     |> UI.click(testid: "delete-comment")
-    |> UI.sleep(300)
   end
 
   step :assert_comment_deleted, ctx do
-    ctx
-    |> UI.refute_has(testid: "comment-#{ctx.comment.id}")
+    CommentSteps.assert_deleted(ctx)
   end
 
   step :assert_project_check_in_comment_visible_on_feed_after_deletion, ctx do
@@ -709,10 +699,6 @@ defmodule Operately.Support.Features.ProjectCheckInsSteps do
     ctx
     |> UI.assert_text("Success")
     |> UI.assert_text("The comment link has been copied to your clipboard")
-  end
-
-  defp last_comment(ctx) do
-    Operately.Updates.list_comments(ctx.check_in.id, :project_check_in) |> List.last()
   end
 
   defp wait_for_check_in_state(id, expected_state, attempts \\ 10)

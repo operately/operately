@@ -1,11 +1,11 @@
 defmodule Operately.Support.Features.GoalCheckInsSteps do
   use Operately.FeatureCase
 
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.FeedSteps
   alias Operately.Support.Features.EmailSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Access.Binding
-  alias Operately.Updates.Comment
 
   step :setup, ctx do
     ctx
@@ -503,20 +503,7 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   end
 
   step :leave_comment_on_check_in, ctx, message do
-    ctx
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text(message)
-    |> UI.click(testid: "post-comment")
-    |> UI.refute_has(testid: "post-comment")
-
-    assert {:ok, comment} =
-             Wallaby.Browser.retry(fn ->
-               Comment.get(:system, entity_id: ctx.check_in.id, entity_type: :goal_update)
-             end)
-
-    ctx
-    |> UI.assert_has(testid: "comment-#{Paths.comment_id(comment)}")
-    |> Map.put(:comment, comment)
+    CommentSteps.post_first(ctx, :goal_update, ctx.check_in.id, message)
   end
 
   step :delete_comment, ctx, message do
@@ -527,8 +514,7 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   end
 
   step :assert_comment_deleted, ctx do
-    ctx
-    |> UI.refute_has(testid: "comment-#{Paths.comment_id(ctx.comment)}")
+    CommentSteps.assert_deleted(ctx)
   end
 
   step :assert_check_in_comment_visible_on_feed_after_deletion, ctx do

@@ -184,7 +184,7 @@ defmodule Operately.Support.Features.WorkMapSteps do
     ctx
     |> UI.assert_has(testid: "work-map-kpi-#{Paths.kpi_id(ctx.kpi)}")
     |> UI.click(testid: "manage-work-map-pins")
-    |> UI.find([testid: "pin-#{Paths.kpi_id(ctx.kpi)}"], &UI.send_keys(&1, [:enter]))
+    |> UI.click_in_slide_in(testid: "pin-#{Paths.kpi_id(ctx.kpi)}")
     |> UI.assert_has(testid: "unpin-#{Paths.kpi_id(ctx.kpi)}")
     |> assert_saved_kpi_pins([space_id: ctx.space.id], [ctx.kpi.id])
   end

@@ -56,6 +56,30 @@ defmodule Operately.Support.Features.UI do
     |> Operately.Repo.preload(:person)
   end
 
+  # WebDriver can miss a visible button while its panel is still sliding into view.
+  def click_in_slide_in(state, testid: id) do
+    script = """
+    const button = document.querySelector('[data-test-id="' + CSS.escape(arguments[0]) + '"]');
+    const dialog = button?.closest('[role="dialog"]');
+    const panel = dialog?.firstElementChild;
+    return !!panel && panel.getBoundingClientRect().right <= dialog.getBoundingClientRect().right;
+    """
+
+    ref = make_ref()
+
+    case Browser.retry(fn ->
+           Browser.execute_script(state.session, script, [id], fn ready -> send(self(), {ref, ready}) end)
+
+           receive do
+             {^ref, true} -> {:ok, :ready}
+             {^ref, false} -> {:error, :moving}
+           end
+         end) do
+      {:ok, :ready} -> click(state, testid: id)
+      {:error, _} -> raise "Slide-in did not open for #{id}"
+    end
+  end
+
   def click(state, %Wallaby.Query{} = query) do
     click_with_retry(state, query)
   end
