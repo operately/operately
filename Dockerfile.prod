@@ -65,9 +65,9 @@ RUN cd app && mix deps.compile
 # Install both dependency trees before source changes invalidate the build.
 # The app links to the local TurboUI package.
 COPY turboui/package.json turboui/package-lock.json turboui/
-RUN cd turboui && npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm cd turboui && npm ci --no-audit --no-fund
 COPY app/package.json app/package-lock.json app/
-RUN cd app && npm ci --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm cd app && npm ci --no-audit --no-fund
 
 COPY turboui/tsconfig.json turboui/tsconfig.build.json turboui/
 COPY turboui/src turboui/src
@@ -112,7 +112,7 @@ RUN mix release
 
 # start a new build stage so that the final image will only contain
 # the compiled release and other runtime necessities
-FROM ${RUNNER_IMAGE}
+FROM ${RUNNER_IMAGE} AS runner
 
 RUN apt-get update -y && apt-get install -y libstdc++6 openssl libncurses5 locales curl ca-certificates \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*

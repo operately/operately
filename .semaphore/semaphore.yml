@@ -238,7 +238,7 @@ blocks:
             - "[ -f cli/testreports/junit.xml ] && test-results publish cli/testreports/junit.xml"
             - ./scripts/publish_retries_report.sh app/testreports/retries.md
 
-  # Keep the same exclusions on the production promotion. Deploy needs the commit's image.
+  # Keep these exclusions in sync with the production promotion and deploy.yml.
   - name: Docker Build
     run:
       when: "change_in('/', {default_branch: 'main', exclude: ['/docs', '/specs', '/README.md', '/CONTRIBUTING.md', '/AGENTS.md']})"

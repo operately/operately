@@ -450,9 +450,10 @@ ifeq ($(SEMAPHORE_GIT_REF_TYPE):$(SEMAPHORE_GIT_BRANCH),branch:main)
 docker.build.ci: CACHE_EXPORT = --cache-to $(DOCKER_CI_CACHE),mode=max,ignore-error=true
 endif
 
+# Refresh runtime OS packages on each build, even when builder layers are reused.
 docker.build.ci: docker.buildx.setup
 	$(MAKE) inject.rel.version
-	docker buildx build --load -f Dockerfile.prod $(DOCKER_IMAGE_TAGS) \
+	docker buildx build --load --no-cache-filter runner -f Dockerfile.prod $(DOCKER_IMAGE_TAGS) \
 		--cache-from $(DOCKER_CI_CACHE) $(CACHE_EXPORT) .
 
 docker.push:
