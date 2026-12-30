@@ -9,13 +9,14 @@ defmodule Operately.People.Credentials do
   @doc """
   Site-admin recovery after verifying the owner and address outside Operately.
   The replacement password must be delivered privately to the verified owner.
+  Reload the account after suspension. Recovery leaves access restrictions in place.
   """
   def recover_manual_account(%Account{} = admin, %Account{} = account, password) when is_binary(password) do
     result =
       Repo.transact(fn ->
         with {:ok, %{site_admin: true}} <- AccountRestrictions.lock_access(admin),
-             {:ok, %{password_only: true} = current} <- AccountRestrictions.lock_access(account),
-             true <- admin.id != account.id and current.email == account.email,
+             {:ok, %{password_only: true} = current} <- Repo.Locking.lock_for_update(Repo, account),
+             true <- admin.id != account.id and current.email == account.email and current.credential_version == account.credential_version,
              false <- Account.valid_password?(current, password),
              {:ok, %{credential_version: revoked}} <- revoke(current) do
           pending = Operately.People.EmailChange.Shared.pending_query(current)

@@ -66,6 +66,15 @@ defmodule Operately.Operations.AcceptPersonalInvitationTest do
     assert person.id == second.person_id
   end
 
+  test "disabled login methods leave the invitation pending" do
+    link = invite(Factory.setup(%{}), :manual)
+    Application.put_env(:operately, :allow_login_with_google, false)
+    Application.put_env(:operately, :allow_login_with_email, false)
+    assert {:error, :forbidden} = AcceptPersonalInvitation.run(link, google(@email))
+    assert {:error, :forbidden} = AcceptPersonalInvitation.run(link, {:password, @password})
+    assert Repo.reload!(link).is_active
+  end
+
   test "only a matching verified Google identity confirms a manually delivered invitation" do
     link = invite(Factory.setup(%{}), :manual)
     assert {:error, :invalid_identity} = AcceptPersonalInvitation.run(link, google(@email, false))

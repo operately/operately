@@ -49,15 +49,13 @@ defmodule Operately.Operations.AcceptPersonalInvitation do
   defp authenticate(_, _, %Account{}, {:password, _}), do: {:error, :sign_in_required}
 
   defp authenticate(link, person, nil, {:password, password}) do
-    if Application.get_env(:operately, :allow_login_with_email, false) do
+    with :ok <- check_login_enabled(:allow_login_with_email) do
       create_account(link, person, password, link.delivery == :manual)
-    else
-      {:error, :forbidden}
     end
   end
 
   defp authenticate(link, person, account, {:google, %Ueberauth.Auth{provider: :google, strategy: Ueberauth.Strategy.Google} = auth}) do
-    with true <- Application.get_env(:operately, :allow_login_with_google, false),
+    with :ok <- check_login_enabled(:allow_login_with_google),
          %{email: email} when is_binary(email) <- auth.info,
          %{raw_info: %{user: %{"email" => ^email, "email_verified" => verified}}} when verified in [true, "true"] <- auth.extra,
          true <- Account.normalize_email(email) == link.invited_email do
@@ -67,11 +65,16 @@ defmodule Operately.Operations.AcceptPersonalInvitation do
         %Account{} -> {:ok, account}
       end
     else
+      {:error, :forbidden} = error -> error
       _ -> {:error, :invalid_identity}
     end
   end
 
   defp authenticate(_, _, _, _), do: {:error, :invalid_identity}
+
+  defp check_login_enabled(setting) do
+    if Application.get_env(:operately, setting, false), do: :ok, else: {:error, :forbidden}
+  end
 
   defp create_account(link, person, password, password_only) do
     changeset = Account.signup_changeset(%{email: link.invited_email, full_name: person.full_name, password: password})
