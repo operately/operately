@@ -2,6 +2,7 @@ defmodule OperatelyWeb.Api.Queries.GetInvitation do
   use TurboConnect.Query
   use OperatelyWeb.Api.EndpointHelpers
   alias Operately.InviteLinks
+  alias OperatelyWeb.AccountAuth
 
   inputs do
     field :token, :string, null: false
@@ -35,7 +36,7 @@ defmodule OperatelyWeb.Api.Queries.GetInvitation do
   defp action(conn, link) do
     account = Operately.People.get_account_by_email(link.invited_email)
 
-    case OperatelyWeb.PersonalInvitationController.proof(conn, link) do
+    case AccountAuth.PersonalInvitation.proof(conn, link) do
       {:signed_in, session} when session.id == account.id -> "join"
       {:signed_in, _} -> "switch_account"
       {:verified_google, _, _} -> "join"

@@ -23,8 +23,7 @@ defmodule OperatelyWeb.AccountOauthController do
   def store_redirect_in_state(conn, _opts) do
     conn
     |> start_cli_request()
-    |> delete_session(:invitation_google)
-    |> delete_session(:invitation_analytics)
+    |> AccountAuth.PersonalInvitation.clear()
     |> delete_session(:oauth_invite_token)
     |> put_session(:analytics_context, OperatelyWeb.Analytics.context(conn))
     |> maybe_store_redirect(conn.params["redirect_to"])
@@ -62,11 +61,11 @@ defmodule OperatelyWeb.AccountOauthController do
           if cli_auth_session_id do
             CliLoginController.request_approval(conn, cli_auth_session_id, Map.put(account_attrs, :invitation_proof, proof), invite_token)
           else
-            OperatelyWeb.PersonalInvitationController.remember_google(conn, link, proof, account_attrs.analytics_context)
+            AccountAuth.PersonalInvitation.remember_google(conn, link, proof, account_attrs.analytics_context)
           end
         else
           _ when not is_nil(cli_auth_session_id) -> CliLoginController.reject_invitation(conn, cli_auth_session_id)
-          _ -> OperatelyWeb.PersonalInvitationController.retry(conn, link.token)
+          _ -> AccountAuth.PersonalInvitation.retry(conn, link.token)
         end
 
       _ when not is_nil(cli_auth_session_id) ->
