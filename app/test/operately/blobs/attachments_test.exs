@@ -5,7 +5,12 @@ defmodule Operately.Blobs.AttachmentsTest do
   alias Operately.Blobs.Attachment
   alias Operately.Operations.ProjectDescriptionUpdating
 
-  setup do
+  setup :setup_project
+
+  # A sandboxed company can block the unboxed insert if both pick the same short ID.
+  defp setup_project(%{unboxed: true}), do: :ok
+
+  defp setup_project(_ctx) do
     Factory.setup(%{})
     |> Factory.add_space(:space)
     |> Factory.add_project(:project, :space)
@@ -77,9 +82,17 @@ defmodule Operately.Blobs.AttachmentsTest do
     refute Repo.get_by(Attachment, blob_id: blob.id)
   end
 
+  @tag :unboxed
   test "only one writer can claim the same upload" do
     Sandbox.unboxed_run(Repo, fn ->
-      ctx = Factory.setup(%{}) |> Factory.add_space(:space) |> Factory.add_project(:first, :space) |> Factory.add_project(:second, :space) |> Factory.add_blob(:upload)
+      {:ok, ctx} =
+        Repo.transaction(fn ->
+          Factory.setup(%{})
+          |> Factory.add_space(:space)
+          |> Factory.add_project(:first, :space)
+          |> Factory.add_project(:second, :space)
+          |> Factory.add_blob(:upload)
+        end)
 
       try do
         {:ok, blob} = Operately.Blobs.finalize_upload(ctx.upload)
