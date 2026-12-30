@@ -38,11 +38,11 @@ it("prefetches the invitation and observes cache updates without a duplicate mou
   expect(inputs).toEqual({ queryInput: { token: "personal" } });
   jest.mocked(Pages.useLoadedData).mockReturnValue(inputs);
   const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
-  expect(result.current?.member.fullName).toBe("Member");
+  expect(result.current).toMatchObject({ member: { fullName: "Member" } });
   expect(axios.get).toHaveBeenCalledTimes(1);
   jest.mocked(axios.get).mockResolvedValue({ data: { inviteLink, member: { ...member, fullName: "Updated" } } });
   await act(() => queryClient.invalidateQueries({ queryKey: Api.invitations.getInvitationQueryKeyPrefix() }));
-  await waitFor(() => expect(result.current?.member.fullName).toBe("Updated"));
+  await waitFor(() => expect(result.current).toMatchObject({ member: { fullName: "Updated" } }));
 });
 
 it("checks the token again on re-entry so a revoked invitation is not reused", async () => {
@@ -58,9 +58,18 @@ it("redirects without fetching when the token is missing", async () => {
   expect(axios.get).not.toHaveBeenCalled();
 });
 
-it("propagates invitation errors", async () => {
-  jest.mocked(axios.get).mockRejectedValue({ response: { status: 404, data: {} } });
-  await expect(loader(args)).rejects.toMatchObject({ response: { status: 404 } });
+it("shows an invalid invitation without retrying a missing link", async () => {
+  jest.mocked(axios.isAxiosError).mockReturnValueOnce(true);
+  jest.mocked(axios.get).mockRejectedValue({ response: { status: 404 } });
+  jest.mocked(Pages.useLoadedData).mockReturnValue(await loader(args));
+  const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
+  expect(result.current).toBe("invalid");
+  expect(axios.get).toHaveBeenCalledTimes(1);
+});
+
+it("propagates unexpected invitation errors", async () => {
+  jest.mocked(axios.get).mockRejectedValue({ response: { status: 500 } });
+  await expect(loader(args)).rejects.toMatchObject({ response: { status: 500 } });
 });
 
 it("allows the page to unmount its form when login clears the cache before redirecting", async () => {

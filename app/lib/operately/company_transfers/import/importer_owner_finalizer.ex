@@ -60,19 +60,17 @@ defmodule Operately.CompanyTransfers.Import.ImporterOwnerFinalizer do
 
   # The importer may have been awaiting acceptance in the source company.
   defp unlinked_importer(company, account) do
-    if Operately.InviteLinks.PersonalInvitation.enabled?() do
-      email = Account.normalize_email(account.email)
+    email = Account.normalize_email(account.email)
 
-      from(p in Person,
-        where: p.company_id == ^company.id and is_nil(p.account_id),
-        where: fragment("lower(trim(?))", p.email) == ^email,
-        limit: 2
-      )
-      |> Repo.all()
-      |> case do
-        [person] -> person
-        _ -> nil
-      end
+    from(p in Person,
+      where: p.company_id == ^company.id and is_nil(p.account_id),
+      where: fragment("lower(trim(?))", p.email) == ^email,
+      limit: 2
+    )
+    |> Repo.all()
+    |> case do
+      [person] -> person
+      _ -> nil
     end
   end
 

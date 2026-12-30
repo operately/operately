@@ -3,11 +3,15 @@
 <%= spacer() %>
 
 <%= row do %>
-  <%= gettext("You now have access to %{company_name} as an outside collaborator.", company_name: @company.name) %>
+  <%= if @pending do %>
+    <%= gettext("Accept this private invitation to join %{company_name}. The link expires in 24 hours.", company_name: @company.name) %>
+  <% else %>
+    <%= gettext("You now have access to %{company_name} as an outside collaborator.", company_name: @company.name) %>
+  <% end %>
 <% end %>
 
 <%= spacer() %>
 
 <%= row do %>
-  <%= cta_button(@login_url, gettext("Log in to Operately")) %>
+  <%= cta_button(@login_url, if(@pending, do: gettext("Join %{company_name}", company_name: @company.name), else: gettext("Log in to Operately"))) %>
 <% end %>

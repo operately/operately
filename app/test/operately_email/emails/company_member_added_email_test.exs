@@ -41,7 +41,8 @@ defmodule OperatelyEmail.Emails.CompanyMemberAddedEmailTest do
         assert email_addr == person.email
         assert email.html_body =~ "/join?token="
         assert email.text_body =~ "/join?token="
-        assert email.text_body =~ "company member"
+        assert email.text_body =~ "24 hours"
+        refute email.text_body =~ "You now have access"
         true
       end)
     end

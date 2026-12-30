@@ -12,6 +12,7 @@ defmodule OperatelyWeb.Mcp.Tools.Companies.InviteGuestTest do
     person = Repo.get!(Operately.People.Person, ToolConnHelper.decode_id!(id))
     assert person.company_id == ctx.company.id
     assert person.type == :guest
-    assert link.token
+    refute person.account_id
+    refute link.token
   end
 end

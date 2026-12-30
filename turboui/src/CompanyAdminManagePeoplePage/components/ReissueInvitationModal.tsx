@@ -20,7 +20,7 @@ export function ReissueInvitationModal({
   person: CompanyAdminManagePerson | null;
   onClose: () => void;
   onGenerate: () => void;
-  inviteUrl: string;
+  inviteUrl: string | null;
   isGenerated: boolean;
   loading: boolean;
 }) {
@@ -28,16 +28,13 @@ export function ReissueInvitationModal({
   if (!person) return null;
 
   return (
-    <LegacyModal title={translationText(t("Regenerate the invitation URL"))} isOpen={isOpen} onClose={onClose} size="lg">
-      <div>
-        {t("By clicking the button below:")}
-        <ul className="list-disc list-inside mt-2 block">
-          <li>{t("A new invitation URL will be generated for {{name}}.", { name: person.fullName })}</li>
-          <li>{t("The previous URL will no longer be valid.")}</li>
-        </ul>
-      </div>
-
-      {!isGenerated && <NewInvitationButton onClick={onGenerate} loading={loading} />}
+    <LegacyModal title={translationText(t("Reissue Invitation"))} isOpen={isOpen} onClose={onClose} size="lg">
+      {!isGenerated && (
+        <>
+          <div>{t("The previous URL will no longer be valid.")}</div>
+          <NewInvitationButton onClick={onGenerate} loading={loading} />
+        </>
+      )}
       {isGenerated && <InvitationUrl url={inviteUrl} personName={person.fullName} />}
     </LegacyModal>
   );

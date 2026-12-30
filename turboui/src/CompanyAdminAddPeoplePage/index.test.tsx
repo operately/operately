@@ -20,7 +20,9 @@ beforeEach(() => {
 function renderPage(
   state: CompanyAdminAddPeoplePage.PageState,
   memberType: CompanyAdminAddPeoplePage.MemberType,
-  overrides: Partial<Pick<CompanyAdminAddPeoplePage.Props, "formValues" | "formErrors" | "onSubmit">> = {},
+  overrides: Partial<
+    Pick<CompanyAdminAddPeoplePage.Props, "formValues" | "formErrors" | "onSubmit" | "deliveryMode">
+  > = {},
 ) {
   return render(
     <MemoryRouter>
@@ -29,6 +31,7 @@ function renderPage(
         navigationItems={[]}
         state={state}
         memberType={memberType}
+        deliveryMode="email"
         formValues={{ fullName, email: "alex@example.com", title: "Designer" }}
         onFormChange={jest.fn()}
         onSubmit={jest.fn()}
@@ -37,6 +40,22 @@ function renderPage(
     </MemoryRouter>,
   );
 }
+
+it("explains email delivery before inviting a team member", () => {
+  renderPage({ state: "form" }, "team_member");
+  expect(screen.getByText(/Operately will email them a private invitation link/)).toHaveTextContent("24 hours");
+});
+
+it("explains manual delivery before inviting an outside collaborator", () => {
+  renderPage({ state: "form" }, "outside_collaborator", { deliveryMode: "manual" });
+  expect(screen.getByText(/a private invitation link to share with them/)).toHaveTextContent("24 hours");
+});
+
+it("offers a retry when delivery cannot be determined", () => {
+  renderPage({ state: "form" }, "team_member", { deliveryMode: "unavailable" });
+  expect(screen.getByRole("alert")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+});
 
 it("renders field errors beside preserved values and lets short values reach submission", () => {
   const onSubmit = jest.fn();
@@ -60,14 +79,9 @@ it("renders field errors beside preserved values and lets short values reach sub
 });
 
 describe.each<CompanyAdminAddPeoplePage.MemberType>(["team_member", "outside_collaborator"])("%s", (memberType) => {
-  it("explains why an existing user was added without an invitation link", () => {
-    renderPage({ state: "added", fullName, personId: "person-1" }, memberType);
-
-    expect(
-      screen.getByText(
-        `${fullName} already uses Operately. We've added them to ${companyName} and notified them by email.`,
-      ),
-    ).toBeInTheDocument();
+  it("keeps the emailed link private", () => {
+    renderPage({ state: "invited", inviteLink: null, fullName, personId: "person-1" }, memberType);
+    expect(screen.getByText(`${fullName} has been invited by email`)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Copy message" })).not.toBeInTheDocument();
     expect(screen.queryByText(inviteLink)).not.toBeInTheDocument();
   });
@@ -75,13 +89,7 @@ describe.each<CompanyAdminAddPeoplePage.MemberType>(["team_member", "outside_col
   it("shows a ready-to-send message with an alternative to copy only the link", async () => {
     renderPage({ state: "invited", fullName, inviteLink, personId: "person-1" }, memberType);
 
-    expect(
-      screen.getByText(
-        `We've emailed ${fullName} a link to finish setting up their account. You can also share it below.`,
-      ),
-    ).toBeInTheDocument();
-
-    const message = `Hi ${fullName}, I've invited you to join ${companyName} on Operately. Use this link to finish setting up your account: ${inviteLink}`;
+    const message = `Hi ${fullName}, I've invited you to join ${companyName} on Operately. Accept your invitation here: ${inviteLink}`;
     expect(screen.getByText(inviteLink).parentElement).toHaveTextContent(message);
 
     fireEvent.click(screen.getByRole("button", { name: "Copy message" }));
@@ -103,7 +111,7 @@ it("copies the translated invitation with literal names and the original link", 
 
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith(
-        `Olá, ${fullName}! Convidei você para participar da empresa ${companyName} no Operately. Use este link para concluir a configuração da sua conta: ${inviteLink}`,
+        `Olá, ${fullName}! Convidei você para participar da empresa ${companyName} no Operately. Aceite seu convite aqui: ${inviteLink}`,
       ),
     );
   } finally {

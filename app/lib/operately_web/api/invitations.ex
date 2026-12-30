@@ -4,6 +4,23 @@ defmodule OperatelyWeb.Api.Invitations do
   alias Operately.InviteLinks
   alias Operately.People
 
+  defmodule GetDeliveryMode do
+    use TurboConnect.Query
+
+    outputs do
+      field :mode, :string, null: false
+    end
+
+    def call(conn, _inputs) do
+      with {:ok, _company} <- OperatelyWeb.Api.Helpers.CompanyInvitation.authorized_company(conn) do
+        case InviteLinks.InvitationDelivery.mode() do
+          {:ok, mode} -> {:ok, %{mode: Atom.to_string(mode)}}
+          {:error, :delivery_unavailable} -> {:ok, %{mode: "unavailable"}}
+        end
+      end
+    end
+  end
+
   defmodule GetInviteLinkByToken do
     use TurboConnect.Query
     use OperatelyWeb.Api.EndpointHelpers

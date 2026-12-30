@@ -2,6 +2,9 @@ import Config
 
 alias Operately.Env
 
+# A return path can contain the private invitation URL after sign-in.
+config :phoenix, :filter_parameters, ["password", "token", "redirect_to"]
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration

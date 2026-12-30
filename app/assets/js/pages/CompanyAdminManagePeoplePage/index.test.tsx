@@ -2,22 +2,23 @@
 import { act, renderHook } from "@/__tests__/renderHook";
 import { i18n, applyLanguage, setupTestCatalog } from "@/__tests__/i18n";
 import page from "./index";
-import { CompanyAdminManagePeoplePage } from "turboui";
+import { CompanyAdminManagePeoplePage, showErrorToast } from "turboui";
 
 jest.mock("./loader", () => ({
   useLoadedData: () => mockLoadedData,
 }));
 jest.mock("@/contexts/CurrentCompanyContext", () => ({ useMe: () => ({ id: "me" }) }));
 jest.mock("@/routes/paths", () => ({ usePaths: () => mockPaths, includesId: () => true }));
-jest.mock("turboui", () => ({ CompanyAdminManagePeoplePage: jest.fn(() => null) }));
+jest.mock("turboui", () => ({ CompanyAdminManagePeoplePage: jest.fn(() => null), showErrorToast: jest.fn() }));
 jest.mock("@/models/companies", () => ({
   useRemoveCompanyMember: () => ({}),
-  useNewInvitationToken: () => ({}),
+  useNewInvitationToken: () => ({ mutateAsync: mockCreateInvite }),
   useConvertMemberToGuest: () => ({}),
   useUpdateMembersPermissions: () => ({}),
 }));
 jest.mock("@/models/people", () => ({ hasValidInvite: () => true, hasInvitationExpired: () => false }));
 
+const mockCreateInvite = jest.fn();
 const mockPaths = {
   companyAdminPath: () => "/admin",
   invitePeoplePath: () => "/invite",
@@ -94,4 +95,13 @@ it("updates navigation when the language changes while mounted", async () => {
 
   expect(props()?.navigationItems[0]?.label).toBe("Administração da empresa");
   expect(props()?.invitedPeople[0]?.expiresIn).toBe("menos de um minuto");
+});
+
+it("explains a rate-limited resend without reporting that an email was sent", async () => {
+  await applyLanguage("en");
+  mockCreateInvite.mockRejectedValueOnce({ isAxiosError: true, response: { status: 429 } });
+  renderHook(() => null, { initialProps: undefined, wrapper: page.Page });
+  const props = jest.mocked(CompanyAdminManagePeoplePage).mock.calls.at(-1)?.[0];
+  await expect(props?.onReissueInvitation("invitee")).rejects.toMatchObject({ response: { status: 429 } });
+  expect(showErrorToast).toHaveBeenCalledWith("Error", "Too many requests. Try again in a minute.");
 });

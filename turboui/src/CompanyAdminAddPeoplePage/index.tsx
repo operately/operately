@@ -1,5 +1,5 @@
 import React from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 
 import { match } from "ts-pattern";
 import { BillingLimitGuidanceNotice } from "../BillingLimitGuidanceNotice";
@@ -7,15 +7,13 @@ import { PrimaryButton, SecondaryButton } from "../Button";
 import { InviteMemberForm } from "../InviteMemberForm";
 import { Navigation } from "../Page/Navigation";
 import { useHtmlTitle } from "../Page/useHtmlTitle";
-import { AddedContent } from "./components/AddedContent";
 import { InvitedContent } from "./components/InvitedContent";
 import i18n from "../i18n";
 
 export namespace CompanyAdminAddPeoplePage {
-  export type PageState = PageStateForm | PageStateInvited | PageStateAdded;
+  export type PageState = PageStateForm | PageStateInvited;
   export type PageStateForm = { state: "form" };
-  export type PageStateInvited = { state: "invited"; inviteLink: string; fullName: string; personId: string };
-  export type PageStateAdded = { state: "added"; fullName: string; personId: string };
+  export type PageStateInvited = { state: "invited"; inviteLink: string | null; fullName: string; personId: string };
   export type MemberType = "team_member" | "outside_collaborator";
 
   export type ResourceType = "space" | "goal" | "project";
@@ -55,6 +53,7 @@ export namespace CompanyAdminAddPeoplePage {
 
   interface BaseProps {
     companyName: string;
+    deliveryMode: "email" | "manual" | "unavailable" | "loading";
     navigationItems: Navigation.Item[];
     state: PageState;
     formValues: InviteMemberForm.Values;
@@ -95,25 +94,36 @@ export namespace CompanyAdminAddPeoplePage {
 type MemberCopy = {
   pageTitlePrefix: string;
   formTitle: string;
-  helperText: React.ReactNode;
   submitLabel: string;
   inviteAnotherLabel: string;
 };
 
-const helperTextWrapper = (content: React.ReactNode) => (
-  <div className="my-8 text-center px-8 sm:px-20">
-    <span className="font-bold">{i18n.t("What happens next?")}</span> {content}
-  </div>
-);
+function InvitationGuidance({ mode }: { mode: CompanyAdminAddPeoplePage.Props["deliveryMode"] }) {
+  const { t } = useTranslation();
+  if (mode === "loading") return null;
+  if (mode === "unavailable") {
+    return (
+      <div role="alert" className="my-8 text-center text-content-error">
+        {t("We couldn’t check how to deliver this invitation. Try again.")}
+      </div>
+    );
+  }
+
+  return (
+    <div className="my-8 text-center px-8 sm:px-20">
+      <span className="font-bold">{t("What happens next?")}</span>{" "}
+      {mode === "email"
+        ? t("Operately will email them a private invitation link. They have 24 hours to accept it.")
+        : t("You’ll receive a private invitation link to share with them. They have 24 hours to accept it.")}
+    </div>
+  );
+}
 
 function memberCopy(memberType: CompanyAdminAddPeoplePage.MemberType, t: (key: string) => string): MemberCopy {
   if (memberType === "outside_collaborator") {
     return {
       pageTitlePrefix: t("Invite new outside collaborator"),
       formTitle: t("Invite a new outside collaborator"),
-      helperText: helperTextWrapper(
-        <Trans i18nKey="If the outside collaborator already has an account, they will be added to your company as an outside collaborator. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours." />,
-      ),
       submitLabel: t("Invite Collaborator"),
       inviteAnotherLabel: t("Invite Another Outside Collaborator"),
     };
@@ -122,9 +132,6 @@ function memberCopy(memberType: CompanyAdminAddPeoplePage.MemberType, t: (key: s
   return {
     pageTitlePrefix: t("Invite new team member"),
     formTitle: t("Invite a new team member"),
-    helperText: helperTextWrapper(
-      <Trans i18nKey="If the new member already has an account, they will be added to your company. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours." />,
-    ),
     submitLabel: t("Invite Member"),
     inviteAnotherLabel: t("Invite Another Member"),
   };
@@ -148,7 +155,7 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
   const resourceAccess = useResourceAccess();
 
   const handleGrantAccessButtonClick = React.useCallback(async () => {
-    const personId = props.state.state === "invited" || props.state.state === "added" ? props.state.personId : "";
+    const personId = props.state.state === "invited" ? props.state.personId : "";
     await resourceAccess.submitEntries(personId, props.onGrantAccess || (() => Promise.resolve()));
   }, [resourceAccess, props.state, props.onGrantAccess]);
 
@@ -158,7 +165,6 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
   const sizeClassName = props.state.state === "form" ? "max-w-2xl" : "max-w-4xl";
   const bodyClassName = props.state.state === "form" ? "px-4 py-4 sm:px-10 sm:py-8" : "px-4 py-4 sm:px-12 sm:py-10";
 
-  const helperText = copy.helperText;
   const inviteAnotherLabel = props.inviteAnotherLabel ?? copy.inviteAnotherLabel;
 
   const showSuccessActions = props.state.state !== "form" && (!isGuest || resourceAccess.accessGranted);
@@ -180,7 +186,7 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
                 onSubmit={props.onSubmit}
                 onCancel={props.onCancel}
                 isSubmitting={props.isSubmitting}
-                submitLabel={copy.submitLabel}
+                submitLabel={props.deliveryMode === "unavailable" ? t("Try again") : copy.submitLabel}
               />
             ))
             .with({ state: "invited" }, (state) => (
@@ -201,28 +207,11 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
                 accessGranted={resourceAccess.accessGranted}
               />
             ))
-            .with({ state: "added" }, (state) => (
-              <AddedContent
-                companyName={props.companyName}
-                fullName={state.fullName}
-                isGuest={isGuest}
-                spaces={props.spaces}
-                goals={props.goals}
-                projects={props.projects}
-                entries={resourceAccess.entries}
-                errors={resourceAccess.errors}
-                onAddEntry={resourceAccess.addEntry}
-                onUpdateEntry={resourceAccess.updateEntry}
-                onRemoveEntry={resourceAccess.removeEntry}
-                permissionOptions={permissionOptions}
-                accessGranted={resourceAccess.accessGranted}
-              />
-            ))
             .exhaustive()}
         </div>
       </div>
       {match(props.state)
-        .with({ state: "form" }, () => helperText)
+        .with({ state: "form" }, () => <InvitationGuidance mode={props.deliveryMode} />)
         .otherwise(() =>
           showSuccessActions ? (
             <SuccessActions
@@ -240,11 +229,7 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
         )}
 
       {props.limitGuidance && (
-        <BillingLimitGuidanceNotice
-          isOpen={true}
-          onClose={props.onCloseLimitGuidance}
-          guidance={props.limitGuidance}
-        />
+        <BillingLimitGuidanceNotice isOpen={true} onClose={props.onCloseLimitGuidance} guidance={props.limitGuidance} />
       )}
     </div>
   );
