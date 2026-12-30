@@ -19,7 +19,7 @@ defmodule Operately.Support.Features.RichTextTablesSteps do
   end
 
   step :visit_document, ctx do
-    ctx |> UI.visit(Paths.document_path(ctx.company, ctx.document))
+    ctx |> UI.visit(Paths.document_path(ctx.company, ctx.document)) |> UI.assert_has(css: "table")
   end
 
   step :visit_project, ctx do

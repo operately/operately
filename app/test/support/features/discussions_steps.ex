@@ -576,6 +576,7 @@ defmodule Operately.Support.Features.DiscussionsSteps do
     |> UI.click(testid: "discussion-draft-options-this-is-a-discussion")
     |> UI.click(testid: "discard-draft-this-is-a-discussion")
     |> UI.click(testid: "submit")
+    |> UI.refute_has(testid: "discussion-draft-options-this-is-a-discussion")
     |> UI.assert_has(testid: "discussions-page")
   end
 

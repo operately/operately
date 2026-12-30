@@ -907,9 +907,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
   end
 
   defp visit_template_tab(ctx, tab) do
-    ctx
-    |> UI.visit(Paths.home_path(ctx.company))
-    |> UI.visit(Paths.project_template_path(ctx.company, loaded_template(ctx), tab: tab))
+    UI.visit(ctx, Paths.project_template_path(ctx.company, loaded_template(ctx), tab: tab))
   end
 
   defp loaded_template(ctx) do

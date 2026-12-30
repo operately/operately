@@ -5,6 +5,7 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
   alias Operately.Support.Features.EmailSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Access.Binding
+  alias Operately.Updates.Comment
 
   step :setup, ctx do
     ctx
@@ -14,9 +15,6 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
     |> Factory.add_space_member(:reviewer, :space)
     |> Factory.add_goal(:goal, :space, champion: :champion, reviewer: :reviewer)
     |> Factory.log_in_person(:champion)
-    |> then(fn ctx ->
-      UI.visit(ctx, Paths.goal_path(ctx.company, ctx.goal, tab: "check-ins"))
-    end)
   end
 
   step :given_goal_in_secret_space_for_champion, ctx do
@@ -69,6 +67,7 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
     goal_key = Map.get(params, :goal_key, :goal)
 
     ctx
+    |> visit_check_ins_tab(goal_key)
     |> UI.click(testid: "check-in-button")
     |> select_status(status)
     |> update_targets(targets, goal_key)
@@ -508,12 +507,16 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
     |> UI.click(testid: "add-comment")
     |> UI.fill_rich_text(message)
     |> UI.click(testid: "post-comment")
-    |> UI.sleep(300)
     |> UI.refute_has(testid: "post-comment")
-    |> then(fn ctx ->
-      comment = last_comment(ctx)
-      Map.put(ctx, :comment, comment)
-    end)
+
+    assert {:ok, comment} =
+             Wallaby.Browser.retry(fn ->
+               Comment.get(:system, entity_id: ctx.check_in.id, entity_type: :goal_update)
+             end)
+
+    ctx
+    |> UI.assert_has(testid: "comment-#{Paths.comment_id(comment)}")
+    |> Map.put(:comment, comment)
   end
 
   step :delete_comment, ctx, message do
@@ -521,12 +524,11 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
     |> UI.assert_text(message)
     |> UI.click(testid: "comment-options")
     |> UI.click(testid: "delete-comment")
-    |> UI.sleep(300)
   end
 
   step :assert_comment_deleted, ctx do
     ctx
-    |> UI.refute_has(testid: "comment-#{ctx.comment.id}")
+    |> UI.refute_has(testid: "comment-#{Paths.comment_id(ctx.comment)}")
   end
 
   step :assert_check_in_comment_visible_on_feed_after_deletion, ctx do
@@ -548,10 +550,6 @@ defmodule Operately.Support.Features.GoalCheckInsSteps do
       author: author,
       title: "commented on a check-in in the #{ctx.goal.name} goal"
     })
-  end
-
-  defp last_comment(ctx) do
-    Operately.Updates.list_comments(ctx.check_in.id, :goal_update) |> List.last()
   end
 
   defp wait_for_update_state(id, expected_state, attempts \\ 10)

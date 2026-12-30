@@ -79,6 +79,25 @@ defmodule Operately.Support.Features.RichTextTaskListsSteps do
   end
 
   step :change_document_concurrently, ctx do
+    # The live subscription refreshes the document on join. A write before that
+    # refresh would replace the stale checkbox before the user can toggle it.
+    script = """
+    return performance.getEntriesByType("resource").filter(entry => {
+      const url = new URL(entry.name);
+      return url.pathname === "/api/v2/documents/get" && url.searchParams.get("id") === arguments[0];
+    }).length;
+    """
+
+    assert {:ok, _} =
+             Wallaby.Browser.retry(fn ->
+               Wallaby.Browser.execute_script(ctx.session, script, [Paths.document_id(ctx.document)], fn count -> send(self(), {:document_loads, count}) end)
+
+               receive do
+                 {:document_loads, count} when count >= 2 -> {:ok, count}
+                 {:document_loads, count} -> {:error, count}
+               end
+             end)
+
     ctx.document |> Ecto.Changeset.change(content: content("Updated document item")) |> Repo.update!()
     ctx
   end

@@ -602,11 +602,9 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   end
 
   step :assert_task_added, ctx, title do
-    UI.find(ctx, Wallaby.Query.css("[data-task-row-id]", text: title), fn row ->
-      UI.assert_text(row, title)
-    end)
-
-    task = Task.get!(:system, name: title)
+    # The optimistic row has the same title but is replaced once the task is saved.
+    assert {:ok, task} = Wallaby.Browser.retry(fn -> Task.get(:system, name: title) end)
+    UI.assert_has(ctx, Wallaby.Query.css(~s([data-task-row-id="#{Paths.task_id(task)}"]), text: title))
 
     Map.put(ctx, :task, task)
   end
