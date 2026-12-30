@@ -811,15 +811,20 @@ defmodule Operately.CompanyTransfers.ImporterTest do
   test "unusable addresses do not block imports or receive another person's role", ctx do
     enable_pending_invitations()
 
-    for email <- [nil, "duplicate@example.com", "DUPLICATE@example.com"] do
+    ctx = Factory.add_account(ctx, :importer)
+
+    for email <- [nil, "duplicate@example.com", "DUPLICATE@example.com", ctx.importer.email, String.upcase(ctx.importer.email)] do
       Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: email})
     end
 
-    assert {:ok, run} = export_and_stage_import(ctx)
+    assert {:ok, run} = export_and_stage_import_as(ctx, ctx.importer)
     assert {:ok, completed} = Importer.run(run)
-    people = Repo.all(from p in Person, where: p.company_id == ^completed.company_id and is_nil(p.account_id))
-    assert length(people) == 3
-    assert Enum.all?(people, & &1.suspended)
+    company = Repo.get!(Company, completed.company_id)
+    owner = People.get_person!(ctx.importer, company)
+    assert owner.full_name == ctx.importer.full_name
+    assert Repo.aggregate(from(p in Person, where: p.company_id == ^company.id and p.suspended), :count) == 5
+    creator_email = ctx.creator.email
+    assert_received {:email, %{to: [{_, ^creator_email}]}}
     refute_received {:email, _}
   end
 

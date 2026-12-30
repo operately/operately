@@ -63,13 +63,16 @@ defmodule Operately.CompanyTransfers.Import.ImporterOwnerFinalizer do
     if Operately.InviteLinks.PersonalInvitation.enabled?() do
       email = Account.normalize_email(account.email)
 
-      Repo.one(
-        from p in Person,
-          where: p.company_id == ^company.id and is_nil(p.account_id),
-          where: fragment("lower(trim(?))", p.email) == ^email,
-          order_by: [asc: p.suspended, asc: p.id],
-          limit: 1
+      from(p in Person,
+        where: p.company_id == ^company.id and is_nil(p.account_id),
+        where: fragment("lower(trim(?))", p.email) == ^email,
+        limit: 2
       )
+      |> Repo.all()
+      |> case do
+        [person] -> person
+        _ -> nil
+      end
     end
   end
 

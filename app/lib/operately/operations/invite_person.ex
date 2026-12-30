@@ -11,7 +11,7 @@ defmodule Operately.Operations.InvitePerson do
 
     with {:ok, delivery} <- InvitationDelivery.mode() do
       Multi.new()
-      |> Multi.run(:seat, fn _, _ -> reserve_seat(company) end)
+      |> Multi.run(:seat, fn _, _ -> Billing.Usage.reserve_member_seat(company) end)
       |> Multi.run(:validation, fn _, _ ->
         Account.invitation_changeset(attrs)
         |> Ecto.Changeset.apply_action(:validate)
@@ -22,13 +22,6 @@ defmodule Operately.Operations.InvitePerson do
       |> insert_activity(admin, type)
       |> Repo.transaction()
       |> result(company)
-    end
-  end
-
-  defp reserve_seat(company) do
-    with {:ok, company} <- Repo.Locking.lock_for_update(Repo, company),
-         :ok <- Billing.Usage.check_member_limit(company) do
-      {:ok, Billing.active_member_count(company)}
     end
   end
 
