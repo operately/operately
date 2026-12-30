@@ -40,7 +40,7 @@ defmodule Operately.CompanyTransfers.Import.AccountResolver do
     cond do
       is_map_key(mapping, id) and table == "people" -> Map.merge(row, %{"email" => emails[id], "suspended" => false, "suspended_at" => nil, "type" => "human"})
       is_map_key(mapping, id) -> row
-      table == "people" and row["suspended"] != true -> Map.merge(row, %{"account_id" => nil, "email" => emails[id]})
+      table == "people" -> Map.merge(row, %{"account_id" => nil, "email" => emails[id]})
       true -> Map.put(row, "account_id", nil)
     end
   end

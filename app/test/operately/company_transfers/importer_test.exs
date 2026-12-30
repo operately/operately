@@ -765,9 +765,85 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert personal_owner_binding_count(imported_company, imported_importer) == 1
   end
 
-  test "only the importer joins immediately and other imported people get individual invitations", ctx do
+  defp enable_pending_invitations do
     Application.put_env(:operately, :pending_personal_invitations, true)
     on_exit(fn -> Application.delete_env(:operately, :pending_personal_invitations) end)
+  end
+
+  test "canceling an imported author's invitation preserves their work", ctx do
+    enable_pending_invitations()
+
+    ctx =
+      ctx
+      |> Factory.add_company_member(:member)
+      |> Factory.add_space(:space)
+      |> Factory.add_project(:project, :space, creator: :member)
+
+    assert {:ok, run} = export_and_stage_import(ctx)
+    assert {:ok, completed} = Importer.run(run)
+    company = Repo.get!(Company, completed.company_id)
+    owner = People.get_person!(ctx.account, company)
+    author = People.get_person_by_email(company, ctx.member.email)
+    assert {:ok, link} = InviteLinks.get_personal_invite_link_for_person(author.id)
+
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(owner, author)
+    assert Repo.reload!(author).suspended
+    refute Repo.reload(link)
+    assert Repo.get_by!(Project, company_id: company.id, name: ctx.project.name).creator_id == author.id
+  end
+
+  test "a pending importer becomes the owner without reserving a second seat", ctx do
+    enable_pending_invitations()
+    ctx = Factory.add_account(ctx, :importer)
+    person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: ctx.importer.email, full_name: "Source name"})
+    {:ok, _} = InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
+
+    assert {:ok, run} = export_and_stage_import_as(ctx, ctx.importer)
+    assert {:ok, completed} = Importer.run(run)
+    company = Repo.get!(Company, completed.company_id)
+    owner = People.get_person_by_email(company, ctx.importer.email)
+    assert owner.account_id == ctx.importer.id
+    assert owner.full_name == person.full_name
+    assert Company.is_owner?(company, owner)
+    assert Enum.map(Operately.Billing.list_alert_recipients(company), & &1.id) == [owner.id]
+  end
+
+  test "unusable addresses do not block imports or receive another person's role", ctx do
+    enable_pending_invitations()
+
+    for email <- [nil, "duplicate@example.com", "DUPLICATE@example.com"] do
+      Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: email})
+    end
+
+    assert {:ok, run} = export_and_stage_import(ctx)
+    assert {:ok, completed} = Importer.run(run)
+    people = Repo.all(from p in Person, where: p.company_id == ^completed.company_id and is_nil(p.account_id))
+    assert length(people) == 3
+    assert Enum.all?(people, & &1.suspended)
+    refute_received {:email, _}
+  end
+
+  test "restoring a suspended import invites the same person at their account address", ctx do
+    enable_pending_invitations()
+    ctx = Factory.add_company_member(ctx, :member)
+    {:ok, _} = People.update_person(ctx.member, %{suspended: true, suspended_at: DateTime.utc_now(:second), email: "outdated@example.com"})
+
+    assert {:ok, run} = export_and_stage_import(ctx)
+    assert {:ok, completed} = Importer.run(run)
+    company = Repo.get!(Company, completed.company_id)
+    owner = People.get_person!(ctx.account, company)
+    member = Repo.get_by!(Person, company_id: company.id, suspended: true)
+    assert {:error, :not_found} = InviteLinks.get_personal_invite_link_for_person(member.id)
+
+    assert {:ok, restored} = Operately.Operations.CompanyMemberRestoring.run(owner, company, member)
+    refute restored.account_id
+    assert {:ok, link} = InviteLinks.get_personal_invite_link_for_person(member.id)
+    assert link.invited_email == ctx.member.email
+    assert link.intended_account_id == ctx.member.account_id
+  end
+
+  test "only the importer joins immediately and other imported people get individual invitations", ctx do
+    enable_pending_invitations()
     ctx = ctx |> Factory.add_company_member(:member, has_open_invitation: false) |> Factory.add_outside_collaborator(:guest, :creator)
     # The source company also emailed the guest when we set up the export.
     source_email = ctx.guest.email

@@ -1,5 +1,6 @@
 defmodule OperatelyWeb.Api.Helpers.CompanyInvitation do
   use OperatelyWeb.Api.Helpers
+  require Logger
 
   alias Operately.Billing.EnforceLimits
   alias Operately.Billing.EnforceLimits.LimitError
@@ -34,7 +35,9 @@ defmodule OperatelyWeb.Api.Helpers.CompanyInvitation do
       {:error, %LimitError{} = error} ->
         EnforceLimits.to_api_error(error)
 
-      {:error, _} ->
+      {:error, reason} ->
+        category = if is_atom(reason), do: reason, else: :unexpected_error
+        Logger.error("Company invitation failed: #{category}")
         {:error, :internal_server_error}
     end
   end

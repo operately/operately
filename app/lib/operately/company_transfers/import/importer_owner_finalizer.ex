@@ -6,6 +6,7 @@ defmodule Operately.CompanyTransfers.Import.ImporterOwnerFinalizer do
   operation, because imports should not create owner-promotion activities.
   """
 
+  import Ecto.Query, only: [from: 2]
   alias Operately.Access
   alias Operately.Access.Binding
   alias Operately.Companies.Company
@@ -38,7 +39,12 @@ defmodule Operately.CompanyTransfers.Import.ImporterOwnerFinalizer do
   end
 
   defp find_or_create_person(%Company{} = company, %Account{} = account) do
-    case People.get_person(account, company) do
+    case People.get_person(account, company) || unlinked_importer(company, account) do
+      %Person{account_id: nil} = person ->
+        person
+        |> Person.changeset(%{account_id: account.id, email: account.email, suspended: false, suspended_at: nil, type: :human})
+        |> Repo.update()
+
       %Person{} = person ->
         {:ok, person}
 
@@ -49,6 +55,21 @@ defmodule Operately.CompanyTransfers.Import.ImporterOwnerFinalizer do
           full_name: account.full_name,
           email: account.email
         })
+    end
+  end
+
+  # The importer may have been awaiting acceptance in the source company.
+  defp unlinked_importer(company, account) do
+    if Operately.InviteLinks.PersonalInvitation.enabled?() do
+      email = Account.normalize_email(account.email)
+
+      Repo.one(
+        from p in Person,
+          where: p.company_id == ^company.id and is_nil(p.account_id),
+          where: fragment("lower(trim(?))", p.email) == ^email,
+          order_by: [asc: p.suspended, asc: p.id],
+          limit: 1
+      )
     end
   end
 

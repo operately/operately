@@ -12,11 +12,11 @@ defmodule Operately.InviteLinks.PersonalInvitation do
   # Keep issuance off until the web and CLI acceptance flows ship together.
   def enabled?, do: Application.get_env(:operately, :pending_personal_invitations, false)
 
-  def create(%Person{} = author, %Person{} = person, delivery) when delivery in [:manual, :email] do
+  def create(%Person{} = author, %Person{} = person, delivery, opts \\ []) when delivery in [:manual, :email] do
     Repo.transact(fn ->
       with {:ok, person} <- Repo.Locking.lock_for_update(Repo, person),
            {:ok, email} <- recipient_email(author, person),
-           {:ok, link} <- reserve_address(author, person, email, delivery) do
+           {:ok, link} <- reserve_address(author, person, email, delivery, opts) do
         bind_recipient(link)
       end
     end)
@@ -37,9 +37,9 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     end
   end
 
-  defp reserve_address(author, person, email, delivery) do
+  defp reserve_address(author, person, email, delivery, opts) do
     InviteLinks.personal_invite_link_changeset(%{company_id: person.company_id, author_id: author.id, person_id: person.id})
-    |> Ecto.Changeset.change(invited_email: email, delivery: delivery)
+    |> Ecto.Changeset.change(invited_email: email, delivery: delivery, preserve_person: Keyword.get(opts, :preserve_person, false))
     |> Ecto.Changeset.unique_constraint(:invited_email, name: :invite_links_pending_email_index)
     |> Repo.insert(mode: :savepoint, log: false)
     |> case do
@@ -70,8 +70,10 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     Repo.exists?(from l in pending(), where: l.person_id == ^id)
   end
 
+  def pending_person_ids_query, do: from(l in pending(), select: l.person_id)
+
   def pending_person_ids(person_ids) do
-    from(l in pending(), where: l.person_id in ^person_ids, select: l.person_id)
+    from(l in pending_person_ids_query(), where: l.person_id in ^person_ids)
     |> Repo.all()
     |> MapSet.new()
   end
@@ -97,7 +99,16 @@ defmodule Operately.InviteLinks.PersonalInvitation do
   end
 
   def cancel(link) do
-    with_pending(link, fn _current, person -> Repo.delete(person) end)
+    with_pending(link, fn current, person ->
+      # Imported and restored people can already own work that cascades on deletion.
+      if current.preserve_person do
+        with {:ok, _} <- Repo.delete(current) do
+          Repo.update(Person.changeset(person, %{suspended: true, suspended_at: DateTime.utc_now(:second)}))
+        end
+      else
+        Repo.delete(person)
+      end
+    end)
   end
 
   defp intended_account_matches?(%{intended_account_id: nil}), do: true

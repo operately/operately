@@ -23,8 +23,8 @@ defmodule Operately.InviteLinks.InvitationDelivery do
   end
 
   # The caller creates the person in this same transaction.
-  def create(author, person, delivery) do
-    with {:ok, link} <- PersonalInvitation.create(author, person, delivery), do: enqueue(link)
+  def create(author, person, delivery, opts \\ []) do
+    with {:ok, link} <- PersonalInvitation.create(author, person, delivery, opts), do: enqueue(link)
   end
 
   def resend(link) do

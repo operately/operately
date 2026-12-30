@@ -66,7 +66,11 @@ defmodule OperatelyWeb.Api.People.List do
   defp include_invite_link(q, true), do: from(p in q, preload: [:invite_link])
   defp include_invite_link(q, _), do: q
 
-  defp include_account(q, true), do: from(p in q, preload: [:account])
+  defp include_account(q, true) do
+    pending_ids = Operately.InviteLinks.PersonalInvitation.pending_person_ids_query()
+    from(p in q, preload: [:account], select_merge: %{pending_invitation: p.id in subquery(pending_ids)})
+  end
+
   defp include_account(q, _), do: q
 
   defp include_company_access_levels(people, company_id, true) do

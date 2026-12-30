@@ -14,7 +14,7 @@ defmodule Operately.CompanyTransfers.Import.PostImportNotifier do
   alias Operately.InviteLinks
   alias Operately.InviteLinks.InvitationDelivery
   alias Operately.People
-  alias Operately.People.Person
+  alias Operately.People.{Account, Person}
   alias Operately.Repo
   alias OperatelyEmail.Emails.{CompanyMemberAddedEmail, GuestInvitedEmail}
 
@@ -28,10 +28,28 @@ defmodule Operately.CompanyTransfers.Import.PostImportNotifier do
       |> Person.scope_active()
       |> Repo.all()
 
-    prepare_invitations(people, author)
+    # Never choose a role arbitrarily when an export contains conflicting records.
+    counts = Enum.frequencies_by([author | people], &Account.normalize_email(&1.email))
+
+    {invitable, unresolved} =
+      Enum.split_with(people, fn person ->
+        email = Account.normalize_email(person.email)
+        email not in [nil, ""] and counts[email] == 1
+      end)
+
+    suspend_unresolved(unresolved)
+    prepare_invitations(invitable, author)
   end
 
   def prepare(_, _), do: :ok
+
+  defp suspend_unresolved([]), do: :ok
+
+  defp suspend_unresolved(people) do
+    ids = Enum.map(people, & &1.id)
+    Logger.warning("Suspending imported people with missing or duplicate addresses: #{inspect(ids)}")
+    from(p in Person, where: p.id in ^ids) |> Repo.update_all(set: [suspended: true, suspended_at: DateTime.utc_now(:second)])
+  end
 
   defp prepare_invitations([], _), do: :ok
 
@@ -46,7 +64,7 @@ defmodule Operately.CompanyTransfers.Import.PostImportNotifier do
     end
   end
 
-  defp prepare_invitation(%Person{invite_link: nil} = person, author, delivery), do: InvitationDelivery.create(author, person, delivery)
+  defp prepare_invitation(%Person{invite_link: nil} = person, author, delivery), do: InvitationDelivery.create(author, person, delivery, preserve_person: true)
   defp prepare_invitation(%Person{invite_link: link}, _, _), do: InvitationDelivery.resend(link)
 
   def notify(_, _, %{pending: true}, _), do: :ok

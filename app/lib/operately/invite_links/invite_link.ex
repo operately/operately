@@ -11,6 +11,7 @@ defmodule Operately.InviteLinks.InviteLink do
     field :delivery, Ecto.Enum, values: [:manual, :email]
     field :invited_email, :string
     field :intended_account_id, :binary_id
+    field :preserve_person, :boolean, default: false
 
     belongs_to(:company, Operately.Companies.Company)
     belongs_to(:author, Operately.People.Person)
