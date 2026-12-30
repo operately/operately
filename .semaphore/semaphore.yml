@@ -44,11 +44,10 @@ blocks:
 
       jobs:
         - name: Turbo Build and Browser Tests
-          parallelism: 2
           commands:
             - make test.setup.turboui
-            - if [ "$SEMAPHORE_JOB_INDEX" = "1" ]; then make turboui.build; fi
-            - make turboui.test.storybook STORYBOOK_SUITE=browser STORYBOOK_SHARD=$SEMAPHORE_JOB_INDEX/$SEMAPHORE_JOB_COUNT
+            - make turboui.build
+            - make turboui.test.storybook STORYBOOK_SUITE=browser
 
         - name: Turbo Package
           commands:
@@ -61,10 +60,9 @@ blocks:
             - make turboui.test
 
         - name: Turbo Storybook Test
-          parallelism: 2
           commands:
             - make test.setup.turboui
-            - make turboui.test.storybook STORYBOOK_SUITE=stories STORYBOOK_SHARD=$SEMAPHORE_JOB_INDEX/$SEMAPHORE_JOB_COUNT
+            - make turboui.test.storybook STORYBOOK_SUITE=stories
 
       epilogue:
         always:

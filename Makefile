@@ -112,7 +112,7 @@ STORYBOOK_SUITE ?= all
 
 turboui.test.storybook:
 	$(MAKE) turboui.node_modules
-	./devenv bash -c "cd turboui && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 STORYBOOK_SUITE=$(STORYBOOK_SUITE) STORYBOOK_SHARD=$(STORYBOOK_SHARD) npm run test-storybook:ci"
+	./devenv bash -c "cd turboui && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 STORYBOOK_SUITE=$(STORYBOOK_SUITE) npm run test-storybook:ci"
 
 cli.build:
 	$(MAKE) cli.node_modules
