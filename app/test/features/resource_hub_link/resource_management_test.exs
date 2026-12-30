@@ -19,7 +19,7 @@ defmodule Operately.Features.ResourceHubLink.ResourceManagementTest do
       ctx
       |> Steps.visit_resource_hub_page()
       |> Steps.create_link(@link)
-      |> Steps.visit_resource_hub_page()
+      |> Steps.assert_link_content(@link)
       |> delete_resource_and_assert_activity_removed(@link.title, :link)
     end
 
@@ -27,7 +27,7 @@ defmodule Operately.Features.ResourceHubLink.ResourceManagementTest do
       ctx
       |> Steps.visit_resource_hub_page()
       |> Steps.create_link(@link)
-      |> Steps.visit_resource_hub_page()
+      |> Steps.assert_link_content(@link)
       |> delete_resource_from_nodes_list(@link.title, :link)
     end
 

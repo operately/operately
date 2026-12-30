@@ -1,5 +1,6 @@
 defmodule Operately.Support.Features.ProjectRetrospectiveSteps do
   use Operately.FeatureCase
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.ProjectSteps
   alias Operately.Support.Features.FeedSteps
   alias Operately.Support.Features.NotificationsSteps
@@ -192,16 +193,7 @@ defmodule Operately.Support.Features.ProjectRetrospectiveSteps do
   end
 
   step :leave_comment, ctx, comment do
-    ctx
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text(comment)
-    |> UI.click(testid: "post-comment")
-    |> UI.refute_has(testid: "post-comment")
-    |> UI.sleep(300)
-    |> then(fn ctx ->
-      comment = last_comment(ctx)
-      Map.put(ctx, :comment, comment)
-    end)
+    CommentSteps.post_first(ctx, :project_retrospective, ctx.retrospective.id, comment)
   end
 
   step :assert_comment_present, ctx do
@@ -213,12 +205,10 @@ defmodule Operately.Support.Features.ProjectRetrospectiveSteps do
     ctx
     |> UI.click(testid: "comment-options")
     |> UI.click(testid: "delete-comment")
-    |> UI.sleep(300)
   end
 
   step :assert_comment_deleted, ctx do
-    ctx
-    |> UI.refute_has(testid: "comment-#{ctx.comment.id}")
+    CommentSteps.assert_deleted(ctx)
   end
 
   step :assert_retrospective_comment_visible_on_feed_after_deletion, ctx do
@@ -238,10 +228,6 @@ defmodule Operately.Support.Features.ProjectRetrospectiveSteps do
     |> UI.find(UI.query(testid: testid), fn el ->
       UI.fill_rich_text(el, content)
     end)
-  end
-
-  defp last_comment(ctx) do
-    Operately.Updates.list_comments(ctx.retrospective.id, :project_retrospective) |> List.last()
   end
 
   defp wait_for_retrospective(ctx, attempts \\ [50, 100, 200, 400, 800, 1600, 3200]) do

@@ -601,7 +601,7 @@ defmodule Operately.Support.Features.ProfileSteps do
 
   step :close_task_and_assert_back_on_profile, ctx, task_name: task_name do
     ctx
-    |> UI.click(testid: "slide-in-close-button")
+    |> UI.click_in_slide_in(testid: "slide-in-close-button")
     |> UI.refute_has(testid: "task-slide-in")
     |> UI.assert_page(Paths.profile_path(ctx.company, ctx.person))
     |> UI.assert_text(task_name)

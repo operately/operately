@@ -32,6 +32,7 @@ defmodule Operately.Features.Discussions.CollaborationAndPermissionsTest do
     |> Steps.assert_comment_count_on_cached_board(1)
     |> Steps.open_posted_discussion()
     |> Steps.delete_comment()
+    |> Steps.assert_comment_deleted()
     |> Steps.assert_comment_count_on_cached_board(0)
     |> Steps.assert_page_was_not_reloaded()
   end

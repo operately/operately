@@ -8,7 +8,6 @@ defmodule Operately.Features.ProjectTemplates.BoardTest do
   feature "switch to board view and move a template task between columns", ctx do
     ctx
     |> Steps.given_rich_template_exists()
-    |> Steps.visit_template_page()
     |> Steps.visit_template_tasks_tab()
     |> Steps.switch_template_tasks_to_board_view()
     |> Steps.assert_template_task_in_kanban_column(task_key: :task, status_value: "pending")

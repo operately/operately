@@ -78,6 +78,29 @@ defmodule Operately.Support.Features.RichTextTaskListsSteps do
     UI.assert_has(ctx, css: checkbox(label) <> "[disabled][aria-checked='false']")
   end
 
+  step :visit_synced_document, ctx do
+    ref = make_ref()
+    config = {self(), ref, Paths.document_id(ctx.document)}
+    :ok = :telemetry.attach(ref, [:phoenix, :router_dispatch, :stop], &__MODULE__.document_loaded/4, config)
+
+    try do
+      ctx = visit_document(ctx)
+      # Wait for both the initial load and the refresh when live updates join.
+      # Otherwise that refresh can replace the stale checkbox before we toggle it.
+      assert_receive {:document_loaded, ^ref}, 3_000
+      assert_receive {:document_loaded, ^ref}, 3_000
+      ctx
+    after
+      :telemetry.detach(ref)
+    end
+  end
+
+  def document_loaded(_, _, %{conn: conn}, {pid, ref, id}) do
+    if conn.request_path == "/api/v2/documents/get" and conn.status == 200 and conn.query_params["id"] == id do
+      send(pid, {:document_loaded, ref})
+    end
+  end
+
   step :change_document_concurrently, ctx do
     ctx.document |> Ecto.Changeset.change(content: content("Updated document item")) |> Repo.update!()
     ctx

@@ -28,7 +28,7 @@ defmodule Operately.Support.Features.KpiCommentsSteps do
 
   step :leave_comment, ctx do
     ctx
-    |> UI.click(testid: "add-comment")
+    |> UI.click_in_slide_in(testid: "add-comment")
     |> UI.fill_rich_text("This is a comment.")
     |> UI.click(testid: "post-comment")
     |> UI.refute_has(testid: "post-comment")
