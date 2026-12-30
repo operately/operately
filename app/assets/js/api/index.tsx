@@ -5222,18 +5222,6 @@ export interface CompaniesCreateAdminsInput {
 
 export interface CompaniesCreateAdminsResult {}
 
-export interface CompaniesCreateMemberInput {
-  fullName: string;
-  email: string;
-  title?: string;
-}
-
-export interface CompaniesCreateMemberResult {
-  inviteLink: InviteLink;
-  newAccount: boolean;
-  personId?: string | null;
-}
-
 export interface CompaniesDeleteActivityInput {
   activityId: Id;
 }
@@ -5280,18 +5268,6 @@ export interface CompaniesGrantResourceAccessInput {
 
 export interface CompaniesGrantResourceAccessResult {
   success: boolean;
-}
-
-export interface CompaniesInviteGuestInput {
-  fullName: string;
-  email: string;
-  title: string;
-}
-
-export interface CompaniesInviteGuestResult {
-  inviteLink?: InviteLink | null;
-  newAccount: boolean;
-  personId?: string | null;
 }
 
 export interface CompaniesRestoreMemberInput {
@@ -6012,6 +5988,28 @@ export interface InvitationsGetCompanyInviteLinkInput {}
 
 export interface InvitationsGetCompanyInviteLinkResult {
   inviteLink: InviteLink;
+}
+
+export interface InvitationsInviteGuestInput {
+  fullName: string;
+  email: string;
+  title: string;
+}
+
+export interface InvitationsInviteGuestResult {
+  inviteLink?: InviteLink | null;
+  personId?: string | null;
+}
+
+export interface InvitationsInviteMemberInput {
+  fullName: string;
+  email: string;
+  title?: string;
+}
+
+export interface InvitationsInviteMemberResult {
+  inviteLink: InviteLink;
+  personId?: string | null;
 }
 
 export interface InvitationsJoinCompanyViaInviteLinkInput {
@@ -7685,6 +7683,14 @@ class ApiNamespaceInvitations {
     return this.client.post("/invitations/get_company_invite_link", input);
   }
 
+  async inviteGuest(input: InvitationsInviteGuestInput): Promise<InvitationsInviteGuestResult> {
+    return this.client.post("/invitations/invite_guest", input);
+  }
+
+  async inviteMember(input: InvitationsInviteMemberInput): Promise<InvitationsInviteMemberResult> {
+    return this.client.post("/invitations/invite_member", input);
+  }
+
   async joinCompanyViaInviteLink(
     input: InvitationsJoinCompanyViaInviteLinkInput,
   ): Promise<InvitationsJoinCompanyViaInviteLinkResult> {
@@ -8013,10 +8019,6 @@ class ApiNamespaceCompanies {
     return this.client.post("/companies/create_admins", input);
   }
 
-  async createMember(input: CompaniesCreateMemberInput): Promise<CompaniesCreateMemberResult> {
-    return this.client.post("/companies/create_member", input);
-  }
-
   async deleteActivity(input: CompaniesDeleteActivityInput): Promise<CompaniesDeleteActivityResult> {
     return this.client.post("/companies/delete_activity", input);
   }
@@ -8041,10 +8043,6 @@ class ApiNamespaceCompanies {
 
   async grantResourceAccess(input: CompaniesGrantResourceAccessInput): Promise<CompaniesGrantResourceAccessResult> {
     return this.client.post("/companies/grant_resource_access", input);
-  }
-
-  async inviteGuest(input: CompaniesInviteGuestInput): Promise<CompaniesInviteGuestResult> {
-    return this.client.post("/companies/invite_guest", input);
   }
 
   async restoreMember(input: CompaniesRestoreMemberInput): Promise<CompaniesRestoreMemberResult> {
@@ -9749,6 +9747,17 @@ export default {
           defaultApiClient.apiNamespaceInvitations.newInvitationToken(input),
       }),
 
+    inviteMember: (input: InvitationsInviteMemberInput) => defaultApiClient.apiNamespaceInvitations.inviteMember(input),
+    useInviteMember: () =>
+      useMutation<InvitationsInviteMemberInput, InvitationsInviteMemberResult>((input) =>
+        defaultApiClient.apiNamespaceInvitations.inviteMember(input),
+      ),
+    inviteMemberMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: InvitationsInviteMemberInput) =>
+          defaultApiClient.apiNamespaceInvitations.inviteMember(input),
+      }),
+
     resetCompanyInviteLink: (input: InvitationsResetCompanyInviteLinkInput) =>
       defaultApiClient.apiNamespaceInvitations.resetCompanyInviteLink(input),
     useResetCompanyInviteLink: () =>
@@ -9795,6 +9804,16 @@ export default {
       mutationOptions({
         mutationFn: (input: InvitationsJoinCompanyViaInviteLinkInput) =>
           defaultApiClient.apiNamespaceInvitations.joinCompanyViaInviteLink(input),
+      }),
+
+    inviteGuest: (input: InvitationsInviteGuestInput) => defaultApiClient.apiNamespaceInvitations.inviteGuest(input),
+    useInviteGuest: () =>
+      useMutation<InvitationsInviteGuestInput, InvitationsInviteGuestResult>((input) =>
+        defaultApiClient.apiNamespaceInvitations.inviteGuest(input),
+      ),
+    inviteGuestMutationOptions: () =>
+      mutationOptions({
+        mutationFn: (input: InvitationsInviteGuestInput) => defaultApiClient.apiNamespaceInvitations.inviteGuest(input),
       }),
   },
 
@@ -10984,16 +11003,6 @@ export default {
         mutationFn: (input: CompaniesDeleteMemberInput) => defaultApiClient.apiNamespaceCompanies.deleteMember(input),
       }),
 
-    createMember: (input: CompaniesCreateMemberInput) => defaultApiClient.apiNamespaceCompanies.createMember(input),
-    useCreateMember: () =>
-      useMutation<CompaniesCreateMemberInput, CompaniesCreateMemberResult>((input) =>
-        defaultApiClient.apiNamespaceCompanies.createMember(input),
-      ),
-    createMemberMutationOptions: () =>
-      mutationOptions({
-        mutationFn: (input: CompaniesCreateMemberInput) => defaultApiClient.apiNamespaceCompanies.createMember(input),
-      }),
-
     create: (input: CompaniesCreateInput) => defaultApiClient.apiNamespaceCompanies.create(input),
     useCreate: () =>
       useMutation<CompaniesCreateInput, CompaniesCreateResult>((input) =>
@@ -11014,16 +11023,6 @@ export default {
       mutationOptions({
         mutationFn: (input: CompaniesDeleteActivityInput) =>
           defaultApiClient.apiNamespaceCompanies.deleteActivity(input),
-      }),
-
-    inviteGuest: (input: CompaniesInviteGuestInput) => defaultApiClient.apiNamespaceCompanies.inviteGuest(input),
-    useInviteGuest: () =>
-      useMutation<CompaniesInviteGuestInput, CompaniesInviteGuestResult>((input) =>
-        defaultApiClient.apiNamespaceCompanies.inviteGuest(input),
-      ),
-    inviteGuestMutationOptions: () =>
-      mutationOptions({
-        mutationFn: (input: CompaniesInviteGuestInput) => defaultApiClient.apiNamespaceCompanies.inviteGuest(input),
       }),
 
     updateMembersPermissions: (input: CompaniesUpdateMembersPermissionsInput) =>

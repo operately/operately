@@ -65,9 +65,7 @@ beforeEach(() => {
   mockDeliveryMode = "email";
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
-  jest
-    .mocked(axios.post)
-    .mockResolvedValue({ data: { person_id: "person1", new_account: true, invite_link: { token: null } } });
+  jest.mocked(axios.post).mockResolvedValue({ data: { person_id: "person1", invite_link: { token: null } } });
 });
 afterEach(async () => {
   queryClient.clear();
@@ -128,7 +126,7 @@ it("does not fetch resource options when adding a team member", async () => {
 });
 
 describe.each([
-  ["team_member", "create_member"],
+  ["team_member", "invite_member"],
   ["outside_collaborator", "invite_guest"],
 ])("%s invitation", (memberType, endpoint) => {
   it("shows an inline error for an overlong name and submits after correction", async () => {
@@ -155,7 +153,7 @@ describe.each([
     expect(props().formErrors).toEqual({});
     expect(props().state).toMatchObject({ state: "invited", inviteLink: null });
     expect(axios.post).toHaveBeenCalledWith(
-      `/api/v2/companies/${endpoint}`,
+      `/api/v2/invitations/${endpoint}`,
       { full_name: correctedName, email: "person@example.com", title: "Engineer" },
       expect.anything(),
     );
@@ -168,7 +166,7 @@ describe.each([
   ])("submits with title %s and shows the invitation result", async (_description, title, expectedTitle) => {
     mockMemberType = memberType;
     jest.mocked(axios.post).mockResolvedValue({
-      data: { person_id: "person1", new_account: true, invite_link: { token: "invite-token" } },
+      data: { person_id: "person1", invite_link: { token: "invite-token" } },
     });
     jest.mocked(axios.get).mockImplementation(async (url) => {
       if (url.endsWith("/spaces/list")) return { data: { spaces: [] } };
@@ -187,7 +185,7 @@ describe.each([
 
     expect(axios.post).toHaveBeenCalledTimes(1);
     expect(axios.post).toHaveBeenCalledWith(
-      `/api/v2/companies/${endpoint}`,
+      `/api/v2/invitations/${endpoint}`,
       { full_name: "Person", email: "person@example.com", title: expectedTitle },
       expect.anything(),
     );

@@ -274,7 +274,6 @@ defmodule OperatelyWeb.Api do
         mutation(:restore_member, OperatelyWeb.Api.Companies.RestoreMember)
         mutation(:convert_member_to_guest, OperatelyWeb.Api.Companies.ConvertMemberToGuest)
         mutation(:create_admins, OperatelyWeb.Api.Companies.CreateAdmins)
-        mutation(:create_member, OperatelyWeb.Api.Companies.CreateMember)
         mutation(:update_members_permissions, OperatelyWeb.Api.Companies.UpdateMembersPermissions)
         mutation(:delete_activity, OperatelyWeb.Api.Companies.DeleteActivity)
         mutation(:delete_admin, OperatelyWeb.Api.Companies.DeleteAdmin)
@@ -282,7 +281,6 @@ defmodule OperatelyWeb.Api do
         mutation(:delete_trusted_email_domain, OperatelyWeb.Api.Companies.DeleteTrustedEmailDomain)
         mutation(:delete_owner, OperatelyWeb.Api.Companies.DeleteOwner)
         mutation(:update, OperatelyWeb.Api.Companies.Update)
-        mutation(:invite_guest, OperatelyWeb.Api.Companies.InviteGuest)
         mutation(:grant_resource_access, OperatelyWeb.Api.Companies.GrantResourceAccess)
       end
 
@@ -522,6 +520,8 @@ defmodule OperatelyWeb.Api do
         mutation(:reset_company_invite_link, OperatelyWeb.Api.Invitations.ResetCompanyInviteLink)
 
         # single user invitations
+        mutation(:invite_member, OperatelyWeb.Api.Companies.CreateMember)
+        mutation(:invite_guest, OperatelyWeb.Api.Companies.InviteGuest)
         query(:get_delivery_mode, OperatelyWeb.Api.Invitations.GetDeliveryMode)
         query(:get_invitation, OperatelyWeb.Api.Queries.GetInvitation)
         mutation(:new_invitation_token, OperatelyWeb.Api.Mutations.NewInvitationToken)
@@ -581,6 +581,8 @@ defmodule OperatelyWeb.Api do
 
       namespace(:companies) do
         query(:global_search, OperatelyWeb.Api.Wrappers.Companies.GlobalSearch)
+        mutation(:create_member, OperatelyWeb.Api.Companies.CreateMember)
+        mutation(:invite_guest, OperatelyWeb.Api.Companies.InviteGuest)
       end
 
       @doc "Browse and manage Docs & Files"

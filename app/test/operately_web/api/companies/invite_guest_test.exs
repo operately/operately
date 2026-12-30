@@ -15,7 +15,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
 
     with_mock OperatelyEmail.Mailers.BaseMailer, email_delivery_configured?: fn -> false end do
-      assert {200, %{invite_link: %{token: token}}} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+      assert {200, %{invite_link: %{token: token}}} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
       assert is_binary(token)
       {:ok, link} = Operately.InviteLinks.get_personal_invite_link_by_token(token)
       assert link.delivery == :manual
@@ -30,7 +30,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
   test "edit access alone cannot issue a private invitation", ctx do
     ctx = register_and_log_in_account(ctx) |> Factory.set_company_access_level(:person, Operately.Access.Binding.edit_access())
 
-    assert {403, _} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+    assert {403, _} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
   end
 
   test "email length errors include the limit in the effective language", ctx do
@@ -43,23 +43,23 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
         ] do
       {:ok, _} = People.update_person(ctx.creator, %{language: language})
       assert {400, %{error: "Bad request", details: %{field: "email"}, message: ^expected}} =
-               mutation(ctx.conn, [:companies, :invite_guest], input)
+               mutation(ctx.conn, [:invitations, :invite_guest], input)
     end
 
     {:ok, _} = Operately.People.update_person(ctx.creator, %{language: "en"})
     assert {400, %{details: %{field: "email"}, message: "Email should be at most 160 character(s)"}} =
-             mutation(ctx.conn, [:companies, :invite_guest], input)
+             mutation(ctx.conn, [:invitations, :invite_guest], input)
   end
 
   describe "security" do
     test "it requires authentication", ctx do
-      assert {401, _} = mutation(ctx.conn, [:companies, :invite_guest], %{})
+      assert {401, _} = mutation(ctx.conn, [:invitations, :invite_guest], %{})
     end
 
     test "member account without edit access cannot invite guests", ctx do
       ctx = register_and_log_in_account(ctx)
 
-      assert {403, res} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+      assert {403, res} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
 
       assert res == %{:error => "Forbidden", :message => "You don't have permission to perform this action"}
     end
@@ -70,9 +70,8 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     setup :promote_to_owner
 
     test "creates invite link for new guest", ctx do
-      assert {200, res} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+      assert {200, res} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
 
-      assert res.new_account
       refute res.invite_link.token
       assert res.person_id
 
@@ -85,7 +84,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
       ctx = Factory.add_account(ctx, :account)
       {:ok, _} = People.mark_account_first_login(ctx.account)
 
-      assert {200, res} = mutation(ctx.conn, [:companies, :invite_guest], %{
+      assert {200, res} = mutation(ctx.conn, [:invitations, :invite_guest], %{
         full_name: @invite_guest_input.full_name,
         email: ctx.account.email,
         title: @invite_guest_input.title,
@@ -101,8 +100,8 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     end
 
     test "email already taken", ctx do
-      assert {200, _} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
-      assert {400, res} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+      assert {200, _} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
 
       assert res == %{:error => "Bad request", :message => "Email has already been taken", :details => %{field: "email"}}
     end
@@ -111,7 +110,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
       company = enable_billing(ctx.company)
       fill_company_to_member_limit(company)
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_guest], @invite_guest_input)
 
       assert res.message ==
                "This company has reached its member limit: 20 of 20 active members. Adding or restoring people is blocked until this company is back within its plan limits."
@@ -125,14 +124,14 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     test "email can't be blank", ctx do
       input = put_in(@invite_guest_input, [:email], "")
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :invite_guest], input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_guest], input)
       assert res == %{:error => "Bad request", :message => "Email can't be blank", :details => %{field: "email"}}
     end
 
     test "full_name can't be blank", ctx do
       input = put_in(@invite_guest_input, [:full_name], "")
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :invite_guest], input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_guest], input)
       assert res == %{:error => "Bad request", :message => "Name can't be blank", :details => %{field: "full_name"}}
     end
   end

@@ -10,8 +10,7 @@ defmodule OperatelyWeb.Api.Helpers.CompanyInvitation do
   def call(conn, inputs, type) do
     case invite(conn, inputs, type) do
       {:ok, %{person: person, invite_link: link}} ->
-        # Older clients use new_account to choose the invitation screen. Never disclose account existence.
-        {:ok, %{invite_link: Serializer.serialize(link, level: :full), new_account: true, person_id: person.id}}
+        {:ok, %{invite_link: Serializer.serialize(link, level: :full), person_id: person.id}}
 
       {:error, :forbidden} ->
         {:error, :forbidden}
