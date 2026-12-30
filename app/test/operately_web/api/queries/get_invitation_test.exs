@@ -41,6 +41,18 @@ defmodule OperatelyWeb.Api.Queries.GetInvitationTest do
     end
   end
 
+  test "the invitation follows an account created after issuance without joining it", ctx do
+    ctx = Factory.setup(ctx)
+    person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "recipient@example.com"})
+    {:ok, link} = InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
+    account = Operately.PeopleFixtures.account_fixture(%{email: person.email})
+    assert {200, %{action: "sign_in"}} = query(ctx.conn, [:invitations, :get_invitation], %{token: link.token})
+    admin = Factory.log_in_person(ctx, :creator)
+    assert {200, %{action: "switch_account"}} = query(admin.conn, [:invitations, :get_invitation], %{token: link.token})
+    refute Operately.People.get_person(account, ctx.company)
+    assert Repo.reload!(link).is_active
+  end
+
   describe "invalid tokens" do
     test "returns not found for an unknown token", %{conn: conn} do
       assert {404, _} = query(conn, [:invitations, :get_invitation], %{"token" => "missing-token"})

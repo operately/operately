@@ -14,20 +14,29 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompany do
   end
 
   def call(conn, inputs) do
-    with {:ok, invite_link} <- validate(inputs),
-         {:ok, _} <- Operately.Operations.PasswordFirstTimeChanging.run(inputs, invite_link, OperatelyWeb.Analytics.context(conn)) do
+    with {:ok, _account} <- join_with_password(inputs, OperatelyWeb.Analytics.context(conn)) do
       {:ok, %{result: gettext("Password successfully changed")}}
-    else
-      {:error, reason} when is_binary(reason) ->
-        {:error, :bad_request, reason}
+    end
+  end
 
-      {:error, :provisioning, {:rate_limited, _} = reason, _} ->
+  # The CLI issues a bootstrap session after this operation succeeds.
+  def join_with_password(inputs, context) do
+    with true <- inputs.password == inputs.password_confirmation,
+         {:ok, link} <- Operately.InviteLinks.get_personal_invite_link_by_token(inputs.token),
+         {:ok, link} <- Operately.InviteLinks.validate_personal_invite_link(link),
+         {:ok, account} <- accept(link, inputs, context) do
+      {:ok, account}
+    else
+      false ->
+        {:error, :bad_request, gettext("Passwords don't match")}
+
+      {:error, {:rate_limited, _} = reason} ->
         {:error, reason}
 
-      {:error, :provisioning, :invalid_invitation, _} ->
-        {:error, :bad_request, gettext("Invalid token")}
+      {:error, :forbidden} ->
+        {:error, :forbidden}
 
-      {:error, :member_account, changeset, _} ->
+      {:error, %Ecto.Changeset{} = changeset} ->
         message =
           changeset
           |> Ecto.Changeset.traverse_errors(&Operately.I18n.ValidationErrors.translate/1)
@@ -36,25 +45,21 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompany do
 
         {:error, :bad_request, message}
 
-      {:error, _step, _reason, _} ->
-        {:error, :internal_server_error}
+      _ ->
+        {:error, :bad_request, gettext("Invalid token")}
     end
   end
 
-  defp validate(inputs) do
-    cond do
-      inputs.password != inputs.password_confirmation ->
-        {:error, gettext("Passwords don't match")}
-      true ->
-        with(
-          {:ok, invite_link} <- Operately.InviteLinks.get_personal_invite_link_by_token(inputs.token, preload: [person: [:account]]),
-          {:ok, _invite_link} <- Operately.InviteLinks.validate_personal_invite_link(invite_link),
-          true <- not is_nil(invite_link.person)
-        ) do
-          {:ok, invite_link}
-        else
-          _ -> {:error, gettext("Invalid token")}
-        end
+  defp accept(%{invited_email: nil} = link, inputs, context) do
+    case Operately.Operations.PasswordFirstTimeChanging.run(inputs, link, context) do
+      {:ok, %{member_account: account}} -> {:ok, account}
+      {:error, _, reason, _} -> {:error, reason}
+    end
+  end
+
+  defp accept(link, inputs, _) do
+    with {:ok, %{account: account}} <- Operately.Operations.AcceptPersonalInvitation.run(link, {:password, inputs.password}) do
+      {:ok, account}
     end
   end
 end

@@ -3,7 +3,6 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
   import Mock
 
   alias Operately.Billing
-  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.People
 
   @invite_guest_input %{
@@ -12,7 +11,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     :title => "Advisor",
   }
 
-  test_with_mock "a guest can be invited without email delivery or a placeholder account", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "a guest can be invited without email delivery or a placeholder account", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
 
     with_mock OperatelyEmail.Mailers.BaseMailer, email_delivery_configured?: fn -> false end do
@@ -28,7 +27,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     end
   end
 
-  test_with_mock "edit access alone cannot issue a private invitation", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "edit access alone cannot issue a private invitation", ctx do
     ctx = register_and_log_in_account(ctx) |> Factory.set_company_access_level(:person, Operately.Access.Binding.edit_access())
 
     assert {403, _} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
@@ -74,7 +73,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
       assert {200, res} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
 
       assert res.new_account
-      assert res.invite_link.token
+      refute res.invite_link.token
       assert res.person_id
 
       person = People.get_person_by_email(ctx.company, @invite_guest_input[:email])
@@ -82,7 +81,7 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
       assert person.id == res.person_id
     end
 
-    test "skips invite link when account already used", ctx do
+    test "existing guest accounts must accept before gaining access", ctx do
       ctx = Factory.add_account(ctx, :account)
       {:ok, _} = People.mark_account_first_login(ctx.account)
 
@@ -92,8 +91,8 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
         title: @invite_guest_input.title,
       })
 
-      refute res.new_account
-      refute res.invite_link
+      assert res.invite_link
+      refute People.get_person(ctx.account, ctx.company)
       assert res.person_id
 
       person = People.get_person_by_email(ctx.company, ctx.account.email)

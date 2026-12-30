@@ -1,6 +1,8 @@
 defmodule OperatelyWeb.Api.Companies.InviteGuest do
   @moduledoc """
-  Invites a guest to a company.
+  Invites a guest to the company. Access starts when they accept.
+  The link token is only returned for manual delivery. The legacy new_account flag
+  indicates that an invitation was issued and does not describe an account.
   """
 
   use TurboConnect.Mutation

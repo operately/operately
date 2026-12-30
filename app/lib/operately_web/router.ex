@@ -108,6 +108,7 @@ defmodule OperatelyWeb.Router do
     post("/cli-login/:id/approve", CliLoginController, :decide)
     get("/cli-login/:id/success", CliLoginController, :success)
 
+    post("/accounts/join", PersonalInvitationController, :join)
     get("/accounts/auth/:provider", AccountOauthController, :request)
     get("/accounts/auth/:provider/callback", AccountOauthController, :callback)
 

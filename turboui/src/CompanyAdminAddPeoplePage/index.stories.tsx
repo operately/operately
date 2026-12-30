@@ -47,7 +47,7 @@ const mockProjects = [
   { id: "project-3", name: "API Improvements" },
 ];
 
-function useInviteFlow(targetState: "invited" | "added") {
+function useInviteFlow(targetState: "invited" | "email") {
   const [state, setState] = React.useState<CompanyAdminAddPeoplePage.PageState>({ state: "form" });
   const [values, setValues] = React.useState<InviteMemberForm.Values>({
     fullName: "Alex Morgan",
@@ -70,7 +70,7 @@ function useInviteFlow(targetState: "invited" | "added") {
     if (targetState === "invited") {
       setState({ state: "invited", fullName: values.fullName, inviteLink: buildInviteLink(), personId: "person-123" });
     } else {
-      setState({ state: "added", fullName: values.fullName, personId: "person-123" });
+      setState({ state: "invited", inviteLink: null, fullName: values.fullName, personId: "person-123" });
     }
   }, [targetState, values.fullName]);
 
@@ -79,12 +79,22 @@ function useInviteFlow(targetState: "invited" | "added") {
     setValues({ fullName: "", email: "", title: "" });
   }, []);
 
-  const handleGrantAccess = React.useCallback(async (input: { personId: string; resources: Array<{ resourceType: CompanyAdminAddPeoplePage.ResourceType; resourceId: string; accessLevel: "full_access" | "edit_access" | "comment_access" | "view_access" | "no_access" }> }) => {
-    setIsGrantingAccess(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setIsGrantingAccess(false);
-    console.log("Granted access:", input);
-  }, []);
+  const handleGrantAccess = React.useCallback(
+    async (input: {
+      personId: string;
+      resources: Array<{
+        resourceType: CompanyAdminAddPeoplePage.ResourceType;
+        resourceId: string;
+        accessLevel: "full_access" | "edit_access" | "comment_access" | "view_access" | "no_access";
+      }>;
+    }) => {
+      setIsGrantingAccess(true);
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      setIsGrantingAccess(false);
+      console.log("Granted access:", input);
+    },
+    [],
+  );
 
   return {
     state,
@@ -135,10 +145,10 @@ export const TeamMemberFieldErrors: Story = {
   },
 };
 
-export const TeamMemberFormToAdded: Story = {
+export const TeamMemberFormToEmailed: Story = {
   args: {} as any,
   render: () => {
-    const flow = useInviteFlow("added");
+    const flow = useInviteFlow("email");
 
     return (
       <CompanyAdminAddPeoplePage
@@ -188,10 +198,10 @@ export const OutsideCollaboratorFormToInvited: Story = {
   },
 };
 
-export const OutsideCollaboratorFormToAdded: Story = {
+export const OutsideCollaboratorFormToEmailed: Story = {
   args: {} as any,
   render: () => {
-    const flow = useInviteFlow("added");
+    const flow = useInviteFlow("email");
 
     return (
       <CompanyAdminAddPeoplePage
@@ -250,10 +260,10 @@ export const OutsideCollaboratorInvitedWithResourceAccess: Story = {
   },
 };
 
-export const OutsideCollaboratorAddedWithResourceAccess: Story = {
+export const OutsideCollaboratorEmailedWithResourceAccess: Story = {
   args: {} as any,
   render: () => {
-    const flow = useInviteFlow("added");
+    const flow = useInviteFlow("email");
 
     React.useEffect(() => {
       flow.handleSubmit();

@@ -13,7 +13,8 @@ defmodule OperatelyWeb.Mcp.Tools.Companies.InviteMemberTest do
     assert person.company_id == ctx.company.id
     assert person.type == :human
     assert person.title == "Designer"
-    assert link.token
+    refute person.account_id
+    refute link.token
   end
 
   test "inviting without a title leaves title setup pending" do

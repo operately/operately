@@ -12,7 +12,11 @@ import { SignInWithGoogleButton } from "@/features/auth/Buttons";
 import { translationText } from "@/i18n";
 import { useLogInAfterSignup } from "@/features/auth/useLogInAfterSignup";
 
-import { Forms } from "turboui";
+import { logOut } from "@/routes/auth";
+import csrfToken from "@/utils/csrf_token";
+import { PasswordStrength } from "@/features/auth/PasswordStrength";
+import { validatePassword } from "@/features/auth/validatePassword";
+import { Forms, PrimaryButton } from "turboui";
 
 export default { name: "JoinPage", loader, Page } as PageModule;
 
@@ -30,7 +34,7 @@ function Page() {
 
         <Paper.Body>
           <Header inviteLink={data.inviteLink} member={data.member} />
-          <Form {...data} />
+          <InvitationAction {...data} />
         </Paper.Body>
         <WhatHappensNext inviteLink={data.inviteLink} />
       </Paper.Root>
@@ -78,7 +82,50 @@ function WhatHappensNext({ inviteLink }: Pick<LoadedData, "inviteLink">) {
   );
 }
 
-function Form({ inviteLink, token, member }: LoadedData) {
+function InvitationAction(data: LoadedData) {
+  const { t } = useTranslation();
+
+  switch (data.action) {
+    case "join":
+      return (
+        <form action="/accounts/join" method="post">
+          <input type="hidden" name="_csrf_token" value={csrfToken() ?? ""} />
+          <input type="hidden" name="token" value={data.token} />
+          <PrimaryButton type="submit" testId="join-company" className="w-full" size="base">
+            {t("Join Company")}
+          </PrimaryButton>
+        </form>
+      );
+    case "switch_account":
+      return (
+        <PrimaryButton
+          className="w-full"
+          size="base"
+          testId="switch-account"
+          onClick={async () => {
+            if ((await logOut()) === "success") window.location.reload();
+          }}
+        >
+          {t("Switch account")}
+        </PrimaryButton>
+      );
+    case "sign_in":
+      return (
+        <PrimaryButton
+          className="w-full"
+          size="base"
+          testId="sign-in"
+          linkTo={`/log_in?redirect_to=${encodeURIComponent("/join?token=" + data.token)}`}
+        >
+          {t("Sign in")}
+        </PrimaryButton>
+      );
+    default:
+      return <Form {...data} />;
+  }
+}
+
+function Form({ inviteLink, token, member, action }: LoadedData) {
   const { t } = useTranslation();
   const { mutateAsync: join } = Invitations.useJoinCompany();
   const logInAfterSignup = useLogInAfterSignup();
@@ -89,6 +136,14 @@ function Form({ inviteLink, token, member }: LoadedData) {
       passwordConfirmation: "",
     },
     validate: (addError) => {
+      if (action && !validatePassword(form.values.password.trim()).isValid) {
+        addError(
+          "password",
+          t(
+            "Password must be at least 12 characters and include a number, a lowercase letter, and an uppercase letter",
+          ),
+        );
+      }
       if (form.values.password !== form.values.passwordConfirmation) {
         addError("passwordConfirmation", t("Passwords do not match"));
       }
@@ -116,6 +171,7 @@ function Form({ inviteLink, token, member }: LoadedData) {
               minLength={12}
               maxLength={72}
             />
+            {action && <PasswordStrength password={form.values.password} />}
             <Forms.PasswordInput
               label={t("Repeat password")}
               field={"passwordConfirmation"}
@@ -124,21 +180,25 @@ function Form({ inviteLink, token, member }: LoadedData) {
             />
           </Forms.FieldGroup>
 
-          <Forms.Submit saveText={translationText(t("Set password & Log in"))} buttonSize="base" className="w-full" />
+          <Forms.Submit
+            saveText={translationText(action ? t("Join Company") : t("Set password & Log in"))}
+            buttonSize="base"
+            className="w-full"
+          />
         </>
       )}
 
-      {window.appConfig.allowLoginWithGoogle && <GoogleLogin member={member} />}
+      {window.appConfig.allowLoginWithGoogle && <GoogleLogin member={member} token={token} />}
     </Forms.Form>
   );
 }
 
-function GoogleLogin({ member }: Pick<LoadedData, "member">) {
+function GoogleLogin({ member, token }: Pick<LoadedData, "member" | "token">) {
   return (
     <div>
       {window.appConfig.allowLoginWithEmail && <OrSeparator />}
       <div className="space-y-2">
-        <SignInWithGoogleButton />
+        <SignInWithGoogleButton inviteToken={token} />
         <div className="text-xs text-content-dimmed">
           <Trans
             i18nKey="* If you sign in with Google, you must use <email>{{email}}</email>."

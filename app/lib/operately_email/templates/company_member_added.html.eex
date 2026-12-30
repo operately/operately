@@ -3,7 +3,11 @@
 <%= spacer() %>
 
 <%= row do %>
-  <%= gettext("You now have access to %{company_name} as a company member.", company_name: @company.name) %>
+  <%= if @pending do %>
+    <%= gettext("Accept this private invitation to join %{company_name}. The link expires in 24 hours.", company_name: @company.name) %>
+  <% else %>
+    <%= gettext("You now have access to %{company_name} as a company member.", company_name: @company.name) %>
+  <% end %>
 <% end %>
 
 <%= spacer() %>

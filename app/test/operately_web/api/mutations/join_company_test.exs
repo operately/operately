@@ -25,6 +25,22 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
     assert Repo.reload!(ctx.invite_link).is_active
   end
 
+  test "a private email invitation creates a confirmed account without public signup", ctx do
+    previous = Application.get_env(:operately, :allow_signup_with_email)
+    Application.put_env(:operately, :allow_signup_with_email, false)
+    on_exit(fn -> Application.put_env(:operately, :allow_signup_with_email, previous) end)
+    ctx = Factory.setup(ctx)
+    person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "first@example.com"})
+    {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, person, :email)
+    payload = %{token: link.token, password: "InvitePassword123", password_confirmation: "InvitePassword123"}
+    assert {200, %{action: "create_account"}} = query(ctx.conn, [:invitations, :get_invitation], %{token: link.token})
+    assert {200, _} = mutation(ctx.conn, :join_company, payload)
+    account = People.get_account_by_email(person.email)
+    assert account.confirmed_at
+    assert Repo.reload!(person).account_id == account.id
+    assert {400, _} = mutation(ctx.conn, :join_company, payload)
+  end
+
   describe "join_company functionality" do
     setup :register_and_log_in_account
 

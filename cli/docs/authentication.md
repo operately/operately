@@ -53,6 +53,10 @@ operately auth join [--invite-token <token>] [--method <email-password|email-cod
 
 Hybrid flow: pass any subset of flags to suppress those prompts. The invite token determines whether the invite is personal or company-wide, which affects the available sign-in methods.
 
+For a personal invitation, use the private link sent to the invited address or shared directly by the inviter. Enter the link's `token` value at the prompt. Check the company and email shown. Each `operately auth join` accepts one invitation. Ordinary sign-in leaves other invitations pending.
+
+If the address already has an account, sign in to it. A password created through a manually shared link must be used for subsequent sign-ins. If you cannot access that account, contact the site administrator for identity verification and recovery. After recovery, accept the invitation separately.
+
 Unavoidable manual steps:
 - Google join always requires browser confirmation.
 - Email-code join always sends a verification code to the inbox that must be entered.

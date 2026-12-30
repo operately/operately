@@ -28,5 +28,5 @@ export function useLoadedData() {
   if (!data) return null;
   if (!data.inviteLink || !data.member) throw new Error("Invitation is unavailable");
 
-  return { inviteLink: data.inviteLink, member: data.member, token: queryInput.token };
+  return { action: data.action, inviteLink: data.inviteLink, member: data.member, token: queryInput.token };
 }

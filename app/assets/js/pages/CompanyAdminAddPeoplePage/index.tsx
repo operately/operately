@@ -158,12 +158,9 @@ function useInviteSubmit(
         setProjects(resources.projects);
       }
 
-      if (res.newAccount && res.inviteLink?.token) {
-        const url = Companies.createInvitationUrl(res.inviteLink.token);
-        setState({ state: "invited", inviteLink: url, fullName: values.fullName, personId });
-      } else {
-        setState({ state: "added", fullName: values.fullName, personId });
-      }
+      const token = res.inviteLink?.token;
+      const inviteLink = token ? Companies.createInvitationUrl(token) : null;
+      setState({ state: "invited", inviteLink, fullName: values.fullName, personId });
 
       setErrors({});
     } catch (e) {

@@ -1,6 +1,4 @@
 defmodule Operately.CompanyTransfers.Importer do
-  require Logger
-
   alias Operately.CompanyTransfers
   alias Operately.CompanyTransfers.BlobIO
   alias Operately.CompanyTransfers.Import.{FileImporter, ImporterOwnerFinalizer, Package, PostImportNotifier, RelationalImporter, Validator}
@@ -48,10 +46,8 @@ defmodule Operately.CompanyTransfers.Importer do
   defp import_loaded_package(import_run, workspace, package) do
     with :ok <- validate_package(package),
          files_root <- extract_files(workspace, package),
-         :ok <- mark_progress(import_run, "importing_rows", @steps.importing_rows),
-         {:ok, {completed_run, account_resolution, importer_person_id}} <- import_package(import_run, package, files_root) do
-      notify_imported_people(completed_run, account_resolution, importer_person_id)
-      {:ok, completed_run}
+         :ok <- mark_progress(import_run, "importing_rows", @steps.importing_rows) do
+      import_package(import_run, package, files_root)
     end
   end
 
@@ -128,13 +124,13 @@ defmodule Operately.CompanyTransfers.Importer do
     Repo.transaction(fn ->
       with {:ok, result} <- RelationalImporter.import(package, import_run.requested_by_id),
            {:ok, importer_person} <- ImporterOwnerFinalizer.finalize(result.company_id, import_run.requested_by_id),
-           :ok <- PostImportNotifier.prepare(result.account_resolution, importer_person),
+           :ok <- PostImportNotifier.prepare(importer_person),
            {:ok, _job} <- Oban.insert(CompanyIndexWorker.new(%{company_id: result.company_id})),
            {:ok, uploads} <- FileImporter.prepare(package, files_root, result.blob_id_map),
            :ok <- Operately.Blobs.Attachments.import_links(result.attachments, uploads, result.company_id),
            {:ok, completed_run} <- complete_import(import_run, package, %{result | files_count: length(uploads)}),
            :ok <- FileImporter.upload(uploads) do
-        {completed_run, result.account_resolution, importer_person.id}
+        completed_run
       else
         {:error, reason} -> Repo.rollback(reason)
       end
@@ -172,14 +168,6 @@ defmodule Operately.CompanyTransfers.Importer do
     }
 
     CompanyTransfers.mark_import_run_completed(import_run, completion_attrs)
-  end
-
-  defp notify_imported_people(import_run, account_resolution, importer_person_id) do
-    PostImportNotifier.notify(import_run.company_id, import_run.requested_by_id, account_resolution, importer_person_id)
-  rescue
-    error ->
-      Logger.error("Failed to send post-import notifications for import run #{import_run.id}: #{Exception.message(error)}")
-      :ok
   end
 
   defp validation_message(errors) do

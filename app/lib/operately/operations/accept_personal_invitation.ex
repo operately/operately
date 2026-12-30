@@ -54,23 +54,45 @@ defmodule Operately.Operations.AcceptPersonalInvitation do
     end
   end
 
-  defp authenticate(link, person, account, {:google, %Ueberauth.Auth{provider: :google, strategy: Ueberauth.Strategy.Google} = auth}) do
+  defp authenticate(link, person, account, {:google, auth}) do
+    with {:ok, proof} <- google_proof(link, auth), do: authenticate(link, person, account, proof)
+  end
+
+  defp authenticate(link, person, account, {:verified_google, email, expected}) when email == link.invited_email do
     with :ok <- check_login_enabled(:allow_login_with_google),
-         %{email: email} when is_binary(email) <- auth.info,
-         %{raw_info: %{user: %{"email" => ^email, "email_verified" => verified}}} when verified in [true, "true"] <- auth.extra,
-         true <- Account.normalize_email(email) == link.invited_email do
+         true <- account_identity(account) == expected do
       case account do
         nil -> create_account(link, person, Base.url_encode64(:crypto.strong_rand_bytes(32)) <> "Aa1", false)
         %Account{password_only: true} -> {:error, :forbidden}
         %Account{} -> {:ok, account}
       end
     else
-      {:error, :forbidden} = error -> error
-      _ -> {:error, :invalid_identity}
+      _ -> {:error, :forbidden}
     end
   end
 
   defp authenticate(_, _, _, _), do: {:error, :invalid_identity}
+
+  # Store only the verified identity across the approval step, never OAuth credentials.
+  def google_proof(link, %Ueberauth.Auth{provider: :google, strategy: Ueberauth.Strategy.Google} = auth) do
+    with :ok <- check_login_enabled(:allow_login_with_google),
+         %{email: email} when is_binary(email) <- auth.info,
+         %{raw_info: %{user: %{"email" => ^email, "email_verified" => verified}}} when verified in [true, "true"] <- auth.extra,
+         true <- Account.normalize_email(email) == link.invited_email,
+         account <- Operately.People.get_account_by_email(link.invited_email),
+         false <- match?(%Account{password_only: true}, account) do
+      {:ok, {:verified_google, link.invited_email, account_identity(account)}}
+    else
+      {:error, :forbidden} = error -> error
+      true -> {:error, :forbidden}
+      _ -> {:error, :invalid_identity}
+    end
+  end
+
+  def google_proof(_, _), do: {:error, :invalid_identity}
+
+  defp account_identity(nil), do: nil
+  defp account_identity(account), do: {account.id, account.credential_version}
 
   defp check_login_enabled(setting) do
     if Application.get_env(:operately, setting, false), do: :ok, else: {:error, :forbidden}

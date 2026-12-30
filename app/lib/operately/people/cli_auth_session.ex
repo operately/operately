@@ -153,14 +153,28 @@ defmodule Operately.People.CliAuthSession do
   defp approve(session, identity, invite_token) do
     with_pending_google(session, fn current ->
       with :ok <- check_approval(identity),
-           {:ok, account} <- resolve_identity(identity),
-           :ok <- join_google_invitation(account, invite_token),
+           {:ok, account} <- resolve_and_join(identity, invite_token),
            {:ok, _account} <- People.mark_account_first_login(account) do
         current
         |> changeset(%{account_id: account.id, status: :authenticated})
         |> Repo.update()
       end
     end)
+  end
+
+  defp resolve_and_join(%{invitation_proof: proof} = identity, token) do
+    with {:ok, link} <- InviteLinks.get_personal_invite_link_by_token(token),
+         {:ok, %{account: account}} <- Operately.Operations.AcceptPersonalInvitation.run(link, proof) do
+      Operately.Analytics.on_login(account, identity.analytics_context)
+      {:ok, account}
+    else
+      _ -> {:error, :invite_missing}
+    end
+  end
+
+  defp resolve_and_join(identity, token) do
+    with {:ok, account} <- resolve_identity(identity),
+         :ok <- join_google_invitation(account, token), do: {:ok, account}
   end
 
   defp check_approval(%{account_id: nil}), do: :ok

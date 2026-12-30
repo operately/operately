@@ -1,9 +1,7 @@
 defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
   use OperatelyWeb.TurboCase
-  import Mock
 
   alias Operately.Billing
-  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.People
 
   @add_company_member_input %{
@@ -12,7 +10,7 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     :title => "Developer",
   }
 
-  test_with_mock "an existing account gets a private invitation and a reserved seat without membership", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "an existing account gets a private invitation and a reserved seat without membership", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
     recipient = Operately.PeopleFixtures.account_fixture(%{email: @add_company_member_input.email})
     {:ok, _} = People.mark_account_first_login(recipient)
@@ -107,40 +105,14 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     setup :register_and_log_in_account
     setup :promote_to_owner
 
-    test "creates first-time-access token for new member", ctx do
+    test "emails a private invitation for a new member", ctx do
       assert {200, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
 
-      assert res.invite_link.token
+      refute res.invite_link.token
       assert res.person_id
 
       person = People.get_person_by_email(ctx.company, @add_company_member_input[:email])
       assert person.id == res.person_id
-    end
-
-    test "if account already exists, skips invitation and add account to company", ctx do
-      ctx = Factory.add_account(ctx, :account)
-      {:ok, _} = People.mark_account_first_login(ctx.account)
-      people = Operately.People.list_people(ctx.company.id)
-
-      refute Enum.any?(people, fn p -> p.account_id == ctx.account.id end)
-
-      assert {200, res} = mutation(ctx.conn, [:companies, :create_member], %{
-        full_name: @add_company_member_input.full_name,
-        email: ctx.account.email,
-        title: @add_company_member_input.title,
-      })
-
-      refute res.new_account
-      refute res.invite_link
-      assert res.person_id
-
-      people = Operately.People.list_people(ctx.company.id)
-
-      assert Enum.any?(people, fn p -> p.account_id == ctx.account.id end)
-      new_person = Enum.find(people, fn p -> p.account_id == ctx.account.id end)
-      new_person = Operately.Repo.preload(new_person, :account)
-      assert new_person.account.first_login_at
-      assert new_person.id == res.person_id
     end
 
     test "email already taken", ctx do
@@ -179,18 +151,19 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
       assert res == %{:error => "Bad request", :message => "Name can't be blank", :details => %{field: "full_name"}}
     end
 
-    test "email can be used to create one and only one account per company", ctx do
+    test "each company reserves its own invitation for the same address", ctx do
       other_ctx = register_and_log_in_account(ctx) |> promote_to_owner()
 
       assert {200, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
       assert res.new_account
       assert res.invite_link
 
-      mark_member_first_login(ctx)
+      first_id = res.person_id
 
       assert {200, res} = mutation(other_ctx.conn, [:companies, :create_member], @add_company_member_input)
-      refute res.new_account
-      refute res.invite_link
+      assert res.invite_link
+      refute res.person_id == first_id
+      refute People.get_account_by_email(@add_company_member_input.email)
 
       assert {400, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
       assert res == %{:error => "Bad request", :message => "Email has already been taken", :details => %{field: "email"}}
@@ -202,12 +175,6 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
   defp promote_to_owner(ctx) do
     {:ok, _} = Operately.Companies.add_owner(ctx.company_creator, ctx.person.id)
     ctx
-  end
-
-  defp mark_member_first_login(ctx) do
-    person = People.get_person_by_email(ctx.company, @add_company_member_input[:email])
-    account = Operately.Repo.preload(person, :account).account
-    {:ok, _} = People.mark_account_first_login(account)
   end
 
   defp enable_billing(company) do

@@ -77,8 +77,8 @@ function Page() {
   const handleCreateInvite = React.useCallback(
     async (personId: string) => {
       const res = await createInvite({ personId });
-      if (!res.inviteLink?.token) throw new Error("Invitation token is unavailable");
-      return Companies.createInvitationUrl(res.inviteLink.token);
+      const token = res.inviteLink.token;
+      return token ? Companies.createInvitationUrl(token) : null;
     },
     [createInvite],
   );

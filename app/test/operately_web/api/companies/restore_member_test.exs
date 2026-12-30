@@ -1,6 +1,5 @@
 defmodule OperatelyWeb.Api.Companies.RestoreMemberTest do
   use OperatelyWeb.TurboCase
-  import Mock
 
   alias Operately.Billing
   alias Operately.InviteLinks.PersonalInvitation
@@ -47,7 +46,7 @@ defmodule OperatelyWeb.Api.Companies.RestoreMemberTest do
   end
 
   describe "functionality" do
-    test_with_mock "an unusable or already invited address leaves the imported person suspended", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+    test "an unusable or already invited address leaves the imported person suspended", ctx do
       ctx = Factory.log_in_person(ctx, :admin)
       pending = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "pending@example.com"})
       {:ok, link} = PersonalInvitation.create(ctx.admin, pending, :manual)
