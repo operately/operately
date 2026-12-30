@@ -13,8 +13,8 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     Repo.transact(fn ->
       with {:ok, person} <- Repo.Locking.lock_for_update(Repo, person),
            {:ok, email} <- recipient_email(author, person),
-           {:ok, account} <- recipient_account(person.company_id, email) do
-        insert(author, person, email, account)
+           {:ok, link} <- reserve_address(author, person, email) do
+        bind_recipient(link)
       end
     end)
   end
@@ -34,25 +34,31 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     end
   end
 
-  defp recipient_account(company_id, email) do
-    account = People.get_account_by_email(email)
-
-    if account && Repo.exists?(from p in Person, where: p.company_id == ^company_id and p.account_id == ^account.id) do
-      {:error, :already_member}
-    else
-      {:ok, account}
-    end
-  end
-
-  defp insert(author, person, email, account) do
+  defp reserve_address(author, person, email) do
     InviteLinks.personal_invite_link_changeset(%{company_id: person.company_id, author_id: author.id, person_id: person.id})
     |> Ecto.Changeset.put_change(:invited_email, email)
-    |> Ecto.Changeset.put_change(:intended_account_id, account && account.id)
     |> Ecto.Changeset.unique_constraint(:invited_email, name: :invite_links_pending_email_index)
     |> Repo.insert(mode: :savepoint)
     |> case do
       {:error, %{errors: [invited_email: _]}} -> {:error, :already_invited}
       result -> result
+    end
+  end
+
+  # Reserving the address may have waited for another invitation to be accepted.
+  # Look up the account and membership only after that transaction has committed.
+  defp bind_recipient(link) do
+    account = People.get_account_by_email(link.invited_email)
+
+    cond do
+      is_nil(account) ->
+        {:ok, link}
+
+      Repo.exists?(from p in Person, where: p.company_id == ^link.company_id and p.account_id == ^account.id) ->
+        {:error, :already_member}
+
+      true ->
+        link |> Ecto.Changeset.change(intended_account_id: account.id) |> Repo.update()
     end
   end
 

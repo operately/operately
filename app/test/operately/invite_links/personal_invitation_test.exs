@@ -58,11 +58,6 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
     assert Repo.reload!(second).is_active
   end
 
-  test "rejects a second person for an account already in the company" do
-    ctx = Factory.setup(%{})
-    assert {:error, :already_member} = PersonalInvitation.create(ctx.creator, invitee(ctx, ctx.account.email))
-  end
-
   test "a change to the invited address cannot redirect the invitation" do
     ctx = Factory.setup(%{})
     person = invitee(ctx)
@@ -95,27 +90,66 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
     assert {:ok, _} = InviteLinks.refresh_personal_invite_link(link)
   end
 
-  test "two concurrent invitations for one normalized address reserve it once" do
+  test "a competing invitation waits for creation or acceptance before checking the reservation" do
     Sandbox.unboxed_run(Repo, fn ->
-      ctx = Factory.setup(%{})
+      ctx = Factory.setup(%{}) |> Factory.add_account(:recipient)
 
       try do
-        results =
-          ["alice@example.com", " ALICE@EXAMPLE.COM "]
-          |> Task.async_stream(fn email ->
-            Sandbox.unboxed_run(Repo, fn ->
-              Repo.transact(fn -> PersonalInvitation.create(ctx.creator, invitee(ctx, email)) end)
-            end)
-          end)
-          |> Enum.map(fn {:ok, result} -> result end)
+        person = invitee(ctx, ctx.recipient.email)
 
-        assert [{:error, :already_invited}, {:ok, %InviteLink{}}] = Enum.sort(results)
-        assert Repo.aggregate(from(p in Person, where: p.company_id == ^ctx.company.id and is_nil(p.account_id)), :count) == 1
+        {:ok, {link, duplicate}} =
+          Repo.transact(fn ->
+            {:ok, link} = PersonalInvitation.create(ctx.creator, person)
+            {:ok, {link, competing_invitation(ctx)}}
+          end)
+
+        assert {:error, :already_invited} = Task.await(duplicate)
+
+        {:ok, during_acceptance} =
+          Repo.transact(fn ->
+            Repo.update!(change(person, account_id: ctx.recipient.id))
+            Repo.update!(change(link, is_active: false))
+            {:ok, competing_invitation(ctx)}
+          end)
+
+        assert {:error, :already_member} = Task.await(during_acceptance)
+        refute Repo.exists?(from p in Person, where: p.company_id == ^ctx.company.id and is_nil(p.account_id))
       after
         Repo.delete!(ctx.company)
+        Repo.delete!(ctx.recipient)
         Repo.delete!(ctx.account)
       end
     end)
+  end
+
+  defp competing_invitation(ctx) do
+    parent = self()
+
+    task =
+      Task.async(fn ->
+        Sandbox.unboxed_run(Repo, fn ->
+          Repo.transact(fn ->
+            person = invitee(ctx, " #{String.upcase(ctx.recipient.email)} ")
+            %{rows: [[pid]]} = Repo.query!("SELECT pg_backend_pid()")
+            send(parent, {:inviting, pid})
+            PersonalInvitation.create(ctx.creator, person)
+          end)
+        end)
+      end)
+
+    assert_receive {:inviting, pid}, 5_000
+    assert_waiting_on_reservation(pid, 100)
+    task
+  end
+
+  defp assert_waiting_on_reservation(pid, attempts) do
+    %{rows: [[blocked]]} = Repo.query!("SELECT pg_backend_pid() = ANY(pg_blocking_pids($1))", [pid])
+
+    unless blocked do
+      assert attempts > 0, "competing invitation did not wait for the reservation"
+      Process.sleep(10)
+      assert_waiting_on_reservation(pid, attempts - 1)
+    end
   end
 
   defp invitee(ctx, email \\ "alice@example.com") do
