@@ -1,7 +1,9 @@
 defmodule Operately.InviteLinks.PersonalInvitation do
   @moduledoc """
-  Personal invitations for people who have not linked an account yet.
-  Callers authorize the action and create the person in the same transaction as the invitation.
+  Manages pending invitations. Callers check permissions and create the person
+  and invitation in one transaction. Only acceptance links the person to an account.
+
+  See docs/personal-invitations.md#security-guarantees.
   """
 
   import Ecto.Query

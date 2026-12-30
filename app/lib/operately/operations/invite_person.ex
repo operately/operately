@@ -1,5 +1,9 @@
 defmodule Operately.Operations.InvitePerson do
-  @moduledoc "Reserve a member or guest seat without provisioning or linking an account."
+  @moduledoc """
+  Reserves a seat without creating or linking an account. Accounts span companies,
+  so an email match cannot grant membership. See docs/personal-invitations.md#security-guarantees.
+  """
+
   alias Ecto.Multi
   alias Operately.{Billing, Repo}
   alias Operately.InviteLinks.InvitationDelivery

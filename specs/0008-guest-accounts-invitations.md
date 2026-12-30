@@ -1,5 +1,7 @@
 # Guest Accounts & Invitations
 
+> **Personal invitations have changed.** The account linking and invitation rules below are obsolete. Existing accounts must also accept a private invitation. See [Security guarantees](../docs/personal-invitations.md#security-guarantees).
+
 ## Overview
 
 This spec defines a multi‑step implementation plan to add guest accounts (external collaborators) and an invitation flow that lets company admins invite them, assign scoped access to specific Spaces/Goals/Projects, and let guests sign up or accept an invite. The work is intentionally split into small PRs so each change is shippable and safe.
@@ -13,7 +15,7 @@ This spec defines a multi‑step implementation plan to add guest accounts (exte
 - Add a **new access level** between comment and edit that enables creating child resources without letting guests edit the parent resource’s definition.
 - Ship with tests for API endpoints, emails, feed events, and UI pages.
 
-## Current state (facts from the codebase)
+## Original behavior
 
 - Adding a company member happens through `AddCompanyMember` and `CompanyMemberAdding`:
   - `AddCompanyMember` sets `skip_invitation` using `People.account_used?/1`, which checks `accounts.first_login_at` to decide whether an invite link should be created.

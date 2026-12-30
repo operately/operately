@@ -45,23 +45,17 @@ Unavoidable manual steps:
 
 ### Join Company
 
-Join an existing company using an invite token:
-
 ```bash
 operately auth join [--invite-token <token>] [--method <email-password|email-code|google>] [--email <email>] [--password <password>] [--company-id <id>] [--company-name <name>] [--base-url <url>] [--profile <name>]
 ```
 
-Hybrid flow: pass any subset of flags to suppress those prompts. The invite token determines whether the invite is personal or company-wide, which affects the available sign-in methods.
+The CLI prompts for missing values. Available sign-in methods depend on the invitation. Google requires browser confirmation. Email codes arrive in your inbox.
 
-For a personal invitation, use the private link sent to the invited address or shared directly by the inviter. Enter the link's `token` value at the prompt. Check the company and email shown. Each `operately auth join` accepts one invitation. Ordinary sign-in leaves other invitations pending.
+For a personal invitation, enter the private link's `token` value. Check the company and email address before joining. Each `operately auth join` accepts one invitation.
 
-If an older CLI rejects a valid link or asks you to set a password for an existing account, open the invitation in your browser and join there. Then run `operately auth login`.
+If you already have an account, sign in. If you set a password through a manual link, use that password or ask your site administrator for [account recovery](../../docs/personal-invitations.md#recover-a-manual-account). Recovery leaves invitations pending.
 
-If the address already has an account, sign in to it. A password created through a manually shared link must be used for subsequent sign-ins. If you cannot access that account, contact the site administrator for identity verification and recovery. After recovery, accept the invitation separately.
-
-Unavoidable manual steps:
-- Google join always requires browser confirmation.
-- Email-code join always sends a verification code to the inbox that must be entered.
+If an older CLI rejects a valid link or asks you to set a password for an existing account, join in your browser. Then run `operately auth login`.
 
 ### Create Company
 

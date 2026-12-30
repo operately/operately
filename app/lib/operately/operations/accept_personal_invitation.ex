@@ -1,8 +1,9 @@
 defmodule Operately.Operations.AcceptPersonalInvitation do
   @moduledoc """
-  Accepts one private invitation on an explicit Join action. Signed-in accounts
-  and Google identities must come from the authenticated server context.
-  Issue a session only after this transaction commits.
+  Accepts one private invitation on an explicit Join action. Use only server-authenticated
+  accounts and Google identities. Issue sessions after commit.
+
+  See docs/personal-invitations.md#security-guarantees before changing sign-in or password setup.
   """
 
   import Ecto.Query

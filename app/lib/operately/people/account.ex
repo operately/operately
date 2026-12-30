@@ -11,6 +11,7 @@ defmodule Operately.People.Account do
     field :email, :string
     field :password, :string, virtual: true, redact: true
     field :hashed_password, :string, redact: true
+    # The inviter may have set this password. See docs/personal-invitations.md#security-guarantees.
     field :password_only, :boolean, default: false
     field :confirmed_at, :naive_datetime
     field :first_login_at, :utc_datetime
