@@ -3,6 +3,7 @@ defmodule Operately.Activities.PreloaderTest do
 
   alias Operately.Activities
   alias Operately.Activities.{Activity, Preloader}
+  alias Operately.Support.QueryCounter
   alias OperatelyWeb.Api.Serializers.Activity, as: ActivitySerializer
   alias OperatelyWeb.Api.Serializer
 
@@ -135,7 +136,7 @@ defmodule Operately.Activities.PreloaderTest do
     assert Enum.count(collection_queries, &(&1.source == "people")) > 0
     assert Enum.count(collection_queries, &(&1.source == "comments")) > 0
     assert Enum.count(collection_queries, &(&1.source == "reactions")) > 0
-    assert Enum.count(collection_queries, &(&1.source == "activities")) == 3
+    assert Enum.count(collection_queries, &(&1.source == "activities")) == 2
     assert hd(single).content.activity.id == hd(loaded).content.activity.id
     assert Enum.map(loaded, & &1.id) == Enum.map(repeated_parents, & &1.id)
 
@@ -174,12 +175,12 @@ defmodule Operately.Activities.PreloaderTest do
     assert parent_loaded.content.activity.content.goal.id == ctx.goal.id
   end
 
-  test "activities without activity references terminate after their own content loads", ctx do
-    activity = insert_activity(ctx, %{new_assignee_id: ctx.creator.id})
-    {loaded, queries} = measure_queries(fn -> load_activities([activity]) end)
+  test "only queries tables referenced by the activity content", ctx do
+    activity = insert_activity(ctx, %{new_assignee_id: ctx.creator.id}) |> Activities.cast_content()
+    {[loaded], queries} = QueryCounter.count_selects(fn -> Preloader.preload([activity]) end)
 
-    assert hd(loaded).content.new_assignee.id == ctx.creator.id
-    assert Enum.count(queries, &(&1.source == "activities")) == 1
+    assert loaded.content.new_assignee.id == ctx.creator.id
+    assert queries == %{"companies" => 1, "groups" => 1, "tasks" => 1, "people" => 1}
   end
 
   defp insert_activity(ctx, changes) do
