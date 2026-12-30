@@ -1,6 +1,6 @@
 # CLI Signup and Company Onboarding
 
-> **Personal invitations have changed.** The personal invitation flow and password setup described below are obsolete. See the [current CLI flow](../cli/docs/authentication.md#join-company) and [security guarantees](../docs/personal-invitations.md#security-guarantees).
+> [Spec 28](0028-personal-invitations.md) supersedes the personal invitation and password setup instructions below.
 
 ## Summary
 

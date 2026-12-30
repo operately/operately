@@ -1,6 +1,6 @@
 # Guest Accounts & Invitations
 
-> **Personal invitations have changed.** The account linking and invitation rules below are obsolete. Existing accounts must also accept a private invitation. See [Security guarantees](../docs/personal-invitations.md#security-guarantees).
+> [Spec 28](0028-personal-invitations.md) supersedes the invitation rules below. Existing accounts must also accept a private invitation.
 
 ## Overview
 
