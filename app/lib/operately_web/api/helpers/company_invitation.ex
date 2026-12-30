@@ -42,11 +42,17 @@ defmodule OperatelyWeb.Api.Helpers.CompanyInvitation do
   end
 
   defp invite(conn, inputs, type) do
+    with {:ok, company} <- authorized_company(conn) do
+      InvitePerson.run(me(conn), company, inputs, type)
+    end
+  end
+
+  def authorized_company(conn) do
     admin = me(conn)
 
     with {:ok, company} <- Company.get(admin, id: admin.company_id),
          {:ok, :allowed} <- Permissions.check(company.request_info.access_level, :can_invite_members, company_read_only: company_read_only(conn)) do
-      InvitePerson.run(admin, company, inputs, type)
+      {:ok, company}
     end
   end
 end

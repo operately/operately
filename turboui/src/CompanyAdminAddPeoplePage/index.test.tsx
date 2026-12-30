@@ -20,7 +20,9 @@ beforeEach(() => {
 function renderPage(
   state: CompanyAdminAddPeoplePage.PageState,
   memberType: CompanyAdminAddPeoplePage.MemberType,
-  overrides: Partial<Pick<CompanyAdminAddPeoplePage.Props, "formValues" | "formErrors" | "onSubmit">> = {},
+  overrides: Partial<
+    Pick<CompanyAdminAddPeoplePage.Props, "formValues" | "formErrors" | "onSubmit" | "deliveryMode">
+  > = {},
 ) {
   return render(
     <MemoryRouter>
@@ -29,6 +31,7 @@ function renderPage(
         navigationItems={[]}
         state={state}
         memberType={memberType}
+        deliveryMode="email"
         formValues={{ fullName, email: "alex@example.com", title: "Designer" }}
         onFormChange={jest.fn()}
         onSubmit={jest.fn()}
@@ -37,6 +40,22 @@ function renderPage(
     </MemoryRouter>,
   );
 }
+
+it("explains email delivery before inviting a team member", () => {
+  renderPage({ state: "form" }, "team_member");
+  expect(screen.getByText(/Operately will email them a private invitation link/)).toHaveTextContent("24 hours");
+});
+
+it("explains manual delivery before inviting an outside collaborator", () => {
+  renderPage({ state: "form" }, "outside_collaborator", { deliveryMode: "manual" });
+  expect(screen.getByText(/a private invitation link to share with them/)).toHaveTextContent("24 hours");
+});
+
+it("offers a retry when delivery cannot be determined", () => {
+  renderPage({ state: "form" }, "team_member", { deliveryMode: "unavailable" });
+  expect(screen.getByRole("alert")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+});
 
 it("renders field errors beside preserved values and lets short values reach submission", () => {
   const onSubmit = jest.fn();

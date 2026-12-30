@@ -522,6 +522,7 @@ defmodule OperatelyWeb.Api do
         mutation(:reset_company_invite_link, OperatelyWeb.Api.Invitations.ResetCompanyInviteLink)
 
         # single user invitations
+        query(:get_delivery_mode, OperatelyWeb.Api.Invitations.GetDeliveryMode)
         query(:get_invitation, OperatelyWeb.Api.Queries.GetInvitation)
         mutation(:new_invitation_token, OperatelyWeb.Api.Mutations.NewInvitationToken)
       end

@@ -12,6 +12,26 @@ defmodule OperatelyWeb.Api.InvitationsTest do
     ctx |> Factory.setup()
   end
 
+  describe "get_delivery_mode" do
+    test "reports the invitation delivery method without exposing mail settings", ctx do
+      ctx = Factory.log_in_person(ctx, :creator)
+      assert {200, %{mode: "email"}} = query(ctx.conn, [:invitations, :get_delivery_mode], %{})
+
+      with_mock OperatelyEmail.Mailers.BaseMailer, email_delivery_configured?: fn -> false end do
+        assert {200, %{mode: "manual"}} = query(ctx.conn, [:invitations, :get_delivery_mode], %{})
+      end
+
+      with_mock Operately.SystemSettings.Cache, [:passthrough], refresh: fn -> raise "unavailable" end do
+        assert {200, %{mode: "unavailable"}} = query(ctx.conn, [:invitations, :get_delivery_mode], %{})
+      end
+    end
+
+    test "requires permission to invite members", ctx do
+      ctx = ctx |> Factory.add_company_member(:member) |> Factory.log_in_person(:member)
+      assert {403, _} = query(ctx.conn, [:invitations, :get_delivery_mode], %{})
+    end
+  end
+
   describe "get_invite_link_by_token" do
     test "returns nil when token is unknown", ctx do
       assert {200, %{invite_link: nil}} = query(ctx.conn, [:invitations, :get_invite_link_by_token], %{token: "missing-token"})

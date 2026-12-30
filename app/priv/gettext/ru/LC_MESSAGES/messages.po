@@ -7,6 +7,21 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:116
+msgid "Operately will email them a private invitation link. They have 24 hours to accept it."
+msgstr "Operately отправит личную ссылку для приглашения по электронной почте. У получателя будет 24 часа, чтобы принять приглашение."
+
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
+msgid "We couldn’t check how to deliver this invitation. Try again."
+msgstr "Не удалось определить способ отправки приглашения. Попробуйте ещё раз."
+
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:117
+msgid "You’ll receive a private invitation link to share with them. They have 24 hours to accept it."
+msgstr "Вы получите личную ссылку, которую нужно передать приглашённому человеку. У него будет 24 часа, чтобы принять приглашение."
+
 #.elixir
 #: lib/operately_email/templates/company_member_added.html.eex:7
 #: lib/operately_email/templates/company_member_added.text.eex:4
@@ -14,12 +29,6 @@ msgstr ""
 #: lib/operately_email/templates/guest_invited.text.eex:4
 msgid "Accept this private invitation to join %{company_name}. The link expires in 24 hours."
 msgstr "Примите это личное приглашение, чтобы присоединиться к компании %{company_name}. Ссылка действует 24 часа."
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:113
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:124
-msgid "Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours."
-msgstr "Каждому нужно принять личное приглашение. Operately отправит ссылку по электронной почте. Если отправка почты не настроена, вы получите ссылку, чтобы передать её лично. Ссылка действует 24 часа."
 
 #.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:27
@@ -24542,6 +24551,7 @@ msgstr "Только доверенные почтовые домены"
 
 #.elixir
 #.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:189
 #: ../turboui/src/CompanyKpisPage/index.tsx:168
 #: ../turboui/src/InfiniteScroll/index.tsx:120
 #: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:45
@@ -29305,3 +29315,9 @@ msgstr "Изменить исключения"
 #~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:28
 #~ msgid "We've emailed %{name} a link to finish setting up their account. You can also share it below."
 #~ msgstr "Мы отправили %{name} ссылку по электронной почте для завершения настройки учётной записи. Вы также можете поделиться ею ниже."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:113
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:124
+#~ msgid "Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours."
+#~ msgstr "Каждому нужно принять личное приглашение. Operately отправит ссылку по электронной почте. Если отправка почты не настроена, вы получите ссылку, чтобы передать её лично. Ссылка действует 24 часа."

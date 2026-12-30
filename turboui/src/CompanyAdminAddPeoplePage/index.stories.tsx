@@ -47,7 +47,7 @@ const mockProjects = [
   { id: "project-3", name: "API Improvements" },
 ];
 
-function useInviteFlow(targetState: "invited" | "email") {
+function useInviteFlow(deliveryMode: "manual" | "email") {
   const [state, setState] = React.useState<CompanyAdminAddPeoplePage.PageState>({ state: "form" });
   const [values, setValues] = React.useState<InviteMemberForm.Values>({
     fullName: "Alex Morgan",
@@ -67,12 +67,12 @@ function useInviteFlow(targetState: "invited" | "email") {
     await new Promise((resolve) => setTimeout(resolve, 500));
     setIsSubmitting(false);
 
-    if (targetState === "invited") {
+    if (deliveryMode === "manual") {
       setState({ state: "invited", fullName: values.fullName, inviteLink: buildInviteLink(), personId: "person-123" });
     } else {
       setState({ state: "invited", inviteLink: null, fullName: values.fullName, personId: "person-123" });
     }
-  }, [targetState, values.fullName]);
+  }, [deliveryMode, values.fullName]);
 
   const handleInviteAnother = React.useCallback(() => {
     setState({ state: "form" });
@@ -98,6 +98,7 @@ function useInviteFlow(targetState: "invited" | "email") {
 
   return {
     state,
+    deliveryMode,
     values,
     errors,
     isSubmitting,
@@ -112,13 +113,14 @@ function useInviteFlow(targetState: "invited" | "email") {
 export const TeamMemberFormToInvited: Story = {
   args: {} as any,
   render: () => {
-    const flow = useInviteFlow("invited");
+    const flow = useInviteFlow("manual");
 
     return (
       <CompanyAdminAddPeoplePage
         companyName="Operately"
         navigationItems={navigationItems}
         state={flow.state}
+        deliveryMode={flow.deliveryMode}
         formValues={flow.values}
         formErrors={flow.errors}
         onFormChange={flow.handleFormChange}
@@ -137,6 +139,7 @@ export const TeamMemberFieldErrors: Story = {
   args: {
     companyName: "Operately",
     navigationItems,
+    deliveryMode: "email",
     state: { state: "form" },
     formValues: { fullName: "  ", email: "alex@example", title: "Product Designer" },
     formErrors: { fullName: "Name is required", email: "Enter a valid email address" },
@@ -155,6 +158,7 @@ export const TeamMemberFormToEmailed: Story = {
         companyName="Operately"
         navigationItems={navigationItems}
         state={flow.state}
+        deliveryMode={flow.deliveryMode}
         formValues={flow.values}
         formErrors={flow.errors}
         onFormChange={flow.handleFormChange}
@@ -172,13 +176,14 @@ export const TeamMemberFormToEmailed: Story = {
 export const OutsideCollaboratorFormToInvited: Story = {
   args: {} as any,
   render: () => {
-    const flow = useInviteFlow("invited");
+    const flow = useInviteFlow("manual");
 
     return (
       <CompanyAdminAddPeoplePage
         companyName="Operately"
         navigationItems={navigationItems}
         state={flow.state}
+        deliveryMode={flow.deliveryMode}
         formValues={flow.values}
         formErrors={flow.errors}
         onFormChange={flow.handleFormChange}
@@ -208,6 +213,7 @@ export const OutsideCollaboratorFormToEmailed: Story = {
         companyName="Operately"
         navigationItems={navigationItems}
         state={flow.state}
+        deliveryMode={flow.deliveryMode}
         formValues={flow.values}
         formErrors={flow.errors}
         onFormChange={flow.handleFormChange}
@@ -230,7 +236,7 @@ export const OutsideCollaboratorFormToEmailed: Story = {
 export const OutsideCollaboratorInvitedWithResourceAccess: Story = {
   args: {} as any,
   render: () => {
-    const flow = useInviteFlow("invited");
+    const flow = useInviteFlow("manual");
 
     React.useEffect(() => {
       flow.handleSubmit();
@@ -241,6 +247,7 @@ export const OutsideCollaboratorInvitedWithResourceAccess: Story = {
         companyName="Operately"
         navigationItems={navigationItems}
         state={flow.state}
+        deliveryMode={flow.deliveryMode}
         formValues={flow.values}
         formErrors={flow.errors}
         onFormChange={flow.handleFormChange}
@@ -274,6 +281,7 @@ export const OutsideCollaboratorEmailedWithResourceAccess: Story = {
         companyName="Operately"
         navigationItems={navigationItems}
         state={flow.state}
+        deliveryMode={flow.deliveryMode}
         formValues={flow.values}
         formErrors={flow.errors}
         onFormChange={flow.handleFormChange}
@@ -297,6 +305,7 @@ export const LongInvitationMessage: Story = {
   args: {
     companyName: "Northstar International Research & Development",
     navigationItems,
+    deliveryMode: "manual",
     state: {
       state: "invited",
       fullName: "Alexandra Morgan Fernández",

@@ -12,10 +12,17 @@ import pageModule from ".";
 jest.mock("axios");
 jest.mock("./loader", () => ({
   loader: jest.fn(),
-  useLoadedData: () => ({ company: { id: "company1", name: "Company" }, ownerIds: [] }),
+  useLoadedData: () => ({
+    company: { id: "company1", name: "Company" },
+    ownerIds: [],
+    deliveryMode: mockDeliveryMode,
+    retryDelivery: mockRetryDelivery,
+  }),
 }));
 jest.mock("@/contexts/CurrentCompanyContext", () => ({ useMe: () => ({ id: "admin1" }) }));
 jest.mock("turboui", () => ({ CompanyAdminAddPeoplePage: jest.fn(() => null), showErrorToast: jest.fn() }));
+const mockRetryDelivery = jest.fn();
+let mockDeliveryMode = "email";
 let mockMemberType = "outside_collaborator";
 jest.mock("react-router", () => ({
   useNavigate: () => jest.fn(),
@@ -55,6 +62,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
   mockMemberType = "outside_collaborator";
+  mockDeliveryMode = "email";
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
   jest
@@ -66,6 +74,16 @@ afterEach(async () => {
   await act(async () => {
     await applyLanguage("en");
   });
+});
+
+it("retries the delivery check without inviting anyone or clearing the form", async () => {
+  mockDeliveryMode = "unavailable";
+  renderHook(() => null, { initialProps: undefined, wrapper });
+  fillForm();
+  await act(() => props().onSubmit());
+  expect(mockRetryDelivery).toHaveBeenCalledTimes(1);
+  expect(axios.post).not.toHaveBeenCalled();
+  expect(props().formValues.email).toBe("person@example.com");
 });
 
 it("fetches current resource options for each collaborator even when the lists are cached", async () => {

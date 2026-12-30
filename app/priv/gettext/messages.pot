@@ -6,18 +6,27 @@ msgstr "Language: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Operately I18n\n"
 
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:116
+msgid "Operately will email them a private invitation link. They have 24 hours to accept it."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
+msgid "We couldn’t check how to deliver this invitation. Try again."
+msgstr ""
+
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:117
+msgid "You’ll receive a private invitation link to share with them. They have 24 hours to accept it."
+msgstr ""
+
 #.elixir
 #: lib/operately_email/templates/company_member_added.html.eex:7
 #: lib/operately_email/templates/company_member_added.text.eex:4
 #: lib/operately_email/templates/guest_invited.html.eex:7
 #: lib/operately_email/templates/guest_invited.text.eex:4
 msgid "Accept this private invitation to join %{company_name}. The link expires in 24 hours."
-msgstr ""
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:113
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:124
-msgid "Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours."
 msgstr ""
 
 #.frontend
@@ -23615,6 +23624,7 @@ msgstr ""
 
 #.elixir
 #.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:189
 #: ../turboui/src/CompanyKpisPage/index.tsx:168
 #: ../turboui/src/InfiniteScroll/index.tsx:120
 #: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:45
