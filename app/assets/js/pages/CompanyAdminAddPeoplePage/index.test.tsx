@@ -15,14 +15,11 @@ jest.mock("./loader", () => ({
   useLoadedData: () => ({
     company: { id: "company1", name: "Company" },
     ownerIds: [],
-    deliveryMode: mockDeliveryMode,
-    retryDelivery: mockRetryDelivery,
   }),
 }));
 jest.mock("@/contexts/CurrentCompanyContext", () => ({ useMe: () => ({ id: "admin1" }) }));
 jest.mock("turboui", () => ({ CompanyAdminAddPeoplePage: jest.fn(() => null), showErrorToast: jest.fn() }));
-const mockRetryDelivery = jest.fn();
-let mockDeliveryMode = "email";
+const originalConfig = window.appConfig;
 let mockMemberType = "outside_collaborator";
 jest.mock("react-router", () => ({
   useNavigate: () => jest.fn(),
@@ -62,26 +59,23 @@ beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
   mockMemberType = "outside_collaborator";
-  mockDeliveryMode = "email";
+  window.appConfig = { ...originalConfig, invitationDeliveryMode: "email" };
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
   jest.mocked(axios.post).mockResolvedValue({ data: { person_id: "person1", invite_link: { token: null } } });
 });
 afterEach(async () => {
+  window.appConfig = originalConfig;
   queryClient.clear();
   await act(async () => {
     await applyLanguage("en");
   });
 });
 
-it("retries the delivery check without inviting anyone or clearing the form", async () => {
-  mockDeliveryMode = "unavailable";
+it("uses the invitation delivery mode from the app config", () => {
+  window.appConfig.invitationDeliveryMode = "manual";
   renderHook(() => null, { initialProps: undefined, wrapper });
-  fillForm();
-  await act(() => props().onSubmit());
-  expect(mockRetryDelivery).toHaveBeenCalledTimes(1);
-  expect(axios.post).not.toHaveBeenCalled();
-  expect(props().formValues.email).toBe("person@example.com");
+  expect(props().deliveryMode).toBe("manual");
 });
 
 it("fetches current resource options for each collaborator even when the lists are cached", async () => {

@@ -18,7 +18,7 @@ export default { name: "CompanyAdminAddPeoplePage", loader, Page } as PageModule
 
 function Page() {
   const { t } = useTranslation();
-  const { company, ownerIds, deliveryMode, retryDelivery, retryingDelivery } = useLoadedData();
+  const { company, ownerIds } = useLoadedData();
   const navigate = useNavigate();
   const paths = usePaths();
   const me = useMe();
@@ -83,13 +83,13 @@ function Page() {
     formValues: values,
     formErrors: errors,
     onFormChange: handleFormChange,
-    deliveryMode,
-    onSubmit: deliveryMode === "unavailable" ? retryDelivery : handleSubmit,
+    deliveryMode: window.appConfig.invitationDeliveryMode ?? null,
+    onSubmit: handleSubmit,
     onCancel: handleCancel,
     onInviteAnother: handleInviteAnother,
     onGoBack: handleGoBack,
     goBackLabel: t("Back"),
-    isSubmitting: isSubmitting || retryingDelivery || deliveryMode === "loading",
+    isSubmitting,
     memberType,
     spaces,
     goals,

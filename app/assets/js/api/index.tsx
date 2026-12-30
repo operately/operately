@@ -4132,12 +4132,6 @@ export interface InlineThreadsListResult {
   threads: InlineThread[];
 }
 
-export interface InvitationsGetDeliveryModeInput {}
-
-export interface InvitationsGetDeliveryModeResult {
-  mode: string;
-}
-
 export interface InvitationsGetInvitationInput {
   token: string;
 }
@@ -9657,25 +9651,6 @@ export default {
   },
 
   invitations: {
-    getDeliveryModeQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/invitations/get_delivery_mode"),
-    getDeliveryModeQueryKey: (input: InvitationsGetDeliveryModeInput) =>
-      buildApiQueryKey(defaultApiClient, "/invitations/get_delivery_mode", input),
-    getDeliveryModeQueryOptions: (input: InvitationsGetDeliveryModeInput) =>
-      buildApiQueryOptions<InvitationsGetDeliveryModeInput, InvitationsGetDeliveryModeResult>(
-        defaultApiClient,
-        "/invitations/get_delivery_mode",
-        input,
-      ),
-    getDeliveryModeQuery: (input: InvitationsGetDeliveryModeInput) =>
-      queryClient.query({
-        ...buildApiQueryOptions<InvitationsGetDeliveryModeInput, InvitationsGetDeliveryModeResult>(
-          defaultApiClient,
-          "/invitations/get_delivery_mode",
-          input,
-        ),
-        staleTime: Infinity,
-      }),
-
     getInvitationQueryKeyPrefix: () => buildApiQueryKeyPrefix(defaultApiClient, "/invitations/get_invitation"),
     getInvitationQueryKey: (input: InvitationsGetInvitationInput) =>
       buildApiQueryKey(defaultApiClient, "/invitations/get_invitation", input),

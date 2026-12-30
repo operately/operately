@@ -38,19 +38,7 @@ it("reuses prefetched data on mount and route re-entry", async () => {
   unmount();
   await loader();
   renderHook(useLoadedData, { initialProps: undefined, wrapper });
-  const companyRequests = jest.mocked(axios.get).mock.calls.filter(([url]) => url.endsWith("/companies/get"));
-  expect(companyRequests).toHaveLength(1);
-});
-
-it("rechecks delivery when the invitation settings were unavailable", async () => {
-  jest.mocked(Pages.useLoadedData).mockReturnValue(await loader());
-  jest.mocked(axios.get).mockResolvedValueOnce({ data: { mode: "unavailable" } });
-  const { result } = renderHook(useLoadedData, { initialProps: undefined, wrapper });
-  await waitFor(() => expect(result.current.deliveryMode).toBe("unavailable"));
-
-  jest.mocked(axios.get).mockResolvedValueOnce({ data: { mode: "manual" } });
-  act(() => result.current.retryDelivery());
-  await waitFor(() => expect(result.current.deliveryMode).toBe("manual"));
+  expect(axios.get).toHaveBeenCalledTimes(1);
 });
 
 it("updates mounted data after invalidation", async () => {

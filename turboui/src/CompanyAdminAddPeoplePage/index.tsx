@@ -53,7 +53,7 @@ export namespace CompanyAdminAddPeoplePage {
 
   interface BaseProps {
     companyName: string;
-    deliveryMode: "email" | "manual" | "unavailable" | "loading";
+    deliveryMode: "email" | "manual" | null;
     navigationItems: Navigation.Item[];
     state: PageState;
     formValues: InviteMemberForm.Values;
@@ -100,14 +100,7 @@ type MemberCopy = {
 
 function InvitationGuidance({ mode }: { mode: CompanyAdminAddPeoplePage.Props["deliveryMode"] }) {
   const { t } = useTranslation();
-  if (mode === "loading") return null;
-  if (mode === "unavailable") {
-    return (
-      <div role="alert" className="my-8 text-center text-content-error">
-        {t("We couldn’t check how to deliver this invitation. Try again.")}
-      </div>
-    );
-  }
+  if (!mode) return null;
 
   return (
     <div className="my-8 text-center px-8 sm:px-20">
@@ -186,7 +179,7 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
                 onSubmit={props.onSubmit}
                 onCancel={props.onCancel}
                 isSubmitting={props.isSubmitting}
-                submitLabel={props.deliveryMode === "unavailable" ? t("Try again") : copy.submitLabel}
+                submitLabel={copy.submitLabel}
               />
             ))
             .with({ state: "invited" }, (state) => (

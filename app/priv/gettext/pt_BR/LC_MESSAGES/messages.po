@@ -13,11 +13,6 @@ msgid "Operately will email them a private invitation link. They have 24 hours t
 msgstr "O Operately enviará um link de convite privado por e-mail para essa pessoa. Ela terá 24 horas para aceitar o convite."
 
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
-msgid "We couldn’t check how to deliver this invitation. Try again."
-msgstr "Não foi possível verificar como o convite será enviado. Tente novamente."
-
-#.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:117
 msgid "You’ll receive a private invitation link to share with them. They have 24 hours to accept it."
 msgstr "Você receberá um link de convite privado para compartilhar com essa pessoa. Ela terá 24 horas para aceitar o convite."
@@ -24803,7 +24798,6 @@ msgstr "Somente domínios de e-mail confiáveis"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:189
 #: ../turboui/src/CompanyKpisPage/index.tsx:168
 #: ../turboui/src/InfiniteScroll/index.tsx:120
 #: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:45
@@ -29731,3 +29725,8 @@ msgstr "Editar exceções"
 #~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:124
 #~ msgid "Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours."
 #~ msgstr "Cada pessoa precisa aceitar um convite privado. O Operately envia o link por e-mail. Se o envio não estiver configurado, você recebe o link para compartilhar em particular. Ele expira em 24 horas."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
+#~ msgid "We couldn’t check how to deliver this invitation. Try again."
+#~ msgstr "Não foi possível verificar como o convite será enviado. Tente novamente."

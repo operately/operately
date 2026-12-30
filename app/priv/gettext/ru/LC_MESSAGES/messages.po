@@ -13,11 +13,6 @@ msgid "Operately will email them a private invitation link. They have 24 hours t
 msgstr "Operately отправит личную ссылку для приглашения по электронной почте. У получателя будет 24 часа, чтобы принять приглашение."
 
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
-msgid "We couldn’t check how to deliver this invitation. Try again."
-msgstr "Не удалось определить способ отправки приглашения. Попробуйте ещё раз."
-
-#.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:117
 msgid "You’ll receive a private invitation link to share with them. They have 24 hours to accept it."
 msgstr "Вы получите личную ссылку, которую нужно передать приглашённому человеку. У него будет 24 часа, чтобы принять приглашение."
@@ -24551,7 +24546,6 @@ msgstr "Только доверенные почтовые домены"
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:189
 #: ../turboui/src/CompanyKpisPage/index.tsx:168
 #: ../turboui/src/InfiniteScroll/index.tsx:120
 #: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:45
@@ -29321,3 +29315,8 @@ msgstr "Изменить исключения"
 #~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:124
 #~ msgid "Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours."
 #~ msgstr "Каждому нужно принять личное приглашение. Operately отправит ссылку по электронной почте. Если отправка почты не настроена, вы получите ссылку, чтобы передать её лично. Ссылка действует 24 часа."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
+#~ msgid "We couldn’t check how to deliver this invitation. Try again."
+#~ msgstr "Не удалось определить способ отправки приглашения. Попробуйте ещё раз."

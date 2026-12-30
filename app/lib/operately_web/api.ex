@@ -522,7 +522,6 @@ defmodule OperatelyWeb.Api do
         # single user invitations
         mutation(:invite_member, OperatelyWeb.Api.Companies.CreateMember)
         mutation(:invite_guest, OperatelyWeb.Api.Companies.InviteGuest)
-        query(:get_delivery_mode, OperatelyWeb.Api.Invitations.GetDeliveryMode)
         query(:get_invitation, OperatelyWeb.Api.Queries.GetInvitation)
         mutation(:new_invitation_token, OperatelyWeb.Api.Mutations.NewInvitationToken)
       end

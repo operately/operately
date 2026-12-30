@@ -12,11 +12,6 @@ msgid "Operately will email them a private invitation link. They have 24 hours t
 msgstr ""
 
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
-msgid "We couldn’t check how to deliver this invitation. Try again."
-msgstr ""
-
-#.frontend
 #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:117
 msgid "You’ll receive a private invitation link to share with them. They have 24 hours to accept it."
 msgstr ""
@@ -23624,7 +23619,6 @@ msgstr ""
 
 #.elixir
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:189
 #: ../turboui/src/CompanyKpisPage/index.tsx:168
 #: ../turboui/src/InfiniteScroll/index.tsx:120
 #: ../turboui/src/PeoplePage/PersonPreviewContext.tsx:45

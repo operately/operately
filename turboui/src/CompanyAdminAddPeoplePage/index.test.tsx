@@ -51,10 +51,9 @@ it("explains manual delivery before inviting an outside collaborator", () => {
   expect(screen.getByText(/a private invitation link to share with them/)).toHaveTextContent("24 hours");
 });
 
-it("offers a retry when delivery cannot be determined", () => {
-  renderPage({ state: "form" }, "team_member", { deliveryMode: "unavailable" });
-  expect(screen.getByRole("alert")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Try again" })).toBeEnabled();
+it("omits delivery guidance when the mode is unknown", () => {
+  renderPage({ state: "form" }, "team_member", { deliveryMode: null });
+  expect(screen.queryByText("What happens next?")).not.toBeInTheDocument();
 });
 
 it("renders field errors beside preserved values and lets short values reach submission", () => {
