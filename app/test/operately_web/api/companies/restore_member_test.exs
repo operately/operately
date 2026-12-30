@@ -1,7 +1,9 @@
 defmodule OperatelyWeb.Api.Companies.RestoreMemberTest do
   use OperatelyWeb.TurboCase
+  import Mock
 
   alias Operately.Billing
+  alias Operately.InviteLinks.PersonalInvitation
 
   setup ctx do
     ctx
@@ -45,12 +47,10 @@ defmodule OperatelyWeb.Api.Companies.RestoreMemberTest do
   end
 
   describe "functionality" do
-    test "an unusable or already invited address leaves the imported person suspended", ctx do
-      Application.put_env(:operately, :pending_personal_invitations, true)
-      on_exit(fn -> Application.delete_env(:operately, :pending_personal_invitations) end)
+    test_with_mock "an unusable or already invited address leaves the imported person suspended", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
       ctx = Factory.log_in_person(ctx, :admin)
       pending = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "pending@example.com"})
-      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.admin, pending, :manual)
+      {:ok, link} = PersonalInvitation.create(ctx.admin, pending, :manual)
 
       for address <- [pending.email, nil] do
         person = Repo.update!(Ecto.Changeset.change(ctx.person, account_id: nil, email: address))

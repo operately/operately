@@ -1,7 +1,9 @@
 defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
   use OperatelyWeb.TurboCase
+  import Mock
 
   alias Operately.Billing
+  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.People
 
   @add_company_member_input %{
@@ -10,9 +12,7 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     :title => "Developer",
   }
 
-  test "an existing account gets a private invitation and a reserved seat without membership", ctx do
-    Application.put_env(:operately, :pending_personal_invitations, true)
-    on_exit(fn -> Application.delete_env(:operately, :pending_personal_invitations) end)
+  test_with_mock "an existing account gets a private invitation and a reserved seat without membership", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
     recipient = Operately.PeopleFixtures.account_fixture(%{email: @add_company_member_input.email})
     {:ok, _} = People.mark_account_first_login(recipient)

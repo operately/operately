@@ -32,7 +32,7 @@ defmodule Operately.Operations.CompanyMemberRestoring do
   end
 
   defp invite_if_unlinked(multi, author, %Person{account_id: nil} = person) do
-    if PersonalInvitation.enabled?() and not Person.active?(person) do
+    if not Person.active?(person) and PersonalInvitation.enabled?() do
       Multi.run(multi, :invitation, fn _, %{person: restored} ->
         with {:ok, delivery} <- InvitationDelivery.mode() do
           InvitationDelivery.create(author, restored, delivery, preserve_person: true)

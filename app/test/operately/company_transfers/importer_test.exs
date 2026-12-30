@@ -2,6 +2,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
   use Operately.DataCase
   use Oban.Testing, repo: Operately.Repo
   import Ecto.Query, only: [from: 2]
+  import Mock
 
   alias Operately.Activities
   alias Operately.Activities.Activity
@@ -14,6 +15,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
   alias Operately.CompanyTransfers
   alias Operately.CompanyTransfers.{Exporter, Importer}
   alias Operately.InviteLinks
+  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.CompanyTransfers.Package.{Archive, Limits, PackageJson, Paths}
   alias Operately.Notifications.{Subscription, SubscriptionList}
   alias Operately.People
@@ -765,14 +767,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert personal_owner_binding_count(imported_company, imported_importer) == 1
   end
 
-  defp enable_pending_invitations do
-    Application.put_env(:operately, :pending_personal_invitations, true)
-    on_exit(fn -> Application.delete_env(:operately, :pending_personal_invitations) end)
-  end
-
-  test "canceling an imported author's invitation preserves their work", ctx do
-    enable_pending_invitations()
-
+  test_with_mock "canceling an imported author's invitation preserves their work", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
     ctx =
       ctx
       |> Factory.add_company_member(:member)
@@ -792,11 +787,10 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert Repo.get_by!(Project, company_id: company.id, name: ctx.project.name).creator_id == author.id
   end
 
-  test "a pending importer becomes the owner without reserving a second seat", ctx do
-    enable_pending_invitations()
+  test_with_mock "a pending importer becomes the owner without reserving a second seat", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
     ctx = Factory.add_account(ctx, :importer)
     person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: ctx.importer.email, full_name: "Source name"})
-    {:ok, _} = InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
+    {:ok, _} = PersonalInvitation.create(ctx.creator, person, :manual)
 
     assert {:ok, run} = export_and_stage_import_as(ctx, ctx.importer)
     assert {:ok, completed} = Importer.run(run)
@@ -808,9 +802,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert Enum.map(Operately.Billing.list_alert_recipients(company), & &1.id) == [owner.id]
   end
 
-  test "unusable addresses do not block imports or receive another person's role", ctx do
-    enable_pending_invitations()
-
+  test_with_mock "unusable addresses do not block imports or receive another person's role", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
     ctx = Factory.add_account(ctx, :importer)
 
     for email <- [nil, "duplicate@example.com", "DUPLICATE@example.com", ctx.importer.email, String.upcase(ctx.importer.email)] do
@@ -828,8 +820,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     refute_received {:email, _}
   end
 
-  test "restoring a suspended import invites the same person at their account address", ctx do
-    enable_pending_invitations()
+  test_with_mock "restoring a suspended import invites the same person at their account address", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
     ctx = Factory.add_company_member(ctx, :member)
     {:ok, _} = People.update_person(ctx.member, %{suspended: true, suspended_at: DateTime.utc_now(:second), email: "outdated@example.com"})
 
@@ -847,8 +838,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert link.intended_account_id == ctx.member.account_id
   end
 
-  test "only the importer joins immediately and other imported people get individual invitations", ctx do
-    enable_pending_invitations()
+  test_with_mock "only the importer joins immediately and other imported people get individual invitations", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
     ctx = ctx |> Factory.add_company_member(:member, has_open_invitation: false) |> Factory.add_outside_collaborator(:guest, :creator)
     # The source company also emailed the guest when we set up the export.
     source_email = ctx.guest.email

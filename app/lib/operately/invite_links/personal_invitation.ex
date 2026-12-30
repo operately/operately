@@ -10,7 +10,7 @@ defmodule Operately.InviteLinks.PersonalInvitation do
   alias Operately.People.{Account, Person}
 
   # Keep issuance off until the web and CLI acceptance flows ship together.
-  def enabled?, do: Application.get_env(:operately, :pending_personal_invitations, false)
+  def enabled?, do: false
 
   def create(%Person{} = author, %Person{} = person, delivery, opts \\ []) when delivery in [:manual, :email] do
     Repo.transact(fn ->
