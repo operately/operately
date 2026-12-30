@@ -107,34 +107,30 @@ defmodule Operately.WorkMaps.WorkMap do
   end
 
   defp filter_by_parent_goal(flat_items, parent_goal_id, other_filters) do
-    direct_children = Enum.filter(flat_items, &(&1.parent_id == parent_goal_id))
-    all_descendants = Enum.flat_map(direct_children, &get_full_subtree(&1.id, flat_items))
-    subtree_items = direct_children ++ all_descendants
+    items_by_parent = Enum.group_by(flat_items, & &1.parent_id)
 
     if Enum.empty?(other_filters) do
-      subtree_items
+      descendants(parent_goal_id, items_by_parent)
     else
-      matching_direct_children = Enum.filter(direct_children, &matches_filter?(&1, other_filters))
-
-      children_with_matching_descendants =
-        Enum.filter(direct_children, fn direct_child ->
-          child_descendants = get_full_subtree(direct_child.id, flat_items)
-          Enum.any?(child_descendants, &matches_filter?(&1, other_filters))
-        end)
-
-      all_qualifying_children =
-        (matching_direct_children ++ children_with_matching_descendants)
-        |> Enum.uniq_by(&(&1.id))
-
-      matching_descendants =
-        Enum.flat_map(all_qualifying_children, fn direct_child ->
-          descendants = get_full_subtree(direct_child.id, flat_items)
-          Enum.filter(descendants, &matches_filter?(&1, other_filters))
-        end)
-
-      (all_qualifying_children ++ matching_descendants)
-      |> Enum.uniq_by(&(&1.id))
+      children = Map.get(items_by_parent, parent_goal_id, [])
+      filter_branches(children, items_by_parent, other_filters)
     end
+  end
+
+  defp filter_branches(children, items_by_parent, filters) do
+    # Direct matches come first, followed by children kept for their descendants.
+    {direct, others} = Enum.split_with(children, &matches_filter?(&1, filters))
+
+    branches =
+      Enum.map(direct ++ others, fn child ->
+        matches = descendants(child.id, items_by_parent) |> find_direct_matches(filters)
+        {child, matches}
+      end)
+
+    qualifying_children = for {child, [_ | _]} <- branches, do: child
+    matching_descendants = Enum.flat_map(branches, &elem(&1, 1))
+
+    Enum.uniq_by(direct ++ qualifying_children ++ matching_descendants, & &1.id)
   end
 
   defp filter_without_parent_goal(flat_items, matched_items, filters) do
@@ -262,25 +258,9 @@ defmodule Operately.WorkMaps.WorkMap do
   defp include_parent?(%{space: nil}, _restriction), do: false
   defp include_parent?(%{space: space}, restriction), do: space.id == restriction
 
-  # Recursively collects all items in the subtrees of the given parent IDs
-  # Returns all items in the subtree of the given parent_id (excluding the parent itself)
-  defp get_full_subtree(parent_id, all_items) do
-    # Find immediate children
-    children = Enum.filter(all_items, fn item ->
-      item.parent_id == parent_id
-    end)
-
-    if Enum.empty?(children) do
-      []
-    else
-      # For each child, recursively get its subtree
-      descendants = Enum.flat_map(children, fn child ->
-        get_full_subtree(child.id, all_items)
-      end)
-
-      # Return children and all their descendants
-      children ++ descendants
-    end
+  defp descendants(parent_id, items_by_parent) do
+    children = Map.get(items_by_parent, parent_id, [])
+    children ++ Enum.flat_map(children, &descendants(&1.id, items_by_parent))
   end
 
   defp get_project_reviewer_id(%{ contributors: contributors }) do
