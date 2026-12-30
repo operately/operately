@@ -9,11 +9,11 @@ defmodule Operately.InviteLinks.PersonalInvitation do
   alias Operately.InviteLinks.InviteLink
   alias Operately.People.{Account, Person}
 
-  def create(%Person{} = author, %Person{} = person) do
+  def create(%Person{} = author, %Person{} = person, delivery) when delivery in [:manual, :email] do
     Repo.transact(fn ->
       with {:ok, person} <- Repo.Locking.lock_for_update(Repo, person),
            {:ok, email} <- recipient_email(author, person),
-           {:ok, link} <- reserve_address(author, person, email) do
+           {:ok, link} <- reserve_address(author, person, email, delivery) do
         bind_recipient(link)
       end
     end)
@@ -34,9 +34,9 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     end
   end
 
-  defp reserve_address(author, person, email) do
+  defp reserve_address(author, person, email, delivery) do
     InviteLinks.personal_invite_link_changeset(%{company_id: person.company_id, author_id: author.id, person_id: person.id})
-    |> Ecto.Changeset.put_change(:invited_email, email)
+    |> Ecto.Changeset.change(invited_email: email, delivery: delivery)
     |> Ecto.Changeset.unique_constraint(:invited_email, name: :invite_links_pending_email_index)
     |> Repo.insert(mode: :savepoint)
     |> case do
@@ -67,10 +67,10 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     Repo.exists?(from l in pending(), where: l.person_id == ^id)
   end
 
-  def resend(link) do
+  def resend(link, delivery) when delivery in [:manual, :email] do
     with_pending(link, fn current, person ->
       if Person.active?(person) and Account.normalize_email(person.email) == current.invited_email and intended_account_matches?(current) do
-        InviteLinks.refresh_personal_invite_link(current)
+        InviteLinks.refresh_personal_invite_link(current, delivery)
       else
         {:error, :recipient_changed}
       end
@@ -89,17 +89,24 @@ defmodule Operately.InviteLinks.PersonalInvitation do
 
   defp with_pending(%InviteLink{} = link, action) do
     Repo.transact(fn ->
-      query =
-        from [l, p] in pending(),
-          where: l.id == ^link.id and l.token == ^link.token,
-          select: {l, p},
-          lock: "FOR UPDATE"
-
-      case Repo.one(query) do
-        nil -> {:error, :not_pending}
-        {current, person} -> action.(current, person)
+      with {:ok, current, person} <- lock_pending(link) do
+        action.(current, person)
       end
     end)
+  end
+
+  @doc "Locks a pending invitation and its person in the caller's transaction. Expired links remain pending."
+  def lock_pending(%InviteLink{} = link) do
+    query =
+      from [l, p] in pending(),
+        where: l.id == ^link.id and l.token == ^link.token,
+        select: {l, p},
+        lock: "FOR UPDATE"
+
+    case Repo.one(query, log: false) do
+      {current, person} when current.invited_email == link.invited_email -> {:ok, current, person}
+      _ -> {:error, :not_pending}
+    end
   end
 
   defp pending do

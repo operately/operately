@@ -121,6 +121,12 @@ defmodule OperatelyWeb.Api.CliAuthTest do
     end
   end
 
+  test "manual password accounts cannot request or redeem email login codes", ctx do
+    account = Repo.update!(Ecto.Changeset.change(ctx.account, password_only: true))
+    assert {403, _} = mutation(ctx.conn, [:cli_auth, :request_email_code], %{email: account.email})
+    assert {403, _} = mutation(ctx.conn, [:cli_auth, :auth_email_code], %{email: account.email, code: "ABC123"})
+  end
+
   describe "request_email_code" do
     test "creates an activation code for an existing account", ctx do
       assert {200, res} =
