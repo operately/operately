@@ -7,24 +7,11 @@ config :operately, :security_limits_refresh_interval, :infinity
 config :bcrypt_elixir, :log_rounds, 1
 
 # Configure your database
-#
-# The MIX_TEST_PARTITION environment variable can be used
-# to provide built-in test partitioning in CI environment.
-# Run `mix help test` for more information.
 config :operately, Operately.Repo,
-  username: System.get_env("DB_USERNAME"),
-  password: System.get_env("DB_PASSWORD"),
-  hostname: System.get_env("DB_HOST"),
   database: "operately_test",
   stacktrace: true,
   show_sensitive_data_on_connection_error: true,
-  pool: Ecto.Adapters.SQL.Sandbox,
-
-  pool_size: if(System.get_env("CI"), do: 30, else: 10),
-  queue_target: if(System.get_env("CI"), do: 10_000, else: 5_000),
-  queue_interval: if(System.get_env("CI"), do: 2_000, else: 1_000),
-  timeout: if(System.get_env("CI"), do: 30_000, else: 15_000),
-  ownership_timeout: if(System.get_env("CI"), do: 30_000, else: 10_000)
+  pool: Ecto.Adapters.SQL.Sandbox
 
 config :operately, OperatelyWeb.Endpoint,
   http: [ip: {0, 0, 0, 0}, port: 4002],

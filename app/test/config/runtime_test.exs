@@ -9,7 +9,7 @@ defmodule Operately.RuntimeConfigTest do
   )
 
   setup do
-    previous = Map.new(@variables, &{&1, System.get_env(&1)})
+    previous = Map.new(@variables ++ ~w(DB_HOST CI), &{&1, System.get_env(&1)})
     Enum.each(@variables, &System.delete_env/1)
 
     on_exit(fn ->
@@ -18,6 +18,18 @@ defmodule Operately.RuntimeConfigTest do
         {key, value} -> System.put_env(key, value)
       end)
     end)
+  end
+
+  test "development and test read database settings at startup" do
+    System.put_env("DB_HOST", "local-db")
+    System.delete_env("CI")
+    assert runtime_config(:dev)[Operately.Repo][:hostname] == "local-db"
+    assert runtime_config(:test)[Operately.Repo][:pool_size] == 10
+
+    System.put_env(%{"DB_HOST" => "ci-db", "CI" => "true"})
+    repo = runtime_config(:test)[Operately.Repo]
+    assert repo[:hostname] == "ci-db"
+    assert repo[:pool_size] == 30
   end
 
   test "trusted proxy addresses are normalized" do
