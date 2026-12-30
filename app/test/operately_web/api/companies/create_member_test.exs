@@ -1,9 +1,7 @@
 defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
   use OperatelyWeb.TurboCase
-  import Mock
 
   alias Operately.Billing
-  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.People
 
   @add_company_member_input %{
@@ -12,13 +10,13 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     :title => "Developer",
   }
 
-  test_with_mock "an existing account gets a private invitation and a reserved seat without membership", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "an existing account gets a private invitation and a reserved seat without membership", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
     recipient = Operately.PeopleFixtures.account_fixture(%{email: @add_company_member_input.email})
     {:ok, _} = People.mark_account_first_login(recipient)
     seats = Billing.active_member_count(ctx.company)
 
-    assert {200, %{invite_link: %{token: nil}}} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+    assert {200, %{invite_link: %{token: nil}}} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
     person = People.get_person_by_email(ctx.company, recipient.email)
     refute person.account_id
     refute People.get_person(recipient, ctx.company)
@@ -31,7 +29,7 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     assert body =~ link.token
     refute_received {:email, _}
 
-    assert {400, _} = mutation(ctx.conn, [:companies, :create_member], %{@add_company_member_input | email: String.upcase(recipient.email)})
+    assert {400, _} = mutation(ctx.conn, [:invitations, :invite_member], %{@add_company_member_input | email: String.upcase(recipient.email)})
     assert Billing.active_member_count(ctx.company) == seats + 1
     assert {:ok, %{person: joined}} = Operately.Operations.AcceptPersonalInvitation.run(link, {:signed_in, recipient})
     assert joined.id == person.id
@@ -43,11 +41,11 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     {:ok, _} = People.update_person(ctx.creator, %{language: "pt-BR"})
     input = Map.put(@add_company_member_input, :full_name, "")
     assert {400, %{error: "Bad request", details: %{field: "full_name"}, message: "O nome não pode ficar em branco"}} =
-             mutation(ctx.conn, [:companies, :create_member], input)
+             mutation(ctx.conn, [:invitations, :invite_member], input)
 
     Operately.People.update_person(ctx.creator, %{language: "en"})
     assert {400, %{error: "Bad request", details: %{field: "full_name"}, message: "Name can't be blank"}} =
-             mutation(ctx.conn, [:companies, :create_member], input)
+             mutation(ctx.conn, [:invitations, :invite_member], input)
   end
 
   test "email length errors include the limit in the effective language", ctx do
@@ -60,12 +58,12 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
         ] do
       {:ok, _} = People.update_person(ctx.creator, %{language: language})
       assert {400, %{error: "Bad request", details: %{field: "email"}, message: ^expected}} =
-               mutation(ctx.conn, [:companies, :create_member], input)
+               mutation(ctx.conn, [:invitations, :invite_member], input)
     end
 
     {:ok, _} = Operately.People.update_person(ctx.creator, %{language: "en"})
     assert {400, %{details: %{field: "email"}, message: "Email should be at most 160 character(s)"}} =
-             mutation(ctx.conn, [:companies, :create_member], input)
+             mutation(ctx.conn, [:invitations, :invite_member], input)
   end
 
   test "multiple invalid fields return a field validation error", ctx do
@@ -73,7 +71,7 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     input = %{@add_company_member_input | full_name: "", email: "invalid-email"}
 
     assert {400, %{error: "Bad request", details: %{field: field}}} =
-             mutation(ctx.conn, [:companies, :create_member], input)
+             mutation(ctx.conn, [:invitations, :invite_member], input)
 
     assert field in ["full_name", "email"]
     refute People.get_person_by_email(ctx.company, input.email)
@@ -84,20 +82,20 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     input = %{@add_company_member_input | email: String.duplicate("a", 161)}
 
     assert {400, %{error: "Bad request", details: %{field: "email"}}} =
-             mutation(ctx.conn, [:companies, :create_member], input)
+             mutation(ctx.conn, [:invitations, :invite_member], input)
 
     refute People.get_person_by_email(ctx.company, input.email)
   end
 
   describe "security" do
     test "it requires authentication", ctx do
-      assert {401, _} = mutation(ctx.conn, [:companies, :create_member], %{})
+      assert {401, _} = mutation(ctx.conn, [:invitations, :invite_member], %{})
     end
 
     test "member account without full access can't invite other members", ctx do
       ctx = register_and_log_in_account(ctx)
 
-      assert {403, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+      assert {403, res} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
 
       assert res == %{:error => "Forbidden", :message => "You don't have permission to perform this action"}
     end
@@ -107,45 +105,19 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     setup :register_and_log_in_account
     setup :promote_to_owner
 
-    test "creates first-time-access token for new member", ctx do
-      assert {200, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+    test "emails a private invitation for a new member", ctx do
+      assert {200, res} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
 
-      assert res.invite_link.token
+      refute res.invite_link.token
       assert res.person_id
 
       person = People.get_person_by_email(ctx.company, @add_company_member_input[:email])
       assert person.id == res.person_id
     end
 
-    test "if account already exists, skips invitation and add account to company", ctx do
-      ctx = Factory.add_account(ctx, :account)
-      {:ok, _} = People.mark_account_first_login(ctx.account)
-      people = Operately.People.list_people(ctx.company.id)
-
-      refute Enum.any?(people, fn p -> p.account_id == ctx.account.id end)
-
-      assert {200, res} = mutation(ctx.conn, [:companies, :create_member], %{
-        full_name: @add_company_member_input.full_name,
-        email: ctx.account.email,
-        title: @add_company_member_input.title,
-      })
-
-      refute res.new_account
-      refute res.invite_link
-      assert res.person_id
-
-      people = Operately.People.list_people(ctx.company.id)
-
-      assert Enum.any?(people, fn p -> p.account_id == ctx.account.id end)
-      new_person = Enum.find(people, fn p -> p.account_id == ctx.account.id end)
-      new_person = Operately.Repo.preload(new_person, :account)
-      assert new_person.account.first_login_at
-      assert new_person.id == res.person_id
-    end
-
     test "email already taken", ctx do
-      assert {200, _} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
-      assert {400, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+      assert {200, _} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
 
       assert res == %{:error => "Bad request", :message => "Email has already been taken", :details => %{field: "email"}}
     end
@@ -154,7 +126,7 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
       company = enable_billing(ctx.company)
       fill_company_to_member_limit(company)
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
 
       assert res.message ==
                "This company has reached its member limit: 20 of 20 active members. Adding or restoring people is blocked until this company is back within its plan limits."
@@ -168,33 +140,33 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     test "email can't be blank", ctx do
       input = put_in(@add_company_member_input, [:email], "")
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :create_member], input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_member], input)
       assert res == %{:error => "Bad request", :message => "Email can't be blank", :details => %{field: "email"}}
     end
 
     test "full_name can't be blank", ctx do
       input = put_in(@add_company_member_input, [:full_name], "")
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :create_member], input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_member], input)
       assert res == %{:error => "Bad request", :message => "Name can't be blank", :details => %{field: "full_name"}}
     end
 
-    test "email can be used to create one and only one account per company", ctx do
+    test "each company reserves its own invitation for the same address", ctx do
       other_ctx = register_and_log_in_account(ctx) |> promote_to_owner()
 
-      assert {200, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
-      assert res.new_account
+      assert {200, res} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
       assert res.invite_link
 
-      mark_member_first_login(ctx)
+      first_id = res.person_id
 
-      assert {200, res} = mutation(other_ctx.conn, [:companies, :create_member], @add_company_member_input)
-      refute res.new_account
-      refute res.invite_link
+      assert {200, res} = mutation(other_ctx.conn, [:invitations, :invite_member], @add_company_member_input)
+      assert res.invite_link
+      refute res.person_id == first_id
+      refute People.get_account_by_email(@add_company_member_input.email)
 
-      assert {400, res} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+      assert {400, res} = mutation(ctx.conn, [:invitations, :invite_member], @add_company_member_input)
       assert res == %{:error => "Bad request", :message => "Email has already been taken", :details => %{field: "email"}}
-      assert {400, res} = mutation(other_ctx.conn, [:companies, :create_member], @add_company_member_input)
+      assert {400, res} = mutation(other_ctx.conn, [:invitations, :invite_member], @add_company_member_input)
       assert res == %{:error => "Bad request", :message => "Email has already been taken", :details => %{field: "email"}}
     end
   end
@@ -202,12 +174,6 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
   defp promote_to_owner(ctx) do
     {:ok, _} = Operately.Companies.add_owner(ctx.company_creator, ctx.person.id)
     ctx
-  end
-
-  defp mark_member_first_login(ctx) do
-    person = People.get_person_by_email(ctx.company, @add_company_member_input[:email])
-    account = Operately.Repo.preload(person, :account).account
-    {:ok, _} = People.mark_account_first_login(account)
   end
 
   defp enable_billing(company) do

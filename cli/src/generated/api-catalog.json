@@ -26333,17 +26333,6 @@
         },
         {
           "default": null,
-          "name": "new_account",
-          "type": {
-            "name": "boolean",
-            "kind": "named"
-          },
-          "optional": false,
-          "nullable": false,
-          "has_default": false
-        },
-        {
-          "default": null,
           "name": "person_id",
           "type": {
             "name": "string",
@@ -26392,7 +26381,7 @@
       "full_name": "companies/create_member",
       "method": "POST",
       "namespace": "companies",
-      "docstring": "Creates a new company member."
+      "docstring": "Invites a member to the company. Access starts when they accept.\nThe link token is only returned for manual delivery."
     },
     {
       "name": "delete_activity",
@@ -27257,17 +27246,6 @@
         },
         {
           "default": null,
-          "name": "new_account",
-          "type": {
-            "name": "boolean",
-            "kind": "named"
-          },
-          "optional": false,
-          "nullable": false,
-          "has_default": false
-        },
-        {
-          "default": null,
           "name": "person_id",
           "type": {
             "name": "string",
@@ -27316,7 +27294,7 @@
       "full_name": "companies/invite_guest",
       "method": "POST",
       "namespace": "companies",
-      "docstring": "Invites a guest to a company."
+      "docstring": "Invites a guest to the company. Access starts when they accept.\nThe link token is only returned for manual delivery."
     },
     {
       "name": "list",

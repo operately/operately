@@ -91,6 +91,11 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
     |> Repo.transaction()
   end
 
+  # Login, public signup and company-wide links are not personal Join actions.
+  defp handle_operation(_, %{type: :personal, invited_email: email}) when is_binary(email) do
+    {:error, :validate_invite_link, :invite_link_invalid, %{}}
+  end
+
   defp handle_operation(account, invite_link = %{type: :personal}) do
     Multi.new()
     |> Multi.run(:account, fn repo, _ ->

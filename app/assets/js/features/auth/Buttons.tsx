@@ -23,13 +23,13 @@ export function SignUpWithEmail({
   );
 }
 
-export function SignInWithGoogleButton() {
+export function SignInWithGoogleButton({ inviteToken }: { inviteToken?: string } = {}) {
   const { t } = useTranslation();
 
   return (
     <SignUpButton
       title={t("Sign in with Google")}
-      link={getGoogleAuthUrl()}
+      link={inviteToken ? `/accounts/auth/google?invite_token=${encodeURIComponent(inviteToken)}` : getGoogleAuthUrl()}
       icon={<GoogleLogo />}
       external
       testId="sign-in-with-google"

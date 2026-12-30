@@ -2,7 +2,6 @@ defmodule Operately.CompanyTransfers.ImporterTest do
   use Operately.DataCase
   use Oban.Testing, repo: Operately.Repo
   import Ecto.Query, only: [from: 2]
-  import Mock
 
   alias Operately.Activities
   alias Operately.Activities.Activity
@@ -107,7 +106,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     end)
   end
 
-  test "run/1 imports the minimal relational package with translated ids and reused accounts", ctx do
+  test "run/1 imports the minimal relational package with translated ids and only the importer linked", ctx do
     ctx =
       ctx
       |> Factory.add_space(:space)
@@ -164,7 +163,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert imported_board.tasks_kanban_state == %{"pending" => [WebPaths.task_id(imported_task)]}
 
     assert imported_creator.account_id == ctx.creator.account_id
-    assert imported_member.account_id == ctx.member.account_id
+    refute imported_member.account_id
     assert imported_member.company_id == imported_company.id
 
     assert imported_subscription.id != ctx.subscription.id
@@ -175,7 +174,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert completed_run.manifest_summary["source_company"]["id"] == ctx.company.id
 
     assert completed_run.manifest_summary["account_resolution"] == %{
-             "reused_count" => 2,
+             "reused_count" => 1,
              "created_count" => 0
            }
   end
@@ -678,41 +677,6 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert message =~ "unexpected byte"
   end
 
-  test "run/1 creates missing destination accounts when exported emails do not exist", ctx do
-    ctx =
-      ctx
-      |> Factory.add_space(:space)
-      |> Factory.add_project(:project, :space)
-      |> Factory.add_company_member(:member)
-
-    imported_email = "imported-#{System.unique_integer([:positive])}@example.com"
-    imported_name = "Imported #{ctx.member.full_name}"
-    short_id = unique_short_id()
-
-    assert {:ok, import_run} =
-             export_and_stage_import(ctx, fn package ->
-               package
-               |> replace_company_short_id(short_id)
-               |> replace_account_email(ctx.member.account_id, imported_email, imported_name)
-               |> replace_person_email(ctx.member.id, imported_email, imported_name)
-             end)
-
-    assert {:ok, import_run} = CompanyTransfers.mark_import_run_running(import_run)
-    assert {:ok, completed_run} = Importer.run(import_run)
-
-    imported_company = Repo.get!(Company, completed_run.company_id)
-    imported_person = Repo.get_by!(Person, company_id: imported_company.id, email: imported_email)
-    imported_account = Repo.get!(Account, imported_person.account_id)
-
-    assert imported_account.email == imported_email
-    assert imported_account.id != ctx.member.account_id
-
-    assert completed_run.manifest_summary["account_resolution"] == %{
-             "reused_count" => 1,
-             "created_count" => 1
-           }
-  end
-
   test "run/1 makes the imported importer person an owner", ctx do
     ctx =
       ctx
@@ -767,7 +731,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert personal_owner_binding_count(imported_company, imported_importer) == 1
   end
 
-  test_with_mock "canceling an imported author's invitation preserves their work", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "canceling an imported author's invitation preserves their work", ctx do
     ctx =
       ctx
       |> Factory.add_company_member(:member)
@@ -787,7 +751,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert Repo.get_by!(Project, company_id: company.id, name: ctx.project.name).creator_id == author.id
   end
 
-  test_with_mock "a pending importer becomes the owner without reserving a second seat", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "a pending importer becomes the owner without reserving a second seat", ctx do
     ctx = Factory.add_account(ctx, :importer)
     person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: ctx.importer.email, full_name: "Source name"})
     {:ok, _} = PersonalInvitation.create(ctx.creator, person, :manual)
@@ -802,7 +766,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert Enum.map(Operately.Billing.list_alert_recipients(company), & &1.id) == [owner.id]
   end
 
-  test_with_mock "unusable addresses do not block imports or receive another person's role", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "unusable addresses do not block imports or receive another person's role", ctx do
     ctx = Factory.add_account(ctx, :importer)
 
     for email <- [nil, "duplicate@example.com", "DUPLICATE@example.com", ctx.importer.email, String.upcase(ctx.importer.email)] do
@@ -820,7 +784,7 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     refute_received {:email, _}
   end
 
-  test_with_mock "restoring a suspended import invites the same person at their account address", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+  test "restoring a suspended import invites the same person at their account address", ctx do
     ctx = Factory.add_company_member(ctx, :member)
     {:ok, _} = People.update_person(ctx.member, %{suspended: true, suspended_at: DateTime.utc_now(:second), email: "outdated@example.com"})
 
@@ -838,42 +802,15 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert link.intended_account_id == ctx.member.account_id
   end
 
-  test_with_mock "only the importer joins immediately and other imported people get individual invitations", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
-    ctx = ctx |> Factory.add_company_member(:member, has_open_invitation: false) |> Factory.add_outside_collaborator(:guest, :creator)
-    # The source company also emailed the guest when we set up the export.
-    source_email = ctx.guest.email
-    assert_received {:email, %{to: [{_, ^source_email}]}}
-    email = "new-guest@example.com"
-
-    assert {:ok, run} = export_and_stage_import(ctx, fn package ->
-      package
-      |> replace_account_email(ctx.guest.account_id, email, ctx.guest.full_name)
-      |> replace_person_email(ctx.guest.id, email, ctx.guest.full_name)
-    end)
-    assert {:ok, completed} = Importer.run(run)
-    company = Repo.get!(Company, completed.company_id)
-    owner = People.get_person!(ctx.account, company)
-    assert owner_group_membership_count(company, owner) == 1
-    refute People.get_account_by_email(email)
-    for address <- [ctx.member.email, email] do
-      person = People.get_person_by_email(company, address)
-      refute person.account_id
-      assert {:ok, link} = InviteLinks.get_personal_invite_link_for_person(person.id)
-      assert link.author_id == owner.id
-      assert_received {:email, %{to: [{_, ^address}], text_body: body}}
-      assert body =~ link.token
-    end
-    refute_received {:email, _}
-  end
-
-  test "run/1 emails imported people, excludes the importer, and creates invite links for newly created accounts", ctx do
+  test "run/1 emails a private invitation to each imported person except the importer", ctx do
     ctx =
       ctx
-      # This account has already logged in, so import should treat it as reusable
-      # without issuing a fresh personal invite link.
       |> Factory.add_company_member(:member, has_open_invitation: false)
       |> Factory.add_company_member(:new_member)
       |> Factory.add_outside_collaborator(:guest, :creator)
+
+    source_guest_email = ctx.guest.email
+    assert_received {:email, %{to: [{_, ^source_guest_email}]}}
 
     imported_new_member_email = "imported-member-#{System.unique_integer([:positive])}@example.com"
     imported_new_member_name = "Imported #{ctx.new_member.full_name}"
@@ -894,50 +831,23 @@ defmodule Operately.CompanyTransfers.ImporterTest do
 
     imported_company = Repo.get!(Company, completed_run.company_id)
     imported_creator = People.get_person!(ctx.account, imported_company)
-    imported_member = Repo.get_by!(Person, company_id: imported_company.id, email: ctx.member.email)
-    imported_new_member = Repo.get_by!(Person, company_id: imported_company.id, email: imported_new_member_email)
-    imported_guest = Repo.get_by!(Person, company_id: imported_company.id, email: imported_guest_email)
+    assert owner_group_membership_count(imported_company, imported_creator) == 1
+    assert completed_run.manifest_summary["account_resolution"] == %{"reused_count" => 1, "created_count" => 0}
+    refute People.get_account_by_email(imported_new_member_email)
+    refute People.get_account_by_email(imported_guest_email)
 
-    login_url = WebPaths.login_path() |> WebPaths.to_url()
-    {:ok, new_member_invite_link} = InviteLinks.get_personal_invite_link_for_person(imported_new_member.id)
-    {:ok, invite_link} = InviteLinks.get_personal_invite_link_for_person(imported_guest.id)
-    new_member_invite_url = WebPaths.join_path(new_member_invite_link.token) |> WebPaths.to_url()
-    invite_url = WebPaths.join_path(invite_link.token) |> WebPaths.to_url()
+    for email <- [ctx.member.email, imported_new_member_email, imported_guest_email] do
+      person = People.get_person_by_email(imported_company, email)
+      refute person.account_id
+      assert {:ok, link} = InviteLinks.get_personal_invite_link_for_person(person.id)
+      assert link.author_id == imported_creator.id
+      assert_received {:email, %{to: [{_, ^email}], text_body: body}}
+      assert body =~ Person.short_name(imported_creator)
+      assert body =~ WebPaths.to_url(WebPaths.join_path(link.token))
+      assert body =~ if(email == imported_guest_email, do: "outside collaborator", else: "invited you to join #{imported_company.name}")
+    end
 
-    assert new_member_invite_link.author_id == imported_creator.id
-    assert invite_link.author_id == imported_creator.id
-
-    importer_short_name = Person.short_name(imported_creator)
-
-    # Reused accounts should be notified without getting a fresh personal invite link.
-    assert {:error, :not_found} = InviteLinks.get_personal_invite_link_for_person(imported_member.id)
-
-    member_email = imported_member.email
-    new_member_email = imported_new_member.email
-    guest_email = imported_guest.email
-    creator_email = ctx.creator.email
-
-    # Existing destination accounts get the standard "added to company" email path.
-    assert_received {:email, %{to: [{_, ^member_email}], text_body: member_text_body}}
-    assert member_text_body =~ importer_short_name
-    assert member_text_body =~ "added you as a company member"
-    assert member_text_body =~ login_url
-    refute String.contains?(member_text_body, "/join?token=")
-
-    # Newly created company members get the first-login invite path too.
-    assert_received {:email, %{to: [{_, ^new_member_email}], text_body: new_member_text_body}}
-    assert new_member_text_body =~ importer_short_name
-    assert new_member_text_body =~ "invited you to join #{imported_company.name}"
-    assert new_member_text_body =~ new_member_invite_url
-
-    # Newly created destination accounts get the first-login invite path.
-    assert_received {:email, %{to: [{_, ^guest_email}], text_body: guest_text_body}}
-    assert guest_text_body =~ importer_short_name
-    assert guest_text_body =~ "outside collaborator"
-    assert guest_text_body =~ invite_url
-
-    # The importer already knows about the transfer and should not be emailed.
-    refute_received {:email, %{to: [{_, ^creator_email}]}}
+    refute_received {:email, _}
   end
 
   test "run/1 imports activities, preserves missing content ids, and clears untranslated comment_thread_id", ctx do

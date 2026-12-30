@@ -7,6 +7,10 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
   alias Operately.Repo
 
   setup ctx do
+    previous = Application.get_env(:operately, :allow_login_with_email)
+    Application.put_env(:operately, :allow_login_with_email, true)
+    on_exit(fn -> Application.put_env(:operately, :allow_login_with_email, previous) end)
+
     invite_link = personal_invite_link_fixture()
     token = invite_link.token
 
@@ -23,6 +27,36 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
     end
 
     assert Repo.reload!(ctx.invite_link).is_active
+  end
+
+  test "a private email invitation creates a confirmed account without public signup", ctx do
+    previous = Application.get_env(:operately, :allow_signup_with_email)
+    Application.put_env(:operately, :allow_signup_with_email, false)
+    on_exit(fn -> Application.put_env(:operately, :allow_signup_with_email, previous) end)
+    ctx = Factory.setup(ctx)
+    person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "first@example.com"})
+    {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, person, :email)
+    payload = %{token: link.token, password: "InvitePassword123", password_confirmation: "InvitePassword123"}
+    assert {200, %{action: "create_account"}} = query(ctx.conn, [:invitations, :get_invitation], %{token: link.token})
+    assert {200, _} = mutation(ctx.conn, :join_company, payload)
+    account = People.get_account_by_email(person.email)
+    assert account.confirmed_at
+    assert Repo.reload!(person).account_id == account.id
+    assert {400, _} = mutation(ctx.conn, :join_company, payload)
+  end
+
+  test "invitation signup honors browser opt-out before the first login", ctx do
+    ctx = Factory.setup(ctx)
+    person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "opt-out@example.com"})
+    {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, person, :email)
+
+    previous = Application.get_env(:operately, :conversion_analytics)
+    Application.put_env(:operately, :conversion_analytics, enabled: true, token: "test")
+    on_exit(fn -> Application.put_env(:operately, :conversion_analytics, previous) end)
+
+    conn = Plug.Conn.put_req_header(ctx.conn, "dnt", "1")
+    assert {200, _} = mutation(conn, :join_company, %{token: link.token, password: "InvitePassword123", password_confirmation: "InvitePassword123"})
+    assert Repo.get!(Operately.Analytics.AccountState, Repo.reload!(person).account_id).opted_out
   end
 
   describe "join_company functionality" do

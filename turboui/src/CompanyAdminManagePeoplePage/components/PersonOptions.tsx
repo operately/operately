@@ -96,7 +96,7 @@ export function PersonOptions({
         </MenuActionItem>
       )}
 
-      {person.hasValidInvite && !person.invitationExpired && (
+      {permissions?.canInviteMembers && person.inviteLinkUrl && person.hasValidInvite && !person.invitationExpired && (
         <MenuActionItem
           icon={IconLink}
           onClick={() => onOpenView(person)}

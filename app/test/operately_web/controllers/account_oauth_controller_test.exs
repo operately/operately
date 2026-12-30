@@ -151,7 +151,7 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
     end
 
     test "when a person with the given email exists in the company", ctx do
-      assert Operately.Repo.aggregate(Operately.People.Person, :count, :id) == 1 # company creator
+      assert length(Operately.People.list_people(ctx.company.id)) == 1 # company creator
 
       person = person_fixture_with_account(%{company_id: ctx.company.id, email: "i.exist@text.com"})
 
@@ -179,7 +179,7 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
     end
 
     test "when the account exists, but the avatar_url is different, it updates the avatar_url", ctx do
-      assert Operately.Repo.aggregate(Operately.People.Person, :count, :id) == 1 # company creator
+      assert length(Operately.People.list_people(ctx.company.id)) == 1 # company creator
 
       person = person_fixture_with_account(%{
         company_id: ctx.company.id,
@@ -198,7 +198,7 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       conn = get(conn, "/accounts/auth/google/callback", %{"provider" => "google"})
       assert conn.status == 302
 
-      assert Operately.Repo.aggregate(Operately.People.Person, :count, :id) == 2 # company creator + person
+      assert length(Operately.People.list_people(ctx.company.id)) == 2 # company creator + person
 
       saved_person = Operately.People.get_person_by_email(ctx.company, person.email)
       assert saved_person.avatar_url == "http://example.com/new-image.png"
@@ -290,6 +290,68 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
         |> init_test_session(%{})
 
       %{ctx | conn: conn}
+    end
+
+    test "a verified personal invitation waits for Join even when signup is disabled", ctx do
+      Application.put_env(:operately, :allow_signup_with_google, false)
+      author = person_fixture_with_account(%{company_id: ctx.company.id})
+      person = person_fixture(%{company_id: ctx.company.id, email: unique_account_email()})
+      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(author, person, :manual)
+      request = get(ctx.conn, "/accounts/auth/google", %{invite_token: link.token})
+      callback = google_callback(request, person, email_verified: true)
+      assert redirected_to(callback) == Paths.join_path(link.token)
+      refute get_session(callback, :account_token)
+      refute Operately.People.get_account_by_email(person.email)
+
+      joined = post(recycle(callback), "/accounts/join", %{token: link.token})
+      assert redirected_to(joined) == Paths.home_path(ctx.company)
+      account = Operately.People.get_account_by_session_token(get_session(joined, :account_token))
+      assert account.confirmed_at
+      assert Operately.Repo.reload!(person).account_id == account.id
+    end
+
+    test "choosing another Google account returns to the pending invitation for retry", ctx do
+      author = person_fixture_with_account(%{company_id: ctx.company.id})
+      person = person_fixture(%{company_id: ctx.company.id, email: unique_account_email()})
+      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(author, person, :manual)
+      request = get(ctx.conn, "/accounts/auth/google", %{invite_token: link.token})
+      callback = google_callback(request, author, email_verified: true)
+      assert redirected_to(callback) == Paths.join_path(link.token) <> "&retry=1"
+      refute get_session(callback, :invitation_google)
+      assert Operately.Repo.reload!(link).is_active
+    end
+
+    test "changing the invitation after Google sign-in requires a fresh approval", ctx do
+      author = person_fixture_with_account(%{company_id: ctx.company.id})
+      person = person_fixture(%{company_id: ctx.company.id, email: unique_account_email()})
+      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(author, person, :email)
+      request = get(ctx.conn, "/accounts/auth/google", %{invite_token: link.token})
+      callback = google_callback(request, person, email_verified: true)
+      {:ok, replacement} = Operately.InviteLinks.PersonalInvitation.resend(link, :manual)
+
+      rejected = post(recycle(callback), "/accounts/join", %{token: replacement.token})
+      assert redirected_to(rejected) == Paths.join_path(replacement.token) <> "&retry=1"
+      refute get_session(rejected, :account_token)
+      refute Operately.Repo.reload!(person).account_id
+      assert Operately.Repo.reload!(replacement).is_active
+    end
+
+    test "CLI approval joins the invited company only after explicit consent", ctx do
+      Application.put_env(:operately, :allow_signup_with_google, false)
+      author = person_fixture_with_account(%{company_id: ctx.company.id})
+      person = person_fixture(%{company_id: ctx.company.id, email: unique_account_email()})
+      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(author, person, :email)
+      {:ok, session, _} = Operately.People.CliAuthSession.create_pending_google_session()
+      request = ctx.conn |> put_session(:cli_login_request_id, session.id) |> get("/accounts/auth/google", %{redirect_to: Paths.cli_login_success_path(session.id), invite_token: link.token})
+      callback = google_callback(request, person, email_verified: true)
+      assert redirected_to(callback) == Paths.cli_login_approval_path(session.id)
+      page = get(recycle(callback), redirected_to(callback))
+      [nonce] = page.resp_body |> Floki.parse_document!() |> Floki.attribute("input[name=nonce]", "value")
+      refute Operately.People.get_account_by_email(person.email)
+      approved = post(recycle(page), Paths.cli_login_approval_path(session.id), %{decision: "approve", nonce: nonce})
+      refute get_session(approved, :account_token)
+      assert %{status: :authenticated, account_id: id} = Operately.Repo.reload!(session)
+      assert Operately.Repo.reload!(person).account_id == id
     end
 
     test "an unverified Google email cannot sign in to an existing account", %{conn: conn} do

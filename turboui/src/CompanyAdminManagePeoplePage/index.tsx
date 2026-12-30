@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 
 import { PrimaryButton } from "../Button";
+import { Spinner } from "../Button/Spinner";
 import { translationText } from "../i18n";
 import { Navigation } from "../Page/Navigation";
 import { useHtmlTitle } from "../Page/useHtmlTitle";
@@ -23,12 +24,8 @@ export namespace CompanyAdminManagePeoplePage {
 type ActiveModal =
   | { type: "remove"; person: CompanyAdminManagePeoplePage.Person }
   | { type: "convert"; person: CompanyAdminManagePeoplePage.Person }
-  | { type: "reissue"; person: CompanyAdminManagePeoplePage.Person }
   | { type: "view"; person: CompanyAdminManagePeoplePage.Person }
-  | { type: "renew"; person: CompanyAdminManagePeoplePage.Person };
-
-const defaultReissueState = { inviteUrl: "", isGenerated: false, loading: false };
-const defaultRenewState = { inviteUrl: "", loading: false };
+  | { type: "renew" | "reissue"; person: CompanyAdminManagePerson; inviteUrl?: string | null; loading?: boolean };
 
 export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage.Props) {
   const { t } = useTranslation();
@@ -41,8 +38,6 @@ export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage
   const [activeModal, setActiveModal] = React.useState<ActiveModal | null>(null);
   const [removeLoading, setRemoveLoading] = React.useState(false);
   const [convertLoading, setConvertLoading] = React.useState(false);
-  const [reissueState, setReissueState] = React.useState(defaultReissueState);
-  const [renewState, setRenewState] = React.useState(defaultRenewState);
 
   const closeModal = React.useCallback(() => {
     if (activeModal?.type === "renew") {
@@ -52,8 +47,6 @@ export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage
     setActiveModal(null);
     setRemoveLoading(false);
     setConvertLoading(false);
-    setReissueState(defaultReissueState);
-    setRenewState(defaultRenewState);
   }, [activeModal?.type, props.onRenewModalClose]);
 
   const openRemoveModal = React.useCallback((person: CompanyAdminManagePeoplePage.Person) => {
@@ -68,17 +61,28 @@ export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage
 
   const openReissueModal = React.useCallback((person: CompanyAdminManagePeoplePage.Person) => {
     setActiveModal({ type: "reissue", person });
-    setReissueState(defaultReissueState);
   }, []);
 
   const openViewModal = React.useCallback((person: CompanyAdminManagePeoplePage.Person) => {
     setActiveModal({ type: "view", person });
   }, []);
 
-  const openRenewModal = React.useCallback((person: CompanyAdminManagePeoplePage.Person) => {
-    setActiveModal({ type: "renew", person });
-    setRenewState(defaultRenewState);
-  }, []);
+  async function generateInvitation(type: "renew" | "reissue", person: CompanyAdminManagePerson) {
+    const pending = { type, person, loading: true };
+    setActiveModal(pending);
+    const generate = type === "renew" ? props.onRenewInvitation : props.onReissueInvitation;
+    try {
+      const inviteUrl = await generate(person.id);
+      // A late response must never show another person's private link.
+      setActiveModal((current) => (current === pending ? { type, person, inviteUrl } : current));
+    } catch {
+      setActiveModal((current) => (current === pending ? { type: "reissue", person } : current));
+    }
+  }
+
+  function openRenewModal(person: CompanyAdminManagePerson) {
+    return generateInvitation("renew", person);
+  }
 
   const handleRemove = React.useCallback(async () => {
     if (!activeModal || activeModal.type !== "remove") return;
@@ -106,34 +110,11 @@ export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage
     }
   }, [activeModal, closeModal, convertLoading, props.onConvertToGuest]);
 
-  const handleGenerateReissue = React.useCallback(async () => {
-    if (!activeModal || activeModal.type !== "reissue") return;
-    if (reissueState.loading) return;
-
-    setReissueState((prev) => ({ ...prev, loading: true }));
-    try {
-      const url = await props.onReissueInvitation(activeModal.person.id);
-      setReissueState({ inviteUrl: url, isGenerated: true, loading: false });
-    } catch {
-      setReissueState((prev) => ({ ...prev, loading: false }));
+  function handleGenerateReissue() {
+    if (activeModal?.type === "reissue" && !activeModal.loading) {
+      void generateInvitation("reissue", activeModal.person);
     }
-  }, [activeModal, props.onReissueInvitation, reissueState.loading]);
-
-  React.useEffect(() => {
-    if (!activeModal || activeModal.type !== "renew") return;
-    if (renewState.loading || renewState.inviteUrl) return;
-
-    setRenewState({ inviteUrl: "", loading: true });
-
-    props
-      .onRenewInvitation(activeModal.person.id)
-      .then((url) => {
-        setRenewState({ inviteUrl: url, loading: false });
-      })
-      .catch(() => {
-        setRenewState({ inviteUrl: "", loading: false });
-      });
-  }, [activeModal, props.onRenewInvitation, renewState.inviteUrl, renewState.loading]);
+  }
 
   return (
     <div
@@ -236,9 +217,9 @@ export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage
         person={activeModal?.type === "reissue" ? activeModal.person : null}
         onClose={closeModal}
         onGenerate={handleGenerateReissue}
-        inviteUrl={reissueState.inviteUrl}
-        isGenerated={reissueState.isGenerated}
-        loading={reissueState.loading}
+        inviteUrl={activeModal?.type === "reissue" ? activeModal.inviteUrl ?? null : null}
+        isGenerated={activeModal?.type === "reissue" && activeModal.inviteUrl !== undefined}
+        loading={activeModal?.type === "reissue" && !!activeModal.loading}
       />
 
       <ViewInvitationModal
@@ -251,7 +232,7 @@ export function CompanyAdminManagePeoplePage(props: CompanyAdminManagePeoplePage
         isOpen={activeModal?.type === "renew"}
         person={activeModal?.type === "renew" ? activeModal.person : null}
         onClose={closeModal}
-        inviteUrl={renewState.inviteUrl}
+        inviteUrl={activeModal?.type === "renew" ? activeModal.inviteUrl : undefined}
       />
     </div>
   );
@@ -299,14 +280,20 @@ function RenewInvitationModal({
   isOpen: boolean;
   person: CompanyAdminManagePeoplePage.Person | null;
   onClose: () => void;
-  inviteUrl: string;
+  inviteUrl?: string | null;
 }) {
   const { t } = useTranslation();
   if (!person) return null;
 
   return (
-    <LegacyModal title={translationText(t("New invitation URL"))} isOpen={isOpen} onClose={onClose} size="lg">
-      <InvitationUrl url={inviteUrl} personName={person.fullName} />
+    <LegacyModal title={translationText(t("Renew Invitation"))} isOpen={isOpen} onClose={onClose} size="lg">
+      {inviteUrl === undefined ? (
+        <div className="relative h-8">
+          <Spinner loading color="currentColor" size="sm" />
+        </div>
+      ) : (
+        <InvitationUrl url={inviteUrl} personName={person.fullName} />
+      )}
     </LegacyModal>
   );
 }

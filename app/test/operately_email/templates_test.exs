@@ -12,7 +12,7 @@ defmodule OperatelyEmail.TemplatesTest do
     test "#{template} localizes HTML and text with missing-locale fallback" do
       assigns = %{
         subject: "Subject", author: %Operately.People.Person{full_name: "<Ana> Silva"},
-        company: %{name: "Company <literal>"}, link: "https://example.com/literal", login_url: "https://example.com/literal",
+        company: %{name: "Company <literal>"}, link: "https://example.com/literal", login_url: "https://example.com/literal", pending: true,
         previous_access_level: "Previous", updated_access_level: "Next", destination: "<literal>@example.com",
         new_email: "<literal>@example.com", code: "ABC-123", reset_url: "https://example.com/literal?token=literal"
       }

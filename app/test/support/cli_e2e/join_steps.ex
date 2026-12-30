@@ -284,7 +284,7 @@ defmodule Operately.Support.CliE2E.JoinSteps do
   end
 
   step :assert_the_cli_announces_the_personal_invitee_email, ctx do
-    assert ctx.cli_result.output =~ "Joining as #{ctx.invitee.email}"
+    assert ctx.cli_result.output =~ "Joining #{ctx.company.name} as #{ctx.invitee.email}"
     ctx
   end
 

@@ -32,8 +32,8 @@ export interface CompanyAdminManagePeoplePageProps {
   outsideCollaborators?: CompanyAdminManagePerson[];
   onRemovePerson: (personId: string) => Promise<void> | void;
   onConvertToGuest: (personId: string) => Promise<void>;
-  onReissueInvitation: (personId: string) => Promise<string>;
-  onRenewInvitation: (personId: string) => Promise<string>;
+  onReissueInvitation: (personId: string) => Promise<string | null>;
+  onRenewInvitation: (personId: string) => Promise<string | null>;
   onChangeAccessLevel: (personId: string, accessLevel: AccessOptions) => Promise<void>;
   onRenewModalClose?: () => void;
   testId?: string;

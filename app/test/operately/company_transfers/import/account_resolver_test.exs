@@ -2,35 +2,29 @@ defmodule Operately.CompanyTransfers.Import.AccountResolverTest do
   use Operately.DataCase
 
   alias Operately.CompanyTransfers.Import.{AccountResolver, Package}
-  alias Operately.Operations.AccountDeleting
-  alias Operately.People.Account
 
-  test "resolve/1 returns the first invalid account row error instead of crashing" do
+  test "prepare/2 rejects invalid account rows", ctx do
+    ctx = Factory.add_account(ctx, :importer)
     invalid_row = %{"id" => Ecto.UUID.generate()}
     valid_row = %{"id" => Ecto.UUID.generate(), "email" => "valid@example.com"}
 
     assert {:error, {:invalid_account_row, ^invalid_row}} =
              package_with_account_rows([invalid_row, valid_row])
-             |> AccountResolver.resolve()
+             |> AccountResolver.prepare(ctx.importer.id)
   end
 
-  test "resolve/1 reuses soft-deleted accounts for deleted placeholder emails", ctx do
-    ctx = Factory.add_account(ctx, :loose_account)
+  test "only the importer is mapped, even for known destination addresses", ctx do
+    ctx = ctx |> Factory.add_account(:importer) |> Factory.add_account(:other)
+    id = Ecto.UUID.generate()
 
-    assert {:ok, _deleted_account} = AccountDeleting.run(Repo.get!(Account, ctx.loose_account.id))
+    package =
+      package_with_account_rows([
+        %{"id" => id, "email" => String.upcase(ctx.importer.email)},
+        %{"id" => Ecto.UUID.generate(), "email" => ctx.other.email}
+      ])
 
-    source_id = Ecto.UUID.generate()
-    deleted_email = "deleted+account-#{ctx.loose_account.id}@operately.invalid"
-
-    assert {:ok, resolution} =
-             package_with_account_rows([
-               %{"id" => source_id, "email" => deleted_email}
-             ])
-             |> AccountResolver.resolve()
-
-    assert resolution.mapping == %{source_id => ctx.loose_account.id}
-    assert resolution.reused_count == 1
-    assert resolution.created_count == 0
+    assert {:ok, _, resolution} = AccountResolver.prepare(package, ctx.importer.id)
+    assert resolution.mapping == %{id => ctx.importer.id}
   end
 
   defp package_with_account_rows(rows) do
