@@ -37,7 +37,7 @@ defmodule Operately.Features.RichTextTaskListsTest do
 
   feature "conflicting changes refresh content without overwriting it", ctx do
     ctx
-    |> Steps.visit_document()
+    |> Steps.visit_synced_document()
     |> Steps.change_document_concurrently()
     |> Steps.toggle_stale_document()
     |> Steps.assert_concurrent_content_preserved()

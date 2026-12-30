@@ -4,6 +4,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
   alias Operately.Support.RichText
   alias Operately.Access.Binding
 
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.FeedSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.EmailSteps
@@ -300,16 +301,7 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
   end
 
   step :leave_comment, ctx, comment do
-    ctx
-    |> UI.click(testid: "add-comment")
-    |> UI.fill_rich_text(comment)
-    |> UI.click(testid: "post-comment")
-    |> UI.sleep(300)
-    |> UI.refute_has(testid: "post-comment")
-    |> then(fn ctx ->
-      comment = last_comment(ctx)
-      Map.put(ctx, :comment, comment)
-    end)
+    CommentSteps.post_first(ctx, :message, ctx.discussion.id, comment)
   end
 
   step :edit_comment, ctx, content do
@@ -410,12 +402,10 @@ defmodule Operately.Support.Features.ProjectDiscussionSteps do
     |> UI.assert_text(comment)
     |> UI.click(testid: "comment-options")
     |> UI.click(testid: "delete-comment")
-    |> UI.sleep(300)
   end
 
   step :assert_comment_deleted, ctx do
-    ctx
-    |> UI.refute_has(testid: "comment-#{Paths.comment_id(ctx.comment)}")
+    CommentSteps.assert_deleted(ctx)
   end
 
   step :assert_comment_feed_posted_after_deletion, ctx do

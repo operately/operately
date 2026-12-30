@@ -363,6 +363,14 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
     |> UI.fill(testid: "template-duration-input", with: Integer.to_string(days))
     |> UI.press_enter()
     |> UI.assert_text("#{days} days after project starts")
+
+    assert {:ok, ^days} =
+             Wallaby.Browser.retry(fn ->
+               saved = Repo.reload!(ctx.template).duration_days
+               if saved == days, do: {:ok, saved}, else: {:error, saved}
+             end)
+
+    ctx
   end
 
   step :add_template_milestone, ctx, title do
@@ -417,7 +425,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
     |> UI.click(testid: "add-comment")
     |> UI.fill_rich_text(text)
     |> UI.click(testid: "post-comment")
-    |> UI.assert_text(text)
+    |> UI.assert_has(Wallaby.Query.css("div[id][data-test-id^='comment-']:not([data-test-id^='comment-temp-'])", text: text))
   end
 
   step :add_template_document, ctx, name do
@@ -464,7 +472,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
     |> UI.fill(Wallaby.Query.css("[data-test-id^=\"inline-template-task-creator-milestonepage\"]"), with: name)
     |> UI.press_enter()
     |> UI.click_button("Cancel")
-    |> UI.assert_text(name)
+    |> UI.assert_has(Wallaby.Query.css("[data-task-row-id]:not([data-task-row-id^='temp-'])", text: name))
   end
 
   step :edit_cached_template_milestone, ctx do
@@ -907,9 +915,7 @@ defmodule Operately.Support.Features.ProjectTemplatesSteps do
   end
 
   defp visit_template_tab(ctx, tab) do
-    ctx
-    |> UI.visit(Paths.home_path(ctx.company))
-    |> UI.visit(Paths.project_template_path(ctx.company, loaded_template(ctx), tab: tab))
+    UI.visit(ctx, Paths.project_template_path(ctx.company, loaded_template(ctx), tab: tab))
   end
 
   defp loaded_template(ctx) do
