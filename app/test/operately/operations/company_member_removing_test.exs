@@ -16,6 +16,16 @@ defmodule Operately.Operations.CompanyMemberRemovingTest do
     {:ok, company: company, admin: admin}
   end
 
+  test "cancelling an unaccepted invitation releases the seat and preserves the account", ctx do
+    account = account_fixture()
+    person = person_fixture(%{company_id: ctx.company.id, email: account.email})
+    {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.admin, person, :email)
+    assert {:ok, _} = Operately.Operations.CompanyMemberRemoving.run(ctx.admin, person)
+    refute Repo.reload(person)
+    refute Repo.reload(link)
+    assert Repo.reload(account)
+  end
+
   test "removes a member who has no title", ctx do
     member =
       person_fixture_with_account(%{

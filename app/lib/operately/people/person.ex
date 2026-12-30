@@ -41,6 +41,7 @@ defmodule Operately.People.Person do
     # loaded via hooks
     field :access_level, :any, virtual: true
     field :permissions, :any, virtual: true
+    field :pending_invitation, :boolean, virtual: true
     field :peers, :any, virtual: true
 
     timestamps()

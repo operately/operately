@@ -11,9 +11,7 @@ defmodule Operately.Operations.CompanyMemberAdding do
 
       result = Multi.new()
       |> insert_account(attrs)
-      |> insert_person(admin, attrs)
-      |> insert_membership_with_company_space_group()
-      |> add_person_to_general_space()
+      |> insert_member(admin, attrs)
       |> insert_invite_link(admin, skip_invitation)
       |> insert_activity(admin)
       |> Repo.transaction()
@@ -56,6 +54,13 @@ defmodule Operately.Operations.CompanyMemberAdding do
     end)
   end
 
+  def insert_member(multi, admin, attrs) do
+    multi
+    |> insert_person(admin, attrs)
+    |> insert_membership_with_company_space_group()
+    |> add_person_to_general_space()
+  end
+
   defp insert_person(multi, admin, attrs) do
     attrs = Map.put(attrs, :company_id, admin.company_id)
     title = attrs[:title]
@@ -67,7 +72,7 @@ defmodule Operately.Operations.CompanyMemberAdding do
     |> Operately.People.insert_person(fn changes ->
       Operately.People.Person.changeset(%{
         company_id: admin.company_id,
-        account_id: changes[:account].id,
+        account_id: changes.account && changes.account.id,
         full_name: attrs.full_name,
         email: attrs.email,
         title: title,
@@ -119,7 +124,7 @@ defmodule Operately.Operations.CompanyMemberAdding do
     end)
   end
 
-  defp insert_activity(multi, admin) do
+  def insert_activity(multi, admin, opts \\ []) do
     Operately.Activities.insert_sync(multi, admin.id, :company_member_added, fn changes ->
       %{
         company_id: admin.company_id,
@@ -129,7 +134,7 @@ defmodule Operately.Operations.CompanyMemberAdding do
         email: changes.person.email,
         title: changes.person.title,
       }
-    end)
+    end, opts)
   end
 
   defp format_errors(changeset) do

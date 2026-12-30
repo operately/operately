@@ -6,6 +6,21 @@ defmodule Operately.Operations.NotificationsBulkCreateTest do
   alias Operately.Notifications
   alias Operately.Notifications.{BufferedEmailWorker, EmailBatch, Notification}
 
+  test "ordinary notifications skip pending invitees even after their links expire" do
+    ctx = Factory.setup(%{})
+    person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "pending@example.com"})
+    {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
+    Repo.update!(change(link, expires_at: DateTime.add(DateTime.utc_now(:second), -60)))
+    activity = ActivitiesFixtures.activity_fixture(author_id: ctx.creator.id, action: "project_created")
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      inputs = for id <- [person.id, ctx.creator.id], do: buffered_notification(id, activity.id)
+      assert {:ok, [notification]} = Notifications.bulk_create(inputs)
+      assert notification.person_id == ctx.creator.id
+      refute Repo.get_by(Notification, person_id: person.id)
+    end)
+  end
+
   test "concurrent buffered notifications for one person share a batch and its fixed delivery job" do
     with_committed_fixtures(fn ctx, activity ->
       inputs = [buffered_notification(ctx.creator.id, activity.id)]

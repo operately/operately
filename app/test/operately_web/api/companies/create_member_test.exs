@@ -1,7 +1,9 @@
 defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
   use OperatelyWeb.TurboCase
+  import Mock
 
   alias Operately.Billing
+  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.People
 
   @add_company_member_input %{
@@ -9,6 +11,32 @@ defmodule OperatelyWeb.Api.Companies.CreateMemberTest do
     :email => "john@your-company.com",
     :title => "Developer",
   }
+
+  test_with_mock "an existing account gets a private invitation and a reserved seat without membership", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+    ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
+    recipient = Operately.PeopleFixtures.account_fixture(%{email: @add_company_member_input.email})
+    {:ok, _} = People.mark_account_first_login(recipient)
+    seats = Billing.active_member_count(ctx.company)
+
+    assert {200, %{invite_link: %{token: nil}}} = mutation(ctx.conn, [:companies, :create_member], @add_company_member_input)
+    person = People.get_person_by_email(ctx.company, recipient.email)
+    refute person.account_id
+    refute People.get_person(recipient, ctx.company)
+    assert Billing.active_member_count(ctx.company) == seats + 1
+    {:ok, link} = Operately.InviteLinks.get_personal_invite_link_for_person(person.id)
+    assert link.intended_account_id == recipient.id
+    assert {200, %{people: people}} = query(ctx.conn, [:people, :list], %{include_invite_link: true, include_account: true})
+    assert %{has_open_invitation: true, invite_link: %{token: nil}} = Enum.find(people, &(&1.email == recipient.email))
+    assert_received {:email, %{text_body: body}}
+    assert body =~ link.token
+    refute_received {:email, _}
+
+    assert {400, _} = mutation(ctx.conn, [:companies, :create_member], %{@add_company_member_input | email: String.upcase(recipient.email)})
+    assert Billing.active_member_count(ctx.company) == seats + 1
+    assert {:ok, %{person: joined}} = Operately.Operations.AcceptPersonalInvitation.run(link, {:signed_in, recipient})
+    assert joined.id == person.id
+    assert Billing.active_member_count(ctx.company) == seats + 1
+  end
 
   test "localized validation retains its field and machine error category", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)

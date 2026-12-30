@@ -9,8 +9,15 @@ defmodule OperatelyEmail.Emails.GuestInvitedEmail do
   def send(person, activity) do
     activity = Repo.preload(activity, author: :company)
     author = activity.author
+    deliver(person, author, invite_url(activity))
+  end
+
+  def send_invitation(person, author, link) do
+    deliver(person, author, Paths.to_url(Paths.join_path(link.token)))
+  end
+
+  defp deliver(person, author, invite_url) do
     company = author.company
-    invite_url = invite_url(activity)
     login_url = invite_url || Paths.to_url(Paths.login_path())
 
     company

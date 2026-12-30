@@ -97,6 +97,14 @@ defmodule Operately.Operations.AccountDeletingTest do
       assert company_name == ctx.company.name
     end
 
+    test "a pending owner cannot take the place of the last signed-in owner", ctx do
+      ctx = ctx |> Factory.setup() |> Factory.add_company_owner(:pending)
+      person = Repo.update!(change(ctx.pending, account_id: nil))
+      {:ok, _} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
+
+      assert {:error, {:last_owner, [_]}} = AccountDeleting.run(Repo.get!(Account, ctx.account.id))
+    end
+
     test "uses a fixed number of queries to find blocking companies", ctx do
       ctx =
         ctx

@@ -47,7 +47,7 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
     ]
   }
 
-  def import(%Package{} = package) do
+  def import(%Package{} = package, requester_id) do
     schema = SchemaSnapshot.load()
 
     package =
@@ -59,7 +59,7 @@ defmodule Operately.CompanyTransfers.Import.RelationalImporter do
       |> PackageOrder.reorder_for_insert(schema)
 
     with :ok <- DefaultTaskBoards.validate(package),
-         {:ok, account_resolution} <- AccountResolver.resolve(package),
+         {:ok, package, account_resolution} <- AccountResolver.prepare(package, requester_id),
          plan = TranslationPlan.build(package, account_resolution.mapping),
          {:ok, deferred_updates, attachments} <- insert_tables(package, schema, plan),
          :ok <- apply_deferred_updates(deferred_updates) do

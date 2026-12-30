@@ -5,6 +5,9 @@ defmodule OperatelyWeb.Api.Companies.RestoreMember do
 
   use TurboConnect.Mutation
   use OperatelyWeb.Api.Helpers
+  require Logger
+
+  alias Operately.I18n.ValidationErrors
 
   alias Operately.Billing.EnforceLimits
   alias Operately.Billing.EnforceLimits.LimitError
@@ -30,7 +33,16 @@ defmodule OperatelyWeb.Api.Companies.RestoreMember do
       {:error, %LimitError{} = error} -> EnforceLimits.to_api_error(error)
       {:error, :forbidden} -> {:error, :forbidden}
       {:error, :not_found} -> {:error, :not_found}
-      {:error, _} -> {:error, :internal_server_error}
+      {:error, reason} when reason in [:already_invited, :already_member] ->
+        {:error, :bad_request, ValidationErrors.member(:email, "has already been taken"), %{field: "email"}}
+
+      {:error, :invalid_recipient} ->
+        {:error, :bad_request, ValidationErrors.member(:email, "is invalid"), %{field: "email"}}
+
+      {:error, reason} ->
+        category = if is_atom(reason), do: reason, else: :unexpected_error
+        Logger.error("Member restoration failed: #{category}")
+        {:error, :internal_server_error}
     end
   end
 

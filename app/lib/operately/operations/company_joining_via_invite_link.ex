@@ -49,7 +49,7 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
         Logger.info("Company-wide invite blocked because the company is at its member limit")
         {:error, error}
 
-      {:error, :account, _reason, _changes} ->
+      {:error, step, _reason, _changes} when step in [:account, :company] ->
         {:error, :invite_token_invalid}
 
       {:error, :account_first_login, reason, _changes} ->
@@ -68,14 +68,21 @@ defmodule Operately.Operations.CompanyJoiningViaInviteLink do
 
   defp handle_operation(account, invite_link = %{type: :company_wide}) do
     Multi.new()
-    |> Multi.put(:invite_link, invite_link)
-    |> Multi.run(:validate_invite_link, fn _, %{invite_link: invite_link} ->
-      InviteLinks.validate_invite_link(invite_link, account)
+    |> Multi.run(:account, fn _, _ -> Operately.AccountRestrictions.lock_access(account) end)
+    |> Multi.run(:company, fn repo, _ -> Repo.Locking.lock_for_update(repo, invite_link.company) end)
+    |> Multi.run(:validate_invite_link, fn repo, %{account: account} ->
+      with {:ok, current} <- Repo.Locking.lock_for_update(repo, invite_link),
+           true <- current.token == invite_link.token and current.company_id == invite_link.company_id,
+           {:ok, _} <- InviteLinks.validate_invite_link(current, account),
+           false <- InviteLinks.PersonalInvitation.reserved?(current.company_id, account) do
+        {:ok, current}
+      else
+        {:error, reason} -> {:error, reason}
+        _ -> {:error, :invite_link_invalid}
+      end
     end)
-    |> Multi.run(:company, fn _, %{invite_link: invite_link} ->
-      {:ok, Operately.Companies.get_company!(invite_link.company_id)}
-    end)
-    |> Multi.merge(fn %{company: company} ->
+    |> Multi.run(:invite_link, fn _, %{validate_invite_link: current} -> {:ok, current} end)
+    |> Multi.merge(fn %{company: company, account: account, invite_link: invite_link} ->
       case People.get_person(account, company) do
         nil -> add_company_member(account, company, invite_link)
         person -> Multi.put(Multi.new(), :person, person)

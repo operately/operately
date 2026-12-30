@@ -4,6 +4,22 @@ defmodule OperatelyWeb.Api.Mutations.NewInvitationTokenTest do
   import Operately.InviteLinksFixtures
   import Operately.PeopleFixtures
 
+  test "resending a pending invitation rotates the private link and throttles repeat sends", ctx do
+    ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
+    person = person_fixture(%{company_id: ctx.company.id, email: "recipient@example.com"})
+    {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
+    inputs = %{person_id: Paths.person_id(person)}
+
+    assert {200, %{invite_link: %{token: nil}}} = mutation(ctx.conn, [:invitations, :new_invitation_token], inputs)
+    renewed = Repo.reload!(link)
+    assert renewed.token != link.token
+    assert renewed.delivery == :email
+    assert_received {:email, %{text_body: body}}
+    assert body =~ renewed.token
+    assert {429, _} = mutation(ctx.conn, [:invitations, :new_invitation_token], inputs)
+    assert Repo.reload!(link).token == renewed.token
+  end
+
   describe "company boundaries" do
     setup ctx do
       ctx |> Factory.setup() |> Factory.log_in_person(:creator)
