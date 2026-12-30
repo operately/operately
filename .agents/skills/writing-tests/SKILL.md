@@ -233,6 +233,17 @@ end
 API example: `use OperatelyWeb.TurboCase`, then `Factory.setup()` / `Factory.log_in_person/2`
 and `query/3` or `mutation/3`.
 
+## Feature test runtime
+
+Semaphore assigns whole feature test files to jobs. Aim for **about 20 seconds
+or less per file**. Use the median first-attempt runtime across several recent
+CI runs so a single slow run or retry does not drive a split.
+
+If a file consistently runs long, group scenarios by behavior in separate
+`*_test.exs` files under the feature directory. Keep each scenario intact,
+reuse shared steps and preserve setup, tags and assertions. Verify that each
+original scenario still runs exactly once.
+
 ## Feature test step pattern
 
 Feature tests chain steps from a support module. Steps modules typically
