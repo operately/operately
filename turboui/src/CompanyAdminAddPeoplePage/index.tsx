@@ -7,15 +7,13 @@ import { PrimaryButton, SecondaryButton } from "../Button";
 import { InviteMemberForm } from "../InviteMemberForm";
 import { Navigation } from "../Page/Navigation";
 import { useHtmlTitle } from "../Page/useHtmlTitle";
-import { AddedContent } from "./components/AddedContent";
 import { InvitedContent } from "./components/InvitedContent";
 import i18n from "../i18n";
 
 export namespace CompanyAdminAddPeoplePage {
-  export type PageState = PageStateForm | PageStateInvited | PageStateAdded;
+  export type PageState = PageStateForm | PageStateInvited;
   export type PageStateForm = { state: "form" };
-  export type PageStateInvited = { state: "invited"; inviteLink: string; fullName: string; personId: string };
-  export type PageStateAdded = { state: "added"; fullName: string; personId: string };
+  export type PageStateInvited = { state: "invited"; inviteLink: string | null; fullName: string; personId: string };
   export type MemberType = "team_member" | "outside_collaborator";
 
   export type ResourceType = "space" | "goal" | "project";
@@ -112,7 +110,7 @@ function memberCopy(memberType: CompanyAdminAddPeoplePage.MemberType, t: (key: s
       pageTitlePrefix: t("Invite new outside collaborator"),
       formTitle: t("Invite a new outside collaborator"),
       helperText: helperTextWrapper(
-        <Trans i18nKey="If the outside collaborator already has an account, they will be added to your company as an outside collaborator. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours." />,
+        <Trans i18nKey="Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours." />,
       ),
       submitLabel: t("Invite Collaborator"),
       inviteAnotherLabel: t("Invite Another Outside Collaborator"),
@@ -123,7 +121,7 @@ function memberCopy(memberType: CompanyAdminAddPeoplePage.MemberType, t: (key: s
     pageTitlePrefix: t("Invite new team member"),
     formTitle: t("Invite a new team member"),
     helperText: helperTextWrapper(
-      <Trans i18nKey="If the new member already has an account, they will be added to your company. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours." />,
+      <Trans i18nKey="Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours." />,
     ),
     submitLabel: t("Invite Member"),
     inviteAnotherLabel: t("Invite Another Member"),
@@ -148,7 +146,7 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
   const resourceAccess = useResourceAccess();
 
   const handleGrantAccessButtonClick = React.useCallback(async () => {
-    const personId = props.state.state === "invited" || props.state.state === "added" ? props.state.personId : "";
+    const personId = props.state.state === "invited" ? props.state.personId : "";
     await resourceAccess.submitEntries(personId, props.onGrantAccess || (() => Promise.resolve()));
   }, [resourceAccess, props.state, props.onGrantAccess]);
 
@@ -201,23 +199,6 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
                 accessGranted={resourceAccess.accessGranted}
               />
             ))
-            .with({ state: "added" }, (state) => (
-              <AddedContent
-                companyName={props.companyName}
-                fullName={state.fullName}
-                isGuest={isGuest}
-                spaces={props.spaces}
-                goals={props.goals}
-                projects={props.projects}
-                entries={resourceAccess.entries}
-                errors={resourceAccess.errors}
-                onAddEntry={resourceAccess.addEntry}
-                onUpdateEntry={resourceAccess.updateEntry}
-                onRemoveEntry={resourceAccess.removeEntry}
-                permissionOptions={permissionOptions}
-                accessGranted={resourceAccess.accessGranted}
-              />
-            ))
             .exhaustive()}
         </div>
       </div>
@@ -240,11 +221,7 @@ export function CompanyAdminAddPeoplePage(props: CompanyAdminAddPeoplePage.Props
         )}
 
       {props.limitGuidance && (
-        <BillingLimitGuidanceNotice
-          isOpen={true}
-          onClose={props.onCloseLimitGuidance}
-          guidance={props.limitGuidance}
-        />
+        <BillingLimitGuidanceNotice isOpen={true} onClose={props.onCloseLimitGuidance} guidance={props.limitGuidance} />
       )}
     </div>
   );

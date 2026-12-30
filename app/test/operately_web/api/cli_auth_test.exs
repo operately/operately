@@ -934,6 +934,27 @@ end
     end
   end
 
+  test "CLI password signup accepts one invitation and requires authenticated Join for the other", ctx do
+    Application.put_env(:operately, :allow_signup_with_email, false)
+    email = "pending@example.com"
+    other = Factory.setup(%{})
+    first = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: email})
+    second = Operately.PeopleFixtures.person_fixture(%{company_id: other.company.id, email: email})
+    {:ok, a} = Operately.InviteLinks.PersonalInvitation.create(ctx.creator, first, :manual)
+    {:ok, b} = Operately.InviteLinks.PersonalInvitation.create(other.creator, second, :email)
+    inputs = %{token: a.token, password: "InvitePassword123", password_confirmation: "InvitePassword123"}
+
+    assert {200, %{bootstrap_token: token}} = mutation(ctx.conn, [:cli_auth, :join_company], inputs)
+    account = Operately.People.get_account_by_email(email)
+    assert account.password_only
+    assert Repo.reload!(first).account_id == account.id
+    assert {400, _} = mutation(ctx.conn, [:cli_auth, :join_company], %{inputs | token: b.token})
+    assert {400, _} = mutation(ctx.conn, [:cli_auth, :auth_password], %{email: email, password: inputs.password, invite_token: b.token})
+    refute Repo.reload!(second).account_id
+    assert {200, _} = bootstrap_mutation(ctx.conn, token, [:cli_auth, :join_with_invite], %{token: b.token})
+    assert Repo.reload!(second).account_id == account.id
+  end
+
   describe "join_with_invite" do
     test "joins a company-wide invite using an authenticated bootstrap session", ctx do
       ctx = Factory.add_account(ctx, :lonely_account)

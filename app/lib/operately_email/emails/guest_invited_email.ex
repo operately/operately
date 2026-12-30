@@ -28,6 +28,7 @@ defmodule OperatelyEmail.Emails.GuestInvitedEmail do
     |> assign(:author, author)
     |> assign(:company, company)
     |> assign(:login_url, login_url)
+    |> assign(:pending, not is_nil(invite_url))
     |> render("guest_invited")
   end
 

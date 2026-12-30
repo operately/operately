@@ -263,13 +263,10 @@ defmodule OperatelyWeb.Api.CliAuth do
   end
 
   defmodule JoinCompany do
-    use Gettext, backend: OperatelyWeb.Gettext
     use TurboConnect.Mutation
     use OperatelyWeb.Api.EndpointHelpers
 
-    alias Operately.People.{Account, CliAuthSession}
-
-    require Logger
+    alias Operately.People.CliAuthSession
 
     inputs do
       field :token, :string, null: false
@@ -285,44 +282,8 @@ defmodule OperatelyWeb.Api.CliAuth do
     end
 
     def call(_conn, inputs) do
-      with {:ok, invite_link} <- validate(inputs),
-           {:ok, %{member_account: account}} <- Operately.Operations.PasswordFirstTimeChanging.run(inputs, invite_link, %{channel: "cli"}) do
-        companies = CliAuthSession.eligible_companies(account)
-
-        create_authenticated_response(account, companies)
-      else
-        {:error, reason} when is_binary(reason) ->
-          {:error, :bad_request, reason}
-
-        {:error, :provisioning, {:rate_limited, _} = reason, _changes} ->
-          {:error, reason}
-
-        {:error, :provisioning, :invalid_invitation, _changes} ->
-          {:error, :bad_request, gettext("Invalid token")}
-
-        {:error, :member_account, changeset, _changes} ->
-          {:error, :bad_request, format_changeset_error(changeset)}
-
-        {:error, _step, _error, _changes} ->
-          {:error, :internal_server_error}
-      end
-    end
-
-    defp validate(inputs) do
-      cond do
-        inputs.password != inputs.password_confirmation ->
-          {:error, gettext("Passwords don't match")}
-
-        true ->
-          with(
-            {:ok, invite_link} <- Operately.InviteLinks.get_personal_invite_link_by_token(inputs.token, preload: [person: [:account]]),
-            {:ok, _invite_link} <- Operately.InviteLinks.validate_personal_invite_link(invite_link),
-            true <- not is_nil(invite_link.person)
-          ) do
-            {:ok, invite_link}
-          else
-            _ -> {:error, gettext("Invalid token")}
-          end
+      with {:ok, account} <- OperatelyWeb.Api.Mutations.JoinCompany.join_with_password(inputs, %{channel: "cli"}) do
+        create_authenticated_response(account, CliAuthSession.eligible_companies(account))
       end
     end
 
@@ -339,13 +300,6 @@ defmodule OperatelyWeb.Api.CliAuth do
         {:error, %Ecto.Changeset{}} -> {:error, :internal_server_error}
         {:error, reason} -> {:error, reason}
       end
-    end
-
-    defp format_changeset_error(changeset) do
-      changeset
-      |> Ecto.Changeset.traverse_errors(&Operately.I18n.ValidationErrors.translate/1)
-      |> Enum.flat_map(fn {_field, messages} -> messages end)
-      |> Enum.at(0, gettext("The request was malformed"))
     end
   end
 
@@ -700,13 +654,26 @@ defmodule OperatelyWeb.Api.CliAuth do
       field :company, :company, null: false
     end
 
+    defp join(account, token) do
+      case Operately.InviteLinks.get_personal_invite_link_by_token(token) do
+        {:ok, %{invited_email: email} = link} when is_binary(email) ->
+          case Operately.Operations.AcceptPersonalInvitation.run(link, {:signed_in, account}) do
+            {:ok, %{person: person}} -> {:ok, person}
+            {:error, _} -> {:error, :invite_token_invalid}
+          end
+
+        _ ->
+          Operately.InviteLinks.join_company_via_invite_link(account, token)
+      end
+    end
+
     def call(conn, inputs) do
       session = conn.assigns[:current_cli_auth_session]
       account = conn.assigns[:current_account]
 
       with :ok <- Steps.validate_token_creation_session(session),
            %Account{} <- account,
-           {:ok, person} <- Operately.InviteLinks.join_company_via_invite_link(account, inputs.token) do
+           {:ok, person} <- join(account, inputs.token) do
         company = Repo.preload(person, :company).company
 
         {:ok,

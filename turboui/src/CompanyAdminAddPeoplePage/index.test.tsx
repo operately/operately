@@ -60,14 +60,9 @@ it("renders field errors beside preserved values and lets short values reach sub
 });
 
 describe.each<CompanyAdminAddPeoplePage.MemberType>(["team_member", "outside_collaborator"])("%s", (memberType) => {
-  it("explains why an existing user was added without an invitation link", () => {
-    renderPage({ state: "added", fullName, personId: "person-1" }, memberType);
-
-    expect(
-      screen.getByText(
-        `${fullName} already uses Operately. We've added them to ${companyName} and notified them by email.`,
-      ),
-    ).toBeInTheDocument();
+  it("keeps the emailed link private", () => {
+    renderPage({ state: "invited", inviteLink: null, fullName, personId: "person-1" }, memberType);
+    expect(screen.getByText(`${fullName} has been invited by email`)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Copy message" })).not.toBeInTheDocument();
     expect(screen.queryByText(inviteLink)).not.toBeInTheDocument();
   });
@@ -75,13 +70,7 @@ describe.each<CompanyAdminAddPeoplePage.MemberType>(["team_member", "outside_col
   it("shows a ready-to-send message with an alternative to copy only the link", async () => {
     renderPage({ state: "invited", fullName, inviteLink, personId: "person-1" }, memberType);
 
-    expect(
-      screen.getByText(
-        `We've emailed ${fullName} a link to finish setting up their account. You can also share it below.`,
-      ),
-    ).toBeInTheDocument();
-
-    const message = `Hi ${fullName}, I've invited you to join ${companyName} on Operately. Use this link to finish setting up your account: ${inviteLink}`;
+    const message = `Hi ${fullName}, I've invited you to join ${companyName} on Operately. Accept your invitation here: ${inviteLink}`;
     expect(screen.getByText(inviteLink).parentElement).toHaveTextContent(message);
 
     fireEvent.click(screen.getByRole("button", { name: "Copy message" }));
@@ -103,7 +92,7 @@ it("copies the translated invitation with literal names and the original link", 
 
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith(
-        `Olá, ${fullName}! Convidei você para participar da empresa ${companyName} no Operately. Use este link para concluir a configuração da sua conta: ${inviteLink}`,
+        `Olá, ${fullName}! Convidei você para participar da empresa ${companyName} no Operately. Aceite seu convite aqui: ${inviteLink}`,
       ),
     );
   } finally {

@@ -4139,6 +4139,7 @@ export interface InvitationsGetInvitationInput {
 export interface InvitationsGetInvitationResult {
   inviteLink: InviteLink;
   member: Person;
+  action?: string | null;
 }
 
 export interface InvitationsGetInviteLinkAvailabilityInput {
