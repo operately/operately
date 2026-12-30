@@ -4,12 +4,14 @@ defmodule Operately.InviteLinks.InvitationVerificationTest do
 
   alias Operately.InviteLinks.{InvitationCode, InvitationVerification, PersonalInvitation}
   alias Operately.People.{Account, EmailActivationCode}
+  alias Operately.SystemSettings
   alias OperatelyEmail.Mailers.BaseMailer
 
   @email "alice@example.com"
   @password "StrongPassword123!"
 
   setup ctx do
+    on_exit(fn -> SystemSettings.Cache.clear() end)
     ctx = Factory.setup(ctx)
     Map.put(ctx, :link, invite(ctx))
   end
@@ -32,6 +34,25 @@ defmodule Operately.InviteLinks.InvitationVerificationTest do
       assert {:ok, account} = verify(link, {:password, @password, nil})
       assert is_nil(account.confirmed_at)
       assert Account.valid_password?(account, @password)
+    end
+  end
+
+  test "a saved provider prevents manual setup even when delivery is unavailable", %{link: link} do
+    SystemSettings.Cache.refresh()
+    {:ok, _} = SystemSettings.upsert(%{email_config: %{provider: :smtp}})
+
+    with_mock BaseMailer, [:passthrough], email_delivery_configured?: fn -> false end do
+      assert {:error, :delivery_unavailable} = verify(link, {:password, @password, nil})
+    end
+  end
+
+  test "unreadable mail settings cannot authorize manual setup", %{link: link} do
+    with_mocks [
+      {BaseMailer, [:passthrough], email_delivery_configured?: fn -> false end},
+      {SystemSettings, [:passthrough], get: fn -> raise "settings unavailable" end}
+    ] do
+      assert {:error, :delivery_unavailable} = verify(link, {:password, @password, nil})
+      refute Operately.People.get_account_by_email(@email)
     end
   end
 
@@ -135,6 +156,13 @@ defmodule Operately.InviteLinks.InvitationVerificationTest do
     Repo.update!(change(original, email: "moved@example.com"))
     replacement = Operately.PeopleFixtures.account_fixture(%{email: original.email})
     assert {:error, :recipient_changed} = verify(link, {:signed_in, replacement})
+  end
+
+  test "Google accepts the same long invited addresses as password signup", ctx do
+    set_config(:allow_login_with_google, true)
+    email = "alice@" <> String.duplicate("long-subdomain.", 11) <> "example.com"
+    assert {:ok, account} = verify(invite(ctx, email), {:google, google_auth(email, true)})
+    assert account.email == email
   end
 
   test "Google sign-in respects the login setting and preserves existing credentials", %{link: link} do

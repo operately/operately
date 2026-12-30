@@ -14,7 +14,7 @@ defmodule Operately.InviteLinks.InvitationVerification do
     with_recipient(link, fn current, _person, account ->
       cond do
         not is_nil(account) -> {:error, :sign_in_required}
-        not BaseMailer.email_delivery_configured?() -> {:error, :delivery_unavailable}
+        delivery_mode() != :email -> {:error, :delivery_unavailable}
         true -> InvitationCode.deliver(current)
       end
     end)
@@ -86,12 +86,17 @@ defmodule Operately.InviteLinks.InvitationVerification do
   defp authenticate(_link, _person, %Account{}, {:password, _, _}), do: {:error, :sign_in_required}
 
   defp authenticate(link, person, nil, {:password, password, code}) do
-    if BaseMailer.email_delivery_configured?() do
-      with :ok <- InvitationCode.verify(link, code) do
-        create_account(link, person, password, :verified)
-      end
-    else
-      create_account(link, person, password, :unverified)
+    case delivery_mode() do
+      :email ->
+        with :ok <- InvitationCode.verify(link, code) do
+          create_account(link, person, password, :verified)
+        end
+
+      :manual ->
+        create_account(link, person, password, :unverified)
+
+      :unavailable ->
+        {:error, :delivery_unavailable}
     end
   end
 
@@ -99,11 +104,9 @@ defmodule Operately.InviteLinks.InvitationVerification do
     with :ok <- verify_google(auth, link.invited_email) do
       case account do
         nil ->
-          password = Base.url_encode64(:crypto.strong_rand_bytes(32))
-
-          Account.registration_changeset(%{email: link.invited_email, full_name: person.full_name, password: password})
-          |> Account.confirm_changeset()
-          |> insert_account()
+          # Guarantee that the random credential meets the signup character rules.
+          password = Base.url_encode64(:crypto.strong_rand_bytes(32)) <> "Aa1"
+          create_account(link, person, password, :verified)
 
         %Account{confirmed_at: nil} ->
           account |> Account.confirm_changeset() |> Repo.update()
@@ -115,6 +118,19 @@ defmodule Operately.InviteLinks.InvitationVerification do
   end
 
   defp authenticate(_, _, _, _), do: {:error, :invalid_identity}
+
+  # A stale cache or unreadable provider must never enable password setup without a code.
+  defp delivery_mode do
+    settings = Operately.SystemSettings.Cache.refresh()
+
+    cond do
+      BaseMailer.email_delivery_configured?() -> :email
+      match?(%{email_config: %{provider: provider}} when not is_nil(provider), settings) -> :unavailable
+      true -> :manual
+    end
+  rescue
+    _ -> :unavailable
+  end
 
   defp verify_google(%Ueberauth.Auth{provider: :google, strategy: Ueberauth.Strategy.Google} = auth, invited_email) do
     with true <- Application.get_env(:operately, :allow_login_with_google, false),
@@ -131,10 +147,8 @@ defmodule Operately.InviteLinks.InvitationVerification do
 
   defp create_account(link, person, password, confirmation) do
     changeset = Account.signup_changeset(%{email: link.invited_email, full_name: person.full_name, password: password})
-    if confirmation == :verified, do: insert_account(Account.confirm_changeset(changeset)), else: insert_account(changeset)
-  end
+    changeset = if confirmation == :verified, do: Account.confirm_changeset(changeset), else: changeset
 
-  defp insert_account(changeset) do
     case Account.create_signup(changeset, %{signup_kind: :invitation}) do
       {:ok, account} -> {:ok, account}
       {:error, :account, changeset, _} -> Repo.rollback(changeset)
