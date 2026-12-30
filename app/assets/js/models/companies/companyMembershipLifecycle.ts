@@ -50,7 +50,7 @@ export function useRemoveCompanyOwner() {
 export function useAddCompanyMember() {
   const client = useQueryClient();
   return useMutation({
-    ...Api.companies.createMemberMutationOptions(),
+    ...Api.invitations.inviteMemberMutationOptions(),
     onSuccess: () => invalidateCompanyMembershipQueries(client),
   });
 }
@@ -74,7 +74,7 @@ export function useRestoreCompanyMember() {
 export function useInviteGuest() {
   const client = useQueryClient();
   return useMutation({
-    ...Api.companies.inviteGuestMutationOptions(),
+    ...Api.invitations.inviteGuestMutationOptions(),
     onSuccess: () => invalidateCompanyMembershipQueries(client),
   });
 }

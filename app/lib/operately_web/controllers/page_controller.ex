@@ -65,6 +65,7 @@ defmodule OperatelyWeb.PageController do
 
     if conn.assigns.current_account do
       Map.merge(config, %{
+        invitationDeliveryMode: Operately.InviteLinks.InvitationDelivery.cached_mode(),
         api: %{
           socketToken: OperatelyWeb.ApiSocket.gen_token(conn)
         },

@@ -30,14 +30,10 @@ defmodule OperatelyWeb.Mcp.Tools.Companies.InviteGuest do
           required: ["full_name", "email", "title"]
         ),
       output_schema:
-        JsonSchema.object(
-          %{
-            "invite_link" => JsonSchema.nullable(JsonSchema.any_object()),
-            "new_account" => JsonSchema.boolean("Operation result."),
-            "person_id" => JsonSchema.nullable(JsonSchema.string("Member ID."))
-          },
-          required: ["new_account"]
-        )
+        JsonSchema.object(%{
+          "invite_link" => JsonSchema.nullable(JsonSchema.any_object()),
+          "person_id" => JsonSchema.nullable(JsonSchema.string("Member ID."))
+        })
     )
   end
 

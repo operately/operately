@@ -8,10 +8,20 @@ defmodule Operately.InviteLinks.InvitationDelivery do
   alias Operately.{InviteLinks, RateLimit, Repo}
   alias Operately.InviteLinks.{InviteLink, PersonalInvitation}
   alias Operately.People.{Account, Person}
+  alias Operately.SystemSettings.Cache
   alias OperatelyEmail.Emails.{CompanyMemberAddedEmail, GuestInvitedEmail}
 
-  def mode do
-    settings = Operately.SystemSettings.Cache.refresh()
+  def mode, do: mode(&Cache.refresh/0)
+
+  def cached_mode do
+    case mode(&Cache.get/0) do
+      {:ok, mode} -> mode
+      {:error, :delivery_unavailable} -> nil
+    end
+  end
+
+  defp mode(load_settings) do
+    settings = load_settings.()
 
     cond do
       OperatelyEmail.Mailers.BaseMailer.email_delivery_configured?() -> {:ok, :email}

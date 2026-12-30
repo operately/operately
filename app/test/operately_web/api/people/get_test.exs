@@ -104,6 +104,13 @@ defmodule OperatelyWeb.Api.People.GetTest do
       assert Enum.find(res.person.peers, fn p -> p.id == Paths.person_id(peer2) end) == Serializer.serialize(peer2, level: :essential)
     end
 
+    test "include_account reports pending invitations before an account is linked", ctx do
+      invited = person_fixture(company_id: ctx.company.id, email: unique_account_email())
+      {:ok, _} = Operately.InviteLinks.PersonalInvitation.create(ctx.person, invited, :email)
+
+      assert {200, %{person: %{has_open_invitation: true}}} = query(ctx.conn, [:people, :get], %{id: Paths.person_id(invited), include_account: true})
+    end
+
     test "include_account populates has_open_invitation based on first_login_at", ctx do
       invited = person_fixture_with_account(%{company_id: ctx.company.id, has_open_invitation: true})
       active = person_fixture_with_account(%{company_id: ctx.company.id, has_open_invitation: false})

@@ -3,7 +3,7 @@ defmodule Operately.Operations.CompanyMemberRestoring do
   alias Operately.Activities
   alias Operately.Billing
   alias Operately.Billing.Usage
-  alias Operately.InviteLinks.{InvitationDelivery, PersonalInvitation}
+  alias Operately.InviteLinks.InvitationDelivery
   alias Operately.People.Person
   alias Operately.Repo
   alias Operately.Search.IndexUpdates
@@ -32,7 +32,7 @@ defmodule Operately.Operations.CompanyMemberRestoring do
   end
 
   defp invite_if_unlinked(multi, author, %Person{account_id: nil} = person) do
-    if not Person.active?(person) and PersonalInvitation.enabled?() do
+    if not Person.active?(person) do
       Multi.run(multi, :invitation, fn _, %{person: restored} ->
         with {:ok, delivery} <- InvitationDelivery.mode() do
           InvitationDelivery.create(author, restored, delivery, preserve_person: true)

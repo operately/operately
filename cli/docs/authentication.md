@@ -45,17 +45,17 @@ Unavoidable manual steps:
 
 ### Join Company
 
-Join an existing company using an invite token:
-
 ```bash
 operately auth join [--invite-token <token>] [--method <email-password|email-code|google>] [--email <email>] [--password <password>] [--company-id <id>] [--company-name <name>] [--base-url <url>] [--profile <name>]
 ```
 
-Hybrid flow: pass any subset of flags to suppress those prompts. The invite token determines whether the invite is personal or company-wide, which affects the available sign-in methods.
+The CLI prompts for missing values. Available sign-in methods depend on the invitation. Google requires browser confirmation. Email codes arrive in your inbox.
 
-Unavoidable manual steps:
-- Google join always requires browser confirmation.
-- Email-code join always sends a verification code to the inbox that must be entered.
+For a personal invitation, enter the private link's `token` value. Check the company and email address before joining. Each `operately auth join` accepts one invitation.
+
+If you already have an account, sign in. If you set a password through a manual link, use that password. If you don’t know it, contact your site administrator to verify your identity and restore access. You still need to accept the invitation after recovery.
+
+If an older CLI rejects a valid link or asks you to set a password for an existing account, join in your browser. Then run `operately auth login`.
 
 ### Create Company
 

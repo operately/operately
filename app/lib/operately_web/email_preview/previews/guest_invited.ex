@@ -10,7 +10,7 @@ defmodule OperatelyWeb.EmailPreview.Previews.GuestInvited do
     login_url = Paths.to_url("#")
 
     context
-    |> build_email(login_url)
+    |> build_email(login_url, true)
     |> Preview.build("guest_invited")
   end
 
@@ -19,11 +19,11 @@ defmodule OperatelyWeb.EmailPreview.Previews.GuestInvited do
     login_url = Paths.login_path() |> Paths.to_url()
 
     context
-    |> build_email(login_url)
+    |> build_email(login_url, false)
     |> Preview.build("guest_invited")
   end
 
-  defp build_email(%{company: company, author: author, person: person}, login_url) do
+  defp build_email(%{company: company, author: author, person: person}, login_url, pending) do
     company
     |> Mailer.new()
     |> Mailer.from(author)
@@ -31,6 +31,7 @@ defmodule OperatelyWeb.EmailPreview.Previews.GuestInvited do
     |> Mailer.subject(where: company.name, who: author, action: "invited you as a guest")
     |> Mailer.assign(:author, author)
     |> Mailer.assign(:company, company)
+    |> Mailer.assign(:pending, pending)
     |> Mailer.assign(:login_url, login_url)
   end
 

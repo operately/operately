@@ -12,10 +12,14 @@ import pageModule from ".";
 jest.mock("axios");
 jest.mock("./loader", () => ({
   loader: jest.fn(),
-  useLoadedData: () => ({ company: { id: "company1", name: "Company" }, ownerIds: [] }),
+  useLoadedData: () => ({
+    company: { id: "company1", name: "Company" },
+    ownerIds: [],
+  }),
 }));
 jest.mock("@/contexts/CurrentCompanyContext", () => ({ useMe: () => ({ id: "admin1" }) }));
 jest.mock("turboui", () => ({ CompanyAdminAddPeoplePage: jest.fn(() => null), showErrorToast: jest.fn() }));
+const originalConfig = window.appConfig;
 let mockMemberType = "outside_collaborator";
 jest.mock("react-router", () => ({
   useNavigate: () => jest.fn(),
@@ -55,15 +59,23 @@ beforeEach(() => {
   jest.clearAllMocks();
   queryClient.clear();
   mockMemberType = "outside_collaborator";
+  window.appConfig = { ...originalConfig, invitationDeliveryMode: "email" };
   Api.default.setBasePath("/api/v2");
   Api.default.setHeaders({ "x-company-id": "company1" });
-  jest.mocked(axios.post).mockResolvedValue({ data: { person_id: "person1", new_account: false } });
+  jest.mocked(axios.post).mockResolvedValue({ data: { person_id: "person1", invite_link: { token: null } } });
 });
 afterEach(async () => {
+  window.appConfig = originalConfig;
   queryClient.clear();
   await act(async () => {
     await applyLanguage("en");
   });
+});
+
+it("uses the invitation delivery mode from the app config", () => {
+  window.appConfig.invitationDeliveryMode = "manual";
+  renderHook(() => null, { initialProps: undefined, wrapper });
+  expect(props().deliveryMode).toBe("manual");
 });
 
 it("fetches current resource options for each collaborator even when the lists are cached", async () => {
@@ -84,7 +96,7 @@ it("fetches current resource options for each collaborator even when the lists a
     });
     fillForm();
     await act(() => props().onSubmit());
-    expect(props().state.state).toBe("added");
+    expect(props().state).toMatchObject({ state: "invited", inviteLink: null });
     expect(props().spaces).toEqual(spaces);
     expect(props().goals).toEqual(goals);
     expect(props().projects).toEqual(projects);
@@ -103,12 +115,12 @@ it("does not fetch resource options when adding a team member", async () => {
   renderHook(() => null, { initialProps: undefined, wrapper });
   fillForm();
   await act(() => props().onSubmit());
-  expect(props().state.state).toBe("added");
+  expect(props().state).toMatchObject({ state: "invited", inviteLink: null });
   expect(axios.get).not.toHaveBeenCalled();
 });
 
 describe.each([
-  ["team_member", "create_member"],
+  ["team_member", "invite_member"],
   ["outside_collaborator", "invite_guest"],
 ])("%s invitation", (memberType, endpoint) => {
   it("shows an inline error for an overlong name and submits after correction", async () => {
@@ -133,9 +145,9 @@ describe.each([
     await act(() => props().onSubmit());
 
     expect(props().formErrors).toEqual({});
-    expect(props().state.state).toBe("added");
+    expect(props().state).toMatchObject({ state: "invited", inviteLink: null });
     expect(axios.post).toHaveBeenCalledWith(
-      `/api/v2/companies/${endpoint}`,
+      `/api/v2/invitations/${endpoint}`,
       { full_name: correctedName, email: "person@example.com", title: "Engineer" },
       expect.anything(),
     );
@@ -148,7 +160,7 @@ describe.each([
   ])("submits with title %s and shows the invitation result", async (_description, title, expectedTitle) => {
     mockMemberType = memberType;
     jest.mocked(axios.post).mockResolvedValue({
-      data: { person_id: "person1", new_account: true, invite_link: { token: "invite-token" } },
+      data: { person_id: "person1", invite_link: { token: "invite-token" } },
     });
     jest.mocked(axios.get).mockImplementation(async (url) => {
       if (url.endsWith("/spaces/list")) return { data: { spaces: [] } };
@@ -167,7 +179,7 @@ describe.each([
 
     expect(axios.post).toHaveBeenCalledTimes(1);
     expect(axios.post).toHaveBeenCalledWith(
-      `/api/v2/companies/${endpoint}`,
+      `/api/v2/invitations/${endpoint}`,
       { full_name: "Person", email: "person@example.com", title: expectedTitle },
       expect.anything(),
     );
@@ -227,7 +239,7 @@ it("shows both client errors and invites after correction without losing entries
 
   expect(props().formErrors).toEqual({});
   expect(props().isSubmitting).toBe(false);
-  expect(props().state.state).toBe("added");
+  expect(props().state).toMatchObject({ state: "invited", inviteLink: null });
   expect(axios.post).toHaveBeenCalledTimes(1);
 });
 
@@ -300,7 +312,7 @@ it("replaces a server field error and invites after correction", async () => {
 
     expect(props().formErrors).toEqual({});
     expect(props().isSubmitting).toBe(false);
-    expect(props().state.state).toBe("added");
+    expect(props().state).toMatchObject({ state: "invited", inviteLink: null });
     expect(axios.post).toHaveBeenCalledTimes(2);
   } finally {
     errorLog.mockRestore();

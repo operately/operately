@@ -45,8 +45,15 @@ defmodule OperatelyWeb.Api.People.Get do
 
   def after_load(inputs, company_read_only) do
     Inputs.parse_includes(inputs, [
+      include_account: &load_pending_invitation/1,
       include_peers: &Person.preload_peers/1,
       include_permissions: &Person.load_permissions(&1, company_read_only),
     ])
   end
+
+  defp load_pending_invitation(%Person{account_id: nil} = person) do
+    %{person | pending_invitation: Operately.InviteLinks.PersonalInvitation.pending?(person)}
+  end
+
+  defp load_pending_invitation(person), do: person
 end

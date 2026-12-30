@@ -29,6 +29,7 @@ defmodule OperatelyEmail.Emails.CompanyMemberAddedEmail do
     |> assign(:person, person)
     |> assign(:headline, headline)
     |> assign(:button_url, button_url)
+    |> assign(:pending, not is_nil(invite_link))
     |> assign(:button_text, button_text)
     |> render("company_member_added")
   end

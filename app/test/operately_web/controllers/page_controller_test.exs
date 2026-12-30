@@ -1,9 +1,30 @@
 defmodule OperatelyWeb.PageControllerTest do
   use OperatelyWeb.ConnCase
 
+  import Mock
   import Operately.PeopleFixtures
   import Operately.CompaniesFixtures
   alias Operately.Support.Factory
+
+  test "signed-in pages use cached invitation delivery settings", %{conn: conn} do
+    signed_in = log_in_account(conn, account_fixture())
+
+    refute Map.has_key?(get(conn, "/").assigns.app_config, :invitationDeliveryMode)
+
+    with_mock Operately.SystemSettings.Cache, [:passthrough], get: fn -> nil end do
+      assert get(signed_in, "/").assigns.app_config.invitationDeliveryMode == :email
+
+      with_mock OperatelyEmail.Mailers.BaseMailer, [:passthrough], email_delivery_configured?: fn -> false end do
+        assert get(signed_in, "/").assigns.app_config.invitationDeliveryMode == :manual
+      end
+
+      refute called(Operately.SystemSettings.Cache.refresh())
+    end
+
+    with_mock Operately.SystemSettings.Cache, [:passthrough], get: fn -> raise "unavailable" end do
+      assert get(signed_in, "/").assigns.app_config.invitationDeliveryMode == nil
+    end
+  end
 
   test "desktop links are enabled only for current accounts in the pilot", %{conn: conn} do
     pilot = Factory.setup(%{})
