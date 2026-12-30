@@ -7,6 +7,10 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompanyTest do
   alias Operately.Repo
 
   setup ctx do
+    previous = Application.get_env(:operately, :allow_login_with_email)
+    Application.put_env(:operately, :allow_login_with_email, true)
+    on_exit(fn -> Application.put_env(:operately, :allow_login_with_email, previous) end)
+
     invite_link = personal_invite_link_fixture()
     token = invite_link.token
 
