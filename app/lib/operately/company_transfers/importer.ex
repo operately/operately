@@ -126,8 +126,9 @@ defmodule Operately.CompanyTransfers.Importer do
 
   defp import_package(import_run, package, files_root) do
     Repo.transaction(fn ->
-      with {:ok, result} <- RelationalImporter.import(package),
+      with {:ok, result} <- RelationalImporter.import(package, import_run.requested_by_id),
            {:ok, importer_person} <- ImporterOwnerFinalizer.finalize(result.company_id, import_run.requested_by_id),
+           :ok <- PostImportNotifier.prepare(result.account_resolution, importer_person),
            {:ok, _job} <- Oban.insert(CompanyIndexWorker.new(%{company_id: result.company_id})),
            {:ok, uploads} <- FileImporter.prepare(package, files_root, result.blob_id_map),
            :ok <- Operately.Blobs.Attachments.import_links(result.attachments, uploads, result.company_id),

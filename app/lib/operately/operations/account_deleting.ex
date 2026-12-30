@@ -86,6 +86,7 @@ defmodule Operately.Operations.AccountDeleting do
       join: membership in assoc(person, :access_group_memberships),
       join: group in assoc(membership, :group),
       join: binding in assoc(group, :bindings),
+      where: not is_nil(person.account_id),
       where: binding.context_id in ^context_ids and binding.access_level == ^Binding.full_access() and is_nil(person.suspended_at),
       distinct: true,
       select: {binding.context_id, person.account_id}

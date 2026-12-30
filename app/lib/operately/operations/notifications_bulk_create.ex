@@ -24,7 +24,13 @@ defmodule Operately.Operations.NotificationsBulkCreate do
 
   def insert(repo, notifications) do
     now = NaiveDateTime.utc_now() |> NaiveDateTime.truncate(:second)
-    notifications = Enum.map(notifications, &Map.merge(&1, %{inserted_at: now, updated_at: now}))
+    pending = Operately.InviteLinks.PersonalInvitation.pending_person_ids(Enum.map(notifications, & &1.person_id))
+
+    notifications =
+      notifications
+      |> Enum.reject(&MapSet.member?(pending, &1.person_id))
+      |> Enum.map(&Map.merge(&1, %{inserted_at: now, updated_at: now}))
+
     {_, inserted} = repo.insert_all(Notification, notifications, returning: [:id, :person_id])
 
     with {:ok, _} <- route_email_delivery(repo, inserted, now) do

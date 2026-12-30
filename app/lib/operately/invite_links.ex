@@ -22,7 +22,7 @@ defmodule Operately.InviteLinks do
       where: il.token == ^token,
       preload: [:author, :company]
     )
-    |> Repo.one()
+    |> Repo.one(log: false)
     |> case do
       nil -> {:error, :not_found}
       invite_link -> {:ok, invite_link}
@@ -40,7 +40,7 @@ defmodule Operately.InviteLinks do
       where: il.token == ^token and il.type == :personal and not is_nil(il.person_id),
       preload: ^preload
     )
-    |> Repo.one()
+    |> Repo.one(log: false)
     |> case do
       nil -> {:error, :not_found}
       invite_link -> {:ok, invite_link}
@@ -54,7 +54,7 @@ defmodule Operately.InviteLinks do
       where: il.id == ^id and il.token == ^token and il.type == :personal and not is_nil(il.person_id),
       lock: "FOR UPDATE"
     )
-    |> Repo.one()
+    |> Repo.one(log: false)
     |> case do
       nil -> {:error, :invite_link_invalid}
       invite_link -> validate_personal_invite_link(invite_link)
@@ -151,7 +151,7 @@ defmodule Operately.InviteLinks do
     invite_link
     |> InviteLink.changeset(%{token: new_token, expires_at: expires_at, is_active: true, type: :personal})
     |> Ecto.Changeset.put_change(:delivery, delivery)
-    |> Repo.update()
+    |> Repo.update(log: false)
   end
 
   def increment_use_count(%InviteLink{} = invite_link) do
@@ -210,6 +210,8 @@ defmodule Operately.InviteLinks do
       invite_link -> {:ok, invite_link}
     end
   end
+
+  defp allowed_for_account?([_ | _], %{password_only: true}), do: false
 
   defp allowed_for_account?(allowed_domains, account) do
     allowed_domains = allowed_domains || []

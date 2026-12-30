@@ -89,11 +89,19 @@ defmodule Operately.People.Account do
   defp trim_name(name) when is_binary(name), do: String.trim(name)
   defp trim_name(name), do: name
 
-  defp validate_signup_email(changeset) do
+  def invitation_changeset(attrs) do
+    %__MODULE__{}
+    |> cast(attrs, [:email, :full_name])
+    |> validate_signup_email(160)
+    |> validate_required(:full_name)
+    |> validate_length(:full_name, max: 255)
+  end
+
+  defp validate_signup_email(changeset, max_length \\ 255) do
     changeset
     |> validate_required([:email])
     |> validate_format(:email, ~r/\A[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+\z/u)
-    |> validate_length(:email, max: 255, count: :codepoints)
+    |> validate_length(:email, max: max_length, count: :codepoints)
   end
 
   defp validate_email(changeset, opts) do

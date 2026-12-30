@@ -5,12 +5,15 @@ defmodule OperatelyEmail.Emails.CompanyMemberAddedEmail do
   alias Operately.InviteLinks.InviteLink
 
   def send(person, activity) do
-    import OperatelyEmail.Mailers.ActivityMailer
-
     activity = Repo.preload(activity, author: :company)
     author = activity.author
+    send_invitation(person, author, get_invite_link(author.company, person))
+  end
+
+  def send_invitation(person, author, invite_link) do
+    import OperatelyEmail.Mailers.ActivityMailer
+
     company = author.company
-    invite_link = get_invite_link(company, person)
 
     headline = get_headline(invite_link, company, author)
     button_text = get_button_text(invite_link, company)

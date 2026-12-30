@@ -45,6 +45,21 @@ defmodule OperatelyWeb.Api.Companies.RestoreMemberTest do
   end
 
   describe "functionality" do
+    test "an unusable or already invited address leaves the imported person suspended", ctx do
+      Application.put_env(:operately, :pending_personal_invitations, true)
+      on_exit(fn -> Application.delete_env(:operately, :pending_personal_invitations) end)
+      ctx = Factory.log_in_person(ctx, :admin)
+      pending = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "pending@example.com"})
+      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(ctx.admin, pending, :manual)
+
+      for address <- [pending.email, nil] do
+        person = Repo.update!(Ecto.Changeset.change(ctx.person, account_id: nil, email: address))
+        assert {400, %{details: %{field: "email"}}} = request(ctx, person)
+        assert Repo.reload!(person).suspended
+        assert Repo.reload!(link).is_active
+      end
+    end
+
     test "it restores a suspended person", ctx do
       person = Operately.Repo.reload(ctx.person)
       refute person.suspended_at == nil
