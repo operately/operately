@@ -382,10 +382,6 @@ defmodule Operately.Support.Features.CompanyAdminSteps do
     ctx
   end
 
-  step :assert_invitation_url_is_generated, ctx do
-    ctx |> UI.assert_text("/join?token=")
-  end
-
   step :assert_company_member_details_match_invitations, ctx, params do
     person = Operately.People.get_person_by_name!(ctx.company, params[:full_name])
 

@@ -26392,7 +26392,7 @@
       "full_name": "companies/create_member",
       "method": "POST",
       "namespace": "companies",
-      "docstring": "Creates a new company member."
+      "docstring": "Invites a member to the company. Access starts when they accept.\nThe link token is only returned for manual delivery. The legacy new_account flag\nindicates that an invitation was issued and does not describe an account."
     },
     {
       "name": "delete_activity",
@@ -27316,7 +27316,7 @@
       "full_name": "companies/invite_guest",
       "method": "POST",
       "namespace": "companies",
-      "docstring": "Invites a guest to a company."
+      "docstring": "Invites a guest to the company. Access starts when they accept.\nThe link token is only returned for manual delivery. The legacy new_account flag\nindicates that an invitation was issued and does not describe an account."
     },
     {
       "name": "list",

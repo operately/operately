@@ -45,7 +45,7 @@ defmodule OperatelyWeb.CliLoginController do
     account = People.get_account_by_email(attrs.email)
 
     with true <- CliAuthSession.pending_google?(session),
-         :ok <- People.check_google_auth(account),
+         :ok <- check_identity(account, attrs),
          false <- CliAuthSession.signup?(session) and not is_nil(account) do
       identity = Map.merge(attrs, %{account_id: account && account.id, credential_version: account && account.credential_version})
       approval = %{session_id: id, identity: identity, invite_token: invite_token, nonce: Ecto.UUID.generate()}
@@ -59,6 +59,15 @@ defmodule OperatelyWeb.CliLoginController do
       {:error, :forbidden} -> fail_request(conn, session, "forbidden")
       {:error, {:rate_limited, _} = reason} -> OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
     end
+  end
+
+  # A verified invitation can create an account even when public signup is off.
+  defp check_identity(nil, %{invitation_proof: {:verified_google, _, nil}}), do: :ok
+  defp check_identity(account, _), do: People.check_google_auth(account)
+
+  def reject_invitation(conn, id) do
+    session = CliAuthSession.get_by_id(id)
+    if CliAuthSession.pending_google?(session), do: fail_request(conn, session, "invite_rejected"), else: redirect(conn, to: Paths.cli_login_success_path(id))
   end
 
   defp fail_request(conn, session, reason) do

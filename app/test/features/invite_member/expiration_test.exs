@@ -14,7 +14,7 @@ defmodule Operately.Features.InviteMember.ExpirationTest do
     |> Steps.log_in_as_admin()
     |> Steps.given_that_an_invitation_was_sent(%{name: "John Doe", email: "john@john.com"})
     |> Steps.reissue_invitation_token("John Doe")
-    |> Steps.assert_member_invited()
+    |> Steps.assert_legacy_link_reissued()
   end
 
   feature "admin can see and renew expired invitations", ctx do
