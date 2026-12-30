@@ -125,6 +125,10 @@ defmodule Operately.InviteLinks do
   end
 
   def create_personal_invite_link(attrs) do
+    attrs |> personal_invite_link_changeset() |> Repo.insert()
+  end
+
+  def personal_invite_link_changeset(attrs) do
     token = InviteLink.build_token()
     expires_at = personal_invite_expires_at()
 
@@ -135,9 +139,7 @@ defmodule Operately.InviteLinks do
       |> Map.put(:expires_at, expires_at)
       |> Map.put(:allowed_domains, [])
 
-    %InviteLink{}
-    |> InviteLink.changeset(attrs_with_token)
-    |> Repo.insert()
+    InviteLink.changeset(%InviteLink{}, attrs_with_token)
   end
 
   def refresh_personal_invite_link(%InviteLink{} = invite_link) do
