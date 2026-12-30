@@ -116,6 +116,10 @@ defmodule Operately.Support.Features.InviteMemberSteps do
   end
 
   step :assert_member_invited, ctx do
+    ctx |> UI.assert_has(testid: "invitation-issued")
+  end
+
+  step :assert_legacy_link_reissued, ctx do
     ctx |> UI.assert_text("/join?token=")
   end
 
@@ -130,7 +134,8 @@ defmodule Operately.Support.Features.InviteMemberSteps do
     assert invite_link.company_id == ctx.company.id
     assert invite_link.author_id == ctx.admin.id
 
-    ctx |> UI.assert_text("/join?token=#{invite_link.token}")
+    refute person.account_id
+    ctx |> UI.refute_text(invite_link.token)
   end
 
   step :assert_member_invited_email_sent, ctx, email do
@@ -143,19 +148,6 @@ defmodule Operately.Support.Features.InviteMemberSteps do
       to: person,
       author: ctx.admin,
       action: "invited you to join #{ctx.company.name}"
-    })
-  end
-
-  step :assert_member_added_email_sent, ctx, email do
-    person = Operately.People.get_person_by_email(ctx.company, email)
-    assert person
-
-    ctx
-    |> EmailSteps.assert_activity_email_sent(%{
-      where: ctx.company.name,
-      to: person,
-      author: ctx.admin,
-      action: "added you as a company member"
     })
   end
 
@@ -195,20 +187,23 @@ defmodule Operately.Support.Features.InviteMemberSteps do
     })
   end
 
-  step :assert_member_added, ctx, name do
-    ctx |> UI.assert_text("#{name} has been added")
+  step :accept_existing_invitation, ctx, email do
+    person = Operately.People.get_person_by_email(ctx.company, email)
+    account = Operately.People.get_account_by_email(email)
+    {:ok, link} = InviteLinks.get_personal_invite_link_for_person(person.id)
+    path = Paths.join_path(link.token)
+
+    ctx = ctx |> UI.visit(path) |> UI.click(testid: "switch-account") |> UI.assert_has(testid: "sign-in")
+    ctx = ctx |> UI.visit("/accounts/auth/test_login?id=#{account.id}") |> UI.visit(path) |> UI.assert_has(testid: "join-company")
+    refute Operately.Repo.reload!(person).account_id
+    ctx = ctx |> UI.click(testid: "join-company") |> UI.assert_has(testid: "company-home")
+    assert Operately.Repo.reload!(person).account_id == account.id
+    ctx
   end
 
   step :given_that_I_was_invited_and_have_a_token, ctx, params do
-    member =
-      person_fixture_with_account(%{
-        company_id: ctx.company.id,
-        full_name: params[:name],
-        email: params[:email],
-        has_open_invitation: true
-      })
-
-    invite_link = personal_invite_link_fixture(%{company_id: ctx.company.id, author_id: ctx.admin.id, person_id: member.id})
+    member = person_fixture(%{company_id: ctx.company.id, full_name: params[:name], email: params[:email]})
+    {:ok, invite_link} = InviteLinks.PersonalInvitation.create(ctx.admin, member, :email)
     token = invite_link.token
 
     ctx
@@ -248,7 +243,7 @@ defmodule Operately.Support.Features.InviteMemberSteps do
     ctx
     |> UI.assert_has(testid: "sign-in-with-google")
     |> UI.visit("/accounts/auth/test_google?email=#{URI.encode_www_form(email)}&invite_token=#{ctx.token}")
-    |> UI.sleep(500)
+    |> UI.click(testid: "join-company")
   end
 
   step :assert_password_set_for_new_member, ctx, params do
@@ -442,7 +437,8 @@ defmodule Operately.Support.Features.InviteMemberSteps do
 
   step :log_in_as_outside_collaborator, ctx, email do
     person = Operately.People.get_person_by_email(ctx.company, email)
-    ctx |> UI.login_as(person)
+    {:ok, link} = InviteLinks.get_personal_invite_link_for_person(person.id)
+    ctx |> Map.put(:token, link.token) |> goto_invitation_page() |> submit_password("GuestPassword123")
   end
 
   step :give_collaborator_access_to_space, ctx do

@@ -42,7 +42,7 @@ defmodule Operately.Features.CompanyTransfersRoundTripTest do
     |> Steps.given_company_for_existing_account_import()
     |> Steps.given_destination_with_existing_accounts()
     |> Steps.when_import_targets_existing_destination_accounts()
-    |> Steps.then_existing_account_is_reused_without_touching_unrelated_people()
+    |> Steps.then_existing_account_is_invited_without_touching_unrelated_people()
   end
 
   test "activity export/import rewrites content ids and preserves missing serialized ids", ctx do

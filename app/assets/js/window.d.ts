@@ -30,6 +30,7 @@ declare global {
     version: string;
     releaseVersion?: string | null;
     sentry: SentryConfig;
+    invitationDeliveryMode?: "email" | "manual" | null;
     api: ApiConfig;
 
     showDevBar: boolean;

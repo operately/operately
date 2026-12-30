@@ -140,12 +140,13 @@ describe("runJoinInviteFlow", () => {
     calls.length = 0;
     responses = [
       { invite_link: { type: "personal" } },
-      { invite_link: { company: { id: "company-1", name: "Test Co" } }, member: { email: "user@example.com", has_open_invitation: false } },
+      { action: "sign_in", invite_link: { company: { id: "company-1", name: "Test Co" } }, member: { email: "user@example.com", has_open_invitation: true } },
       { status: "authenticated", companies: [{ id: "company-1", name: "Test Co" }], bootstrap_token: "bt-123" },
+      { company: { id: "company-1", name: "Test Co" } },
       { token: "api-123", company: { id: "company-1", name: "Test Co" } },
       { me: { full_name: "User", email: "user@example.com" } },
     ];
-    promptQueue = ["my-token", "https://example.com", "default", "user@example.com", "password123"];
+    promptQueue = ["my-token", "https://example.com", "default", "password123"];
     askedPrompts = [];
 
     const exitCode = await runJoinInviteFlow(
@@ -183,8 +184,8 @@ describe("runJoinInviteFlow", () => {
     assert.deepStrictEqual(authPasswordCall.inputs, {
       email: "user@example.com",
       password: "password123",
-      invite_token: "my-token",
     });
+    assert.deepStrictEqual(calls.find((c) => c.path === cliAuth.joinWithInvite)?.inputs, { token: "my-token" });
 
     const createTokenCall = calls.find((c) => c.path === cliAuth.createToken);
     assert.ok(createTokenCall, "Expected create_token call");

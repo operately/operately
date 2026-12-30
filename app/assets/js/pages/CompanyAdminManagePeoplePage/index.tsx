@@ -13,7 +13,8 @@ import { useMe } from "@/contexts/CurrentCompanyContext";
 import { PermissionLevels } from "@/features/Permissions/PermissionLevels";
 import { tn } from "@/i18n";
 import { usePaths } from "@/routes/paths";
-import { CompanyAdminManagePeoplePage } from "turboui";
+import axios from "axios";
+import { CompanyAdminManagePeoplePage, showErrorToast } from "turboui";
 
 export default { name: "CompanyAdminManagePeoplePage", loader, Page } as PageModule;
 
@@ -76,11 +77,20 @@ function Page() {
 
   const handleCreateInvite = React.useCallback(
     async (personId: string) => {
-      const res = await createInvite({ personId });
-      if (!res.inviteLink?.token) throw new Error("Invitation token is unavailable");
-      return Companies.createInvitationUrl(res.inviteLink.token);
+      try {
+        const res = await createInvite({ personId });
+        const token = res.inviteLink.token;
+        return token ? Companies.createInvitationUrl(token) : null;
+      } catch (error) {
+        const rateLimited = axios.isAxiosError(error) && error.response?.status === 429;
+        showErrorToast(
+          t("Error"),
+          rateLimited ? t("Too many requests. Try again in a minute.") : t("Something went wrong. Please try again."),
+        );
+        throw error;
+      }
     },
-    [createInvite],
+    [createInvite, t],
   );
 
   const handleChangeAccessLevel = React.useCallback(

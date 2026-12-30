@@ -1,16 +1,13 @@
 defmodule Operately.InviteLinks.PersonalInvitation do
   @moduledoc """
-  Personal invitations for people who have not linked an account yet.
-  Callers authorize the action and create the person in the same transaction as the invitation.
+  Manages pending invitations. Callers check permissions and create the person
+  and invitation in one transaction. Only acceptance links the person to an account.
   """
 
   import Ecto.Query
   alias Operately.{InviteLinks, People, Repo}
   alias Operately.InviteLinks.InviteLink
   alias Operately.People.{Account, Person}
-
-  # Keep issuance off until the web and CLI acceptance flows ship together.
-  def enabled?, do: false
 
   def create(%Person{} = author, %Person{} = person, delivery, opts \\ []) when delivery in [:manual, :email] do
     Repo.transact(fn ->

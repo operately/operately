@@ -169,17 +169,27 @@ async function handlePersonalInvite(
     { token: inviteToken },
   )) as {
     invite_link: { company: Company };
+    action?: "create_account" | "sign_in" | null;
     member: { email: string; has_open_invitation?: boolean | null };
   };
 
   const memberEmail = invitation.member.email;
-  const hasOpenInvitation = invitation.member.has_open_invitation === true;
+  // Older servers only expose the first-login flag.
+  const firstLogin = invitation.action ? invitation.action === "create_account" : invitation.member.has_open_invitation === true;
+  const separateJoin = invitation.action === "sign_in";
   validatePersonalInviteEmail(memberEmail, options.email);
 
-  d.printInfo(`\nJoining as ${memberEmail}`);
+  const company = await resolveJoinCompany(
+    invitation.invite_link.company,
+    [invitation.invite_link.company],
+    options,
+    d.askChoice,
+  );
+
+  d.printInfo(`\nJoining ${company.name} as ${memberEmail}`);
   let bootstrapToken: string;
 
-  if (hasOpenInvitation) {
+  if (firstLogin) {
     if (options.method === "emailCode") {
       throw new JoinFlagError("`--method email-code` is not available for first-time personal invites.");
     }
@@ -233,9 +243,9 @@ async function handlePersonalInvite(
         askPassword: d.askPassword,
         callInternalMutation: d.callInternalMutation,
       }, {
-        email: options.email ? memberEmail : undefined,
+        email: separateJoin || options.email ? memberEmail : undefined,
         password: options.password ?? undefined,
-        inviteToken,
+        inviteToken: separateJoin ? undefined : inviteToken,
       });
 
       if (!result.bootstrapToken) {
@@ -250,7 +260,7 @@ async function handlePersonalInvite(
         callInternalMutation: d.callInternalMutation,
       }, {
         email: memberEmail,
-        inviteToken,
+        inviteToken: separateJoin ? undefined : inviteToken,
       });
 
       bootstrapToken = result.bootstrapToken;
@@ -262,14 +272,10 @@ async function handlePersonalInvite(
       }, { inviteToken });
       bootstrapToken = result.bootstrapToken;
     }
+    if (separateJoin && method !== "google") {
+      await d.callInternalMutation(baseUrl, cliAuth.joinWithInvite, { token: inviteToken }, bootstrapToken);
+    }
   }
-
-  const company = await resolveJoinCompany(
-    invitation.invite_link.company,
-    [invitation.invite_link.company],
-    options,
-    d.askChoice,
-  );
 
   return await createTokenAndSaveProfile({
     baseUrl: explicitBaseUrl,

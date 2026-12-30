@@ -21,6 +21,7 @@ defmodule OperatelyWeb.Api.Internal do
 
   plug OperatelyWeb.Api.Plugs.PrivateResponse,
     only: [
+      {:query, "invitations/get_invitation"},
       {:query, "people/get_contact_details"},
       {:mutation, "people/update_contact_details"},
       {:query, "companies/get_contact_policy"},
