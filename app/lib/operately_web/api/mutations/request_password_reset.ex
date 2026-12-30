@@ -45,6 +45,7 @@ defmodule OperatelyWeb.Api.Mutations.RequestPasswordReset do
   defp find_account(email) do
     case Operately.People.get_account_by_email(email) do
       nil -> {:error, :account_not_found}
+      %{password_only: true} -> {:error, :forbidden}
       account -> {:ok, account}
     end
   end

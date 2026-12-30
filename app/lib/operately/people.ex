@@ -465,7 +465,7 @@ defmodule Operately.People do
 
   defp consume_reset_password_token(account, token) do
     # Serialize all recovery attempts for this account before rechecking the token.
-    with {:ok, _} <- AccountRestrictions.lock_access(account),
+    with {:ok, %Account{password_only: false}} <- AccountRestrictions.lock_access(account),
          {:ok, query} <- AccountToken.verify_email_token_query(token, "reset_password"),
          {1, _} <- query |> where([_token, a], a.id == ^account.id) |> exclude(:select) |> Repo.delete_all() do
       {:ok, :consumed}
@@ -478,6 +478,8 @@ defmodule Operately.People do
   def check_google_auth(nil) do
     if Application.get_env(:operately, :allow_signup_with_google, false), do: :ok, else: {:error, :forbidden}
   end
+
+  def check_google_auth(%Account{password_only: true}), do: {:error, :forbidden}
 
   def check_google_auth(%Account{} = account) do
     if Application.get_env(:operately, :allow_login_with_google, false), do: AccountRestrictions.check_access(account), else: {:error, :forbidden}

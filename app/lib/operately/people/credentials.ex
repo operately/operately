@@ -2,8 +2,38 @@ defmodule Operately.People.Credentials do
   import Ecto.Query
 
   alias Ecto.Multi
+  alias Operately.{AccountRestrictions, Repo}
   alias Operately.Mcp.Operations.Grant
   alias Operately.People.{Account, AccountToken, ApiToken, CliAuthSession, EmailActivationCode}
+
+  @doc """
+  Site-admin recovery after verifying the owner and address outside Operately.
+  The replacement password must be delivered privately to the verified owner.
+  """
+  def recover_manual_account(%Account{} = admin, %Account{} = account, password) when is_binary(password) do
+    result =
+      Repo.transact(fn ->
+        with {:ok, %{site_admin: true}} <- AccountRestrictions.lock_access(admin),
+             {:ok, %{password_only: true} = current} <- AccountRestrictions.lock_access(account),
+             true <- admin.id != account.id and current.email == account.email,
+             false <- Account.valid_password?(current, password),
+             {:ok, %{credential_version: revoked}} <- revoke(current) do
+          pending = Operately.People.EmailChange.Shared.pending_query(current)
+          Repo.update_all(pending, set: [invalidated_at: DateTime.utc_now(:second)])
+
+          revoked
+          |> Account.password_changeset(%{password: password})
+          |> Ecto.Changeset.change(password_only: false)
+          |> Repo.update()
+        else
+          true -> {:error, :password_unchanged}
+          _ -> {:error, :forbidden}
+        end
+      end)
+
+    if match?({:ok, _}, result), do: OperatelyWeb.ApiSocket.disconnect(account)
+    result
+  end
 
   def revoke(account) do
     email = Account.normalize_email(account.email)
@@ -13,7 +43,7 @@ defmodule Operately.People.Credentials do
     |> revoke_sessions(account)
     |> Multi.delete_all(:email_codes, from(c in EmailActivationCode, where: c.email == ^email))
     |> Multi.run(:mcp_grants, fn _, _ -> {:ok, Grant.revoke_all(account)} end)
-    |> Operately.Repo.transaction()
+    |> Repo.transaction()
   end
 
   def revoke_sessions(multi, account) do

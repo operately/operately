@@ -70,7 +70,7 @@ defmodule OperatelyWeb.Api.CliAuth do
       email = Account.normalize_email(inputs.email)
 
       with {:ok, :allowed} <- Steps.check_email_login_allowed(),
-           {:ok, account} <- Steps.fetch_account(email),
+           {:ok, account} <- Steps.fetch_email_code_account(email),
            {:ok, _activation} <- Operately.AccountRestrictions.with_access(account, fn -> EmailActivationCode.create(email) end) do
         {:ok, %{}}
       else
@@ -121,7 +121,7 @@ defmodule OperatelyWeb.Api.CliAuth do
 
     def call(_conn, inputs) do
       with {:ok, :allowed} <- Steps.check_email_login_allowed(),
-           {:ok, account} <- Steps.fetch_account(inputs.email),
+           {:ok, account} <- Steps.fetch_email_code_account(inputs.email),
            :ok <- Operately.AccountRestrictions.check_access(account),
            {:ok, _account} <- Steps.validate_email_code_request(account, inputs[:invite_token]),
            {:ok, _activation} <- EmailActivationCodeConsuming.run(inputs.email, inputs.code),
@@ -764,8 +764,9 @@ defmodule OperatelyWeb.Api.CliAuth do
       end
     end
 
-    def fetch_account(email) do
+    def fetch_email_code_account(email) do
       case Operately.People.get_account_by_email(email) do
+        %Account{password_only: true} -> {:error, :forbidden}
         %Account{} = account -> {:ok, account}
         nil -> {:error, :account_not_found}
       end
