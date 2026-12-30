@@ -37,7 +37,19 @@ defmodule Operately.Operations.CompanyMemberRemoving do
     end
   end
 
-  defp suspend_or_delete_person(multi, person) do
+  defp suspend_or_delete_person(multi, %Person{account_id: nil} = person) do
+    case Operately.InviteLinks.get_personal_invite_link_for_person(person.id) do
+      {:ok, %{invited_email: email} = link} when is_binary(email) ->
+        Multi.run(multi, :person, fn _, _ -> Operately.InviteLinks.PersonalInvitation.cancel(link) end)
+
+      _ ->
+        remove_member(multi, person)
+    end
+  end
+
+  defp suspend_or_delete_person(multi, person), do: remove_member(multi, person)
+
+  defp remove_member(multi, person) do
     case open_invitation?(person) do
       # For users with open invitations, delete them entirely
       true ->

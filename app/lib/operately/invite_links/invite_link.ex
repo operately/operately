@@ -2,7 +2,7 @@ defmodule Operately.InviteLinks.InviteLink do
   use Operately.Schema
 
   schema "invite_links" do
-    field(:token, :string)
+    field(:token, :string, redact: true)
     field(:use_count, :integer, default: 0)
     field(:is_active, :boolean, default: true)
     field(:allowed_domains, {:array, :string}, default: [])
@@ -11,6 +11,7 @@ defmodule Operately.InviteLinks.InviteLink do
     field :delivery, Ecto.Enum, values: [:manual, :email]
     field :invited_email, :string
     field :intended_account_id, :binary_id
+    field :preserve_person, :boolean, default: false
 
     belongs_to(:company, Operately.Companies.Company)
     belongs_to(:author, Operately.People.Person)

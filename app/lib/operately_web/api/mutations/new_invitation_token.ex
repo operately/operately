@@ -29,6 +29,7 @@ defmodule OperatelyWeb.Api.Mutations.NewInvitationToken do
       {:ok, ctx} -> {:ok, ctx.serialized}
       {:error, :company, _} -> {:error, :not_found}
       {:error, :check_permissions, _} -> {:error, :forbidden}
+      {:error, :operation, %{error: {:rate_limited, _} = reason}} -> {:error, reason}
       {:error, :operation, %{error: :not_found}} -> {:error, :not_found, gettext("Team member not found.")}
       {:error, :operation, %{error: [message: message]}} -> {:error, :bad_request, message}
       {:error, :operation, _} -> {:error, :internal_server_error}
@@ -44,6 +45,13 @@ defmodule OperatelyWeb.Api.Mutations.NewInvitationToken do
     cond do
       is_nil(person) ->
         {:error, :not_found}
+
+      is_nil(person.account_id) ->
+        with {:ok, link} when link.company_id == admin.company_id <- Operately.InviteLinks.get_personal_invite_link_for_person(person.id) do
+          Operately.InviteLinks.InvitationDelivery.resend(link)
+        else
+          _ -> {:error, :not_found}
+        end
 
       not open_invitation?(person) ->
         {:error, message: gettext("Team member doesn't have an open invitation.")}

@@ -49,7 +49,7 @@ defmodule Operately.Billing do
         join: ctx in Context,
         on: ctx.id == b.context_id,
         where: p.company_id == ^company.id,
-        where: p.suspended == false and is_nil(p.suspended_at),
+        where: not is_nil(p.account_id) and p.suspended == false and is_nil(p.suspended_at),
         where: ctx.company_id == ^company.id and b.access_level >= ^Binding.admin_access(),
         order_by: [asc: fragment("lower(?)", p.email), asc: p.id],
         distinct: fragment("lower(?)", p.email)

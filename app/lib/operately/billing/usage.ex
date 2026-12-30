@@ -20,6 +20,14 @@ defmodule Operately.Billing.Usage do
     EnforceLimits.check(company, :member_count, requested_delta: 1)
   end
 
+  # Hold the company lock until the transaction creates or restores the seat.
+  def reserve_member_seat(company) do
+    with {:ok, company} <- Repo.Locking.lock_for_update(Repo, company),
+         :ok <- check_member_limit(company) do
+      {:ok, active_member_count(company)}
+    end
+  end
+
   def company_storage_bytes(%Operately.Companies.Company{} = company) do
     from(b in Blob,
       where: b.company_id == ^company.id and b.purpose == :company_file and b.status == :uploaded
