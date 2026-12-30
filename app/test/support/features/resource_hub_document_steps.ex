@@ -68,7 +68,10 @@ defmodule Operately.Support.Features.ResourceHubDocumentSteps do
 
   step :assert_drafts_count, ctx, count do
     if count == 0 do
-      UI.refute_has(ctx, testid: "continue-editing-draft")
+      # The draft link is also absent while the hub or folder is still loading.
+      ctx
+      |> UI.assert_has(testid: "add-options")
+      |> UI.refute_has(testid: "continue-editing-draft")
     else
       UI.assert_has(ctx, Wallaby.Query.css(~s([data-test-id="continue-editing-draft"]), text: "Your drafts (#{count})"))
     end

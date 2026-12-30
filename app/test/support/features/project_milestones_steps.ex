@@ -3,6 +3,7 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
 
   import Ecto.Query, only: [from: 2]
 
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.{EmailSteps, NotificationsSteps, FeedSteps}
   alias Operately.Support.Features.ProjectSteps
   alias Operately.ContextualDates.ContextualDate
@@ -395,23 +396,12 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
   end
 
   step :delete_comment, ctx do
-    id = get_comment_id(ctx)
-
-    ctx
-    |> UI.click(testid: UI.testid(["comment-menu", id]))
-    |> UI.click(testid: UI.testid(["delete", id]))
-    |> UI.sleep(300)
+    CommentSteps.delete_from_menu(ctx, get_comment(ctx))
   end
 
   step :delete_comment_by_content, ctx do
     comment = hd(Operately.Updates.list_comments(ctx.milestone.id, :project_milestone))
-    id = OperatelyWeb.Paths.comment_id(comment)
-
-    ctx
-    |> Map.put(:comment, comment)
-    |> UI.click(testid: UI.testid(["comment-menu", id]))
-    |> UI.click(testid: UI.testid(["delete", id]))
-    |> UI.sleep(300)
+    CommentSteps.delete_from_menu(ctx, comment)
   end
 
   step :delete_milestone, ctx do
@@ -999,12 +989,15 @@ defmodule Operately.Support.Features.ProjectMilestonesSteps do
   end
 
   defp get_comment_id(ctx) do
+    OperatelyWeb.Paths.comment_id(get_comment(ctx))
+  end
+
+  defp get_comment(ctx) do
     if Map.has_key?(ctx.comment, :comment) do
       Repo.preload(ctx.comment, :comment).comment
     else
       ctx.comment
     end
-    |> OperatelyWeb.Paths.comment_id()
   end
 
   defp assert_milestone_comment_in_feed(ctx, testid, author, title, comment) do

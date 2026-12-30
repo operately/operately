@@ -563,6 +563,7 @@ defmodule Operately.Support.Features.ProjectSteps do
     end)
     |> UI.assert_location(Paths.project_path(ctx.company, ctx.project, tab: "overview"))
     |> UI.assert_has(testid: "project-page")
+    |> assert_project_docs_and_files_preview_visible(name: ctx.project_document_name)
   end
 
   step :assert_project_navigation_without_space, ctx do

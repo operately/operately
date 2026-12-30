@@ -4,6 +4,7 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   alias Operately.Tasks.Task
   alias Operately.Projects
   alias Operately.Access.Binding
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.EmailSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.ProjectSteps
@@ -602,11 +603,11 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   end
 
   step :assert_task_added, ctx, title do
-    UI.find(ctx, Wallaby.Query.css("[data-task-row-id]", text: title), fn row ->
-      UI.assert_text(row, title)
-    end)
+    # The optimistic row has the same title but is replaced once the task is saved.
+    assert {:ok, task} = Wallaby.Browser.retry(fn -> Task.get(:system, name: title) end)
+    UI.assert_has(ctx, Wallaby.Query.css(~s([data-task-row-id="#{Paths.task_id(task)}"]), text: title))
 
-    task = Task.get!(:system, name: title)
+    UI.assert_has(ctx, Wallaby.Query.css("[data-task-row-id]", text: title))
 
     Map.put(ctx, :task, task)
   end
@@ -1104,23 +1105,12 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   end
 
   step :delete_comment, ctx do
-    id = get_comment_id(ctx)
-
-    ctx
-    |> UI.click(testid: UI.testid(["comment-menu", id]))
-    |> UI.click(testid: UI.testid(["delete", id]))
-    |> UI.sleep(300)
+    CommentSteps.delete_from_menu(ctx, ctx.comment)
   end
 
   step :delete_comment_by_content, ctx do
     comment = hd(Operately.Updates.list_comments(ctx.task.id, :project_task))
-    id = OperatelyWeb.Paths.comment_id(comment)
-
-    ctx
-    |> Map.put(:comment, comment)
-    |> UI.click(testid: UI.testid(["comment-menu", id]))
-    |> UI.click(testid: UI.testid(["delete", id]))
-    |> UI.sleep(300)
+    CommentSteps.delete_from_menu(ctx, comment)
   end
 
   step :assert_comment_deleted, ctx do
