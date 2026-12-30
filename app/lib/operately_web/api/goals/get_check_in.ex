@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.GetCheckIn do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Goals.CheckInTargets
   alias Operately.Goals.Update

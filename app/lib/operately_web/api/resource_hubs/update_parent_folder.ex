@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.UpdateParentFolder do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Folder, Document, File, Link, Permissions}
   alias Operately.Operations.ResourceHubParentFolderEditing

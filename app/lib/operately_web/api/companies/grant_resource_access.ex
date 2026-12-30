@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.GrantResourceAccess do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   require Logger
   alias Operately.Access.Binding

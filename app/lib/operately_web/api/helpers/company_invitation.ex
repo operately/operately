@@ -1,5 +1,5 @@
 defmodule OperatelyWeb.Api.Helpers.CompanyInvitation do
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   require Logger
 
   alias Operately.Billing.EnforceLimits

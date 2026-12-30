@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.GetDiscussion do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Messages.Message
   alias Operately.Groups.Permissions

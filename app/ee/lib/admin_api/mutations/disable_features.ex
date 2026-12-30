@@ -1,7 +1,7 @@
 defmodule OperatelyEE.AdminApi.Mutations.DisableFeatures do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.Company
   alias Operately.People.Account

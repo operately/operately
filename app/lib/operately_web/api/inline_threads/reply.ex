@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.InlineThreads.Reply do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Comments.InlineThread
   alias Operately.ResourceHubs.Permissions

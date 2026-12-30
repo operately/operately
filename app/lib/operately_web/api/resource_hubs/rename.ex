@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.Rename do
   @moduledoc "Renames a space-owned Resource Hub."
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.ResourceHubs.{Permissions, ResourceHub}

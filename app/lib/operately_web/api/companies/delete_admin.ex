@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Companies.DeleteAdmin do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   import Operately.Access.Filters, only: [filter_by_full_access: 3, forbidden_or_not_found: 3]
 

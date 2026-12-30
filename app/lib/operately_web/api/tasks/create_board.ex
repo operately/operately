@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.CreateBoard do
   @moduledoc "Creates a task board at the end of the space's active boards without changing the default. Requires space edit access."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

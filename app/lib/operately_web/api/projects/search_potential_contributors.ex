@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.SearchPotentialContributors do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   import Operately.Access.Filters, only: [filter_by_view_access: 2]
 

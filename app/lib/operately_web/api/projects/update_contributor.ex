@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.UpdateContributor do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{Contributor, Permissions, Project}
   alias Operately.Operations.ProjectContributorEdited

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.UpdatePermissions do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects
   alias Operately.Projects.Permissions

@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.McpGrants do
   defmodule List do
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Mcp
     alias OperatelyWeb.Api.Serializer
@@ -26,7 +26,7 @@ defmodule OperatelyWeb.Api.McpGrants do
 
   defmodule Revoke do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Mcp
 

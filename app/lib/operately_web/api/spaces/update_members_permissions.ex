@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.UpdateMembersPermissions do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.Group
   alias Operately.Groups.Permissions

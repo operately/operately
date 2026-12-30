@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Companies.ConvertMemberToGuest do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.{Company, Permissions}
   alias Operately.Operations.CompanyMemberConvertingToGuest

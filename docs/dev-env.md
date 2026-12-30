@@ -73,6 +73,11 @@ dependencies, compiles the app, and sets up the development database.
 The first Elixir test run compiles the app for testing and sets up the test
 database, including migrations.
 
+Put settings that can change at startup in `app/config/runtime.exs`. For
+example, changing the database host or test pool size should leave compiled
+files reusable. Keep settings that determine which code is compiled, such as
+test routes, in the build configuration.
+
 ## 3. Start the Phoenix server
 
 To start the Phoenix server, run the following command:

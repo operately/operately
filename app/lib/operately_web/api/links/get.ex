@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Links.Get do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.Link
   alias Operately.Notifications.UnreadNotificationsLoader

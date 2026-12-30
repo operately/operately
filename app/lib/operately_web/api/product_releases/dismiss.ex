@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.ProductReleases.Dismiss do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field :id, :string, null: false

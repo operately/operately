@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.GetMilestone do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{Milestone, Permissions}
 

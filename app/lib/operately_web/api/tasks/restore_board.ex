@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.RestoreBoard do
   @moduledoc "Restores an archived task board at the end of the active list without changing the default."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.{Group, Permissions}
   alias OperatelyWeb.Api.Tasks.BoardScope

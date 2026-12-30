@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Companies.UpdateContactPolicy do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.{Company, ContactPolicy, Permissions}
 

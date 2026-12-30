@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.DeleteCheckIn do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{CheckIn, Permissions}
   alias Operately.Operations.ProjectCheckInDeleting

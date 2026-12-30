@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.GetBoard do
   @moduledoc "Returns a task board by board_id, or a project's sole board by project_id. Archived boards remain readable. Optional owner selectors must match."
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   alias OperatelyWeb.Api.Tasks.BoardScope
 
   inputs do

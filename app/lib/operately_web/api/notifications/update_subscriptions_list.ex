@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Notifications.UpdateSubscriptionsList do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.{Goals, Projects, Notifications, Messages, ResourceHubs, Activities}
   alias Operately.Operations.SubscriptionsListEditing

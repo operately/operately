@@ -6,7 +6,7 @@ defmodule OperatelyWeb.Api.Tasks.Move do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Tasks.Task
   alias Operately.Groups.Group

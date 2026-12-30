@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Goals.AcknowledgeRetrospective do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Activities.Activity
   alias Operately.Goals

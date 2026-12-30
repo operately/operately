@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.DeleteFolder do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Folder, Permissions}
   alias Operately.Operations.ResourceHubFolderDeleting

@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.CompanyTransfers.StartExport do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.CompanyTransfers
   alias Operately.Companies.Company

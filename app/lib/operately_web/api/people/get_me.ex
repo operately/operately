@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.GetMe do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Repo
 

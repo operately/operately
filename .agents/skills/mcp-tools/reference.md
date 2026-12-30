@@ -66,7 +66,7 @@ defmodule OperatelyWeb.Api.Tasks.ExampleQuery do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Tasks.Task
   alias Operately.Projects.Permissions
@@ -114,7 +114,7 @@ defmodule OperatelyWeb.Api.Projects.ExampleMutation do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects
   alias Operately.Projects.Permissions

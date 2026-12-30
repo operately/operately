@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.Search do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   import Ecto.Query, only: [from: 2, limit: 2]
   import Operately.Access.Filters, only: [filter_by_view_access: 2]

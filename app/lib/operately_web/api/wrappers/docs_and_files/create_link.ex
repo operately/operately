@@ -8,7 +8,7 @@ defmodule OperatelyWeb.Api.Wrappers.DocsAndFiles.CreateLink do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.Wrappers.DocsAndFiles.HubScope
   alias OperatelyWeb.Api.Links.Create, as: LinkCreate

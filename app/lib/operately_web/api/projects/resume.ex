@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.Resume do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field :project_id, :id, null: false

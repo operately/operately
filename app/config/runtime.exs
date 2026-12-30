@@ -120,6 +120,24 @@ config :operately, Operately.CompanyTransfers.Package.Limits,
   max_rows_count: Env.integer!("OPERATELY_MAX_ROWS_COUNT", 1_000_000),
   max_tables_count: Env.integer!("OPERATELY_MAX_TABLES_COUNT", 200)
 
+if config_env() in [:dev, :test] do
+  config :operately, Operately.Repo,
+    username: System.get_env("DB_USERNAME"),
+    password: System.get_env("DB_PASSWORD"),
+    hostname: System.get_env("DB_HOST")
+end
+
+if config_env() == :test do
+  ci = System.get_env("CI")
+
+  config :operately, Operately.Repo,
+    pool_size: if(ci, do: 30, else: 10),
+    queue_target: if(ci, do: 10_000, else: 5_000),
+    queue_interval: if(ci, do: 2_000, else: 1_000),
+    timeout: if(ci, do: 30_000, else: 15_000),
+    ownership_timeout: if(ci, do: 30_000, else: 10_000)
+end
+
 if config_env() == :dev do
   public_port = Env.integer!("PORT_OFFSET", 4000)
   public_host = System.get_env("OPERATELY_DEV_HOST") || "localhost"

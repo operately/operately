@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Tasks.ListPotentialAssignees do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   import Ecto.Query, only: [from: 2]
 

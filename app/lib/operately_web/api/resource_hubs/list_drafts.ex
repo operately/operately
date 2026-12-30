@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListDrafts do
   @moduledoc "Lists the requester's drafts across all live folders in a resource hub."
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Drafts, ResourceHub}
 

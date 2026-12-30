@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Links.Update do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Link, Permissions}
   alias Operately.Operations.ResourceHubLinkEditing

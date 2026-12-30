@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.ListMyTasks do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.WorkMaps.GetWorkMapQuery
 

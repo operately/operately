@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.ProjectTemplates.CreateFromProject do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.ProjectTemplates.SharedSteps, as: Steps
   alias OperatelyWeb.Paths

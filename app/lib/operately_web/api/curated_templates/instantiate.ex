@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.CuratedTemplates.Instantiate do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.{Group, Permissions}
   alias Operately.Operations.CuratedTemplateInstantiation

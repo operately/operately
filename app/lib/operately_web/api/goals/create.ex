@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Goals.Create do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.{Group, Permissions}
   alias Operately.Access.Binding

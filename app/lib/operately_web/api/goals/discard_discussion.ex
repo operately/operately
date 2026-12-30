@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.DiscardDiscussion do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Messages
   alias Operately.Messages.Permissions
