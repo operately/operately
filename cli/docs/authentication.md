@@ -53,7 +53,7 @@ The CLI prompts for missing values. Available sign-in methods depend on the invi
 
 For a personal invitation, enter the private link's `token` value. Check the company and email address before joining. Each `operately auth join` accepts one invitation.
 
-If you already have an account, sign in. If you set a password through a manual link, use that password or ask your site administrator for [account recovery](../../docs/personal-invitations.md#recover-a-manual-account). Recovery leaves invitations pending.
+If you already have an account, sign in. If you set a password through a manual link, use that password. If you don’t know it, contact your site administrator to verify your identity and restore access. You still need to accept the invitation after recovery.
 
 If an older CLI rejects a valid link or asks you to set a password for an existing account, join in your browser. Then run `operately auth login`.
 
