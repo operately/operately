@@ -180,6 +180,7 @@ defmodule Operately.CompanyTransfers.SchemaGraphTest do
       assert PolicyRegistry.excluded?("accounts_tokens")
       assert PolicyRegistry.excluded?("email_activation_codes")
       assert PolicyRegistry.excluded?("email_change_requests")
+      assert PolicyRegistry.excluded?("invitation_codes")
       assert PolicyRegistry.excluded?("mcp_grants")
       assert PolicyRegistry.excluded?("mcp_sessions")
     end

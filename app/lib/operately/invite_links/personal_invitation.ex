@@ -89,17 +89,24 @@ defmodule Operately.InviteLinks.PersonalInvitation do
 
   defp with_pending(%InviteLink{} = link, action) do
     Repo.transact(fn ->
-      query =
-        from [l, p] in pending(),
-          where: l.id == ^link.id and l.token == ^link.token,
-          select: {l, p},
-          lock: "FOR UPDATE"
-
-      case Repo.one(query) do
-        nil -> {:error, :not_pending}
-        {current, person} -> action.(current, person)
+      with {:ok, current, person} <- lock_pending(link) do
+        action.(current, person)
       end
     end)
+  end
+
+  @doc "Locks a pending invitation and its person in the caller's transaction. Expired links remain pending."
+  def lock_pending(%InviteLink{} = link) do
+    query =
+      from [l, p] in pending(),
+        where: l.id == ^link.id and l.token == ^link.token,
+        select: {l, p},
+        lock: "FOR UPDATE"
+
+    case Repo.one(query, log: false) do
+      {current, person} when current.invited_email == link.invited_email -> {:ok, current, person}
+      _ -> {:error, :not_pending}
+    end
   end
 
   defp pending do

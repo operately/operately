@@ -8,7 +8,7 @@ defmodule Operately.People.EmailChange.DeliverCode do
   # Called only while holding the account lock. A failed delivery rolls back the replacement.
   def run(account, email, stage, verified_at \\ nil) do
     if BaseMailer.email_delivery_configured?() do
-      code = generate_code()
+      code = Operately.People.VerificationCode.generate()
       now = Shared.now()
 
       Repo.update_all(Shared.pending_query(account), set: [invalidated_at: now, updated_at: DateTime.to_naive(now)])
@@ -46,13 +46,5 @@ defmodule Operately.People.EmailChange.DeliverCode do
     code_expiry = DateTime.add(now, 300)
     authorization_expiry = Shared.authorization_expires_at(%{current_email_verified_at: verified_at})
     if DateTime.compare(code_expiry, authorization_expiry) == :gt, do: authorization_expiry, else: code_expiry
-  end
-
-  defp generate_code do
-    # Rejection sampling keeps the alphanumeric characters uniformly distributed.
-    Stream.repeatedly(fn -> :crypto.strong_rand_bytes(1) |> :binary.first() end)
-    |> Stream.filter(&(&1 < 252))
-    |> Stream.take(6)
-    |> Enum.map_join(&String.at("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", rem(&1, 36)))
   end
 end

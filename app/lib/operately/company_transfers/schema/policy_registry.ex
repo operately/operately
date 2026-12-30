@@ -13,7 +13,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
      - `curated_templates` - Global catalog, not company-owned
      - `document_recoveries` - Private autosaves of unfinished edits
      - `account_restriction_incidents`, `account_restriction_events` - Account-wide restrictions and audit history
-     - `accounts_tokens`, `api_tokens`, `cli_auth_sessions`, `email_activation_codes`, `invite_links` - Authentication/invitation tokens
+     - `accounts_tokens`, `api_tokens`, `cli_auth_sessions`, `email_activation_codes`, `invitation_codes`, `invite_links` - Authentication/invitation tokens
      - `email_change_requests` - Account-level email verification requests
      - `mcp_*` - OAuth grants, tokens, and transport sessions for remote MCP clients
      - `notification_email_batches` - Transient
@@ -92,6 +92,7 @@ defmodule Operately.CompanyTransfers.Schema.PolicyRegistry do
     "document_recoveries",
     "email_activation_codes",
     "email_change_requests",
+    "invitation_codes",
     "invite_links",
     "mcp_access_tokens",
     "mcp_authorization_codes",
