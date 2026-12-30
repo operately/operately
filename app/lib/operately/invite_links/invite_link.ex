@@ -8,6 +8,8 @@ defmodule Operately.InviteLinks.InviteLink do
     field(:allowed_domains, {:array, :string}, default: [])
     field :type, Ecto.Enum, values: [:company_wide, :personal], default: :company_wide
     field :expires_at, :utc_datetime
+    field :invited_email, :string
+    field :intended_account_id, :binary_id
 
     belongs_to(:company, Operately.Companies.Company)
     belongs_to(:author, Operately.People.Person)

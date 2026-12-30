@@ -1,0 +1,111 @@
+defmodule Operately.InviteLinks.PersonalInvitation do
+  @moduledoc """
+  Personal invitations for people who have not linked an account yet.
+  Callers authorize the action and create the person in the same transaction as the invitation.
+  """
+
+  import Ecto.Query
+  alias Operately.{InviteLinks, People, Repo}
+  alias Operately.InviteLinks.InviteLink
+  alias Operately.People.{Account, Person}
+
+  def create(%Person{} = author, %Person{} = person) do
+    Repo.transact(fn ->
+      with {:ok, person} <- Repo.Locking.lock_for_update(Repo, person),
+           {:ok, email} <- recipient_email(author, person),
+           {:ok, link} <- reserve_address(author, person, email) do
+        bind_recipient(link)
+      end
+    end)
+  end
+
+  defp recipient_email(author, person) do
+    email = Account.normalize_email(person.email)
+
+    cond do
+      person.company_id != author.company_id or not is_nil(person.account_id) or not Person.active?(person) or email in [nil, ""] ->
+        {:error, :invalid_recipient}
+
+      Repo.exists?(from l in InviteLink, where: l.person_id == ^person.id and l.type == :personal and l.is_active) ->
+        {:error, :already_invited}
+
+      true ->
+        {:ok, email}
+    end
+  end
+
+  defp reserve_address(author, person, email) do
+    InviteLinks.personal_invite_link_changeset(%{company_id: person.company_id, author_id: author.id, person_id: person.id})
+    |> Ecto.Changeset.put_change(:invited_email, email)
+    |> Ecto.Changeset.unique_constraint(:invited_email, name: :invite_links_pending_email_index)
+    |> Repo.insert(mode: :savepoint)
+    |> case do
+      {:error, %{errors: [invited_email: _]}} -> {:error, :already_invited}
+      result -> result
+    end
+  end
+
+  # Reserving the address may have waited for another invitation to be accepted.
+  # Look up the account and membership only after that transaction has committed.
+  defp bind_recipient(link) do
+    account = People.get_account_by_email(link.invited_email)
+
+    cond do
+      is_nil(account) ->
+        {:ok, link}
+
+      Repo.exists?(from p in Person, where: p.company_id == ^link.company_id and p.account_id == ^account.id) ->
+        {:error, :already_member}
+
+      true ->
+        link |> Ecto.Changeset.change(intended_account_id: account.id) |> Repo.update()
+    end
+  end
+
+  # Expiry prevents acceptance but leaves the invitation available for resend or cancellation.
+  def pending?(%Person{id: id}) do
+    Repo.exists?(from l in pending(), where: l.person_id == ^id)
+  end
+
+  def resend(link) do
+    with_pending(link, fn current, person ->
+      if Person.active?(person) and Account.normalize_email(person.email) == current.invited_email and intended_account_matches?(current) do
+        InviteLinks.refresh_personal_invite_link(current)
+      else
+        {:error, :recipient_changed}
+      end
+    end)
+  end
+
+  def cancel(link) do
+    with_pending(link, fn _current, person -> Repo.delete(person) end)
+  end
+
+  defp intended_account_matches?(%{intended_account_id: nil}), do: true
+
+  defp intended_account_matches?(%{intended_account_id: id, invited_email: email}) do
+    match?(%Account{id: ^id}, People.get_account_by_email(email))
+  end
+
+  defp with_pending(%InviteLink{} = link, action) do
+    Repo.transact(fn ->
+      query =
+        from [l, p] in pending(),
+          where: l.id == ^link.id and l.token == ^link.token,
+          select: {l, p},
+          lock: "FOR UPDATE"
+
+      case Repo.one(query) do
+        nil -> {:error, :not_pending}
+        {current, person} -> action.(current, person)
+      end
+    end)
+  end
+
+  defp pending do
+    from l in InviteLink,
+      join: p in assoc(l, :person),
+      where: l.type == :personal and l.is_active and not is_nil(l.invited_email),
+      where: l.company_id == p.company_id and is_nil(p.account_id)
+  end
+end
