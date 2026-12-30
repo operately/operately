@@ -39,7 +39,7 @@ defmodule OperatelyEmail.Emails.TaskAddingEmailTest do
       task_url = OperatelyWeb.Paths.task_path(ctx.company, ctx.task) |> OperatelyWeb.Paths.to_url()
       [link] = email.html_body |> Floki.parse_document!() |> Floki.attribute("a[href^='#{task_url}?']", "href")
       uri = URI.parse(link)
-      token = URI.decode_query(uri.query)["desktop_recipient"]
+      token = URI.decode_query(uri.query)["r"]
       assert {:ok, %{recipient_id: recipient_id}} = DesktopLinks.resolve(uri.path, token)
       assert recipient_id == ctx.recipient.account_id
       assert email.text_body =~ "Link: #{link}"

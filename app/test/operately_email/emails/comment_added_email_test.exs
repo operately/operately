@@ -54,7 +54,7 @@ defmodule OperatelyEmail.Emails.CommentAddedEmailTest do
         [link] = sent.html_body |> Floki.parse_document!() |> Floki.attribute("a[href^='#{base_url}?']", "href")
         uri = URI.parse(link)
         assert %{uri | query: nil} == expected_uri
-        assert %{"desktop_recipient" => token} = URI.decode_query(uri.query)
+        assert %{"r" => token} = URI.decode_query(uri.query)
         assert {:ok, %{recipient_id: ^recipient_id}} = DesktopLinks.resolve(path, token)
         assert sent.text_body =~ link
         true

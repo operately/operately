@@ -10,7 +10,6 @@ import {
   useDesktopLinkPreference,
 } from "./preference";
 
-const recipientParam = "desktop_recipient";
 const nonPagePaths =
   /^\/(?:accounts|analytics|api|blobs|cli-login|desktop|dev|forgot-password|join|log_in|log_out|media|oauth|reset-password|setup|sign_up|webhooks)(?:\/|$)/;
 
@@ -31,7 +30,9 @@ export function desktopDestination(path: string) {
   if (nonPagePaths.test(route)) return null;
 
   // Keep the destination's existing encoding, ordering, and fragment for notification verification.
-  const recipient = new URLSearchParams(query).get(recipientParam);
+  const params = new URLSearchParams(query);
+  const recipientParam = params.has("r") ? "r" : "desktop_recipient";
+  const recipient = params.get(recipientParam);
   const remaining = query
     .split("&")
     .filter((part) => !part.startsWith(recipientParam + "="))

@@ -35,6 +35,7 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     landing = get(recycle(desktop), "/desktop/open", notification(recipient))
     params = authorize_params(landing)
 
+    assert get(browser, "/desktop/authorize", %{params | "challenge" => Operately.People.DesktopSignIn.new_verifier()}).status == 400
     refute html_response(get(browser, "/desktop/authorize", params), 200) =~ ~s(action="/desktop/authorize")
     assert post(browser, "/desktop/authorize", params).status == 403
     assert current_account(landing).id == first.id
@@ -45,7 +46,26 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     assert current_account(rejected).id == first.id
 
     recipient_browser = log_in_account(build_conn(), recipient)
-    opened = approve(landing, recipient_browser)
+    [retry_path] = rejected |> html_response(403) |> Floki.parse_document!() |> Floki.attribute("a[href^='/desktop/open?']", "href")
+    retry = get(recycle(rejected), retry_path)
+    opened = approve(retry, recipient_browser)
+    assert redirected_to(opened) == @destination
+    assert current_account(opened).id == recipient.id
+  end
+
+  test "retrying from an idle notification launcher starts a fresh browser sign-in for the same destination", %{conn: browser, account: recipient} do
+    landing = get(build_conn(), "/desktop/open", notification(recipient))
+    original = authorize_params(landing)
+
+    [retry_path] = landing |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
+    assert URI.parse(retry_path).path == "/desktop/open"
+    retry = get(recycle(landing), retry_path)
+    fresh = authorize_params(retry)
+
+    refute fresh["challenge"] == original["challenge"]
+    refute fresh["recipient"] == original["recipient"]
+    assert {:ok, recipient.id} == DesktopLinks.sign_in_recipient(fresh["recipient"], fresh["challenge"])
+    opened = approve(retry, browser)
     assert redirected_to(opened) == @destination
     assert current_account(opened).id == recipient.id
   end
@@ -71,10 +91,21 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
     uri = url |> DesktopLinks.for_email(recipient.id) |> URI.parse()
     assert uri.fragment == "comment-123"
 
-    token = URI.decode_query(uri.query)["desktop_recipient"]
+    assert %{"r" => token} = URI.decode_query(uri.query)
+    assert token =~ ~r/\A[A-Za-z0-9_-]{60}\z/
     assert {:ok, %{recipient_id: id}} = DesktopLinks.resolve(@destination, token)
     assert id == recipient.id
     assert DesktopLinks.for_email("https://external.example/page", recipient.id) == "https://external.example/page"
+  end
+
+  test "opens previously emailed links and still checks their destination", %{account: account, conn: browser} do
+    token = Phoenix.Token.encrypt(OperatelyWeb.Endpoint, "desktop notification recipient", {account.id, :crypto.hash(:sha256, @destination)}, max_age: :infinity)
+    params = %{destination: @destination, recipient: token}
+
+    assert get(build_conn(), "/desktop/open", %{params | destination: "/another-page"}).status == 400
+    opened = approve(get(build_conn(), "/desktop/open", params), browser)
+    assert redirected_to(opened) == @destination
+    assert current_account(opened).id == account.id
   end
 
   defp notification(account), do: %{destination: @destination, recipient: DesktopLinks.recipient_token(account.id, @destination)}
@@ -82,7 +113,14 @@ defmodule OperatelyWeb.DesktopLinkControllerTest do
   defp desktop_sign_in(browser), do: approve(get(build_conn(), "/desktop"), browser)
 
   defp authorize_params(landing) do
-    [url] = landing |> html_response(200) |> Floki.parse_document!() |> Floki.attribute("a[data-action=login]", "href")
+    page = landing |> html_response(200) |> Floki.parse_document!()
+
+    [url] =
+      case Floki.attribute(page, "script[data-login-path]", "data-login-path") do
+        [] -> Floki.attribute(page, "a[data-action=login]", "href")
+        paths -> paths
+      end
+
     url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.put("port", @port)
   end
 

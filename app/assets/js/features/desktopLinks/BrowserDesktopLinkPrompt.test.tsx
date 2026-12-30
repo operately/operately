@@ -97,7 +97,7 @@ it("offers the preference on the first external entry and remembers the browser 
 
 it("opens the exact notification in the desktop app and saves the choice", () => {
   const recipient = "test-recipient-token";
-  const notification = destination.replace("#comment", "&desktop_recipient=" + recipient + "#comment");
+  const notification = destination.replace("#comment", "&r=" + recipient + "#comment");
   const { result } = renderPrompt(notification);
 
   act(() => result.current.prompt?.onOpenDesktop());
