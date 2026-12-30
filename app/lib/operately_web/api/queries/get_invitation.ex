@@ -17,6 +17,8 @@ defmodule OperatelyWeb.Api.Queries.GetInvitation do
     with {:ok, invite_link} <- InviteLinks.get_personal_invite_link_by_token(inputs[:token], preload: [:author, :company, person: [:account]]),
          {:ok, invite_link} <- InviteLinks.validate_personal_invite_link(invite_link),
          %{} = person <- invite_link.person do
+      person = %{person | pending_invitation: is_nil(person.account_id) and not is_nil(invite_link.invited_email)}
+
       {:ok,
        %{
          action: action(conn, invite_link),

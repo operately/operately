@@ -57,8 +57,8 @@ defmodule OperatelyWeb.Api.Mutations.JoinCompany do
     end
   end
 
-  defp accept(link, inputs, _) do
-    with {:ok, %{account: account}} <- Operately.Operations.AcceptPersonalInvitation.run(link, {:password, inputs.password}) do
+  defp accept(link, inputs, context) do
+    with {:ok, %{account: account}} <- Operately.Operations.AcceptPersonalInvitation.run(link, {:password, inputs.password}, context) do
       {:ok, account}
     end
   end

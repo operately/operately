@@ -164,7 +164,7 @@ defmodule Operately.People.CliAuthSession do
 
   defp resolve_and_join(%{invitation_proof: proof} = identity, token) do
     with {:ok, link} <- InviteLinks.get_personal_invite_link_by_token(token),
-         {:ok, %{account: account}} <- Operately.Operations.AcceptPersonalInvitation.run(link, proof) do
+         {:ok, %{account: account}} <- Operately.Operations.AcceptPersonalInvitation.run(link, proof, identity.analytics_context) do
       Operately.Analytics.on_login(account, identity.analytics_context)
       {:ok, account}
     else

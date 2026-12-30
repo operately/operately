@@ -46,7 +46,7 @@ defmodule OperatelyWeb.Api.Queries.GetInvitationTest do
     person = Operately.PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: "recipient@example.com"})
     {:ok, link} = InviteLinks.PersonalInvitation.create(ctx.creator, person, :manual)
     account = Operately.PeopleFixtures.account_fixture(%{email: person.email})
-    assert {200, %{action: "sign_in"}} = query(ctx.conn, [:invitations, :get_invitation], %{token: link.token})
+    assert {200, %{action: "sign_in", member: %{has_open_invitation: true}}} = query(ctx.conn, [:invitations, :get_invitation], %{token: link.token})
     admin = Factory.log_in_person(ctx, :creator)
     assert {200, %{action: "switch_account"}} = query(admin.conn, [:invitations, :get_invitation], %{token: link.token})
     refute Operately.People.get_person(account, ctx.company)

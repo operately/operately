@@ -12226,6 +12226,7 @@ msgstr "Saisissez zéro ou un nombre positif de jours."
 #: assets/js/models/tasks/useSpaceTasksForTurboUi.tsx:288
 #: assets/js/models/tasks/useTaskArchiveChange.ts:25
 #: assets/js/pages/AccountNotificationSettingsPage/index.tsx:73
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:87
 #: assets/js/pages/CompanyAdminPage/page.tsx:27
 #: assets/js/pages/GoalDiscussionPage/index.tsx:89
 #: assets/js/pages/HomePage/index.tsx:97
@@ -21418,7 +21419,8 @@ msgstr "Une erreur s’est produite"
 
 #.frontend
 #: assets/js/pages/InviteLinkJoinPage/index.tsx:54
-#: assets/js/pages/LoginPage/index.tsx:63
+#: assets/js/pages/JoinPage/index.tsx:50
+#: assets/js/pages/LoginPage/index.tsx:66
 msgid "Something went wrong while joining. Please try again."
 msgstr "Une erreur s’est produite lors de votre adhésion. Réessayez."
 
@@ -21446,6 +21448,7 @@ msgstr "Une erreur s’est produite lors de l’utilisation de ce lien d’invit
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:88
 #: assets/js/pages/GoalDiscussionPage/index.tsx:89
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/SpaceKpisPage/page.tsx:244
@@ -23651,8 +23654,9 @@ msgid "This invitation is for an existing account. Open your invitation link to 
 msgstr "Cette invitation est destinée à un compte existant. Ouvrez votre lien d’invitation pour vous connecter."
 
 #.elixir
+#.frontend
+#: assets/js/pages/JoinPage/index.tsx:33
 #: lib/operately_web/api/signup/errors.ex:28
-#: lib/operately_web/controllers/personal_invitation_controller.ex:34
 msgid "This invitation is no longer valid. Ask your company administrator for a new link."
 msgstr "Cette invitation n’est plus valide. Demandez un nouveau lien à l’administrateur de votre entreprise."
 
@@ -24189,6 +24193,7 @@ msgid "Too many incorrect attempts. Request a new code to continue."
 msgstr "Trop de tentatives incorrectes. Demandez un nouveau code pour continuer."
 
 #.frontend
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:88
 #: assets/js/pages/LoginPage/index.tsx:25
 msgid "Too many requests. Try again in a minute."
 msgstr "Trop de requêtes. Réessayez dans une minute."

@@ -55,6 +55,8 @@ Hybrid flow: pass any subset of flags to suppress those prompts. The invite toke
 
 For a personal invitation, use the private link sent to the invited address or shared directly by the inviter. Enter the link's `token` value at the prompt. Check the company and email shown. Each `operately auth join` accepts one invitation. Ordinary sign-in leaves other invitations pending.
 
+If an older CLI rejects a valid link or asks you to set a password for an existing account, open the invitation in your browser and join there. Then run `operately auth login`.
+
 If the address already has an account, sign in to it. A password created through a manually shared link must be used for subsequent sign-ins. If you cannot access that account, contact the site administrator for identity verification and recovery. After recovery, accept the invitation separately.
 
 Unavoidable manual steps:

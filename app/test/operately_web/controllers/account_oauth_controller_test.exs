@@ -310,6 +310,17 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       assert Operately.Repo.reload!(person).account_id == account.id
     end
 
+    test "choosing another Google account returns to the pending invitation for retry", ctx do
+      author = person_fixture_with_account(%{company_id: ctx.company.id})
+      person = person_fixture(%{company_id: ctx.company.id, email: unique_account_email()})
+      {:ok, link} = Operately.InviteLinks.PersonalInvitation.create(author, person, :manual)
+      request = get(ctx.conn, "/accounts/auth/google", %{invite_token: link.token})
+      callback = google_callback(request, author, email_verified: true)
+      assert redirected_to(callback) == Paths.join_path(link.token) <> "&retry=1"
+      refute get_session(callback, :invitation_google)
+      assert Operately.Repo.reload!(link).is_active
+    end
+
     test "changing the invitation after Google sign-in requires a fresh approval", ctx do
       author = person_fixture_with_account(%{company_id: ctx.company.id})
       person = person_fixture(%{company_id: ctx.company.id, email: unique_account_email()})
@@ -319,6 +330,7 @@ defmodule OperatelyWeb.AccountOauthControllerTest do
       {:ok, replacement} = Operately.InviteLinks.PersonalInvitation.resend(link, :manual)
 
       rejected = post(recycle(callback), "/accounts/join", %{token: replacement.token})
+      assert redirected_to(rejected) == Paths.join_path(replacement.token) <> "&retry=1"
       refute get_session(rejected, :account_token)
       refute Operately.Repo.reload!(person).account_id
       assert Operately.Repo.reload!(replacement).is_active

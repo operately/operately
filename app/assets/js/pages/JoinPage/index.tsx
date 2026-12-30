@@ -20,12 +20,23 @@ import { Forms, PrimaryButton } from "turboui";
 
 export default { name: "JoinPage", loader, Page } as PageModule;
 
-type LoadedData = NonNullable<ReturnType<typeof useLoadedData>>;
+type LoadedData = Exclude<ReturnType<typeof useLoadedData>, null | "invalid">;
 
 function Page() {
   const { t } = useTranslation();
   const data = useLoadedData();
   if (!data) return null;
+  if (data === "invalid") {
+    return (
+      <Paper.Root size="small">
+        <Paper.Body>
+          {t("This invitation is no longer valid. Ask your company administrator for a new link.")}
+        </Paper.Body>
+      </Paper.Root>
+    );
+  }
+
+  const retry = new URLSearchParams(window.location.search).get("retry") === "1";
 
   return (
     <Pages.Page title={translationText(t("Welcome to Operately!"))}>
@@ -34,6 +45,11 @@ function Page() {
 
         <Paper.Body>
           <Header inviteLink={data.inviteLink} member={data.member} />
+          {retry && (
+            <div role="alert" className="mb-4 text-sm text-content-error">
+              {t("Something went wrong while joining. Please try again.")}
+            </div>
+          )}
           <InvitationAction {...data} />
         </Paper.Body>
         <WhatHappensNext inviteLink={data.inviteLink} />
