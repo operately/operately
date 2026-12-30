@@ -261,6 +261,21 @@ defmodule Operately.InviteLinksTest do
       assert reloaded_link.use_count == 0
     end
 
+    test "company-wide links cannot claim a pending seat or trust an unverified manual address", ctx do
+      account = PeopleFixtures.account_fixture(%{email: "guest@allowed.com"})
+      account = Repo.update!(change(account, password_only: true))
+      attrs = %{company_id: ctx.company.id, author_id: ctx.creator.id}
+      {:ok, restricted} = InviteLinks.create_invite_link(Map.put(attrs, :allowed_domains, ["allowed.com"]))
+      assert {:error, :invite_token_domain_not_allowed} = InviteLinks.join_company_via_invite_link(account, restricted.token)
+
+      guest = PeopleFixtures.person_fixture(%{company_id: ctx.company.id, email: account.email, type: :guest})
+      {:ok, personal} = InviteLinks.PersonalInvitation.create(ctx.creator, guest, :manual)
+      {:ok, public} = InviteLinks.create_invite_link(attrs)
+      assert {:error, :invite_token_invalid} = InviteLinks.join_company_via_invite_link(account, public.token)
+      refute People.get_person(account, ctx.company)
+      assert Repo.reload!(personal).is_active
+    end
+
     test "returns error when the account email domain is not allowed", ctx do
       account = PeopleFixtures.account_fixture(%{email: "blocked@other.com"})
 

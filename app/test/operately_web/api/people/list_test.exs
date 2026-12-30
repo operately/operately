@@ -138,6 +138,14 @@ defmodule OperatelyWeb.Api.People.ListTest do
       assert find_person_in_response(res.people, invited).invite_link == Serializer.serialize(link, level: :essential)
     end
 
+    test "include_account shows pending status without exposing a manual link", ctx do
+      invited = person_fixture(company_id: ctx.company.id, email: "pending@example.com")
+      {:ok, _} = Operately.InviteLinks.PersonalInvitation.create(ctx.company_creator, invited, :manual)
+
+      assert {200, %{people: people}} = query(ctx.conn, [:people, :list], %{include_account: true})
+      assert %{has_open_invitation: true, invite_link: nil} = find_person_in_response(people, invited)
+    end
+
     test "include_account populates has_open_invitation based on first_login_at", ctx do
       invited = person_fixture_with_account(%{company_id: ctx.company.id, full_name: "Invited Member", has_open_invitation: true})
       active = person_fixture_with_account(%{company_id: ctx.company.id, full_name: "Active Member", has_open_invitation: false})

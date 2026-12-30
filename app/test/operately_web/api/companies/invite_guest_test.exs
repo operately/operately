@@ -1,7 +1,9 @@
 defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
   use OperatelyWeb.TurboCase
+  import Mock
 
   alias Operately.Billing
+  alias Operately.InviteLinks.PersonalInvitation
   alias Operately.People
 
   @invite_guest_input %{
@@ -9,6 +11,28 @@ defmodule OperatelyWeb.Api.Companies.InviteGuestTest do
     :email => "guest@your-company.com",
     :title => "Advisor",
   }
+
+  test_with_mock "a guest can be invited without email delivery or a placeholder account", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+    ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
+
+    with_mock OperatelyEmail.Mailers.BaseMailer, email_delivery_configured?: fn -> false end do
+      assert {200, %{invite_link: %{token: token}}} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+      assert is_binary(token)
+      {:ok, link} = Operately.InviteLinks.get_personal_invite_link_by_token(token)
+      assert link.delivery == :manual
+      person = People.get_person!(link.person_id)
+      assert person.type == :guest
+      refute person.account_id
+      refute People.get_account_by_email(person.email)
+      refute_received {:email, _}
+    end
+  end
+
+  test_with_mock "edit access alone cannot issue a private invitation", ctx, PersonalInvitation, [:passthrough], [enabled?: fn -> true end] do
+    ctx = register_and_log_in_account(ctx) |> Factory.set_company_access_level(:person, Operately.Access.Binding.edit_access())
+
+    assert {403, _} = mutation(ctx.conn, [:companies, :invite_guest], @invite_guest_input)
+  end
 
   test "email length errors include the limit in the effective language", ctx do
     ctx = ctx |> Factory.setup() |> Factory.log_in_person(:creator)
