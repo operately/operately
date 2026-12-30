@@ -142,11 +142,16 @@ defmodule Operately.InviteLinks do
     InviteLink.changeset(%InviteLink{}, attrs_with_token)
   end
 
-  def refresh_personal_invite_link(%InviteLink{} = invite_link) do
+  def refresh_personal_invite_link(%InviteLink{invited_email: nil} = invite_link), do: refresh_personal_invite_link(invite_link, nil)
+
+  def refresh_personal_invite_link(%InviteLink{} = invite_link, delivery) do
     new_token = InviteLink.build_token()
     expires_at = personal_invite_expires_at()
 
-    update_invite_link(invite_link, %{token: new_token, expires_at: expires_at, is_active: true, type: :personal})
+    invite_link
+    |> InviteLink.changeset(%{token: new_token, expires_at: expires_at, is_active: true, type: :personal})
+    |> Ecto.Changeset.put_change(:delivery, delivery)
+    |> Repo.update()
   end
 
   def increment_use_count(%InviteLink{} = invite_link) do

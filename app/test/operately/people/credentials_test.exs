@@ -1,13 +1,53 @@
 defmodule Operately.People.CredentialsTest do
   use Operately.DataCase, async: true
 
-  alias Operately.{Mcp, People, Repo}
+  alias Operately.{AccountRestrictions, Mcp, People, Repo}
   alias Operately.People.{CliAuthSession, Credentials, EmailActivationCode}
   alias Operately.Support.Factory
 
   setup ctx do
     ctx = Factory.setup(ctx)
     ctx |> Factory.add_company(:second, ctx.account) |> Factory.add_company_member(:colleague)
+  end
+
+  test "only a site admin can recover a manual account and invalidate its previous access", ctx do
+    account = Repo.update!(change(ctx.account, password_only: true))
+    token = People.generate_account_session_token(account)
+    assert {:ok, _} = People.EmailChange.request(account, "new-address@example.com")
+    ctx = Factory.add_account(ctx, :admin)
+    new_password = "NewPassword123!"
+
+    assert {:error, :forbidden} = Credentials.recover_manual_account(ctx.admin, account, new_password)
+    {:ok, admin} = People.Account.promote_to_admin(ctx.admin)
+    old_password = Operately.PeopleFixtures.valid_account_password()
+    assert {:error, :password_unchanged} = Credentials.recover_manual_account(admin, account, old_password)
+    assert People.get_account_by_session_token(token)
+
+    assert {:ok, recovered} = Credentials.recover_manual_account(admin, account, new_password)
+    refute recovered.password_only
+    refute People.get_account_by_session_token(token)
+    refute People.EmailChange.state(recovered).pending
+    refute People.get_account_by_email_and_password(account.email, old_password)
+    assert People.get_account_by_email_and_password(account.email, new_password).id == account.id
+    assert {:error, :forbidden} = Credentials.recover_manual_account(admin, recovered, "AnotherPassword123!")
+  end
+
+  test "recovery replaces a disputed password before the site admin restores access", ctx do
+    ctx = Factory.add_account(ctx, :admin)
+    {:ok, admin} = People.Account.promote_to_admin(ctx.admin)
+    account = Repo.update!(change(ctx.account, password_only: true))
+    assert {:ok, _} = AccountRestrictions.review(account, :suspend, admin, "Identity dispute")
+    snapshot = AccountRestrictions.restore_snapshot(account)
+    password = "ReplacementPassword123!"
+
+    assert {:error, :forbidden} = Credentials.recover_manual_account(admin, account, password)
+    assert {:ok, recovered} = Credentials.recover_manual_account(admin, Repo.reload!(account), password)
+    assert {:error, :forbidden} = AccountRestrictions.check_access(recovered)
+
+    assert {:ok, _} = AccountRestrictions.review(recovered, {:restore, snapshot}, admin, "Identity verified")
+    assert :ok = AccountRestrictions.check_access(recovered)
+    refute People.get_account_by_email_and_password(account.email, Operately.PeopleFixtures.valid_account_password())
+    assert People.get_account_by_email_and_password(account.email, password).id == account.id
   end
 
   test "revocation rotates the credential version and clears only the target account's credentials", ctx do

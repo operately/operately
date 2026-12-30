@@ -11,7 +11,7 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
     ctx = Factory.setup(%{}) |> Factory.add_account(:recipient)
     person = invitee(ctx, "  #{String.upcase(ctx.recipient.email)}  ")
 
-    assert {:ok, link} = PersonalInvitation.create(ctx.creator, person)
+    assert {:ok, link} = PersonalInvitation.create(ctx.creator, person, :manual)
     assert link.invited_email == ctx.recipient.email
     assert link.intended_account_id == ctx.recipient.id
     assert is_nil(Repo.reload!(person).account_id)
@@ -20,7 +20,7 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
     assert_in_delta DateTime.diff(link.expires_at, DateTime.utc_now()), 86_400, 5
 
     Repo.update!(change(ctx.recipient, email: "changed@example.com"))
-    assert {:error, :recipient_changed} = PersonalInvitation.resend(link)
+    assert {:error, :recipient_changed} = PersonalInvitation.resend(link, :manual)
     assert Repo.reload!(link).token == link.token
   end
 
@@ -28,14 +28,14 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
     ctx = Factory.setup(%{})
     person = invitee(ctx)
     refute PersonalInvitation.pending?(person)
-    assert {:ok, link} = PersonalInvitation.create(ctx.creator, person)
+    assert {:ok, link} = PersonalInvitation.create(ctx.creator, person, :manual)
     assert is_nil(link.intended_account_id)
     expired = Repo.update!(change(link, expires_at: DateTime.add(DateTime.utc_now(:second), -60)))
     assert {:error, :invite_link_expired} = InviteLinks.validate_personal_invite_link(expired)
     assert PersonalInvitation.pending?(person)
-    assert {:error, :already_invited} = PersonalInvitation.create(ctx.creator, invitee(ctx))
+    assert {:error, :already_invited} = PersonalInvitation.create(ctx.creator, invitee(ctx), :manual)
 
-    assert {:ok, renewed} = PersonalInvitation.resend(expired)
+    assert {:ok, renewed} = PersonalInvitation.resend(expired, :manual)
     assert renewed.id == expired.id
     assert {:ok, ^renewed} = InviteLinks.validate_personal_invite_link(renewed)
     assert {:error, :not_found} = InviteLinks.get_invite_link_by_token(expired.token)
@@ -44,16 +44,16 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
     assert removed.id == person.id
     refute Repo.get(Person, person.id)
     refute Repo.get(InviteLink, renewed.id)
-    assert {:ok, _} = PersonalInvitation.create(ctx.creator, invitee(ctx))
+    assert {:ok, _} = PersonalInvitation.create(ctx.creator, invitee(ctx), :manual)
   end
 
   test "the same address can be invited independently by two companies" do
     acme = Factory.setup(%{})
     globex = Factory.setup(%{})
     alice = invitee(acme)
-    assert {:error, :invalid_recipient} = PersonalInvitation.create(globex.creator, alice)
-    assert {:ok, first} = PersonalInvitation.create(acme.creator, alice)
-    assert {:ok, second} = PersonalInvitation.create(globex.creator, invitee(globex))
+    assert {:error, :invalid_recipient} = PersonalInvitation.create(globex.creator, alice, :manual)
+    assert {:ok, first} = PersonalInvitation.create(acme.creator, alice, :manual)
+    assert {:ok, second} = PersonalInvitation.create(globex.creator, invitee(globex), :manual)
     assert {:ok, _} = PersonalInvitation.cancel(first)
     assert Repo.reload!(second).is_active
   end
@@ -61,22 +61,22 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
   test "a change to the invited address cannot redirect the invitation" do
     ctx = Factory.setup(%{})
     person = invitee(ctx)
-    {:ok, link} = PersonalInvitation.create(ctx.creator, person)
+    {:ok, link} = PersonalInvitation.create(ctx.creator, person, :manual)
     Repo.update!(change(person, email: "changed@example.com"))
 
-    assert {:error, :recipient_changed} = PersonalInvitation.resend(link)
-    assert {:error, :already_invited} = PersonalInvitation.create(ctx.creator, person)
+    assert {:error, :recipient_changed} = PersonalInvitation.resend(link, :manual)
+    assert {:error, :already_invited} = PersonalInvitation.create(ctx.creator, person, :manual)
     assert {:ok, _} = PersonalInvitation.cancel(link)
   end
 
   test "stale actions cannot resend or cancel after account linking" do
     ctx = Factory.setup(%{}) |> Factory.add_account(:recipient)
     person = invitee(ctx, ctx.recipient.email)
-    {:ok, link} = PersonalInvitation.create(ctx.creator, person)
+    {:ok, link} = PersonalInvitation.create(ctx.creator, person, :manual)
     Repo.update!(change(person, account_id: ctx.recipient.id))
 
     refute PersonalInvitation.pending?(person)
-    assert {:error, :not_pending} = PersonalInvitation.resend(link)
+    assert {:error, :not_pending} = PersonalInvitation.resend(link, :manual)
     assert {:error, :not_pending} = PersonalInvitation.cancel(link)
     assert Repo.reload!(person).account_id == ctx.recipient.id
   end
@@ -99,7 +99,7 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
 
         {:ok, {link, duplicate}} =
           Repo.transact(fn ->
-            {:ok, link} = PersonalInvitation.create(ctx.creator, person)
+            {:ok, link} = PersonalInvitation.create(ctx.creator, person, :manual)
             {:ok, {link, competing_invitation(ctx)}}
           end)
 
@@ -132,7 +132,7 @@ defmodule Operately.InviteLinks.PersonalInvitationTest do
             person = invitee(ctx, " #{String.upcase(ctx.recipient.email)} ")
             %{rows: [[pid]]} = Repo.query!("SELECT pg_backend_pid()")
             send(parent, {:inviting, pid})
-            PersonalInvitation.create(ctx.creator, person)
+            PersonalInvitation.create(ctx.creator, person, :manual)
           end)
         end)
       end)
