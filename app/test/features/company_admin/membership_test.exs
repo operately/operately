@@ -18,7 +18,7 @@ defmodule Operately.Features.CompanyAdmin.MembershipTest do
     |> Steps.assert_logged_in_user_has_admin_access_level()
     |> Steps.open_company_team_page()
     |> Steps.invite_company_member(params)
-    |> Steps.assert_invitation_url_is_generated()
+    |> Steps.assert_invite_success()
     |> Steps.open_company_team_page()
     |> Steps.assert_new_company_member_is_listed("Michael Scott")
     |> Steps.assert_company_member_details_match_invitations(params)

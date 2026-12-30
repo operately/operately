@@ -11,7 +11,7 @@ defmodule OperatelyWeb.Api.Companies.CreateTest do
 
   describe "security" do
     test "it requires authentication", ctx do
-      assert {401, _} = mutation(ctx.conn, [:companies, :create_member], %{})
+      assert {401, _} = mutation(ctx.conn, [:companies, :create], %{})
     end
   end
 

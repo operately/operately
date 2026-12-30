@@ -1,5 +1,7 @@
 # CLI Signup and Company Onboarding
 
+> **Personal invitations have changed.** The personal invitation flow and password setup described below are obsolete. See the [current CLI flow](../cli/docs/authentication.md#join-company) and [security guarantees](../docs/personal-invitations.md#security-guarantees).
+
 ## Summary
 
 Extend the Operately CLI so users can sign up and get started without opening a browser. This covers two web-equivalent paths:
@@ -140,6 +142,8 @@ A new user signs up and creates a company. After email verification and account 
 ---
 
 ### Flow 5 - CLI Join via Invite
+
+> For personal invitations, use the [current CLI flow](../cli/docs/authentication.md#join-company).
 
 This flow mirrors the web "JoinPage" flow. The user has received a personal invitation token from a company admin (same token used by the web JoinPage at `/?token={invite_token}`).
 

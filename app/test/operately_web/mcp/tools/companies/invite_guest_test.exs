@@ -8,10 +8,11 @@ defmodule OperatelyWeb.Mcp.Tools.Companies.InviteGuestTest do
     ctx = %{} |> Factory.setup() |> Factory.add_company_member(:member)
     args = %{"full_name" => "Alex", "title" => "Designer", "email" => "invite-#{Ecto.UUID.generate()}@example.com"}
     assert {:error, :forbidden} = Tool.call(ToolConnHelper.conn_as(ctx, :member), args)
-    assert {:ok, %{person_id: id, new_account: true, invite_link: link}} = Tool.call(ToolConnHelper.conn(ctx), args)
+    assert {:ok, %{person_id: id, invite_link: link}} = Tool.call(ToolConnHelper.conn(ctx), args)
     person = Repo.get!(Operately.People.Person, ToolConnHelper.decode_id!(id))
     assert person.company_id == ctx.company.id
     assert person.type == :guest
-    assert link.token
+    refute person.account_id
+    refute link.token
   end
 end

@@ -8,6 +8,29 @@ msgstr ""
 "X-Generator: Operately I18n\n"
 
 #.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:116
+msgid "Operately will email them a private invitation link. They have 24 hours to accept it."
+msgstr "Operately sendet der Person einen privaten Einladungslink per E-Mail. Sie hat 24 Stunden Zeit, die Einladung anzunehmen."
+
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:117
+msgid "You’ll receive a private invitation link to share with them. They have 24 hours to accept it."
+msgstr "Du erhältst einen privaten Einladungslink, den du mit der Person teilen kannst. Sie hat 24 Stunden Zeit, die Einladung anzunehmen."
+
+#.elixir
+#: lib/operately_email/templates/company_member_added.html.eex:7
+#: lib/operately_email/templates/company_member_added.text.eex:4
+#: lib/operately_email/templates/guest_invited.html.eex:7
+#: lib/operately_email/templates/guest_invited.text.eex:4
+msgid "Accept this private invitation to join %{company_name}. The link expires in 24 hours."
+msgstr "Nimm diese persönliche Einladung an, um %{company_name} beizutreten. Der Link läuft in 24 Stunden ab."
+
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:27
+msgid "Hi %{name}, I've invited you to join %{company} on Operately. Accept your invitation here: %{link}"
+msgstr "Hallo %{name}, ich habe dich eingeladen, %{company} auf Operately beizutreten. Nimm deine Einladung hier an: %{link}"
+
+#.frontend
 #: ee/assets/js/pages/SaasAdminSecurityPage/SecurityLimitsSection.tsx:68
 msgid "Blocked internal network attempts per account in 5 minutes"
 msgstr "Blockierte Zugriffsversuche auf das interne Netzwerk pro Konto in 5 Minuten"
@@ -3827,23 +3850,14 @@ msgstr[1] "%{name} (%{count} Updates)"
 msgid "%{name} - Copy"
 msgstr "%{name} – Kopie"
 
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:21
-msgid "%{name} already uses Operately. We've added them to %{company} and notified them by email."
-msgstr "%{name} nutzt Operately bereits. Wir haben die Person zu %{company} hinzugefügt und per E-Mail benachrichtigt."
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:17
-msgid "%{name} has been added"
-msgstr "%{name} wurde hinzugefügt"
-
 #~ #.frontend
 #~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:20
 #~ msgid "%{name} has been added to the company and an email has been sent to notify them."
 #~ msgstr "%{name} wurde zum Unternehmen hinzugefügt und per E-Mail benachrichtigt."
 
 #.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:19
+#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:21
+#: ../turboui/src/CompanyAdminManagePeoplePage/components/InvitationUrl.tsx:10
 msgid "%{name} has been invited by email"
 msgstr "%{name} wurde per E-Mail eingeladen"
 
@@ -6067,11 +6081,6 @@ msgid "A new KPI update will be due on the first day of each month."
 msgstr "Am ersten Tag jedes Monats muss ein neuer KPI-Wert erfasst werden."
 
 #.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:35
-msgid "A new invitation URL will be generated for %{name}."
-msgstr "Für %{name} wird eine neue Einladungs-URL erstellt."
-
-#.frontend
 #: assets/js/features/activities/ProjectMilestoneCreation/index.tsx:78
 msgid "A new milestone \"%{milestoneName}\" was created"
 msgstr "Ein neuer Meilenstein „%{milestoneName}“ wurde erstellt"
@@ -8070,11 +8079,6 @@ msgid "Bulleted list"
 msgstr "Aufzählung"
 
 #.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:33
-msgid "By clicking the button below:"
-msgstr "Wenn du auf die Schaltfläche unten klickst:"
-
-#.frontend
 #: assets/js/features/auth/AgreeToTosAndPp.tsx:9
 msgid "By continuing, you agree to the <tos>Terms of Service</tos> and <pp>Privacy Policy</pp>."
 msgstr "Wenn du fortfährst, stimmst du den <tos>Nutzungsbedingungen</tos> und der <pp>Datenschutzerklärung</pp> zu."
@@ -9289,11 +9293,12 @@ msgid "Company Admin"
 msgstr "Unternehmensverwaltung"
 
 #.frontend
-#: ../turboui/src/CompanyAdminPage/index.tsx:63
-#: ../turboui/src/ProfileEditPage/index.tsx:81
+#: ../turboui/src/CompanyAdminPage/index.tsx:65
+#: ../turboui/src/ContactPolicy/CompanyPoliciesPage.tsx:27
+#: ../turboui/src/ProfileEditPage/index.tsx:83
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:40
 #: assets/js/pages/CompanyAdminManageAdminsPage/page.tsx:29
-#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:90
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:94
 #: assets/js/pages/CompanyAdminRestoreSuspendedPeoplePage/index.tsx:41
 #: assets/js/pages/CompanyAdminTrustedEmailDomainsPage/page.tsx:21
 #: assets/js/pages/CompanyBillingCancellationPage/page.tsx:90
@@ -9301,8 +9306,8 @@ msgstr "Unternehmensverwaltung"
 #: assets/js/pages/CompanyBillingPlanSelectionPage/page.tsx:167
 #: assets/js/pages/CompanyPermissionsPage/index.tsx:18
 #: assets/js/pages/CompanyRenamePage/index.tsx:38
+#: assets/js/pages/InviteTeamPage/index.tsx:34
 #: assets/js/pages/MemberTypeSelectionPage/index.tsx:17
-#: assets/js/pages/InviteTeamPage/index.tsx:28
 msgid "Company Administration"
 msgstr "Unternehmensverwaltung"
 
@@ -9910,9 +9915,10 @@ msgstr "Kopieren fehlgeschlagen"
 
 #.frontend
 #: ../desktop/launcher/copy-link.txt.eex:1
-#: ../turboui/src/CommentSection/CommentItem.tsx:260
+#: ../turboui/src/CommentSection/CommentItem.tsx:216
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:42
 #: ../turboui/src/CompanyAdminAddPeoplePage/components/InviteLinkPanel.tsx:49
+#: ../turboui/src/PeoplePage/index.tsx:196
 msgid "Copy link"
 msgstr "Link kopieren"
 
@@ -11649,9 +11655,10 @@ msgid "Edit Link"
 msgstr "Link bearbeiten"
 
 #.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:49
-#: ../turboui/src/ProfileEditPage/index.tsx:92
-#: ../turboui/src/ProfileEditPage/index.tsx:114
+#: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:52
+#: ../turboui/src/ContactPolicy/index.tsx:132
+#: ../turboui/src/ProfileEditPage/index.tsx:94
+#: ../turboui/src/ProfileEditPage/index.tsx:116
 #: ../turboui/src/ProfilePage/components/index.tsx:26
 msgid "Edit Profile"
 msgstr "Profil bearbeiten"
@@ -12224,6 +12231,7 @@ msgstr "Gib null oder eine positive Anzahl von Tagen ein."
 #: assets/js/models/tasks/useSpaceTasksForTurboUi.tsx:288
 #: assets/js/models/tasks/useTaskArchiveChange.ts:25
 #: assets/js/pages/AccountNotificationSettingsPage/index.tsx:73
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:87
 #: assets/js/pages/CompanyAdminPage/page.tsx:27
 #: assets/js/pages/GoalDiscussionPage/index.tsx:89
 #: assets/js/pages/HomePage/index.tsx:97
@@ -13742,11 +13750,6 @@ msgstr "Hilf deinem Team, deinem Namen ein Gesicht zuzuordnen."
 msgid "Here's every notification you've received from Operately."
 msgstr "Hier findest du alle Benachrichtigungen, die du von Operately erhalten hast."
 
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:24
-msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this link to finish setting up your account: %{link}"
-msgstr "Hallo %{name}, ich habe dich zu %{company} auf Operately eingeladen. Schließe über diesen Link die Einrichtung deines Kontos ab: %{link}"
-
 #.elixir
 #: lib/operately_email/templates/welcome.text.eex:1
 msgid "Hi there,"
@@ -13841,16 +13844,6 @@ msgstr "Ich habe eine Idee zur Erweiterung …"
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:52
 msgid "I understand, create new invitation"
 msgstr "Verstanden, neue Einladung erstellen"
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:126
-msgid "If the new member already has an account, they will be added to your company. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours."
-msgstr "Wenn das neue Mitglied bereits ein Konto hat, wird es deinem Unternehmen hinzugefügt. Andernfalls senden wir eine E-Mail mit einem Einladungslink. Du erhältst denselben Link hier, um ihn bei Bedarf zu teilen. Der Link ist 24 Stunden gültig."
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:115
-msgid "If the outside collaborator already has an account, they will be added to your company as an outside collaborator. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours."
-msgstr "Wenn die externe Person bereits ein Konto hat, wird sie deinem Unternehmen als externe Person hinzugefügt. Andernfalls senden wir eine E-Mail mit einem Einladungslink. Du erhältst denselben Link hier, um ihn bei Bedarf zu teilen. Der Link ist 24 Stunden gültig."
 
 #.elixir
 #: lib/operately_email/templates/email_changed.html.eex:9
@@ -14252,8 +14245,7 @@ msgid "Invalid time: %{value}"
 msgstr "Ungültige Uhrzeit: %{value}"
 
 #.elixir
-#: lib/operately_web/api/cli_auth.ex:304
-#: lib/operately_web/api/mutations/join_company.ex:38
+#: lib/operately_web/api/mutations/join_company.ex:42
 msgid "Invalid token"
 msgstr "Ungültiges Token"
 
@@ -14494,12 +14486,16 @@ msgid "Join %{companyName}"
 msgstr "%{companyName} beitreten"
 
 #.elixir
-#: lib/operately_email/emails/company_member_added_email.ex:50
+#: lib/operately_email/emails/company_member_added_email.ex:54
+#: lib/operately_email/templates/guest_invited.html.eex:16
+#: lib/operately_email/templates/guest_invited.text.eex:9
 msgid "Join %{company_name}"
 msgstr "%{company_name} beitreten"
 
 #.frontend
 #: ../turboui/src/InviteLinkJoinPage/index.tsx:45
+#: assets/js/pages/JoinPage/index.tsx:95
+#: assets/js/pages/JoinPage/index.tsx:184
 msgid "Join Company"
 msgstr "Unternehmen beitreten"
 
@@ -15243,12 +15239,12 @@ msgid "Make the project visible in active project lists"
 msgstr "Das Projekt in Listen aktiver Projekte anzeigen"
 
 #.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:36
-#: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:148
-#: ../turboui/src/ProfileEditPage/index.tsx:82
+#: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:35
+#: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:147
+#: ../turboui/src/ProfileEditPage/index.tsx:84
 #: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:41
+#: assets/js/pages/InviteTeamPage/index.tsx:35
 #: assets/js/pages/MemberTypeSelectionPage/index.tsx:18
-#: assets/js/pages/InviteTeamPage/index.tsx:29
 msgid "Manage Team Members"
 msgstr "Teammitglieder verwalten"
 
@@ -15796,8 +15792,9 @@ msgstr "Muss mindestens %{minLength} Zeichen lang sein"
 #.frontend
 #: ../turboui/src/Checklist/index.tsx:425
 #: ../turboui/src/Forms/validation.ts:62
-#: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:234
 #: ../turboui/src/GoalTargetList/index.tsx:462
+#: ../turboui/src/WorkMap/components/ZeroState.tsx:136
+#: assets/js/pages/CompanyAdminAddPeoplePage/index.tsx:231
 msgid "Must be at most %{maxLength} characters long"
 msgstr "Darf höchstens %{maxLength} Zeichen lang sein"
 
@@ -16093,11 +16090,6 @@ msgstr "Neu für dich"
 #: ../turboui/src/CompanyNavigation/NewDropdown.tsx:28
 msgid "New goal"
 msgstr "Neues Ziel"
-
-#.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:308
-msgid "New invitation URL"
-msgstr "Neue Einladungs-URL"
 
 #.frontend
 #: ../turboui/src/TaskBoard/components/index.tsx:491
@@ -17683,6 +17675,7 @@ msgid "Password already set. Leave blank to keep current password"
 msgstr "Passwort bereits festgelegt. Leer lassen, um das aktuelle Passwort beizubehalten"
 
 #.frontend
+#: assets/js/pages/JoinPage/index.tsx:142
 #: assets/js/pages/SetupPage/page.tsx:65
 msgid "Password must be at least 12 characters and include a number, a lowercase letter, and an uppercase letter"
 msgstr "Das Passwort muss mindestens 12 Zeichen lang sein und eine Zahl, einen Kleinbuchstaben und einen Großbuchstaben enthalten"
@@ -17707,8 +17700,7 @@ msgid "Passwords do not match"
 msgstr "Passwörter stimmen nicht überein"
 
 #.elixir
-#: lib/operately_web/api/cli_auth.ex:294
-#: lib/operately_web/api/mutations/join_company.ex:29
+#: lib/operately_web/api/mutations/join_company.ex:30
 msgid "Passwords don't match"
 msgstr "Passwörter stimmen nicht überein"
 
@@ -19247,12 +19239,8 @@ msgid "Refresh the content and try again."
 msgstr "Aktualisiere den Inhalt und versuche es erneut."
 
 #.frontend
+#: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:115
 #: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:31
-msgid "Regenerate the invitation URL"
-msgstr "Einladungs-URL neu erstellen"
-
-#.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:112
 msgid "Reissue Invitation"
 msgstr "Einladung neu ausstellen"
 
@@ -19518,7 +19506,8 @@ msgid "Renamed task board"
 msgstr "Board umbenannt"
 
 #.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:92
+#: ../turboui/src/CompanyAdminManagePeoplePage/components/PersonOptions.tsx:95
+#: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:307
 msgid "Renew Invitation"
 msgstr "Einladung erneuern"
 
@@ -21123,7 +21112,8 @@ msgid "Share the progress with the team"
 msgstr "Fortschritt mit dem Team teilen"
 
 #.frontend
-#: ../turboui/src/CompanyAdminManagePeoplePage/components/InvitationUrl.tsx:11
+#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:20
+#: ../turboui/src/CompanyAdminManagePeoplePage/components/InvitationUrl.tsx:15
 msgid "Share this URL with %{name} to invite them to the company:"
 msgstr "Teile diese URL mit %{name}, um diese Person in das Unternehmen einzuladen:"
 
@@ -21265,8 +21255,9 @@ msgstr "Registrieren und %{companyName} beitreten"
 
 #.elixir
 #.frontend
-#: assets/js/pages/LoginPage/index.tsx:174
-#: assets/js/pages/SignUpWithEmailPage/index.tsx:312
+#: assets/js/pages/JoinPage/index.tsx:120
+#: assets/js/pages/LoginPage/index.tsx:177
+#: assets/js/pages/SignUpWithEmailPage/index.tsx:317
 #: lib/operately_web/controllers/desktop_session_html/session.html.heex:70
 msgid "Sign in"
 msgstr "Anmelden"
@@ -21438,7 +21429,8 @@ msgstr "Etwas ist schiefgelaufen"
 
 #.frontend
 #: assets/js/pages/InviteLinkJoinPage/index.tsx:54
-#: assets/js/pages/LoginPage/index.tsx:63
+#: assets/js/pages/JoinPage/index.tsx:50
+#: assets/js/pages/LoginPage/index.tsx:66
 msgid "Something went wrong while joining. Please try again."
 msgstr "Beim Beitreten ist etwas schiefgelaufen. Versuche es erneut."
 
@@ -21466,6 +21458,7 @@ msgstr "Bei der Verwendung dieses Einladungslinks ist etwas schiefgelaufen."
 #: assets/js/models/projects/useProjectContributorActions.tsx:102
 #: assets/js/models/projects/useProjectContributorActions.tsx:150
 #: assets/js/models/projects/useProjectContributorActions.tsx:171
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:88
 #: assets/js/pages/GoalDiscussionPage/index.tsx:89
 #: assets/js/pages/ProjectDiscussionPage/page.tsx:105
 #: assets/js/pages/SpaceKpisPage/page.tsx:244
@@ -22091,6 +22084,7 @@ msgstr "Unternehmen wechseln"
 #: ../turboui/src/CompanyNavigation/index.tsx:166
 #: ../turboui/src/ErrorPage/index.tsx:50
 #: ../turboui/src/LobbyPage/index.tsx:44
+#: assets/js/pages/JoinPage/index.tsx:109
 msgid "Switch account"
 msgstr "Konto wechseln"
 
@@ -22950,6 +22944,8 @@ msgid "The link is still on this page. Try again."
 msgstr "Der Link ist noch auf dieser Seite. Versuche es erneut."
 
 #.elixir
+#.frontend
+#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:31
 #: lib/operately_email/templates/reset_password.html.eex:19
 msgid "The link will expire in 24 hours for security reasons."
 msgstr "Der Link läuft aus Sicherheitsgründen in 24 Stunden ab."
@@ -23037,9 +23033,9 @@ msgstr "Das Projekt ist <highlight>planmäßig</highlight> und kommt wie vorgese
 #~ msgstr "Die für den Projektabschluss verantwortliche Person. Plant, weist Verantwortungsbereiche zu und veröffentlicht wöchentliche Check-ins."
 
 #.elixir
-#: lib/operately_web/api/cli_auth.ex:328
+#: lib/operately_web/api/mutations/join_company.ex:38
 #: lib/operately_web/api/plugs/require_company_context.ex:20
-#: lib/turbo_connect/plugs/dispatch.ex:34
+#: lib/turbo_connect/plugs/dispatch.ex:37
 msgid "The request was malformed"
 msgstr "Die Anfrage war fehlerhaft"
 
@@ -23668,6 +23664,8 @@ msgid "This invitation is for an existing account. Open your invitation link to 
 msgstr "Diese Einladung ist für ein bestehendes Konto. Öffne deinen Einladungslink, um dich anzumelden."
 
 #.elixir
+#.frontend
+#: assets/js/pages/JoinPage/index.tsx:33
 #: lib/operately_web/api/signup/errors.ex:28
 msgid "This invitation is no longer valid. Ask your company administrator for a new link."
 msgstr "Diese Einladung ist nicht mehr gültig. Bitte den Administrator deines Unternehmens um einen neuen Link."
@@ -23725,11 +23723,6 @@ msgstr "Dieser Wert wird nur dieses eine Mal angezeigt. Kopiere ihn und bewahre 
 #: lib/operately/i18n/validation_errors.ex:14
 msgid "This item can't be moved into one of its subfolders"
 msgstr "Dieser Eintrag kann nicht in einen seiner Unterordner verschoben werden"
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:32
-msgid "This link (including the one in their email) expires in 24 hours."
-msgstr "Dieser Link (einschließlich des Links in der E-Mail) läuft in 24 Stunden ab."
 
 #.frontend
 #: ../turboui/src/PublicDocumentPage/index.tsx:32
@@ -24216,6 +24209,7 @@ msgid "Too many incorrect attempts. Request a new code to continue."
 msgstr "Zu viele falsche Versuche. Fordere einen neuen Code an, um fortzufahren."
 
 #.frontend
+#: assets/js/pages/CompanyAdminManagePeoplePage/index.tsx:88
 #: assets/js/pages/LoginPage/index.tsx:25
 msgid "Too many requests. Try again in a minute."
 msgstr "Zu viele Anfragen. Versuche es in einer Minute erneut."
@@ -25660,11 +25654,6 @@ msgstr "Wir warten darauf, dass dein neuer Tarif aktiv wird."
 #: ../turboui/src/CompanyBillingPage/viewModel.ts:106
 msgid "We're waiting for your upgrade to finish. This page will update automatically when your new plan becomes active."
 msgstr "Wir warten auf den Abschluss deines Upgrades. Diese Seite wird automatisch aktualisiert, sobald dein neuer Tarif aktiv ist."
-
-#.frontend
-#: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:28
-msgid "We've emailed %{name} a link to finish setting up their account. You can also share it below."
-msgstr "Wir haben %{name} einen Link per E-Mail geschickt, um die Kontoeinrichtung abzuschließen. Du kannst ihn auch unten teilen."
 
 #.frontend
 #: assets/js/pages/SignUpWithEmailPage/index.tsx:465
@@ -28975,3 +28964,69 @@ msgstr "Der Status der Richtlinie konnte nicht geladen werden."
 #: ../turboui/src/ContactPolicy/ProfilePolicySettings.tsx:145
 msgid "Edit exemptions"
 msgstr "Ausnahmen bearbeiten"
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:21
+#~ msgid "%{name} already uses Operately. We've added them to %{company} and notified them by email."
+#~ msgstr "%{name} nutzt Operately bereits. Wir haben die Person zu %{company} hinzugefügt und per E-Mail benachrichtigt."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/AddedContent.tsx:17
+#~ msgid "%{name} has been added"
+#~ msgstr "%{name} wurde hinzugefügt"
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:35
+#~ msgid "A new invitation URL will be generated for %{name}."
+#~ msgstr "Für %{name} wird eine neue Einladungs-URL erstellt."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:33
+#~ msgid "By clicking the button below:"
+#~ msgstr "Wenn du auf die Schaltfläche unten klickst:"
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:24
+#~ msgid "Hi %{name}, I've invited you to join %{company} on Operately. Use this link to finish setting up your account: %{link}"
+#~ msgstr "Hallo %{name}, ich habe dich zu %{company} auf Operately eingeladen. Schließe über diesen Link die Einrichtung deines Kontos ab: %{link}"
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:126
+#~ msgid "If the new member already has an account, they will be added to your company. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours."
+#~ msgstr "Wenn das neue Mitglied bereits ein Konto hat, wird es deinem Unternehmen hinzugefügt. Andernfalls senden wir eine E-Mail mit einem Einladungslink. Du erhältst denselben Link hier, um ihn bei Bedarf zu teilen. Der Link ist 24 Stunden gültig."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:115
+#~ msgid "If the outside collaborator already has an account, they will be added to your company as an outside collaborator. If they don't have an account, we'll send them an email with an invitation link, and you'll get the same link here to share if needed. The link will be valid for 24 hours."
+#~ msgstr "Wenn die externe Person bereits ein Konto hat, wird sie deinem Unternehmen als externe Person hinzugefügt. Andernfalls senden wir eine E-Mail mit einem Einladungslink. Du erhältst denselben Link hier, um ihn bei Bedarf zu teilen. Der Link ist 24 Stunden gültig."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminManagePeoplePage/index.tsx:308
+#~ msgid "New invitation URL"
+#~ msgstr "Neue Einladungs-URL"
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminManagePeoplePage/components/ReissueInvitationModal.tsx:31
+#~ msgid "Regenerate the invitation URL"
+#~ msgstr "Einladungs-URL neu erstellen"
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:32
+#~ msgid "This link (including the one in their email) expires in 24 hours."
+#~ msgstr "Dieser Link (einschließlich des Links in der E-Mail) läuft in 24 Stunden ab."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/components/InvitedContent.tsx:28
+#~ msgid "We've emailed %{name} a link to finish setting up their account. You can also share it below."
+#~ msgstr "Wir haben %{name} einen Link per E-Mail geschickt, um die Kontoeinrichtung abzuschließen. Du kannst ihn auch unten teilen."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:113
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:124
+#~ msgid "Everyone must accept a private invitation. Operately emails the link or gives it to you to share privately if email is unavailable. It expires in 24 hours."
+#~ msgstr "Alle müssen eine persönliche Einladung annehmen. Operately sendet den Link per E-Mail. Ist kein E-Mail-Versand eingerichtet, erhältst du den Link zur vertraulichen Weitergabe. Er läuft in 24 Stunden ab."
+
+#~ #.frontend
+#~ #: ../turboui/src/CompanyAdminAddPeoplePage/index.tsx:107
+#~ msgid "We couldn’t check how to deliver this invitation. Try again."
+#~ msgstr "Wir konnten nicht prüfen, wie die Einladung zugestellt wird. Versuche es erneut."

@@ -23,6 +23,8 @@ defmodule OperatelyWeb.AccountOauthController do
   def store_redirect_in_state(conn, _opts) do
     conn
     |> start_cli_request()
+    |> AccountAuth.PersonalInvitation.clear()
+    |> delete_session(:oauth_invite_token)
     |> put_session(:analytics_context, OperatelyWeb.Analytics.context(conn))
     |> maybe_store_redirect(conn.params["redirect_to"])
     |> maybe_store_invite_token(conn.params["invite_token"])
@@ -52,31 +54,50 @@ defmodule OperatelyWeb.AccountOauthController do
 
     {conn, cli_auth_session_id} = get_and_clear_cli_auth_session_id(conn)
 
-    if cli_auth_session_id do
-      CliLoginController.request_approval(conn, cli_auth_session_id, account_attrs, invite_token)
-    else
-      case People.find_or_create_google_account(account_attrs) do
-        {:ok, account, _source} ->
-          {redirect_params, conn} = maybe_handle_invite(conn, account, invite_token, redirect_params)
-          params = Map.put(redirect_params, "remember_me", "true")
-          AccountAuth.log_in_account(conn, account, params, account_attrs.analytics_context)
+    case InviteLinks.get_personal_invite_link_by_token(invite_token) do
+      {:ok, %{invited_email: email} = link} when is_binary(email) ->
+        with {:ok, _} <- InviteLinks.validate_personal_invite_link(link),
+             {:ok, proof} <- Operately.Operations.AcceptPersonalInvitation.google_proof(link, conn.assigns.ueberauth_auth) do
+          if cli_auth_session_id do
+            CliLoginController.request_approval(conn, cli_auth_session_id, Map.put(account_attrs, :invitation_proof, proof), invite_token)
+          else
+            AccountAuth.PersonalInvitation.remember_google(conn, link, proof, account_attrs.analytics_context)
+          end
+        else
+          _ when not is_nil(cli_auth_session_id) -> CliLoginController.reject_invitation(conn, cli_auth_session_id)
+          _ -> AccountAuth.PersonalInvitation.retry(conn, link.token)
+        end
 
-        {:error, {:rate_limited, _} = reason} ->
-          OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+      _ when not is_nil(cli_auth_session_id) ->
+        CliLoginController.request_approval(conn, cli_auth_session_id, account_attrs, invite_token)
 
-        {:error, :forbidden} ->
-          authentication_failed(conn)
-
-        error ->
-          Logger.error("Failed to fetch or create account: #{inspect(error)}")
-          redirect(conn, to: "/")
-      end
+      _ ->
+        login(conn, account_attrs, invite_token, redirect_params)
     end
   end
 
   def callback(conn, _params) do
     # An older tab can fail while a newer request is pending. The next sign-in clears abandoned CLI state.
     authentication_failed(conn)
+  end
+
+  defp login(conn, account_attrs, invite_token, redirect_params) do
+    case People.find_or_create_google_account(account_attrs) do
+      {:ok, account, _source} ->
+        {redirect_params, conn} = maybe_handle_invite(conn, account, invite_token, redirect_params)
+        params = Map.put(redirect_params, "remember_me", "true")
+        AccountAuth.log_in_account(conn, account, params, account_attrs.analytics_context)
+
+      {:error, {:rate_limited, _} = reason} ->
+        OperatelyWeb.Plugs.AccountAccess.deny(conn, reason)
+
+      {:error, :forbidden} ->
+        authentication_failed(conn)
+
+      error ->
+        Logger.error("Failed to fetch or create account: #{inspect(error)}")
+        redirect(conn, to: "/")
+    end
   end
 
   defp authentication_failed(conn) do
@@ -106,7 +127,7 @@ defmodule OperatelyWeb.AccountOauthController do
   end
 
   defp get_and_clear_invite_token(conn, params) do
-    invite_token = params["invite_token"] || get_session(conn, :oauth_invite_token)
+    invite_token = get_session(conn, :oauth_invite_token) || params["invite_token"]
     conn = delete_session(conn, :oauth_invite_token)
 
     {conn, normalize_invite_token(invite_token)}
@@ -167,7 +188,8 @@ defmodule OperatelyWeb.AccountOauthController do
 
   defp normalize_invite_token(nil), do: nil
   defp normalize_invite_token(""), do: nil
-  defp normalize_invite_token(token), do: token
+  defp normalize_invite_token(token) when is_binary(token), do: token
+  defp normalize_invite_token(_), do: nil
 
   if Application.compile_env(:operately, :test_routes) do
     def test_google(conn, params) do
@@ -188,7 +210,12 @@ defmodule OperatelyWeb.AccountOauthController do
         end
 
       conn
-      |> assign(:ueberauth_auth, %{info: info})
+      |> assign(:ueberauth_auth, %Ueberauth.Auth{
+        provider: :google,
+        strategy: Ueberauth.Strategy.Google,
+        info: struct(Ueberauth.Auth.Info, info),
+        extra: %Ueberauth.Auth.Extra{raw_info: %{user: %{"email" => info.email, "email_verified" => true}}}
+      })
       |> callback(Map.put(params, "provider", "google"))
     end
 

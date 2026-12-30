@@ -169,12 +169,10 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
   end
 
   step :when_import_targets_existing_destination_accounts, ctx do
-    reexport_account = Repo.get!(Operately.People.Account, ctx.destination_ctx.existing_match.account_id)
-
     round_trip =
       round_trip_company!(ctx.company, ctx.account,
         import_account: ctx.destination_ctx.account,
-        reexport_account: reexport_account,
+        reexport_account: ctx.destination_ctx.account,
         mutate_package: fn package ->
           package
           |> replace_exported_company_short_id()
@@ -186,7 +184,7 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
     Map.put(ctx, :round_trip, round_trip)
   end
 
-  step :then_existing_account_is_reused_without_touching_unrelated_people, ctx do
+  step :then_existing_account_is_invited_without_touching_unrelated_people, ctx do
     imported_person =
       Repo.get_by!(Person,
         company_id: ctx.round_trip.imported_company.id,
@@ -198,7 +196,10 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
       |> Repo.all()
       |> Map.new()
 
-    assert imported_person.account_id == ctx.destination_ctx.existing_match.account_id
+    refute imported_person.account_id
+    {:ok, invitation} = Operately.InviteLinks.get_personal_invite_link_for_person(imported_person.id)
+    assert invitation.is_active
+    assert invitation.intended_account_id == ctx.destination_ctx.existing_match.account_id
     assert Repo.aggregate(Ecto.assoc(ctx.destination_ctx.company, :people), :count, :id) == ctx.destination_people_before
     refute ctx.destination_ctx.other_dest_member.account_id in Map.values(imported_people)
     refute ctx.destination_ctx.loose_account.id in Map.values(imported_people)
@@ -626,7 +627,11 @@ defmodule Operately.Support.Features.CompanyTransfersRoundTripSteps do
   defp assert_table_row_counts_match_after_importer_owner_finalization(source_package, imported_package, importer_name) do
     source_counts = table_row_counts(source_package)
     imported_counts = table_row_counts(imported_package)
-    expected_counts = Map.put(source_counts, "access_bindings", source_counts["access_bindings"] + importer_owner_binding_delta(source_package, imported_package, importer_name))
+    # Only the importer has an account in the re-export until others accept.
+    expected_counts =
+      source_counts
+      |> Map.put("accounts", 1)
+      |> Map.put("access_bindings", source_counts["access_bindings"] + importer_owner_binding_delta(source_package, imported_package, importer_name))
 
     assert expected_counts == imported_counts
   end

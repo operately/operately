@@ -22,7 +22,8 @@ defmodule OperatelyWeb.Api.ExternalMutations.Mutations.Companies.InviteGuest do
 
   @impl true
   def assert(response, _ctx) do
-    assert response.new_account
+    refute Map.has_key?(response, :new_account)
+    refute response.invite_link.token
     assert response.person_id
     refute Map.has_key?(response, :error)
   end

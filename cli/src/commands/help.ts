@@ -202,6 +202,8 @@ const AUTH_COMMAND_HELP: Record<AuthAction, AuthCommandHelp> = {
       "    - Google join always requires browser confirmation.",
       "    - Email-code join always sends a verification code that must be entered manually.",
       "",
+      "  Each personal invitation joins only the company shown. Use the invited",
+      "  address and your existing password if you already have an account.",
       "  First-time personal invites only support email/password or Google OAuth.",
       "  All other join prompts can be skipped with flags.",
     ],

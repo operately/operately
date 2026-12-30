@@ -1,6 +1,7 @@
 defmodule OperatelyWeb.Api.Companies.CreateMember do
   @moduledoc """
-  Creates a new company member.
+  Invites a member to the company. Access starts when they accept.
+  The link token is only returned for manual delivery.
   """
 
   use TurboConnect.Mutation
@@ -14,7 +15,6 @@ defmodule OperatelyWeb.Api.Companies.CreateMember do
 
   outputs do
     field :invite_link, :invite_link, null: false
-    field :new_account, :boolean, null: false
     field? :person_id, :string, null: true
   end
 
