@@ -197,6 +197,18 @@ defmodule Operately.WorkMaps.WorkMapTest do
     end
   end
 
+  test "parent filtering keeps sibling order and includes branches with matching descendants" do
+    first = %WorkMapItem{id: "first", parent_id: "root"}
+    second = %WorkMapItem{id: "second", parent_id: "root", space: %{id: "space"}}
+    child = %WorkMapItem{id: "child", parent_id: first.id, space: %{id: "space"}}
+    grandchild = %WorkMapItem{id: "grandchild", parent_id: child.id, space: %{id: "space"}}
+    unrelated = %WorkMapItem{id: "other", parent_id: "another-root", space: %{id: "space"}}
+    items = [grandchild, first, unrelated, child, second]
+
+    assert WorkMap.filter_flat_list(items, %{parent_goal_id: "root"}) == [first, second, child, grandchild]
+    assert WorkMap.filter_flat_list(items, %{parent_goal_id: "root", space_id: "space"}) == [second, first, child, grandchild]
+  end
+
   describe "filter_flat_list/2 with missing spaces" do
     test "ignores nil-space items when filtering by space_id" do
       item = %WorkMapItem{
