@@ -4,6 +4,7 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   alias Operately.Tasks.Task
   alias Operately.Projects
   alias Operately.Access.Binding
+  alias Operately.Support.Features.CommentSteps
   alias Operately.Support.Features.EmailSteps
   alias Operately.Support.Features.NotificationsSteps
   alias Operately.Support.Features.ProjectSteps
@@ -1104,23 +1105,12 @@ defmodule Operately.Support.Features.ProjectTasksSteps do
   end
 
   step :delete_comment, ctx do
-    id = get_comment_id(ctx)
-
-    ctx
-    |> UI.click(testid: UI.testid(["comment-menu", id]))
-    |> UI.click(testid: UI.testid(["delete", id]))
-    |> UI.sleep(300)
+    CommentSteps.delete_from_menu(ctx, ctx.comment)
   end
 
   step :delete_comment_by_content, ctx do
     comment = hd(Operately.Updates.list_comments(ctx.task.id, :project_task))
-    id = OperatelyWeb.Paths.comment_id(comment)
-
-    ctx
-    |> Map.put(:comment, comment)
-    |> UI.click(testid: UI.testid(["comment-menu", id]))
-    |> UI.click(testid: UI.testid(["delete", id]))
-    |> UI.sleep(300)
+    CommentSteps.delete_from_menu(ctx, comment)
   end
 
   step :assert_comment_deleted, ctx do

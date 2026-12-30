@@ -80,7 +80,7 @@ defmodule Operately.Support.Features.GoalDiscussionsSteps do
     |> UI.fill(testid: "discussion-title", with: params.title)
     |> UI.fill_rich_text(params.message)
     |> UI.click(testid: "post-discussion")
-    |> UI.sleep(300)
+    |> UI.assert_has(testid: "goal-discussion-page")
   end
 
   step :save_private_draft, ctx do
