@@ -191,6 +191,11 @@ dev.teardown:
 #
 
 
+.PHONY: ci.cache.build
+ci.cache.build:
+	$(MAKE) test.up TEST_SERVICES="--no-deps app"
+	$(MAKE) test.app.elixir.build
+
 test.build:
 	$(MAKE) test.up
 	$(MAKE) test.app.node_modules
