@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.CopyFolder do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.ResourceHubFolderCopying
   alias Operately.ResourceHubs.{Folder, Permissions, ResourceHub}

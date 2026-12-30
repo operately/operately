@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.Delete do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Goals.{Permissions, Goal}
 

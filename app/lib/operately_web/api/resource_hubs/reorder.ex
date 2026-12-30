@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.ResourceHubs.Reorder do
   @moduledoc "Orders the Resource Hubs in a space. Supply every Resource Hub ID exactly once. Requires space edit access."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

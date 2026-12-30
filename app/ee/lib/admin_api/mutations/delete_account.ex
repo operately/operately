@@ -1,7 +1,7 @@
 defmodule OperatelyEE.AdminApi.Mutations.DeleteAccount do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.AccountDeleting
   alias Operately.People.Account

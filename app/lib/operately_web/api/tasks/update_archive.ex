@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.UpdateArchive do
   @moduledoc "Archives a closed task or restores an archived task to its board."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Tasks.Task
   alias Operately.Projects.Permissions

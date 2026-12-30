@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.InlineThreads.Get do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Comments.InlineThread
 

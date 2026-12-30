@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Documents.GetRecovery do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Document, DocumentRecovery, Permissions, ResourceHub}
 

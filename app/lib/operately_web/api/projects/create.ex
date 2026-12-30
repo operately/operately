@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.Create do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Access.Binding
   alias Operately.Groups.{Group, Permissions}

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.DeleteCheckIn do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Goals.Update
   alias Operately.Goals.Update.Permissions

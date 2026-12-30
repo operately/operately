@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.ListBoards do
   @moduledoc "Lists accessible task boards for exactly one project or space in saved order without loading their tasks."
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field? :space_id, :id, null: true

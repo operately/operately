@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.People.UpdateTaskOrdering do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field :task_ids, list_of(:id), null: false

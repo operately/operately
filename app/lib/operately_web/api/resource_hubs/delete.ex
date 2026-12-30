@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.ResourceHubs.Delete do
   @moduledoc "Deletes an empty space-owned Resource Hub. Documents, drafts, files, links, and folders must be removed first. The default Resource Hub cannot be deleted. Requires space edit access."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

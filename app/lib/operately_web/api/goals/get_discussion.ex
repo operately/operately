@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.GetDiscussion do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Goals.Goal
   alias Operately.Messages.{Message, Owner}

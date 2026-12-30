@@ -1,18 +1,4 @@
 defmodule OperatelyWeb.Api.Helpers do
-  defmacro __using__(_) do
-    quote do
-      import OperatelyWeb.Api.Helpers
-      import Ecto.Query, only: [from: 2]
-
-      alias Operately.Repo
-      alias OperatelyWeb.Api.Serializer
-      alias OperatelyWeb.Api.Helpers.Inputs
-
-      alias OperatelyWeb.Api.Action
-      import OperatelyWeb.Api.Action, only: [run: 3]
-    end
-  end
-
   def me(conn) do
     if conn.assigns.current_person do
       conn.assigns.current_person

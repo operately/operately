@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Files.Get do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.File
 

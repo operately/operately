@@ -1,5 +1,5 @@
 defmodule OperatelyWeb.Api.Billing.Helpers do
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Billing
   alias Operately.Access.Binding

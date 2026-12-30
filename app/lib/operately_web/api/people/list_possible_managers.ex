@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.ListPossibleManagers do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   import Ecto.Query
 

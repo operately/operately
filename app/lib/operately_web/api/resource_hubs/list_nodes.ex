@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.ListNodes do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Access.{Binding, Context}
   alias Operately.Drafts

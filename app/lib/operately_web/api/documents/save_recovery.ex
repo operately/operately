@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Documents.SaveRecovery do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.ResourceHubDocumentRecoverySaving
   alias Operately.ResourceHubs.{Document, Permissions, ResourceHub}

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.Get do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.Serializer
   alias Operately.Companies.Company

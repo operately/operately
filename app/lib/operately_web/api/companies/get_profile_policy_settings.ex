@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Companies.GetProfilePolicySettings do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Companies.{Company, Permissions, ProfilePolicy}
   alias OperatelyWeb.Paths

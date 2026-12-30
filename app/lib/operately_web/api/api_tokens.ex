@@ -3,7 +3,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
 
   defmodule Create do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias OperatelyWeb.Api.Serializer
 
@@ -36,7 +36,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
 
   defmodule Delete do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :id, :id
@@ -61,7 +61,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
 
   defmodule List do
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias OperatelyWeb.Api.Serializer
 
@@ -79,7 +79,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
 
   defmodule SetReadOnly do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias OperatelyWeb.Api.Serializer
 
@@ -112,7 +112,7 @@ defmodule OperatelyWeb.Api.ApiTokens do
 
   defmodule UpdateName do
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias OperatelyWeb.Api.Serializer
 

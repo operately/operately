@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.GetRetrospective do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{Permissions, Retrospective}
   alias Operately.Notifications.UnreadNotificationsLoader

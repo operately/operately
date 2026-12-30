@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.CompanyTransfers.GetExportRun do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.CompanyTransfers
   alias Operately.Companies.Company

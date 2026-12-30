@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.DeleteDiscussion do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.MessageDeleting
   alias Operately.Messages.Permissions

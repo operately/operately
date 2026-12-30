@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.ListAssignments do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Assignments.Loader
   alias Operately.Assignments.Categorizer

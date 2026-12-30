@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Projects.UpdateRetrospective do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{Retrospective, Permissions}
   alias Operately.Operations.ProjectRetrospectiveEditing

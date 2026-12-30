@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.Close do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Goals.{Goal, Permissions}
   alias Operately.Operations.GoalClosing

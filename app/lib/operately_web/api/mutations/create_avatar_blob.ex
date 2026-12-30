@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Mutations.CreateAvatarBlob do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   @max_avatar_size 12 * 1024 * 1024
 

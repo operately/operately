@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Mutations.JoinCompany do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field :token, :string, null: false

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.UpdatePicture do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.PersonPictureUpdating
 

@@ -7,7 +7,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Lists the KPIs of a space."
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :space_id, :id, null: false
@@ -41,7 +41,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Retrieves a KPI with its measurement history, annotations, and visible measured goals."
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :kpi_id, :id, null: false
@@ -96,7 +96,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Creates a KPI in a space. Any space member with edit access may create one."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :space_id, :id, null: false
@@ -147,7 +147,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Edits a KPI. Any space member with edit access may edit one."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :kpi_id, :id, null: false
@@ -204,7 +204,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Deletes a KPI. Any space member with edit access may delete one."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :kpi_id, :id, null: false
@@ -248,7 +248,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Logs a value for a KPI in a given period. Any space member with edit access may log."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :kpi_id, :id, null: false
@@ -296,7 +296,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Edits a logged KPI value. Previous values are kept so the change is visible."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Kpis.KpiEntry
 
@@ -354,7 +354,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Deletes a logged KPI value. Any space member with edit access may delete one."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Kpis.KpiEntry
 
@@ -402,7 +402,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Marks a date on a KPI chart with a short event title."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :kpi_id, :id, null: false
@@ -460,7 +460,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Edits a KPI chart annotation's date or title."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Kpis.KpiAnnotation
 
@@ -523,7 +523,7 @@ defmodule OperatelyWeb.Api.Kpis do
     @moduledoc "Removes a KPI chart annotation."
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     alias Operately.Kpis.KpiAnnotation
 

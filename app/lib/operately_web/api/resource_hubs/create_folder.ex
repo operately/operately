@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.CreateFolder do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.ResourceHubFolderCreating
   alias Operately.ResourceHubs.{Permissions, ResourceHub}
