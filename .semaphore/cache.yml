@@ -24,7 +24,8 @@ blocks:
             - |
               for project in app turboui cli; do
                 key="$project-node-modules-v2-$(checksum "$project/package-lock.json")"
-                if ! cache has_key "$key"; then
+                # A failed lookup should trigger an install, just like a missing key.
+                if ! CACHE_FAIL_ON_ERROR=true cache has_key "$key"; then
                   make "$project.node_modules" || exit 1
                   cache store "$key" "$project/node_modules" || exit 1
                 fi
