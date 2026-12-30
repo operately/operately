@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Notifications.GetUnreadCount do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   outputs do
     field :unread, :integer, null: false

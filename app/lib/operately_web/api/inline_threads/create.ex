@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.InlineThreads.Create do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.Permissions
   alias Operately.ResourceHubs.Document

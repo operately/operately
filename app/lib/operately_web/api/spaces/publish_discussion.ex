@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.PublishDiscussion do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Messages.Message
   alias Operately.Operations.DiscussionPublishing

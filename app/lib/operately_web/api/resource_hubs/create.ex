@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.ResourceHubs.Create do
   @moduledoc "Creates a space-owned Resource Hub at the end of the list. Preserves the space's default Resource Hub. Requires space edit access."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

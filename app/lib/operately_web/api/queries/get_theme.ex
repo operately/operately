@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Queries.GetTheme do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
 

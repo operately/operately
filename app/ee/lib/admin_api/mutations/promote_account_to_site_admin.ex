@@ -1,6 +1,6 @@
 defmodule OperatelyEE.AdminApi.Mutations.PromoteAccountToSiteAdmin do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.AccountSiteAdminUpdating
   alias Operately.People.Account

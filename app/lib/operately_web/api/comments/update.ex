@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Comments.Update do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Updates
   alias Operately.Operations.CommentEditing

@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.RichContent.ResolveLinks do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.RichContent.{LinkEnrichment, ResourceLinkResolver}
 

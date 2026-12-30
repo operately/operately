@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.ProjectTemplates.Duplicate do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.ProjectTemplates.SharedSteps, as: Steps
 

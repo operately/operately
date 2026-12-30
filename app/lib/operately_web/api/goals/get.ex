@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Goals.Get do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.Serializer
   alias Operately.Goals.{CheckInTargets, Goal, Permissions}

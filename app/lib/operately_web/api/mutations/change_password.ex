@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Mutations.ChangePassword do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field? :current_password, :string, null: true

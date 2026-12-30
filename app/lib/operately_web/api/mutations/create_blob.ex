@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Mutations.CreateBlob do
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Billing.EnforceLimits
   alias Operately.Billing.EnforceLimits.LimitError

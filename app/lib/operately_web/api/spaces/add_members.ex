@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.AddMembers do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
     field :space_id, :id, null: false

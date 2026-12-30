@@ -1,7 +1,7 @@
 defmodule OperatelyWeb.Api.Tasks.ArchiveBoard do
   @moduledoc "Archives a non-default task board without deleting its tasks. To archive the current default, first select another default with set_default_board."
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

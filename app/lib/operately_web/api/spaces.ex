@@ -11,7 +11,7 @@ defmodule OperatelyWeb.Api.Spaces do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :query, :string, null: false
@@ -51,7 +51,7 @@ defmodule OperatelyWeb.Api.Spaces do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :access_level, :access_options, null: false
@@ -86,7 +86,7 @@ defmodule OperatelyWeb.Api.Spaces do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     import Ecto.Query, only: [from: 2]
     import Operately.Access.Filters, only: [filter_by_view_access: 2]
@@ -163,7 +163,7 @@ defmodule OperatelyWeb.Api.Spaces do
     """
 
     use TurboConnect.Query
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :space_id, :id, null: false
@@ -183,7 +183,7 @@ defmodule OperatelyWeb.Api.Spaces do
     """
 
     use TurboConnect.Mutation
-    use OperatelyWeb.Api.Helpers
+    use OperatelyWeb.Api.EndpointHelpers
 
     inputs do
       field :space_id, :id, null: false

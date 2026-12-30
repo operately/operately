@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.List do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Access.Binding
   alias Operately.Groups.Group

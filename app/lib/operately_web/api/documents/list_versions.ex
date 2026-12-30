@@ -1,6 +1,6 @@
 defmodule OperatelyWeb.Api.Documents.ListVersions do
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Document, DocumentVersion, Permissions}
 

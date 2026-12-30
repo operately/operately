@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Goals.AcknowledgeCheckIn do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Goals.CheckInTargets
   alias Operately.Goals.Update

@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Notifications.List do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Notifications.{Notification, ReactionTarget}
   alias Operately.Activities.Activity

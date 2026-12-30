@@ -1,6 +1,6 @@
 defmodule OperatelyEE.AdminApi.Mutations.UpdateUpdateBadgeSettings do
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.People.Account
   alias Operately.SystemSettings

@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Projects.CreateContributor do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Projects.{Contributor, Project, Permissions}
   alias Operately.Access.Binding

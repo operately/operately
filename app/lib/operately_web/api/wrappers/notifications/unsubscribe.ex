@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.Wrappers.Notifications.Unsubscribe do
   @moduledoc "Unsubscribes the current user using a resource ID and type."
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias OperatelyWeb.Api.Wrappers.Notifications.ResourceSubscription
 

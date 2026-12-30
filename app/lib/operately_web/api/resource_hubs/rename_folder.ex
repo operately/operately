@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.RenameFolder do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.ResourceHubFolderRenaming
   alias Operately.ResourceHubs.{Folder, Permissions}

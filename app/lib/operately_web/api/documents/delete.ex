@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Documents.Delete do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Document, Permissions}
   alias Operately.Operations.ResourceHubDocumentDeleting

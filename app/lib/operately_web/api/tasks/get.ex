@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Tasks.Get do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Tasks.Task
   alias Operately.Projects.Permissions

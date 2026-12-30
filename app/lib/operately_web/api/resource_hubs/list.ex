@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.List do
   @moduledoc "Lists accessible resource hubs in saved order, including their positions and the default designation."
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.Group
   alias Operately.ResourceHubs

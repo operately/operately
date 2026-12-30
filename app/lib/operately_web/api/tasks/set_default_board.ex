@@ -2,7 +2,7 @@ defmodule OperatelyWeb.Api.Tasks.SetDefaultBoard do
   @moduledoc "Selects the active task board used by space requests without a board selector."
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   use Gettext, backend: OperatelyWeb.Gettext
 
   alias Operately.Groups.{Group, Permissions}

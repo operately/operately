@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.ResourceHubs.Get do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.ResourceHubs.{Node, ResourceHub}
 

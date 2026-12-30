@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Files.Create do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Operations.ResourceHubFileCreating
   alias Operately.ResourceHubs.{Permissions, ResourceHub}

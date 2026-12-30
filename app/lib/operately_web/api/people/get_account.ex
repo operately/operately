@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.People.GetAccount do
   """
 
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   inputs do
   end

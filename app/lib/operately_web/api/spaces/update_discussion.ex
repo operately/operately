@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Spaces.UpdateDiscussion do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.Permissions
   alias Operately.Operations.DiscussionEditing

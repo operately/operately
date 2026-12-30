@@ -8,7 +8,7 @@ defmodule OperatelyWeb.Api.Spaces.ListDiscussions do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Access.Filters
   alias Operately.Messages.Message

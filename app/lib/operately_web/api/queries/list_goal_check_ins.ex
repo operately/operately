@@ -5,7 +5,7 @@ defmodule OperatelyWeb.Api.Queries.ListGoalCheckIns do
 
   use Gettext, backend: OperatelyWeb.Gettext
   use TurboConnect.Query
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
   alias Operately.Repo
   alias Operately.Goals.{Goal, Update}
   alias Operately.Drafts

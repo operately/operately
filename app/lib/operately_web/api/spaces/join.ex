@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Spaces.Join do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   alias Operately.Groups.{Permissions, Group}
 

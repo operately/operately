@@ -4,7 +4,7 @@ defmodule OperatelyWeb.Api.Companies.CreateMember do
   """
 
   use TurboConnect.Mutation
-  use OperatelyWeb.Api.Helpers
+  use OperatelyWeb.Api.EndpointHelpers
 
   require Logger
   import Operately.Access.Filters, only: [filter_by_edit_access: 2]

@@ -23,7 +23,7 @@ defmodule Mix.Tasks.Operation.GenApiMutation do
       """
       defmodule OperatelyWeb.Api.Mutations.#{ctx.api_module_name} do
         use TurboConnect.Mutation
-        use OperatelyWeb.Api.Helpers
+        use OperatelyWeb.Api.EndpointHelpers
 
         alias Operately.Operations.#{ctx.operation_module_name}
 
