@@ -11,6 +11,42 @@ defmodule Operately.CompanyTransfers.Import.AccountResolver do
   alias Operately.People.Account
   alias Operately.Repo
 
+  # Only the account that requested the import can be linked immediately.
+  # Keep source account emails for invitations, without creating destination accounts.
+  def prepare(%Package{} = package, requester_id) do
+    if Operately.InviteLinks.PersonalInvitation.enabled?() do
+      with {:ok, importer} <- Operately.AccountRestrictions.lock_access(requester_id) do
+        emails = Map.new(Package.account_rows(package), fn row -> {row["id"], Account.normalize_email(row["email"])} end)
+        mapping = for {id, email} <- emails, email == Account.normalize_email(importer.email), into: %{}, do: {id, importer.id}
+
+        tables =
+          Enum.map(package.tables, fn
+            %{"name" => name} = table when name in ["people", "blobs"] ->
+              Map.update!(table, "rows", fn rows -> Enum.map(rows, &detach_account(&1, name, mapping, emails)) end)
+
+            table ->
+              table
+          end)
+
+        resolution = %{mapping: mapping, reused_count: map_size(mapping), created_count: 0, pending: true}
+        {:ok, %{package | tables: tables, table_map: Map.new(tables, &{&1["name"], &1})}, resolution}
+      end
+    else
+      with {:ok, resolution} <- resolve(package), do: {:ok, package, resolution}
+    end
+  end
+
+  defp detach_account(%{"account_id" => id} = row, table, mapping, emails) when is_binary(id) and is_map_key(emails, id) do
+    cond do
+      is_map_key(mapping, id) and table == "people" -> Map.merge(row, %{"email" => emails[id], "suspended" => false, "suspended_at" => nil, "type" => "human"})
+      is_map_key(mapping, id) -> row
+      table == "people" and row["suspended"] != true -> Map.merge(row, %{"account_id" => nil, "email" => emails[id]})
+      true -> Map.put(row, "account_id", nil)
+    end
+  end
+
+  defp detach_account(row, _, _, _), do: row
+
   def resolve(%Package{} = package) do
     Enum.reduce_while(Package.account_rows(package), {:ok, empty_resolution()}, fn account_row, {:ok, resolution} ->
       case resolve_account(account_row, resolution) do

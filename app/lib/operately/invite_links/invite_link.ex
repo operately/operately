@@ -2,7 +2,7 @@ defmodule Operately.InviteLinks.InviteLink do
   use Operately.Schema
 
   schema "invite_links" do
-    field(:token, :string)
+    field(:token, :string, redact: true)
     field(:use_count, :integer, default: 0)
     field(:is_active, :boolean, default: true)
     field(:allowed_domains, {:array, :string}, default: [])

@@ -12,10 +12,44 @@ defmodule Operately.CompanyTransfers.Import.PostImportNotifier do
   alias Operately.Companies.Company
   alias Operately.CompanyTransfers.Import.AccountResolver
   alias Operately.InviteLinks
+  alias Operately.InviteLinks.InvitationDelivery
   alias Operately.People
   alias Operately.People.Person
   alias Operately.Repo
   alias OperatelyEmail.Emails.{CompanyMemberAddedEmail, GuestInvitedEmail}
+
+  # Queue the invitations in the import transaction. Oban only sees committed jobs.
+  def prepare(%{pending: true}, author) do
+    people =
+      from(p in Person,
+        where: p.company_id == ^author.company_id and is_nil(p.account_id) and p.type in [:human, :guest],
+        preload: [:invite_link]
+      )
+      |> Person.scope_active()
+      |> Repo.all()
+
+    prepare_invitations(people, author)
+  end
+
+  def prepare(_, _), do: :ok
+
+  defp prepare_invitations([], _), do: :ok
+
+  defp prepare_invitations(people, author) do
+    with {:ok, delivery} <- InvitationDelivery.mode() do
+      Enum.reduce_while(people, :ok, fn person, :ok ->
+        case prepare_invitation(person, author, delivery) do
+          {:ok, _} -> {:cont, :ok}
+          {:error, reason} -> {:halt, {:error, reason}}
+        end
+      end)
+    end
+  end
+
+  defp prepare_invitation(%Person{invite_link: nil} = person, author, delivery), do: InvitationDelivery.create(author, person, delivery)
+  defp prepare_invitation(%Person{invite_link: link}, _, _), do: InvitationDelivery.resend(link)
+
+  def notify(_, _, %{pending: true}, _), do: :ok
 
   def notify(company_id, requested_by_id, account_resolution, importer_person_id)
       when is_binary(company_id) and is_binary(requested_by_id) and is_binary(importer_person_id) do

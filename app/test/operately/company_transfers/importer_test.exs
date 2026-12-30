@@ -765,6 +765,36 @@ defmodule Operately.CompanyTransfers.ImporterTest do
     assert personal_owner_binding_count(imported_company, imported_importer) == 1
   end
 
+  test "only the importer joins immediately and other imported people get individual invitations", ctx do
+    Application.put_env(:operately, :pending_personal_invitations, true)
+    on_exit(fn -> Application.delete_env(:operately, :pending_personal_invitations) end)
+    ctx = ctx |> Factory.add_company_member(:member, has_open_invitation: false) |> Factory.add_outside_collaborator(:guest, :creator)
+    # The source company also emailed the guest when we set up the export.
+    source_email = ctx.guest.email
+    assert_received {:email, %{to: [{_, ^source_email}]}}
+    email = "new-guest@example.com"
+
+    assert {:ok, run} = export_and_stage_import(ctx, fn package ->
+      package
+      |> replace_account_email(ctx.guest.account_id, email, ctx.guest.full_name)
+      |> replace_person_email(ctx.guest.id, email, ctx.guest.full_name)
+    end)
+    assert {:ok, completed} = Importer.run(run)
+    company = Repo.get!(Company, completed.company_id)
+    owner = People.get_person!(ctx.account, company)
+    assert owner_group_membership_count(company, owner) == 1
+    refute People.get_account_by_email(email)
+    for address <- [ctx.member.email, email] do
+      person = People.get_person_by_email(company, address)
+      refute person.account_id
+      assert {:ok, link} = InviteLinks.get_personal_invite_link_for_person(person.id)
+      assert link.author_id == owner.id
+      assert_received {:email, %{to: [{_, ^address}], text_body: body}}
+      assert body =~ link.token
+    end
+    refute_received {:email, _}
+  end
+
   test "run/1 emails imported people, excludes the importer, and creates invite links for newly created accounts", ctx do
     ctx =
       ctx

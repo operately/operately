@@ -80,6 +80,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.People.Person do
   defp find_access_level([]), do: nil
   defp find_access_level(bindings), do: Enum.max_by(bindings, & &1.access_level).access_level
 
+  defp has_open_invitation(%{account_id: nil, invite_link: %{is_active: true, invited_email: email}}) when is_binary(email), do: true
   defp has_open_invitation(%{account: nil}), do: false
   defp has_open_invitation(%{account: %{first_login_at: nil}}), do: true
   defp has_open_invitation(%{account: %{first_login_at: _}}), do: false

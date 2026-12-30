@@ -2,7 +2,7 @@ defimpl OperatelyWeb.Api.Serializable, for: Operately.InviteLinks.InviteLink do
   def serialize(invite_link, level: :essential) do
     %{
       id: invite_link.id,
-      token: invite_link.token,
+      token: if(invite_link.delivery == :email, do: nil, else: invite_link.token),
       type: serialize_type(invite_link.type),
       company_id: invite_link.company_id,
       author: OperatelyWeb.Api.Serializer.serialize(invite_link.author),

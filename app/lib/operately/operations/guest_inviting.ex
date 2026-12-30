@@ -15,9 +15,7 @@ defmodule Operately.Operations.GuestInviting do
 
       result = Multi.new()
       |> insert_account(attrs)
-      |> insert_person(admin, attrs)
-      |> insert_person_access_group(admin)
-      |> IndexUpdates.enqueue(:search_person, "person", fn changes -> changes.person.id end)
+      |> insert_guest(admin, attrs)
       |> insert_invite_link(admin, skip_invitation)
       |> insert_activity(admin)
       |> Repo.transaction()
@@ -60,11 +58,18 @@ defmodule Operately.Operations.GuestInviting do
     end)
   end
 
+  def insert_guest(multi, admin, attrs) do
+    multi
+    |> insert_person(admin, attrs)
+    |> insert_person_access_group(admin)
+    |> IndexUpdates.enqueue(:search_person, "person", fn changes -> changes.person.id end)
+  end
+
   defp insert_person(multi, admin, attrs) do
     Multi.insert(multi, :person, fn %{account: account} ->
       Operately.People.Person.changeset(%Operately.People.Person{}, %{
         company_id: admin.company_id,
-        account_id: account.id,
+        account_id: account && account.id,
         full_name: attrs.full_name,
         email: attrs.email,
         title: attrs.title,
@@ -109,14 +114,14 @@ defmodule Operately.Operations.GuestInviting do
     end)
   end
 
-  defp insert_activity(multi, admin) do
+  def insert_activity(multi, admin, opts \\ []) do
     Operately.Activities.insert_sync(multi, admin.id, :guest_invited, fn changes ->
       %{
         company_id: admin.company_id,
         person_id: changes[:person].id,
         invite_link_id: changes[:invite_link] && changes[:invite_link].id
       }
-    end)
+    end, opts)
   end
 
   defp format_errors(changeset) do

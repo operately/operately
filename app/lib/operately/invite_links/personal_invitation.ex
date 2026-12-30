@@ -9,6 +9,9 @@ defmodule Operately.InviteLinks.PersonalInvitation do
   alias Operately.InviteLinks.InviteLink
   alias Operately.People.{Account, Person}
 
+  # Keep issuance off until the web and CLI acceptance flows ship together.
+  def enabled?, do: Application.get_env(:operately, :pending_personal_invitations, false)
+
   def create(%Person{} = author, %Person{} = person, delivery) when delivery in [:manual, :email] do
     Repo.transact(fn ->
       with {:ok, person} <- Repo.Locking.lock_for_update(Repo, person),
@@ -38,7 +41,7 @@ defmodule Operately.InviteLinks.PersonalInvitation do
     InviteLinks.personal_invite_link_changeset(%{company_id: person.company_id, author_id: author.id, person_id: person.id})
     |> Ecto.Changeset.change(invited_email: email, delivery: delivery)
     |> Ecto.Changeset.unique_constraint(:invited_email, name: :invite_links_pending_email_index)
-    |> Repo.insert(mode: :savepoint)
+    |> Repo.insert(mode: :savepoint, log: false)
     |> case do
       {:error, %{errors: [invited_email: _]}} -> {:error, :already_invited}
       result -> result
@@ -65,6 +68,22 @@ defmodule Operately.InviteLinks.PersonalInvitation do
   # Expiry prevents acceptance but leaves the invitation available for resend or cancellation.
   def pending?(%Person{id: id}) do
     Repo.exists?(from l in pending(), where: l.person_id == ^id)
+  end
+
+  def pending_person_ids(person_ids) do
+    from(l in pending(), where: l.person_id in ^person_ids, select: l.person_id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
+  def reserved?(company_id, account) do
+    email = Account.normalize_email(account.email)
+
+    Repo.exists?(
+      from l in pending(),
+        where: l.company_id == ^company_id,
+        where: l.invited_email == ^email or l.intended_account_id == ^account.id
+    )
   end
 
   def resend(link, delivery) when delivery in [:manual, :email] do
