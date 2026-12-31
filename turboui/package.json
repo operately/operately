@@ -85,11 +85,31 @@
     "rollup": "4.62.2",
     "uuid": "11.1.1",
     "vite": "8.4.4",
-    "glob": "14.0.6",
-    "@storybook/test-runner": {
-      "nyc": "^18.0.0"
+    "@jest/reporters": {
+      "glob": "15.0.20"
     },
-    "test-exclude": "8.0.0"
+    "jest-config": {
+      "glob": "15.0.20"
+    },
+    "jest-runtime": {
+      "glob": "15.0.20"
+    },
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "15.0.20"
+    },
+    "@storybook/test-runner": {
+      "nyc": {
+        ".": "^18.0.0",
+        "glob": "15.0.20"
+      }
+    },
+    "rimraf@3": {
+      "glob": "15.0.20"
+    },
+    "test-exclude": {
+      ".": "8.0.0",
+      "glob": "15.0.20"
+    }
   },
   "jest-junit": {
     "outputDirectory": "testreports",

@@ -40,8 +40,19 @@
   "overrides": {
     "cross-spawn": "7.1.1",
     "uuid": "11.1.1",
-    "glob": "14.0.6",
-    "test-exclude": "8.0.0"
+    "@jest/reporters": {
+      "glob": "15.0.20"
+    },
+    "jest-config": {
+      "glob": "15.0.20"
+    },
+    "jest-runtime": {
+      "glob": "15.0.20"
+    },
+    "test-exclude": {
+      ".": "8.0.0",
+      "glob": "15.0.20"
+    }
   },
   "prettier": {
     "printWidth": 120,
